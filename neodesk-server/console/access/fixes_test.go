@@ -3,6 +3,8 @@ package access
 import (
 	"context"
 	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 )
 
 // The vectors in testdata were recorded from the console's Node modules
@@ -71,7 +73,9 @@ var ruleFixes = []ruleFix{
 	{bug: "PA3 (F4)", add: Rule{Prefix: "/api/network/tcp", Section: "toolkit"}},
 	{bug: "PA3 (F4)", add: Rule{Prefix: "/api/network/http", Section: "toolkit"}},
 	{bug: "PA3 (F4)", add: Rule{Prefix: "/api/network/resolve", Section: "toolkit"}},
-	// The server's clock, and the commercialization routes beside billing.
+	// The server's clock, checking a device's billing status before
+	// connecting, and the commercialization routes beside billing.
+	{bug: "technician-role", add: Rule{Prefix: "/api/panel/billing/check"}},
 	{bug: "PA3 (F11)", add: Rule{Prefix: "/api/panel/billing/timesync"}},
 	{bug: "PA3 (F11)", add: Rule{Prefix: "/api/panel/billing/clock"}},
 	{bug: "PA3 (F11)", add: Rule{Prefix: "/api/panel/commercialization", Section: "commercialization"}},
@@ -131,9 +135,9 @@ var sectionFixes = []sectionFix{
 	{bug: "PA4, G16", key: "organizations", read: "user.view", write: "org.manage_devices"},
 	// The cross-platform routes and menu entry ask device.view.
 	{bug: "PA4", key: "cross-platform", read: "device.view", write: "device.edit"},
-	// Reading targets and status asks device.view, changing them
+	// Reading targets and status asks metrics.view, changing them
 	// server.config.
-	{bug: "PA3 (F4)", key: "network", read: "device.view", write: "server.config"},
+	{bug: "PA3 (F4), technician-role", key: "network", read: "metrics.view", write: "server.config"},
 	// The toolkit page and its wake-on-LAN route ask device.connect.
 	{bug: "PA3 (F7)", key: "toolkit", read: "device.connect", write: "device.connect"},
 	// Filing a work report asks billing.reports; the other writes check
@@ -203,6 +207,25 @@ func withNodeTables(t *testing.T) {
 	goRules, goCatalog, goFeatures := RouteRules, Catalog, ClientFeatures
 	RouteRules, Catalog, ClientFeatures = rules, catalog, features
 	t.Cleanup(func() { RouteRules, Catalog, ClientFeatures = goRules, goCatalog, goFeatures })
+}
+
+// withNodeOperatorPerms puts Node's built-in operator permissions back in
+// place until the test ends, for oracle replays of Node's recordings.
+func withNodeOperatorPerms(t *testing.T) {
+	t.Helper()
+	op := auth.DefaultRolePermissions[auth.RoleOperator]
+	saved := make(map[string]bool, len(op))
+	for k, v := range op {
+		saved[k] = v
+	}
+	for _, p := range []string{
+		auth.PermUserView, auth.PermAuditView, auth.PermMetricsView,
+		auth.PermCDAPView, auth.PermCDAPCommand,
+		auth.PermOrgManageDevices, auth.PermBillingView, auth.PermBillingReports,
+	} {
+		op[p] = true
+	}
+	t.Cleanup(func() { auth.DefaultRolePermissions[auth.RoleOperator] = saved })
 }
 
 // external opens a page in a new tab, as Node's web client entry did; the

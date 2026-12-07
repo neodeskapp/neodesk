@@ -64,7 +64,7 @@
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
-	import { session } from '#lib/state/session.svelte.ts';
+	import { can, session } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -94,7 +94,7 @@
 	import { readPref, writePref } from '#lib/util/storage.ts';
 	import NodeSettings from './NodeSettings.svelte';
 
-	const allowed = $derived(['operator', 'admin', 'super_admin'].includes(session.user?.role ?? ''));
+	const allowed = $derived(can('cdap.command'));
 	const tr = (key: string, fallback: string) => tf(key, fallback);
 	const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 

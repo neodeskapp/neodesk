@@ -1,5 +1,5 @@
 <!--
-  Settings › Device fields (device.fields_edit): the fields every device
+  Settings › Device fields (server.config): the fields every device
   has, such as the customer, the contract or the warranty date, defined
   here and filled in on the device page. One section per scope the account
   defines fields of (lib/devicefields/ScopeSection.svelte):
@@ -31,7 +31,7 @@
 	import SettingsBody from '#lib/ui/settings/SettingsBody.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
 
-	const allowed = can('device.fields_edit');
+	const allowed = can('server.config');
 
 	let list = $state.raw<FieldList | null>(null);
 	let loadError = $state('');

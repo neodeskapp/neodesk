@@ -244,13 +244,8 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermDeviceView, PermDeviceConnect, PermDeviceEdit, PermDeviceConnectionMode,
 		PermRemoteTargetView, PermRemoteTargetConnect, PermRemoteTargetTest,
 		PermGuestCreate,
-		PermUserView,
-		PermAuditView, PermMetricsView,
-		PermCDAPView, PermCDAPCommand,
 		PermMeshPower,
 		PermChatSupport, PermChatTeam, PermChatAssign,
-		PermOrgManageDevices,
-		PermBillingView, PermBillingReports,
 		PermDeviceFieldsEdit,
 	}),
 	RoleViewer: buildPermMap([]string{

@@ -29,6 +29,7 @@
 	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { base, link } from '#lib/nav.ts';
 	import { redirectTarget } from '#lib/redirects.ts';
+	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { setPageTitle } from '#lib/shell/page.svelte.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import CountLine from '#lib/ui/CountLine.svelte';
@@ -49,6 +50,7 @@
 	import { REVEAL_EVENT } from '#lib/settings/reveal-event.ts';
 	import { MIN_QUERY, searchSettings, type SearchHit } from '#lib/settings/search.ts';
 	import {
+		TABS,
 		TAB_TITLE,
 		decodeHash,
 		hashTab,
@@ -89,7 +91,8 @@
 	const raw = $derived(page.url.searchParams.get('tab'));
 	const tab = $derived(parseTab(raw));
 	const canConfig = $derived(can('server.config'));
-	const allowed = $derived(tabAllowed(tab, canConfig));
+	const anyAllowed = $derived(TABS.some((id) => tabAllowed(id, can)));
+	const allowed = $derived(tabAllowed(tab, can));
 	const title = $derived(t(TAB_TITLE[tab]));
 	const desc = $derived(t(tabDescKey(tab, canConfig)));
 
@@ -106,6 +109,7 @@
 
 	// An unknown ?tab= is General: say so in the URL, so the sidebar and breadcrumb agree
 	$effect(() => {
+		if (!anyAllowed) return;
 		const r = raw;
 		const name = tab;
 		if (r === null || r === name) return;
@@ -114,7 +118,7 @@
 
 	// A tab this person may not open is not in their sidebar: name it in the breadcrumb
 	$effect(() => {
-		setPageTitle(allowed ? null : title);
+		setPageTitle(!anyAllowed || allowed ? null : title);
 	});
 
 	/* ── Links into the page: #<tab>, #server, #<element-id> ── */
@@ -137,7 +141,7 @@
 		if (
 			owner &&
 			owner !== current &&
-			placeAllowed(owner, canConfig, {
+			placeAllowed(owner, can, {
 				admin: isAdminRole(session.user?.role),
 				superAdmin: session.isSuperAdmin
 			})
@@ -159,6 +163,7 @@
 	}
 
 	$effect(() => {
+		if (!anyAllowed) return;
 		const hash = page.url.hash;
 		const current = tab;
 		untrack(() => void followHash(hash, current));
@@ -287,6 +292,9 @@
 	});
 </script>
 
+{#if !anyAllowed}
+	<NoAccess />
+{:else}
 <div class={['page', 'settings-page']} data-current-tab={tab}>
 	<div class="page-head">
 		<h1>{title}</h1>
@@ -339,6 +347,7 @@
 		{/key}
 	{/if}
 </div>
+{/if}
 
 <style>
 	.settings-page:not(.is-wide) {

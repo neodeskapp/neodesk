@@ -143,8 +143,15 @@ func TestEveryRouteNeedsASession(t *testing.T) {
 	w := newWorld(t, map[string]string{"id_ed25519.pub": validKey, ".api_key": apiKey}, nil)
 	for _, route := range routes {
 		want(t, route, w.get("", route), 401, signedOut)
-		if rec := w.get("viewer", route); rec.Code != 200 {
-			t.Errorf("%s as viewer: %d %s", route, rec.Code, rec.Body.String())
+		for _, role := range []string{"guest_issuer", "viewer", "operator"} {
+			if rec := w.get(role, route); rec.Code != 403 {
+				t.Errorf("%s as %s: %d %s, want 403", route, role, rec.Code, rec.Body.String())
+			}
+		}
+		for _, role := range []string{"server_admin", "global_admin", "super_admin", "admin"} {
+			if rec := w.get(role, route); rec.Code != 200 {
+				t.Errorf("%s as %s: %d %s", route, role, rec.Code, rec.Body.String())
+			}
 		}
 	}
 	// Nobody signed in gets as far as the permission check of the full key
@@ -153,7 +160,7 @@ func TestEveryRouteNeedsASession(t *testing.T) {
 
 func TestPublicKey(t *testing.T) {
 	w := newWorld(t, map[string]string{"id_ed25519.pub": "  " + validKey + "\n"}, nil)
-	want(t, "from the file", w.get("viewer", "/api/keys/public"), 200, `{"success":true,"data":{"key":"`+validKey+`"}}`)
+	want(t, "from the file", w.get("server_admin", "/api/keys/public"), 200, `{"success":true,"data":{"key":"`+validKey+`"}}`)
 	if w.asked.Load() != 0 {
 		t.Error("the server was asked although the key file is valid")
 	}
@@ -161,15 +168,15 @@ func TestPublicKey(t *testing.T) {
 	// Without a valid key file the server's own key is the answer
 	w = newWorld(t, map[string]string{"id_ed25519.pub": "YOUR_PUBLIC_KEY"}, nil)
 	w.serverKey = validKey
-	want(t, "from the server", w.get("viewer", "/api/keys/public"), 200, `{"success":true,"data":{"key":"`+validKey+`"}}`)
+	want(t, "from the server", w.get("server_admin", "/api/keys/public"), 200, `{"success":true,"data":{"key":"`+validKey+`"}}`)
 	if w.asked.Load() != 1 {
 		t.Errorf("the server was asked %d times, want once", w.asked.Load())
 	}
 
 	w = newWorld(t, nil, nil)
-	want(t, "no key anywhere", w.get("viewer", "/api/keys/public"), 404, `{"success":false,"error":"Key not found"}`)
+	want(t, "no key anywhere", w.get("server_admin", "/api/keys/public"), 404, `{"success":false,"error":"Key not found"}`)
 	w.serverKey = "not a key"
-	want(t, "the server has no valid key", w.get("viewer", "/api/keys/public"), 404, `{"success":false,"error":"Key not found"}`)
+	want(t, "the server has no valid key", w.get("server_admin", "/api/keys/public"), 404, `{"success":false,"error":"Key not found"}`)
 }
 
 func TestNotFoundSpeaksTheRequestLanguage(t *testing.T) {
@@ -177,7 +184,7 @@ func TestNotFoundSpeaksTheRequestLanguage(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/api/keys/api", nil)
 	req = kit.Begin(req, httpx.TrustProxy{}, w.bundle)
 	kit.SetLanguage(req, "de")
-	kit.SetAccess(req, &access.Context{UserID: 7, HasUser: true, Role: "viewer"})
+	kit.SetAccess(req, &access.Context{UserID: 7, HasUser: true, Role: "server_admin"})
 	rec := httptest.NewRecorder()
 	w.router.Serve(rec, req)
 	want(t, "German", rec, 404, `{"success":false,"error":"`+w.bundle.T("de", "keys.api_not_found", nil)+`"}`)
@@ -188,7 +195,7 @@ func TestNotFoundSpeaksTheRequestLanguage(t *testing.T) {
 
 func TestDownload(t *testing.T) {
 	w := newWorld(t, map[string]string{"id_ed25519.pub": validKey + "\n"}, nil)
-	rec := w.get("viewer", "/api/keys/public/download")
+	rec := w.get("server_admin", "/api/keys/public/download")
 	want(t, "download", rec, 200, validKey)
 	h := rec.Header()
 	if h.Get("Content-Type") != "text/plain; charset=utf-8" || h.Get("Content-Disposition") != `attachment; filename="id_ed25519.pub"` {
@@ -197,15 +204,15 @@ func TestDownload(t *testing.T) {
 	if h.Get("ETag") != httpx.ETag([]byte(validKey)) {
 		t.Errorf("ETag = %q", h.Get("ETag"))
 	}
-	if rec := w.get("viewer", "/api/keys/public/download", "If-None-Match", h.Get("ETag")); rec.Code != 304 || rec.Body.Len() != 0 {
+	if rec := w.get("server_admin", "/api/keys/public/download", "If-None-Match", h.Get("ETag")); rec.Code != 304 || rec.Body.Len() != 0 {
 		t.Errorf("same tag again: %d %q", rec.Code, rec.Body.String())
 	}
-	if rec := w.do(http.MethodHead, "viewer", "/api/keys/public/download"); rec.Code != 200 || rec.Body.Len() != 0 || rec.Header().Get("Content-Length") != "44" {
+	if rec := w.do(http.MethodHead, "server_admin", "/api/keys/public/download"); rec.Code != 200 || rec.Body.Len() != 0 || rec.Header().Get("Content-Length") != "44" {
 		t.Errorf("HEAD: %d %q %v", rec.Code, rec.Body.String(), rec.Header())
 	}
 
 	w = newWorld(t, nil, nil)
-	rec = w.get("viewer", "/api/keys/public/download")
+	rec = w.get("server_admin", "/api/keys/public/download")
 	want(t, "no key", rec, 404, `{"success":false,"error":"Key not found"}`)
 	if rec.Header().Get("Content-Disposition") != "" {
 		t.Error("a refusal is sent as a download")
@@ -217,8 +224,13 @@ func TestAPIKey(t *testing.T) {
 	masked := `{"success":true,"data":{"key":"0123****cdef","masked":true}}`
 	full := `{"success":true,"data":{"key":"` + apiKey + `","masked":false}}`
 	denied := `{"success":false,"error":"Permission denied: only a super admin can see the whole API key"}`
+	enrollDenied := `{"success":false,"error":"Permission denied: enrollment.manage or enrollment.approve"}`
 
-	for _, role := range []string{"guest_issuer", "viewer", "operator", "global_admin", "server_admin", "super_admin", "admin"} {
+	for _, role := range []string{"guest_issuer", "viewer", "operator"} {
+		want(t, role+" masked", w.get(role, "/api/keys/api"), 403, enrollDenied)
+		want(t, role+" full", w.get(role, "/api/keys/api?show=true"), 403, enrollDenied)
+	}
+	for _, role := range []string{"global_admin", "server_admin", "super_admin", "admin"} {
 		want(t, role+" masked", w.get(role, "/api/keys/api"), 200, masked)
 	}
 	// The whole key acts as an administrator on the API: only the roles
@@ -227,16 +239,16 @@ func TestAPIKey(t *testing.T) {
 	for _, role := range []string{"super_admin", "admin"} {
 		want(t, role+" full", w.get(role, "/api/keys/api?show=true"), 200, full)
 	}
-	for _, role := range []string{"guest_issuer", "viewer", "operator", "global_admin", "server_admin"} {
+	for _, role := range []string{"global_admin", "server_admin"} {
 		want(t, role+" full", w.get(role, "/api/keys/api?show=true"), 403, denied)
 	}
 
 	// Only the text "true", given once, asks for the full key
 	for _, query := range []string{"show=false", "show=TRUE", "show=1", "show=", "show", "show=true&show=true", "show[]=true", "show%5Bx%5D=true", "other=true"} {
-		want(t, query, w.get("viewer", "/api/keys/api?"+query), 200, masked)
+		want(t, query, w.get("server_admin", "/api/keys/api?"+query), 200, masked)
 		want(t, query+" as admin", w.get("admin", "/api/keys/api?"+query), 200, masked)
 	}
-	want(t, "encoded", w.get("viewer", "/api/keys/api?%73how=%74rue"), 403, denied)
+	want(t, "encoded", w.get("server_admin", "/api/keys/api?%73how=%74rue"), 403, denied)
 	want(t, "among others", w.get("admin", "/api/keys/api?a=1&show=true&b=2"), 200, full)
 }
 
@@ -246,14 +258,14 @@ func TestAPIKeyThatIsMissingOrEmpty(t *testing.T) {
 	want(t, "no file", w.get("admin", "/api/keys/api"), 404, notFound)
 	want(t, "no file, full", w.get("admin", "/api/keys/api?show=true"), 404, notFound)
 	// The permission is checked before the file is read
-	want(t, "no file, full, viewer", w.get("viewer", "/api/keys/api?show=true"), 403, `{"success":false,"error":"Permission denied: only a super admin can see the whole API key"}`)
+	want(t, "no file, full, server_admin", w.get("server_admin", "/api/keys/api?show=true"), 403, `{"success":false,"error":"Permission denied: only a super admin can see the whole API key"}`)
 
 	w = newWorld(t, map[string]string{".api_key": " \n"}, nil)
 	want(t, "empty file", w.get("admin", "/api/keys/api"), 404, notFound)
 
 	// A short key shows at most a quarter at each end (BUGS SI4)
 	w = newWorld(t, map[string]string{".api_key": "12345678"}, nil)
-	want(t, "short key", w.get("viewer", "/api/keys/api"), 200, `{"success":true,"data":{"key":"12****78","masked":true}}`)
+	want(t, "short key", w.get("server_admin", "/api/keys/api"), 200, `{"success":true,"data":{"key":"12****78","masked":true}}`)
 }
 
 func TestServerInfo(t *testing.T) {
@@ -261,26 +273,26 @@ func TestServerInfo(t *testing.T) {
 	// The configured API address is on loopback, so the request's own host
 	// is given out (BUGS SI2). A host asked for keeps its letter case and
 	// loses its port.
-	want(t, "default", w.get("viewer", "/api/keys/server-info"), 200,
+	want(t, "default", w.get("server_admin", "/api/keys/server-info"), 200,
 		`{"success":true,"data":{"server_id":"console.test","relay_server":"console.test:21117","api_url":"http://console.test:21114","api_key_masked":"0123****cdef",`+
 			`"endpoint_sources":{"host":"request","relay":"request","api":"request"},"env_override_active":false}}`)
-	want(t, "a host asked for", w.get("viewer", "/api/keys/server-info?host=Console.Example.org:5000"), 200,
+	want(t, "a host asked for", w.get("server_admin", "/api/keys/server-info?host=Console.Example.org:5000"), 200,
 		`{"success":true,"data":{"server_id":"Console.Example.org","relay_server":"Console.Example.org:21117","api_url":"http://Console.Example.org:21114","api_key_masked":"0123****cdef",`+
 			`"endpoint_sources":{"host":"query","relay":"query","api":"query"},"env_override_active":false}}`)
 	for _, query := range []string{"host=a.example&host=b.example", "host[]=a.example", "host%5Bx%5D=a.example", "host=not%20a%20host", "host="} {
-		rec := w.get("viewer", "/api/keys/server-info?"+query)
+		rec := w.get("server_admin", "/api/keys/server-info?"+query)
 		if !strings.Contains(rec.Body.String(), `"server_id":"console.test"`) || !strings.Contains(rec.Body.String(), `"host":"request"`) {
 			t.Errorf("%s: %s", query, rec.Body.String())
 		}
 	}
 
 	w = newWorld(t, nil, map[string]string{"PUBLIC_SERVER_ID": "id.example.org", "PUBLIC_RELAY_SERVER": "relay.example.org"})
-	want(t, "public endpoints and no key", w.get("viewer", "/api/keys/server-info?host=other.example.org"), 200,
+	want(t, "public endpoints and no key", w.get("server_admin", "/api/keys/server-info?host=other.example.org"), 200,
 		`{"success":true,"data":{"server_id":"id.example.org","relay_server":"relay.example.org:21117","api_url":"http://id.example.org:21114","api_key_masked":"`+bullets+`",`+
 			`"endpoint_sources":{"host":"env","relay":"env","api":"derived"},"env_override_active":true}}`)
 
 	w = newWorld(t, map[string]string{".api_key": ""}, nil)
-	if rec := w.get("viewer", "/api/keys/server-info"); !strings.Contains(rec.Body.String(), `"api_key_masked":"`+bullets+`"`) {
+	if rec := w.get("server_admin", "/api/keys/server-info"); !strings.Contains(rec.Body.String(), `"api_key_masked":"`+bullets+`"`) {
 		t.Errorf("empty key file: %s", rec.Body.String())
 	}
 }
@@ -291,25 +303,25 @@ func TestConfigQR(t *testing.T) {
 		// The request's host, since the configured API address is on
 		// loopback (BUGS SI2)
 		payload := serverinfo.ConfigPayload{Host: "console.test", Relay: "console.test:21117", API: "http://console.test:21114", Key: validKey}
-		want(t, route, w.get("viewer", route), 200,
+		want(t, route, w.get("server_admin", route), 200,
 			`{"success":true,"data":{"qr":"qr:`+serverinfo.EncodeRustDeskConfigURI(payload)+`","server_id":"console.test","relay_server":"console.test:21117",`+
 				`"api_url":"http://console.test:21114","phone_unreachable_host":false}}`)
 
 		payload = serverinfo.ConfigPayload{Host: "desk.example.org", Relay: "desk.example.org:21117", API: "http://desk.example.org:21114", Key: validKey}
-		want(t, route+" for a host", w.get("viewer", route+"?host=desk.example.org"), 200,
+		want(t, route+" for a host", w.get("server_admin", route+"?host=desk.example.org"), 200,
 			`{"success":true,"data":{"qr":"qr:`+serverinfo.EncodeRustDeskConfigURI(payload)+`","server_id":"desk.example.org","relay_server":"desk.example.org:21117",`+
 				`"api_url":"http://desk.example.org:21114","phone_unreachable_host":false}}`)
-		if rec := w.get("viewer", route+"?host=Printer.LOCAL"); !strings.Contains(rec.Body.String(), `"server_id":"Printer.LOCAL"`) || !strings.Contains(rec.Body.String(), `"phone_unreachable_host":true`) {
+		if rec := w.get("server_admin", route+"?host=Printer.LOCAL"); !strings.Contains(rec.Body.String(), `"server_id":"Printer.LOCAL"`) || !strings.Contains(rec.Body.String(), `"phone_unreachable_host":true`) {
 			t.Errorf("%s for a .local name: %s", route, rec.Body.String())
 		}
 
 		// A relay of its own is named beside the host
 		w = newWorld(t, map[string]string{"id_ed25519.pub": validKey}, map[string]string{"PUBLIC_RELAY_SERVER": "relay.example.org"})
-		if rec := w.get("viewer", route); !strings.Contains(rec.Body.String(), `"server_id":"console.test","relay_server":"relay.example.org:21117","api_url":"http://console.test:21114"`) {
+		if rec := w.get("server_admin", route); !strings.Contains(rec.Body.String(), `"server_id":"console.test","relay_server":"relay.example.org:21117","api_url":"http://console.test:21114"`) {
 			t.Errorf("%s with a public relay: %s", route, rec.Body.String())
 		}
 
 		w = newWorld(t, nil, nil)
-		want(t, route+" without a key", w.get("viewer", route), 404, `{"success":false,"error":"Key not found"}`)
+		want(t, route+" without a key", w.get("server_admin", route), 404, `{"success":false,"error":"Key not found"}`)
 	}
 }

@@ -121,18 +121,18 @@ func TestRegistrationsAreGuardedAtBothMounts(t *testing.T) {
 func TestOrganizationsNeedUserView(t *testing.T) {
 	// viewer, operator, guest_issuer, global_admin, server_admin
 	checkRouteCases(t, []routeCase{
-		{"GET", "/api/panel/org", "user.view", [5]string{"guard", "ok", "guard", "ok", "ok"}},
-		{"GET", "/api/panel/org/1", "user.view", [5]string{"guard", "ok", "guard", "ok", "ok"}},
-		{"GET", "/api/panel/org/1/devices", "user.view", [5]string{"guard", "ok", "guard", "ok", "ok"}},
-		{"GET", "/api/panel/org/1/settings", "user.view", [5]string{"guard", "ok", "guard", "ok", "ok"}},
-		{"GET", "/api/panel/org/1/address-book", "user.view", [5]string{"guard", "ok", "guard", "ok", "ok"}},
-		{"GET", "/api/panel/org/1/device-groups", "user.view", [5]string{"guard", "ok", "guard", "ok", "ok"}},
-		{"GET", "/api/panel/org/1/peer-credentials", "org.manage_devices", [5]string{"guard", "ok", "guard", "ok", "route"}},
-		{"POST", "/api/panel/org/1/devices", "org.manage_devices", [5]string{"guard", "ok", "guard", "ok", "guard"}},
-		{"PUT", "/api/panel/org/1", "org.edit", [5]string{"guard", "route", "guard", "ok", "guard"}},
+		{"GET", "/api/panel/org", "user.view", [5]string{"guard", "guard", "guard", "ok", "ok"}},
+		{"GET", "/api/panel/org/1", "user.view", [5]string{"guard", "guard", "guard", "ok", "ok"}},
+		{"GET", "/api/panel/org/1/devices", "user.view", [5]string{"guard", "guard", "guard", "ok", "ok"}},
+		{"GET", "/api/panel/org/1/settings", "user.view", [5]string{"guard", "guard", "guard", "ok", "ok"}},
+		{"GET", "/api/panel/org/1/address-book", "user.view", [5]string{"guard", "guard", "guard", "ok", "ok"}},
+		{"GET", "/api/panel/org/1/device-groups", "user.view", [5]string{"guard", "guard", "guard", "ok", "ok"}},
+		{"GET", "/api/panel/org/1/peer-credentials", "org.manage_devices", [5]string{"guard", "guard", "guard", "ok", "route"}},
+		{"POST", "/api/panel/org/1/devices", "org.manage_devices", [5]string{"guard", "guard", "guard", "ok", "guard"}},
+		{"PUT", "/api/panel/org/1", "org.edit", [5]string{"guard", "guard", "guard", "ok", "guard"}},
 		{"GET", "/api/panel/cross-platform/protocols", "device.view", [5]string{"ok", "ok", "ok", "ok", "ok"}},
 		{"GET", "/api/panel/scaling/relays", "server.config", [5]string{"guard", "guard", "guard", "guard", "ok"}},
-		{"GET", "/api/panel/fleet/tasks", "org.manage_devices", [5]string{"guard", "ok", "guard", "ok", "guard"}},
+		{"GET", "/api/panel/fleet/tasks", "org.manage_devices", [5]string{"guard", "guard", "guard", "ok", "guard"}},
 		{"POST", "/api/chat/upload", "chat.support", [5]string{"ok", "ok", "guard", "ok", "guard"}},
 	})
 }
@@ -177,7 +177,7 @@ func TestSettingsReadsAreForEveryAccount(t *testing.T) {
 func TestSettingsAuditIsTheSecurityAuditsTrail(t *testing.T) {
 	// viewer, operator, guest_issuer, global_admin, server_admin
 	checkRouteCases(t, []routeCase{
-		{"GET", "/api/settings/audit", "audit.view", [5]string{"ok", "ok", "guard", "ok", "ok"}},
+		{"GET", "/api/settings/audit", "audit.view", [5]string{"ok", "guard", "guard", "ok", "ok"}},
 	})
 	c := &Context{UserID: 1, HasUser: true, Role: "super_admin", Policy: policyWith("security-audit", LevelNone)}
 	if got := c.Guard("GET", "/api/settings/audit"); got.Verdict != VerdictDenied || got.Section != "security-audit" {
@@ -194,7 +194,7 @@ func TestSecurityAuditRoutesAreGuarded(t *testing.T) {
 	// viewer, operator, guest_issuer, global_admin, server_admin
 	var cases []routeCase
 	for _, route := range []string{"overview", "events", "hardening", "vulnerabilities"} {
-		cases = append(cases, routeCase{"GET", "/api/panel/security-audit/" + route, "audit.view", [5]string{"ok", "ok", "guard", "ok", "ok"}})
+		cases = append(cases, routeCase{"GET", "/api/panel/security-audit/" + route, "audit.view", [5]string{"ok", "guard", "guard", "ok", "ok"}})
 	}
 	checkRouteCases(t, cases)
 	c := &Context{UserID: 1, HasUser: true, Role: "super_admin", Policy: policyWith("security-audit", LevelNone)}
@@ -210,11 +210,11 @@ func TestSecurityAuditRoutesAreGuarded(t *testing.T) {
 func TestReportsAskAuditView(t *testing.T) {
 	// viewer, operator, guest_issuer, global_admin, server_admin
 	checkRouteCases(t, []routeCase{
-		{"GET", "/api/reports/types", "audit.view", [5]string{"ok", "ok", "guard", "ok", "ok"}},
-		{"POST", "/api/reports/generate", "audit.view", [5]string{"ok", "ok", "guard", "ok", "ok"}},
-		{"POST", "/api/reports/generate/csv", "audit.view", [5]string{"ok", "ok", "guard", "ok", "ok"}},
-		{"POST", "/api/reports/save", "", [5]string{"ok", "ok", "guard", "ok", "ok"}},
-		{"DELETE", "/api/reports/saved/1", "", [5]string{"ok", "ok", "guard", "ok", "ok"}},
+		{"GET", "/api/reports/types", "audit.view", [5]string{"ok", "guard", "guard", "ok", "ok"}},
+		{"POST", "/api/reports/generate", "audit.view", [5]string{"ok", "guard", "guard", "ok", "ok"}},
+		{"POST", "/api/reports/generate/csv", "audit.view", [5]string{"ok", "guard", "guard", "ok", "ok"}},
+		{"POST", "/api/reports/save", "", [5]string{"ok", "guard", "guard", "ok", "ok"}},
+		{"DELETE", "/api/reports/saved/1", "", [5]string{"ok", "guard", "guard", "ok", "ok"}},
 	})
 	if got := PageRules(); len(got) == 0 || func() int {
 		n := 0
@@ -260,18 +260,18 @@ func TestOwnProfileIsForEveryAccount(t *testing.T) {
 		{"PUT", "/api/users/me/avatar", "", [5]string{"ok", "ok", "ok", "ok", "ok"}},
 		{"DELETE", "/api/users/me/avatar", "", [5]string{"ok", "ok", "ok", "ok", "ok"}},
 		{"GET", "/api/panel/access/effective", "", [5]string{"ok", "ok", "ok", "ok", "ok"}},
-		{"GET", "/api/users", "user.view", [5]string{"guard", "ok", "guard", "ok", "ok"}},
+		{"GET", "/api/users", "user.view", [5]string{"guard", "guard", "guard", "ok", "ok"}},
 	})
 }
 
-// PA3 (F4): network targets and status are read with device.view and
+// PA3 (F4): network targets and status are read with metrics.view and
 // changed with server.config; the four tools ask device.connect, as the
 // toolkit does. server_admin keeps no tools (DECISIONS A46).
 func TestNetworkReadsAndTools(t *testing.T) {
 	// viewer, operator, guest_issuer, global_admin, server_admin
 	checkRouteCases(t, []routeCase{
-		{"GET", "/api/network/targets", "device.view", [5]string{"ok", "ok", "ok", "ok", "ok"}},
-		{"GET", "/api/network/monitor/status", "device.view", [5]string{"ok", "ok", "ok", "ok", "ok"}},
+		{"GET", "/api/network/targets", "metrics.view", [5]string{"ok", "guard", "guard", "ok", "ok"}},
+		{"GET", "/api/network/monitor/status", "metrics.view", [5]string{"ok", "guard", "guard", "ok", "ok"}},
 		{"POST", "/api/network/targets", "server.config", [5]string{"guard", "guard", "guard", "guard", "ok"}},
 		{"POST", "/api/network/ping", "device.connect", [5]string{"guard", "ok", "guard", "ok", "guard"}},
 		{"POST", "/api/network/resolve", "device.connect", [5]string{"guard", "ok", "guard", "ok", "guard"}},
@@ -320,9 +320,9 @@ func TestDataGuardReadsAsItsRoutesSay(t *testing.T) {
 	checkRouteCases(t, []routeCase{
 		{"GET", "/api/dataguard/policies", "device.view", [5]string{"ok", "ok", "ok", "ok", "ok"}},
 		{"GET", "/api/dataguard/policies/1", "device.view", [5]string{"ok", "ok", "ok", "ok", "ok"}},
-		{"GET", "/api/dataguard/events", "audit.view", [5]string{"ok", "ok", "route", "ok", "ok"}},
-		{"GET", "/api/dataguard/stats", "audit.view", [5]string{"ok", "ok", "route", "ok", "ok"}},
-		{"GET", "/api/nd/stats", "audit.view", [5]string{"ok", "ok", "route", "ok", "ok"}},
+		{"GET", "/api/dataguard/events", "audit.view", [5]string{"ok", "route", "route", "ok", "ok"}},
+		{"GET", "/api/dataguard/stats", "audit.view", [5]string{"ok", "route", "route", "ok", "ok"}},
+		{"GET", "/api/nd/stats", "audit.view", [5]string{"ok", "route", "route", "ok", "ok"}},
 		{"POST", "/api/dataguard/policies", "server.config", [5]string{"guard", "guard", "guard", "guard", "ok"}},
 		{"PATCH", "/api/nd/policies/1", "server.config", [5]string{"guard", "guard", "guard", "guard", "ok"}},
 		{"DELETE", "/api/dataguard/policies/1", "server.config", [5]string{"guard", "guard", "guard", "guard", "ok"}},
@@ -357,17 +357,19 @@ func TestToolkitAsksDeviceConnect(t *testing.T) {
 	}
 }
 
-// PA3 (F11): an operator files work reports (billing.reports); the time
-// sync and clock settings are the server's and answer as their routes
-// say; the commercialization routes beside billing are guarded.
+// PA3 (F11): checking a device's billing status before connecting asks
+// device.connect; the time sync and clock settings are the server's and
+// answer as their routes say; the commercialization routes beside billing
+// are guarded.
 func TestCommercializationWritesAndTheClock(t *testing.T) {
 	// viewer, operator, guest_issuer, global_admin, server_admin
 	checkRouteCases(t, []routeCase{
-		{"POST", "/api/panel/billing/sessions/1/report", "billing.reports", [5]string{"guard", "ok", "guard", "ok", "guard"}},
-		{"POST", "/api/panel/billing/packages", "billing.manage", [5]string{"guard", "route", "guard", "ok", "guard"}},
+		{"GET", "/api/panel/billing/check", "device.connect", [5]string{"route", "ok", "route", "ok", "route"}},
+		{"POST", "/api/panel/billing/sessions/1/report", "billing.reports", [5]string{"guard", "guard", "guard", "ok", "guard"}},
+		{"POST", "/api/panel/billing/packages", "billing.manage", [5]string{"guard", "guard", "guard", "ok", "guard"}},
 		{"POST", "/api/panel/billing/timesync/check", "server.config", [5]string{"route", "route", "route", "route", "ok"}},
 		{"PUT", "/api/panel/billing/clock/settings", "server.config", [5]string{"route", "route", "route", "route", "ok"}},
-		{"GET", "/api/panel/commercialization/plans", "billing.view", [5]string{"guard", "ok", "guard", "ok", "guard"}},
+		{"GET", "/api/panel/commercialization/plans", "billing.view", [5]string{"guard", "guard", "guard", "ok", "guard"}},
 	})
 }
 

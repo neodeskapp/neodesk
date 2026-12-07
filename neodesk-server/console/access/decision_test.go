@@ -139,8 +139,8 @@ func TestRequirePermission(t *testing.T) {
 		t.Errorf("server_admin: %+v", d)
 	}
 
-	// Reports need audit.view: guest issuers and pro accounts are refused.
-	for role, pass := range map[string]bool{"viewer": true, "operator": true, "server_admin": true, "guest_issuer": false, "pro": false} {
+	// Reports need audit.view: operators, guest issuers and pro accounts are refused.
+	for role, pass := range map[string]bool{"viewer": true, "operator": false, "server_admin": true, "guest_issuer": false, "pro": false} {
 		if d := signedIn(role).RequirePermission("audit.view", "/api/reports/types"); d.Passed() != pass {
 			t.Errorf("%s and audit.view: passed %v, want %v", role, d.Passed(), pass)
 		}
@@ -181,14 +181,14 @@ func TestRequirePermission(t *testing.T) {
 }
 
 func TestRequireAnyPermission(t *testing.T) {
-	if d := signedIn("operator").RequireAnyPermission("user.edit", "user.view"); !d.Passed() {
-		t.Errorf("operator has user.view: %+v", d)
+	if d := signedIn("operator").RequireAnyPermission("device.delete", "device.edit"); !d.Passed() {
+		t.Errorf("operator has device.edit: %+v", d)
 	}
-	wantJSON(t, "viewer has neither", signedIn("viewer").RequireAnyPermission("user.edit", "user.view"), 403,
-		`{"success":false,"error":"Permission denied: user.edit or user.view"}`)
+	wantJSON(t, "viewer has neither", signedIn("viewer").RequireAnyPermission("device.delete", "device.edit"), 403,
+		`{"success":false,"error":"Permission denied: device.delete or device.edit"}`)
 	failed := signedIn("operator")
 	failed.Loaded, failed.PermissionErr = true, errors.New("lookup failed")
-	wantJSON(t, "failed lookup", failed.RequireAnyPermission("user.edit", "user.view"), 503,
+	wantJSON(t, "failed lookup", failed.RequireAnyPermission("device.delete", "device.edit"), 503,
 		`{"success":false,"error":"Permission service unavailable","code":"permission_service_unavailable"}`)
 }
 

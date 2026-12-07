@@ -127,7 +127,9 @@ var RouteRules = []Rule{
 	{Prefix: "/api/network/http", Section: "toolkit"},
 	{Prefix: "/api/network/resolve", Section: "toolkit"},
 	// The server's clock, which the billing page and the system settings
-	// read; the routes check their permissions themselves.
+	// read, and checking a device's billing status before connecting; the
+	// routes check their permissions themselves.
+	{Prefix: "/api/panel/billing/check"},
 	{Prefix: "/api/panel/billing/timesync"},
 	{Prefix: "/api/panel/billing/clock"},
 	{Prefix: "/api/panel/commercialization", Section: "commercialization"},
@@ -151,9 +153,9 @@ var RouteRules = []Rule{
 	// step 9 of L494) belong to the sections of their old addresses.
 	{Prefix: "/security-checks", Section: "security-audit"},
 	{Prefix: "/billing", Section: "commercialization"},
-	// Devices › Add computers (plan step 8) is below /devices but for every
-	// account: Manual setup needs a session only, the other tabs and their
-	// calls ask their own permissions.
+	// Devices › Add computers is below /devices; its tabs ask their own
+	// enrollment or admin permissions, so the page is not bound to the
+	// devices section.
 	{Prefix: "/devices/add"},
 	// Where each server setting's value comes from, for the settings
 	// pages (GET /api/panel/settings/sources).

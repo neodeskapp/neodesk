@@ -170,6 +170,7 @@ func checkDecision(t *testing.T, label func() string, d Decision, want nodeOutco
 }
 
 func TestOracleRoleHasPermission(t *testing.T) {
+	withNodeOperatorPerms(t)
 	var v struct {
 		Roles        []string          `json:"roles"`
 		Permissions  []string          `json:"permissions"`
@@ -391,6 +392,7 @@ func TestOracleGuard(t *testing.T) {
 }
 
 func TestOracleRequestHasPermission(t *testing.T) {
+	withNodeOperatorPerms(t)
 	var v struct {
 		Roles           []*string `json:"roles"`
 		Sections        []*string `json:"sections"`
@@ -974,6 +976,7 @@ func catalogKeys() []string {
 }
 
 func TestOracleBootstrap(t *testing.T) {
+	withNodeOperatorPerms(t)
 	var v struct {
 		Cases []struct {
 			Role      string           `json:"role"`

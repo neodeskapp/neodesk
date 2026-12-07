@@ -18,7 +18,7 @@ import (
 //	GET  /api/device-fields/tag-conversion   the tag groups with proposed fields, devices, values and conflicts
 //	POST /api/device-fields/tag-conversion   {fields: [{name, key, label}]} create the fields and set the values
 //
-// Both need a server-level role with device.fields_edit.
+// Both need server.config.
 
 // tagGroups reads the tags of the devices the account sees and groups
 // them, with the fields that exist.

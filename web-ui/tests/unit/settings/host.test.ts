@@ -27,11 +27,12 @@ describe('settings tabs in the URL', () => {
 		expect(parseTab('__proto__')).toBe('general');
 	});
 
-	test('the server-wide tabs need server.config; General, Appearance and Branding are for everyone', () => {
-		// Sign-in keeps only what applies to everyone: your own part is on Your account
+	test('every settings tab needs a permission: server.config, branding.edit or recording.manage', () => {
 		expect([...ADMIN_TABS].sort()).toEqual([
 			'auth',
+			'device-fields',
 			'email',
+			'general',
 			'integrations',
 			'joining',
 			'ldap',
@@ -41,13 +42,17 @@ describe('settings tabs in the URL', () => {
 			'time'
 		]);
 		for (const tab of TABS) expect(tabAllowed(tab, true)).toBe(true);
-		expect(tabAllowed('general', false)).toBe(true);
-		expect(tabAllowed('branding', false)).toBe(true);
-		expect(tabAllowed('brand', false)).toBe(true);
-		expect(tabAllowed('auth', false)).toBe(false);
-		expect(tabAllowed('email', false)).toBe(false);
-		expect(tabAllowed('time', false)).toBe(false);
-		expect(tabAllowed('integrations', false)).toBe(false);
+		for (const tab of TABS) expect(tabAllowed(tab, false)).toBe(false);
+		const brandingOnly = (p: string) => p === 'branding.edit';
+		expect(tabAllowed('branding', brandingOnly)).toBe(true);
+		expect(tabAllowed('brand', brandingOnly)).toBe(true);
+		expect(tabAllowed('general', brandingOnly)).toBe(false);
+		expect(tabAllowed('device-fields', brandingOnly)).toBe(false);
+		const recordingsOnly = (p: string) => p === 'recording.manage';
+		expect(tabAllowed('recordings', recordingsOnly)).toBe(true);
+		expect(tabAllowed('general', recordingsOnly)).toBe(false);
+		// Editing values on a device does not open Settings › Device fields
+		expect(tabAllowed('device-fields', (p) => p === 'device.fields_edit')).toBe(false);
 	});
 
 	test('General has no ?tab=, the others keep the old names', () => {
@@ -182,9 +187,12 @@ describe('settings search', () => {
 	});
 
 	test('people without server.config do not find what they cannot see', () => {
-		expect(searchSettings('server', { t, can: viewer, current: 'general' }, ROWS).map((h) => h.id)).toEqual([
-			'go-server-version'
-		]);
+		expect(searchSettings('server', { t, can: viewer, current: 'general' }, ROWS)).toEqual([]);
+		expect(
+			searchSettings('footer', { t, can: (p) => p === 'branding.edit', current: 'branding' }, ROWS).map(
+				(h) => h.id
+			)
+		).toEqual(['footer-text']);
 		expect(visibleRows(viewer, ROWS).some((r) => r[5] !== '')).toBe(false);
 	});
 

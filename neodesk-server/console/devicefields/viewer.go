@@ -60,18 +60,18 @@ func (v *Viewer) Sees(f *Field) bool {
 // Manages reports whether the viewer may define fields of the
 // organization orgID ("" for the whole server).
 func (v *Viewer) Manages(orgID string) bool {
-	if v == nil || !v.Edit {
+	if v == nil {
 		return false
 	}
 	if v.ManageServer {
 		return true
 	}
-	return orgID != "" && v.ManagedOrgs[orgID]
+	return v.Edit && orgID != "" && v.ManagedOrgs[orgID]
 }
 
 // ManagesAny reports whether the viewer may define any field.
 func (v *Viewer) ManagesAny() bool {
-	return v != nil && v.Edit && (v.ManageServer || len(v.ManagedOrgs) > 0)
+	return v != nil && (v.ManageServer || (v.Edit && len(v.ManagedOrgs) > 0))
 }
 
 // Memberships reads the organizations an account is a member of, and

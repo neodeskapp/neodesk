@@ -33,7 +33,9 @@
 	import { openDeviceAt } from '#lib/devices/panel.svelte.ts';
 	import { formatBytes, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
+	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
@@ -47,6 +49,8 @@
 	import Toolbar from '#lib/ui/Toolbar.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 	import { ICONS } from '#lib/util/display.ts';
+
+	const allowed = $derived(can('metrics.view'));
 
 	/* ── Data ── */
 
@@ -84,10 +88,11 @@
 	}
 
 	$effect(() => {
+		if (!allowed) return;
 		untrack(() => void load());
 		return () => inflight?.abort();
 	});
-	$effect(() => onRefresh(() => void load()));
+	$effect(() => (allowed ? onRefresh(() => void load()) : undefined));
 
 	/* ── Search ── */
 
@@ -216,6 +221,9 @@
 
 {#snippet updatedCell(r: InventoryRow)}<Time value={updatedAt(r)} />{/snippet}
 
+{#if !allowed}
+	<NoAccess />
+{:else}
 <div class="page page-wide inventory-page">
 	<div class="page-head">
 		<h1>{t('nav.inventory')}</h1>
@@ -355,6 +363,7 @@
 		{/if}
 	</div>
 </div>
+{/if}
 
 <style>
 	.count {

@@ -34,6 +34,7 @@
 	import Companion from '#lib/devices-area/add/Companion.svelte';
 	import SilentInstall from '#lib/devices-area/add/SilentInstall.svelte';
 	import HeadlessServer from '#lib/devices-area/add/HeadlessServer.svelte';
+	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import Tabs from '#lib/ui/Tabs.svelte';
 
@@ -54,6 +55,7 @@
 
 	// The address names the tab that shows, also when it asked for one the account doesn't have
 	$effect(() => {
+		if (!tabs.length) return;
 		const raw = page.url.searchParams.get('tab');
 		untrack(() => {
 			const wanted = pickAddTab(raw, tabs);
@@ -70,6 +72,9 @@
 	const items = $derived(tabs.map((id) => ({ id, label: t(ADD_TAB_TITLE[id]) })));
 </script>
 
+{#if !tabs.length}
+	<NoAccess />
+{:else}
 <div class="page page-wide devices-add-page" data-tab={tab}>
 	<div class="page-head">
 		<h1>{title}</h1>
@@ -98,6 +103,7 @@
 		{/snippet}
 	</Tabs>
 </div>
+{/if}
 
 <style>
 	.devices-add-page :global(.add-tab) {

@@ -58,8 +58,8 @@ const NEEDS: Readonly<Record<AddTab, (c: AddTabContext) => boolean>> = {
 	'silent-install': (c) => c.can('enrollment.manage'),
 	// A server without a desktop joins with an invite link (A282)
 	server: (c) => c.can('enrollment.approve'),
-	// The values a client needs: a session is enough
-	manual: () => true
+	// The values a client needs: enrollment permission
+	manual: (c) => c.can('enrollment.manage') || c.can('enrollment.approve')
 };
 
 /** The tabs this account gets, in order */
