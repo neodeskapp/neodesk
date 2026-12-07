@@ -11,26 +11,30 @@
 | `data.neodesk.event.outcome` | String | `keyword` | Whether what the event describes succeeded. | All |
 | `data.neodesk.event.severity` | String | `keyword` | NeoDesk severity. Values are info, warning and critical. | All |
 | `data.neodesk.event.time` | String | `keyword` | When it happened. Wazuh's own timestamp is when the manager processed the event. | All |
-| `data.neodesk.event.origin` | String | `keyword` | The NeoDesk server wrote the event. The value is server. | All |
+| `data.neodesk.event.origin` | String | `keyword` | Who wrote the event: server for the NeoDesk server, device for the NeoDesk app in the device audit file. | All |
 | `data.neodesk.event.source` | String | `keyword` | The forwarded event comes from NeoDesk. The value is neodesk. | All |
 | `data.neodesk.event.subject` | String | `keyword` | What the event is about in a few words, as notification titles show it. | All |
-| `data.neodesk.event.reason` | String | `keyword` | Why it happened, such as why a session ended or was refused. | `device.id_changed`, `help_request.closed`, `session.ended`, `session.refused`, `security.*` |
+| `data.neodesk.event.reason` | String | `keyword` | Why it happened, such as why a session ended or was refused. | `device.id_changed`, `help_request.closed`, `session.ended`, `session.refused`, `security.*`, `client.*` |
 | `data.neodesk.event.truncated` | String | `keyword` | yes when NeoDesk cut text or omitted fields to stay within its size limits. | All |
 | `data.neodesk.event.message` | String | `keyword` | The text the event carries, such as the message of a workflow step. | `help_request.opened`, `ticket.changed`, `ticket.commented`, `chat.waiting`, `workflow.*`, `session.alarm`, `webhook.test` |
 | `data.neodesk.event.reported_by` | String | `keyword` | Who reported it. A device reports its own activity, and a relay node reports its own counts. | `session.file_transfer`, `session.alarm`, `security.relay_refused` |
 | `data.neodesk.event.suppressed` | Integer | `keyword` | Events of the same kind and address left out by a cap since the last one sent. | `session.refused`, `security.address_blocked`, `security.banned_device`, `security.key_mismatch`, `security.rate_limited`, `security.relay_refused`, `security.device_token_refused` |
 | `data.neodesk.event.summary` | String | `keyword` | yes on a rate-cap summary. The suppressed field gives the count. | `security.address_blocked`, `security.banned_device`, `security.key_mismatch`, `security.rate_limited`, `security.relay_refused`, `security.device_token_refused` |
 | `data.neodesk.event.nonce` | String | `keyword` | Random nonce on a delivery heartbeat, matched exactly in the indexer. | `integration.heartbeat` |
+| `data.neodesk.event.observed_by` | String | `keyword` | Device audit file: who saw the event, the privileged NeoDesk service itself or the app in the signed-in person's session (Linux and macOS), whose record the service took over and can't check. | `client.*` |
+| `data.neodesk.event.lost` | Integer | `keyword` | Device audit file: events the device couldn't write before this line (client.audit.dropped). | `client.audit.dropped` |
 | `data.neodesk.server.name` | String | `keyword` | Name of the NeoDesk server that sent the event. | All |
 | `data.neodesk.server.url` | String | `keyword` | Address of the NeoDesk console. | All |
 | `data.neodesk.server.version` | String | `keyword` | Version of the NeoDesk server. | All |
 | `data.neodesk.server.instance` | String | `keyword` | UUID of the NeoDesk installation. All nodes in the cluster share it. | All |
+| `data.neodesk.server.rendezvous` | String | `keyword` | Device audit file: the ID server the device is set to, a DNS name or an IP address (IPv6 in brackets) with an optional port. | `client.*` |
+| `data.neodesk.server.relay` | String | `keyword` | Device audit file: the relay server the device is set to, written like neodesk.server.rendezvous. | `client.*` |
 | `data.neodesk.org.id` | String | `keyword` | Id of the organization the event belongs to. | Events with an organization |
 | `data.neodesk.org.name` | String | `keyword` | Name of the organization. | Events with an organization |
 | `data.neodesk.actor.id` | String | `keyword` | ID of the account that acted, when the audit entry names one. | `audit.entry`, `signin.*` |
-| `data.neodesk.actor.name` | String | `keyword` | User name of the account that acted. | `alert.acknowledged`, `audit.entry`, `fleet.*`, `help_request.closed`, `session.started`, `session.ended`, `signin.*`, `webhook.test`, `workflow.*` |
+| `data.neodesk.actor.name` | String | `keyword` | User name of the account that acted. | `alert.acknowledged`, `audit.entry`, `fleet.*`, `help_request.closed`, `session.started`, `session.ended`, `signin.*`, `webhook.test`, `workflow.*`, `client.session.started` |
 | `data.neodesk.actor.full_name` | String | `keyword` | Display name of the account that acted. | None |
-| `data.neodesk.actor.kind` | String | `keyword` | Kind of actor, such as account, schedule or system. | `alert.acknowledged`, `audit.entry`, `device.join_requested`, `fleet.*`, `help_request.closed`, `session.started`, `session.ended`, `signin.*`, `webhook.test`, `workflow.*` |
+| `data.neodesk.actor.kind` | String | `keyword` | Kind of actor, such as account, schedule or system. | `alert.acknowledged`, `audit.entry`, `device.join_requested`, `fleet.*`, `help_request.closed`, `session.started`, `session.ended`, `signin.*`, `webhook.test`, `workflow.*`, `client.session.started` |
 | `data.neodesk.actor.ip` | String | `keyword` | Address the action came from. | `audit.entry`, `device.join_requested`, `signin.*`, `security.address_blocked`, `security.banned_device`, `security.key_mismatch`, `security.rate_limited`, `security.relay_refused`, `security.device_token_refused` |
 | `data.neodesk.actor.user_agent` | String | `keyword` | Browser or app that sent the request. | None |
 | `data.neodesk.device.id` | String | `keyword` | NeoDesk id of the device. | Events with a device |
@@ -43,19 +47,28 @@
 | `data.neodesk.device.link` | String | `keyword` | Address of the device in the NeoDesk console. | Events with a device |
 | `data.neodesk.device.fields.*` | String | `keyword` | Custom device field by key. Enable custom fields on the target to send unrestricted fields. | Events with a device |
 | `data.neodesk.device.previous_id` | String | `keyword` | The device's NeoDesk id before it changed, in device.id_changed. | `device.id_changed` |
-| `data.neodesk.session.id` | String | `keyword` | Id of the remote session. | `session.started`, `session.ended`, `quick_support.feedback` |
-| `data.neodesk.session.kind` | String | `keyword` | Session kind, such as remote, file or terminal. | `session.started`, `session.ended` |
+| `data.neodesk.device.product` | String | `keyword` | Device audit file: the app that wrote the line, NeoDesk Desktop, the Companion, an incoming-only support build or NeoDesk Headless. | `client.*` |
+| `data.neodesk.session.id` | String | `keyword` | Id of the remote session. | `session.started`, `session.ended`, `quick_support.feedback`, `client.*` |
+| `data.neodesk.session.kind` | String | `keyword` | Session kind, such as remote, file or terminal. | `session.started`, `session.ended`, `client.*` |
 | `data.neodesk.session.transport` | String | `keyword` | Requested transport. punch_hole tries a direct connection first. request_relay requests a relay. | `session.started`, `session.ended` |
 | `data.neodesk.session.relay` | String | `keyword` | Relay used by the session, if any. The end event gives the final value. | `session.started`, `session.ended` |
-| `data.neodesk.session.unattended` | String | `keyword` | yes for unattended access, no for attended access. NeoDesk omits the field when the state is unknown. | `session.started`, `session.ended` |
-| `data.neodesk.session.from_id` | String | `keyword` | NeoDesk ID of the device that started the session. The console web client has no device ID. | `session.*` |
-| `data.neodesk.session.from_name` | String | `keyword` | Name of the operator or device the session came from. | `session.started`, `session.ended`, `session.file_transfer`, `quick_support.feedback` |
-| `data.neodesk.session.from_ip` | String | `keyword` | Address of the operator's device. | `session.*` |
-| `data.neodesk.session.duration_s` | Integer | `keyword` | Length of the session in seconds, in the event of its end. | `session.ended` |
+| `data.neodesk.session.unattended` | String | `keyword` | yes for unattended access, no for attended access. NeoDesk omits the field when the state is unknown. | `session.started`, `session.ended`, `client.session.started` |
+| `data.neodesk.session.from_id` | String | `keyword` | NeoDesk ID of the device that started the session. The console web client has no device ID. | `session.*`, `client.*` |
+| `data.neodesk.session.from_name` | String | `keyword` | Name of the operator or device the session came from. | `session.started`, `session.ended`, `session.file_transfer`, `quick_support.feedback`, `client.*` |
+| `data.neodesk.session.from_ip` | String | `keyword` | Address of the operator's device. | `session.*`, `client.*` |
+| `data.neodesk.session.duration_s` | Integer | `keyword` | Length of the session in seconds, in the event of its end. | `session.ended`, `client.session.ended` |
 | `data.neodesk.session.recording_id` | String | `keyword` | Id of the session's recording. | `session.started`, `session.ended` |
 | `data.neodesk.session.rating` | String | `keyword` | The rating a quick support feedback gave, as text. | `quick_support.feedback` |
 | `data.neodesk.session.alarm` | String | `keyword` | What a device's alarm says it refused or saw, such as ip_not_allowed or session_scope_violation. | `session.alarm` |
 | `data.neodesk.session.feature` | String | `keyword` | The feature a policy switched off, for a session refused because of it. | `session.refused` |
+| `data.neodesk.session.ref` | String | `keyword` | Device audit file: the NeoDesk server's reference of the session (nds:...), when the server sent one. | `client.*` |
+| `data.neodesk.session.route` | String | `keyword` | Device audit file: how the session reached the device, through a relay, peer to peer after the ID server brought both sides together, or straight to the device's own port. | `client.*` |
+| `data.neodesk.session.rendezvous_server` | String | `keyword` | Device audit file: the ID server that brought the session, a DNS name or an IP address (IPv6 in brackets) with an optional port; absent for a direct session. | `client.*` |
+| `data.neodesk.session.relay_server` | String | `keyword` | Device audit file: the relay server of a relayed session, written like neodesk.session.rendezvous_server. | `client.*` |
+| `data.neodesk.session.control` | String | `keyword` | Device audit file: yes when the caller may use keyboard and mouse, no for view only. | `client.session.started` |
+| `data.neodesk.session.auth` | String | `keyword` | Device audit file: how the session was let in. | `client.session.started` |
+| `data.neodesk.session.second_factor` | String | `keyword` | Device audit file: the second factor the session gave. | `client.session.started` |
+| `data.neodesk.session.terminal_id` | String | `keyword` | Device audit file: number of the terminal within its session, as text. | `client.terminal.*` |
 | `data.neodesk.link` | String | `keyword` | Address in the NeoDesk console of what the event is about. | Events with a console link |
 | `data.neodesk.target_user.id` | String | `keyword` | Id of the account the action was about. | `audit.entry`, `signin.*` |
 | `data.neodesk.target_user.name` | String | `keyword` | User name of the account the action was about. | `audit.entry`, `signin.*` |
@@ -91,13 +104,17 @@
 | `data.neodesk.signin.method` | String | `keyword` | Sign-in method, such as password, ldap, oidc, saml or passkey. | `signin.*` |
 | `data.neodesk.signin.second_factor` | String | `keyword` | Second factor used or refused, such as totp, recovery or passkey. | `signin.*` |
 | `data.neodesk.signin.channel` | String | `keyword` | Sign-in channel. Values are console, client and operator. | `signin.*` |
-| `data.neodesk.file.name` | String | `keyword` | Name of the file transferred, when the policy allows file names. | `session.file_transfer` |
-| `data.neodesk.file.path` | String | `keyword` | Path of the file on the device, when the policy allows file names. | `session.file_transfer` |
-| `data.neodesk.file.direction` | String | `keyword` | upload (to the device) or download (from the device). | `session.file_transfer` |
-| `data.neodesk.file.size` | Integer | `keyword` | Size of the file in bytes. | `session.file_transfer` |
+| `data.neodesk.file.name` | String | `keyword` | Name of the file transferred, when the policy allows file names. | `session.file_transfer`, `client.file_transfer` |
+| `data.neodesk.file.path` | String | `keyword` | Path of the file on the device, when the policy allows file names. | `session.file_transfer`, `client.file_transfer` |
+| `data.neodesk.file.direction` | String | `keyword` | upload (to the device) or download (from the device). | `session.file_transfer`, `client.file_transfer` |
+| `data.neodesk.file.size` | Integer | `keyword` | Size of the file in bytes. | `session.file_transfer`, `client.file_transfer` |
 | `data.neodesk.file.sha256` | String | `keyword` | SHA-256 of the file, hex. | None |
-| `data.neodesk.file.count` | Integer | `keyword` | Number of files transferred. The size is their combined size when the device listed every file. | `session.file_transfer` |
+| `data.neodesk.file.count` | Integer | `keyword` | Number of files transferred. The size is their combined size when the device listed every file. | `session.file_transfer`, `client.file_transfer` |
 | `data.neodesk.security.claimed_id` | String | `keyword` | Device ID from the request that the server could not verify. | `security.address_blocked`, `security.banned_device`, `security.key_mismatch`, `security.rate_limited`, `security.join_request_waiting` |
 | `data.neodesk.security.count` | Integer | `keyword` | How often it happened where it is counted, such as device tokens refused in the window. | `security.relay_refused`, `security.device_token_refused` |
 | `data.neodesk.security.node_id` | String | `keyword` | Relay node that refused connections from other nodes. Its counts omit addresses. | `security.relay_refused` |
 | `data.neodesk.security.waiting_s` | Integer | `keyword` | How long a join request has waited, in seconds. | `security.join_request_waiting` |
+| `data.neodesk.change.setting` | String | `keyword` | Device audit file: the setting of the device that changed. | `client.unattended_changed`, `client.server_changed`, `client.audit_changed`, `client.response.released` |
+| `data.neodesk.change.action` | String | `keyword` | Device audit file: whether the setting was set, changed or removed. | `client.unattended_changed`, `client.server_changed`, `client.audit_changed`, `client.response.released` |
+| `data.neodesk.change.old` | String | `keyword` | Device audit file: the value before, as a host for a server, the mode's name, on or off for a switch, the parts released for the response state; never the permanent password. | `client.unattended_changed`, `client.server_changed`, `client.audit_changed`, `client.response.released` |
+| `data.neodesk.change.new` | String | `keyword` | Device audit file: the value after, written like neodesk.change.old. | `client.unattended_changed`, `client.server_changed`, `client.audit_changed` |

@@ -11,26 +11,30 @@
 | `data.neodesk.event.outcome` | Text | `keyword` | Ergebnis der Aktion. Mögliche Werte sind success, failure und unknown. | Alle |
 | `data.neodesk.event.severity` | Text | `keyword` | Schweregrad in NeoDesk. Mögliche Werte sind info, warning und critical. | Alle |
 | `data.neodesk.event.time` | Text | `keyword` | Zeit des Ereignisses in UTC mit Millisekunden. Wazuh setzt seinen eigenen Zeitstempel bei der Verarbeitung. | Alle |
-| `data.neodesk.event.origin` | Text | `keyword` | Der NeoDesk-Server hat das Ereignis erzeugt. Der Wert ist server. | Alle |
+| `data.neodesk.event.origin` | Text | `keyword` | Wer das Ereignis geschrieben hat: server für den NeoDesk-Server, device für die NeoDesk-App in der Audit-Datei des Geräts. | Alle |
 | `data.neodesk.event.source` | Text | `keyword` | Das gesendete Ereignis stammt aus NeoDesk. Der Wert ist neodesk. | Alle |
 | `data.neodesk.event.subject` | Text | `keyword` | Kurzer Betreff des Ereignisses. | Alle |
-| `data.neodesk.event.reason` | Text | `keyword` | Grund des Ereignisses, etwa für das Ende oder die Ablehnung einer Sitzung. | `device.id_changed`, `help_request.closed`, `session.ended`, `session.refused`, `security.*` |
+| `data.neodesk.event.reason` | Text | `keyword` | Grund des Ereignisses, etwa für das Ende oder die Ablehnung einer Sitzung. | `device.id_changed`, `help_request.closed`, `session.ended`, `session.refused`, `security.*`, `client.*` |
 | `data.neodesk.event.truncated` | Text | `keyword` | yes, wenn NeoDesk Text gekürzt oder Felder weggelassen hat, um die Größenlimits einzuhalten. | Alle |
 | `data.neodesk.event.message` | Text | `keyword` | Nachricht zum Ereignis, etwa der Text eines Workflow-Schritts. | `help_request.opened`, `ticket.changed`, `ticket.commented`, `chat.waiting`, `workflow.*`, `session.alarm`, `webhook.test` |
 | `data.neodesk.event.reported_by` | Text | `keyword` | Quelle der Meldung. Ein Gerät meldet seine eigenen Aktivitäten, ein Relay-Knoten seine eigenen Zähler. | `session.file_transfer`, `session.alarm`, `security.relay_refused` |
 | `data.neodesk.event.suppressed` | Ganzzahl | `keyword` | Anzahl ähnlicher Ereignisse, die NeoDesk seit der letzten Meldung wegen eines Limits ausgelassen hat. | `session.refused`, `security.address_blocked`, `security.banned_device`, `security.key_mismatch`, `security.rate_limited`, `security.relay_refused`, `security.device_token_refused` |
 | `data.neodesk.event.summary` | Text | `keyword` | yes bei einer Zusammenfassung ausgelassener Ereignisse. event.suppressed enthält ihre Anzahl. | `security.address_blocked`, `security.banned_device`, `security.key_mismatch`, `security.rate_limited`, `security.relay_refused`, `security.device_token_refused` |
 | `data.neodesk.event.nonce` | Text | `keyword` | Zufallswert des Testereignisses, nach dem NeoDesk im Indexer sucht. | `integration.heartbeat` |
+| `data.neodesk.event.observed_by` | Text | `keyword` | Audit-Datei des Geräts: wer das Ereignis gesehen hat, der NeoDesk-Dienst selbst (service) oder die App in der Sitzung der angemeldeten Person unter Linux und macOS (session_host). | `client.*` |
+| `data.neodesk.event.lost` | Ganzzahl | `keyword` | Audit-Datei des Geräts: Anzahl der Ereignisse, die das Gerät vor dieser Zeile nicht schreiben konnte. | `client.audit.dropped` |
 | `data.neodesk.server.name` | Text | `keyword` | Name des NeoDesk-Servers. | Alle |
 | `data.neodesk.server.url` | Text | `keyword` | Öffentliche Adresse der NeoDesk-Konsole. | Alle |
 | `data.neodesk.server.version` | Text | `keyword` | Version des NeoDesk-Servers. | Alle |
 | `data.neodesk.server.instance` | Text | `keyword` | UUID der NeoDesk-Installation. Alle Knoten im Cluster verwenden dieselbe ID. | Alle |
+| `data.neodesk.server.rendezvous` | Text | `keyword` | Audit-Datei des Geräts: ID-Server, auf den das Gerät eingestellt ist, als Hostname oder IP-Adresse mit optionalem Port. | `client.*` |
+| `data.neodesk.server.relay` | Text | `keyword` | Audit-Datei des Geräts: Relay-Server, auf den das Gerät eingestellt ist. | `client.*` |
 | `data.neodesk.org.id` | Text | `keyword` | ID der Organisation, zu der das Ereignis gehört. | Ereignisse mit Organisation |
 | `data.neodesk.org.name` | Text | `keyword` | Name der Organisation. | Ereignisse mit Organisation |
 | `data.neodesk.actor.id` | Text | `keyword` | ID des Kontos, das gehandelt hat, falls der Audit-Eintrag ein Konto nennt. | `audit.entry`, `signin.*` |
-| `data.neodesk.actor.name` | Text | `keyword` | Benutzername oder Name der Quelle der Aktion. | `alert.acknowledged`, `audit.entry`, `fleet.*`, `help_request.closed`, `session.started`, `session.ended`, `signin.*`, `webhook.test`, `workflow.*` |
+| `data.neodesk.actor.name` | Text | `keyword` | Benutzername oder Name der Quelle der Aktion. | `alert.acknowledged`, `audit.entry`, `fleet.*`, `help_request.closed`, `session.started`, `session.ended`, `signin.*`, `webhook.test`, `workflow.*`, `client.session.started` |
 | `data.neodesk.actor.full_name` | Text | `keyword` | Anzeigename des Kontos, das gehandelt hat. | Keine |
-| `data.neodesk.actor.kind` | Text | `keyword` | Art der Quelle, etwa account, schedule oder system. | `alert.acknowledged`, `audit.entry`, `device.join_requested`, `fleet.*`, `help_request.closed`, `session.started`, `session.ended`, `signin.*`, `webhook.test`, `workflow.*` |
+| `data.neodesk.actor.kind` | Text | `keyword` | Art der Quelle, etwa account, schedule oder system. | `alert.acknowledged`, `audit.entry`, `device.join_requested`, `fleet.*`, `help_request.closed`, `session.started`, `session.ended`, `signin.*`, `webhook.test`, `workflow.*`, `client.session.started` |
 | `data.neodesk.actor.ip` | Text | `keyword` | IP-Adresse, von der die Aktion ausging. | `audit.entry`, `device.join_requested`, `signin.*`, `security.address_blocked`, `security.banned_device`, `security.key_mismatch`, `security.rate_limited`, `security.relay_refused`, `security.device_token_refused` |
 | `data.neodesk.actor.user_agent` | Text | `keyword` | Browser oder App, die die Anfrage gesendet hat. | Keine |
 | `data.neodesk.device.id` | Text | `keyword` | NeoDesk-ID des Geräts. | Ereignisse mit Gerät |
@@ -43,19 +47,28 @@
 | `data.neodesk.device.link` | Text | `keyword` | Adresse des Geräts in der NeoDesk-Konsole. | Ereignisse mit Gerät |
 | `data.neodesk.device.fields.*` | Text | `keyword` | Benutzerdefiniertes Gerätefeld mit seinem Schlüssel. Wenn du benutzerdefinierte Felder aktivierst, sendet NeoDesk nur Felder ohne Zugriffsbeschränkung. | Ereignisse mit Gerät |
 | `data.neodesk.device.previous_id` | Text | `keyword` | Vorherige NeoDesk-ID des Geräts. | `device.id_changed` |
-| `data.neodesk.session.id` | Text | `keyword` | ID der Fernsitzung. | `session.started`, `session.ended`, `quick_support.feedback` |
-| `data.neodesk.session.kind` | Text | `keyword` | Sitzungsart wie remote, file oder terminal. | `session.started`, `session.ended` |
+| `data.neodesk.device.product` | Text | `keyword` | Audit-Datei des Geräts: die App, die die Zeile geschrieben hat (desktop, companion, support oder headless). | `client.*` |
+| `data.neodesk.session.id` | Text | `keyword` | ID der Fernsitzung. | `session.started`, `session.ended`, `quick_support.feedback`, `client.*` |
+| `data.neodesk.session.kind` | Text | `keyword` | Sitzungsart wie remote, file oder terminal. | `session.started`, `session.ended`, `client.*` |
 | `data.neodesk.session.transport` | Text | `keyword` | Angeforderte Verbindung. punch_hole versucht zuerst eine Direktverbindung, request_relay fordert ein Relay an. | `session.started`, `session.ended` |
 | `data.neodesk.session.relay` | Text | `keyword` | Verwendetes Relay. Beim Sitzungsende steht hier der endgültige Wert. | `session.started`, `session.ended` |
-| `data.neodesk.session.unattended` | Text | `keyword` | yes bei unbeaufsichtigtem und no bei beaufsichtigtem Zugriff. Bei unbekanntem Status fehlt das Feld. | `session.started`, `session.ended` |
-| `data.neodesk.session.from_id` | Text | `keyword` | NeoDesk-ID des Geräts, von dem die Sitzung ausging. | `session.*` |
-| `data.neodesk.session.from_name` | Text | `keyword` | Name der Person oder des Geräts, von dem die Sitzung ausging. | `session.started`, `session.ended`, `session.file_transfer`, `quick_support.feedback` |
-| `data.neodesk.session.from_ip` | Text | `keyword` | IP-Adresse des Geräts, von dem die Sitzung ausging. | `session.*` |
-| `data.neodesk.session.duration_s` | Ganzzahl | `keyword` | Dauer der beendeten Sitzung in Sekunden. | `session.ended` |
+| `data.neodesk.session.unattended` | Text | `keyword` | yes bei unbeaufsichtigtem und no bei beaufsichtigtem Zugriff. Bei unbekanntem Status fehlt das Feld. | `session.started`, `session.ended`, `client.session.started` |
+| `data.neodesk.session.from_id` | Text | `keyword` | NeoDesk-ID des Geräts, von dem die Sitzung ausging. | `session.*`, `client.*` |
+| `data.neodesk.session.from_name` | Text | `keyword` | Name der Person oder des Geräts, von dem die Sitzung ausging. | `session.started`, `session.ended`, `session.file_transfer`, `quick_support.feedback`, `client.*` |
+| `data.neodesk.session.from_ip` | Text | `keyword` | IP-Adresse des Geräts, von dem die Sitzung ausging. | `session.*`, `client.*` |
+| `data.neodesk.session.duration_s` | Ganzzahl | `keyword` | Dauer der beendeten Sitzung in Sekunden. | `session.ended`, `client.session.ended` |
 | `data.neodesk.session.recording_id` | Text | `keyword` | ID der Sitzungsaufzeichnung. | `session.started`, `session.ended` |
 | `data.neodesk.session.rating` | Text | `keyword` | Bewertung aus dem Quick-Support-Feedback als Text. | `quick_support.feedback` |
 | `data.neodesk.session.alarm` | Text | `keyword` | Was das Gerät erkannt oder abgelehnt hat, etwa ip_not_allowed. | `session.alarm` |
 | `data.neodesk.session.feature` | Text | `keyword` | Funktion, die eine Richtlinie abgeschaltet hat. | `session.refused` |
+| `data.neodesk.session.ref` | Text | `keyword` | Audit-Datei des Geräts: Kennung der Sitzung beim NeoDesk-Server (nds:...), wenn der Server eine gesendet hat. | `client.*` |
+| `data.neodesk.session.route` | Text | `keyword` | Audit-Datei des Geräts: Weg der Sitzung, über ein Relay (relay), direkt nach Vermittlung durch den ID-Server (p2p) oder direkt an den Port des Geräts (direct). | `client.*` |
+| `data.neodesk.session.rendezvous_server` | Text | `keyword` | Audit-Datei des Geräts: ID-Server, über den die Sitzung kam; fehlt bei einer direkten Sitzung. | `client.*` |
+| `data.neodesk.session.relay_server` | Text | `keyword` | Audit-Datei des Geräts: Relay-Server einer Sitzung über ein Relay. | `client.*` |
+| `data.neodesk.session.control` | Text | `keyword` | Audit-Datei des Geräts: yes, wenn die Gegenseite Tastatur und Maus bedienen darf, no bei reiner Ansicht. | `client.session.started` |
+| `data.neodesk.session.auth` | Text | `keyword` | Audit-Datei des Geräts: wie die Sitzung zugelassen wurde. | `client.session.started` |
+| `data.neodesk.session.second_factor` | Text | `keyword` | Audit-Datei des Geräts: zweiter Faktor der Sitzung. | `client.session.started` |
+| `data.neodesk.session.terminal_id` | Text | `keyword` | Audit-Datei des Geräts: Nummer des Terminals in seiner Sitzung, als Text. | `client.terminal.*` |
 | `data.neodesk.link` | Text | `keyword` | Adresse des betreffenden Eintrags in der NeoDesk-Konsole. | Ereignisse mit Konsolenlink |
 | `data.neodesk.target_user.id` | Text | `keyword` | ID des Kontos, das von der Aktion betroffen war. | `audit.entry`, `signin.*` |
 | `data.neodesk.target_user.name` | Text | `keyword` | Benutzername des Kontos, das von der Aktion betroffen war. | `audit.entry`, `signin.*` |
@@ -91,13 +104,17 @@
 | `data.neodesk.signin.method` | Text | `keyword` | Anmeldemethode wie password, ldap, oidc, saml oder passkey. | `signin.*` |
 | `data.neodesk.signin.second_factor` | Text | `keyword` | Verwendeter oder abgelehnter zweiter Faktor wie totp, recovery oder passkey. | `signin.*` |
 | `data.neodesk.signin.channel` | Text | `keyword` | Kanal der Anmeldung. Mögliche Werte sind console, client und operator. | `signin.*` |
-| `data.neodesk.file.name` | Text | `keyword` | Dateiname aus der Übertragungsmeldung, wenn Dateinamen aktiviert sind. | `session.file_transfer` |
-| `data.neodesk.file.path` | Text | `keyword` | Dateipfad aus der Übertragungsmeldung, wenn Dateinamen aktiviert sind. | `session.file_transfer` |
-| `data.neodesk.file.direction` | Text | `keyword` | upload zum Gerät oder download vom Gerät. | `session.file_transfer` |
-| `data.neodesk.file.size` | Ganzzahl | `keyword` | Gemeldete Größe in Byte. | `session.file_transfer` |
+| `data.neodesk.file.name` | Text | `keyword` | Dateiname aus der Übertragungsmeldung, wenn Dateinamen aktiviert sind. | `session.file_transfer`, `client.file_transfer` |
+| `data.neodesk.file.path` | Text | `keyword` | Dateipfad aus der Übertragungsmeldung, wenn Dateinamen aktiviert sind. | `session.file_transfer`, `client.file_transfer` |
+| `data.neodesk.file.direction` | Text | `keyword` | upload zum Gerät oder download vom Gerät. | `session.file_transfer`, `client.file_transfer` |
+| `data.neodesk.file.size` | Ganzzahl | `keyword` | Gemeldete Größe in Byte. | `session.file_transfer`, `client.file_transfer` |
 | `data.neodesk.file.sha256` | Text | `keyword` | SHA-256 der Datei als Hexadezimaltext. | Keine |
-| `data.neodesk.file.count` | Ganzzahl | `keyword` | Anzahl der übertragenen Dateien. file.size enthält dann die Gesamtgröße, sofern das Gerät alle Dateien aufgelistet hat. | `session.file_transfer` |
+| `data.neodesk.file.count` | Ganzzahl | `keyword` | Anzahl der übertragenen Dateien. file.size enthält dann die Gesamtgröße, sofern das Gerät alle Dateien aufgelistet hat. | `session.file_transfer`, `client.file_transfer` |
 | `data.neodesk.security.claimed_id` | Text | `keyword` | Geräte-ID aus der Anfrage, deren Zuordnung der Server nicht bestätigt hat. | `security.address_blocked`, `security.banned_device`, `security.key_mismatch`, `security.rate_limited`, `security.join_request_waiting` |
 | `data.neodesk.security.count` | Ganzzahl | `keyword` | Anzahl der Vorkommnisse im jeweiligen Zählfenster. | `security.relay_refused`, `security.device_token_refused` |
 | `data.neodesk.security.node_id` | Text | `keyword` | Relay-Knoten, der Verbindungen anderer Knoten abgelehnt hat. | `security.relay_refused` |
 | `data.neodesk.security.waiting_s` | Ganzzahl | `keyword` | Wartezeit der Beitrittsanfrage in Sekunden. | `security.join_request_waiting` |
+| `data.neodesk.change.setting` | Text | `keyword` | Audit-Datei des Geräts: die Einstellung des Geräts, die sich geändert hat. | `client.unattended_changed`, `client.server_changed`, `client.audit_changed`, `client.response.released` |
+| `data.neodesk.change.action` | Text | `keyword` | Audit-Datei des Geräts: ob die Einstellung gesetzt, geändert oder entfernt wurde. | `client.unattended_changed`, `client.server_changed`, `client.audit_changed`, `client.response.released` |
+| `data.neodesk.change.old` | Text | `keyword` | Audit-Datei des Geräts: der Wert davor; nie das dauerhafte Passwort. | `client.unattended_changed`, `client.server_changed`, `client.audit_changed`, `client.response.released` |
+| `data.neodesk.change.new` | Text | `keyword` | Audit-Datei des Geräts: der Wert danach. | `client.unattended_changed`, `client.server_changed`, `client.audit_changed` |
