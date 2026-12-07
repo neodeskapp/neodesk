@@ -838,6 +838,10 @@
       },
       {
        "count": 0,
+       "name": "wazuh_agent_jobs"
+      },
+      {
+       "count": 0,
        "name": "wazuh_agents"
       },
       {
@@ -859,6 +863,10 @@
       {
        "count": 0,
        "name": "wazuh_device_state"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_enrolments"
       },
       {
        "count": 0,
