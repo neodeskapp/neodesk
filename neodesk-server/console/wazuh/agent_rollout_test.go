@@ -630,6 +630,43 @@ func TestInstallAgentRefusesBeforeRegistering(t *testing.T) {
 	})
 }
 
+// A device's report of an agent NeoDesk doesn't manage refuses an install
+// only while it is newer than the device's last install: the report the
+// device sent with its own refusal stays until the next hourly one, the
+// person may have removed the agent since, and the device checks again.
+func TestOnlyANewerReportRefusesTheNextInstall(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, _ := rolloutFleet(t, db)
+		ctx := t.Context()
+		unmanaged := func(at time.Time) {
+			fl.reportAt("100000001", "055", "", at)
+			fl.exec(`UPDATE device_telemetry_snapshots SET payload = `+fl.db.Pick("?", "CAST(? AS JSONB)")+` WHERE device_id = '100000001'`,
+				`{"installed":true,"managed":false,"agent_id":"055"}`)
+		}
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); err != nil {
+			t.Fatal(err)
+		}
+		refused := fl.now
+		unmanaged(refused)
+		fl.s.RunAnswered(ctx, "100000001", 101, "error", json.RawMessage(`{"code":"agent_not_managed","wazuh_agent":{"installed":true,"managed":false,"agent_id":"055"}}`))
+		if states, _ := fl.s.DeviceAgentStates(ctx, "100000001"); len(states) != 1 || states[0].State != AgentUnmanaged {
+			t.Fatalf("after the device's refusal: %+v", states)
+		}
+		fl.next()
+		unmanaged(fl.now)
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); !errors.Is(err, ErrAgentNotManaged) {
+			t.Errorf("a newer report: %v", err)
+		}
+		unmanaged(refused)
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); err != nil {
+			t.Errorf("the report sent with the refusal refused the next install: %v", err)
+		}
+		if len(f.reg.registers) != 2 {
+			t.Errorf("registered %q", f.reg.registers)
+		}
+	})
+}
+
 // The name NeoDesk gives a device's agent.
 func TestAgentNames(t *testing.T) {
 	for host, want := range map[string]string{

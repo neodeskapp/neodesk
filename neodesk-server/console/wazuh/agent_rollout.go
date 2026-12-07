@@ -487,7 +487,13 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	if reason := s.fleet.Restriction(d.ID); reason != "" {
 		return nil, &DeviceRestrictedError{Reason: reason}
 	}
-	if rep, ok := s.deviceReport(ctx, d.ID, ReportFresh); ok && rep.Installed && !rep.Managed {
+	// The device's report of an agent NeoDesk doesn't manage refuses
+	// before anything is registered, when it is newer than the device's
+	// last install on the connection: a report from before that answer
+	// stays until the next hourly one, and the person may have removed
+	// the agent since, so the next install asks the device, which checks
+	// its own state.
+	if rep, at, ok := s.deviceReportAt(ctx, d.ID); ok && rep.Installed && !rep.Managed && at.After(s.lastInstallEnd(ctx, c.ID, d.ID)) {
 		return nil, ErrAgentNotManaged
 	}
 	address := req.ManagerAddress
@@ -606,6 +612,16 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 		return nil, err
 	}
 	return s.jobView(ctx, c, d.ID)
+}
+
+// lastInstallEnd is when the device's last install on the connection
+// last changed; zero without one.
+func (s *Service) lastInstallEnd(ctx context.Context, connID, deviceID string) time.Time {
+	var ms int64
+	if s.o.DB.QueryRow(ctx, `SELECT updated_ms FROM wazuh_agent_jobs WHERE connection_id = ? AND device_id = ?`, connID, deviceID).Scan(&ms) != nil {
+		return time.Time{}
+	}
+	return time.UnixMilli(ms)
 }
 
 // reserveJob writes the job as reserved unless the device's job still

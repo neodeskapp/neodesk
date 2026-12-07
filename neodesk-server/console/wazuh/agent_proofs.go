@@ -39,17 +39,21 @@ type deviceReport struct {
 // client sends one an hour, a device that sleeps keeps its last one.
 const ReportFresh = 26 * time.Hour
 
-// deviceReport reads a device's last report; ok is false when there is
-// none or (with fresh > 0) it is older than fresh. The snapshot table
-// holds only what came in a verified heartbeat.
-func (s *Service) deviceReport(ctx context.Context, deviceID string, fresh time.Duration) (deviceReport, bool) {
+// deviceReportAt reads a device's last report and when it came; ok is
+// false when there is none or it is older than ReportFresh. The snapshot
+// table holds only what came in a verified heartbeat.
+func (s *Service) deviceReportAt(ctx context.Context, deviceID string) (deviceReport, time.Time, bool) {
 	var payload, received string
-	err := s.o.DB.QueryRow(ctx, `SELECT CAST(payload AS TEXT), CAST(received_at AS TEXT) FROM device_telemetry_snapshots WHERE device_id = ? AND kind = 'wazuh_agent'`,
-		deviceID).Scan(&payload, &received)
-	if err != nil {
-		return deviceReport{}, false
+	if s.o.DB.QueryRow(ctx, `SELECT CAST(payload AS TEXT), CAST(received_at AS TEXT) FROM device_telemetry_snapshots WHERE device_id = ? AND kind = 'wazuh_agent'`,
+		deviceID).Scan(&payload, &received) != nil {
+		return deviceReport{}, time.Time{}, false
 	}
-	return parseReport(payload, received, fresh, s.o.Now())
+	at, ok := snapshotTime(received)
+	if !ok {
+		return deviceReport{}, time.Time{}, false
+	}
+	r, ok := parseReport(payload, received, ReportFresh, s.o.Now())
+	return r, at, ok
 }
 
 func parseReport(payload, received string, fresh time.Duration, now time.Time) (deviceReport, bool) {
