@@ -330,7 +330,7 @@ func TestConnectionSettingsAreChecked(t *testing.T) {
 	}
 }
 
-func TestAgentSyncStoreDefaultAndUpgrade(t *testing.T) {
+func TestAgentSyncIsOffForNewConnectionsAndKeptOnUpgrade(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		s := testService(t, db)
 		ctx := t.Context()
@@ -342,17 +342,33 @@ func TestAgentSyncStoreDefaultAndUpgrade(t *testing.T) {
 		if err != nil || c.Sync.Agents || c.Sync.Alerts {
 			t.Fatalf("store defaults: %+v, %v", c, err)
 		}
-		if _, err := db.Exec(ctx, `INSERT INTO wazuh_connections (id, name, api_url, created_ms, updated_ms, sync_agents)
-			VALUES ('before-upgrade', 'Wazuh', 'https://wazuh.example.org', 0, 0, 1)`); err != nil {
-			t.Fatal(err)
+		// An install from before this version: the table made with the old
+		// defaults (sync_agents and sync_alerts 1) and a connection in it
+		old := tables[0]
+		oldDDL := strings.NewReplacer("sync_agents INTEGER NOT NULL DEFAULT 0", "sync_agents INTEGER NOT NULL DEFAULT 1",
+			"sync_alerts INTEGER NOT NULL DEFAULT 0", "sync_alerts INTEGER NOT NULL DEFAULT 1").Replace(db.Pick(old.sqlite, old.postgres))
+		if oldDDL == db.Pick(old.sqlite, old.postgres) {
+			t.Fatal("the old defaults are no longer in the table's DDL")
+		}
+		for _, q := range []string{db.Pick(`DROP TABLE wazuh_connections`, `DROP TABLE wazuh_connections CASCADE`), oldDDL,
+			`INSERT INTO wazuh_connections (id, name, api_url, created_ms, updated_ms) VALUES ('before-upgrade', 'Wazuh', 'https://wazuh.example.org', 0, 0)`} {
+			if _, err := db.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
 		}
 		if err := Ensure(ctx, db); err != nil {
 			t.Fatal(err)
 		}
-		for id, on := range map[string]bool{"store-default": false, "before-upgrade": true} {
+		// The existing connection keeps its switch; a new one starts off
+		// although the old table's default is still 1
+		made, err := s.Create(ctx, Input{Name: ptr("After"), APIURL: ptr("https://wazuh.example.org:55000")}, "admin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for id, on := range map[string]bool{"before-upgrade": true, made.ID: false} {
 			c, err := s.Connection(ctx, id)
 			if err != nil || c.Sync.Agents != on {
-				t.Errorf("after upgrade, %s: %+v, %v", id, c, err)
+				t.Errorf("after the upgrade, %s: %+v, %v", id, c, err)
 			}
 		}
 	})
