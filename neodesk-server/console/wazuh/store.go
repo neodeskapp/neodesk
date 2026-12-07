@@ -160,6 +160,7 @@ var addedColumns = []struct{ name, definition string }{
 	// what it read (syncRun)
 	{"agent_group", "TEXT NOT NULL DEFAULT ''"},
 	{"inventory_gen", "BIGINT NOT NULL DEFAULT 1"},
+	{"state_manager", "TEXT NOT NULL DEFAULT ''"},
 }
 
 // Ensure creates the table when it is missing and adds the columns a
@@ -178,7 +179,13 @@ func Ensure(ctx context.Context, db *store.DB) error {
 			return err
 		}
 	}
-	return ensureAgents(ctx, db)
+	if err := ensureAgents(ctx, db); err != nil {
+		return err
+	}
+	if err := ensureDeviceState(ctx, db); err != nil {
+		return err
+	}
+	return ensureStateSchedule(ctx, db)
 }
 
 // ensureColumn also tolerates another instance adding the column concurrently.
@@ -261,12 +268,13 @@ type Connection struct {
 	Budget int
 
 	// What the last test found
-	Version     string
-	ClusterName string
-	DetectedMS  int64
-	LastTestMS  int64
-	LastTestOK  bool
-	LastTest    string
+	Version      string
+	ClusterName  string
+	StateManager string
+	DetectedMS   int64
+	LastTestMS   int64
+	LastTestOK   bool
+	LastTest     string
 
 	// SetupSuffix names the objects the setup makes (neodesk-<suffix>),
 	// Owned records them. The pending passwords are sealed values a
@@ -317,7 +325,7 @@ const columns = `id, scope, org_id, name, enabled, api_url, api_user, api_passwo
 	setup_objects, api_password_pending, indexer_password_pending, setup_claim_token, setup_claim_until_ms, org_missing_since_ms,
 	pack_base, pack_state, pack_run, pack_snapshot, pack_audit, revision, created_by, created_ms, updated_ms`
 
-const connectionSelectColumns = columns + `, event_settings, event_loopback, agent_group, inventory_gen`
+const connectionSelectColumns = columns + `, event_settings, event_loopback, agent_group, inventory_gen, state_manager`
 
 type scanner interface{ Scan(dest ...any) error }
 
@@ -330,7 +338,7 @@ func scanConnection(row scanner) (*Connection, error) {
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
 		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
 		&owned, &c.APIPasswordPending, &c.IndexerPasswordPending, &c.ClaimToken, &c.ClaimUntilMS, &c.OrgMissingSinceMS,
-		&c.PackBase, &c.packStateJSON, &c.packRunJSON, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON, &c.AgentGroup, &c.InventoryGen)
+		&c.PackBase, &c.packStateJSON, &c.packRunJSON, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON, &c.AgentGroup, &c.InventoryGen, &c.StateManager)
 	if err != nil {
 		return nil, err
 	}

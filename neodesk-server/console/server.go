@@ -780,6 +780,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	// Each connection's agents every 5 minutes, linked to devices
 	s.jobs.Add("wazuh agents", s.deps.Wazuh.RunAgentSync)
+	s.jobs.Add("wazuh device state", s.deps.Wazuh.RunDeviceState)
 	// Whoever restarts a device from a remote session hears when it is
 	// back online
 	s.deps.RestartNotices = newRestartNotices(s.deps)

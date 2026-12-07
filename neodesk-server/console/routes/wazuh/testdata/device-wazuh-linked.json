@@ -37,6 +37,17 @@
       "outdated": false,
       "register_ip": "any",
       "registered_at": "2026-12-06T05:51:28.000Z",
+      "state": {
+        "inventory": null,
+        "inventory_at": null,
+        "inventory_state": "no_indexer_login",
+        "sca": null,
+        "sca_at": null,
+        "sca_state": "awaiting_sync",
+        "vulnerabilities": null,
+        "vulnerabilities_at": null,
+        "vulnerabilities_state": "no_indexer_login"
+      },
       "status": "active",
       "version": "4.14.11"
     }

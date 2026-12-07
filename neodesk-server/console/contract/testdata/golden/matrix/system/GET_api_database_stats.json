@@ -838,6 +838,10 @@
       },
       {
        "count": 0,
+       "name": "wazuh_device_state"
+      },
+      {
+       "count": 0,
        "name": "wazuh_link_suggestions"
       },
       {

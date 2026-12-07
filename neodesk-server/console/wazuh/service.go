@@ -700,7 +700,8 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 	// way for the old ones writes nothing (syncRun.guard). A run of the
 	// content pack can leave files to put back after the row was read:
 	// the write itself checks for that when the address changes
-	repoint := contains(changed, "api_url") || contains(changed, "agent_group")
+	agentsRepoint := contains(changed, "api_url") || contains(changed, "agent_group")
+	repoint := agentsRepoint || contains(changed, "indexer_url")
 	// Switching the connection or its agent sync off clears the values of
 	// its kept fields in the same transaction: a sync that writes them
 	// locks the same row (stillKeeper), so it can't write them back
@@ -716,6 +717,27 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 				return fmt.Errorf("wazuh: the kept device fields can't be cleared: %w", err)
 			}
 		}
+		var reset []string
+		for _, kind := range []string{SyncVulnerabilities, SyncSCA, SyncInventory} {
+			if repoint || off || (contains(changed, "sync."+kind) && !stateEnabled(c, kind)) {
+				reset = append(reset, kind)
+			}
+		}
+		if len(reset) > 0 {
+			if err := clearDeviceState(ctx, tx, c.ID, reset...); err != nil {
+				return err
+			}
+			if contains(reset, SyncInventory) {
+				if _, err := tx.Exec(ctx, `UPDATE wazuh_agents SET inventory_attempt_ms = 0, inventory_macs = '[]' WHERE connection_id = ?`, c.ID); err != nil {
+					return err
+				}
+			}
+			for _, kind := range reset {
+				if _, err := tx.Exec(ctx, `DELETE FROM wazuh_syncs WHERE connection_id = ? AND kind = ?`, c.ID, kind); err != nil {
+					return err
+				}
+			}
+		}
 		if !repoint {
 			return nil
 		}
@@ -723,7 +745,16 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 			return err
 		}
 		c.InventoryGen++
-		return forgetAgents(ctx, tx, c.ID)
+		if c.APIURL != oldAPIURL {
+			if _, err := tx.Exec(ctx, `UPDATE wazuh_connections SET state_manager = '' WHERE id = ?`, c.ID); err != nil {
+				return err
+			}
+			c.StateManager = ""
+		}
+		if agentsRepoint {
+			return forgetAgents(ctx, tx, c.ID)
+		}
+		return nil
 	})
 	if err != nil {
 		if errors.Is(err, ErrChanged) {

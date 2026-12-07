@@ -228,6 +228,10 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- syncDurationDesc
 	ch <- syncSuccessDesc
 	ch <- syncFailuresDesc
+	ch <- stateDevicesDesc
+	ch <- stateFindingsDesc
+	ch <- stateLagDesc
+	ch <- stateFailuresDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -305,6 +309,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 	}
 	c.collectLoopback(ch)
 	c.collectEventBacklog(ch)
+	c.collectDeviceState(ch)
 }
 
 func (c *Collector) collectEventBacklog(ch chan<- prometheus.Metric) {

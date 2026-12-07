@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "body": {
+    "timed_out": false,
+    "_shards": { "total": 1, "successful": 1, "skipped": 0, "failed": 0 },
+    "hits": { "max_score": null, "hits": [] },
+    "aggregations": {
+      "agents": {
+        "buckets": {
+          "001": {
+            "doc_count": 1,
+            "severity": { "buckets": {
+              "critical": { "doc_count": 1 }, "high": { "doc_count": 0 },
+              "medium": { "doc_count": 0 }, "low": { "doc_count": 0 }
+            }},
+            "detected": { "value": 1.796599920E12, "value_as_string": "2026-12-06T23:32:00.000Z" },
+            "worst": { "hits": { "total": { "value": 1, "relation": "eq" }, "hits": [
+              { "_index": "wazuh-states-vulnerabilities-neodesk-state-test", "_id": "neodesk-fixture",
+                "_source": { "agent": { "id": "001" }, "vulnerability": {
+                  "id": "CVE-2099-0001", "severity": "Critical", "score": { "base": 9.8 },
+                  "detected_at": "2026-12-06T23:32:00Z"
+                }}, "sort": [9.8, "CVE-2099-0001"] }
+            ]}}
+          }
+        }
+      }
+    }
+  }
+}

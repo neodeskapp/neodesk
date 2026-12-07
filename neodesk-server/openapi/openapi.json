@@ -22058,10 +22058,14 @@
                 }
                ],
                "description": "The last stored test's result; null before the first"
+              },
+              "state_sync": {
+               "$ref": "#/components/schemas/WazuhStateSyncs"
               }
              },
              "required": [
-              "last_test"
+              "last_test",
+              "state_sync"
              ]
             }
            ]
@@ -107200,7 +107204,7 @@
    "get": {
     "operationId": "wazuhDeviceAgents",
     "summary": "Show a device's Wazuh agents",
-    "description": "The agents linked to the device over every connection, with their state, version and last contact: the device panel's Security tab. An account that may not see the device gets 403, whether an agent is linked or not.",
+    "description": "The agents linked to the device over every connection, with agent details and the security and inventory summaries. An account that may not see the device gets 403, whether an agent is linked or not.",
     "tags": [
      "wazuh"
     ],
@@ -124974,6 +124978,456 @@
      "has_agent_data"
     ]
    },
+   "WazuhCVE": {
+    "type": "object",
+    "description": "The vulnerability with the highest CVSS base score",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "The vulnerability identifier from Wazuh"
+     },
+     "score": {
+      "type": "number",
+      "description": "CVSS base score from Wazuh",
+      "minimum": 0
+     },
+     "severity": {
+      "type": "string",
+      "description": "Lowercase Wazuh severity"
+     }
+    },
+    "required": [
+     "id",
+     "score",
+     "severity"
+    ]
+   },
+   "WazuhVulnerabilityState": {
+    "type": "object",
+    "description": "Vulnerability findings per severity on the linked agent",
+    "properties": {
+     "critical": {
+      "type": "integer",
+      "description": "Critical findings",
+      "minimum": 0
+     },
+     "high": {
+      "type": "integer",
+      "description": "High findings",
+      "minimum": 0
+     },
+     "medium": {
+      "type": "integer",
+      "description": "Medium findings",
+      "minimum": 0
+     },
+     "low": {
+      "type": "integer",
+      "description": "Low findings",
+      "minimum": 0
+     },
+     "worst_cve": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhCVE"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The highest-scoring finding, if any"
+     },
+     "last_detection_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Latest detection time in UTC, or null",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "critical",
+     "high",
+     "medium",
+     "low",
+     "worst_cve",
+     "last_detection_at"
+    ]
+   },
+   "WazuhSCAPolicy": {
+    "type": "object",
+    "description": "One configuration assessment policy",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Wazuh policy identifier"
+     },
+     "name": {
+      "type": "string",
+      "description": "Policy title"
+     },
+     "score": {
+      "type": "number",
+      "description": "Policy score from 0 to 100",
+      "minimum": 0
+     },
+     "pass_count": {
+      "type": "integer",
+      "description": "Passed checks",
+      "minimum": 0
+     },
+     "fail_count": {
+      "type": "integer",
+      "description": "Failed checks",
+      "minimum": 0
+     },
+     "not_applicable_count": {
+      "type": "integer",
+      "description": "Checks that did not apply",
+      "minimum": 0
+     },
+     "last_scan_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Time of the policy scan in UTC",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "score",
+     "pass_count",
+     "fail_count",
+     "not_applicable_count",
+     "last_scan_at"
+    ]
+   },
+   "WazuhSCAState": {
+    "type": "object",
+    "description": "Configuration assessment summary",
+    "properties": {
+     "score": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Lowest score among the scanned policies in this answer, or null before a scan",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "last_scan_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Latest policy scan in UTC, or null",
+      "format": "date-time"
+     },
+     "policies": {
+      "type": "array",
+      "description": "The first 64 policies in Wazuh’s order",
+      "items": {
+       "$ref": "#/components/schemas/WazuhSCAPolicy"
+      }
+     },
+     "policies_truncated": {
+      "type": "boolean",
+      "description": "Whether Wazuh has more policies than this answer includes"
+     }
+    },
+    "required": [
+     "score",
+     "last_scan_at",
+     "policies",
+     "policies_truncated"
+    ]
+   },
+   "WazuhInventoryState": {
+    "type": "object",
+    "description": "Slim inventory summary",
+    "properties": {
+     "serial_number": {
+      "type": "string",
+      "description": "Hardware serial number, or empty when unknown"
+     },
+     "mac_addresses": {
+      "type": "array",
+      "description": "Up to 16 network interface MAC addresses",
+      "items": {
+       "type": "string",
+       "description": "A normalized MAC address"
+      }
+     },
+     "hotfix_count": {
+      "type": "integer",
+      "description": "Hotfix records",
+      "minimum": 0
+     },
+     "service_count": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Service records, or null before Wazuh 4.14",
+      "minimum": 0
+     },
+     "user_count": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "User records, or null before Wazuh 4.14",
+      "minimum": 0
+     },
+     "browser_extension_count": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Browser extension records, or null before Wazuh 4.14",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "serial_number",
+     "mac_addresses",
+     "hotfix_count",
+     "service_count",
+     "user_count",
+     "browser_extension_count"
+    ]
+   },
+   "WazuhDeviceState": {
+    "type": "object",
+    "description": "Security and inventory data for this link",
+    "properties": {
+     "vulnerabilities": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhVulnerabilityState"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Latest complete observation, or null"
+     },
+     "vulnerabilities_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "When NeoDesk read this data in UTC, or null",
+      "format": "date-time"
+     },
+     "vulnerabilities_state": {
+      "type": "string",
+      "description": "Availability of this data for the link",
+      "enum": [
+       "available",
+       "awaiting_sync",
+       "sync_disabled",
+       "no_indexer_login",
+       "version_unknown",
+       "manager_unknown",
+       "unsupported_version",
+       "manager_agent",
+       "index_missing",
+       "no_scan"
+      ]
+     },
+     "sca": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhSCAState"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Latest complete observation, or null"
+     },
+     "sca_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "When NeoDesk read this data in UTC, or null",
+      "format": "date-time"
+     },
+     "sca_state": {
+      "type": "string",
+      "description": "Availability of this data for the link",
+      "enum": [
+       "available",
+       "awaiting_sync",
+       "sync_disabled",
+       "no_indexer_login",
+       "version_unknown",
+       "manager_unknown",
+       "unsupported_version",
+       "manager_agent",
+       "index_missing",
+       "no_scan"
+      ]
+     },
+     "inventory": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhInventoryState"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Latest complete observation, or null"
+     },
+     "inventory_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "When NeoDesk read this data in UTC, or null",
+      "format": "date-time"
+     },
+     "inventory_state": {
+      "type": "string",
+      "description": "Availability of this data for the link",
+      "enum": [
+       "available",
+       "awaiting_sync",
+       "sync_disabled",
+       "no_indexer_login",
+       "version_unknown",
+       "manager_unknown",
+       "unsupported_version",
+       "manager_agent",
+       "index_missing",
+       "no_scan"
+      ]
+     }
+    },
+    "required": [
+     "vulnerabilities",
+     "vulnerabilities_at",
+     "vulnerabilities_state",
+     "sca",
+     "sca_at",
+     "sca_state",
+     "inventory",
+     "inventory_at",
+     "inventory_state"
+    ]
+   },
+   "WazuhStateSync": {
+    "type": "object",
+    "description": "Sync status for one data type",
+    "properties": {
+     "state": {
+      "type": "string",
+      "description": "Availability of this reader’s state"
+     },
+     "last_complete_round_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "When the reader last finished a round over its eligible links, in UTC, or null",
+      "format": "date-time"
+     },
+     "state_agent_count": {
+      "type": "integer",
+      "description": "Eligible linked agents with an observation",
+      "minimum": 0
+     },
+     "waiting_agent_count": {
+      "type": "integer",
+      "description": "Eligible linked agents still waiting for a first observation",
+      "minimum": 0
+     },
+     "last_error": {
+      "type": "string",
+      "description": "Most recent error even if subsequent batches succeeded, or empty"
+     },
+     "last_error_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Time of the most recent error in UTC, or null",
+      "format": "date-time"
+     },
+     "page_agent_count": {
+      "type": "integer",
+      "description": "Current agent page size when reduced after a failed indexer read",
+      "minimum": 1
+     },
+     "last_run_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Start of the last sync batch in UTC, or null",
+      "format": "date-time"
+     },
+     "last_run_duration_ms": {
+      "type": "integer",
+      "description": "Duration of the last batch in milliseconds",
+      "minimum": 0
+     },
+     "last_run_agent_count": {
+      "type": "integer",
+      "description": "Linked agents updated by the last batch",
+      "minimum": 0
+     },
+     "last_run_request_count": {
+      "type": "integer",
+      "description": "HTTP requests in the last batch, including sign-ins",
+      "minimum": 0
+     },
+     "running": {
+      "type": "boolean",
+      "description": "Whether a batch currently holds the sync claim"
+     }
+    },
+    "required": [
+     "state",
+     "last_complete_round_at",
+     "state_agent_count",
+     "waiting_agent_count",
+     "last_error",
+     "last_error_at",
+     "last_run_at",
+     "last_run_duration_ms",
+     "last_run_agent_count",
+     "last_run_request_count",
+     "running"
+    ]
+   },
+   "WazuhStateSyncs": {
+    "type": "object",
+    "description": "The connection’s background readers",
+    "properties": {
+     "vulnerabilities": {
+      "$ref": "#/components/schemas/WazuhStateSync"
+     },
+     "sca": {
+      "$ref": "#/components/schemas/WazuhStateSync"
+     },
+     "inventory": {
+      "$ref": "#/components/schemas/WazuhStateSync"
+     }
+    },
+    "required": [
+     "vulnerabilities",
+     "sca",
+     "inventory"
+    ]
+   },
    "WazuhDeviceAgents": {
     "type": "object",
     "description": "The Wazuh agents linked to a device",
@@ -125178,6 +125632,9 @@
          "format": "date-time",
          "description": "RFC 3339 time from which Wazuh no longer listed the agent; null while it does. Gone agents are removed after 7 days"
         },
+        "state": {
+         "$ref": "#/components/schemas/WazuhDeviceState"
+        },
         "agent_version": {
          "type": "string",
          "description": "Opaque version of the registration and link revision reviewed by the caller."
@@ -125213,7 +125670,8 @@
         "first_seen_at",
         "last_seen_at",
         "gone_at",
-        "agent_version"
+        "agent_version",
+        "state"
        ]
       }
      }
@@ -125410,7 +125868,7 @@
      },
      "score": {
       "type": "integer",
-      "description": "How likely the device is the agent's: label 100 (the agent's label names the device), neodesk_name 60, host_name 50 or short_name 40, plus 30 for an address in common"
+      "description": "How likely the device is the agent's: label 100 (the agent's label names the device), neodesk_name 60, host_name 50 or short_name 40, plus 30 for a shared address and another 30 for a shared MAC"
      },
      "reasons": {
       "type": "array",
@@ -125421,10 +125879,11 @@
         "neodesk_name",
         "host_name",
         "short_name",
-        "address"
+        "address",
+        "mac"
        ]
       },
-      "description": "Why: label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (an address in common)"
+      "description": "Why: label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
      },
      "candidate_count": {
       "type": "integer",

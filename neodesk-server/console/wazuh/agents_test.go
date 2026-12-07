@@ -43,6 +43,10 @@ func newFakeAgents(agents ...Agent) *fakeAgents {
 	return f
 }
 
+func (f *fakeAgents) Info(context.Context) (Info, error) {
+	return Info{Hostname: "wazuh.manager", Version: V(4, 14, 11), Cluster: Cluster{Known: true}}, nil
+}
+
 func (f *fakeAgents) ManagerAgent() string { return "000" }
 
 func (f *fakeAgents) Agents(ctx context.Context, q AgentQuery) (*AgentPage, error) {

@@ -52,6 +52,11 @@ type view struct {
 		OK     bool `json:"ok"`
 		Stored bool `json:"stored"`
 	} `json:"last_test"`
+	StateSync map[string]struct {
+		State             string `json:"state"`
+		StateAgentCount   *int   `json:"state_agent_count"`
+		WaitingAgentCount *int   `json:"waiting_agent_count"`
+	} `json:"state_sync"`
 }
 
 const base = "/api/integrations/wazuh/connections"
@@ -167,6 +172,15 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 		data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
 		if got.Version != "4.14.11" || !got.LastTestOK || got.LastTest == nil || !got.LastTest.OK || !got.LastTest.Stored {
 			t.Errorf("after the test: %+v", got)
+		}
+		// This fixture has the console schema without the signal server's
+		// peers table. A tested connection still reports its sync coverage.
+		for _, kind := range []string{core.SyncVulnerabilities, core.SyncSCA, core.SyncInventory} {
+			stage := got.StateSync[kind]
+			if stage.State != "awaiting_sync" || stage.StateAgentCount == nil || *stage.StateAgentCount != 0 ||
+				stage.WaitingAgentCount == nil || *stage.WaitingAgentCount != 0 {
+				t.Errorf("%s coverage without peers: %+v", kind, stage)
+			}
 		}
 		c, err = w.Server.Deps().Wazuh.Connection(t.Context(), made.ID)
 		if err != nil || !strings.Contains(c.LastTest, `"stored":true`) {

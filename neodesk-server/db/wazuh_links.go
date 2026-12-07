@@ -39,6 +39,8 @@ const wazuhEndLinks = `UPDATE wazuh_agents SET device_id = '', link_kind = '', l
 // wazuhDeviceDeleted are the statements for a deleted device ($1 its id).
 var wazuhDeviceDeleted = []string{
 	wazuhEndLinks + `device_id = $1`,
+	`DELETE FROM wazuh_device_state WHERE device_id = $1`,
+	wazuhKeptValues + `device_id = $1`,
 	`UPDATE wazuh_agents SET registered_device_id = '', rev = rev + 1 WHERE registered_device_id = $1`,
 	`UPDATE wazuh_agents SET reported_device_id = '', rev = rev + 1 WHERE reported_device_id = $1`,
 	`DELETE FROM wazuh_link_suggestions WHERE device_id = $1`,
@@ -48,6 +50,7 @@ var wazuhDeviceDeleted = []string{
 // $2 the old one).
 var wazuhDeviceRenamed = []string{
 	`UPDATE wazuh_agents SET device_id = $1, rev = rev + 1 WHERE device_id = $2`,
+	`UPDATE wazuh_device_state SET device_id = $1 WHERE device_id = $2`,
 	`UPDATE wazuh_agents SET registered_device_id = $1, rev = rev + 1 WHERE registered_device_id = $2`,
 	`UPDATE wazuh_agents SET reported_device_id = $1, rev = rev + 1 WHERE reported_device_id = $2`,
 	`UPDATE wazuh_agents SET label_device_id = $1, rev = rev + 1 WHERE label_device_id = $2`,
@@ -66,6 +69,7 @@ const wazuhKeptValues = `DELETE FROM device_field_values WHERE field_id IN (SELE
 // and clears its kept values ($1 its id).
 var wazuhDeviceMoved = []string{
 	wazuhEndLinks + `device_id = $1`,
+	`DELETE FROM wazuh_device_state WHERE device_id = $1`,
 	wazuhKeptValues + `device_id = $1`,
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id = $1`,
 }
@@ -75,6 +79,7 @@ var wazuhDeviceMoved = []string{
 // organization lets them go.
 var wazuhOrgDevicesMoved = []string{
 	wazuhEndLinks + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
+	`DELETE FROM wazuh_device_state WHERE device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	wazuhKeptValues + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 }

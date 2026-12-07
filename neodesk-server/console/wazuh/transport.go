@@ -263,12 +263,16 @@ func (e *endpoint) sendBefore(ctx context.Context, method, path string, query ur
 			Status: res.StatusCode, Code: codeOf(data), RetryAt: until,
 			Message: "Wazuh refused requests for the rest of its minute; NeoDesk waits for the minute to end before it asks again."}
 	}
-	data, err := io.ReadAll(io.LimitReader(res.Body, maxAnswer+1))
+	limit := maxAnswer
+	if n, ok := ctx.Value(answerLimitKey{}).(int); ok {
+		limit = min(limit, n)
+	}
+	data, err := io.ReadAll(io.LimitReader(res.Body, int64(limit)+1))
 	if err != nil {
 		e.metrics.request(e.connection, e.target, ResultError)
 		return nil, &RequestError{Target: e.target, Kind: KindUnreachable, Status: res.StatusCode, Message: "the answer broke off: " + plainNetError(err)}
 	}
-	if len(data) > maxAnswer {
+	if len(data) > limit {
 		e.metrics.request(e.connection, e.target, ResultFailed)
 		return nil, &RequestError{Target: e.target, Kind: KindTooLarge, Status: res.StatusCode,
 			Message: "the answer is larger than NeoDesk reads."}
@@ -373,4 +377,10 @@ func countRequest(ctx context.Context) {
 	if n, ok := ctx.Value(requestCounterKey{}).(*int64); ok {
 		atomic.AddInt64(n, 1)
 	}
+}
+
+type answerLimitKey struct{}
+
+func withAnswerLimit(ctx context.Context, limit int) context.Context {
+	return context.WithValue(ctx, answerLimitKey{}, limit)
 }

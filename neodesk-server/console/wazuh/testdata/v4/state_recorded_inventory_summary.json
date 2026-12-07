@@ -1,0 +1,256 @@
+{
+  "status": 200,
+  "body": {
+    "took": 31,
+    "responses": [
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "agents": {
+            "buckets": {
+              "001": {
+                "doc_count": 5,
+                "sample": {
+                  "hits": {
+                    "total": {
+                      "value": 5,
+                      "relation": "eq"
+                    },
+                    "max_score": null,
+                    "hits": [
+                      {
+                        "_source": {
+                          "agent": {
+                            "name": "fixture-agent",
+                            "id": "001"
+                          },
+                          "host": {
+                            "mac": "00:16:3e:00:02:00"
+                          },
+                          "interface": {
+                            "name": "br-ba3b528a0859",
+                            "state": "up",
+                            "type": "ethernet"
+                          }
+                        }
+                      },
+                      {
+                        "_source": {
+                          "agent": {
+                            "name": "fixture-agent",
+                            "id": "001"
+                          },
+                          "host": {
+                            "mac": "00:16:3e:00:02:01"
+                          },
+                          "interface": {
+                            "name": "docker0",
+                            "state": "up",
+                            "type": "ethernet"
+                          }
+                        }
+                      },
+                      {
+                        "_source": {
+                          "agent": {
+                            "name": "fixture-agent",
+                            "id": "001"
+                          },
+                          "host": {
+                            "mac": "00:16:3e:00:02:02"
+                          },
+                          "interface": {
+                            "name": "eth0",
+                            "state": "up",
+                            "type": "ethernet"
+                          }
+                        }
+                      },
+                      {
+                        "_source": {
+                          "agent": {
+                            "name": "fixture-agent",
+                            "id": "001"
+                          },
+                          "host": {
+                            "mac": "00:16:3e:00:02:03"
+                          },
+                          "interface": {
+                            "name": "veth3256663",
+                            "state": "up",
+                            "type": "ethernet"
+                          }
+                        }
+                      },
+                      {
+                        "_source": {
+                          "agent": {
+                            "name": "fixture-agent",
+                            "id": "001"
+                          },
+                          "host": {
+                            "mac": "00:16:3e:00:02:04"
+                          },
+                          "interface": {
+                            "name": "veth8f0e50e",
+                            "state": "up",
+                            "type": "ethernet"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "status": 200
+      },
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "agents": {
+            "buckets": {
+              "001": {
+                "doc_count": 1,
+                "sample": {
+                  "hits": {
+                    "total": {
+                      "value": 1,
+                      "relation": "eq"
+                    },
+                    "max_score": null,
+                    "hits": [
+                      {
+                        "_source": {
+                          "agent": {
+                            "name": "fixture-agent",
+                            "id": "001"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "status": 200
+      },
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "agents": {
+            "buckets": {
+              "001": {
+                "doc_count": 0
+              }
+            }
+          }
+        },
+        "status": 200
+      },
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "agents": {
+            "buckets": {
+              "001": {
+                "doc_count": 160
+              }
+            }
+          }
+        },
+        "status": 200
+      },
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "agents": {
+            "buckets": {
+              "001": {
+                "doc_count": 42
+              }
+            }
+          }
+        },
+        "status": 200
+      },
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "agents": {
+            "buckets": {
+              "001": {
+                "doc_count": 0
+              }
+            }
+          }
+        },
+        "status": 200
+      }
+    ]
+  }
+}
