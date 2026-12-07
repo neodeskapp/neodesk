@@ -12197,6 +12197,7 @@
     "sync_help": "Aktifkan sinkronisasi untuk membaca agen dari Wazuh dan menyarankan tautan ke perangkat.",
     "reason_address": "Keduanya memiliki alamat IP yang sama",
     "reason_mac": "Keduanya memiliki alamat MAC yang sama",
+    "reason_device_report": "Perangkat melaporkan bahwa agen ini berjalan di dalamnya",
     "field_agent_version": "Versi agen Wazuh",
     "field_critical_vulnerabilities": "Kerentanan kritis",
     "field_high_vulnerabilities": "Kerentanan berkeparahan tinggi",

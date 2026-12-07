@@ -12197,6 +12197,7 @@
     "sync_help": "Wazuh से एजेंटों की जानकारी पढ़ने और डिवाइस से जोड़ने के सुझाव पाने के लिए सिंक चालू करें।",
     "reason_address": "दोनों का IP पता एक है",
     "reason_mac": "दोनों का MAC पता एक है",
+    "reason_device_report": "डिवाइस बताता है कि उस पर यह एजेंट चल रहा है",
     "field_agent_version": "Wazuh एजेंट का संस्करण",
     "field_critical_vulnerabilities": "गंभीर कमज़ोरियाँ",
     "field_high_vulnerabilities": "उच्च गंभीरता वाली कमज़ोरियाँ",

@@ -12191,6 +12191,7 @@
     "sync_help": "Aktiviere die Synchronisierung, damit NeoDesk Agenten aus Wazuh liest und Verknüpfungen mit Geräten vorschlägt.",
     "reason_address": "Die IP-Adresse stimmt überein",
     "reason_mac": "Die MAC-Adresse stimmt überein",
+    "reason_device_report": "Das Gerät meldet, dass dieser Agent auf ihm läuft",
     "field_agent_version": "Wazuh-Agentenversion",
     "field_critical_vulnerabilities": "Kritische Schwachstellen",
     "field_high_vulnerabilities": "Schwachstellen mit hohem Schweregrad",

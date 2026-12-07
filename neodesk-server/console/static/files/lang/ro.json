@@ -12263,6 +12263,7 @@
     "sync_help": "Activați sincronizarea pentru a citi agenții din Wazuh și a sugera asocieri cu dispozitive.",
     "reason_address": "Au aceeași adresă IP",
     "reason_mac": "Au aceeași adresă MAC",
+    "reason_device_report": "Dispozitivul raportează că rulează acest agent",
     "field_agent_version": "Versiunea agentului Wazuh",
     "field_critical_vulnerabilities": "Vulnerabilități critice",
     "field_high_vulnerabilities": "Vulnerabilități cu severitate ridicată",

@@ -12197,6 +12197,7 @@
     "sync_help": "Bật đồng bộ để đọc thông tin tác nhân từ Wazuh và đề xuất liên kết với thiết bị.",
     "reason_address": "Cả hai có cùng địa chỉ IP",
     "reason_mac": "Cả hai có cùng địa chỉ MAC",
+    "reason_device_report": "Thiết bị báo rằng tác nhân này đang chạy trên nó",
     "field_agent_version": "Phiên bản tác nhân Wazuh",
     "field_critical_vulnerabilities": "Lỗ hổng nghiêm trọng",
     "field_high_vulnerabilities": "Lỗ hổng có mức độ nguy hiểm cao",

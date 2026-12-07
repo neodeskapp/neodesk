@@ -12257,6 +12257,7 @@
     "sync_help": "Zapněte synchronizaci, aby NeoDesk načítal agenty z Wazuh a navrhoval jejich propojení se zařízeními.",
     "reason_address": "Mají stejnou IP adresu",
     "reason_mac": "Mají stejnou MAC adresu",
+    "reason_device_report": "Zařízení hlásí, že na něm běží tento agent",
     "field_agent_version": "Verze agenta Wazuh",
     "field_critical_vulnerabilities": "Kritické zranitelnosti",
     "field_high_vulnerabilities": "Zranitelnosti s vysokou závažností",

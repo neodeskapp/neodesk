@@ -12322,6 +12322,7 @@
     "sync_help": "Włącz synchronizację, aby odczytywać agentów z Wazuh i otrzymywać sugestie powiązań z urządzeniami.",
     "reason_address": "Mają wspólny adres IP",
     "reason_mac": "Mają wspólny adres MAC",
+    "reason_device_report": "Urządzenie zgłasza, że działa na nim ten agent",
     "field_agent_version": "Wersja agenta Wazuh",
     "field_critical_vulnerabilities": "Krytyczne luki w zabezpieczeniach",
     "field_high_vulnerabilities": "Luki w zabezpieczeniach o wysokiej wadze",

@@ -12191,6 +12191,7 @@
     "sync_help": "开启同步后，NeoDesk 会从 Wazuh 读取代理信息并建议关联设备。",
     "reason_address": "IP 地址相同",
     "reason_mac": "MAC 地址相同",
+    "reason_device_report": "设备报告其正在运行此代理",
     "field_agent_version": "Wazuh 代理版本",
     "field_critical_vulnerabilities": "严重漏洞",
     "field_high_vulnerabilities": "高危漏洞",

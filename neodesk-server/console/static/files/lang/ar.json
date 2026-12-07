@@ -12414,6 +12414,7 @@
     "sync_help": "فعّل المزامنة لقراءة الوكلاء من Wazuh واقتراح ربطهم بالأجهزة.",
     "reason_address": "لهما عنوان IP مشترك",
     "reason_mac": "لهما عنوان MAC مشترك",
+    "reason_device_report": "يفيد الجهاز بأنه يشغّل هذا الوكيل",
     "field_agent_version": "إصدار وكيل Wazuh",
     "field_critical_vulnerabilities": "ثغرات أمنية حرجة",
     "field_high_vulnerabilities": "ثغرات أمنية عالية الخطورة",

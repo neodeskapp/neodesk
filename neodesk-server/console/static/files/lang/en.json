@@ -12191,6 +12191,7 @@
         "sync_help": "Turn this on to read agents from Wazuh and suggest links to devices.",
         "reason_address": "They share an IP address",
         "reason_mac": "They share a MAC address",
+        "reason_device_report": "The device reports that it runs this agent",
         "field_agent_version": "Wazuh agent version",
         "field_critical_vulnerabilities": "Critical vulnerabilities",
         "field_high_vulnerabilities": "High-severity vulnerabilities",

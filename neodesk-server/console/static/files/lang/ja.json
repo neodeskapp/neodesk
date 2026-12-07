@@ -12191,6 +12191,7 @@
     "sync_help": "同期を有効にすると、Wazuh からエージェント情報を読み取り、デバイスへのリンクを提案します。",
     "reason_address": "IP アドレスが一致",
     "reason_mac": "MAC アドレスが一致",
+    "reason_device_report": "デバイスがこのエージェントを実行していると報告",
     "field_agent_version": "Wazuh エージェントのバージョン",
     "field_critical_vulnerabilities": "重大な脆弱性",
     "field_high_vulnerabilities": "深刻度が高い脆弱性",

@@ -12197,6 +12197,7 @@
     "sync_help": "Kapcsolja be a szinkronizálást a Wazuh-ügynökök beolvasásához és az eszközkapcsolatok javaslatainak megjelenítéséhez.",
     "reason_address": "Az IP-címük megegyezik",
     "reason_mac": "A MAC-címük megegyezik",
+    "reason_device_report": "Az eszköz jelenti, hogy ez az ügynök fut rajta",
     "field_agent_version": "A Wazuh-ügynök verziója",
     "field_critical_vulnerabilities": "Kritikus sebezhetőségek",
     "field_high_vulnerabilities": "Magas súlyosságú sebezhetőségek",

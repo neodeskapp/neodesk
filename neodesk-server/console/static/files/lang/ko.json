@@ -12191,6 +12191,7 @@
     "sync_help": "동기화를 켜면 Wazuh에서 에이전트 정보를 읽고 연결할 장치를 제안합니다.",
     "reason_address": "IP 주소가 일치함",
     "reason_mac": "MAC 주소가 일치함",
+    "reason_device_report": "장치가 이 에이전트를 실행 중이라고 보고함",
     "field_agent_version": "Wazuh 에이전트 버전",
     "field_critical_vulnerabilities": "치명적 취약점",
     "field_high_vulnerabilities": "심각도가 높은 취약점",

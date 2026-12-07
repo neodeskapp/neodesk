@@ -12197,6 +12197,7 @@
     "sync_help": "Slå synkronisering til for at læse agenter fra Wazuh og foreslå tilknytninger til enheder.",
     "reason_address": "De deler en IP-adresse",
     "reason_mac": "De deler en MAC-adresse",
+    "reason_device_report": "Enheden melder, at den kører denne agent",
     "field_agent_version": "Wazuh-agentens version",
     "field_critical_vulnerabilities": "Kritiske sårbarheder",
     "field_high_vulnerabilities": "Sårbarheder med høj alvorlighed",

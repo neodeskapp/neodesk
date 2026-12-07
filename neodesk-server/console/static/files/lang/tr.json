@@ -12197,6 +12197,7 @@
     "sync_help": "Wazuh’tan ajanları okumak ve cihaz bağlantıları önermek için eşitlemeyi açın.",
     "reason_address": "IP adresleri aynı",
     "reason_mac": "MAC adresleri aynı",
+    "reason_device_report": "Cihaz bu ajanı çalıştırdığını bildiriyor",
     "field_agent_version": "Wazuh ajanının sürümü",
     "field_critical_vulnerabilities": "Kritik güvenlik açıkları",
     "field_high_vulnerabilities": "Yüksek önem dereceli güvenlik açıkları",

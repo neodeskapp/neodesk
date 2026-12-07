@@ -12197,6 +12197,7 @@
     "sync_help": "เปิดการซิงค์เพื่ออ่านข้อมูลเอเจนต์จาก Wazuh และแนะนำการเชื่อมโยงกับอุปกรณ์",
     "reason_address": "มีที่อยู่ IP ตรงกัน",
     "reason_mac": "มีที่อยู่ MAC ตรงกัน",
+    "reason_device_report": "อุปกรณ์รายงานว่ากำลังเรียกใช้เอเจนต์นี้",
     "field_agent_version": "เวอร์ชันเอเจนต์ Wazuh",
     "field_critical_vulnerabilities": "ช่องโหว่ระดับวิกฤต",
     "field_high_vulnerabilities": "ช่องโหว่ระดับสูง",

@@ -12197,6 +12197,7 @@
     "sync_help": "Ota synkronointi käyttöön, jotta NeoDesk lukee agentit Wazuhista ja ehdottaa niiden linkittämistä laitteisiin.",
     "reason_address": "Niillä on sama IP-osoite",
     "reason_mac": "Niillä on sama MAC-osoite",
+    "reason_device_report": "Laite ilmoittaa, että tämä agentti toimii siinä",
     "field_agent_version": "Wazuh-agentin versio",
     "field_critical_vulnerabilities": "Kriittiset haavoittuvuudet",
     "field_high_vulnerabilities": "Vakavat haavoittuvuudet",
