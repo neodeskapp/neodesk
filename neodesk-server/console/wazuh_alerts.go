@@ -31,12 +31,14 @@ func (r wazuhRaiser) RaiseWazuh(ctx context.Context, list []wazuh.ImportedAlert)
 	return r.s.deps.Alerts.RaiseWazuh(ctx, out)
 }
 
-// ImportSwitchedOn runs with every poll: it finishes what raised alerts
-// still have to send, and makes the default rule the first time.
+// ImportSwitchedOn runs with every poll: it makes the default rule the
+// first time, and finishes what raised alerts still have to send. A step
+// of that work that fails (the ticket door, the queue) is logged and
+// tried again with the next poll; it never holds up the default rule.
 func (r wazuhRaiser) ImportSwitchedOn(ctx context.Context) error {
 	if r.s.deps.Alerts != nil {
-		if err := r.s.deps.Alerts.RunWazuhWorkOnce(ctx); err != nil {
-			return err
+		if err := r.s.deps.Alerts.RunWazuhWorkOnce(ctx); err != nil && r.s.deps.Log != nil {
+			r.s.deps.Log.Child("Alerts").Error("What alerts raised from Wazuh still have to send failed:", err)
 		}
 	}
 	id, err := alerts.EnsureDefaultWazuhRule(ctx, r.s.deps.Store)

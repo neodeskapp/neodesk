@@ -161,3 +161,28 @@ func TestBrakePausesTheRule(t *testing.T) {
 		t.Fatalf("pause: device %q, by %q, until %s", device, by, time.UnixMilli(until))
 	}
 }
+
+// A step of the follow-up work that keeps failing (here the ticket door,
+// its table gone) is retried later and never holds up the default rule.
+func TestDefaultRuleIsMadeWhileTheWorkFails(t *testing.T) {
+	s, db := wazuhConsole(t)
+	ctx := context.Background()
+	rule := addAlertRule(t, db, "from wazuh", alerts.RuleTypeWazuh)
+	if _, err := db.Exec(ctx, `INSERT INTO alert_history (rule_id, device_id, message, triggered_at, source, external_id, work)
+		VALUES (?, 'D1', 'm', '2026-01-01T00:00:00.000Z', 'wazuh', 'wazuh|c|001|m|1', '{"ticket":{"alert_id":1,"device_id":"D1","title":"t"}}')`, rule); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(ctx, `DROP TABLE tickets`); err != nil {
+		t.Fatal(err)
+	}
+	if err := (wazuhRaiser{s: s}).ImportSwitchedOn(ctx); err != nil {
+		t.Fatalf("switched on: %v", err)
+	}
+	var n int
+	_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM alert_rules WHERE name = ?`, alerts.DefaultWazuhRuleName).Scan(&n)
+	var work string
+	_ = db.QueryRow(ctx, `SELECT COALESCE(work, '') FROM alert_history`).Scan(&work)
+	if n != 1 || work == "" {
+		t.Fatalf("%d default rules, work %q", n, work)
+	}
+}
