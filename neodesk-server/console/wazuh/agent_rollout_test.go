@@ -151,10 +151,6 @@ type fakeRegistry struct {
 
 var testKeys = map[int]string{1: strings.Repeat("a1", 32), 2: strings.Repeat("b2", 32), 3: strings.Repeat("c3", 32), 4: strings.Repeat("d4", 32)}
 
-func (f *fakeAgents) Info(ctx context.Context) (Info, error) {
-	return Info{Version: Version{4, 14, 11}}, nil
-}
-
 func (f *fakeAgents) Supported(v Version) string { return "" }
 
 func (f *fakeAgents) RegisterAgent(ctx context.Context, name string) (*Registration, error) {

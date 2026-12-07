@@ -585,7 +585,7 @@ func TestInventoryMACOnlyBoostsExistingSuggestions(t *testing.T) {
 					hosts = map[string][]device{"pc": {d}}
 				}
 				matches := fl.s.candidateMACMatches(t.Context(), []*AgentRow{a, other}, func(a *AgentRow) []candidate {
-					return candidatesFor(a, devices, hosts, nil, nil)
+					return candidatesFor(a, devices, hosts, nil, nil, nil)
 				})
 				if got := matches[suggestionKey{"001", "one"}]; got != data.match {
 					t.Fatalf("MAC match = %v, want %v", got, data.match)
