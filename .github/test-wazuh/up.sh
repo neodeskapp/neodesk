@@ -219,6 +219,12 @@ start_agent() {
     wait_for "agent $agent_name with its label" 300 agent_connected
 }
 
+state_sca_ready() {
+    local ca="$1" token="$2" api="$3" id="$4"
+    curl -fsS --max-time 10 --cacert "$ca" -H "Authorization: Bearer $token" "$api/sca/$id" |
+        jq -e 'any(.data.affected_items[]; .end_scan != null and .score != null)' >/dev/null
+}
+
 # The vulnerability feed is off in these isolated test stacks. Write a
 # synthetic finding as the fixture's admin, in a state index with the
 # field types Wazuh uses. NeoDesk reads it with its own read-only login.
@@ -233,11 +239,7 @@ seed_state() (
     fi
     token="$(curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_API_ADMIN_USER:$WAZUH_API_ADMIN_PASSWORD" \
         -X POST "$WAZUH_API_URL/security/user/authenticate?raw=true")"
-    state_sca_ready() {
-        curl -fsS --max-time 10 --cacert "$WAZUH_CA_FILE" -H "Authorization: Bearer $token" "$WAZUH_API_URL/sca/$id" |
-            jq -e 'any(.data.affected_items[]; .end_scan != null and .score != null)' >/dev/null
-    }
-    wait_for "agent configuration scan" 180 state_sca_ready
+    wait_for "agent configuration scan" 180 state_sca_ready "$WAZUH_CA_FILE" "$token" "$WAZUH_API_URL" "$id"
 
     index="$WAZUH_INDEXER_URL/wazuh-states-vulnerabilities-neodesk-state-test"
     curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
