@@ -542,6 +542,18 @@ func TestRegistrationReuseNeedsTheSameRegistration(t *testing.T) {
 		if states, _ := fl.s.DeviceAgentStates(ctx, "100000002"); len(states) != 1 || states[0].State != AgentInstalled {
 			t.Errorf("an old sync counted: %+v", states)
 		}
+		// A re-run on the enrolled device that is cancelled ends only its
+		// own job: the agent it reused stays in Wazuh
+		fl.next()
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); err != nil {
+			t.Fatal(err)
+		}
+		fl.s.RunAnswered(ctx, "100000002", 103, "cancelled", nil)
+		var noted int
+		_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_removals`).Scan(&noted)
+		if got := f.removed(); len(got) != 0 || noted != 0 {
+			t.Errorf("the reused agent was removed: %q, %d noted", got, noted)
+		}
 		// Wazuh gives id 101 to a new registration of the same name
 		f.mu.Lock()
 		for i := range f.agents {
@@ -557,7 +569,7 @@ func TestRegistrationReuseNeedsTheSameRegistration(t *testing.T) {
 		if len(f.reg.registers) != 2 {
 			t.Errorf("the new registration was taken as NeoDesk's: %q", f.reg.registers)
 		}
-		fl.s.RunAnswered(ctx, "100000002", 103, "success", success("102", testKeys[2]))
+		fl.s.RunAnswered(ctx, "100000002", 104, "success", success("102", testKeys[2]))
 		// Wazuh can't be read: nothing is reused or registered
 		f.mu.Lock()
 		f.reg.failIDs = true

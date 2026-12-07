@@ -931,7 +931,9 @@ func (s *Service) endJob(ctx context.Context, connID, deviceID, ref, code, messa
 			AgentFailed, code, cutText(message, 500), s.o.Now().UnixMilli(), connID, deviceID, j.Ref); err != nil {
 			return err
 		}
-		if j.AgentID != "" {
+		// Only a registration made for this install goes: one it reused
+		// belongs to an agent an earlier install enrolled
+		if j.AgentID != "" && j.Fresh {
 			if _, err := tx.Exec(ctx, `INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, reason, created_ms)
 				VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`, connID, j.AgentID, j.RegisteredMS, code, s.o.Now().UnixMilli()); err != nil {
 				return err
