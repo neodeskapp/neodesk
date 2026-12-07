@@ -198,17 +198,17 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 			ok, denied := grants.Check(p)
 			switch {
 			case ok:
-				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateOK, Message: p.Purpose + "."})
+				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateOK, Message: strings.TrimRight(p.Purpose, ".") + "."})
 			case len(denied) > 0:
 				p.Denied = denied
 				res.MissingPermissions = append(res.MissingPermissions, p)
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
 					Message: "The role of " + c.APIUser + " denies " + p.Action + " on " + strings.Join(denied, ", ") +
-						": NeoDesk needs it on " + p.Resource + " to " + lowerFirst(p.Purpose) + "."})
+						": NeoDesk needs it on " + p.Resource + " to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "."})
 			default:
 				res.MissingPermissions = append(res.MissingPermissions, p)
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
-					Message: "The role of " + c.APIUser + " lacks " + p.Action + " on " + p.Resource + ": NeoDesk needs it to " + lowerFirst(p.Purpose) + "."})
+					Message: "The role of " + c.APIUser + " lacks " + p.Action + " on " + p.Resource + ": NeoDesk needs it to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "."})
 			}
 		}
 		// A role wider than the one NeoDesk needs: the one of an older
@@ -263,7 +263,7 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 			res.add(Stage{ID: StageIndexerHealth, State: StateWarning, Message: "The indexer answered with a health NeoDesk doesn't know."})
 		default:
 			res.Indexer = &h
-			res.add(Stage{ID: StageIndexerHealth, State: StateOK, Message: fmt.Sprintf("The indexer cluster is %s, %d nodes.", h.Status, h.Nodes)})
+			res.add(Stage{ID: StageIndexerHealth, State: StateOK, Message: fmt.Sprintf("The indexer cluster is %s, %s.", h.Status, englishCount(h.Nodes, "node", "nodes"))})
 		}
 	} else {
 		res.add(Stage{ID: StageIndexerHealth, State: StateSkipped, Message: "The indexer user could not sign in."})
@@ -293,10 +293,17 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 				Message: "Nothing to read yet: no index of " + p.Pattern + " exists."})
 		default:
 			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateOK,
-				Message: fmt.Sprintf("Read works on the indices of %s that exist today (%d documents).", p.Pattern, acc.Documents)})
+				Message: fmt.Sprintf("Read works on the indices of %s that exist today (%s).", p.Pattern, englishCount(acc.Documents, "document", "documents"))})
 		}
 	}
 	return res
+}
+
+func englishCount[N ~int | ~int64](count N, one, other string) string {
+	if count == 1 {
+		return fmt.Sprintf("%d %s", count, one)
+	}
+	return fmt.Sprintf("%d %s", count, other)
 }
 
 func lowerFirst(s string) string {

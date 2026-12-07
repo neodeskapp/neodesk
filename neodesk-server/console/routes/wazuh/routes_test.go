@@ -177,7 +177,7 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 		// peers table. A tested connection still reports its sync coverage.
 		for _, kind := range []string{core.SyncVulnerabilities, core.SyncSCA, core.SyncInventory} {
 			stage := got.StateSync[kind]
-			if stage.State != "awaiting_sync" || stage.StateAgentCount == nil || *stage.StateAgentCount != 0 ||
+			if stage.State != "sync_disabled" || stage.StateAgentCount == nil || *stage.StateAgentCount != 0 ||
 				stage.WaitingAgentCount == nil || *stage.WaitingAgentCount != 0 {
 				t.Errorf("%s coverage without peers: %+v", kind, stage)
 			}

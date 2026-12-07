@@ -35,7 +35,7 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 		}
 		if !strings.HasPrefix(c.ID, "wzc_") || c.Scope != ScopeServer || c.OrgID != "" || !c.Enabled || c.MinLevel != 7 || c.Budget != 30 ||
 			c.APIUser != "ops" || c.IndexerUser != "" || c.APIURL != "https://wazuh.example.org:55000" || c.Revision != 1 ||
-			c.Sync != (SyncSwitches{true, false, true, true, true}) || c.CreatedBy != "admin" {
+			c.Sync != (SyncSwitches{false, false, true, true, true}) || c.CreatedBy != "admin" {
 			t.Errorf("created: %+v", c)
 		}
 		for _, sealed := range []string{c.APIPasswordSealed, c.IndexerPasswordSealed} {
@@ -60,11 +60,11 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 				Vulnerabilities *bool `json:"vulnerabilities"`
 				SCA             *bool `json:"sca"`
 				Inventory       *bool `json:"inventory"`
-			}{Inventory: ptr(false)}})
+			}{Agents: ptr(true)}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if strings.Join(changed, ",") != "dashboard_url,indexer_password,min_level,request_budget_count,sync.inventory" || after.Revision != 2 {
+		if strings.Join(changed, ",") != "dashboard_url,indexer_password,min_level,request_budget_count,sync.agents" || after.Revision != 2 {
 			t.Errorf("changed: %v, revision %d", changed, after.Revision)
 		}
 		loaded, err := s.Connection(ctx, c.ID)
@@ -328,4 +328,32 @@ func TestConnectionSettingsAreChecked(t *testing.T) {
 	if _, err := s.Create(t.Context(), in, "x"); err != integrations.ErrNoKey {
 		t.Errorf("without a key: %v", err)
 	}
+}
+
+func TestAgentSyncStoreDefaultAndUpgrade(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		s := testService(t, db)
+		ctx := t.Context()
+		if _, err := db.Exec(ctx, `INSERT INTO wazuh_connections (id, name, api_url, created_ms, updated_ms)
+			VALUES ('store-default', 'Wazuh', 'https://wazuh.example.org', 0, 0)`); err != nil {
+			t.Fatal(err)
+		}
+		c, err := s.Connection(ctx, "store-default")
+		if err != nil || c.Sync.Agents || c.Sync.Alerts {
+			t.Fatalf("store defaults: %+v, %v", c, err)
+		}
+		if _, err := db.Exec(ctx, `INSERT INTO wazuh_connections (id, name, api_url, created_ms, updated_ms, sync_agents)
+			VALUES ('before-upgrade', 'Wazuh', 'https://wazuh.example.org', 0, 0, 1)`); err != nil {
+			t.Fatal(err)
+		}
+		if err := Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		for id, on := range map[string]bool{"store-default": false, "before-upgrade": true} {
+			c, err := s.Connection(ctx, id)
+			if err != nil || c.Sync.Agents != on {
+				t.Errorf("after upgrade, %s: %+v, %v", id, c, err)
+			}
+		}
+	})
 }

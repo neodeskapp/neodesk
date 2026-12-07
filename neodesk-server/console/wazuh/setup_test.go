@@ -380,6 +380,12 @@ func TestTheSetupMakesTheConnectionsOwnObjects(t *testing.T) {
 	c := connectFor(t, s, f)
 	res := mustSetUp(t, s, c.ID)
 	after, _ := s.Connection(t.Context(), c.ID)
+	if after.Sync.Agents || after.Sync.Alerts {
+		t.Error("setup leaves automatic reads off")
+	}
+	if _, err := s.SyncAgentsNow(t.Context(), c.ID); !errors.Is(err, ErrSyncOff) {
+		t.Errorf("manual sync of an unenabled connection: %v", err)
+	}
 	suffix := after.SetupSuffix
 	if !regexp.MustCompile(`^[0-9a-f]{16}$`).MatchString(suffix) {
 		t.Fatalf("suffix %q", suffix)

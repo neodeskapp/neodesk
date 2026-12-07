@@ -59,7 +59,7 @@ func agentWorld(t *testing.T, roles routetest.Overrides) (*routetest.World, stri
 		}
 	}
 	srv := recordedWazuh(t, map[string]string{"GET /agents": "agents_three", "GET /agents/002/config/agent/labels": "agent_labels"})
-	body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "ca_certs": caOf(srv), "api_user": "neodesk", "api_password": "Api-Passw0rd."})
+	body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "ca_certs": caOf(srv), "api_user": "neodesk", "api_password": "Api-Passw0rd.", "sync": map[string]bool{"agents": true}})
 	var made view
 	data(t, w.As("super_admin").Do("POST", base, string(body)), &made)
 	return w, made.ID
@@ -119,6 +119,15 @@ func TestAgentRoutes(t *testing.T) {
 	if list.Total != 3 || !list.Agents[0].Manager || list.Agents[1].Status != "never_connected" || list.Agents[2].DeviceID != "" {
 		t.Errorf("agents: %+v", list)
 	}
+	var initial core.Coverage
+	data(t, admin.Do("GET", conn+"/coverage", ""), &initial)
+	if initial.ManagerAgentID != "000" || initial.Agents != 3 || initial.AgentsWithoutDevice != 2 {
+		t.Errorf("coverage before linking: %+v", initial)
+	}
+	data(t, admin.Do("GET", conn+"/agents?linked=no", ""), &list)
+	if list.Total != 2 || len(list.Agents) != 2 || list.Agents[0].AgentID != "001" || list.Agents[1].AgentID != "002" {
+		t.Errorf("agents without a device: %+v", list)
+	}
 	data(t, admin.Do("GET", conn+"/agents?linked=no&status=never_connected", ""), &list)
 	if list.Total != 1 || list.Agents[0].AgentID != "001" {
 		t.Errorf("filtered: %+v", list)
@@ -139,7 +148,7 @@ func TestAgentRoutes(t *testing.T) {
 	data(t, admin.Do("GET", conn+"/suggestions", ""), &sugg)
 	// the label first, then the host name
 	if len(sugg.Suggestions) != 2 || sugg.Suggestions[0].AgentID != "002" || sugg.Suggestions[0].DeviceID != "123456789" ||
-		strings.Join(sugg.Suggestions[0].Reasons, ",") != "label" || sugg.Suggestions[1].AgentID != "001" || sugg.Suggestions[1].DeviceID != "PC3" {
+		strings.Join(sugg.Suggestions[0].Reasons, ",") != "label" || sugg.Suggestions[1].AgentID != "001" || sugg.Suggestions[1].DeviceID != "PC3" || strings.Join(sugg.Suggestions[1].Reasons, ",") != "host_name,short_name" {
 		t.Fatalf("suggestions: %+v", sugg)
 	}
 	var out struct {

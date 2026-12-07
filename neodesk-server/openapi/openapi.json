@@ -21943,7 +21943,7 @@
    "post": {
     "operationId": "wazuhCreate",
     "summary": "Connect a Wazuh server",
-    "description": "The API's and the indexer's addresses must be https:// and pass the integrations' address rule. The passwords are sealed with the integrations' key. Writes wazuh_connection_created to the audit log.",
+    "description": "The API's and the indexer's addresses must be https:// and pass the integrations' address rule. The passwords are sealed with the integrations' key. Agent sync and alert import start off unless enabled in the request. Writes wazuh_connection_created to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -22409,7 +22409,7 @@
      {
       "name": "linked",
       "in": "query",
-      "description": "yes: only linked agents; no: only agents without a device",
+      "description": "yes: only linked agents; no: only agents without a device, excluding the manager",
       "schema": {
        "type": "string",
        "enum": [
@@ -127061,7 +127061,7 @@
      },
      "agents_without_device_count": {
       "type": "integer",
-      "description": "Of those, the agents linked to no device"
+      "description": "Of those, the agents linked to no device, excluding the manager"
      },
      "active_count": {
       "type": "integer",
@@ -128576,7 +128576,7 @@
      },
      "agents_without_device_count": {
       "type": "integer",
-      "description": "Of those, the agents linked to no device"
+      "description": "Of those, the agents linked to no device, excluding the manager"
      },
      "active_count": {
       "type": "integer",

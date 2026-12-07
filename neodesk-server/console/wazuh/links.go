@@ -471,8 +471,9 @@ type candidate struct {
 	reasons  []string
 }
 
-// candidatesFor scores the devices that may be an agent's: the device its
-// label names, then by host name.
+// candidatesFor records evidence in descending score order. Only the
+// strongest label or name match contributes to the score before the
+// address and MAC bonuses.
 func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[string][]device, linked map[string]bool, reportedBy []string) []candidate {
 	scores := map[string]*candidate{}
 	add := func(d device, score int, reason string) {
@@ -484,9 +485,8 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 			cand = &candidate{deviceID: d.ID}
 			scores[d.ID] = cand
 		}
-		if score > cand.score {
-			cand.score, cand.reasons = score, []string{reason}
-		}
+		cand.score = max(cand.score, score)
+		cand.reasons = append(cand.reasons, reason)
 	}
 	// The device says it runs this agent, without the key NeoDesk issued
 	// for it: the strongest suggestion
@@ -500,12 +500,6 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 	}
 	name := strings.ToLower(a.Name)
 	if name != "" {
-		for _, d := range byHost[name] {
-			add(d, HostNameScore, ReasonHostName)
-		}
-		for _, d := range byShort[shortName(name)] {
-			add(d, ShortNameScore, ReasonShortName)
-		}
 		// <host name>-<device id>, as NeoDesk names the agents it registers
 		if i := strings.LastIndex(name, "-"); i > 0 {
 			for _, d := range byHost[name[:i]] {
@@ -513,6 +507,12 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 					add(d, NeoDeskNameScore, ReasonNeoDeskName)
 				}
 			}
+		}
+		for _, d := range byHost[name] {
+			add(d, HostNameScore, ReasonHostName)
+		}
+		for _, d := range byShort[shortName(name)] {
+			add(d, ShortNameScore, ReasonShortName)
 		}
 	}
 	addr := usefulAddr(a.IP)

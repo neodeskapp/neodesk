@@ -55,7 +55,7 @@ func TestLiveAgents(t *testing.T) {
 	connect := func(name, group string) string {
 		t.Helper()
 		body, _ := json.Marshal(map[string]any{"name": name, "api_url": env["WAZUH_API_URL"], "indexer_url": env["WAZUH_INDEXER_URL"],
-			"ca_certs": env["CA"], "agent_group": group})
+			"ca_certs": env["CA"], "agent_group": group, "sync": map[string]bool{"agents": true}})
 		var made struct {
 			ID string `json:"id"`
 		}
@@ -173,7 +173,7 @@ func TestLiveAgents(t *testing.T) {
 
 	var cov core.Coverage
 	data(t, a.Do("GET", conn+"/coverage", ""), &cov)
-	if cov.Devices != 2 || cov.DevicesWithoutAgent != 1 || cov.Agents != 3 || cov.AgentsWithoutDevice != 2 || cov.Active != 2 ||
+	if cov.Devices != 2 || cov.DevicesWithoutAgent != 1 || cov.Agents != 3 || cov.AgentsWithoutDevice != 1 || cov.Active != 2 ||
 		cov.NeverConnected != 1 || cov.Disconnected != 0 || cov.Outdated != 0 || cov.ManagerVersion != version.String() || !cov.LastSyncComplete {
 		t.Errorf("coverage: %+v", cov)
 	}

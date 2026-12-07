@@ -184,7 +184,7 @@ func (fl *fleet) device(id, host, ip, org string) {
 
 func (fl *fleet) connection(scope, org string, agents ...Agent) (*Connection, *fakeAgents) {
 	fl.t.Helper()
-	in := Input{Name: ptr("Wazuh " + scope + org), APIURL: ptr("https://wazuh.example.org:55000"), Scope: ptr(scope)}
+	in := Input{Name: ptr("Wazuh " + scope + org), APIURL: ptr("https://wazuh.example.org:55000"), Scope: ptr(scope), Sync: syncAgents(true)}
 	if org != "" {
 		in.OrgID = ptr(org)
 	}
@@ -851,7 +851,7 @@ func TestCoverageNumbers(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if cov.Devices != 5 || cov.DevicesWithoutAgent != 2 || cov.Agents != 7 || cov.AgentsWithoutDevice != 4 || cov.Active != 3 ||
+		if cov.Devices != 5 || cov.DevicesWithoutAgent != 2 || cov.Agents != 7 || cov.AgentsWithoutDevice != 3 || cov.Active != 3 ||
 			cov.Disconnected != 2 || cov.Pending != 1 || cov.NeverConnected != 1 || cov.Outdated != 2 || cov.ManagerVersion != "4.14.11" ||
 			int64(cov.DisconnectedSince) != time.Date(2027, 1, 10, 0, 0, 0, 0, time.UTC).UnixMilli() || cov.ManagerAgentID != "000" ||
 			cov.LastSyncOKAt == 0 || !cov.LastSyncComplete {
@@ -867,7 +867,7 @@ func TestCoverageNumbers(t *testing.T) {
 		if g := byOrg["globex"]; g.Devices != 1 || g.DevicesWithoutAgent != 0 || g.Agents != 1 || g.Disconnected != 1 || g.Outdated != 1 {
 			t.Errorf("globex: %+v", g)
 		}
-		if n := byOrg[""]; n.Devices != 1 || n.DevicesWithoutAgent != 1 || n.Agents != 4 || n.AgentsWithoutDevice != 4 || n.NeverConnected != 1 || n.Pending != 1 {
+		if n := byOrg[""]; n.Devices != 1 || n.DevicesWithoutAgent != 1 || n.Agents != 4 || n.AgentsWithoutDevice != 3 || n.NeverConnected != 1 || n.Pending != 1 {
 			t.Errorf("no organization: %+v", n)
 		}
 		if list, _ := fl.s.Agents(t.Context(), c.ID, AgentFilter{Outdated: "yes"}); list.Total != 2 {
@@ -927,4 +927,15 @@ func TestLabelReadsStayWithinTheBudget(t *testing.T) {
 			t.Errorf("after the recheck time: %+v", res)
 		}
 	})
+}
+
+func TestSuggestionKeepsAllMatchingEvidence(t *testing.T) {
+	d := device{ID: "one", Host: "lab.example", Addr: "192.0.2.10"}
+	a := &AgentRow{Name: d.Host, IP: d.Addr, LabelDeviceID: d.ID}
+	got := candidatesFor(a, map[string]device{d.ID: d}, map[string][]device{d.Host: {d}},
+		map[string][]device{"lab": {d}}, nil, nil)
+	want := strings.Join([]string{ReasonLabel, ReasonHostName, ReasonShortName, ReasonAddress}, ",")
+	if len(got) != 1 || got[0].score != LabelScore+AddressScore || strings.Join(got[0].reasons, ",") != want {
+		t.Fatalf("suggestions: %+v, want score %d and reasons %s", got, LabelScore+AddressScore, want)
+	}
 }

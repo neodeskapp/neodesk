@@ -123,7 +123,7 @@ func (s *Service) deviceNames(ctx context.Context, ids []string) map[string]stri
 type AgentFilter struct {
 	// Status keeps agents in these states.
 	Status []string
-	// Linked is "yes" or "no"; "" keeps both.
+	// Linked is "yes" or "no"; "" keeps both. The manager is omitted from "no".
 	Linked string
 	// LinkKind keeps agents linked this way.
 	LinkKind string
@@ -159,6 +159,7 @@ func (s *Service) Agents(ctx context.Context, connID string, f AgentFilter) (*Ag
 		return nil, err
 	}
 	managerNum := s.managerVersion(ctx, c)
+	managerID := s.managerAgentOf(c)
 	where := []string{"connection_id = ?"}
 	args := []any{c.ID}
 	switch f.Gone {
@@ -178,7 +179,7 @@ func (s *Service) Agents(ctx context.Context, connID string, f AgentFilter) (*Ag
 	case "yes":
 		where = append(where, "device_id <> ''")
 	case "no":
-		where = append(where, "device_id = ''")
+		where, args = append(where, "device_id = '' AND agent_id <> ?"), append(args, managerID)
 	}
 	if f.LinkKind != "" {
 		where, args = append(where, "link_kind = ?"), append(args, f.LinkKind)
@@ -221,9 +222,8 @@ func (s *Service) Agents(ctx context.Context, connID string, f AgentFilter) (*Ag
 		}
 	}
 	names := s.deviceNames(ctx, ids)
-	manager := s.managerAgentOf(c)
 	for _, a := range rows {
-		out.Agents = append(out.Agents, s.viewOf(a, managerNum, manager, names[a.DeviceID]))
+		out.Agents = append(out.Agents, s.viewOf(a, managerNum, managerID, names[a.DeviceID]))
 	}
 	return out, nil
 }
@@ -459,14 +459,14 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 	}
 	var arows *sql.Rows
 	arows, err = s.o.DB.Query(ctx, `SELECT COALESCE(org_id, ''), COUNT(*),
-			SUM(CASE WHEN device_id = '' THEN 1 ELSE 0 END),
+			SUM(CASE WHEN device_id = '' AND agent_id <> ? THEN 1 ELSE 0 END),
 			SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END),
 			SUM(CASE WHEN status = 'disconnected' THEN 1 ELSE 0 END),
 			COALESCE(MIN(CASE WHEN status = 'disconnected' AND last_keepalive_ms > 0 THEN last_keepalive_ms END), 0),
 			SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END),
 			SUM(CASE WHEN status = 'never_connected' THEN 1 ELSE 0 END),
 			SUM(CASE WHEN version_num > 0 AND version_num < ? THEN 1 ELSE 0 END)
-		FROM wazuh_agents WHERE connection_id = ? AND gone_ms = 0 GROUP BY COALESCE(org_id, '')`, managerNum, c.ID)
+		FROM wazuh_agents WHERE connection_id = ? AND gone_ms = 0 GROUP BY COALESCE(org_id, '')`, out.ManagerAgentID, managerNum, c.ID)
 	if err != nil {
 		return nil, err
 	}

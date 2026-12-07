@@ -45,6 +45,15 @@ func TestTheTestIsGreenWithTheRecordedAnswers(t *testing.T) {
 			t.Errorf("%s %s: %s %s", st.ID, st.Subject, st.State, st.Message)
 		}
 	}
+	stages := stagesOf(res)
+	for id, want := range map[string]string{
+		StageIndexerHealth:                        "The indexer cluster is green, 1 node.",
+		"api.permission manager:restart on *:*:*": "Reload the rules (Wazuh 4.13 and later). NeoDesk never restarts a manager.",
+	} {
+		if got := stages[id].Message; got != want {
+			t.Errorf("%s: %q, want %q", id, got, want)
+		}
+	}
 	roles := V4Roles()
 	if want := 4 + len(roles.API.Permissions) + 1 + 4 + len(roles.Indexer.Indices); len(res.Stages) != want {
 		t.Errorf("%d stages, want %d", len(res.Stages), want)
