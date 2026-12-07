@@ -2627,7 +2627,8 @@
     "action_neopbx_link_changed": "NeoPBX: bağlantı değiştirildi",
     "action_neopbx_call_started": "NeoPBX: arama başlatıldı",
     "action_device_response_requested": "Bir cihazda müdahale eylemi istendi",
-    "action_device_response_finished": "Bir cihazdaki müdahale eylemi sona erdi"
+    "action_device_response_finished": "Bir cihazdaki müdahale eylemi sona erdi",
+    "action_wazuh_sca_read": "Wazuh: yapılandırma kontrolleri yeniden okundu"
   },
   "generator": {
     "errors": {
@@ -4496,7 +4497,9 @@
     "reading_date_restricted_today": "{field}: bugün veya daha önce sona eriyor (tarih kısıtlı)",
     "rule_effect_date": "Tarih kuralları kaydettiğinizde ve sonra günde bir kez denetlenir.",
     "rule_sheet_desc_date": "Bir cihazın tarih alanı belirlediğiniz gün sayısına girdiğinde uyarı oluşturur.",
-    "page_description_wazuh": "Wazuh uyarısı türündeki kurallar, NeoDesk Wazuh'tan eşleşen bir uyarıyı içe aktardığında uyarı oluşturur."
+    "page_description_wazuh": "Wazuh uyarısı türündeki kurallar, NeoDesk Wazuh'tan eşleşen bir uyarıyı içe aktardığında uyarı oluşturur.",
+    "rule_sheet_desc_custom": "Sunucunun ölçecek bir değeri olmayan bir kuralı tutar: kendi başına uyarı oluşturmaz.",
+    "rules_note_wazuh": "Wazuh uyarısı türündeki bir kural, bekleme süresini cihaz veya ajan ve Wazuh kuralı başına sayar."
   },
   "file_transfer": {
     "download": "İndir",
@@ -12333,8 +12336,9 @@
     "sca_no_scan_agents": "Wazuh'ta henüz tarama sonucu olmayan ajanlar: {count}. NeoDesk {time} saatinde yeniden soracak.",
     "sca_next_read": "Bekleyen ajanların bir sonraki okunması: {time}.",
     "read_now": "Şimdi oku",
-    "read_done": "Okunan ajanlar: {count}. NeoDesk diğerlerini önümüzdeki dakikalarda okur.",
-    "read_failed": "Wazuh bir hatayla yanıt verdi: {error}"
+    "read_done": "Şimdi okunan ajanlar: {count}. Bekleyen: {waiting}. NeoDesk bunları en eskiden başlayarak okuyucunun hızında, bağlantının istek bütçesi içinde okur.",
+    "read_failed": "Wazuh bir hatayla yanıt verdi: {error}",
+    "read_busy": "NeoDesk şu anda bu bağlantının yapılandırma kontrollerini okuyor ve sıradaki olarak bu ajanları okuyacak."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12509,11 +12513,11 @@
     "rule_brake_hint": "Bir saat içinde daha fazlasını oluşturan kural kendini duraklatır ve bununla ilgili bir uyarı oluşturur. Biri devam ettirene kadar duraklatılmış kalır.",
     "rule_brake_invalid": "1 ile {max} arasında bir tam sayı girin.",
     "rule_fix": "Wazuh uyarısı alanlarını kontrol edin.",
-    "held_back": "Bekleme süresi tuttu: {rule}, aynı cihaz ve aynı Wazuh kuralı için {duration} önce bir uyarı oluşturdu.",
+    "held_back": "Bekleme süresi tuttu: {rule}, aynı cihaz veya ajan ve aynı Wazuh kuralı için {duration} önce bir uyarı oluşturdu.",
     "raise_none_own": "Uyarı kuralları için değil: bu sunucunun bir olayıyla ilgili.",
     "raise_none_backfill": "Uyarı kuralları için değil: içe aktarma açılmadan önceki döneme ait.",
     "raise_none_feed": "Kontrol edilmedi: sırası gelmeden bağlantının adresi veya ajan grubu değişti.",
-    "rule_cooldown": "Bir uyarıdan sonra bu kural, aynı cihaz ve aynı Wazuh kuralı için {duration} boyunca (bekleme süresi) başka uyarı oluşturmaz. O cihazda başka bir Wazuh kuralının uyarısı yine de bir uyarı oluşturur.",
+    "rule_cooldown": "Bir uyarıdan sonra bu kural, aynı cihaz veya ajan ve aynı Wazuh kuralı için {duration} boyunca (bekleme süresi) başka uyarı oluşturmaz. Başka bir Wazuh kuralının uyarısı yine de bir uyarı oluşturur.",
     "rule_sheet_desc": "NeoDesk burada belirlediğinize uyan bir Wazuh uyarısını içe aktardığında uyarı oluşturur.",
     "default_rule_name": "Seviye 12 veya üzeri Wazuh uyarısı",
     "default_rule_description": "İlk Wazuh bağlantısı uyarıları okumaya başladığında oluşturuldu.",
@@ -12521,6 +12525,7 @@
     "reading_no_device": "Wazuh kuralı {rule}, seviye {level}: {description}",
     "ticket_text": "Wazuh, {time} tarihinde {device} üzerinde {rule} kuralını (seviye {level}) tetikledi:\n{description}\n\nNeoDesk uyarı kuralı: {name}.",
     "nothing_newer": "{time} zamanından daha yeni bir şey yok",
-    "capped": "En eski uyarılar {time} tarihinde kaldırıldı: bir bağlantı en fazla {max} uyarı tutar."
+    "capped": "En eski uyarılar {time} tarihinde kaldırıldı: bir bağlantı en fazla {max} uyarı tutar.",
+    "raised_by": "{rule} bir NeoDesk uyarısı oluşturdu"
   }
 }

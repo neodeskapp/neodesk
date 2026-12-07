@@ -64,7 +64,9 @@
 					<div>
 						<dt>{t('wazuh_alerts.raise')}</dt>
 						<dd>
-							{#if alert.held_back}
+							{#if alert.raised_by}
+								{t('wazuh_alerts.raised_by', { rule: ruleNameText(alert.raised_by) })}
+							{:else if alert.held_back}
 								{t('wazuh_alerts.held_back', {
 									rule: ruleNameText(alert.held_back.rule_name),
 									duration: formatDuration(Math.max(1, Math.round(alert.held_back.after_ms / 1000)))

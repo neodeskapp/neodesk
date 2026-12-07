@@ -238,7 +238,7 @@
 	const form = createForm({
 		initial: untrack(() => ruleValues(rule)),
 		validate: (v) => {
-			const check = ruleBody(v);
+			const check = ruleBody(v, rule);
 			const errors: {
 				name?: string;
 				condition_field?: string;
@@ -274,7 +274,8 @@
 		},
 		submit: async (v) => {
 			const check = ruleBody(
-				oneDevice && v.condition_type !== WAZUH_RULE_TYPE ? v : { ...v, scope_device_id: '' }
+				oneDevice && v.condition_type !== WAZUH_RULE_TYPE ? v : { ...v, scope_device_id: '' },
+				rule
 			);
 			if (!check.ok) throw new FormError(t('automation.threshold_required'), check.field);
 			const quietCheck = quietBody(quiet);
@@ -369,7 +370,9 @@
 		? t('wazuh_alerts.rule_sheet_desc')
 		: dateRule
 			? t('automation.rule_sheet_desc_date')
-			: t('automation.rule_sheet_desc')}
+			: custom
+				? t('automation.rule_sheet_desc_custom')
+				: t('automation.rule_sheet_desc')}
 	status={form.status.message}
 	statusTone={form.status.state === 'error' ? 'error' : 'neutral'}
 	class="rule-sheet"

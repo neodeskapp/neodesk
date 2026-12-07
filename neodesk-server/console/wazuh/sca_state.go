@@ -13,10 +13,17 @@ import (
 
 const scaEvery = 24 * time.Hour
 
-// scaRetry is when an agent without a scan result, or whose read failed
-// for a passing reason, is asked again: an agent's first scan can end
-// any time after NeoDesk's first read.
-const scaRetry = time.Hour
+// scaRetry is when an agent whose read failed for a passing reason is
+// asked again, and the first wait for an agent without a scan result: an
+// agent's first scan can end any time after NeoDesk's first read. Without
+// a scan the wait doubles each time up to scaRetryMax, so agents that
+// never scan (registered and never connected, or SCA switched off) don't
+// hold up the daily reads of the others; a scan seen or the agent's first
+// contact starts it at scaRetry again.
+const (
+	scaRetry    = time.Hour
+	scaRetryMax = 24 * time.Hour
+)
 
 // scaReadNowAgents is how many agents a read on request reads at once.
 const scaReadNowAgents = 5
@@ -140,13 +147,42 @@ func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*
 			}
 			res.Agents += n
 			// No scan yet: Wazuh may finish the agent's first scan any time
-			if n > 0 && len(value.Policies) == 0 {
-				if err := s.retrySCA(ctx, run, t, started.UnixMilli(), s.o.Now().Add(scaRetry).UnixMilli()); err != nil {
+			if n > 0 {
+				if err := s.backOffSCA(ctx, run, t, started.UnixMilli(), len(value.Policies) == 0); err != nil {
 					return err
 				}
 			}
 		}
 		return failed
+	})
+}
+
+// backOffSCA sets when an agent read without a scan is asked again (one
+// hour, doubled each time up to a day), or starts the wait at an hour
+// again after a scan was seen.
+func (s *Service) backOffSCA(ctx context.Context, run *syncRun, t stateTarget, attempted int64, noScan bool) error {
+	return s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		if !noScan {
+			_, err := tx.Exec(ctx, `UPDATE wazuh_agents SET sca_retry_ms = 0 WHERE connection_id = ? AND agent_id = ? AND row_key = ?`,
+				run.connID, t.agentID, t.rowKey)
+			return err
+		}
+		var step int64
+		err := tx.QueryRow(ctx, `SELECT sca_retry_ms FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND row_key = ?
+			AND sca_attempt_ms = ?`, run.connID, t.agentID, t.rowKey, attempted).Scan(&step)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		step = min(max(2*step, scaRetry.Milliseconds()), scaRetryMax.Milliseconds())
+		_, err = tx.Exec(ctx, `UPDATE wazuh_agents SET sca_retry_ms = ?, sca_due_ms = ? WHERE connection_id = ? AND agent_id = ?
+			AND row_key = ? AND sca_attempt_ms = ?`, step, s.o.Now().UnixMilli()+step, run.connID, t.agentID, t.rowKey, attempted)
+		return err
 	})
 }
 
@@ -205,7 +241,7 @@ func (s *Service) scaNextRead(ctx context.Context, connID, agentID, rowKey strin
 // stored results: the schedule lives on the agent's row, and an agent
 // whose result is gone must not wait a day for its next read.
 func resetSCASchedule(ctx context.Context, q store.Querier, connID, agentID string) error {
-	query, args := `UPDATE wazuh_agents SET sca_attempt_ms = 0, sca_due_ms = 0 WHERE connection_id = ?`, []any{connID}
+	query, args := `UPDATE wazuh_agents SET sca_attempt_ms = 0, sca_due_ms = 0, sca_retry_ms = 0 WHERE connection_id = ?`, []any{connID}
 	if agentID != "" {
 		query, args = query+` AND agent_id = ?`, append(args, agentID)
 	}
@@ -213,11 +249,25 @@ func resetSCASchedule(ctx context.Context, q store.Querier, connID, agentID stri
 	return err
 }
 
+// SCAReadResult is what a read of configuration checks on request did:
+// the agents read now and the ones still due, which the reader takes in
+// the order of their age at its pace, within the connection's request
+// budget.
+type SCAReadResult struct {
+	ConnectionID string `json:"connection_id"`
+	Agents       int    `json:"agent_count"`
+	Waiting      int    `json:"waiting_agent_count"`
+	Requests     int    `json:"request_count"`
+	Error        string `json:"error"`
+}
+
 // ReadSCANow makes every linked agent's configuration checks due now and
 // reads the first of them at once; the scheduler reads the rest in its
 // next slots, oldest first, within the connection's request budget. A
-// read that can't start (version, switches) answers ErrSyncOff.
-func (s *Service) ReadSCANow(ctx context.Context, connID string) (*SyncResult, error) {
+// read that can't start (version, switches) answers ErrSyncOff. When the
+// scheduler holds this slot and the next, it answers ErrSyncRunning: it
+// reads the agents made due itself.
+func (s *Service) ReadSCANow(ctx context.Context, connID string) (*SCAReadResult, error) {
 	c, err := loadConnection(ctx, s.o.DB, connID)
 	if err != nil {
 		return nil, err
@@ -229,34 +279,38 @@ func (s *Service) ReadSCANow(ctx context.Context, connID string) (*SyncResult, e
 		return nil, err
 	}
 	// What Wazuh answered is in the result and the sync's record. The
-	// scheduler may hold this ten-second slot: try once in the next one,
-	// and if it still holds it, it reads the agents made due above itself
+	// scheduler may hold this ten-second slot: try once in the next one
 	res, err := s.syncSCAState(ctx, c, scaReadNowAgents)
 	if errors.Is(err, ErrSyncRunning) {
-		next := s.o.Now().Truncate(10 * time.Second).Add(10*time.Second + 100*time.Millisecond)
+		now := s.o.Now()
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-time.After(time.Until(next)):
+		case <-time.After(now.Truncate(10 * time.Second).Add(10*time.Second + 100*time.Millisecond).Sub(now)):
 		}
 		res, err = s.syncSCAState(ctx, c, scaReadNowAgents)
-		if errors.Is(err, ErrSyncRunning) {
-			return &SyncResult{ConnectionID: c.ID, Complete: true}, nil
+	}
+	if res == nil {
+		if err == nil {
+			err = ErrSyncOff
 		}
+		return nil, err
 	}
-	switch {
-	case res != nil:
-		return res, nil
-	case err == nil:
-		return nil, ErrSyncOff
+	out := &SCAReadResult{ConnectionID: c.ID, Agents: res.Agents, Requests: res.Requests, Error: res.Error}
+	var due int64
+	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*)`+eligibleStateLinks(s.o.DB, SyncSCA)+` AND `+scaDueSQL+` <= ?`,
+		SyncSCA, c.ID, c.InventoryGen, "", s.o.Now().UnixMilli()).Scan(&due); err != nil {
+		return nil, err
 	}
-	return nil, err
+	out.Waiting = int(due)
+	return out, nil
 }
 
 func ensureStateSchedule(ctx context.Context, db *store.DB) error {
 	for _, col := range []struct{ table, name, def string }{
 		{"wazuh_agents", "sca_attempt_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_agents", "sca_due_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_agents", "sca_retry_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_agents", "inventory_attempt_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_agents", "inventory_macs", "TEXT NOT NULL DEFAULT '[]'"},
 		{"wazuh_syncs", "device_count", "INTEGER NOT NULL DEFAULT 0"},

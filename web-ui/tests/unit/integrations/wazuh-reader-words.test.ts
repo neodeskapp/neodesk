@@ -20,6 +20,8 @@ import {
 } from '#lib/integrations/wazuh/alerts.ts';
 import { FROM_WAZUH_SKIP } from '#lib/integrations/wazuh/results.ts';
 import { openedByAlert } from '#lib/support/tickets.ts';
+import type { AlertRule } from '#lib/api/automation.ts';
+import { ruleBody, ruleValues } from '#lib/rules/automation.ts';
 
 const server = resolve(__dirname, '../../../../neodesk-server');
 const goSource = (file: string) => readFileSync(resolve(server, file), 'utf8');
@@ -55,6 +57,49 @@ describe('Wazuh texts in the reader language', () => {
 		expect(ruleDescriptionText('')).toBe('');
 	});
 
+	it("keeps the server's own words when its rule is saved in German, and what an admin typed", () => {
+		setStrings('de', 'ltr', lang('de'));
+		const stored = {
+			...DEFAULT_WAZUH_RULE,
+			id: 41,
+			enabled: true,
+			condition_type: 'wazuh_alert',
+			condition_op: 'gte',
+			condition_value: 12,
+			severity: 'critical',
+			scope_device_id: null,
+			cooldown_seconds: 900,
+			notify_emails: '',
+			condition_field: null,
+			created_by: 'system',
+			created_at: '2026-12-07T15:52:00Z',
+			wazuh: {
+				min_level: 12,
+				groups: [],
+				rule_ids: [],
+				mitre_ids: [],
+				devices: '',
+				connection_id: '',
+				unlinked: true,
+				neodesk_events: false,
+				open_ticket: false,
+				brake_per_hour_count: 60
+			}
+		} as unknown as AlertRule;
+		const values = ruleValues(stored);
+		expect(values.name).toBe('Wazuh-Alarm ab Stufe 12');
+		const saved = ruleBody({ ...values, wazuh: { ...values.wazuh, min_level: 10 } }, stored);
+		expect(saved.ok && saved.body).toMatchObject({ ...DEFAULT_WAZUH_RULE, condition_value: 10 });
+		const renamed = ruleBody({ ...values, name: 'Wazuh ab 12' }, stored);
+		expect(renamed.ok && renamed.body).toMatchObject({
+			name: 'Wazuh ab 12',
+			description: DEFAULT_WAZUH_RULE.description
+		});
+		// A new rule an admin names like the translation keeps its name
+		const fresh = ruleBody({ ...values, name: 'Wazuh-Alarm ab Stufe 12' });
+		expect(fresh.ok && fresh.body).toMatchObject({ name: 'Wazuh-Alarm ab Stufe 12' });
+	});
+
 	it('writes an alert raised from Wazuh, and its ticket creator, in German', () => {
 		setStrings('de', 'ltr', lang('de'));
 		const stored = {
@@ -74,6 +119,25 @@ describe('Wazuh texts in the reader language', () => {
 		expect(openedByAlert({ created_by: 'alert #6' })).toBe('6');
 		expect(openedByAlert({ created_by: 'e2e_admin' })).toBeNull();
 		expect(t('tickets.created_by_alert', { id: '6' })).toBe('NeoDesk-Alarm #6');
+	});
+
+	it('uses one word for agent in every Wazuh string of a language', () => {
+		// The words other strings of these files used for a Wazuh agent
+		const other: Record<string, RegExp> = {
+			ko: /대리인|요원/,
+			th: /ตัวแทน/,
+			vi: /đại lý|Tập đoàn/i,
+			zh: /特工/
+		};
+		for (const [code, wrong] of Object.entries(other)) {
+			const strings = lang(code) as Record<string, Record<string, unknown>>;
+			const mixed = ['wazuh', 'wazuh_agents', 'wazuh_state', 'wazuh_alerts'].flatMap((section) =>
+				Object.entries(strings[section] ?? {})
+					.filter(([, text]) => typeof text === 'string' && wrong.test(text))
+					.map(([key]) => `${section}.${key}`)
+			);
+			expect(mixed, code).toEqual([]);
+		}
 	});
 
 	it('shows no score for a finding of unknown severity', () => {
