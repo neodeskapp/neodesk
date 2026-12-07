@@ -3,7 +3,7 @@ import enStrings from '../../../../neodesk-server/console/static/files/lang/en.j
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import adminNav from '../../fixtures/nav-admin.json';
-import type { NavSection } from '../../../src/lib/api/console.ts';
+import type { NavArea } from '../../../src/lib/api/console.ts';
 import { searchPages } from '../../../src/lib/shell/nav-model.ts';
 import {
 	MAX_PAGES,
@@ -37,7 +37,7 @@ vi.mock('../../../src/lib/shell/api.ts', () => ({
 		.mockResolvedValue([{ username: 'demo_operator', email: 'op@example.com', role: 'operator' }])
 }));
 
-const pages = searchPages(adminNav as NavSection[]);
+const pages = searchPages(adminNav as NavArea[]);
 const devices: SearchDevice[] = [
 	{
 		id: '900100001',
@@ -51,16 +51,20 @@ const devices: SearchDevice[] = [
 ];
 
 describe('searchAll', () => {
-	test('finds pages by their keywords and earlier names', () => {
+	test('finds pages by their new names, keywords and earlier names, with area and entry as place', () => {
 		const titles = (q: string) => searchAll(q, { pages }).map((r) => r.title);
 		expect(titles('2fa')).toEqual(['Sign-in']);
-		expect(titles('dlp')).toEqual(['Data loss prevention']);
-		// Files and Services are tabs of Server status now
-		expect(titles('systemd')).toEqual(['Server status']);
+		expect(titles('dlp')).toEqual(['Data protection']);
+		expect(titles('systemd')).toEqual(['Status']);
+		expect(titles('join requests')).toEqual(['Waiting to join']);
+		expect(titles('fleet')).toEqual(['Scheduled tasks']);
+		expect(searchAll('join requests', { pages })[0]?.sub).toBe('Support › Devices');
+		expect(searchAll('fleet', { pages })[0]?.sub).toBe('Manage › Rules');
+		expect(searchAll('systemd', { pages })[0]?.sub).toBe('Settings › Server');
 	});
 
 	test('every word must match somewhere; case and accents do not matter', () => {
-		expect(searchAll('server backup', { pages }).map((r) => r.title)).toEqual(['Backups']);
+		expect(searchAll('backup schedule', { pages }).map((r) => r.title)).toEqual(['Backups']);
 		expect(searchAll('BURO', { pages: [], devices }).map((r) => r.id)).toEqual(['900100002']);
 		expect(norm('Geräte')).toBe('gerate');
 		expect(searchAll('settings nothing-like-this', { pages })).toEqual([]);
@@ -70,8 +74,8 @@ describe('searchAll', () => {
 	test('titles that start with the first word come first, at most six pages', () => {
 		const r = searchAll('set', { pages });
 		expect(r).toHaveLength(MAX_PAGES);
-		const s = searchAll('add', { pages }).map((x) => x.title);
-		expect(s[0]).toBe('Add computers');
+		const s = searchAll('install', { pages }).map((x) => x.title);
+		expect(s[0]).toBe('Install links');
 	});
 
 	test('devices match ID, names, tags and note, and link to the device', () => {
@@ -148,7 +152,7 @@ describe('isSearchShortcut', () => {
 describe('SearchDialog', () => {
 	beforeEach(async () => {
 		const { session } = await import('../../../src/lib/state/session.svelte.ts');
-		session.nav = adminNav as NavSection[];
+		session.nav = adminNav as NavArea[];
 		session.permissions = ['device.view', 'user.view'];
 		goto.mockClear();
 		// jsdom has no layout
@@ -244,7 +248,7 @@ describe('SearchDialog: settings, things to do and recent searches', () => {
 	beforeEach(async () => {
 		const { session } = await import('../../../src/lib/state/session.svelte.ts');
 		const { i18n } = await import('../../../src/lib/i18n/i18n.svelte.ts');
-		session.nav = adminNav as NavSection[];
+		session.nav = adminNav as NavArea[];
 		session.permissions = ['device.view', 'user.view', 'server.config'];
 		session.user = { id: 7, username: 'e2e_admin', role: 'admin' } as typeof session.user;
 		i18n.strings = enStrings;

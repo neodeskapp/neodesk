@@ -86,7 +86,7 @@
 	const detail = $derived(isDetailPath(cleanPath));
 	const key = $derived(pageKey(cleanPath, page.url.searchParams));
 	const model = $derived(buildNavModel(session.nav, key, detail));
-	const showEntryHead = $derived(model.showEntryHead && !denied && !sessionPage);
+	const showEntryHead = $derived(model.showEntryHead && !denied && !sessionPage && !page.error);
 	const showBottomNav = $derived(!sessionPage && model.showAreaRail);
 	const currentEntryLabel = $derived(model.activeEntry?.text || pageInfo.title || session.appName);
 

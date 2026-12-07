@@ -103,7 +103,7 @@ describe('settingEntries', () => {
 		const host = entries.find((e) => e.id === 'ldap-host');
 		expect(host).toMatchObject({
 			label: 'Host',
-			where: 'Settings, Directory (LDAP)',
+			where: 'Settings, Directory',
 			href: '/settings?tab=ldap#ldap-host'
 		});
 		const name = entries.find((e) => e.id === 'brand-name');
@@ -111,9 +111,9 @@ describe('settingEntries', () => {
 		expect(name?.href).toBe('/settings?tab=brand#brand-name');
 		// General has no ?tab= in its address
 		expect(entries.find((e) => e.id === 'public-server-id')?.href).toBe('/settings#public-server-id');
-		// The server's own settings are on the pages of the Server section
+		// Backups live under Backup and updates
 		const scheduled = entries.find((e) => e.id === 'scheduled-backup-enabled');
-		expect(scheduled?.where).toBe('Server, Backups, Scheduled backups');
+		expect(scheduled?.where).toBe('Backup and updates, Backups, Scheduled backups');
 		expect(scheduled?.href).toBe('/server/backups#scheduled-backup-enabled');
 		expect(entries.find((e) => e.id === 'backup-retention-input')).toMatchObject({
 			label: 'Keep update backups',
@@ -236,7 +236,7 @@ describe('permissions on Roles and permissions', () => {
 		expect(supers.find((e) => e.id === 'perm-device-delete')).toMatchObject({
 			place: 'permissions',
 			label: 'Delete devices',
-			where: 'People, Roles and permissions, See and manage devices',
+			where: 'People, Roles, See and manage devices',
 			href: '/permissions#perm-device-delete'
 		});
 		// Every other account: the page is for super admins
