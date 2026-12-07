@@ -98,7 +98,13 @@ func TestLiveAlerts(t *testing.T) {
 	ctx, stop := context.WithCancel(t.Context())
 	done := make(chan struct{})
 	go func() { defer close(done); deps.Integrations.Run(ctx) }()
-	t.Cleanup(func() { stop(); <-done })
+	// What raised alerts send (their events, tickets and audit entries) is
+	// a job of its own
+	workDone, auditDone := make(chan struct{}), make(chan struct{})
+	go func() { defer close(workDone); deps.Alerts.RunWazuhWork(ctx, time.Second, nil) }()
+	// and audit entries become events, for the Wazuh target too
+	go func() { defer close(auditDone); deps.Integrations.RunAuditFeed(ctx, nil) }()
+	t.Cleanup(func() { stop(); <-done; <-workDone; <-auditDone })
 	adm := newAdmin(t, env)
 	// What alerts.json names before this run, and when it began: a stack
 	// used before keeps its alerts
@@ -315,19 +321,23 @@ func TestLiveAlerts(t *testing.T) {
 	}
 	once("after the import")
 
-	// The second walk rereads the last hour: the alert is a duplicate
-	duplicates := 0
-	for i := 0; i < 12 && duplicates == 0; i++ {
-		if res := poll(); res.Rechecked {
-			duplicates += res.Duplicates
-		}
-		time.Sleep(time.Second)
+	// A sweep rereads the tagged alert itself, by its key (a sweep starts
+	// at most once a minute)
+	rereads := func() int {
+		t.Helper()
+		n := 0
+		_ = db.QueryRow(t.Context(), `SELECT reread_count FROM wazuh_alert_keys WHERE manager = ? AND alert_id = ?`, brute.Manager, brute.AlertID).Scan(&n)
+		return n
 	}
-	if duplicates == 0 {
-		t.Fatal("the second walk read no alert again")
+	duplicates := 0
+	for deadline := time.Now().Add(3 * time.Minute); rereads() == 0 && time.Now().Before(deadline); time.Sleep(2 * time.Second) {
+		duplicates += poll().Duplicates
+	}
+	if rereads() == 0 || duplicates == 0 {
+		t.Fatalf("no sweep read the tagged alert %s/%s again (%d duplicates)", brute.Manager, brute.AlertID, duplicates)
 	}
 	time.Sleep(3 * time.Second)
-	once("after the second walk")
+	once("after the sweep")
 
 	// A NeoDesk event of this installation comes back as its own alert
 	// and raises nothing, also through the rule that sets neodesk_events
@@ -361,18 +371,29 @@ func TestLiveAlerts(t *testing.T) {
 		Deliveries []integrations.Delivery `json:"deliveries"`
 	}
 	data(t, a.Do("GET", conn+"/events/deliveries?limit=200", ""), &log)
-	skipped := map[integrations.Type]int{}
+	// the ticket's audit entry is an event of its own
+	var ticketAudit string
+	if err := db.QueryRow(t.Context(), `SELECT id FROM integration_events WHERE type = ? AND body LIKE '%"action":"ticket_created"%'`,
+		integrations.AuditEntry).Scan(&ticketAudit); err != nil {
+		t.Fatalf("the ticket's audit entry wasn't queued: %v", err)
+	}
+	skipped := map[string]int{}
 	for _, d := range log.Deliveries {
-		if d.EventType != integrations.AlertRaised && d.EventType != integrations.TicketCreated {
+		name := string(d.EventType)
+		switch {
+		case d.EventType == integrations.AlertRaised, d.EventType == integrations.TicketCreated:
+		case d.EventID == ticketAudit:
+			name = "ticket_created audit entry"
+		default:
 			continue
 		}
 		if d.Status != integrations.StatusSkipped {
-			t.Errorf("a %s that follows from a Wazuh alert went to Wazuh: %+v", d.EventType, d)
+			t.Errorf("a %s that follows from a Wazuh alert went to Wazuh: %+v", name, d)
 		}
-		skipped[d.EventType]++
+		skipped[name]++
 	}
-	if skipped[integrations.AlertRaised] != 1 || skipped[integrations.TicketCreated] != 1 {
-		t.Errorf("skipped deliveries %v, want one alert.raised and one ticket.created", skipped)
+	if skipped["alert.raised"] != 1 || skipped["ticket.created"] != 1 || skipped["ticket_created audit entry"] != 1 {
+		t.Errorf("skipped deliveries %v, want the alert, the ticket and the ticket's audit entry once each", skipped)
 	}
 	// and neither reached the manager's alerts.json nor the indexer: the
 	// alert's message names "Wazuh rule 5763, level 10", the ticket's
@@ -413,39 +434,46 @@ func TestLiveAlerts(t *testing.T) {
 	}
 }
 
-// liveAgentSteady waits until the fixture's agent has been connected for a
-// minute with no shutdown since: a restart of the manager makes an agent
-// of Wazuh before 4.13 restart for its shared configuration about 20
-// seconds after it reconnects, and in the agent's container (no init) that
-// restart takes minutes, while lines fed to it are lost.
+// liveAgentSteady waits until the fixture's agent has been quiet for a
+// minute: connected (its state file fresh, by its last keepalive), its
+// log collector started after its last stop, and no start, stop or
+// connect since. A restart of the manager makes an agent restart or
+// reload for its shared configuration about 20 seconds after it
+// reconnects; in the 4.10 agent's container (no init) that restart takes
+// minutes, and lines fed meanwhile are lost.
 func liveAgentSteady(t *testing.T, prefix string) {
 	t.Helper()
 	agent := prefix + "-agent"
+	stamp := func(line, layout string) time.Time {
+		if len(line) < 19 {
+			return time.Time{}
+		}
+		at, _ := time.Parse(layout, line[:19])
+		return at
+	}
 	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(5 * time.Second) {
 		out, err := liveDocker(t.Context(), nil, "exec", agent, "sh", "-c",
 			"date -u '+%Y/%m/%d %H:%M:%S'; tail -n 500 /var/ossec/logs/ossec.log; grep -c \"status='connected'\" /var/ossec/var/run/wazuh-agentd.state; "+
-				"find /var/ossec/var/run/wazuh-agentd.state -newermt '20 seconds ago' | wc -l")
+				"sed -n \"s/^last_keepalive='\\(.*\\)'$/\\1/p\" /var/ossec/var/run/wazuh-agentd.state")
 		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 		if err == nil && len(lines) >= 3 {
-			stamp := func(line string) time.Time {
-				if len(line) < 19 {
-					return time.Time{}
-				}
-				at, _ := time.Parse("2006/01/02 15:04:05", line[:19])
-				return at
-			}
-			now := stamp(lines[0])
-			var connected, stopped time.Time
+			now := stamp(lines[0], "2006/01/02 15:04:05")
+			var started, stopped, last time.Time
 			for _, line := range lines[1 : len(lines)-2] {
+				at := stamp(line, "2006/01/02 15:04:05")
 				switch {
-				case strings.Contains(line, "Connected to the server"):
-					connected = stamp(line)
+				case strings.Contains(line, "wazuh-logcollector: INFO: Started"):
+					started = at
 				case strings.Contains(line, "Shutdown received"), strings.Contains(line, "restarting due to"), strings.Contains(line, "SIGNAL [(15)"):
-					stopped = stamp(line)
+					stopped = at
+				case !strings.Contains(line, "Connected to the server") && !strings.Contains(line, "SIGNAL [(10)"):
+					continue
 				}
+				last = at
 			}
-			state, fresh := lines[len(lines)-2], lines[len(lines)-1]
-			if state == "1" && fresh == "1" && !connected.IsZero() && connected.After(stopped) && now.Sub(connected) >= time.Minute {
+			state, keepalive := lines[len(lines)-2], stamp(lines[len(lines)-1], "2006-01-02 15:04:05")
+			fresh := !keepalive.IsZero() && now.Sub(keepalive) <= 45*time.Second
+			if state == "1" && fresh && started.After(stopped) && now.Sub(last) >= time.Minute {
 				return
 			}
 		}
