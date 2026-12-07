@@ -213,7 +213,7 @@ func TestLiveAgentInstall(t *testing.T) {
 	}
 	var one core.AgentView
 	data(t, a.Do("GET", base+"/"+made.ID+"/agents/"+agentID, ""), &one)
-	if one.DeviceID != device || one.LinkKind != core.LinkReported && one.LinkKind != core.LinkRegistered {
+	if one.DeviceID != device || one.LinkKind != core.LinkReported {
 		t.Errorf("the registered agent: %+v", one)
 	}
 	// Attempts Wazuh answered 502 right after the setup end as failed
