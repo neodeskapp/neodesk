@@ -96,7 +96,15 @@ export function conflictingSuggestions(rows: readonly SuggestionPair[]): Set<str
 	);
 }
 
-const evidence = ['device_report', 'label', 'neodesk_name', 'host_name', 'short_name', 'address', 'mac'] as const;
+const evidence = [
+	'device_report',
+	'label',
+	'neodesk_name',
+	'host_name',
+	'short_name',
+	'address',
+	'mac'
+] as const;
 
 export function suggestionReasons(reasons: readonly string[]): readonly string[] {
 	const known = evidence.filter((reason) => reasons.includes(reason));
