@@ -26,14 +26,7 @@
 		onhelp: () => void;
 	}
 
-	let {
-		model,
-		branding,
-		helpOpen,
-		helpId,
-		helpButton = $bindable(null),
-		onhelp
-	}: Props = $props();
+	let { model, branding, helpOpen, helpId, helpButton = $bindable(null), onhelp }: Props = $props();
 
 	const appName = $derived(session.appName);
 	const OTHER_LOGOS = new Set(['text', 'svg', 'image', 'icon']);
@@ -52,7 +45,9 @@
 		{#if !OTHER_LOGOS.has(logoType)}
 			<BrandLogo mark name={appName} />
 		{:else if logoType === 'text' && branding?.logoText}
-			<span class="rail-monogram" aria-hidden="true">{branding.logoText.trim().slice(0, 2).toUpperCase()}</span>
+			<span class="rail-monogram" aria-hidden="true"
+				>{branding.logoText.trim().slice(0, 2).toUpperCase()}</span
+			>
 		{:else if logoType === 'svg' && svgSrc}
 			<img class="rail-logo-img" src={logoPicture(svgSrc, branding?.logoDarkUrl, dark)} alt="" />
 		{:else if logoType === 'image' && imgSrc}

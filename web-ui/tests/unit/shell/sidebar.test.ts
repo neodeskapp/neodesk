@@ -42,7 +42,10 @@ describe('Sidebar (flat entry list & Settings side list)', () => {
 		expect(screen.getByText('Settings')).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Sign-in' })).toHaveAttribute('aria-current', 'page');
 		expect(screen.getByRole('link', { name: 'Server' })).not.toHaveAttribute('aria-current');
-		expect(screen.getByRole('link', { name: 'Backup and updates' })).toHaveAttribute('href', '/app/server/backups');
+		expect(screen.getByRole('link', { name: 'Backup and updates' })).toHaveAttribute(
+			'href',
+			'/app/server/backups'
+		);
 		expect(screen.getByRole('link', { name: 'Integrations' })).toHaveAttribute(
 			'href',
 			'/app/settings?tab=meshcentral'
@@ -51,11 +54,17 @@ describe('Sidebar (flat entry list & Settings side list)', () => {
 
 	test('Manage area shows flat entries starting with Install', async () => {
 		await setup('/fleet');
-		expect(screen.getByRole('link', { name: 'Install' })).toHaveAttribute('href', '/app/devices/add?tab=invites');
+		expect(screen.getByRole('link', { name: 'Install' })).toHaveAttribute(
+			'href',
+			'/app/devices/add?tab=invites'
+		);
 		expect(screen.getByRole('link', { name: 'Rules' })).toHaveAttribute('aria-current', 'page');
 		expect(screen.getByRole('link', { name: 'Monitoring' })).toHaveAttribute('href', '/app/inventory');
 		expect(screen.getByRole('link', { name: 'Reports and log' })).toHaveAttribute('href', '/app/reports');
-		expect(screen.getByRole('link', { name: 'Billing' })).toHaveAttribute('href', '/app/billing?tab=packages');
+		expect(screen.getByRole('link', { name: 'Billing' })).toHaveAttribute(
+			'href',
+			'/app/billing?tab=packages'
+		);
 	});
 
 	test('counts show on Devices and Chat with accessible sentences for screen readers', async () => {

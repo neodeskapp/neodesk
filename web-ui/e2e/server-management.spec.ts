@@ -8,7 +8,7 @@
  * (A194); axe finds nothing in each view or the file sheet.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoAxeViolations } from './fixtures.ts';
+import { test, expect, expectNoAxeViolations, expectPlace } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
@@ -45,11 +45,11 @@ for (const role of ROLES) {
 			await expect(page.locator('.facts').first()).toBeVisible({ timeout: 15_000 });
 			await expectNoAxeViolations(page);
 
-			// Files and Services are tabs of Server status: one page, one heading
-			await expect(page.getByRole('heading', { level: 1, name: 'Server status' })).toBeVisible();
+			// Files and Services are tabs of Status, a second row under Settings › Server: one page, one heading
+			await expectPlace(page, 'Server', 'Status');
 			await page.getByRole('tab', { name: 'Files' }).click();
 			await expect(page).toHaveURL(/\?tab=files$/);
-			await expect(page.getByRole('heading', { level: 1, name: 'Server status' })).toBeVisible();
+			await expectPlace(page, 'Server', 'Status');
 
 			// Files: a folder, and a file in a read-only sheet. A194: no row menu, nothing that writes
 			await page.goto(`${UI}/server-management?tab=files`);

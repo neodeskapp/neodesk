@@ -59,7 +59,7 @@ test.describe('keyboard only', () => {
 	test('add a computer with an invite', async ({ page }) => {
 		await page.goto(`${UI}/devices/add`);
 		const main = page.locator('#main-content');
-		await tabTo(page, main.getByRole('tab', { name: 'Invites and install links' }));
+		await tabTo(page, main.locator('.shell-entry-tabs').getByRole('link', { name: 'Install links' }));
 		await tabTo(page, main.getByRole('button', { name: 'Add a computer' }));
 		await page.keyboard.press('Enter');
 		const dialog = page.getByRole('dialog').first();

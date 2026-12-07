@@ -129,7 +129,9 @@ export function settingEntries(
 		if (menu?.length) {
 			where = [...new Set(menu.map(clean)), own].filter(Boolean).join(' › ');
 		} else {
-			const area = isPage(tabName) ? PAGES[tabName].section && clean(ctx.t(PAGES[tabName].section)) : settings;
+			const area = isPage(tabName)
+				? PAGES[tabName].section && clean(ctx.t(PAGES[tabName].section))
+				: settings;
 			where = [area, tabTitle, own].filter(Boolean).join(', ');
 		}
 		out.push({

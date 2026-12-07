@@ -7,7 +7,7 @@
  * schedule back as it found it.
  */
 import type { Locator, Page } from '@playwright/test';
-import { test, expect, expectNoAxeViolations } from './fixtures.ts';
+import { test, expect, expectNoAxeViolations, expectPlace } from './fixtures.ts';
 import { UI } from './roles.ts';
 
 const START = { timeout: 20000 };
@@ -90,7 +90,8 @@ test.describe('back up the server every night and keep 14 copies', () => {
 
 	test.beforeEach(async ({ page }) => {
 		await page.goto(`${UI}/server/backups`);
-		await expect(page.getByRole('heading', { level: 1, name: 'Backups' })).toBeVisible(START);
+		await expect(page.getByRole('heading', { level: 1, name: 'Backup and updates' })).toBeVisible(START);
+		await expectPlace(page, 'Backup and updates', 'Backups');
 		before = (await schedule(page)).schedule;
 		// Start from a schedule that is off, as on a new server
 		expect(await putSchedule(page, { ...before, enabled: false, timeOfDay: '' })).toBe(200);

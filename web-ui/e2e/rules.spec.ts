@@ -7,7 +7,7 @@
  * dialogs are opened and cancelled.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoAxeViolations } from './fixtures.ts';
+import { test, expect, expectNoAxeViolations, expectPlace } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
@@ -64,7 +64,7 @@ for (const role of ROLES) {
 				expect(await refused(page, b, 'put', '/api/panel/policies/x/connection', {})).toBe(403);
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'Policies' })).toBeVisible();
+			await expectPlace(page, 'Rules', 'Policies');
 			const orgs = page.locator('.org-list a');
 			await waitData(orgs.first()).toBeVisible();
 			await expectNoAxeViolations(page);
@@ -139,7 +139,7 @@ for (const role of ROLES) {
 				).toBe(403);
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'Alerts and automation' })).toBeVisible();
+			await expectPlace(page, 'Rules', 'Alerts and automation');
 			await expect(page.getByRole('tab', { name: 'Alert rules' })).toHaveAttribute('aria-selected', 'true');
 			await expectNoAxeViolations(page);
 			await page.getByRole('button', { name: 'Create rule' }).click();
@@ -179,7 +179,7 @@ for (const role of ROLES) {
 				expect(await refused(page, b, 'post', '/api/dataguard/policies', { name: 'x' })).toBe(403);
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'Data loss prevention' })).toBeVisible();
+			await expectPlace(page, 'Rules', 'Data protection');
 			await page.getByRole('button', { name: 'Create policy' }).click();
 			const sheet = page.getByRole('dialog');
 			await expect(sheet).toBeVisible();
@@ -208,7 +208,7 @@ for (const role of ROLES) {
 				expect(r.status()).toBe(403);
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'USB and drive access' })).toBeVisible();
+			await expectPlace(page, 'Rules', 'USB and drives');
 			const rows = page.locator('tbody tr[data-key]');
 			await waitData(rows.first()).toBeVisible();
 			await expectNoAxeViolations(page);
@@ -243,7 +243,7 @@ for (const role of ROLES) {
 				return;
 			}
 			expect(b.csrfToken).toBeTruthy();
-			await expect(page.getByRole('heading', { level: 1, name: 'Device identity' })).toBeVisible();
+			await expectPlace(page, 'Rules', 'Device verification');
 			// The server can't receive fingerprints yet: the page says so instead of an empty table
 			await waitData(page.locator('.att-empty')).toBeVisible();
 			await expectNoAxeViolations(page);

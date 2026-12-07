@@ -14,7 +14,7 @@ const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', '
 interface Boot {
 	permissions: string[];
 	isSuperAdmin: boolean;
-	nav: { pages: { page: string }[] }[];
+	nav: { entries: { tabs: { page: string }[] }[] }[];
 }
 
 async function boot(page: Page): Promise<{ can: (p: string) => boolean; nav: Set<string> }> {
@@ -29,7 +29,7 @@ async function boot(page: Page): Promise<{ can: (p: string) => boolean; nav: Set
 	);
 	return {
 		can: (p: string) => b.isSuperAdmin || b.permissions.includes(p),
-		nav: new Set(b.nav.flatMap((s) => s.pages.map((x) => x.page)))
+		nav: new Set(b.nav.flatMap((a) => a.entries.flatMap((e) => e.tabs.map((x) => x.page))))
 	};
 }
 
@@ -55,7 +55,7 @@ for (const role of ROLES) {
 			await expect(main(page).getByRole('link', { name: 'Open server status' })).toHaveCount(
 				nav.has('server-management:overview') ? 1 : 0
 			);
-			// The Companion and the server key are tabs of Devices › Add computers;
+			// The Companion and the server key are tabs of Manage › Install;
 			// each link shows when the role gets its tab (companion: the admin roles,
 			// manual setup: everyone)
 			const tabs = addTabs({ can, role });
@@ -103,11 +103,11 @@ for (const role of ROLES) {
 			}
 		});
 
-		test('?activateAgent=1 pairs an agent with a one-time code on Add computers, only for enrollment.approve', async ({
+		test('?activateAgent=1 pairs an agent with a one-time code on Install, only for enrollment.approve', async ({
 			page
 		}) => {
 			await page.goto(`${UI}/?activateAgent=1`);
-			// Enter a pairing code is a tab of Devices › Add computers now
+			// Enter a pairing code is a tab of Manage › Install now
 			await expect(page).toHaveURL(/\/devices\/add\?tab=/);
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 			const { can } = await boot(page);
@@ -118,7 +118,7 @@ for (const role of ROLES) {
 				return;
 			}
 			// The tab title starts with the unread chat count when there is one (A242)
-			await expect(page).toHaveTitle(/^(\(\d+\) )?Add computers/);
+			await expect(page).toHaveTitle(/^(\(\d+\) )?Pairing codes - Install - /);
 			await expect(dialog).toBeVisible();
 			// The client address is filled in; the label is optional
 			await expect(dialog.getByLabel('Server address')).not.toHaveValue('');

@@ -6,7 +6,7 @@
  * Nothing is saved: dialogs and sheets are closed with Cancel or Escape.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoAxeViolations } from './fixtures.ts';
+import { test, expect, expectNoAxeViolations, expectPlace } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
@@ -162,8 +162,12 @@ for (const role of ROLES) {
 			// Its old page leads to its part of Settings › Branding
 			await page.goto(`${UI}/client-branding`);
 			await expect(page).toHaveURL(/\/settings\?tab=brand#client-app$/);
-			await expect(page.getByRole('heading', { level: 1, name: 'Branding' })).toBeVisible();
 			const perms = await permissions(page);
+			// The menu has Branding for those who may change something there;
+			// for everyone else the page is outside the menu with its own title
+			if (has(perms, 'server.config') || has(perms, 'branding.edit'))
+				await expectPlace(page, 'Look and brand', 'Branding');
+			else await expect(page.getByRole('heading', { level: 1, name: 'Branding' })).toBeVisible();
 			if (!has(perms, 'branding.edit')) {
 				await expect(page.locator('#client-app')).toHaveCount(0);
 				return;

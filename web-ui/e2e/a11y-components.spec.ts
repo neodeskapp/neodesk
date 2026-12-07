@@ -1,7 +1,7 @@
 /**
  * Accessibility details that need a real layout or a remote session:
- * - The sidebar's width handle is a 24 px target (WCAG 2.5.8), while the
- *   line it draws stays thin.
+ * - The rail's areas, the entry list's links and the tabs under the title
+ *   are 24 px targets (WCAG 2.5.8).
  * - A remote session tab says in its description that Delete closes it
  *   (the × next to it is pointer only: a button may not sit in a tablist),
  *   so keyboard, screen reader and voice control users learn the way.
@@ -10,13 +10,22 @@
 import { test, expect } from './fixtures.ts';
 import { UI } from './roles.ts';
 
-test('the sidebar width handle is at least 24 px wide', async ({ page }) => {
+test('the rail, the entry list and the tabs under the title are at least 24 px targets', async ({ page }) => {
 	await page.setViewportSize({ width: 1400, height: 900 });
 	await page.goto(`${UI}/devices`);
-	const handle = page.getByRole('separator', { name: 'Resize sidebar' });
-	await expect(handle).toBeVisible();
-	const box = await handle.boundingBox();
-	expect(box?.width ?? 0).toBeGreaterThanOrEqual(24);
+	const targets = [
+		page.locator('.shell-rail').getByRole('link'),
+		page.locator('.shell-rail').getByRole('button'),
+		page.locator('.shell-sidebar .area-list').getByRole('link'),
+		page.locator('.shell-entry-tabs').getByRole('link')
+	];
+	for (const group of targets) {
+		await expect(group.first()).toBeVisible();
+		for (const box of await group.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON())))
+			expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+	}
+	// The menu has no width handle any more
+	await expect(page.getByRole('separator', { name: 'Resize sidebar' })).toHaveCount(0);
 });
 
 test('a session tab says that Delete closes it', async ({ page }) => {

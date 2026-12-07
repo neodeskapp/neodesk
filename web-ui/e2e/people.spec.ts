@@ -9,7 +9,7 @@
  * role) and for a user group it creates, and puts both back afterwards.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoAxeViolations } from './fixtures.ts';
+import { test, expect, entryTab, expectNoAxeViolations, expectPlace } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
@@ -75,7 +75,7 @@ for (const role of ROLES) {
 				await expectNoAxeViolations(page);
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'Users' })).toBeVisible();
+			await expectPlace(page, 'People', 'People');
 			const rows = page.locator('.users-table tbody tr[data-index]');
 			await expect(rows.first()).toBeVisible();
 			const assigns = me.isSuperAdmin || me.role === 'global_admin';
@@ -277,7 +277,7 @@ for (const role of ROLES) {
 				expect((await page.request.get('/api/panel/org')).status()).toBe(403);
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'Organizations' })).toBeVisible();
+			await expectPlace(page, 'People', 'Organizations');
 			await expect(page.getByRole('button', { name: 'Create organization' })).toHaveCount(
 				can('org.create') ? 1 : 0
 			);
@@ -377,14 +377,14 @@ for (const role of ROLES) {
 				await expect(noAccess(page)).toBeVisible();
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'Audit log' })).toBeVisible();
+			await expectPlace(page, 'Reports and log', 'Audit log');
 			await expect(page.getByRole('searchbox')).toHaveValue('login');
 			await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-11-01');
 			await expect(page.getByLabel('To', { exact: true })).toHaveValue('2026-11-30');
 			await expectNoAxeViolations(page);
 			// Your own sessions are on Your account (account.spec.ts)
 			for (const [tab, name] of [['events', 'Server events']] as const) {
-				await page.getByRole('tab', { name }).click();
+				await entryTab(page, name).click();
 				await expect(page).toHaveURL(new RegExp(`[?&]tab=${tab}`));
 				await expect(page).not.toHaveURL(/[?&](q|from|to)=/);
 				await expectNoAxeViolations(page);
@@ -393,7 +393,7 @@ for (const role of ROLES) {
 			// The checks are a page of their own; the old addresses lead there
 			await page.goto(`${UI}/security-audit?tab=vulnerabilities`);
 			await expect(page).toHaveURL(/\/security-checks\?tab=hardening$/);
-			await expect(page.getByRole('heading', { level: 1, name: 'Security checks' })).toBeVisible();
+			await expectPlace(page, 'Monitoring', 'Security checks');
 			await expect(page.getByRole('tab', { name: 'Hardening' })).toHaveAttribute('aria-selected', 'true');
 			await expectNoAxeViolations(page);
 			await page.getByRole('tab', { name: 'Security checks' }).click();
@@ -410,7 +410,7 @@ for (const role of ROLES) {
 				await expect(noAccess(page)).toBeVisible();
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'App usage' })).toBeVisible();
+			await expectPlace(page, 'Monitoring', 'App usage');
 			await expectNoAxeViolations(page);
 		});
 
@@ -439,7 +439,7 @@ for (const role of ROLES) {
 				await expect(noAccess(page)).toBeVisible();
 				return;
 			}
-			await expect(page.getByRole('heading', { level: 1, name: 'Reports' })).toBeVisible();
+			await expectPlace(page, 'Reports and log', 'Reports');
 			// Generating changes nothing: no "you can only view this page" over the Generate buttons
 			await expect(page.getByText('You can view this page but not change it.')).toHaveCount(0);
 			// The report is built on the server: under CI load its answer took more

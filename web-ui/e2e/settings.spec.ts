@@ -5,7 +5,7 @@
  * branding.edit), and axe finds nothing at each step. Nothing is saved.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoAxeViolations } from './fixtures.ts';
+import { test, expect, expectNoAxeViolations, expectPlace } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
@@ -22,6 +22,15 @@ async function permissions(page: Page): Promise<string[]> {
 }
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
+
+/**
+ * A tab in the menu has the entry as title and the tab open in the shell's
+ * row; a tab outside the account's menu keeps its own title
+ */
+async function title(page: Page, inMenu: boolean, entry: string, tab: string) {
+	if (inMenu) await expectPlace(page, entry, tab);
+	else await expect(h1(page)).toHaveText(tab);
+}
 
 /** Whether the server shows its own branding (custom mode) or NeoDesk's */
 async function customBranding(page: Page): Promise<boolean> {
@@ -43,12 +52,14 @@ for (const role of ROLES) {
 			// Nine tabs, each with an axe run
 			test.slow();
 			await page.goto(`${UI}/settings`);
-			await expect(h1(page)).toHaveText('General');
 			const perms = await permissions(page);
 			const config = perms.includes('server.config');
 			const branding = perms.includes('branding.edit');
 			// In NeoDesk mode the hoster's own branding is hidden on both tabs
 			const custom = await customBranding(page);
+			// General, Appearance and Branding open for everyone, but the menu has
+			// them only for those who may change something there
+			await title(page, config, 'Server', 'General');
 
 			await expect(page.locator('#server-info')).toBeVisible();
 			await expect(page.locator('#public-server-id')).toHaveCount(config ? 1 : 0);
@@ -65,7 +76,7 @@ for (const role of ROLES) {
 			await expectNoAxeViolations(page);
 
 			await page.goto(`${UI}/settings?tab=branding`);
-			await expect(h1(page)).toHaveText('Appearance');
+			await title(page, config || branding, 'Look and brand', 'Appearance');
 			await expect(page.locator('#branding-theme')).toBeVisible();
 			// The form is one disabled fieldset without branding.edit; Playwright reads
 			// that on the controls inside it, not on the fieldset itself
@@ -83,7 +94,7 @@ for (const role of ROLES) {
 			await expectNoAxeViolations(page);
 
 			await page.goto(`${UI}/settings?tab=brand`);
-			await expect(h1(page)).toHaveText('Branding');
+			await title(page, config || branding, 'Look and brand', 'Branding');
 			const name = page.locator('#brand-name-control');
 			if (branding) await expect(name).toBeEnabled();
 			else await expect(name).toBeDisabled();
@@ -95,7 +106,7 @@ for (const role of ROLES) {
 			await expectNoAxeViolations(page);
 
 			await page.goto(`${UI}/settings?tab=auth`);
-			await expect(h1(page)).toHaveText('Sign-in');
+			await title(page, config, 'Sign-in', 'Sign-in');
 			// Your own password and two-factor sign-in are on Your account (/account)
 			await expect(page.locator('#current-password')).toHaveCount(0);
 			await expect(page.locator('#auth-panel-totp')).toHaveCount(0);
@@ -106,14 +117,14 @@ for (const role of ROLES) {
 				await expect(page.locator(id)).toHaveCount(0);
 			await expectNoAxeViolations(page);
 
-			for (const [tab, heading, id] of [
-				['ldap', 'Directory (LDAP)', '#ldap-form'],
-				['sso', 'Single sign-on', '#oidc-form'],
-				['joining', 'Joining', '#enrollment-settings-section'],
-				['meshcentral', 'MeshCentral', '#mesh-settings-panel']
+			for (const [tab, entry, heading, id] of [
+				['ldap', 'Sign-in', 'Directory', '#ldap-form'],
+				['sso', 'Sign-in', 'Single sign-on', '#oidc-form'],
+				['joining', 'Install', 'Joining rules', '#enrollment-settings-section'],
+				['meshcentral', 'Integrations', 'MeshCentral', '#mesh-settings-panel']
 			] as const) {
 				await page.goto(`${UI}/settings?tab=${tab}`);
-				await expect(h1(page)).toHaveText(heading);
+				await title(page, config, entry, heading);
 				await expect(page.locator(id)).toHaveCount(config ? 1 : 0);
 				if (!config)
 					await expect(
@@ -248,12 +259,12 @@ test.describe('settings links and search (admin)', () => {
 	test('old #<tab> and #server links become ?tab=; an unknown tab is General', async ({ page }) => {
 		await page.goto(`${UI}/settings#branding`);
 		await expect(page).toHaveURL(new RegExp(`${UI}/settings\\?tab=branding$`));
-		await expect(h1(page)).toHaveText('Appearance');
+		await expectPlace(page, 'Look and brand', 'Appearance');
 		await page.goto(`${UI}/settings?tab=auth#server`);
 		await expect(page).toHaveURL(new RegExp(`${UI}/settings$`));
 		await page.goto(`${UI}/settings?tab=nonsense`);
 		await expect(page).toHaveURL(new RegExp(`${UI}/settings$`));
-		await expect(h1(page)).toHaveText('General');
+		await expectPlace(page, 'Server', 'General');
 	});
 
 	test('#<id> on another tab switches there and lands on the setting', async ({ page }) => {
