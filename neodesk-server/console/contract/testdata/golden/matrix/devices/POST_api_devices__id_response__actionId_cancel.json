@@ -104,7 +104,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "action_not_found"
+     "error": "device_not_found"
     }
    }
   }

@@ -80,6 +80,7 @@
     "json": {
      "actions": [],
      "allow": [],
+     "allow_version": "",
      "capabilities": {
       "block_sessions": "server_only",
       "end_sessions": "legacy",
