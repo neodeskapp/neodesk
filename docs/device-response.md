@@ -344,10 +344,12 @@ request in `refuse_reason`): every interactive way onto the device that the
 server takes part in. That is the signal server (punch hole over UDP, TCP
 and WebSocket, relay requests, relay tickets, the LAN exchange), the agent
 tools (screen, input, clipboard, terminal, files), both over the console's
-own agent connection and the API's management channel, the console's
-telemetry tools that browse or read files, CDAP (terminal, desktop, files,
-video, audio) and Mesh (desktop, terminal, files, sharing, TCP and UDP
-tunnels). It does not cover fleet tasks, scripts, `exec`, service control,
+own agent connection and the API's management channel, the telemetry
+tools that browse or read files (the console's and the API's own route),
+the console's remote relay (the viewer and agent sockets), CDAP (terminal,
+desktop, files, video, audio) and Mesh (desktop, terminal, files, sharing,
+TCP and UDP tunnels). A check that can't read the block refuses: the
+signal server as blocked, the routes and sockets with a server error. It does not cover fleet tasks, scripts, `exec`, service control,
 ending a process and the response actions themselves: a blocked device must
 stay repairable. Direct connections inside the device's own network don't
 pass the server; only the device's own block (this section) stops them.

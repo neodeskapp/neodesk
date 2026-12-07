@@ -25,7 +25,8 @@ func (s *Service) Register(reg *ws.Registry) {
 // 64 letters, digits, _ and - after percent decoding, or whose escapes
 // spell no text (400), a token that is neither the device's pending
 // single-use token nor a device token the device may use (403; 500 when
-// the device token check fails).
+// the device token check fails), a device whose new sessions are blocked
+// (409; 500 when that can't be read).
 func (s *Service) serveAgent(u *ws.Upgrade) {
 	if !u.CheckOrigin("remote-agent " + u.Path) {
 		return
@@ -54,6 +55,9 @@ func (s *Service) serveAgent(u *ws.Upgrade) {
 	}
 	if !allowed {
 		u.Refuse(http.StatusForbidden)
+		return
+	}
+	if s.refuseBlocked(u, deviceID) {
 		return
 	}
 	conn, ok := u.Accept(ws.AcceptOptions{})
@@ -125,7 +129,9 @@ func (s *Service) serveAgent(u *ws.Upgrade) {
 // role without device.connect (403, also when the lookup fails), a device
 // that does not exist or that the account's device scope leaves out
 // (both 404, so a scope miss looks like no device), a failed lookup or
-// scope check (403). The id is the path segment as sent, not decoded.
+// scope check (403), a device whose new sessions are blocked (409; 500
+// when that can't be read). The id is the path segment as sent, not
+// decoded.
 // After the handshake, a sixth viewer of a device is closed with 1008
 // "Max viewers reached", and the others are checked again every
 // SessionCheck (watchViewer). A viewer whose account may not use remote
@@ -162,6 +168,9 @@ func (s *Service) serveViewer(u *ws.Upgrade) {
 	}
 	if !visible {
 		u.Refuse(http.StatusNotFound)
+		return
+	}
+	if s.refuseBlocked(u, deviceID) {
 		return
 	}
 	control := s.canControl(u.R.Context(), sn.UserID(), deviceID)
@@ -297,6 +306,26 @@ func (s *Service) viewerStillAllowed(u *ws.Upgrade, parent context.Context, user
 	}
 	visible, err := s.opts.CanAccess(ctx, sn.User(), device)
 	return err == nil && visible
+}
+
+// refuseBlocked refuses the upgrade for a device whose new sessions an
+// administrator blocked (409), and with 500 when that can't be read; it
+// reports whether it refused.
+func (s *Service) refuseBlocked(u *ws.Upgrade, deviceID string) bool {
+	if s.opts.SessionsBlocked == nil {
+		return false
+	}
+	blocked, err := s.opts.SessionsBlocked(u.R.Context(), deviceID)
+	switch {
+	case err != nil:
+		logf("WARN: [RemoteRelay] block check failed for %s: %v", deviceID, err)
+		u.Refuse(http.StatusInternalServerError)
+	case blocked:
+		u.Refuse(http.StatusConflict)
+	default:
+		return false
+	}
+	return true
 }
 
 func boolText(b bool) string {

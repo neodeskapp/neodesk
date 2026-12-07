@@ -901,6 +901,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		DB:           opts.Store,
 		CanAccess:    s.deps.DeviceGroups.UserCanAccessDevice,
 		FeaturesOff:  s.deps.Access.ClientFeaturesOff,
+		// The block of a response action, as the API server answers it
+		SessionsBlocked: sessionsBlockedBy(api),
 	})
 	// Server management. Relative paths and the console's folder are
 	// CONSOLE_DIR, the old console's working directory. A
