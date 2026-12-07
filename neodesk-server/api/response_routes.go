@@ -170,6 +170,11 @@ func isolationView(st *db.ResponseState, now time.Time) string {
 	if rep.Revision >= st.Revision && rep.Isolated {
 		return "isolated"
 	}
+	// An isolation taken from the device's report sits one revision above
+	// it; the device's confirmation of it counts
+	if st.IsolatedBy == ResponseFoundOnDevice && rep.Isolated && rep.Confirmed && rep.Revision == st.Revision-1 {
+		return "isolated"
+	}
 	since, err := time.Parse(time.RFC3339Nano, st.IsolatedSince)
 	heard, herr := time.Parse(time.RFC3339Nano, st.ReportAt)
 	if herr != nil || heard.Before(since) {
@@ -194,7 +199,7 @@ func (s *Server) unblocked(param string, handler http.HandlerFunc) http.HandlerF
 			return
 		}
 		if st != nil && st.Blocked {
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "device_blocked",
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "sessions_blocked",
 				"message": "New sessions to this computer are blocked by its administrator"})
 			return
 		}
@@ -517,6 +522,28 @@ func (s *Server) auditResponseReleased(deviceID, part, reason string, revision i
 		Details: auditLine("Response action "+release+" on "+deviceID+" ended done", "action="+release,
 			"status="+db.ResponseDone, "released_by="+reason, "revision="+strconv.FormatInt(revision, 10))})
 	s.publishResponse("finished", deviceID, release, "", db.ResponseDone, reason)
+}
+
+// responseDeviceGone writes the end entries of what a hard delete is about
+// to remove: every open action withdrawn, and the block and isolation
+// ended.
+func (s *Server) responseDeviceGone(deviceID string) {
+	store := s.db.Response()
+	if open, err := store.ListOpenResponseActions(deviceID); err == nil {
+		for _, a := range open {
+			s.withdrawResponse(a, "device_deleted")
+		}
+	}
+	st, err := store.GetResponseState(deviceID)
+	if err != nil || st == nil {
+		return
+	}
+	if st.Blocked {
+		s.auditResponseReleased(deviceID, db.ResponseBlockSessions, "device_deleted", st.Revision)
+	}
+	if st.Isolated {
+		s.auditResponseReleased(deviceID, db.ResponseIsolate, "device_deleted", st.Revision)
+	}
 }
 
 // auditResponseAdopted writes the audit entry of a state the server took

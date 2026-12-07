@@ -1579,9 +1579,19 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 		// OrgID is the device's organization, as the list has it; the
 		// console's recording rules read it here
 		OrgID string `json:"org_id,omitempty"`
+		// ResponseBlocked and ResponseIsolation as in the list
+		ResponseBlocked   bool   `json:"response_blocked,omitempty"`
+		ResponseIsolation string `json:"response_isolation,omitempty"`
 	}
 
 	orgID, _ := s.db.GetDeviceOrgID(p.ID)
+	respBlocked, respIsolation := false, ""
+	if st, err := s.db.Response().GetResponseState(p.ID); err == nil && st != nil {
+		respBlocked = st.Blocked
+		if v := isolationView(st, time.Now()); v != "none" {
+			respIsolation = v
+		}
+	}
 	statusInt := 1
 	if p.Disabled {
 		statusInt = 0
@@ -1604,6 +1614,9 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 		Paused:        !liveOnline && !keyRefused && blocked == "" && peerPaused(p),
 		KeyRequest:    s.keyRequestOf(p.ID),
 		OrgID:         orgID,
+
+		ResponseBlocked:   respBlocked,
+		ResponseIsolation: respIsolation,
 	})
 }
 
@@ -1734,6 +1747,7 @@ func (s *Server) handleDeletePeer(w http.ResponseWriter, r *http.Request) {
 
 	var err error
 	if hard {
+		s.responseDeviceGone(id)
 		err = s.db.HardDeletePeer(id)
 	} else {
 		err = s.db.DeletePeer(id)
@@ -1768,6 +1782,7 @@ func (s *Server) handleDeletePeer(w http.ResponseWriter, r *http.Request) {
 	if cascade && len(linkedIDs) > 0 {
 		for _, lid := range linkedIDs {
 			if hard {
+				s.responseDeviceGone(lid)
 				if err := s.db.HardDeletePeer(lid); err == nil {
 					s.forgetSecureDeviceState(lid)
 				}

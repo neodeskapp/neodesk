@@ -213,7 +213,7 @@ code and the language files say the same.
 | why | The contract of this computer does not allow sessions. | Der Vertrag dieses Computers erlaubt keine Sitzungen. |
 | todo | Ask an administrator to check the computer's contract. | Bitte einen Administrator, den Vertrag des Computers zu prüfen. |
 
-## `device_blocked`
+## `sessions_blocked`
 
 | Part | English | German |
 | --- | --- | --- |

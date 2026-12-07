@@ -645,6 +645,7 @@ func (s *Server) admitOnboardDevice(r *http.Request, dev *onboardDevice, proved 
 // could approve. The session admits a temporary device, not its key: the
 // ID is the app's own and never a joined computer's.
 func (s *Server) restartTemporaryDevice(req *EnrollmentRequest, ip string) error {
+	s.responseDeviceGone(req.DeviceID)
 	if err := s.db.HardDeletePeer(req.DeviceID); err != nil {
 		return err
 	}
@@ -783,6 +784,7 @@ func (s *Server) handleOnboardRemoveDevice(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusOK, map[string]any{"success": true, "removed": false})
 		return
 	}
+	s.responseDeviceGone(id)
 	if err := s.db.HardDeletePeer(id); err != nil {
 		onboardFail(w, http.StatusInternalServerError, "delete_failed")
 		return

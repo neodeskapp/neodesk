@@ -341,7 +341,7 @@ func TestBlockCoversTheServersInteractiveRoutes(t *testing.T) {
 		{http.MethodPost, "/api/mesh/devices/" + d.id + "/desktop", "{}"},
 	}
 	for _, rt := range blockedRoutes {
-		if code, body := callAs(t, d.srv, admin, rt.method, rt.path, rt.body); code == http.StatusConflict && strings.Contains(body, "device_blocked") {
+		if code, body := callAs(t, d.srv, admin, rt.method, rt.path, rt.body); code == http.StatusConflict && strings.Contains(body, "sessions_blocked") {
 			t.Fatalf("%s %s refused before any block: %s", rt.method, rt.path, body)
 		}
 	}
@@ -349,11 +349,49 @@ func TestBlockCoversTheServersInteractiveRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, rt := range blockedRoutes {
-		if code, body := callAs(t, d.srv, admin, rt.method, rt.path, rt.body); code != http.StatusConflict || !strings.Contains(body, "device_blocked") {
+		if code, body := callAs(t, d.srv, admin, rt.method, rt.path, rt.body); code != http.StatusConflict || !strings.Contains(body, "sessions_blocked") {
 			t.Errorf("%s %s to a blocked device: %d %s", rt.method, rt.path, code, body)
 		}
 	}
-	if code, body := callAs(t, d.srv, admin, http.MethodPost, "/api/peers/"+d.id+"/exec", `{"command":"hostname"}`); strings.Contains(body, "device_blocked") {
+	if code, body := callAs(t, d.srv, admin, http.MethodPost, "/api/peers/"+d.id+"/exec", `{"command":"hostname"}`); strings.Contains(body, "sessions_blocked") {
 		t.Fatalf("exec, a repair path, refused a blocked device: %d %s", code, body)
+	}
+}
+
+// A hard delete writes the end entries of what it removes.
+func TestHardDeleteEndsTheResponseState(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen, CapResponseBlockSessions)
+	ended := []ResponseEndEvent{}
+	d.srv.SetResponseEndAudit(func(e ResponseEndEvent) { ended = append(ended, e) })
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	ended = ended[:0]
+	if status, body := callAs(t, d.srv, Identity{Username: "apikey:console-bridge", Role: "admin"}, http.MethodDelete,
+		"/api/peers/"+d.id+"?hard=true", ""); status != http.StatusOK {
+		t.Fatalf("hard delete: %d %s", status, body)
+	}
+	all := ""
+	for _, e := range ended {
+		all += e.Details + "\n"
+	}
+	if !strings.Contains(all, "action=lock_screen") || !strings.Contains(all, "code=device_deleted") ||
+		!strings.Contains(all, "action=allow_sessions") || !strings.Contains(all, "released_by=device_deleted") {
+		t.Fatalf("end entries of a hard delete:\n%s", all)
+	}
+}
+
+// An isolation taken from the device's report that the device reports as
+// confirmed shows as isolated, not pending.
+func TestAdoptedConfirmedIsolationShowsIsolated(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 4, "outcome": "done",
+		"isolated": true, "confirmed": true}})
+	_, view := callResponse(t, d.srv, http.MethodGet, d.id, "super_admin", "", nil)
+	if got := view["state"].(map[string]any)["isolation"]; got != "isolated" {
+		t.Fatalf("adopted confirmed isolation shows %v", got)
 	}
 }

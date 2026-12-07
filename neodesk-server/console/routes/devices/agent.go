@@ -91,6 +91,12 @@ func (h *handlers) agentRequest(w http.ResponseWriter, r *http.Request, typ stri
 		if !visible {
 			return
 		}
+		// An administrator blocked new sessions: no tool that reaches into
+		// the device (docs/device-response.md 5.1)
+		if device.Bool("response_blocked") && tool != viewTool {
+			answer(w, r, http.StatusConflict, failure{Error: "sessions_blocked"})
+			return
+		}
 		data, err = h.d.Relay.RequestFromDevice(ctx, id, typ, payload, timeout)
 	}
 	if err == nil {

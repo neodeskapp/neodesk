@@ -113,7 +113,7 @@ export const FAILURE_TEXTS = {
 		why: 'The contract of this computer does not allow sessions.',
 		todo: "Ask an administrator to check the computer's contract."
 	},
-	device_blocked: {
+	sessions_blocked: {
 		what: 'New sessions to {name} are blocked.',
 		why: 'An administrator blocked new sessions to this computer.',
 		todo: 'Ask an administrator to allow sessions again.'

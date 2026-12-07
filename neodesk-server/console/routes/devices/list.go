@@ -585,7 +585,8 @@ func (h *handlers) refreshTelemetry(w http.ResponseWriter, r *http.Request) {
 // {command, args}: the server queues an allowed command for the device's
 // next heartbeat. 202, or 400 when the server refused.
 func (h *handlers) telemetryCommand(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.found(w, r, "Queue telemetry command error:"); !ok {
+	device, ok := h.found(w, r, "Queue telemetry command error:")
+	if !ok {
 		return
 	}
 	command, _ := value(r, "command").(string)
@@ -598,6 +599,12 @@ func (h *handlers) telemetryCommand(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !h.mayUse(w, r, tool) {
+		return
+	}
+	// A blocked device's files aren't browsed or read; service control and
+	// ending a process stay open, they are repair
+	if tool == filesTool && device.Bool("response_blocked") {
+		answer(w, r, http.StatusConflict, goapi.NewObject("success", false, "error", "sessions_blocked"))
 		return
 	}
 	var args any = goapi.NewObject()
