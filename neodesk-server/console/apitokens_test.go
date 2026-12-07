@@ -411,7 +411,8 @@ func TestOnlyAFullTokenPassesRoleChecksAndChangesAccounts(t *testing.T) {
 		t.Errorf("full super admin token saves a report: %d %s", res.status, res.body)
 	}
 	// A super admin sees every account's CDAP Studio flows; a capped token
-	// only its own account's
+	// (with cdap.command, which the flow routes ask) only its own account's
+	capped, _ = w.makeToken("super_admin", `{"name":"f","permissions":["cdap.command"],"read_only":false,"expires_in_days":1}`)
 	if _, err := w.db.Exec(context.Background(),
 		"INSERT INTO studio_flows (id, name, description, flow_json, status, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
 		"zz-flow", "Someone else's flow", "", "{}", "draft", "someone-else", "2026-11-23T00:00:00.000Z", "2026-11-23T00:00:00.000Z"); err != nil {

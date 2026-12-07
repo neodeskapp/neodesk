@@ -1820,7 +1820,7 @@
      "help": "the flow as JSON text, like {\"nodes\":[],\"wires\":[]} (left out: {})"
     }
    ],
-   "permission": "the operator role, and a full API token"
+   "permission": "cdap.command"
   },
   {
    "name": "cdap-studio delete",
@@ -1832,7 +1832,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "the operator role, and a full API token",
+   "permission": "cdap.command",
    "destructive": true
   },
   {
@@ -1845,7 +1845,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "the operator role, and a full API token",
+   "permission": "cdap.command",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
@@ -1857,7 +1857,8 @@
      "name": "id",
      "help": "The ID"
     }
-   ]
+   ],
+   "permission": "cdap.command"
   },
   {
    "name": "cdap-studio get",
@@ -1868,19 +1869,21 @@
      "name": "id",
      "help": "The ID"
     }
-   ]
+   ],
+   "permission": "cdap.command"
   },
   {
    "name": "cdap-studio import",
    "summary": "Import a flow file (give it with --data @flow.json).",
    "route": "POST /api/cdap-studio/flows/import",
-   "permission": "the operator role, and a full API token",
+   "permission": "cdap.command",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
    "name": "cdap-studio list",
    "summary": "List flows.",
-   "route": "GET /api/cdap-studio/flows"
+   "route": "GET /api/cdap-studio/flows",
+   "permission": "cdap.command"
   },
   {
    "name": "cdap-studio set",
@@ -1892,13 +1895,14 @@
      "help": "The ID"
     }
    ],
-   "permission": "the operator role, and a full API token",
+   "permission": "cdap.command",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
    "name": "cdap-studio templates",
    "summary": "List flow templates.",
-   "route": "GET /api/cdap-studio/templates"
+   "route": "GET /api/cdap-studio/templates",
+   "permission": "cdap.command"
   },
   {
    "name": "cdap-studio test",
@@ -1910,7 +1914,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "the operator role, and a full API token",
+   "permission": "cdap.command",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
@@ -4983,7 +4987,7 @@
    "name": "inventory list",
    "summary": "List the inventory of every device.",
    "route": "GET /api/inventory",
-   "permission": "device.view"
+   "permission": "metrics.view"
   },
   {
    "name": "invites approve-key",
@@ -5584,7 +5588,7 @@
    "name": "network monitor-status",
    "summary": "Show whether the timed checks run.",
    "route": "GET /api/network/monitor/status",
-   "permission": "device.view"
+   "permission": "metrics.view"
   },
   {
    "name": "network monitor-stop",
@@ -5637,7 +5641,7 @@
    "name": "network stats",
    "summary": "Show uptime and response times of the targets.",
    "route": "GET /api/network/stats",
-   "permission": "device.view"
+   "permission": "metrics.view"
   },
   {
    "name": "network target",
@@ -5649,7 +5653,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "device.view"
+   "permission": "metrics.view"
   },
   {
    "name": "network target-check",
@@ -5661,7 +5665,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "device.connect",
+   "permission": "metrics.view and device.connect",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
@@ -5753,7 +5757,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "device.view"
+   "permission": "metrics.view"
   },
   {
    "name": "network target-update",
@@ -5772,7 +5776,7 @@
    "name": "network targets",
    "summary": "List targets. -q enabled=true lists the enabled ones.",
    "route": "GET /api/network/targets",
-   "permission": "device.view"
+   "permission": "metrics.view"
   },
   {
    "name": "network tcp",

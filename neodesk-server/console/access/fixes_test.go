@@ -3,8 +3,6 @@ package access
 import (
 	"context"
 	"testing"
-
-	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 )
 
 // The vectors in testdata were recorded from the console's Node modules
@@ -205,59 +203,6 @@ func withNodeTables(t *testing.T) {
 	goRules, goCatalog, goFeatures := RouteRules, Catalog, ClientFeatures
 	RouteRules, Catalog, ClientFeatures = rules, catalog, features
 	t.Cleanup(func() { RouteRules, Catalog, ClientFeatures = goRules, goCatalog, goFeatures })
-}
-
-// roleDefaultFixes are the default permissions Node's built-in roles had
-// and the console's have no longer.
-var roleDefaultFixes = map[string][]string{
-	// The technician gets the support pages only (console menus M8, M9):
-	// no Users, Audit log, Security checks, App usage, Reports, Billing,
-	// Inventory, Network monitoring, Fleet tasks, IoT devices or Flow
-	// builder. billing.reports stays for the work report after a billed
-	// session.
-	"operator": {"user.view", "audit.view", "metrics.view", "cdap.view", "cdap.command", "org.manage_devices", "billing.view"},
-	// IoT devices sit in Settings, which a viewer doesn't get (M9)
-	"viewer": {"cdap.view"},
-}
-
-// withNodeRoleDefaults puts Node's default permissions of the built-in
-// roles back until the test ends, for the oracle replays of Node's
-// recordings.
-func withNodeRoleDefaults(t *testing.T) {
-	t.Helper()
-	for role, removed := range roleDefaultFixes {
-		defaults := auth.DefaultRolePermissions[role]
-		saved := make(map[string]bool, len(defaults)+len(removed))
-		for p, on := range defaults {
-			saved[p] = on
-			if !on {
-				t.Fatalf("%s: default %s is listed as false", role, p)
-			}
-		}
-		node := make(map[string]bool, len(saved)+len(removed))
-		for p := range saved {
-			node[p] = true
-		}
-		for _, p := range removed {
-			if saved[p] {
-				t.Fatalf("%s still has %s, which roleDefaultFixes lists as removed", role, p)
-			}
-			node[p] = true
-		}
-		auth.DefaultRolePermissions[role] = node
-		t.Cleanup(func() { auth.DefaultRolePermissions[role] = saved })
-	}
-}
-
-// removedDefault reports whether the role lost the permission against
-// Node's defaults (roleDefaultFixes).
-func removedDefault(role, permission string) bool {
-	for _, p := range roleDefaultFixes[role] {
-		if p == permission {
-			return true
-		}
-	}
-	return false
 }
 
 // external opens a page in a new tab, as Node's web client entry did; the

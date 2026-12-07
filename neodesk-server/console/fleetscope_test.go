@@ -19,7 +19,12 @@ func TestFleetScopeOfAnAccount(t *testing.T) {
 	db := storetest.Migrated(t)
 	gdb := storetest.GoServer(t, db)
 	apiSrv := api.New(config.DefaultConfig(), gdb, peer.NewMap(), nil, "test")
-	w := newWorld(t, setup{db: db, api: apiSrv.InternalHandler()})
+	// Fleet tasks need org.manage_devices, which the operator role is given
+	// here: technicians don't hold it by default
+	if err := gdb.SetRolePermission("operator", "org.manage_devices", true); err != nil {
+		t.Fatal(err)
+	}
+	w := newWorld(t, setup{db: db, api: apiSrv.InternalHandler(), options: func(o *Options) { o.Roles = gdb }})
 	ctx := context.Background()
 	for _, q := range []string{
 		`INSERT INTO peers (id) VALUES ('111000111')`,

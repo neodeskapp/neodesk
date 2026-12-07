@@ -62,6 +62,7 @@ func TestRoutesThatDeclareTheirSection(t *testing.T) {
 		"GET /api/chat/summary -> no section",
 		"GET /api/chat/team -> team-chat",
 		"GET /api/chat/team/teams -> team-chat",
+		"GET /api/panel/user-groups -> folders",
 		"GET /api/users/{id}/avatar -> no section",
 		"GET /scim/v2/Groups -> users",
 		"GET /scim/v2/Groups/{id} -> users",
@@ -140,7 +141,8 @@ func TestProfilePictureIsForEveryAccount(t *testing.T) {
 
 // Checking a stored network target asks device.connect, like the four
 // tools of the network page: it belongs to the toolkit section, not to
-// the network section, whose writes ask server.config.
+// the network section, whose writes ask server.config. It also asks
+// metrics.view, as reading the targets does, which technicians lack.
 func TestNetworkTargetCheckIsAToolkitRoute(t *testing.T) {
 	w := newWorld(t, setup{})
 	const (
@@ -154,7 +156,7 @@ func TestNetworkTargetCheckIsAToolkitRoute(t *testing.T) {
 		status int
 		body   string
 	}{
-		"operator": {notFound, missing}, "global_admin": {notFound, missing},
+		"global_admin": {notFound, missing},
 		"admin": {notFound, missing}, "super_admin": {notFound, missing},
 		"viewer": {403, toolkit}, "guest_issuer": {403, toolkit}, "server_admin": {403, toolkit},
 	} {
@@ -165,8 +167,12 @@ func TestNetworkTargetCheckIsAToolkitRoute(t *testing.T) {
 			}
 		}
 	}
-	// A real target: an admin stores it, an operator runs its check (which
-	// reports the target down: the console does not connect to loopback)
+	if res := w.agent().signIn("operator").post(path, "{}"); res.status != 403 || strings.TrimSpace(res.body) != `{"success":false,"error":"Permission denied: metrics.view"}` {
+		t.Errorf("operator POST %s: %d %s, want 403 for metrics.view", path, res.status, res.body)
+	}
+	// A real target: an admin stores it, a global admin runs its check
+	// (which reports the target down: the console does not connect to
+	// loopback), a technician may not
 	front, _ := url.Parse(w.front.URL)
 	created := w.agent().signIn("admin").post("/api/network/targets",
 		`{"name":"front","host":"`+front.Hostname()+`","port":`+front.Port()+`,"check_type":"tcp","timeout_ms":3000,"interval_ms":30000}`)
@@ -174,7 +180,10 @@ func TestNetworkTargetCheckIsAToolkitRoute(t *testing.T) {
 	if created.status >= 300 || id == 0 {
 		t.Fatalf("create a target: %d %s", created.status, created.body)
 	}
-	if res := w.agent().signIn("operator").post("/api/network/targets/"+strconv.Itoa(int(id))+"/check", "{}"); res.status != 200 || res.json(t)["target_id"] != id {
+	if res := w.agent().signIn("global_admin").post("/api/network/targets/"+strconv.Itoa(int(id))+"/check", "{}"); res.status != 200 || res.json(t)["target_id"] != id {
+		t.Errorf("global admin checks a stored target: %d %s", res.status, res.body)
+	}
+	if res := w.agent().signIn("operator").post("/api/network/targets/"+strconv.Itoa(int(id))+"/check", "{}"); res.status != 403 {
 		t.Errorf("operator checks a stored target: %d %s", res.status, res.body)
 	}
 	// The other writes of the network section still ask its write level

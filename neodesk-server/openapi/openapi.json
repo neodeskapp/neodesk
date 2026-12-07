@@ -2868,12 +2868,13 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      }
     },
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio list"
    },
    "post": {
     "operationId": "cdapStudioCreate",
     "summary": "Make a flow",
-    "description": "Only the operator role and super admins may; an API token only when it is full. The flow is saved as a draft of the account.",
+    "description": "Needs cdap.command. The flow is saved as a draft of the account.",
     "tags": [
      "cdap-studio"
     ],
@@ -2956,7 +2957,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "the operator role, and a full API token",
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio create"
    }
   },
@@ -2964,7 +2965,7 @@
    "post": {
     "operationId": "cdapStudioImport",
     "summary": "Import a flow file (give it with --data @flow.json)",
-    "description": "Takes the content of a .bdflow file, as the export writes it, and saves it as a new draft of the account. Only the operator role and super admins may; an API token only when it is full. version, format, exportedAt and exportedBy of the file are not read.",
+    "description": "Takes the content of a .bdflow file, as the export writes it, and saves it as a new draft of the account. Needs cdap.command. version, format, exportedAt and exportedBy of the file are not read.",
     "tags": [
      "cdap-studio"
     ],
@@ -3045,7 +3046,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "the operator role, and a full API token",
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio import"
    }
   },
@@ -3053,7 +3054,7 @@
    "delete": {
     "operationId": "cdapStudioDelete",
     "summary": "Delete a flow",
-    "description": "Only the operator role and super admins may; an API token only when it is full.",
+    "description": "Needs cdap.command.",
     "tags": [
      "cdap-studio"
     ],
@@ -3105,7 +3106,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "the operator role, and a full API token",
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio delete",
     "x-destructive": true
    },
@@ -3160,12 +3161,13 @@
       }
      }
     },
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio get"
    },
    "put": {
     "operationId": "cdapStudioSet",
     "summary": "Change a flow",
-    "description": "Changes only what the body has. An empty name keeps the old one. Only the operator role and super admins may; an API token only when it is full.",
+    "description": "Changes only what the body has. An empty name keeps the old one. Needs cdap.command.",
     "tags": [
      "cdap-studio"
     ],
@@ -3258,7 +3260,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "the operator role, and a full API token",
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio set"
    }
   },
@@ -3266,7 +3268,7 @@
    "post": {
     "operationId": "cdapStudioDeploy",
     "summary": "Mark a flow as deployed",
-    "description": "Sets the flow's status to deployed. Nothing is started. Only the operator role and super admins may; an API token only when it is full.",
+    "description": "Sets the flow's status to deployed. Nothing is started. Needs cdap.command.",
     "tags": [
      "cdap-studio"
     ],
@@ -3328,7 +3330,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "the operator role, and a full API token",
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio deploy"
    }
   },
@@ -3416,6 +3418,7 @@
       }
      }
     },
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio export"
    }
   },
@@ -3423,7 +3426,7 @@
    "post": {
     "operationId": "cdapStudioTest",
     "summary": "Check a flow without running it",
-    "description": "A dry run: answers one made-up result per node and counts the nodes and wires. Nothing of the flow runs and no body is read. Only the operator role and super admins may; an API token only when it is full.",
+    "description": "A dry run: answers one made-up result per node and counts the nodes and wires. Nothing of the flow runs and no body is read. Needs cdap.command.",
     "tags": [
      "cdap-studio"
     ],
@@ -3531,7 +3534,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "the operator role, and a full API token",
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio test"
    }
   },
@@ -3600,6 +3603,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      }
     },
+    "x-permission": "cdap.command",
     "x-command": "neodesk cdap-studio templates"
    }
   },
@@ -26435,7 +26439,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
-    "x-permission": "device.view",
+    "x-permission": "metrics.view",
     "x-command": "neodesk inventory list"
    }
   },
@@ -28634,7 +28638,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
-    "x-permission": "device.view",
+    "x-permission": "metrics.view",
     "x-command": "neodesk network monitor-status"
    }
   },
@@ -28949,7 +28953,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
-    "x-permission": "device.view",
+    "x-permission": "metrics.view",
     "x-command": "neodesk network stats"
    }
   },
@@ -29021,7 +29025,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
-    "x-permission": "device.view",
+    "x-permission": "metrics.view",
     "x-command": "neodesk network targets"
    },
    "post": {
@@ -29282,7 +29286,7 @@
       }
      }
     },
-    "x-permission": "device.view",
+    "x-permission": "metrics.view",
     "x-command": "neodesk network target"
    },
    "patch": {
@@ -29527,7 +29531,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "device.connect",
+    "x-permission": "metrics.view and device.connect",
     "x-command": "neodesk network target-check"
    }
   },
@@ -29657,7 +29661,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
-    "x-permission": "device.view",
+    "x-permission": "metrics.view",
     "x-command": "neodesk network target-history"
    }
   },
