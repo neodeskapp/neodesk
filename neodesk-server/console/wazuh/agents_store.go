@@ -352,10 +352,17 @@ func insertAgent(ctx context.Context, q store.Querier, a *AgentRow) error {
 // updateSeen writes what a sync read of an agent: its fields from Wazuh,
 // that it was seen now, and that it is not gone.
 func updateSeen(ctx context.Context, q store.Querier, a *AgentRow) error {
-	_, err := q.Exec(ctx, `UPDATE wazuh_agents SET name = ?, ip = ?, register_ip = ?, os_name = ?, os_platform = ?, os_version = ?,
+	// The agent's first contact: an agent that never connected had no
+	// scan, and one may come now. Its configuration checks are read again
+	// at once and the wait without a scan starts at an hour again
+	_, err := q.Exec(ctx, `UPDATE wazuh_agents SET
+		sca_attempt_ms = CASE WHEN last_keepalive_ms = 0 AND ? > 0 AND sca_retry_ms > 0 THEN 0 ELSE sca_attempt_ms END,
+		sca_due_ms = CASE WHEN last_keepalive_ms = 0 AND ? > 0 AND sca_retry_ms > 0 THEN 0 ELSE sca_due_ms END,
+		sca_retry_ms = CASE WHEN last_keepalive_ms = 0 AND ? > 0 THEN 0 ELSE sca_retry_ms END,
+		name = ?, ip = ?, register_ip = ?, os_name = ?, os_platform = ?, os_version = ?,
 		os_arch = ?, version = ?, version_num = ?, status = ?, last_keepalive_ms = ?, registered_ms = ?, agent_groups = ?, node = ?,
 		group_config = ?, hidden_count = ?, last_seen_ms = ?, gone_ms = 0, missed = 0 WHERE connection_id = ? AND agent_id = ?`,
-		a.Name, a.IP, a.RegisterIP, a.OSName, a.OSPlatform, a.OSVersion, a.OSArch, a.Version, a.VersionNum, a.Status,
+		a.LastKeepAliveMS, a.LastKeepAliveMS, a.LastKeepAliveMS, a.Name, a.IP, a.RegisterIP, a.OSName, a.OSPlatform, a.OSVersion, a.OSArch, a.Version, a.VersionNum, a.Status,
 		a.LastKeepAliveMS, a.RegisteredMS, strings.Join(a.Groups, ","), a.Node, a.GroupConfig, a.HiddenCount, a.LastSeenMS,
 		a.ConnectionID, a.AgentID)
 	return err
@@ -403,9 +410,10 @@ func writeLink(ctx context.Context, q store.Querier, a *AgentRow) error {
 	res, err := q.Exec(ctx, `UPDATE wazuh_agents SET
 		sca_attempt_ms = CASE WHEN device_id <> ? THEN 0 ELSE sca_attempt_ms END,
 		sca_due_ms = CASE WHEN device_id <> ? THEN 0 ELSE sca_due_ms END,
+		sca_retry_ms = CASE WHEN device_id <> ? THEN 0 ELSE sca_retry_ms END,
 		device_id = ?, link_kind = ?, linked_ms = ?, linked_by = ?, refused_proof = ?,
 		org_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ? AND row_key = ? AND rev = ?`,
-		a.DeviceID, a.DeviceID, a.DeviceID, a.LinkKind, a.LinkedMS, a.LinkedBy, a.RefusedProof, nullable(a.OrgID), a.ConnectionID, a.AgentID, a.RowKey, a.Rev)
+		a.DeviceID, a.DeviceID, a.DeviceID, a.DeviceID, a.LinkKind, a.LinkedMS, a.LinkedBy, a.RefusedProof, nullable(a.OrgID), a.ConnectionID, a.AgentID, a.RowKey, a.Rev)
 	if err != nil {
 		return err
 	}

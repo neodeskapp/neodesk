@@ -2,6 +2,7 @@ package wazuh
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
 	"time"
 
@@ -190,6 +191,64 @@ func TestSCAFailedReadIsRecordedAndCanBeReadNow(t *testing.T) {
 		}
 		if st := fl.scaOf(); st.SCAState != "available" {
 			t.Fatalf("after read now: %q", st.SCAState)
+		}
+	})
+}
+
+// An agent that never scans (registered and never connected, or SCA off)
+// is asked again after 1 hour, then 2, 4 and so on up to a day, so a few
+// hundred of them don't hold up the other agents' daily reads. A scan
+// seen, or the agent's first contact, starts the wait at an hour again.
+func TestSCANoScanBacksOff(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, w := scaFixture(t, db)
+		ctx := t.Context()
+		w.routes["GET /sca/001"] = "state_sca_no_database"
+		read := func() time.Duration {
+			t.Helper()
+			if _, err := fl.s.syncSCAState(ctx, c, 1); err != nil {
+				t.Fatal(err)
+			}
+			return time.UnixMilli(int64(fl.scaOf().SCANextAt)).Sub(fl.now)
+		}
+		var waits []time.Duration
+		for i := range 7 {
+			wait := read()
+			waits = append(waits, wait)
+			if i < 6 {
+				fl.now = fl.now.Add(wait)
+			}
+		}
+		want := []time.Duration{time.Hour, 2 * time.Hour, 4 * time.Hour, 8 * time.Hour, 16 * time.Hour, 24 * time.Hour, 24 * time.Hour}
+		if !slices.Equal(waits, want) {
+			t.Fatalf("waits without a scan: %v, want %v", waits, want)
+		}
+		if n := w.count("GET /sca/001"); n != 7 {
+			t.Fatalf("%d reads, want 7", n)
+		}
+
+		// The agent connects for the first time, an hour into its day-long
+		// wait: asked again at once
+		fl.now = fl.now.Add(time.Hour)
+		fl.exec(`UPDATE wazuh_agents SET last_keepalive_ms = 0 WHERE agent_id = '001'`)
+		// What the agent sync writes for an agent it saw (updateSeen)
+		row := fl.agent(c, "001")
+		row.LastKeepAliveMS, row.LastSeenMS = fl.now.UnixMilli(), fl.now.UnixMilli()
+		if err := updateSeen(ctx, db, row); err != nil {
+			t.Fatal(err)
+		}
+		if wait := read(); wait != time.Hour || w.count("GET /sca/001") != 8 {
+			t.Fatalf("after the first contact: read %d times, next wait %v, want a read at once and an hour", w.count("GET /sca/001"), wait)
+		}
+
+		// A scan seen, then none again: the wait starts at an hour
+		fl.now = fl.now.Add(time.Hour)
+		w.routes["GET /sca/001"] = "state_sca"
+		read()
+		fl.now = fl.now.Add(scaEvery)
+		w.routes["GET /sca/001"] = "state_sca_none"
+		if wait := read(); wait != time.Hour {
+			t.Fatalf("no scan after a scan: next wait %v, want an hour", wait)
 		}
 	})
 }

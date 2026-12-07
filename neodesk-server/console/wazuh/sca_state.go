@@ -13,10 +13,17 @@ import (
 
 const scaEvery = 24 * time.Hour
 
-// scaRetry is when an agent without a scan result, or whose read failed
-// for a passing reason, is asked again: an agent's first scan can end
-// any time after NeoDesk's first read.
-const scaRetry = time.Hour
+// scaRetry is when an agent whose read failed for a passing reason is
+// asked again, and the first wait for an agent without a scan result: an
+// agent's first scan can end any time after NeoDesk's first read. Without
+// a scan the wait doubles each time up to scaRetryMax, so agents that
+// never scan (registered and never connected, or SCA switched off) don't
+// hold up the daily reads of the others; a scan seen or the agent's first
+// contact starts it at scaRetry again.
+const (
+	scaRetry    = time.Hour
+	scaRetryMax = 24 * time.Hour
+)
 
 // scaReadNowAgents is how many agents a read on request reads at once.
 const scaReadNowAgents = 5
@@ -140,13 +147,42 @@ func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*
 			}
 			res.Agents += n
 			// No scan yet: Wazuh may finish the agent's first scan any time
-			if n > 0 && len(value.Policies) == 0 {
-				if err := s.retrySCA(ctx, run, t, started.UnixMilli(), s.o.Now().Add(scaRetry).UnixMilli()); err != nil {
+			if n > 0 {
+				if err := s.backOffSCA(ctx, run, t, started.UnixMilli(), len(value.Policies) == 0); err != nil {
 					return err
 				}
 			}
 		}
 		return failed
+	})
+}
+
+// backOffSCA sets when an agent read without a scan is asked again (one
+// hour, doubled each time up to a day), or starts the wait at an hour
+// again after a scan was seen.
+func (s *Service) backOffSCA(ctx context.Context, run *syncRun, t stateTarget, attempted int64, noScan bool) error {
+	return s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		if !noScan {
+			_, err := tx.Exec(ctx, `UPDATE wazuh_agents SET sca_retry_ms = 0 WHERE connection_id = ? AND agent_id = ? AND row_key = ?`,
+				run.connID, t.agentID, t.rowKey)
+			return err
+		}
+		var step int64
+		err := tx.QueryRow(ctx, `SELECT sca_retry_ms FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND row_key = ?
+			AND sca_attempt_ms = ?`, run.connID, t.agentID, t.rowKey, attempted).Scan(&step)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		step = min(max(2*step, scaRetry.Milliseconds()), scaRetryMax.Milliseconds())
+		_, err = tx.Exec(ctx, `UPDATE wazuh_agents SET sca_retry_ms = ?, sca_due_ms = ? WHERE connection_id = ? AND agent_id = ?
+			AND row_key = ? AND sca_attempt_ms = ?`, step, s.o.Now().UnixMilli()+step, run.connID, t.agentID, t.rowKey, attempted)
+		return err
 	})
 }
 
@@ -205,7 +241,7 @@ func (s *Service) scaNextRead(ctx context.Context, connID, agentID, rowKey strin
 // stored results: the schedule lives on the agent's row, and an agent
 // whose result is gone must not wait a day for its next read.
 func resetSCASchedule(ctx context.Context, q store.Querier, connID, agentID string) error {
-	query, args := `UPDATE wazuh_agents SET sca_attempt_ms = 0, sca_due_ms = 0 WHERE connection_id = ?`, []any{connID}
+	query, args := `UPDATE wazuh_agents SET sca_attempt_ms = 0, sca_due_ms = 0, sca_retry_ms = 0 WHERE connection_id = ?`, []any{connID}
 	if agentID != "" {
 		query, args = query+` AND agent_id = ?`, append(args, agentID)
 	}
@@ -257,6 +293,7 @@ func ensureStateSchedule(ctx context.Context, db *store.DB) error {
 	for _, col := range []struct{ table, name, def string }{
 		{"wazuh_agents", "sca_attempt_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_agents", "sca_due_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_agents", "sca_retry_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_agents", "inventory_attempt_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_agents", "inventory_macs", "TEXT NOT NULL DEFAULT '[]'"},
 		{"wazuh_syncs", "device_count", "INTEGER NOT NULL DEFAULT 0"},
