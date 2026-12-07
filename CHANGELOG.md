@@ -1,7 +1,18 @@
 ## [Unreleased]
 
 ### Changed
-- _(none yet)_
+- The built-in Remote operator role (technician) gets the support pages
+  only: Overview, All devices, Address books, Sites, Remote sessions,
+  Help requests, Tickets, Feedback, Chat and Network tools. By default it
+  no longer opens Users, Inventory, Network monitoring, the Audit log,
+  Security checks, App usage, Reports, Billing, Fleet tasks, IoT devices,
+  the Flow builder, Add computers or any Settings tab; it keeps the work
+  report after a billed session. The Viewer role loses IoT devices, Add
+  computers and the read-only Settings tabs. Inventory and Network
+  monitoring ask View metrics, the Flow builder Send commands to CDAP
+  devices, Add computers Manage joining or Approve join requests. To give a page back, a
+  super admin ticks its permission for the role under People, Roles and
+  permissions; roles changed there before keep what was set.
 
 ---
 
