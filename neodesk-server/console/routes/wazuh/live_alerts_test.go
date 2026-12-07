@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -19,7 +21,7 @@ import (
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
 
-// hooks is a webhook receiver: the alert.raised events it was sent.
+// hooks is a webhook receiver: the events it was sent.
 type hooks struct {
 	mu     sync.Mutex
 	events []integrations.Event
@@ -49,22 +51,25 @@ func (h *hooks) raised(rule string) []integrations.Event {
 }
 
 // The alert import against a real manager (.github/test-wazuh/up.sh start
-// <version> <dir> --agent), the plan's "done when" of phase 4:
+// <version> <dir> --agent), the "done when" of phase 4. Everything is
+// switched on from the start: the Wazuh event target in API mode with
+// every event it takes, a webhook channel, a rule that opens tickets and
+// takes alerts about NeoDesk's events, and the import.
 //
-//   - Failed sshd logins fed to the real agent make Wazuh raise its brute
-//     force rule 5763 (level 10). The poller imports that alert once, on
-//     the device the agent is linked to; a "Wazuh alert" rule raises a
-//     NeoDesk alert from it, which reaches a webhook the test listens on
-//     and opens a ticket on the device. Read again in the overlap, the
-//     same alert changes nothing.
-//   - The loop guard: a NeoDesk event sent to Wazuh through the API comes
-//     back as an alert of NeoDesk's own rules. It is imported marked as
-//     about NeoDesk's own events, raises nothing through a rule that
-//     doesn't ask for such alerts, and the NeoDesk alert a rule that asks
-//     raises is never sent to Wazuh: its delivery to the Wazuh target is
-//     skipped.
+//   - Failed sshd logins from an address of this run, fed to the real
+//     agent, make Wazuh raise its brute force rule 5763 (level 10). That
+//     gives exactly one import, one alert history row, one webhook
+//     receipt and one ticket on the device the agent is linked to, also
+//     after the second walk read the alert again (it counts it as a
+//     duplicate).
+//   - Nothing comes back: neither the NeoDesk alert nor its ticket reach
+//     the manager's alerts.json or the indexer; their deliveries to the
+//     Wazuh target are skipped.
+//   - A NeoDesk event of this installation sent to Wazuh comes back as an
+//     alert, is imported as this installation's own and raises nothing,
+//     even through the rule that sets neodesk_events.
 //
-// The poller's requests a minute are logged.
+// The reader's requests a minute are logged.
 func TestLiveAlerts(t *testing.T) {
 	env := liveWazuh(t)
 	if env["WAZUH_AGENT_NAME"] == "" {
@@ -94,8 +99,25 @@ func TestLiveAlerts(t *testing.T) {
 	done := make(chan struct{})
 	go func() { defer close(done); deps.Integrations.Run(ctx) }()
 	t.Cleanup(func() { stop(); <-done })
+	adm := newAdmin(t, env)
+	// What alerts.json names before this run, and when it began: a stack
+	// used before keeps its alerts
+	identities := []string{"Wazuh rule 5763, level 10", "Wazuh: sshd"}
+	inAlertsJSON := func(id string) string {
+		out, err := liveDocker(t.Context(), nil, "exec", prefix+"-manager", "grep", "-c", "-F", id, "/var/ossec/logs/alerts/alerts.json")
+		n := strings.TrimSpace(string(out))
+		if err != nil && n != "0" {
+			t.Fatalf("read alerts.json: %v %s", err, out)
+		}
+		return n
+	}
+	before := map[string]string{}
+	for _, id := range identities {
+		before[id] = inAlertsJSON(id)
+	}
+	runStart := time.Now().UTC().Add(-time.Minute)
 
-	// The webhook the NeoDesk alerts reach
+	// The webhook channel the NeoDesk alerts reach
 	rec := &hooks{}
 	srv := httptest.NewServer(rec)
 	t.Cleanup(srv.Close)
@@ -103,7 +125,7 @@ func TestLiveAlerts(t *testing.T) {
 		t.Fatalf("webhook target: %d %s", got.Status, got.Body)
 	}
 
-	// The connection, its users made by the setup, the agent linked
+	// The connection, its users made by the setup, the pack on the manager
 	body, _ := json.Marshal(map[string]any{"name": "Alerts", "api_url": env["WAZUH_API_URL"], "indexer_url": env["WAZUH_INDEXER_URL"],
 		"ca_certs": env["CA"]})
 	var made struct {
@@ -120,10 +142,29 @@ func TestLiveAlerts(t *testing.T) {
 	if !setup.OK {
 		t.Fatalf("setup: %s", setup.Error)
 	}
-	// The test reads the version the event target needs
-	if got := a.Do("POST", conn+"/test", "{}"); got.Status != http.StatusOK {
-		t.Fatalf("test: %d %s", got.Status, got.Body)
+	liveInstallPack(t, prefix)
+	// The test reads the version the event target needs; the manager may
+	// still be restarting after the pack
+	for deadline := time.Now().Add(90 * time.Second); ; time.Sleep(3 * time.Second) {
+		got := a.Do("POST", conn+"/test", "{}")
+		if got.Status == http.StatusOK && strings.Contains(got.Body, `"ok":true`) {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("test: %d %s", got.Status, got.Body)
+		}
 	}
+
+	// The Wazuh event target, with every event it takes
+	var events core.EventTarget
+	data(t, a.Do("GET", conn+"/events", ""), &events)
+	all, _ := json.Marshal(events.EligibleTypes)
+	data(t, a.Do("PATCH", conn+"/events", `{"enabled":true,"mode":"api","events":`+string(all)+`}`), &events)
+	if events.State != "ready" || len(events.EligibleTypes) < 10 {
+		t.Fatalf("event target: %s (%s), %d types", events.State, events.Reason, len(events.EligibleTypes))
+	}
+
+	// The agent linked to its device
 	agentID := ""
 	for deadline := time.Now().Add(time.Minute); agentID == "" && time.Now().Before(deadline); {
 		var res core.SyncResult
@@ -146,8 +187,8 @@ func TestLiveAlerts(t *testing.T) {
 	}
 	data(t, a.Do("POST", conn+"/suggestions/confirm", `{"pairs":[{"agent_id":"`+agentID+`","device_id":"`+device+`"}]}`), nil)
 
-	// The rules: the brute force rule with a ticket; one that would take
-	// NeoDesk's own events but doesn't ask for them; one that asks
+	// The rules: the brute force rule with a ticket, and one that asks for
+	// alerts about NeoDesk's events
 	rule := func(name, wazuh string) string {
 		t.Helper()
 		var res struct {
@@ -161,14 +202,13 @@ func TestLiveAlerts(t *testing.T) {
 		}
 		return fmt.Sprint(res.Rule.ID)
 	}
-	bruteForce := rule("SSH brute force", `{"min_level":10,"rule_ids":["5763"],"open_ticket":true}`)
-	notAsking := rule("NeoDesk rules, not asked", `{"min_level":7,"groups":["neodesk"],"unlinked":true}`)
-	asking := rule("NeoDesk rules, asked", `{"min_level":7,"groups":["neodesk"],"unlinked":true,"neodesk_events":true}`)
+	bruteForce := rule("SSH brute force", `{"min_level":10,"rule_ids":["5763"],"open_ticket":true,"neodesk_events":true}`)
+	neodesk := rule("NeoDesk events", `{"min_level":0,"groups":["neodesk"],"unlinked":true,"neodesk_events":true,"open_ticket":true}`)
 
-	// The import, switched on: the first poll starts from now
+	// The import, switched on: the reader starts from now
 	var imp core.AlertImport
 	data(t, a.Do("PATCH", conn+"/alert-import", `{"enabled":true}`), &imp)
-	if !imp.Enabled || imp.MinLevel != 7 || imp.KeepDays != 30 {
+	if !imp.Enabled || imp.MinLevel != 7 || imp.KeepDays != 30 || imp.ReachMinutes != 60 {
 		t.Fatalf("switched on: %+v", imp)
 	}
 	var polls, requests int
@@ -179,7 +219,7 @@ func TestLiveAlerts(t *testing.T) {
 		data(t, a.Do("POST", conn+"/alert-import/poll", "{}"), &res)
 		polls++
 		requests += res.Requests
-		if res.Error != "" {
+		if res.Error != "" || res.Stalled != "" {
 			t.Fatalf("poll: %+v", res)
 		}
 		return res
@@ -192,39 +232,47 @@ func TestLiveAlerts(t *testing.T) {
 			float64(requests)/float64(max(polls, 1))*(time.Minute.Seconds()/core.AlertPollEvery.Seconds()))
 	}()
 
-	// Ten failed sshd logins on the agent, one line at a time: Wazuh's
-	// rule 5763 counts eight from one address. Lines written in one burst
-	// raised only 5760 on 4.14.11 (analysisd takes them in several threads)
+	// Ten failed sshd logins from this run's address, one line at a time:
+	// Wazuh's rule 5763 counts eight from one address. Lines written in
+	// one burst raised only 5760 on 4.14.11 (analysisd takes them in
+	// several threads)
+	tag := "198.51.100." + strconv.Itoa(1+rand.IntN(254))
 	for i := range 10 {
-		line := fmt.Sprintf("%s %s sshd[%d]: Failed password for root from 198.51.100.7 port %d ssh2\n",
-			time.Now().UTC().Format(time.Stamp), env["WAZUH_AGENT_NAME"], 4100+i, 40100+i)
+		line := fmt.Sprintf("%s %s sshd[%d]: Failed password for root from %s port %d ssh2\n",
+			time.Now().UTC().Format(time.Stamp), env["WAZUH_AGENT_NAME"], 4100+i, tag, 40100+i)
 		if out, err := liveDocker(t.Context(), []byte(line), "exec", "-i", prefix+"-agent", "sh", "-c",
 			"cat >> /var/ossec/logs/active-responses.log"); err != nil {
 			t.Fatalf("feed the agent: %v %s", err, out)
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
-	alertOf := func(filter string, want func(core.AlertView) bool) core.AlertView {
+	list := func(filter string) []core.AlertView {
 		t.Helper()
-		for deadline := time.Now().Add(2 * time.Minute); time.Now().Before(deadline); time.Sleep(3 * time.Second) {
-			poll()
-			var list core.AlertList
-			data(t, a.Do("GET", "/api/integrations/wazuh/alerts?"+filter, ""), &list)
-			for _, al := range list.Alerts {
-				if want(al) {
-					return al
-				}
+		var l core.AlertList
+		data(t, a.Do("GET", "/api/integrations/wazuh/alerts?limit=200&"+filter, ""), &l)
+		return l.Alerts
+	}
+	tagged := func() []core.AlertView {
+		var out []core.AlertView
+		for _, al := range list("rule_id=5763") {
+			if strings.Contains(string(al.Data), `"`+tag+`"`) {
+				out = append(out, al)
 			}
 		}
-		t.Fatalf("no imported alert for %s", filter)
-		return core.AlertView{}
+		return out
 	}
-	brute := alertOf("rule_id=5763", func(al core.AlertView) bool { return true })
+	for deadline := time.Now().Add(2 * time.Minute); len(tagged()) == 0 && time.Now().Before(deadline); time.Sleep(3 * time.Second) {
+		poll()
+	}
+	got := tagged()
+	if len(got) != 1 {
+		t.Fatalf("%d imported alerts of rule 5763 from %s", len(got), tag)
+	}
+	brute := got[0]
 	if brute.DeviceID != device || brute.AgentID != agentID || brute.Level != 10 || brute.AboutNeoDesk || brute.Manager == "" ||
-		brute.AlertID == "" || brute.Count != 1 || !contains(brute.Groups, "sshd") {
+		brute.AlertID == "" || brute.Count != 1 || !brute.Live || !contains(brute.Groups, "sshd") {
 		t.Errorf("the imported alert: %+v", brute)
 	}
-	// The device's own route
 	var dev core.AlertList
 	data(t, a.Do("GET", "/api/devices/"+device+"/wazuh/alerts?min_level=10", ""), &dev)
 	if dev.Total < 1 || dev.Alerts[0].RuleID == "" {
@@ -234,15 +282,6 @@ func TestLiveAlerts(t *testing.T) {
 		t.Errorf("without device.security_view: %d", got.Status)
 	}
 
-	// The NeoDesk alert: on the webhook, in the history, a ticket
-	var hooked []integrations.Event
-	for deadline := time.Now().Add(time.Minute); len(hooked) == 0 && time.Now().Before(deadline); time.Sleep(time.Second) {
-		hooked = rec.raised(bruteForce)
-	}
-	if len(hooked) != 1 || hooked[0].Source != integrations.SourceWazuh || hooked[0].Data["source"] != "wazuh" ||
-		hooked[0].Device == nil || hooked[0].Device.ID != device {
-		t.Fatalf("webhook: %+v", hooked)
-	}
 	count := func(q string, args ...any) int {
 		t.Helper()
 		var n int
@@ -251,74 +290,122 @@ func TestLiveAlerts(t *testing.T) {
 		}
 		return n
 	}
-	if n := count(`SELECT COUNT(*) FROM alert_history WHERE rule_id = ? AND device_id = ? AND source = 'wazuh'`, bruteForce, device); n != 1 {
-		t.Errorf("%d alerts of the brute force rule", n)
+	// exactly one of each: import, history row, webhook receipt, ticket
+	once := func(when string) {
+		t.Helper()
+		for deadline := time.Now().Add(time.Minute); len(rec.raised(bruteForce)) == 0 && time.Now().Before(deadline); time.Sleep(time.Second) {
+		}
+		hooked := rec.raised(bruteForce)
+		if len(hooked) != 1 || hooked[0].Source != integrations.SourceWazuh || hooked[0].Device == nil || hooked[0].Device.ID != device {
+			t.Fatalf("%s: webhook receipts %+v", when, hooked)
+		}
+		if n := len(tagged()); n != 1 {
+			t.Errorf("%s: %d imports", when, n)
+		}
+		if n := count(`SELECT COUNT(*) FROM alert_history WHERE rule_id = ? AND device_id = ? AND source = 'wazuh'`, bruteForce, device); n != 1 {
+			t.Errorf("%s: %d history rows", when, n)
+		}
+		if n := count(`SELECT COUNT(*) FROM tickets WHERE device_id = ? AND title LIKE 'Wazuh: %'`, device); n != 1 {
+			t.Errorf("%s: %d tickets", when, n)
+		}
 	}
-	if n := count(`SELECT COUNT(*) FROM tickets WHERE device_id = ? AND title LIKE 'Wazuh: %'`, device); n != 1 {
-		t.Errorf("%d tickets on the device", n)
+	once("after the import")
+
+	// The second walk rereads the last hour: the alert is a duplicate
+	duplicates := 0
+	for i := 0; i < 12 && duplicates == 0; i++ {
+		if res := poll(); res.Rechecked {
+			duplicates += res.Duplicates
+		}
+		time.Sleep(time.Second)
 	}
-	// Read again in the overlap: nothing changes
-	again := poll()
-	if again.New != 0 && again.Duplicates == 0 {
-		t.Errorf("the overlap: %+v", again)
+	if duplicates == 0 {
+		t.Fatal("the second walk read no alert again")
 	}
 	time.Sleep(3 * time.Second)
-	if n := count(`SELECT COUNT(*) FROM alert_history WHERE rule_id = ?`, bruteForce); n != 1 || len(rec.raised(bruteForce)) != 1 {
-		t.Errorf("after the overlap: %d alerts, %d webhooks", n, len(rec.raised(bruteForce)))
-	}
+	once("after the second walk")
 
-	// The loop guard. The pack's rules on the manager, the event target
-	// through the API with the security events and alert.raised
-	liveInstallPack(t, prefix)
-	var events core.EventTarget
-	data(t, a.Do("PATCH", conn+"/events", `{"enabled":true,"mode":"api","events":["security.key_mismatch","alert.raised"]}`), &events)
-	if events.State != "ready" {
-		t.Fatalf("event target: %s (%s)", events.State, events.Reason)
-	}
+	// A NeoDesk event of this installation comes back as its own alert
+	// and raises nothing, also through the rule that sets neodesk_events
+	claimed := strconv.Itoa(100_000_000 + rand.IntN(800_000_000))
 	deps.Integrations.Emit(t.Context(), integrations.Event{Type: integrations.SecurityKeyMismatch,
-		Data: map[string]any{"address": "192.0.2.77", "reason": "key_mismatch", "claimed_id": "123456789"}})
-	own := alertOf("about_neodesk=yes", func(al core.AlertView) bool { return al.OwnEvent && contains(al.Groups, "neodesk") })
-	if own.Level < 7 || own.DeviceID != "" {
-		t.Errorf("the alert about NeoDesk's own event: %+v", own)
-	}
-	var raisedAsking []integrations.Event
-	for deadline := time.Now().Add(time.Minute); len(raisedAsking) == 0 && time.Now().Before(deadline); time.Sleep(time.Second) {
-		raisedAsking = rec.raised(asking)
-	}
-	if len(raisedAsking) != 1 || raisedAsking[0].Source != integrations.SourceWazuh {
-		t.Fatalf("the rule that asks: %+v", raisedAsking)
-	}
-	if n := count(`SELECT COUNT(*) FROM alert_history WHERE rule_id = ?`, notAsking); n != 0 {
-		t.Errorf("the rule that doesn't ask raised %d alerts", n)
-	}
-	// That NeoDesk alert never went to Wazuh: its delivery to the target
-	// is skipped, and no alert of NeoDesk's "alert raised" rule follows
-	var log struct {
-		Deliveries []integrations.Delivery `json:"deliveries"`
-	}
-	skipped := false
-	for deadline := time.Now().Add(30 * time.Second); !skipped && time.Now().Before(deadline); time.Sleep(time.Second) {
-		data(t, a.Do("GET", conn+"/events/deliveries?limit=200", ""), &log)
-		for _, d := range log.Deliveries {
-			if d.EventType == integrations.AlertRaised {
-				if d.Status == integrations.StatusSucceeded {
-					t.Fatalf("an alert raised from Wazuh was sent to Wazuh: %+v", d)
-				}
-				skipped = skipped || d.Status == integrations.StatusSkipped
+		Data: map[string]any{"from_ip": "192.0.2.77", "reason": "key_mismatch", "claimed_id": claimed}})
+	var own *core.AlertView
+	for deadline := time.Now().Add(2 * time.Minute); own == nil && time.Now().Before(deadline); time.Sleep(3 * time.Second) {
+		poll()
+		for _, al := range list("about_neodesk=yes") {
+			if al.OwnEvent && strings.Contains(string(al.Data), claimed) {
+				own = &al
+				break
 			}
 		}
 	}
-	if !skipped {
-		t.Fatalf("no skipped delivery of the alert raised from Wazuh: %+v", log.Deliveries)
+	if own == nil {
+		t.Fatal("NeoDesk's own key mismatch didn't come back as an alert")
 	}
-	time.Sleep(10 * time.Second)
 	poll()
-	var list core.AlertList
-	data(t, a.Do("GET", "/api/integrations/wazuh/alerts?about_neodesk=yes&limit=200", ""), &list)
-	for _, al := range list.Alerts {
-		if al.OwnEvent && strings.Contains(al.Description, "Alert raised") {
-			t.Errorf("Wazuh alerted on the NeoDesk alert raised from Wazuh: %+v", al)
+	if own.RaiseState != "none" || own.DeviceID != "" {
+		t.Errorf("the alert about NeoDesk's own event: %+v", own)
+	}
+	if n := count(`SELECT COUNT(*) FROM alert_history WHERE rule_id = ?`, neodesk); n != 0 {
+		t.Errorf("the rule that sets neodesk_events raised %d alerts from this installation's own events", n)
+	}
+
+	// Nothing comes back. The NeoDesk alert and the ticket were never sent
+	// to Wazuh: their deliveries to the target are skipped
+	var log struct {
+		Deliveries []integrations.Delivery `json:"deliveries"`
+	}
+	data(t, a.Do("GET", conn+"/events/deliveries?limit=200", ""), &log)
+	skipped := map[integrations.Type]int{}
+	for _, d := range log.Deliveries {
+		if d.EventType != integrations.AlertRaised && d.EventType != integrations.TicketCreated {
+			continue
 		}
+		if d.Status != integrations.StatusSkipped {
+			t.Errorf("a %s that follows from a Wazuh alert went to Wazuh: %+v", d.EventType, d)
+		}
+		skipped[d.EventType]++
+	}
+	if skipped[integrations.AlertRaised] != 1 || skipped[integrations.TicketCreated] != 1 {
+		t.Errorf("skipped deliveries %v, want one alert.raised and one ticket.created", skipped)
+	}
+	// and neither reached the manager's alerts.json nor the indexer: the
+	// alert's message names "Wazuh rule 5763, level 10", the ticket's
+	// title starts "Wazuh: "
+	time.Sleep(10 * time.Second)
+	for _, id := range identities {
+		if n := inAlertsJSON(id); n != before[id] {
+			t.Errorf("alerts.json names %q %s times, %s before this run", id, n, before[id])
+		}
+	}
+	var should []any
+	for _, id := range identities {
+		for _, field := range []string{"data.neodesk.alert.message", "data.neodesk.ticket.title", "full_log"} {
+			should = append(should, map[string]any{"match_phrase": map[string]any{field: id}})
+		}
+	}
+	var res struct {
+		TimedOut bool                 `json:"timed_out"`
+		Shards   struct{ Failed int } `json:"_shards"`
+		Hits     struct {
+			Hits []json.RawMessage `json:"hits"`
+		} `json:"hits"`
+	}
+	raw := adm.indexer("POST", "/wazuh-alerts-*/_search", map[string]any{"size": 5, "query": map[string]any{"bool": map[string]any{
+		"should": should, "minimum_should_match": 1,
+		"filter": map[string]any{"range": map[string]any{"timestamp": map[string]any{"gte": runStart.Format(time.RFC3339)}}}}}})
+	if err := json.Unmarshal(raw, &res); err != nil || res.TimedOut || res.Shards.Failed > 0 {
+		t.Fatalf("indexer search: %v", err)
+	}
+	if len(res.Hits.Hits) != 0 {
+		t.Errorf("the indexer has the raised alert or its ticket: %s", res.Hits.Hits[0])
+	}
+	// the search finds what NeoDesk did send: its own key mismatch
+	raw = adm.indexer("POST", "/wazuh-alerts-*/_search", map[string]any{"size": 1, "query": map[string]any{"match_phrase": map[string]any{"data.neodesk.security.claimed_id": claimed}}})
+	res.Hits.Hits = nil
+	if err := json.Unmarshal(raw, &res); err != nil || len(res.Hits.Hits) == 0 {
+		t.Errorf("the indexer search found not even NeoDesk's own event: %v %s", err, raw)
 	}
 }
 
