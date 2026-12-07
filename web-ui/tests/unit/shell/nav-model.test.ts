@@ -130,6 +130,8 @@ describe('isDetailPath', () => {
 		expect(isDetailPath('/remote/session/900100001')).toBe(true);
 		expect(isDetailPath('/authorize-device/abc')).toBe(true);
 		expect(isDetailPath('/settings/wazuh/alerts')).toBe(true);
+		// An organization's policies keep their own heading ("Policies: Fernhill IT")
+		expect(isDetailPath('/policies/org-1')).toBe(true);
 
 		expect(isDetailPath('/devices/add')).toBe(false);
 		expect(isDetailPath('/help-requests/feedback')).toBe(false);
@@ -137,6 +139,7 @@ describe('isDetailPath', () => {
 		expect(isDetailPath('/server/backups')).toBe(false);
 		expect(isDetailPath('/settings/wazuh')).toBe(false);
 		expect(isDetailPath('/users')).toBe(false);
+		expect(isDetailPath('/policies')).toBe(false);
 	});
 });
 
@@ -233,14 +236,20 @@ describe('buildNavModel', () => {
 
 describe('documentTitle', () => {
 	test('names tab and entry, deduplicates identical names, and uses pageTitle for detail pages', () => {
-		expect(documentTitle(buildNavModel(admin, 'devices'), null, 'NeoDesk')).toBe('All devices - Devices - NeoDesk');
+		expect(documentTitle(buildNavModel(admin, 'devices'), null, 'NeoDesk')).toBe(
+			'All devices - Devices - NeoDesk'
+		);
 		expect(documentTitle(buildNavModel(admin, 'dashboard'), null, 'NeoDesk')).toBe('Home - NeoDesk');
 		expect(documentTitle(buildNavModel(admin, 'chat'), null, 'NeoDesk')).toBe('Chat - NeoDesk');
-		expect(documentTitle(buildNavModel(admin, 'settings:ldap'), null, 'NeoDesk')).toBe('Directory - Sign-in - NeoDesk');
+		expect(documentTitle(buildNavModel(admin, 'settings:ldap'), null, 'NeoDesk')).toBe(
+			'Directory - Sign-in - NeoDesk'
+		);
 		expect(documentTitle(buildNavModel(admin, 'users', true), 'Clara Becker', 'NeoDesk')).toBe(
 			'Clara Becker - NeoDesk'
 		);
-		expect(documentTitle(buildNavModel(admin, 'account'), 'Your account', 'NeoDesk')).toBe('Your account - NeoDesk');
+		expect(documentTitle(buildNavModel(admin, 'account'), 'Your account', 'NeoDesk')).toBe(
+			'Your account - NeoDesk'
+		);
 	});
 });
 

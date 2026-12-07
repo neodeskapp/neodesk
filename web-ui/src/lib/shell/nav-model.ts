@@ -8,7 +8,7 @@
  * what the person may open.
  */
 
-import type { NavArea, NavEntry, NavTab } from '#lib/api/console.ts';
+import type { NavArea, NavTab } from '#lib/api/console.ts';
 import { redirectTarget } from '#lib/redirects.ts';
 
 /**
@@ -70,7 +70,8 @@ export function isDetailPath(path: string): boolean {
 	const parts = path.replace(/^\/+/, '').split('/').filter(Boolean);
 	if (parts.length < 2) return false;
 	const [first, second, third] = parts;
-	if (first === 'users' || first === 'organizations' || first === 'authorize-device') return true;
+	if (first === 'users' || first === 'organizations' || first === 'authorize-device' || first === 'policies')
+		return true;
 	if (first === 'cdap' && second === 'devices') return true;
 	if (first === 'remote' && second === 'session') return true;
 	if (first === 'settings' && second === 'wazuh' && third === 'alerts') return true;
@@ -139,7 +140,12 @@ export function buildNavModel(nav: readonly NavArea[], key: string, isDetail = f
 			let matchedInstallFallback = false;
 			const tabs: NavModelTab[] = e.tabs.map((tab) => {
 				let active = tab.page === key;
-				if (!active && key === 'devices-add' && !matchedInstallFallback && tab.page.startsWith('devices-add:')) {
+				if (
+					!active &&
+					key === 'devices-add' &&
+					!matchedInstallFallback &&
+					tab.page.startsWith('devices-add:')
+				) {
 					active = true;
 					matchedInstallFallback = true;
 				}
@@ -149,7 +155,7 @@ export function buildNavModel(nav: readonly NavArea[], key: string, isDetail = f
 			const entryModel: NavModelEntry = {
 				id: e.id,
 				text: e.text,
-				href: e.href || e.tabs[0]!.href,
+				href: e.href || (e.tabs[0]?.href ?? ''),
 				countId: e.countId,
 				tabs,
 				active: entryActive
@@ -166,7 +172,7 @@ export function buildNavModel(nav: readonly NavArea[], key: string, isDetail = f
 			id: a.id,
 			icon: a.icon,
 			text: a.text,
-			href: entries[0]!.href,
+			href: entries[0]?.href ?? '',
 			entries,
 			active: areaActive
 		};
