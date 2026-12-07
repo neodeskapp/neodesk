@@ -853,12 +853,17 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 			not_sent: 'delivery',
 			pending: 'queued'
 		};
+		// The server's own reason why events can't be sent, in its English
+		const fileGroupError = 'WAZUH_FILE_GID must be a nonnegative numeric group ID.';
+		let unavailable = false;
 		await page.route(`**${conn}/events`, async (route) => {
 			const body = await data<Record<string, unknown>>(await call('GET', conn + '/events'));
 			await reply(route, {
 				...body,
 				enabled: true,
-				state: 'ready',
+				state: unavailable ? 'unavailable' : 'ready',
+				mode: unavailable ? 'file' : body.mode,
+				reason: unavailable ? fileGroupError : '',
 				last_loopback: {
 					state: arrival,
 					stage: states[arrival],
@@ -1072,6 +1077,13 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 				}
 				if (next === 'not_sent') await expect(events).toContainText(w('wazuh.loopback_detail_not_sent'));
 			}
+			unavailable = true;
+			await page.reload();
+			const notice = events.locator('.notice').first();
+			await expect(notice).toContainText(w('wazuh.events_unavailable'));
+			await expect(notice.locator('p[lang="en"]')).toHaveText(fileGroupError);
+			await shot('events-unavailable', notice);
+			unavailable = false;
 
 			await page.goto(`${UI}/settings/wazuh?connection=${id}`);
 			const list = page.locator('.wazuh-list');
