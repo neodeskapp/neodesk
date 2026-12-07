@@ -116,16 +116,18 @@ type metrics struct {
 	packRuns map[packRunKey]float64
 	// installed reads the installed packs from the connections, shipped
 	// is the version this server ships (0 when its pack doesn't build)
-	installed func() []installedPack
-	shipped   func() int
-	syncs     map[string]*syncStat
-	gauges    func() *agentGauges
+	installed                  func() []installedPack
+	shipped                    func() int
+	syncs                      map[string]*syncStat
+	gauges                     func() *agentGauges
+	stateLists, stateCacheHits map[[2]string]float64
 }
 
 func newMetrics() *metrics {
 	return &metrics{
 		requests: map[requestKey]float64{}, waited: map[string]float64{}, limits: map[string]float64{},
 		events: map[requestKey]float64{}, eventLag: map[[2]string]float64{}, packRuns: map[packRunKey]float64{}, syncs: map[string]*syncStat{},
+		stateLists: map[[2]string]float64{}, stateCacheHits: map[[2]string]float64{},
 	}
 }
 
@@ -232,6 +234,8 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- stateFindingsDesc
 	ch <- stateLagDesc
 	ch <- stateFailuresDesc
+	ch <- stateReadsDesc
+	ch <- stateCacheDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -276,6 +280,10 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 		if !st.success.IsZero() {
 			ch <- prometheus.MustNewConstMetric(syncSuccessDesc, prometheus.GaugeValue, float64(st.success.UnixMilli())/1000, conn)
 		}
+	}
+	for k, n := range c.m.stateLists {
+		ch <- prometheus.MustNewConstMetric(stateReadsDesc, prometheus.CounterValue, n, k[0], k[1])
+		ch <- prometheus.MustNewConstMetric(stateCacheDesc, prometheus.CounterValue, c.m.stateCacheHits[k], k[0], k[1])
 	}
 	waiting, installed, shipped, gauges := c.m.waiting, c.m.installed, c.m.shipped, c.m.gauges
 	c.m.mu.Unlock()

@@ -3822,6 +3822,158 @@
    ]
   },
   {
+   "name": "devices wazuh-inventory",
+   "summary": "Read a page of inventory from Wazuh.",
+   "route": "GET /api/devices/{id}/wazuh/inventory/{kind}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    },
+    {
+     "name": "kind",
+     "help": "The inventory kind"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection-id",
+     "in": "query",
+     "type": "string",
+     "help": "the connection ID when the device has multiple linked agents",
+     "field": "connection_id"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "the zero-based row offset"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "the page size from 1 to 50"
+    },
+    {
+     "name": "search",
+     "in": "query",
+     "type": "string",
+     "help": "a case-insensitive item name prefix"
+    }
+   ],
+   "permission": "device.security_view",
+   "rows": "data.items",
+   "columns": [
+    "name",
+    "version",
+    "status",
+    "mac_address"
+   ]
+  },
+  {
+   "name": "devices wazuh-sca-checks",
+   "summary": "Read the checks of a Wazuh configuration policy.",
+   "route": "GET /api/devices/{id}/wazuh/sca/{policy}/checks",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    },
+    {
+     "name": "policy",
+     "help": "The policy ID from devices wazuh"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection-id",
+     "in": "query",
+     "type": "string",
+     "help": "the connection ID when the device has multiple linked agents",
+     "field": "connection_id"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "the zero-based row offset"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "the page size from 1 to 50"
+    },
+    {
+     "name": "search",
+     "in": "query",
+     "type": "string",
+     "help": "text to look for in the checks"
+    }
+   ],
+   "permission": "device.security_view",
+   "rows": "data.items",
+   "columns": [
+    "id",
+    "title",
+    "result"
+   ]
+  },
+  {
+   "name": "devices wazuh-vulnerabilities",
+   "summary": "Read a page of a device’s vulnerability findings from Wazuh.",
+   "route": "GET /api/devices/{id}/wazuh/vulnerabilities",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection-id",
+     "in": "query",
+     "type": "string",
+     "help": "the connection ID when the device has multiple linked agents",
+     "field": "connection_id"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "the zero-based row offset"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "the page size from 1 to 50"
+    },
+    {
+     "name": "severity",
+     "in": "query",
+     "type": "string",
+     "help": "one of critical, high, medium or low"
+    },
+    {
+     "name": "search",
+     "in": "query",
+     "type": "string",
+     "help": "a case-insensitive CVE prefix"
+    }
+   ],
+   "permission": "device.security_view",
+   "rows": "data.items",
+   "columns": [
+    "id",
+    "severity",
+    "score",
+    "package_name",
+    "detected_at"
+   ]
+  },
+  {
    "name": "enrollment approve",
    "summary": "Approve a waiting device.",
    "route": "POST /api/enrollment/approve/{id}",
@@ -12959,6 +13111,27 @@
    ],
    "description": "The fields belong to the connection's scope (the server's or the organization's). While the connection keeps them, nobody can change, delete or write them by hand; device groups by field, list columns, alert rules and webhooks work on them as on any field. A field of one of their keys that the connection didn't make is a conflict (409, fields_taken). Asking again takes up the fields it made.",
    "permission": "server.config"
+  },
+  {
+   "name": "wazuh most-vulnerable",
+   "summary": "Rank visible devices by critical and high vulnerability counts.",
+   "route": "GET /api/integrations/wazuh/most-vulnerable",
+   "flags": [
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "the maximum number of devices from 1 to 50"
+    }
+   ],
+   "permission": "device.security_view",
+   "rows": "data.devices",
+   "columns": [
+    "device_id",
+    "critical",
+    "high",
+    "observed_at"
+   ]
   },
   {
    "name": "wazuh fields-release",

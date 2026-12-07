@@ -392,6 +392,9 @@ console-http	GET /api/devices/{id}/services	console/routes/devices/routes.go	dev
 console-http	GET /api/devices/{id}/shell	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/signin	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/wazuh	console/routes/wazuh/agents.go	device
+console-http	GET /api/devices/{id}/wazuh/inventory/{kind}	console/routes/wazuh/state.go	device
+console-http	GET /api/devices/{id}/wazuh/sca/{policy}/checks	console/routes/wazuh/state.go	device
+console-http	GET /api/devices/{id}/wazuh/vulnerabilities	console/routes/wazuh/state.go	device
 console-http	GET /api/docker/containers	console/routes/system/routes.go	platform
 console-http	GET /api/enrollment/history	console/routes/registration/routes.go	history
 console-http	GET /api/enrollment/pending	console/routes/registration/routes.go	credential
@@ -437,6 +440,7 @@ console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries/{del
 console-http	GET /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/pack	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/suggestions	console/routes/wazuh/agents.go	platform
+console-http	GET /api/integrations/wazuh/most-vulnerable	console/routes/wazuh/state.go	device
 console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
 console-http	GET /api/inventory	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/inventory/{id}	console/routes/inventory/routes.go	device

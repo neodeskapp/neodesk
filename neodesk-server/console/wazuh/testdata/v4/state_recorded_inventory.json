@@ -1,0 +1,181 @@
+{
+  "status": 200,
+  "body": {
+    "interfaces": {
+      "timed_out": false,
+      "_shards": {
+        "total": 1,
+        "successful": 1,
+        "skipped": 0,
+        "failed": 0
+      },
+      "hits": {
+        "total": {
+          "value": 5,
+          "relation": "eq"
+        },
+        "hits": [
+          {
+            "_source": {
+              "agent": {
+                "name": "fixture-agent",
+                "id": "001"
+              },
+              "host": {
+                "mac": "00:16:3e:00:01:02"
+              },
+              "wazuh": {
+                "cluster": {
+                  "name": "ndwazuh"
+                }
+              },
+              "interface": {
+                "name": "eth0",
+                "state": "up",
+                "type": "ethernet"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "packages": {
+      "timed_out": false,
+      "_shards": {
+        "total": 1,
+        "successful": 1,
+        "skipped": 0,
+        "failed": 0
+      },
+      "hits": {
+        "total": {
+          "value": 1,
+          "relation": "eq"
+        },
+        "hits": [
+          {
+            "_source": {
+              "agent": {
+                "name": "fixture-agent",
+                "id": "001"
+              },
+              "package": {
+                "vendor": "Ubuntu Core Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+                "name": "python3.12",
+                "version": "3.12.3-1ubuntu0.17",
+                "architecture": "amd64"
+              },
+              "wazuh": {
+                "cluster": {
+                  "name": "ndwazuh"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "hotfixes": {
+      "timed_out": false,
+      "_shards": {
+        "total": 1,
+        "successful": 1,
+        "skipped": 0,
+        "failed": 0
+      },
+      "hits": {
+        "total": {
+          "value": 0,
+          "relation": "eq"
+        },
+        "hits": []
+      }
+    },
+    "services": {
+      "timed_out": false,
+      "_shards": {
+        "total": 1,
+        "successful": 1,
+        "skipped": 0,
+        "failed": 0
+      },
+      "hits": {
+        "total": {
+          "value": 56,
+          "relation": "eq"
+        },
+        "hits": [
+          {
+            "_source": {
+              "agent": {
+                "name": "fixture-agent",
+                "id": "001"
+              },
+              "service": {
+                "name": "systemd-tpm2-setup-early",
+                "description": "TPM2 SRK Setup (Early)",
+                "state": "inactive"
+              },
+              "wazuh": {
+                "cluster": {
+                  "name": "ndwazuh"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "users": {
+      "timed_out": false,
+      "_shards": {
+        "total": 1,
+        "successful": 1,
+        "skipped": 0,
+        "failed": 0
+      },
+      "hits": {
+        "total": {
+          "value": 1,
+          "relation": "eq"
+        },
+        "hits": [
+          {
+            "_source": {
+              "agent": {
+                "name": "fixture-agent",
+                "id": "001"
+              },
+              "wazuh": {
+                "cluster": {
+                  "name": "ndwazuh"
+                }
+              },
+              "user": {
+                "full_name": "root",
+                "name": "root",
+                "id": "0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "browser-extensions": {
+      "timed_out": false,
+      "_shards": {
+        "total": 1,
+        "successful": 1,
+        "skipped": 0,
+        "failed": 0
+      },
+      "hits": {
+        "total": {
+          "value": 0,
+          "relation": "eq"
+        },
+        "hits": []
+      }
+    }
+  }
+}

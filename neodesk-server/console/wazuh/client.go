@@ -63,6 +63,7 @@ type Client interface {
 	VulnerabilitySummary(context.Context, string, []stateAgent) (map[string]VulnerabilityState, error)
 	SCASummary(context.Context, stateAgent) (SCAState, error)
 	InventorySummary(context.Context, Version, string, []stateAgent) (map[string]InventoryState, error)
+	StateList(context.Context, Version, string, stateAgent, StateListQuery) (StateList, error)
 
 	// SetUp creates or repairs, with an admin login it does not keep,
 	// the objects of plan on the sides the login names. It writes nothing
