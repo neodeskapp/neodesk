@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/cron"
@@ -659,6 +660,7 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 		return strings.Join(p.lines, "\n"), ids, p.problems
 	}
 	s.sendWorkflowNotices(actor, wf, name, p)
+	s.showWorkflowMessages(actor, name, p)
 	fleet := s.db.Fleet()
 	for _, a := range p.actions {
 		task := &db.FleetTask{
@@ -726,6 +728,63 @@ func (s *Server) sendWorkflowNotices(actor string, wf *db.FleetWorkflow, name st
 			"devices": strings.Join(n.devices, ", "), "channels": strings.Join(n.channels, ","),
 			"org_id": p.orgID, "started_by": actor,
 		}})
+	}
+}
+
+// showWorkflowMessages shows each "Send message" step on its devices as
+// well (docs/device-response.md 3.3): in a window the signed-in user
+// confirms, titled with the workflow's name. A device whose NeoDesk can't
+// show one is named in the run's lines, and gets nothing.
+func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
+	account := fleetAccount(actor, "")
+	may, err := s.fleetAccountHolds(p.r, account, auth.PermDeviceRespond)
+	if err != nil || !may {
+		for _, n := range p.notices {
+			if !n.alert && len(n.devices) > 0 {
+				p.say(0, "%s: not shown on the devices: %s may not message devices (%s)", n.step, account, auth.PermDeviceRespond)
+			}
+		}
+		return
+	}
+	title := strings.TrimSpace(name)
+	if r := []rune(title); len(r) > responseTitleMax {
+		title = string(r[:responseTitleMax])
+	}
+	for _, n := range p.notices {
+		if n.alert || len(n.devices) == 0 {
+			continue
+		}
+		text := n.message
+		if r := []rune(text); len(r) > responseTextMax {
+			text = string(r[:responseTextMax])
+		}
+		shown, cannot := 0, []string{}
+		for _, device := range n.devices {
+			if !s.DeviceCapable(device, CapResponseMessage) {
+				cannot = append(cannot, device)
+				continue
+			}
+			action, err := s.IssueResponse(ResponseRequest{DeviceID: device, Kind: db.ResponseMessage, By: account,
+				Title: title, Text: text})
+			if err != nil {
+				cannot = append(cannot, device)
+				continue
+			}
+			shown++
+			fields := []string{"action=message", "action_id=" + action.ActionID, "status=" + action.Status, "workflow=" + name}
+			if strings.HasPrefix(actor, fleetSchedulePrefix) {
+				fields = append(fields, "run=scheduled")
+			}
+			s.responseAudit(ResponseAuditEvent{Actor: account, DeviceID: device, Action: "device_response_requested",
+				Details: auditLine("Response action message on "+device+" requested", fields...)})
+			s.publishResponse("requested", device, db.ResponseMessage, action.ActionID, action.Status, "")
+		}
+		if shown > 0 {
+			p.say(0, "%s: the message is shown on %d devices", n.step, shown)
+		}
+		if len(cannot) > 0 {
+			p.say(0, "%s: not shown on %s: their NeoDesk can't show messages", n.step, strings.Join(cannot, ", "))
+		}
 	}
 }
 
@@ -804,7 +863,35 @@ func readWorkflowBody(w http.ResponseWriter, r *http.Request) (*workflowBody, bo
 	return &body, true
 }
 
-func (s *Server) saveWorkflowFrom(w http.ResponseWriter, body *workflowBody, wf *db.FleetWorkflow) bool {
+// workflowResponseSteps are the step types that act on devices as a
+// response action, with the permission each needs (W78).
+var workflowResponseSteps = map[string]string{
+	"action_message": auth.PermDeviceRespond,
+}
+
+// refuseResponseSteps refuses a workflow whose response steps account
+// may not take, and reports whether it did.
+func (s *Server) refuseResponseSteps(w http.ResponseWriter, r *http.Request, g *wfGraph, account string) bool {
+	for _, n := range g.nodes {
+		perm := workflowResponseSteps[n.Type]
+		if perm == "" {
+			continue
+		}
+		ok, err := s.fleetAccountHolds(r, account, perm)
+		if err != nil {
+			writeInternalError(w, err, "workflow step permission")
+			return true
+		}
+		if !ok {
+			writeJSON(w, http.StatusForbidden, map[string]any{"success": false, "code": "step_permission", "permission": perm,
+				"error": "Only an account that may take this response action (" + perm + ") can save a workflow with this step"})
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *workflowBody, wf *db.FleetWorkflow) bool {
 	if body.Name != nil || wf.ID == 0 {
 		name := ""
 		if body.Name != nil {
@@ -833,6 +920,11 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, body *workflowBody, wf 
 			badFleetRequest(w, "The workflow cannot be saved: "+err.Error())
 			return false
 		}
+		// The account that saves is the session's or the token's, never
+		// one the body names
+		if s.refuseResponseSteps(w, r, g, actorFromCtx(r)) {
+			return false
+		}
 		wf.Nodes, wf.Connections = string(g.rawNodes), string(g.rawConns)
 	}
 	return true
@@ -844,7 +936,7 @@ func (s *Server) handleCreateFleetWorkflow(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	wf := &db.FleetWorkflow{OrgID: fleetOrgOf(r)}
-	if !s.saveWorkflowFrom(w, body, wf) {
+	if !s.saveWorkflowFrom(w, r, body, wf) {
 		return
 	}
 	wf.CreatedBy = fleetCreator(r, fleetBody{"created_by": body.CreatedBy})
@@ -872,7 +964,7 @@ func (s *Server) handleUpdateFleetWorkflow(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	if !s.saveWorkflowFrom(w, body, wf) {
+	if !s.saveWorkflowFrom(w, r, body, wf) {
 		return
 	}
 	wf.UpdatedBy = fleetEditor(r)
@@ -922,7 +1014,9 @@ func (s *Server) handleExecuteFleetWorkflow(w http.ResponseWriter, r *http.Reque
 		badFleetRequest(w, "The workflow cannot be run: "+err.Error())
 		return
 	}
-	actor := fleetCreator(r, fleetBody{"created_by": body.CreatedBy})
+	// The run is the session's or the token's account, never one the body
+	// names: its permissions decide the response steps (W78)
+	actor := actorFromCtx(r)
 	output, ids, problems := s.runWorkflow(r, actor, wf, g, "", body.DryRun)
 	if ids == nil {
 		ids = []int64{}

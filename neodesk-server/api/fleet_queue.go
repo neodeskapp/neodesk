@@ -51,7 +51,9 @@ const (
 
 // fleetState is the scheduler's and the heartbeat check's memory.
 type fleetState struct {
-	mu sync.Mutex // one change of runs at a time
+	// permission answers an account's permissions (SetFleetPermission)
+	permission atomic.Pointer[FleetPermission]
+	mu         sync.Mutex // one change of runs at a time
 	// synced is when a heartbeat last checked a device's resources
 	syncMu sync.Mutex
 	synced map[string]time.Time
@@ -783,6 +785,9 @@ func (s *Server) fleetAnswer(deviceID, command string, commandID int64, status s
 		}
 		return fleetComplianceTTL
 	}
+	if strings.HasPrefix(command, responseCommandPrefix) {
+		return s.responseAnswer(deviceID, commandID, status, raw)
+	}
 	return telemetryCommandTTL
 }
 
@@ -837,6 +842,7 @@ func (s *Server) fleetTick(now time.Time) {
 		s.runDueFleetTasks(now)
 	}
 	s.sweepStaleFleetRuns()
+	s.sweepResponse(now)
 	if !waits {
 		s.runScheduledWorkflows(now)
 	}

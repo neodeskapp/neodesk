@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/api"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -60,4 +61,54 @@ func (s *Server) FleetScope(ctx context.Context, account string) (allowed func(d
 		return nil, err
 	}
 	return scope.Has, nil
+}
+
+// FleetPermission answers whether account, by its name, holds perm now: a
+// workflow's response step runs only for an account that may take the
+// action by hand (W78). An account that is gone or disabled holds nothing.
+// With token, the public id of the API token the request came with, the
+// token must hold perm as well: a token that isn't full holds only what it
+// was given, and one that is gone, revoked or expired holds nothing.
+func (s *Server) FleetPermission(ctx context.Context, account, token, perm string) (bool, error) {
+	if s.deps.Authn == nil || s.deps.Access == nil {
+		return false, nil
+	}
+	name := strings.TrimSpace(account)
+	if name == "" {
+		return false, nil
+	}
+	if token != "" {
+		if s.tokens == nil {
+			return false, nil
+		}
+		tok, err := s.tokens.Get(ctx, token)
+		if err != nil {
+			return false, err
+		}
+		if tok == nil || tok.State(time.Now()) != "active" || tok.Username != name || (!tok.Full && !tok.Has(perm)) {
+			return false, nil
+		}
+	}
+	a, err := s.deps.Authn.UserByUsername(ctx, name)
+	if err != nil {
+		return false, err
+	}
+	if a == nil || a.ID.V == 0 || a.Disabled.True() {
+		return false, nil
+	}
+	return s.deps.Access.RoleHasEffectivePermission(ctx, a.Role.String, perm)
+}
+
+// sessionsBlockedBy reports through the API server whether an
+// administrator blocked new sessions to a device (a response action); a
+// device the API server doesn't answer, or whose block it couldn't read,
+// is an error.
+func sessionsBlockedBy(api *goapi.Client) func(ctx context.Context, deviceID string) (bool, error) {
+	return func(ctx context.Context, deviceID string) (bool, error) {
+		device := api.GetPeer(ctx, deviceID)
+		if device == nil || device.Bool("response_state_unreadable") {
+			return false, fmt.Errorf("the block of %s could not be read", deviceID)
+		}
+		return device.Bool("response_blocked"), nil
+	}
 }

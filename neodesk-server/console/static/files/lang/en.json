@@ -2637,7 +2637,9 @@
         "action_audit_chain_broken": "Audit log hash chain broken",
         "action_backup_downloaded": "Backup downloaded",
         "action_neopbx_link_changed": "NeoPBX: link changed",
-        "action_neopbx_call_started": "NeoPBX: call started"
+        "action_neopbx_call_started": "NeoPBX: call started",
+        "action_device_response_requested": "Response action on a device requested",
+        "action_device_response_finished": "Response action on a device ended"
     },
     "generator": {
         "errors": {
@@ -3488,7 +3490,9 @@
         "token_revoked": "{token}, revoked since",
         "token_expired": "{token}, expired since",
         "token_deleted": "{hint}, deleted since",
-        "can_device_security_view": "Can see the security data of devices"
+        "can_device_security_view": "Can see the security data of devices",
+        "can_device_respond": "Can end sessions, lock and message devices",
+        "can_device_isolate": "Can isolate devices from the network"
     },
     "folders": {
         "title": "Folders",
@@ -5582,7 +5586,11 @@
         "perm_device_fields_restricted": "See restricted device fields",
         "help_device_fields_restricted": "See the fields marked restricted, such as contract prices or internal notes, and their values.",
         "perm_device_security_view": "See security data of devices",
-        "help_device_security_view": "See the security data of the devices the account may see: the Wazuh agent linked to a device, with its state, version and last contact."
+        "help_device_security_view": "See the security data of the devices the account may see: the Wazuh agent linked to a device, with its state, version and last contact.",
+        "perm_device_respond": "End sessions, lock and message devices",
+        "help_device_respond": "On the devices the account may manage: end running sessions, block and allow new sessions, lock the screen and show the signed-in user a message.",
+        "perm_device_isolate": "Isolate devices from the network",
+        "help_device_isolate": "On the devices the account may manage: cut the device off from the network except the NeoDesk server, its relays, the device's Wazuh manager and name resolution, and release it again."
     },
     "tokens": {
         "title": "Device Tokens",
@@ -9488,6 +9496,11 @@
             "what": "NeoDesk on {name} is too old for this server.",
             "why": "This server allows only the newer encryption for sessions, and the version on the computer has only the old one.",
             "todo": "Update NeoDesk on {name}, then reconnect."
+        },
+        "sessions_blocked": {
+            "what": "New sessions to {name} are blocked.",
+            "why": "An administrator blocked new sessions to this computer.",
+            "todo": "Ask an administrator to allow sessions again."
         }
     },
     "email_change": {

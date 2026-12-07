@@ -335,7 +335,7 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	// The enrolment of a wazuh_agent task goes only into the sealed
 	// answer (docs/wazuh-agent-job.md)
 	if commands, ok := payload["telemetry_commands"].([]queuedTelemetryCommand); ok {
-		payload["telemetry_commands"] = s.wazuhEnrolments(deviceID, commands, signer)
+		payload["telemetry_commands"] = s.responseCommands(deviceID, s.wazuhEnrolments(deviceID, commands, signer), signer)
 	}
 	var deliverID string
 	if command, err := s.db.DeliverableConnectionModeCommand(deviceID, time.Now().UTC()); err != nil {
@@ -349,6 +349,7 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 		// What only the sealed answer may carry stays here
 		delete(publicResp, "companion_update")
 		delete(publicResp, "telemetry_commands")
+		delete(publicResp, "response_state")
 		writeJSON(w, http.StatusOK, publicResp)
 		return
 	}

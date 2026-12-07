@@ -877,6 +877,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		apiSrv.SetBandwidthLimiter(bwLimiter)
 		apiSrv.SetAuditLogger(auditLogger)
 		apiSrv.SetEventBus(sig.EventBus())
+		apiSrv.SetNudger(sig)
 		if mc != nil {
 			apiSrv.SetMetrics(mc)
 		}

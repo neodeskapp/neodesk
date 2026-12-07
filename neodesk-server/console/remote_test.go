@@ -12,8 +12,12 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/api"
+	serverconfig "github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws/wstest"
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
 
 // remoteAPI is a made-up API server for the remote sockets: guest link g1
@@ -109,7 +113,16 @@ func TestGuestLinkTakenBackEndsTheWebClientsBridge(t *testing.T) {
 // out opens the agent socket, and the remote routes list the session the
 // socket made: routes and sockets share one relay.
 func TestRemoteRoutesSeeTheSocketsSessions(t *testing.T) {
-	w := newWorld(t, setup{})
+	// The sockets ask the API server whether new sessions to the device
+	// are blocked and refuse when it can't say, so the device is one the
+	// API server knows
+	sdb := storetest.Migrated(t)
+	gdb := storetest.GoServer(t, sdb)
+	apiSrv := api.New(serverconfig.DefaultConfig(), gdb, peer.NewMap(), nil, "test")
+	if err := gdb.UpsertPeer(&db.Peer{ID: "dev-remote-1", UUID: "u-dev-remote-1"}); err != nil {
+		t.Fatal(err)
+	}
+	w := newWorld(t, setup{db: sdb, api: apiSrv.InternalHandler()})
 	addr := strings.TrimPrefix(w.front.URL, "http://")
 	token, _ := w.s.Deps().RemoteRelay.IssueRemoteAgentToken("dev-remote-1")
 	c, res, err := wstest.Dial(addr, "/ws/remote-agent/dev-remote-1?token="+token, nil)

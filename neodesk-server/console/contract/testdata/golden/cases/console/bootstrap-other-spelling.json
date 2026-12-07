@@ -705,7 +705,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b7de3b8d81cab6a0"
+      "stringsUrl": "/api/console/strings/en?v=a0e371430fb18a43"
      },
      "nav": [
       {
@@ -1671,7 +1671,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b7de3b8d81cab6a0"
+      "stringsUrl": "/api/console/strings/en?v=a0e371430fb18a43"
      },
      "nav": [
       {
@@ -2361,6 +2361,8 @@
       "device.fields_restricted",
       "audit.verify",
       "device.security_view",
+      "device.respond",
+      "device.isolate",
       "agent.files",
       "device.shell"
      ],

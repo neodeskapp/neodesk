@@ -318,7 +318,7 @@ func TestBootstrap(t *testing.T) {
 		}
 
 		admin := decode(t, w.As("admin").Do("GET", "/api/console/bootstrap", "").Body)
-		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 66 {
+		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 68 {
 			t.Errorf("admin: isSuperAdmin %v, %d permissions", admin["isSuperAdmin"], len(admin["permissions"].([]any)))
 		}
 	})
@@ -564,7 +564,8 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 		// server, 29 Nov 2026), nor audit.verify (the hash chain check, 2 Dec
 		// 2026), and never sent agent.files and device.shell (the agent's
 		// Files view and a headless server's shell, #620) nor
-		// device.security_view (the Security tab, Wazuh phase 3);
+		// device.security_view (the Security tab, Wazuh phase 3) nor
+		// device.respond and device.isolate (the response actions);
 		// TestBootstrap counts them
 		var list []string
 		if json.Unmarshal(raw, &list) != nil {
@@ -572,7 +573,7 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 		}
 		kept := []string{}
 		for _, p := range list {
-			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" && !strings.HasPrefix(p, "device.fields_") && p != "audit.verify" && p != "agent.files" && p != "device.shell" && p != "device.security_view" {
+			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" && !strings.HasPrefix(p, "device.fields_") && p != "audit.verify" && p != "agent.files" && p != "device.shell" && p != "device.security_view" && p != "device.respond" && p != "device.isolate" {
 				kept = append(kept, p)
 			}
 		}

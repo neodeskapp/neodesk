@@ -2629,7 +2629,9 @@
     "action_audit_chain_broken": "Cadeia de hashes do registo de auditoria quebrada",
     "action_backup_downloaded": "Cópia de segurança transferida",
     "action_neopbx_link_changed": "NeoPBX: ligação alterada",
-    "action_neopbx_call_started": "NeoPBX: chamada iniciada"
+    "action_neopbx_call_started": "NeoPBX: chamada iniciada",
+    "action_device_response_requested": "Ação de resposta pedida num dispositivo",
+    "action_device_response_finished": "Ação de resposta num dispositivo terminada"
   },
   "generator": {
     "errors": {
@@ -3463,7 +3465,9 @@
     "token_revoked": "{token}, entretanto revogado",
     "token_expired": "{token}, entretanto expirado",
     "token_deleted": "{hint}, entretanto eliminado",
-    "can_device_security_view": "Pode ver os dados de segurança dos dispositivos"
+    "can_device_security_view": "Pode ver os dados de segurança dos dispositivos",
+    "can_device_respond": "Pode encerrar sessões, bloquear dispositivos e enviar mensagens para eles",
+    "can_device_isolate": "Pode isolar dispositivos da rede"
   },
   "folders": {
     "title": "Pastas",
@@ -7648,7 +7652,11 @@
     "perm_device_fields_restricted": "Ver campos de dispositivo restritos",
     "help_device_fields_restricted": "Ver os campos marcados como restritos, como preços de contrato ou notas internas, e os seus valores.",
     "perm_device_security_view": "Ver os dados de segurança dos dispositivos",
-    "help_device_security_view": "Ver os dados de segurança dos dispositivos que a conta pode ver: o agente Wazuh associado a um dispositivo, com o seu estado, versão e último contacto."
+    "help_device_security_view": "Ver os dados de segurança dos dispositivos que a conta pode ver: o agente Wazuh associado a um dispositivo, com o seu estado, versão e último contacto.",
+    "perm_device_respond": "Encerrar sessões, bloquear dispositivos e enviar mensagens",
+    "help_device_respond": "Nos dispositivos que a conta pode gerir: encerrar as sessões em curso, bloquear e voltar a permitir novas sessões, bloquear o ecrã e mostrar uma mensagem ao utilizador com sessão iniciada.",
+    "perm_device_isolate": "Isolar dispositivos da rede",
+    "help_device_isolate": "Nos dispositivos que a conta pode gerir: desligar o dispositivo da rede, exceto do servidor NeoDesk, dos seus relays, do gestor Wazuh do dispositivo e da resolução de nomes, e voltar a libertá-lo."
   },
   "notifications": {
     "title": "Notificações",
@@ -9488,6 +9496,11 @@
       "what": "O NeoDesk em {name} é demasiado antigo para este servidor.",
       "why": "Este servidor só permite a encriptação mais recente nas sessões, e a versão no computador só tem a antiga.",
       "todo": "Atualiza o NeoDesk em {name} e volta a ligar."
+    },
+    "sessions_blocked": {
+      "what": "As novas sessões para {name} estão bloqueadas.",
+      "why": "Um administrador bloqueou as novas sessões para este computador.",
+      "todo": "Peça a um administrador que volte a permitir sessões."
     }
   },
   "email_change": {

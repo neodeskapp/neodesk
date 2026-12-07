@@ -107,6 +107,13 @@ type clientHeartbeatRequest struct {
 	// KxVersion is the newest key exchange version the app speaks. It
 	// counts only inside the signed envelope (kx_minimum.go).
 	KxVersion *uint32 `json:"kx_version"`
+	// Conns are the app's own ids of its incoming connections, sent by
+	// every NeoDesk and RustDesk client while it has some; an old
+	// client's end-sessions action names them in disconnect (response.go)
+	Conns []int32 `json:"conns"`
+	// ResponseReport is the device's lasting response state; it counts
+	// only inside the signed envelope (docs/device-response.md 6)
+	ResponseReport json.RawMessage `json:"response_report"`
 }
 
 // classifyNeoDeskDevice is the device type of a NeoDesk app: the
@@ -1163,7 +1170,21 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		// A paused computer reports only that, and gets no commands
 		if body.Paused {
 			s.markPeerPaused(deviceID, clientIP)
-			s.writeHeartbeatResponse(w, deviceID, map[string]any{"modified_at": s.clientBrandingModifiedAt()}, responsePublicKey, verifiedDeviceKey)
+			paused := map[string]any{"modified_at": s.clientBrandingModifiedAt()}
+			// A sealed answer to a device that takes the response state
+			// carries it, paused or not (docs/device-response.md 5)
+			if responsePublicKey != nil {
+				state, err := s.responseStateWire(deviceID, verifiedDeviceKey)
+				if err != nil {
+					log.Printf("[response] state of %s: %v", deviceID, err)
+					writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "response_state_unavailable"})
+					return
+				}
+				if state != nil {
+					paused["response_state"] = state
+				}
+			}
+			s.writeHeartbeatResponse(w, deviceID, paused, responsePublicKey, verifiedDeviceKey)
 			return
 		}
 		s.rememberVerifiedIdentity(deviceID, body)
@@ -1220,6 +1241,12 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	if len(body.Telemetry) > 0 {
 		s.saveClientTelemetry(deviceID, body.Telemetry)
 	}
+	// The device's response state, and an old client's sessions an
+	// end-sessions action ends (response.go)
+	if envelopeVerified {
+		s.noteResponseReport(deviceID, body.ResponseReport)
+	}
+	disconnect := s.noteConns(deviceID, body.Conns, envelopeVerified, s.hasSignedHeartbeats(deviceID))
 	// A verified device gets the resources it has not applied with this
 	// answer (fleet.resources)
 	if envelopeVerified {
@@ -1242,6 +1269,22 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		if commands := s.telemetryCommandsForDevice(deviceID); len(commands) > 0 {
 			resp["telemetry_commands"] = commands
 		}
+		// The device's lasting response state, sealed like the commands.
+		// An answer to a device that takes it never goes out without it:
+		// the device would count that as a silent server
+		state, err := s.responseStateWire(deviceID, verifiedDeviceKey)
+		if err != nil {
+			log.Printf("[response] state of %s: %v", deviceID, err)
+			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "response_state_unavailable"})
+			return
+		}
+		if state != nil {
+			resp["response_state"] = state
+		}
+	}
+	// disconnect is the field every client obeys, plain or sealed
+	if len(disconnect) > 0 {
+		resp["disconnect"] = disconnect
 	}
 
 	// Request sysinfo if hostname is empty (never received)

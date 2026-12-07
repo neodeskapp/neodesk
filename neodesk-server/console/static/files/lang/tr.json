@@ -2635,7 +2635,9 @@
     "action_audit_chain_broken": "Denetim günlüğünün karma zinciri bozuldu",
     "action_backup_downloaded": "Yedek indirildi",
     "action_neopbx_link_changed": "NeoPBX: bağlantı değiştirildi",
-    "action_neopbx_call_started": "NeoPBX: arama başlatıldı"
+    "action_neopbx_call_started": "NeoPBX: arama başlatıldı",
+    "action_device_response_requested": "Bir cihazda müdahale eylemi istendi",
+    "action_device_response_finished": "Bir cihazdaki müdahale eylemi sona erdi"
   },
   "generator": {
     "errors": {
@@ -3469,7 +3471,9 @@
     "token_revoked": "{token}, sonradan iptal edildi",
     "token_expired": "{token}, sonradan süresi doldu",
     "token_deleted": "{hint}, sonradan silindi",
-    "can_device_security_view": "Cihazların güvenlik verilerini görebilir"
+    "can_device_security_view": "Cihazların güvenlik verilerini görebilir",
+    "can_device_respond": "Oturumları sonlandırabilir, cihazları kilitleyebilir ve cihazlara mesaj gönderebilir",
+    "can_device_isolate": "Cihazları ağdan yalıtabilir"
   },
   "folders": {
     "title": "Klasörler",
@@ -7654,7 +7658,11 @@
     "perm_device_fields_restricted": "Kısıtlı cihaz alanlarını gör",
     "help_device_fields_restricted": "Sözleşme fiyatları veya iç notlar gibi kısıtlı olarak işaretlenmiş alanları ve değerlerini gör.",
     "perm_device_security_view": "Cihazların güvenlik verilerini görme",
-    "help_device_security_view": "Hesabın görebildiği cihazların güvenlik verilerini görme: bir cihaza bağlı Wazuh ajanı, durumu, sürümü ve son temasıyla."
+    "help_device_security_view": "Hesabın görebildiği cihazların güvenlik verilerini görme: bir cihaza bağlı Wazuh ajanı, durumu, sürümü ve son temasıyla.",
+    "perm_device_respond": "Oturumları sonlandırma, cihazları kilitleme ve mesaj gönderme",
+    "help_device_respond": "Hesabın yönetebildiği cihazlarda: süren oturumları sonlandırma, yeni oturumları engelleme ve yeniden izin verme, ekranı kilitleme ve oturum açmış kullanıcıya mesaj gösterme.",
+    "perm_device_isolate": "Cihazları ağdan yalıtma",
+    "help_device_isolate": "Hesabın yönetebildiği cihazlarda: cihazı NeoDesk sunucusu, onun aktarıcıları, cihazın Wazuh yöneticisi ve ad çözümleme dışında ağdan koparma ve yeniden serbest bırakma."
   },
   "notifications": {
     "title": "Bildirimler",
@@ -9494,6 +9502,11 @@
       "what": "{name} üzerindeki NeoDesk bu sunucu için fazla eski.",
       "why": "Bu sunucu oturumlar için yalnızca yeni şifrelemeye izin veriyor; bilgisayardaki sürüm ise yalnızca eskisini biliyor.",
       "todo": "{name} üzerindeki NeoDesk'i güncelle, sonra yeniden bağlan."
+    },
+    "sessions_blocked": {
+      "what": "{name} cihazına yeni oturumlar engellendi.",
+      "why": "Bir yönetici bu bilgisayara yeni oturumları engelledi.",
+      "todo": "Bir yöneticiden oturumlara yeniden izin vermesini isteyin."
     }
   },
   "email_change": {

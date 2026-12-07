@@ -99332,6 +99332,662 @@
     ]
    }
   },
+  "/peers/{id}/response": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "get": {
+    "operationId": "serverGetPeersIdResponse",
+    "summary": "Show what response actions a device takes, its block and isolation, and its recent actions",
+    "description": "allow is what the device would still reach while isolated; protected names why isolating it would cut off NeoDesk or a Wazuh manager. That match is a heuristic: the first label of the device's host name against this server's host name and the hosts of every Wazuh connection's API, indexer and dashboard, or the device's last address against this server's own addresses and those Wazuh hosts' resolved addresses. It can miss (a server in a container, a manager behind NAT) and can match a device of the same name; isolating a matched device needs override_protected, which the audit entry records with the reasons. An account limited to an organization or to device groups gets 403 for a device outside them.",
+    "tags": [
+     "server devices"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "device_id": {
+           "type": "string"
+          },
+          "capabilities": {
+           "type": "object",
+           "description": "What the device's client can do",
+           "properties": {
+            "end_sessions": {
+             "type": "string",
+             "enum": [
+              "typed",
+              "legacy"
+             ]
+            },
+            "lock_screen": {
+             "type": "boolean"
+            },
+            "message": {
+             "type": "boolean"
+            },
+            "block_sessions": {
+             "type": "string",
+             "enum": [
+              "device",
+              "server_only"
+             ]
+            },
+            "isolate": {
+             "type": "boolean"
+            },
+            "nudge": {
+             "type": "boolean"
+            }
+           }
+          },
+          "state": {
+           "type": "object",
+           "properties": {
+            "revision": {
+             "type": "integer"
+            },
+            "blocked": {
+             "type": "boolean"
+            },
+            "blocked_since": {
+             "type": "string"
+            },
+            "blocked_by": {
+             "type": "string"
+            },
+            "isolated": {
+             "type": "boolean"
+            },
+            "isolated_since": {
+             "type": "string"
+            },
+            "isolated_until": {
+             "type": "string",
+             "description": "Empty for no end"
+            },
+            "isolated_by": {
+             "type": "string"
+            },
+            "isolation": {
+             "type": "string",
+             "enum": [
+              "none",
+              "pending",
+              "isolated",
+              "may_have_rolled_back"
+             ]
+            },
+            "block_on_device": {
+             "type": "string",
+             "enum": [
+              "",
+              "yes",
+              "no",
+              "unknown",
+              "server_only"
+             ],
+             "description": "Whether the device enforces the block too: no when it released it itself (the server's block stays), server_only for a device that can't"
+            },
+            "report": {
+             "type": [
+              "object",
+              "null"
+             ],
+             "description": "The device's last response_report"
+            },
+            "report_at": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When the device's last report came in; null before the first"
+            }
+           }
+          },
+          "allow": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "role": {
+              "type": "string",
+              "enum": [
+               "api",
+               "signal",
+               "relay",
+               "wazuh_manager"
+              ]
+             },
+             "host": {
+              "type": "string"
+             },
+             "ports": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "port": {
+                 "type": "integer"
+                },
+                "proto": {
+                 "type": "string",
+                 "enum": [
+                  "tcp",
+                  "udp"
+                 ]
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "protected": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "enum": [
+             "neodesk_server",
+             "wazuh_manager"
+            ]
+           }
+          },
+          "actions": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "action_id": {
+              "type": "string",
+              "description": "32 hex digits"
+             },
+             "action": {
+              "type": "string",
+              "enum": [
+               "end_sessions",
+               "lock_screen",
+               "message",
+               "block_sessions",
+               "allow_sessions",
+               "isolate",
+               "release"
+              ]
+             },
+             "status": {
+              "type": "string",
+              "enum": [
+               "pending",
+               "running",
+               "done",
+               "refused",
+               "failed",
+               "expired",
+               "withdrawn",
+               "superseded"
+              ]
+             },
+             "code": {
+              "type": "string",
+              "description": "Why it was refused, failed or withdrawn; empty otherwise"
+             },
+             "message": {
+              "type": "string",
+              "description": "The device's short text when it failed"
+             },
+             "result": {
+              "type": "object",
+              "description": "What the device reported: locked, ended, shown_at, confirmed_at"
+             },
+             "revision": {
+              "type": "integer",
+              "description": "The device's state revision a block, allow, isolate or release made; 0 for the others"
+             },
+             "requested_by": {
+              "type": "string"
+             },
+             "requested_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When the action was asked for"
+             },
+             "expires_at": {
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "When a command that no device took expires; null for block and isolation"
+             },
+             "shown_at": {
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "When a message window was shown; null before that"
+             },
+             "finished_at": {
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "When the action ended; null while it is open"
+             },
+             "override": {
+              "type": "boolean",
+              "description": "An isolation of a protected host on purpose"
+             }
+            }
+           }
+          },
+          "rollback_minutes": {
+           "type": "integer",
+           "description": "How long a device waits for the answer that confirms its isolation"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/ServerNotFound"
+     }
+    },
+    "x-permission": "device.view",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "serverPostPeersIdResponse",
+    "summary": "Take a response action on a device: end its sessions, block or allow new sessions, lock it, message its user, isolate or release it",
+    "description": "isolate and release need device.isolate, the others device.respond. A device whose client can't take the action is refused with 409 capability_missing; nothing waits for it. block_sessions stops every interactive way onto the device the server takes part in, with the reason sessions_blocked: punch hole, relay and the LAN exchange, the agent tools (screen, input, clipboard, terminal, files) over the console's agent connection and the management channel, the telemetry tools that browse or read files, CDAP terminal, desktop, files, video and audio, and Mesh desktop, terminal, files, sharing and tunnels. It leaves fleet tasks, scripts, exec, service control, ending a process and the response actions open, so a blocked device can be repaired. Remote targets have no link to a device and are not covered. A device's own release never lifts it. A block of a device without the capability is enforced on the server alone. isolate is refused with 409 server_address_unknown while the server can't name its public API and ID server: a loopback or internal address, or a name without a dot that no administrator set, doesn't count; behind a reverse proxy the public API address setting names the api entry. A device on this server's host or a Wazuh manager's is isolated only with override_protected (409 protected_host). An account limited to an organization or to device groups gets 403 for a device outside them.",
+    "tags": [
+     "server devices"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "action"
+        ],
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "end_sessions",
+           "lock_screen",
+           "message",
+           "block_sessions",
+           "allow_sessions",
+           "isolate",
+           "release"
+          ]
+         },
+         "title": {
+          "type": "string",
+          "description": "message: 1 to 80 characters of plain text"
+         },
+         "text": {
+          "type": "string",
+          "description": "message: 1 to 2000 characters of plain text, line breaks allowed"
+         },
+         "wait_seconds": {
+          "type": "integer",
+          "description": "message: how long the window waits for the user, 60 to 86400; 3600 when 0"
+         },
+         "duration_minutes": {
+          "type": "integer",
+          "description": "isolate: ends the isolation by itself, 5 to 43200; 0 for no end"
+         },
+         "override_protected": {
+          "type": "boolean",
+          "description": "isolate: isolate a protected host on purpose"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Taken; the device gets it with its next sealed heartbeat",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "action": {
+           "type": "object",
+           "properties": {
+            "action_id": {
+             "type": "string",
+             "description": "32 hex digits"
+            },
+            "action": {
+             "type": "string",
+             "enum": [
+              "end_sessions",
+              "lock_screen",
+              "message",
+              "block_sessions",
+              "allow_sessions",
+              "isolate",
+              "release"
+             ]
+            },
+            "status": {
+             "type": "string",
+             "enum": [
+              "pending",
+              "running",
+              "done",
+              "refused",
+              "failed",
+              "expired",
+              "withdrawn",
+              "superseded"
+             ]
+            },
+            "code": {
+             "type": "string",
+             "description": "Why it was refused, failed or withdrawn; empty otherwise"
+            },
+            "message": {
+             "type": "string",
+             "description": "The device's short text when it failed"
+            },
+            "result": {
+             "type": "object",
+             "description": "What the device reported: locked, ended, shown_at, confirmed_at"
+            },
+            "revision": {
+             "type": "integer",
+             "description": "The device's state revision a block, allow, isolate or release made; 0 for the others"
+            },
+            "requested_by": {
+             "type": "string"
+            },
+            "requested_at": {
+             "type": "string",
+             "format": "date-time",
+             "description": "When the action was asked for"
+            },
+            "expires_at": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When a command that no device took expires; null for block and isolation"
+            },
+            "shown_at": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When a message window was shown; null before that"
+            },
+            "finished_at": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When the action ended; null while it is open"
+            },
+            "override": {
+             "type": "boolean",
+             "description": "An isolation of a protected host on purpose"
+            }
+           }
+          },
+          "capabilities": {
+           "type": "object",
+           "description": "What the device's client can do",
+           "properties": {
+            "end_sessions": {
+             "type": "string",
+             "enum": [
+              "typed",
+              "legacy"
+             ]
+            },
+            "lock_screen": {
+             "type": "boolean"
+            },
+            "message": {
+             "type": "boolean"
+            },
+            "block_sessions": {
+             "type": "string",
+             "enum": [
+              "device",
+              "server_only"
+             ]
+            },
+            "isolate": {
+             "type": "boolean"
+            },
+            "nudge": {
+             "type": "boolean"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/ServerBadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/ServerNotFound"
+     },
+     "409": {
+      "description": "capability_missing (with capability), no_change, protected_host (with reasons) or device_key_missing",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          },
+          "capability": {
+           "type": "string"
+          },
+          "reasons": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "device.view, and device.respond or device.isolate for the action",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/peers/{id}/response/{actionId}/cancel": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostPeersIdResponseActionIdCancel",
+    "summary": "Withdraw a response action that waits for its device",
+    "description": "Only an open end sessions, lock or message; a block or an isolation is lifted with allow_sessions or release. Needs device.respond (device.isolate for isolate and release). An account limited to an organization or to device groups gets 403 for a device outside them.",
+    "tags": [
+     "server devices"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "actionId",
+      "in": "path",
+      "required": true,
+      "description": "The action's id, 32 hex digits",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Withdrawn",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "action": {
+           "type": "object",
+           "description": "The action, now withdrawn with the code cancelled"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/ServerNotFound"
+     },
+     "409": {
+      "description": "not_cancellable (a block or an isolation) or not_open",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "device.view, and device.respond or device.isolate for the action",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
   "/peers/{id}/connection-sessions": {
    "servers": [
     {

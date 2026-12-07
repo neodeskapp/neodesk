@@ -386,6 +386,14 @@
       },
       {
        "count": 0,
+       "name": "device_response_actions"
+      },
+      {
+       "count": 0,
+       "name": "device_response_state"
+      },
+      {
+       "count": 0,
        "name": "device_sealed_signin"
       },
       {

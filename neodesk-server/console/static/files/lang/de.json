@@ -2629,7 +2629,9 @@
     "action_audit_chain_broken": "Hash-Kette des Audit-Protokolls unterbrochen",
     "action_backup_downloaded": "Sicherung heruntergeladen",
     "action_neopbx_link_changed": "NeoPBX: Verbindung geändert",
-    "action_neopbx_call_started": "NeoPBX: Anruf gestartet"
+    "action_neopbx_call_started": "NeoPBX: Anruf gestartet",
+    "action_device_response_requested": "Gegenmaßnahme auf einem Gerät angefordert",
+    "action_device_response_finished": "Gegenmaßnahme auf einem Gerät beendet"
   },
   "generator": {
     "errors": {
@@ -3463,7 +3465,9 @@
     "token_revoked": "{token}, inzwischen widerrufen",
     "token_expired": "{token}, inzwischen abgelaufen",
     "token_deleted": "{hint}, inzwischen gelöscht",
-    "can_device_security_view": "Kann die Sicherheitsdaten von Geräten sehen"
+    "can_device_security_view": "Kann die Sicherheitsdaten von Geräten sehen",
+    "can_device_respond": "Kann Sitzungen beenden, Geräte sperren und Nachrichten an Geräte senden",
+    "can_device_isolate": "Kann Geräte vom Netzwerk isolieren"
   },
   "folders": {
     "title": "Ordner",
@@ -7648,7 +7652,11 @@
     "perm_device_fields_restricted": "Eingeschränkte Gerätefelder sehen",
     "help_device_fields_restricted": "Felder sehen, die als eingeschränkt markiert sind, etwa Vertragspreise oder interne Notizen, und ihre Werte.",
     "perm_device_security_view": "Sicherheitsdaten von Geräten sehen",
-    "help_device_security_view": "Die Sicherheitsdaten der Geräte sehen, die das Konto sehen darf: den mit einem Gerät verknüpften Wazuh-Agenten mit Zustand, Version und letztem Kontakt."
+    "help_device_security_view": "Die Sicherheitsdaten der Geräte sehen, die das Konto sehen darf: den mit einem Gerät verknüpften Wazuh-Agenten mit Zustand, Version und letztem Kontakt.",
+    "perm_device_respond": "Sitzungen beenden, Geräte sperren und Nachrichten senden",
+    "help_device_respond": "Auf den Geräten, die das Konto verwalten darf: laufende Sitzungen beenden, neue Sitzungen sperren und wieder zulassen, den Bildschirm sperren und dem angemeldeten Benutzer eine Nachricht anzeigen.",
+    "perm_device_isolate": "Geräte vom Netzwerk isolieren",
+    "help_device_isolate": "Auf den Geräten, die das Konto verwalten darf: das Gerät vom Netzwerk trennen, außer vom NeoDesk-Server, seinen Relays, dem Wazuh-Manager des Geräts und der Namensauflösung, und es wieder freigeben."
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -9488,6 +9496,11 @@
       "what": "NeoDesk auf {name} ist für diesen Server zu alt.",
       "why": "Dieser Server lässt für Sitzungen nur die neuere Verschlüsselung zu, und die Version auf dem Computer kennt nur die alte.",
       "todo": "Aktualisiere NeoDesk auf {name} und verbinde dich dann neu."
+    },
+    "sessions_blocked": {
+      "what": "Neue Sitzungen zu {name} sind gesperrt.",
+      "why": "Ein Administrator hat neue Sitzungen zu diesem Computer gesperrt.",
+      "todo": "Bitte einen Administrator, Sitzungen wieder zuzulassen."
     }
   },
   "email_change": {

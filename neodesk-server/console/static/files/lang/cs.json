@@ -2631,7 +2631,9 @@
     "action_audit_chain_broken": "Řetězec hashů auditního protokolu je porušen",
     "action_backup_downloaded": "Záloha stažena",
     "action_neopbx_link_changed": "NeoPBX: propojení změněno",
-    "action_neopbx_call_started": "NeoPBX: hovor zahájen"
+    "action_neopbx_call_started": "NeoPBX: hovor zahájen",
+    "action_device_response_requested": "Vyžádána reakce na zařízení",
+    "action_device_response_finished": "Reakce na zařízení skončila"
   },
   "generator": {
     "errors": {
@@ -3486,7 +3488,9 @@
     "token_revoked": "{token}, mezitím odvolán",
     "token_expired": "{token}, mezitím vypršel",
     "token_deleted": "{hint}, mezitím smazán",
-    "can_device_security_view": "Může vidět bezpečnostní data zařízení"
+    "can_device_security_view": "Může vidět bezpečnostní data zařízení",
+    "can_device_respond": "Může ukončovat relace, zamykat zařízení a posílat na ně zprávy",
+    "can_device_isolate": "Může izolovat zařízení od sítě"
   },
   "folders": {
     "title": "Složky",
@@ -7696,7 +7700,11 @@
     "perm_device_fields_restricted": "Vidět omezená pole zařízení",
     "help_device_fields_restricted": "Vidět pole označená jako omezená, například ceny smluv nebo interní poznámky, a jejich hodnoty.",
     "perm_device_security_view": "Zobrazit bezpečnostní data zařízení",
-    "help_device_security_view": "Zobrazit bezpečnostní data zařízení, která účet smí vidět: agenta Wazuh propojeného se zařízením, jeho stav, verzi a poslední kontakt."
+    "help_device_security_view": "Zobrazit bezpečnostní data zařízení, která účet smí vidět: agenta Wazuh propojeného se zařízením, jeho stav, verzi a poslední kontakt.",
+    "perm_device_respond": "Ukončovat relace, zamykat zařízení a posílat zprávy",
+    "help_device_respond": "Na zařízeních, která účet smí spravovat: ukončit běžící relace, blokovat a znovu povolit nové relace, zamknout obrazovku a zobrazit přihlášenému uživateli zprávu.",
+    "perm_device_isolate": "Izolovat zařízení od sítě",
+    "help_device_isolate": "Na zařízeních, která účet smí spravovat: odpojit zařízení od sítě kromě serveru NeoDesk, jeho relé, správce Wazuh zařízení a překladu názvů, a znovu ho uvolnit."
   },
   "notifications": {
     "title": "Oznámení",
@@ -9538,6 +9546,11 @@
       "what": "NeoDesk na {name} je pro tento server příliš starý.",
       "why": "Tento server pro relace povoluje jen novější šifrování a verze v počítači zná jen to staré.",
       "todo": "Aktualizujte NeoDesk na {name} a pak se znovu připojte."
+    },
+    "sessions_blocked": {
+      "what": "Nové relace k zařízení {name} jsou blokovány.",
+      "why": "Administrátor zablokoval nové relace k tomuto počítači.",
+      "todo": "Požádejte administrátora, aby relace znovu povolil."
     }
   },
   "email_change": {

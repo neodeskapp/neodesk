@@ -8,6 +8,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -142,6 +143,21 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	apiSrv.SetDevicePasswordEvents(func(e api.DevicePasswordEvent) {
 		srv.DevicePasswordEvent(e.Actor, e.DeviceID, e.Action, e.Details, e.IP)
 	})
+	// An isolated device keeps reaching the server at the endpoints
+	// devices are configured with
+	if info := srv.Deps().ServerInfo; info != nil {
+		apiSrv.SetResponseEndpoints(func() (api.ResponseEndpoints, bool) {
+			return responseEndpointsOf(info.ResolveRustDeskEndpoints(nil, ""))
+		})
+	}
+	// Response actions on devices go into the audit log too, about their
+	// device
+	apiSrv.SetResponseAudit(func(e api.ResponseAuditEvent) {
+		srv.DeviceAuditEvent(e.Actor, e.DeviceID, e.Action, e.Details, e.IP)
+	})
+	apiSrv.SetResponseEndAudit(func(e api.ResponseEndEvent) {
+		srv.DeviceAuditEnded(e.DeviceID, e.Action, e.Details)
+	})
 	// A computer that joins with an enrollment token gets the token's
 	// device field presets, which the console keeps
 	apiSrv.SetEnrollmentPresets(func(e api.EnrollmentPresets) {
@@ -161,6 +177,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	// Fleet tasks and workflows run within the device scope of their
 	// account (#382); the scheduler waited for this
 	apiSrv.SetFleetScope(srv.FleetScope)
+	// A workflow's response steps run only for an account that may take
+	// the action by hand (W78)
+	apiSrv.SetFleetPermission(srv.FleetPermission)
 	// Each run of a fleet task that holds alerts, whatever started it,
 	// gets a maintenance window for its devices (#618)
 	// The Wazuh agent's task: the console registers and queues, the fleet
@@ -168,6 +187,8 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	if w := srv.Deps().Wazuh; w != nil {
 		w.SetAgentFleet(wazuhAgentFleet{api: apiSrv})
 		apiSrv.SetWazuhAgentJobs(wazuhAgentJobs{w: w})
+		// No device on a Wazuh manager's host is isolated by mistake
+		apiSrv.SetResponseGuard(wazuhResponseGuard{w: w})
 	}
 	apiSrv.SetFleetHolds(func(h api.FleetHold) {
 		fleet.OpenHold(context.Background(), srv.Deps(), strconv.FormatInt(h.TaskID, 10), h.Name, h.CreatedBy, h.Devices, h.GraceMin)
@@ -178,9 +199,14 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.HoldFleetSchedules()
 		apiSrv.SetFleetHolds(nil)
 		apiSrv.SetWazuhAgentJobs(nil)
+		apiSrv.SetResponseGuard(nil)
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
+		apiSrv.SetResponseAudit(nil)
+		apiSrv.SetResponseEndAudit(nil)
+		apiSrv.SetResponseEndpoints(nil)
+		apiSrv.SetFleetPermission(nil)
 		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetCompanionUpdates(nil)
 		apiSrv.SetCompanionUpdateFiles(nil)
@@ -289,6 +315,26 @@ func (f wazuhAgentFleet) Withdraw(taskID, runID int64, note string) bool {
 // enrolment of a sealed answer and tells it of answers.
 type wazuhAgentJobs struct{ w *wazuh.Service }
 
+// wazuhResponseGuard names the hosts of every Wazuh connection: its API,
+// its indexer and its dashboard, where the manager and its parts run.
+type wazuhResponseGuard struct{ w *wazuh.Service }
+
+func (g wazuhResponseGuard) ProtectedHosts(ctx context.Context) map[string]string {
+	conns, err := g.w.Connections(ctx)
+	if err != nil {
+		return nil
+	}
+	hosts := map[string]string{}
+	for _, c := range conns {
+		for _, raw := range []string{c.APIURL, c.IndexerURL, c.DashboardURL} {
+			if u, err := url.Parse(raw); err == nil && u.Hostname() != "" {
+				hosts[u.Hostname()] = "wazuh_manager"
+			}
+		}
+	}
+	return hosts
+}
+
 func (j wazuhAgentJobs) Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) (json.RawMessage, api.EnrolmentDecision) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -308,4 +354,24 @@ func (j wazuhAgentJobs) RunAnswered(deviceID string, run api.WazuhAgentRun) {
 		defer cancel()
 		j.w.RunAnswered(ctx, deviceID, run.RunID, run.Status, run.Result)
 	}()
+}
+
+// responseEndpointsOf are the public endpoints an isolated device keeps
+// reaching, from what the console hands out in client configurations;
+// false when there are none. Who set the ID server's host and the API
+// address decides whether a name without a dot counts (api.knownServerHost).
+func responseEndpointsOf(ep serverinfo.ResolvedEndpoints) (api.ResponseEndpoints, bool) {
+	if ep.Host == "" || ep.API == "" || ep.Sources.Host == serverinfo.SourceDefault || ep.Sources.Host == serverinfo.SourceRequest {
+		return api.ResponseEndpoints{}, false
+	}
+	byAdmin := func(source string) bool {
+		switch source {
+		case serverinfo.SourceEnv, serverinfo.SourceSaved, serverinfo.SourcePanelHost, serverinfo.SourceRelayServers:
+			return true
+		}
+		return false
+	}
+	hostByAdmin := byAdmin(ep.Sources.Host)
+	apiByAdmin := byAdmin(ep.Sources.API) || (ep.Sources.API == serverinfo.SourceDerived && hostByAdmin)
+	return api.ResponseEndpoints{API: ep.API, IDServer: ep.Host, Relay: ep.Relay, SetByAdmin: hostByAdmin, APISetByAdmin: apiByAdmin}, true
 }

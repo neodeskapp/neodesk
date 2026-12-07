@@ -2637,7 +2637,9 @@
     "action_audit_chain_broken": "Lanțul de hashuri al jurnalului de audit este rupt",
     "action_backup_downloaded": "Backup descărcat",
     "action_neopbx_link_changed": "NeoPBX: legătură modificată",
-    "action_neopbx_call_started": "NeoPBX: apel inițiat"
+    "action_neopbx_call_started": "NeoPBX: apel inițiat",
+    "action_device_response_requested": "Acțiune de răspuns solicitată pe un dispozitiv",
+    "action_device_response_finished": "Acțiunea de răspuns pe un dispozitiv s-a încheiat"
   },
   "generator": {
     "errors": {
@@ -3492,7 +3494,9 @@
     "token_revoked": "{token}, revocat între timp",
     "token_expired": "{token}, expirat între timp",
     "token_deleted": "{hint}, șters între timp",
-    "can_device_security_view": "Poate vedea datele de securitate ale dispozitivelor"
+    "can_device_security_view": "Poate vedea datele de securitate ale dispozitivelor",
+    "can_device_respond": "Poate încheia sesiuni, bloca dispozitive și trimite mesaje către ele",
+    "can_device_isolate": "Poate izola dispozitive de rețea"
   },
   "folders": {
     "title": "Foldere",
@@ -7702,7 +7706,11 @@
     "perm_device_fields_restricted": "Vizualizare câmpuri de dispozitiv restricționate",
     "help_device_fields_restricted": "Vezi câmpurile marcate ca restricționate, cum ar fi prețuri de contract sau note interne, și valorile lor.",
     "perm_device_security_view": "Vizualizarea datelor de securitate ale dispozitivelor",
-    "help_device_security_view": "Vizualizarea datelor de securitate ale dispozitivelor pe care contul le poate vedea: agentul Wazuh legat de un dispozitiv, cu starea, versiunea și ultimul contact."
+    "help_device_security_view": "Vizualizarea datelor de securitate ale dispozitivelor pe care contul le poate vedea: agentul Wazuh legat de un dispozitiv, cu starea, versiunea și ultimul contact.",
+    "perm_device_respond": "Încheierea sesiunilor, blocarea dispozitivelor și trimiterea de mesaje",
+    "help_device_respond": "Pe dispozitivele pe care contul le poate administra: încheierea sesiunilor în curs, blocarea și permiterea din nou a sesiunilor noi, blocarea ecranului și afișarea unui mesaj pentru utilizatorul conectat.",
+    "perm_device_isolate": "Izolarea dispozitivelor de rețea",
+    "help_device_isolate": "Pe dispozitivele pe care contul le poate administra: deconectarea dispozitivului de la rețea, cu excepția serverului NeoDesk, a releelor sale, a managerului Wazuh al dispozitivului și a rezolvării numelor, și eliberarea lui din nou."
   },
   "notifications": {
     "title": "Notificări",
@@ -9544,6 +9552,11 @@
       "what": "NeoDesk de pe {name} este prea vechi pentru acest server.",
       "why": "Acest server permite pentru sesiuni doar criptarea mai nouă, iar versiunea de pe computer o are doar pe cea veche.",
       "todo": "Actualizează NeoDesk pe {name}, apoi reconectează-te."
+    },
+    "sessions_blocked": {
+      "what": "Sesiunile noi către {name} sunt blocate.",
+      "why": "Un administrator a blocat sesiunile noi către acest computer.",
+      "todo": "Rugați un administrator să permită din nou sesiunile."
     }
   },
   "email_change": {
