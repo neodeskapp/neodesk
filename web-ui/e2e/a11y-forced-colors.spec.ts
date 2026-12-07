@@ -75,10 +75,21 @@ test.describe('selection is visible in forced colours', () => {
 
 	test('tabs', async ({ page }) => {
 		await forced(page);
-		await page.goto(`${UI}/devices/add`);
+		// A page's own tabs, the second row under Rules › Scheduled tasks
+		await page.goto(`${UI}/fleet`);
 		await expectDifferent(
 			page.getByRole('tab', { selected: true }).first(),
 			page.getByRole('tab', { selected: false }).first()
+		);
+	});
+
+	test('the open tab in the row under the title', async ({ page }) => {
+		await forced(page);
+		await page.goto(`${UI}/devices/add`);
+		const row = page.locator('.shell-entry-tabs');
+		await expectDifferent(
+			row.locator('a[aria-current="page"]').first(),
+			row.locator('a:not([aria-current])').first()
 		);
 	});
 

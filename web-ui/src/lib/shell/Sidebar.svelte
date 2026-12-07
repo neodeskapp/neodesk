@@ -125,13 +125,13 @@
 	</li>
 {/snippet}
 
-<div
+<aside
 	bind:this={element}
 	{id}
 	class={['shell-sidebar', drawer && 'is-drawer', isPhoneSheet && 'is-sheet', drawer && open && 'is-open']}
 	role={drawer && open ? 'dialog' : undefined}
 	aria-modal={drawer && open ? 'true' : undefined}
-	aria-label={drawer && open ? model.shownArea?.text || t('nav.main') : undefined}
+	aria-label={model.shownArea?.text || t('nav.main')}
 	inert={drawer && !open}
 >
 	<div class="area-nav-head">
@@ -230,7 +230,7 @@
 			{/if}
 		</footer>
 	{/if}
-</div>
+</aside>
 
 <style>
 	.shell-sidebar {
