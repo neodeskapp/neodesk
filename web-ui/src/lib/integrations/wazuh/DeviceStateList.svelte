@@ -6,7 +6,7 @@
 		type InventoryItem,
 		type StateListTarget
 	} from '#lib/api/wazuh-state.ts';
-	import { formatDateTime, formatNumber, formatRelative } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber, formatTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -14,7 +14,6 @@
 	import Select from '#lib/ui/Select.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Time from '#lib/ui/Time.svelte';
-	import { minuteNow } from '#lib/ui/clock.svelte.ts';
 	import { findingSearch, listOffset, listQuery, referenceLinks, stateView } from './device-state.ts';
 
 	let {
@@ -70,8 +69,6 @@
 			label: t(`wazuh_state.${value}`)
 		}))
 	]);
-	// How old the page is: the server caches a page for a short while
-	const age = $derived(page?.cached_at ? formatRelative(page.cached_at, { now: minuteNow() }) : '');
 
 	$effect(() => heading.focus());
 	$effect(() => {
@@ -157,7 +154,7 @@
 					datetime={new Date(page.cached_at).toISOString()}
 					title={formatDateTime(page.cached_at, { seconds: true })}
 				>
-					{t('wazuh_state.as_of', { age })}
+					{t('wazuh_state.as_of', { time: formatTime(page.cached_at, { seconds: true }) })}
 				</time>
 			</p>
 		{/if}

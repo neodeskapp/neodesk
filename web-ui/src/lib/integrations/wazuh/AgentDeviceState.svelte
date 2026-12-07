@@ -80,7 +80,13 @@
 		<h4 id="{uid}-sca">{t('wazuh_state.sca')}</h4>
 		{#if scaView === 'data' && sca}
 			{#if sca.score !== null}
-				<p><strong>{formatPercent(sca.score)}</strong> · {t('wazuh_state.score_help')}</p>
+				<dl class="facts">
+					<div>
+						<dt>{t('wazuh_state.score')}</dt>
+						<dd aria-describedby="{uid}-score-help"><strong>{formatPercent(sca.score)}</strong></dd>
+					</div>
+				</dl>
+				<p id="{uid}-score-help">{t('wazuh_state.score_help')}</p>
 			{/if}
 			{#each sca.policies as policy (policy.id)}
 				<div class="policy">
@@ -138,7 +144,8 @@
 							<ul aria-label={t('wazuh_state.network-cards')}>
 								{#each inv.network_cards as card, i (i)}
 									<li title={card.name + ' ' + card.mac_address}>
-										{card.name || '—'}{card.mac_address ? ` · ${card.mac_address}` : ''}
+										{card.name || '—'}
+										{#if card.mac_address}<span class="mac">{card.mac_address}</span>{/if}
 									</li>
 								{/each}
 							</ul>
@@ -233,5 +240,9 @@
 	ul {
 		list-style: none;
 		padding: 0;
+	}
+	.mac {
+		color: var(--text-secondary);
+		font-variant-numeric: tabular-nums;
 	}
 </style>
