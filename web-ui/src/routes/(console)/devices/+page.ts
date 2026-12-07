@@ -4,7 +4,7 @@
  * the list's data is on its way while the console starts. The page uses each
  * answer once, for its first load (a failed one is asked for again there).
  */
-import { listDeviceGroups, listDevices, listFolders, listTags } from '#lib/api/devices.ts';
+import { listDeviceGroups, getDevicesList, listFolders, listTags } from '#lib/api/devices.ts';
 import { listDeviceFields } from '#lib/api/deviceFieldList.ts';
 import { PREF_SHOW_DELETED } from '#lib/devices/model.ts';
 import { readPref } from '#lib/util/storage.ts';
@@ -14,7 +14,7 @@ const quiet = <T>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
 
 export const load: PageLoad = () => ({
 	early: {
-		devices: quiet(listDevices({ includeDeleted: readPref(PREF_SHOW_DELETED) === '1' })),
+		devices: quiet(getDevicesList({ includeDeleted: readPref(PREF_SHOW_DELETED) === '1' })),
 		folders: quiet(listFolders()),
 		groups: quiet(listDeviceGroups()),
 		tags: quiet(listTags()),

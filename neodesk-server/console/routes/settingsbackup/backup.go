@@ -42,7 +42,7 @@ func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 		}
 		filename := "neodesk-config-" + store10(snapshot) + ".json"
 		size := humanize.System(time.UTC).Bytes(int64(len(text)))
-		if err := h.d.LogAction(r, "backup_created", "Config snapshot downloaded ("+size+")"); err != nil {
+		if err := h.d.LogAction(r, "backup_downloaded", "Config snapshot downloaded ("+size+")"); err != nil {
 			h.log.Error("Backup download error:", err)
 			h.serverError(w, r)
 			return
@@ -60,7 +60,7 @@ func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	size := humanize.System(time.UTC).Bytes(int64(len(archive)))
-	if err := h.d.LogAction(r, "backup_created", "Full backup downloaded ("+size+")"); err != nil {
+	if err := h.d.LogAction(r, "backup_downloaded", "Full backup downloaded ("+size+")"); err != nil {
 		h.log.Error("Backup download error:", err)
 		h.serverError(w, r)
 		return

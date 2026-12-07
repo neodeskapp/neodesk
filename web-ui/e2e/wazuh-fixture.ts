@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import https from 'node:https';
@@ -15,7 +16,7 @@ async function recorded(name: string) {
 }
 
 /** The Wazuh API used by a connection test. NeoDesk calls it over verified HTTPS. */
-export async function wazuhFixture(hosts: string[]) {
+export async function wazuhFixture(hosts: string[], labelDeviceId?: string) {
 	const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'e2e-wazuh-'));
 	let missingPermission = true;
 	try {
@@ -55,8 +56,28 @@ export async function wazuhFixture(hosts: string[]) {
 			['GET /cluster/status', await recorded('cluster_status')],
 			['GET /security/users/me/policies', await recorded('me_policies')]
 		]);
+		if (labelDeviceId) {
+			const labels = await recorded('agent_labels');
+			labels.body.data.labels = [{ key: 'neodesk.device_id', value: labelDeviceId, hidden: 'no' }];
+			const agents = await recorded('agents_three');
+			const items = agents.body.data.affected_items as { id: string; status: string; version?: string }[];
+			const disconnected = items.find((item) => item.id === '001');
+			if (disconnected) {
+				disconnected.status = 'disconnected';
+				disconnected.version = 'Wazuh v4.10.5';
+			}
+			routes.set('GET /agents', agents);
+			routes.set('GET /agents/002/config/agent/labels', labels);
+		}
+		const apiUser = 'e2e-wazuh-reader';
+		const apiPassword = randomBytes(18).toString('hex');
+		const basic = 'Basic ' + Buffer.from(`${apiUser}:${apiPassword}`).toString('base64');
 		const server = https.createServer({ cert, key }, (request, response) => {
 			const route = `${request.method} ${request.url?.split('?')[0]}`;
+			if (route === 'POST /security/user/authenticate' && request.headers.authorization !== basic) {
+				response.writeHead(401).end();
+				return;
+			}
 			const record = routes.get(route);
 			if (!record) {
 				response.writeHead(404).end();
@@ -77,6 +98,7 @@ export async function wazuhFixture(hosts: string[]) {
 
 		return {
 			cert,
+			credentials: { api_user: apiUser, api_password: apiPassword },
 			port: listening.port,
 			allowAgentRead: () => (missingPermission = false),
 			close: () =>

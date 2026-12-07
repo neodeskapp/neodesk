@@ -38,6 +38,7 @@
 		title: string;
 		description: string;
 		list: FieldList;
+		keeperNames?: Record<string, string>;
 		onchange: (list: FieldList) => void;
 		/** Reload the whole list (after a change of one field) */
 		onreload: () => Promise<void>;
@@ -45,7 +46,7 @@
 		more?: Snippet;
 	}
 
-	let { id, orgId, title, description, list, onchange, onreload, more }: Props = $props();
+	let { id, orgId, title, description, list, keeperNames = {}, onchange, onreload, more }: Props = $props();
 
 	const fields = $derived(list.fields.filter((f) => f.org_id === orgId));
 	const full = $derived(fields.length >= list.limits.fields);
@@ -84,7 +85,7 @@
 	}
 
 	async function remove(f: FieldDef) {
-		if (busy) return;
+		if (busy || f.kept_by) return;
 		busy = `delete:${f.id}`;
 		let count: number;
 		try {
@@ -153,6 +154,18 @@
 										: typeName(f.type)}</span
 								></span
 							>
+							{#if f.kept_by}
+								{@const keeper = keeperNames[f.kept_by]}
+								<span class="field-sub"
+									>{keeper
+										? t('wazuh_agents.kept_by_name', { name: keeper })
+										: t(
+												f.kept_by.startsWith('wazuh:')
+													? 'wazuh_agents.kept_by_wazuh'
+													: 'wazuh_agents.kept_by_integration'
+											)}</span
+								>
+							{/if}
 							{#if f.required || f.restricted || f.personal}
 								<span class="field-flags">
 									{#if f.required}<span class="flag">{tf('customfields.required', 'Required')}</span>{/if}
@@ -178,19 +191,21 @@
 								disabled={i === fields.length - 1 || !!busy}
 								onclick={() => void move(i, 1)}
 							/>
-							<IconButton
-								class="field-edit"
-								icon={ICONS.edit}
-								label={tf('customfields.change', 'Change: {name}', { name: f.label })}
-								onclick={() => (editing = { field: f })}
-							/>
-							<IconButton
-								class="field-delete"
-								icon={ICONS.delete}
-								label={tf('customfields.delete_named', 'Delete: {name}', { name: f.label })}
-								disabled={!!busy}
-								onclick={() => void remove(f)}
-							/>
+							{#if !f.kept_by}
+								<IconButton
+									class="field-edit"
+									icon={ICONS.edit}
+									label={tf('customfields.change', 'Change: {name}', { name: f.label })}
+									onclick={() => (editing = { field: f })}
+								/>
+								<IconButton
+									class="field-delete"
+									icon={ICONS.delete}
+									label={tf('customfields.delete_named', 'Delete: {name}', { name: f.label })}
+									disabled={!!busy}
+									onclick={() => void remove(f)}
+								/>
+							{/if}
 						</div>
 					</li>
 				{/each}

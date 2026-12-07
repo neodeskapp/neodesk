@@ -1,0 +1,45 @@
+{
+  "agent_sync_enabled": true,
+  "agents": [
+    {
+      "agent_id": "002",
+      "agent_version": "\u003cagent version\u003e",
+      "connection_id": "\u003cconnection\u003e",
+      "connection_name": "Fernhill",
+      "dashboard_url": "",
+      "device_id": "123456789",
+      "device_name": "",
+      "first_seen_at": "\u003ctime\u003e",
+      "gone_at": null,
+      "group_config": "synced",
+      "groups": [
+        "default"
+      ],
+      "hidden_count": 0,
+      "ip": "10.213.0.20",
+      "label_device_id": "123456789",
+      "label_read_at": "\u003ctime\u003e",
+      "last_keepalive_at": "2026-12-06T05:56:27.000Z",
+      "last_seen_at": "\u003ctime\u003e",
+      "link_kind": "manual",
+      "linked_at": "\u003ctime\u003e",
+      "linked_by": "e2e_super_admin",
+      "manager": false,
+      "name": "pc-label-02",
+      "node": "node01",
+      "org_id": "acme",
+      "os": {
+        "arch": "x86_64",
+        "name": "Amazon Linux",
+        "platform": "amzn",
+        "version": "2023"
+      },
+      "outdated": false,
+      "register_ip": "any",
+      "registered_at": "2026-12-06T05:51:28.000Z",
+      "status": "active",
+      "version": "4.14.11"
+    }
+  ],
+  "device_id": "123456789"
+}

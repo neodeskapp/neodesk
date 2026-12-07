@@ -18,6 +18,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { listFields, type FieldList } from '#lib/api/deviceFields.ts';
+	import { listConnections } from '#lib/api/wazuh.ts';
 	import { listOrgs } from '#lib/api/orgs.ts';
 	import ScopeSection from '#lib/devicefields/ScopeSection.svelte';
 	import TagConversionSheet from '#lib/devicefields/TagConversionSheet.svelte';
@@ -34,6 +35,24 @@
 
 	let list = $state.raw<FieldList | null>(null);
 	let loadError = $state('');
+	let keeperNames = $state.raw<Record<string, string>>({});
+	const readKeepers = $derived(
+		can('server.config') && list?.fields.some((f) => f.kept_by.startsWith('wazuh:'))
+	);
+	$effect(() => {
+		if (!readKeepers) return;
+		const request = new AbortController();
+		void listConnections(request.signal)
+			.then(({ connections }) => {
+				if (!request.signal.aborted)
+					keeperNames = Object.fromEntries(connections.map((c) => [`wazuh:${c.id}`, c.name]));
+			})
+			.catch(() => {});
+		return () => {
+			request.abort();
+			keeperNames = {};
+		};
+	});
 	let orgNames = $state.raw<Map<string, string>>(new Map());
 	/** Organizations added with "Fields for an organization" that have no field yet */
 	let added = $state<string[]>([]);
@@ -116,6 +135,7 @@
 				title={tf('customfields.server_title', 'Server fields')}
 				description={tf('customfields.server_desc', 'Every device of this server has these fields.')}
 				{list}
+				{keeperNames}
 				onchange={(l) => (list = l)}
 				onreload={load}
 			>
@@ -139,6 +159,7 @@
 					}
 				)}
 				{list}
+				{keeperNames}
 				onchange={(l) => (list = l)}
 				onreload={load}
 			/>

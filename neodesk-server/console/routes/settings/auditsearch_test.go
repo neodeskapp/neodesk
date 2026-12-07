@@ -238,12 +238,14 @@ func TestAuditKindsTakeTheActionsTheServerWrites(t *testing.T) {
 		t.Fatalf("tenant and organization actions: %q", people)
 	}
 	kinds := map[string][]string{
-		"people":   people,
-		"settings": {"audit_retention_changed", "integration_created", "settings_update", "wazuh_events_changed", "wazuh_events_tested"},
-		"bans":     {"device_banned", "ip_unban", "blocklist_added"},
-		"signins":  {"login", "logout", "2fa_enabled", "session_ended"},
-		"failed":   {"login_failed", "auth_login_failed", "device_token_refused"},
-		"devices":  {"device_deleted", "enrollment_approved", "recording_refused_by_device"},
+		"people": people,
+		"settings": {"audit_retention_changed", "integration_created", "settings_update", "wazuh_events_changed", "wazuh_events_tested", "oidc_config_updated",
+			"audit_verified", "audit_chain_broken", "backup_created", "backup_downloaded"},
+		"bans":    {"device_banned", "device_revoked", "ip_unban", "blocklist_added"},
+		"signins": {"login", "logout", "2fa_enabled", "session_ended", "api_login_success_totp_bypassed", "console_device_login_allowed", "console_device_login_denied"},
+		"failed":  {"login_failed", "auth_login_failed", "device_token_refused", "console_device_login_denied"},
+		"devices": {"device_deleted", "enrollment_approved", "recording_refused_by_device", "device_revoked",
+			"help_request", "help_request_accept", "help_request_resolve", "quick_support_allowed", "quick_support_declined"},
 	}
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newSite(t, db, nil, nil)

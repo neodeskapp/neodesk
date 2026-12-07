@@ -12904,6 +12904,13 @@
      "type": "string",
      "help": "the device ID",
      "field": "device_id"
+    },
+    {
+     "name": "agent-version",
+     "in": "body",
+     "type": "string",
+     "help": "refuse if the reviewed agent version has changed",
+     "field": "agent_version"
     }
    ],
    "description": "Only a device the connection may see: any device for a connection of the server, the organization's devices for a connection of an organization. A device another agent of the connection is linked to, or an agent that is linked already, is a conflict (409): unlink first. When the agent's label names another device, that label is no longer applied.",
@@ -12926,9 +12933,18 @@
      "help": "The agent's ID in Wazuh, like 001 (see wazuh agents)"
     }
    ],
-   "description": "A link the sync made from a proof (the agent's label, NeoDesk's registration, the device's own report) is not made again while that proof stays the same, and the device is not suggested for the agent again.",
+   "description": "Removes the link and suppresses that pair’s suggestion. The same proof from the device or NeoDesk is refused until the proof changes.",
    "permission": "server.config",
-   "destructive": true
+   "destructive": true,
+   "flags": [
+    {
+     "name": "agent-version",
+     "in": "query",
+     "type": "string",
+     "help": "refuse if the reviewed agent version has changed",
+     "field": "agent_version"
+    }
+   ]
   },
   {
    "name": "wazuh suggestions",
@@ -12958,6 +12974,13 @@
      "in": "query",
      "type": "int",
      "help": "how many, at most 500 (default 50)"
+    },
+    {
+     "name": "device",
+     "in": "query",
+     "type": "string",
+     "help": "only suggestions naming this device",
+     "field": "device_id"
     }
    ],
    "rows": "data.suggestions",
@@ -12984,7 +13007,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "description": "Give the pairs with --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}', at most 500. Each pair is done on its own; outcomes says confirmed, conflict (the device or the agent is linked meanwhile), not_found (no open suggestion of that pair), gone or not_visible for each.",
+   "description": "Give the pairs with --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}', at most 500. Each pair is done on its own; outcomes says confirmed, conflict (the device or the agent is linked meanwhile), not_found (no open suggestion of that pair), gone or not_visible for each. Pass agent_version and suggestion_version from the list with each pair to guard against changes. A stale review answers 409 with all outcomes.",
    "examples": [
     "neodesk wazuh confirm <id> --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}'"
    ],
@@ -13000,7 +13023,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "description": "Give the pairs with --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}', at most 500. outcomes says rejected or not_found for each.",
+   "description": "Give the pairs with --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}', at most 500. outcomes says rejected or not_found for each. Pass agent_version and suggestion_version from the list with each pair to guard against changes. A stale review answers 409 with all outcomes.",
    "permission": "server.config"
   },
   {

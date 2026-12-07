@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/backup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -390,7 +391,8 @@ func TestRunIfDue(t *testing.T) {
 // The job checks once a minute; it is driven here by a ticker the test
 // owns, so nothing waits for a real minute.
 func TestJobRunsOnItsTicker(t *testing.T) {
-	s, fb, _, _ := newTestService(t)
+	s, fb, clk, _ := newTestService(t)
+	s.o.Audit = auditlog.New(s.o.Store)
 	ctx, cancel := context.WithCancel(context.Background())
 	tick := make(chan time.Time)
 	var interval time.Duration
@@ -412,6 +414,14 @@ func TestJobRunsOnItsTicker(t *testing.T) {
 	}
 	if fb.made != 1 {
 		t.Errorf("%d runs, want 1 (the second tick is not due)", fb.made)
+	}
+	var details string
+	var count int
+	if err := s.o.Store.QueryRow(t.Context(), `SELECT COUNT(*), COALESCE(MAX(details), '') FROM audit_log WHERE action = 'backup_created' AND user_id IS NULL`).Scan(&count, &details); err != nil {
+		t.Fatal(err)
+	}
+	if want := "Scheduled full backup created (neodesk-backup-" + clk.now().Format("2006-01-02-15-04-05") + ".tar.gz)"; count != 1 || details != want {
+		t.Errorf("timer wrote %d system audit entries with details %q, want one with %q", count, details, want)
 	}
 }
 

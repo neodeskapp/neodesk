@@ -591,5 +591,5 @@
 720	audit_action	wazuh_agents_synced
 721	audit_action	wazuh_fields_kept
 722	audit_action	wazuh_fields_released
-723	audit_action	neopbx_link_changed
-724	audit_action	neopbx_call_started
+723	audit_action	audit_chain_broken
+724	audit_action	backup_downloaded

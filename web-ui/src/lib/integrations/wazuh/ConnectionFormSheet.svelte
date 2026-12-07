@@ -3,6 +3,7 @@
 	import { ApiError } from '#lib/api/client.ts';
 	import {
 		createConnection,
+		getAgentCoverage,
 		getConnection,
 		setupConnection,
 		updateConnection,
@@ -21,6 +22,7 @@
 	import Select from '#lib/ui/Select.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
+	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { createForm, FormError } from '#lib/ui/form.svelte.ts';
 	import LoginFields from './LoginFields.svelte';
 	import RoleDetails from './RoleDetails.svelte';
@@ -92,7 +94,20 @@
 			const body = connectionBody(values, connection, method);
 			try {
 				if (!connection) connection = await createConnection(body);
-				else if (Object.keys(body).length) connection = await updateConnection(connection.id, body);
+				else if (Object.keys(body).length) {
+					if (
+						addressChanged(values, connection, 'api') &&
+						(await getAgentCoverage(connection.id)).has_agent_data &&
+						!(await confirm({
+							title: t('wazuh_agents.api_change_title'),
+							message: t('wazuh_agents.reset_agents_help'),
+							confirmLabel: t('actions.save'),
+							danger: true
+						}))
+					)
+						return;
+					connection = await updateConnection(connection.id, body);
+				}
 				onchange();
 			} catch (error) {
 				clearAdmin();

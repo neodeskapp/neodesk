@@ -16,6 +16,7 @@
 	import Notice from '#lib/ui/Notice.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import States from '#lib/ui/States.svelte';
+	import AgentsSection from './AgentsSection.svelte';
 	import EventsSection from './EventsSection.svelte';
 	import PackSection from './PackSection.svelte';
 	import TestDetails from './TestDetails.svelte';
@@ -206,6 +207,7 @@
 		{:else}
 			<States kind="loading" />
 		{/if}
+		<AgentsSection {connection} {onchange} />
 	{/if}
 
 	{#snippet footer()}

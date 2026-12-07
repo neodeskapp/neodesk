@@ -56,6 +56,7 @@ type bucket struct {
 	kind, field, label string
 	size               int
 	series             []seriesLabel
+	other              string
 }
 
 type seriesLabel struct {
@@ -81,6 +82,7 @@ type condition struct {
 	kind, field string
 	values      []string
 	minimum     int
+	children    []condition
 }
 
 func oneOf(field string, values ...string) condition {
@@ -118,13 +120,13 @@ var categoryColors = map[string]string{
 	string(catalogue.Support): chartPalette[6], string(catalogue.Integration): chartPalette[5],
 }
 
-// The named buckets match the full catalogue descriptions. Short legend
-// labels fit the space OpenSearch gives each series, even at another rule base.
+// Short legend labels fit the space OpenSearch gives each series. Site
+// rules that keep the group can have descriptions of their own.
 func correlationSeries(category catalogue.Category) (bucket, condition) {
 	labels := map[string]string{
 		"signin.failures_from_one_address": "Repeated failures",
 		"signin.success_after_failures":    "Sign-in after failures",
-		"device.mass_removal":              "Mass device removal",
+		"device.mass_removal":              "Mass removals",
 		"session.outside_work_hours":       "After-hours session",
 		"session.on_weekend":               "Weekend session",
 		"session.critical_device":          "Critical device",
@@ -139,7 +141,14 @@ func correlationSeries(category catalogue.Category) (bucket, condition) {
 			descriptions = append(descriptions, description)
 		}
 	}
-	return namedSeries(ruleDescription, series...), oneOf(ruleDescription, descriptions...)
+	b := namedSeries(ruleDescription, series...)
+	b.other = "Other alerts"
+	group := oneOf(ruleGroup, catalogue.CorrelationGroup)
+	if category == catalogue.SignIn {
+		group = condition{kind: "and", children: []condition{group, oneOf(ruleGroup, "neodesk_signin")}}
+	}
+	// Alerts already in the index still have their original descriptions.
+	return b, condition{kind: "or", children: []condition{group, oneOf(ruleDescription, descriptions...)}}
 }
 
 func boards() []board {
@@ -159,14 +168,14 @@ func boards() []board {
 	correlationBuckets, correlations := correlationSeries("")
 	bruteForceBuckets, bruteForce := correlationSeries(catalogue.SignIn)
 	correlationColumns := []column{
-		{field: ruleDescription, label: "Rule", width: 607},
-		{field: device, label: "Device", width: 133},
+		{field: ruleDescription, label: "Rule", width: 604},
+		{field: device, label: "Device", width: 148},
 		{field: actor, label: "Account", width: 92},
 	}
-	console := column{field: link, label: "Console", width: 137}
+	console := column{field: link, label: "Console", width: 132}
 	latestCorrelations := append(slices.Clone(correlationColumns),
-		column{field: address, label: "Address", width: 93},
-		column{field: "neodesk.session.from_ip", label: "Session IP", width: 105},
+		column{field: address, label: "Address", width: 100},
+		column{field: "neodesk.session.from_ip", label: "Session IP", width: 109},
 		console)
 	latestBruteForce := append(correlationColumns, col(address, "Address"), console)
 
@@ -181,9 +190,8 @@ func boards() []board {
 			{id: "top-devices", title: "Top devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), pageSize: 5},
 			{id: "top-actors", title: "Top accounts", buckets: []bucket{terms(actor, "Account", 10)}, pageSize: 5},
 			{id: "latest-events", title: "Latest events", columns: []column{
-				{field: eventType, label: "Event", width: 216}, {field: ruleDescription, label: "Rule", width: 607},
-				{field: device, label: "Device", width: 122}, {field: actor, label: "Account", width: 91},
-				{field: link, label: "Console", width: 131},
+				{field: eventType, label: "Event", width: 216}, {field: ruleDescription, label: "Rule", width: 604},
+				{field: device, label: "Device", width: 148}, {field: actor, label: "Account", width: 92}, console,
 			}, pageSize: 6},
 		}},
 		{"remote-sessions", "NeoDesk remote sessions", "Session starts, connection details, duration, refusals, file transfers and alarms.", []panel{
@@ -248,7 +256,7 @@ func boards() []board {
 			{id: "audit-volume", count: "Audit entries", wide: true, title: "Audit entries over time", buckets: []bucket{overTime(), terms(category, "Category", 15)}, filters: []condition{has(action)}},
 			{id: "high-level-audit", title: "Audit entries at level 7 or higher", columns: []column{col(ruleLevel, "Level"), col(action, "Action"), col(actor, "Account"), col(link, "Console")}, pageSize: 5, filters: []condition{has(action), {kind: "range", field: ruleLevel, minimum: 7}}},
 			{id: "access-changes", title: "Access changes", columns: []column{col(action, "Action"), col(actor, "Account"), col("neodesk.target_user.name", "Target account"), col(link, "Console")}, pageSize: 5, filters: []condition{auditActions("role_", "user_role_", "api_token_create", "api_token_delete", "api_token_revoke", "api_token_expire", "2fa_", "totp_enable", "totp_disable", "totp_recovery_codes", "access_policy_", "user_access_policy_", "user_group_access_policy_", "org_policy_", "passkey_policy_", "console_sessions_policy_")}},
-			{id: "backups", count: "Audit entries", pageSize: 5, title: "Backup activity", buckets: []bucket{terms(action, "Action", 12)}, filters: []condition{auditActions("backup_")}},
+			{id: "backups", count: "Audit entries", pageSize: 6, title: "Backup activity", buckets: []bucket{terms(action, "Action", 12)}, filters: []condition{auditActions("backup_")}},
 			{id: "recordings", count: "Audit entries", pageSize: 5, title: "Recording activity", buckets: []bucket{terms(action, "Action", 15)}, filters: []condition{auditActions("recording_")}},
 			{
 				id: "fleet-task-starts-by-kind", count: "Tasks", pageSize: 5, title: "Fleet tasks started by type",

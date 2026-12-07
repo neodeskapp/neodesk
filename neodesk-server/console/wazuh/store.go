@@ -174,31 +174,38 @@ func Ensure(ctx context.Context, db *store.DB) error {
 		return fmt.Errorf("wazuh events: %w", err)
 	}
 	for _, col := range addedColumns {
-		var n int
-		if err := db.QueryRow(ctx, db.Pick(
-			`SELECT COUNT(*) FROM pragma_table_info('wazuh_connections') WHERE name = ?`,
-			`SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'wazuh_connections' AND column_name = ?`),
-			col.name).Scan(&n); err != nil {
-			return fmt.Errorf("wazuh: %w", err)
-		}
-		if n > 0 {
-			continue
-		}
-		if err := addColumn(ctx, db, col.name, col.definition); err != nil {
+		if err := ensureColumn(ctx, db, "wazuh_connections", col.name, col.definition); err != nil {
 			return err
 		}
 	}
 	return ensureAgents(ctx, db)
 }
 
-// addColumn adds a column another instance may be adding at the same
-// moment: PostgreSQL skips a column that is there, and on SQLite a failed
-// add counts when the column is there afterwards.
-func addColumn(ctx context.Context, db *store.DB, name, definition string) error {
-	if _, err := db.Exec(ctx, db.Pick(`ALTER TABLE wazuh_connections ADD COLUMN `, `ALTER TABLE wazuh_connections ADD COLUMN IF NOT EXISTS `)+
-		name+` `+definition); err != nil {
-		var again int
-		if qerr := db.QueryRow(ctx, `SELECT COUNT(*) FROM pragma_table_info('wazuh_connections') WHERE name = ?`, name).Scan(&again); qerr != nil || again == 0 {
+// ensureColumn also tolerates another instance adding the column concurrently.
+func ensureColumn(ctx context.Context, db *store.DB, table, name, definition string) error {
+	n, err := columnCount(ctx, db, table, name)
+	if err != nil {
+		return fmt.Errorf("wazuh: %w", err)
+	}
+	if n > 0 {
+		return nil
+	}
+	return addColumn(ctx, db, table, name, definition)
+}
+
+func columnCount(ctx context.Context, db *store.DB, table, name string) (int, error) {
+	query := db.Pick(
+		`SELECT COUNT(*) FROM pragma_table_info(?) WHERE name = ?`,
+		`SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?`)
+	var n int
+	err := db.QueryRow(ctx, query, table, name).Scan(&n)
+	return n, err
+}
+
+// addColumn tolerates another instance adding the column concurrently.
+func addColumn(ctx context.Context, db *store.DB, table, name, definition string) error {
+	if _, err := db.Exec(ctx, "ALTER TABLE "+table+db.Pick(" ADD COLUMN ", " ADD COLUMN IF NOT EXISTS ")+name+" "+definition); err != nil {
+		if n, again := columnCount(ctx, db, table, name); again != nil || n == 0 {
 			return fmt.Errorf("wazuh: add %s: %w", name, err)
 		}
 	}

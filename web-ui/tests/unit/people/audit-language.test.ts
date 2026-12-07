@@ -1,8 +1,8 @@
 /**
  * The audit log, server events and Hardening tab in the console's language
- * (BUGS L323): every action the server writes has its label in every
- * language file, the details the server writes most read in German, and so
- * do the two Hardening checks and the notes of the built-in groups.
+ * (BUGS L323): the details the server writes most read in German, as do the
+ * two Hardening checks and the notes of the built-in groups. The Go source
+ * scan in console/wazuh/catalogue checks labels in every locale.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,58 +14,6 @@ import { groupNote } from '../../../src/lib/people/users.ts';
 const server = path.resolve(__dirname, '../../../../neodesk-server');
 const langDir = path.join(server, 'console/static/files/lang');
 const read = (code: string) => JSON.parse(fs.readFileSync(path.join(langDir, `${code}.json`), 'utf8'));
-
-/** The audit actions the server writes: the first text argument of its audit calls */
-function serverActions(): Set<string> {
-	const patterns = [
-		/\b(?:audit|Audit|auditAs|auditAction|LogAction|logAction)\((?:\s*[^,()"\n]+,){0,2}\s*"([a-z][a-z0-9_.]*)"/g,
-		/auditLog\.Log\(\s*"([a-z0-9_.]+)"/g,
-		/audit\.Action\(\s*"([a-z0-9_.]+)"\)/g,
-		/\bAction\w*\s+Action\s*=\s*"([a-z0-9_.]+)"/g,
-		/\bWrite\(\s*ctx\s*,[^,\n]+,\s*"([a-z0-9_.]+)"/g,
-		/\bWriteAbout\(\s*[^,\n]+,[^,\n]+,[^,\n]+,\s*"([a-z0-9_.]+)"/g,
-		/Action:\s*"([a-z0-9_.]+)"/g
-	];
-	const found = new Set<string>();
-	const walk = (dir: string) => {
-		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-			const full = path.join(dir, entry.name);
-			if (entry.isDirectory()) {
-				// Test data, the contract suite and the avatar sync (its Action is a result, not an audit entry)
-				if (!['testdata', 'contract', 'avatars', 'node_modules'].includes(entry.name)) walk(full);
-			} else if (entry.name.endsWith('.go') && !entry.name.endsWith('_test.go')) {
-				// Without comment lines (doc examples name made-up actions)
-				const source = fs
-					.readFileSync(full, 'utf8')
-					.split(/\r?\n/)
-					.filter((line) => !line.trim().startsWith('//'))
-					.join('\n');
-				for (const re of patterns) for (const m of source.matchAll(re)) found.add(m[1]!);
-			}
-		}
-	};
-	walk(server);
-	return found;
-}
-
-describe('audit actions in every language', () => {
-	// Reading all of the server's Go files takes a few seconds on a busy machine: a longer limit
-	test('every action the server writes has a label in every language file, German in de.json', () => {
-		const actions = serverActions();
-		expect(actions.size).toBeGreaterThan(150);
-		const en = read('en').audit;
-		const missing: string[] = [];
-		for (const file of fs.readdirSync(langDir).filter((f) => f.endsWith('.json'))) {
-			const audit = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8')).audit ?? {};
-			for (const action of actions) {
-				const key = `action_${action.replace(/[^a-z0-9_]/gi, '_')}`;
-				if (!audit[key]) missing.push(`${file} ${key}`);
-				else if (file === 'de.json' && audit[key] === en[key]) missing.push(`${file} ${key} is English`);
-			}
-		}
-		expect(missing).toEqual([]);
-	}, 60_000);
-});
 
 describe('in German', () => {
 	beforeAll(() => {

@@ -1,6 +1,6 @@
 import type { APIResponse, Page } from '@playwright/test';
 import { expect, expectNoAxeViolations, safeRequestFetch, test } from './fixtures.ts';
-import { UI } from './roles.ts';
+import { authFile, UI } from './roles.ts';
 import { ownAddresses } from './sinks.ts';
 import { wazuhFixture } from './wazuh-fixture.ts';
 
@@ -34,7 +34,7 @@ test('creates a Wazuh connection, reports failed and repeated tests, and enables
 	expect(hosts.length, 'the stack needs a callback host for the HTTPS fixture').toBeGreaterThan(0);
 	const sink = await wazuhFixture(hosts);
 	const name = `Wazuh office ${Date.now().toString(36)}`;
-	const credentials = { api_user: 'office-reader', api_password: 'fixture-password', ca_certs: sink.cert };
+	const credentials = { ...sink.credentials, ca_certs: sink.cert };
 	let host: string | undefined;
 	try {
 		// Choose an address the stack can reach, as for other outgoing integrations.
@@ -189,9 +189,7 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 	const { id } = await data<{ id: string }>(
 		await call('POST', base, {
 			name,
-			api_url: 'https://wazuh.example.com:55000',
-			api_user: 'fixture',
-			api_password: 'fixture-password'
+			api_url: 'https://wazuh.example.com:55000'
 		})
 	);
 	const path = `${base}/${id}/pack`;
@@ -316,5 +314,152 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 		expect(reads).toBe(readsAtClose);
 	} finally {
 		await call('DELETE', `${base}/${id}`);
+	}
+});
+
+test('reviews a Wazuh agent suggestion and shows the linked agent only with the security permission', async ({
+	page,
+	browser,
+	browserName,
+	baseURL,
+	problems
+}) => {
+	test.skip(
+		browserName !== 'chromium',
+		'the Wazuh agent sync exercises both account permissions in Chromium'
+	);
+	test.setTimeout(90_000);
+	problems.allow.push(/http 409: DELETE .*\/agents\/002\/link\?agent_version=/, /status of 409/);
+	const device = '900100001';
+	const hosts = ownAddresses();
+	const sink = await wazuhFixture(hosts, device);
+	const call = await api(page);
+	let connection = '';
+	let syncError = '';
+	try {
+		for (const host of hosts.slice(0, process.env.E2E_CALLBACK_HOST ? 1 : 6)) {
+			const { id } = await data<{ id: string }>(
+				await call('POST', base, {
+					name: 'Endpoint lab',
+					api_url: `https://${host}:${sink.port}`,
+					...sink.credentials,
+					ca_certs: sink.cert,
+					sync: { agents: true }
+				})
+			);
+			connection = id;
+			const sync = await data<{ complete: boolean; error: string }>(
+				await call('POST', `${base}/${id}/sync`, {})
+			);
+			if (sync.complete && !sync.error) break;
+			syncError = sync.error;
+			await call('DELETE', `${base}/${id}`);
+			connection = '';
+		}
+		expect(connection, `the stack must reach the HTTPS Wazuh fixture (${syncError})`).not.toBe('');
+
+		await page.goto(`${UI}/devices?open=${device}`);
+		const panel = page.getByRole('dialog');
+		await panel.getByRole('tab', { name: 'Security', exact: true }).click();
+		await expect(panel.getByText('This device has no linked Wazuh agent.')).toBeVisible();
+		await panel.getByRole('link', { name: 'Review suggestions for this device' }).click();
+		await page.getByLabel('Wazuh connection', { exact: true }).selectOption(connection);
+		const suggestion = page.getByRole('row').filter({ hasText: 'pc-label-02' });
+		await expect(suggestion).toContainText('Whoever administers that computer can set the label.');
+		const selectPage = page.getByRole('checkbox', { name: 'Select all suggestions on this page' });
+		await selectPage.focus();
+		await page.keyboard.press('Space');
+		await page.getByRole('button', { name: 'Confirm selected', exact: true }).click();
+		await expect(page.getByText('Links confirmed: 1')).toBeVisible();
+
+		await page.goto(`${UI}/devices?open=${device}`);
+		await panel.getByRole('tab', { name: 'Security', exact: true }).click();
+		await expect(panel.getByRole('heading', { name: 'pc-label-02' })).toBeVisible();
+		await expect(panel.getByText('Connected', { exact: true })).toBeVisible();
+		await expect(panel.getByText('Confirmed suggestion')).toBeVisible();
+
+		await page.goto(`${UI}/settings/wazuh?connection=${connection}`);
+		const agents = page.getByRole('table', { name: 'Wazuh agents' });
+		await expect(agents.getByRole('button', { name: 'Link device pc-label-01', exact: true })).toBeVisible();
+		await expectNoAxeViolations(page, '.wazuh-list');
+		await agents.getByRole('button', { name: 'Unlink pc-label-02', exact: true }).click();
+		const unlink = page.getByRole('dialog', { name: 'Unlink pc-label-02 from its device?' });
+		const linkPath = `${base}/${connection}/agents/002/link`;
+		await data(await call('DELETE', linkPath));
+		await data(await call('PUT', linkPath, { device_id: '900100003' }));
+		await unlink.getByRole('button', { name: 'Unlink', exact: true }).click();
+		await expect(page.getByText('This changed meanwhile.', { exact: false })).toBeVisible();
+		await expect(agents.getByRole('row').filter({ hasText: 'pc-label-02' })).toContainText(
+			'demo-accounts-01'
+		);
+		await data(await call('DELETE', linkPath));
+		await data(await call('PUT', linkPath, { device_id: device }));
+		await data(await call('PUT', `${base}/${connection}/agents/001/link`, { device_id: '900100002' }));
+		await data(await call('POST', `${base}/${connection}/fields`, {}));
+		await page.goto(`${UI}/settings?tab=integrations&wazuhConnection=${connection}#wazuh-section`);
+		const settings = page.getByRole('region', { name: 'Wazuh agents', exact: true });
+		await settings.getByLabel('Wazuh agent group').fill('another-group');
+		await settings.getByRole('button', { name: 'Save', exact: true }).click();
+		const change = page.getByRole('dialog', { name: 'Change the Wazuh agent group?' });
+		await expect(change.getByText(/confirm links again/)).toBeVisible();
+		await change.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+		let bookmark = '';
+		for (const [preset, name] of [
+			['Wazuh agent disconnected', 'demo-reception-02'],
+			['No Wazuh agent', 'demo-accounts-01']
+		]) {
+			await page.goto(`${UI}/devices`);
+			const presets = page.getByRole('button', { name: 'Wazuh agent', exact: true });
+			await expect(presets).toBeVisible();
+			await presets.click();
+			await page.getByRole('menuitem', { name: preset, exact: true }).click();
+			await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible();
+			await expect(page.getByRole('row').filter({ hasText: 'demo-reception-01' })).toHaveCount(0);
+			bookmark = page.url();
+		}
+		await data(await call('PATCH', `${base}/${connection}`, { sync: { agents: false } }));
+		await page.goto(bookmark);
+		const unavailable = page.getByText('The Wazuh filter is unavailable. Devices are shown without it.');
+		await expect(unavailable).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Wazuh agent', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('row').filter({ hasText: 'demo-reception-01' })).toBeVisible();
+
+		await data(await call('PATCH', `${base}/${connection}`, { sync: { agents: true } }));
+		await data(await call('DELETE', `${base}/${connection}/fields`));
+		await page.reload();
+		await expect(unavailable).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Wazuh agent', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('row').filter({ hasText: 'demo-reception-01' })).toBeVisible();
+
+		const operator = await browser.newContext({ baseURL, storageState: authFile('operator') });
+		try {
+			const restricted = await operator.newPage();
+			await restricted.clock.install();
+			const requests: string[] = [];
+			restricted.on('request', (request) => {
+				if (new URL(request.url()).pathname === `/api/devices/${device}/wazuh`) requests.push(request.url());
+			});
+			await restricted.goto(`${UI}/devices?open=${device}`);
+			await expect(
+				restricted.getByRole('dialog').getByRole('tab', { name: 'Overview', exact: true })
+			).toBeVisible();
+			const polled = restricted.waitForResponse(
+				(response) => new URL(response.url()).pathname === `/api/devices/${device}`
+			);
+			await restricted.clock.fastForward(65_000);
+			await polled;
+			await restricted.clock.runFor(1_000);
+			await expect(restricted.getByRole('tab', { name: 'Security', exact: true })).toHaveCount(0);
+			expect(requests).toEqual([]);
+		} finally {
+			await operator.close();
+		}
+	} finally {
+		try {
+			if (connection) await call('DELETE', `${base}/${connection}`);
+		} finally {
+			await sink.close();
+		}
 	}
 });

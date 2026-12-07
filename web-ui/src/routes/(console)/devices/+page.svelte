@@ -39,7 +39,9 @@
 		deleteDeviceGroup,
 		deleteFolder,
 		listDeviceGroups,
-		listDevices,
+		getDevicesList,
+		wazuhAgentPresets,
+		type WazuhAgentPreset,
 		listFolders,
 		listTags,
 		setDeviceGroups,
@@ -170,10 +172,11 @@
 		inflight = ctrl;
 		const from = held.begin();
 		try {
-			const list = await first('devices', () => listDevices({ includeDeleted: showDeleted }, ctrl.signal));
+			const list = await first('devices', () => getDevicesList({ includeDeleted: showDeleted }, ctrl.signal));
 			if (inflight !== ctrl) return;
 			performance.mark('devices:data');
-			devices = list;
+			devices = list.devices;
+			wazuhPresetAvailable = !!list.wazuh_agent_presets;
 			loadError = null;
 			loaded = true;
 			held.loaded(from);
@@ -303,6 +306,12 @@
 			? urlFields.columns
 			: readJsonPref<string[]>(PREF_FIELD_COLUMNS, []).filter((x) => typeof x === 'string')
 	);
+	let wazuhPresetAvailable = $state(false);
+	const presetInURL = urlParams.get('wazuhAgent');
+	let wazuhPreset = $state<WazuhAgentPreset | ''>(
+		wazuhAgentPresets.find((preset) => preset === presetInURL) ?? ''
+	);
+	const activeWazuhPreset = $derived(wazuhPresetAvailable && wazuhPreset);
 	let fieldConds = $state.raw<FieldCondition[]>(urlFields.conditions);
 	let sort = $state<SortState | null>(urlFields.sort ?? { column: 'last_online', dir: 'desc' });
 
@@ -346,7 +355,9 @@
 
 	const filters = $derived<Filters>({ query, status, scope, tags: tagFilter, showDeleted });
 	const filtered = $derived(
-		filterByFields(filterDevices(devices, filters, groups, textOf), fieldConds, fieldDefs)
+		filterByFields(filterDevices(devices, filters, groups, textOf), fieldConds, fieldDefs).filter(
+			(device) => !activeWazuhPreset || device.wazuh_agent_presets?.includes(activeWazuhPreset)
+		)
 	);
 	/** The field filters wait for the fields, so the list doesn't show everything first */
 	const fieldsPending = $derived(fieldConds.length > 0 && !fieldsLoaded);
@@ -421,6 +432,8 @@
 			conditions: fieldConds,
 			sort
 		});
+		if (wazuhPreset) next.searchParams.set('wazuhAgent', wazuhPreset);
+		else next.searchParams.delete('wazuhAgent');
 		untrack(() => {
 			if (next.href === location.href) return;
 			/* eslint-disable-next-line svelte/no-navigation-without-resolve -- this page's own URL */
@@ -996,6 +1009,21 @@
 				{#if fieldDefs.length}
 					<FieldFilter fields={fieldDefs} conditions={fieldConds} onchange={(next) => (fieldConds = next)} />
 				{/if}
+				{#if wazuhPresetAvailable}
+					<MenuButton
+						label={wazuhPreset ? t(`wazuh_agents.preset_${wazuhPreset}`) : t('wazuh_agents.agent')}
+						align="end"
+					>
+						{#if wazuhPreset}<MenuItem onselect={() => (wazuhPreset = '')}>{t('wazuh_agents.all')}</MenuItem
+							>{/if}
+						{#each wazuhAgentPresets as preset (preset)}
+							<MenuItem
+								icon={wazuhPreset === preset ? 'check' : undefined}
+								onselect={() => (wazuhPreset = preset)}>{t(`wazuh_agents.preset_${preset}`)}</MenuItem
+							>
+						{/each}
+					</MenuButton>
+				{/if}
 				<ColumnChooser
 					{columns}
 					onchange={setColumn}
@@ -1035,7 +1063,10 @@
 		</aside>
 
 		<section class="devices-list" aria-label={t('devices.title')}>
-			{#if selected.length || (loaded && (isFiltered(filters) || fieldConds.length > 0))}
+			{#if loaded && !loadError && wazuhPreset && !wazuhPresetAvailable}
+				<p role="status">{t('wazuh_agents.preset_unavailable')}</p>
+			{/if}
+			{#if selected.length || (loaded && (isFiltered(filters) || fieldConds.length > 0 || activeWazuhPreset))}
 				<div class="list-head" role="status">
 					{#if selected.length}
 						<CountLine
