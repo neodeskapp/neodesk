@@ -164,6 +164,10 @@ func TestLiveAlerts(t *testing.T) {
 		t.Fatalf("event target: %s (%s), %d types", events.State, events.Reason, len(events.EligibleTypes))
 	}
 
+	// The manager's restart for the pack makes the agent restart for its
+	// shared configuration: wait until it is steady before anything is fed
+	liveAgentSteady(t, prefix)
+
 	// The agent linked to its device
 	agentID := ""
 	for deadline := time.Now().Add(time.Minute); agentID == "" && time.Now().Before(deadline); {
@@ -406,6 +410,48 @@ func TestLiveAlerts(t *testing.T) {
 	res.Hits.Hits = nil
 	if err := json.Unmarshal(raw, &res); err != nil || len(res.Hits.Hits) == 0 {
 		t.Errorf("the indexer search found not even NeoDesk's own event: %v %s", err, raw)
+	}
+}
+
+// liveAgentSteady waits until the fixture's agent has been connected for a
+// minute with no shutdown since: a restart of the manager makes an agent
+// of Wazuh before 4.13 restart for its shared configuration about 20
+// seconds after it reconnects, and in the agent's container (no init) that
+// restart takes minutes, while lines fed to it are lost.
+func liveAgentSteady(t *testing.T, prefix string) {
+	t.Helper()
+	agent := prefix + "-agent"
+	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(5 * time.Second) {
+		out, err := liveDocker(t.Context(), nil, "exec", agent, "sh", "-c",
+			"date -u '+%Y/%m/%d %H:%M:%S'; tail -n 500 /var/ossec/logs/ossec.log; grep -c \"status='connected'\" /var/ossec/var/run/wazuh-agentd.state; "+
+				"find /var/ossec/var/run/wazuh-agentd.state -newermt '20 seconds ago' | wc -l")
+		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+		if err == nil && len(lines) >= 3 {
+			stamp := func(line string) time.Time {
+				if len(line) < 19 {
+					return time.Time{}
+				}
+				at, _ := time.Parse("2006/01/02 15:04:05", line[:19])
+				return at
+			}
+			now := stamp(lines[0])
+			var connected, stopped time.Time
+			for _, line := range lines[1 : len(lines)-2] {
+				switch {
+				case strings.Contains(line, "Connected to the server"):
+					connected = stamp(line)
+				case strings.Contains(line, "Shutdown received"), strings.Contains(line, "restarting due to"), strings.Contains(line, "SIGNAL [(15)"):
+					stopped = stamp(line)
+				}
+			}
+			state, fresh := lines[len(lines)-2], lines[len(lines)-1]
+			if state == "1" && fresh == "1" && !connected.IsZero() && connected.After(stopped) && now.Sub(connected) >= time.Minute {
+				return
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the agent is not steady: %v\n%s", err, out)
+		}
 	}
 }
 
