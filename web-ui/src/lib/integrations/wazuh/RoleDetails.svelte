@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { getRoles, type Roles } from '#lib/api/wazuh.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
 	import FormSection from '#lib/ui/FormSection.svelte';
 	import States from '#lib/ui/States.svelte';
 	import CopyBlock from './CopyBlock.svelte';
+	import { wazuhDocsHref } from './docs.ts';
+	import { indexPurpose } from './results.ts';
 
 	let roles = $state.raw<Roles>();
 	let error = $state('');
@@ -55,13 +57,22 @@
 		<CopyBlock label={t('wazuh.indexer_role')} value={JSON.stringify(indexer, null, 2)} />
 		<ul>
 			{#each roles.indexer.index_patterns as pattern (pattern.pattern)}
-				<li><code>{pattern.pattern}</code> <span>{pattern.purpose} ({pattern.since_version})</span></li>
+				{@const purpose = indexPurpose[pattern.pattern]}
+				<li>
+					<code>{pattern.pattern}</code>
+					{#if purpose}<span>{t(purpose)}</span>{/if}
+					<span>({t('wazuh.version')} {pattern.since_version}+)</span>
+				</li>
 			{/each}
 		</ul>
 	</FormSection>
-	<ul>
-		{#each roles.notes as note, i (i)}<li>{note}</li>{/each}
-	</ul>
+	<p>
+		<a
+			href={wazuhDocsHref('let-neodesk-create-the-users', i18n.lang)}
+			target="_blank"
+			rel="noopener noreferrer">{t('wazuh.setup_docs')}</a
+		>
+	</p>
 {/if}
 
 <style>

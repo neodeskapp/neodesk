@@ -59,7 +59,7 @@ func agentWorld(t *testing.T, roles routetest.Overrides) (*routetest.World, stri
 		}
 	}
 	srv := recordedWazuh(t, map[string]string{"GET /agents": "agents_three", "GET /agents/002/config/agent/labels": "agent_labels"})
-	body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "ca_certs": caOf(srv), "api_user": "neodesk", "api_password": "Api-Passw0rd."})
+	body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "ca_certs": caOf(srv), "api_user": "neodesk", "api_password": "Api-Passw0rd.", "sync": map[string]bool{"agents": true}})
 	var made view
 	data(t, w.As("super_admin").Do("POST", base, string(body)), &made)
 	return w, made.ID
@@ -119,6 +119,15 @@ func TestAgentRoutes(t *testing.T) {
 	if list.Total != 3 || !list.Agents[0].Manager || list.Agents[1].Status != "never_connected" || list.Agents[2].DeviceID != "" {
 		t.Errorf("agents: %+v", list)
 	}
+	var initial core.Coverage
+	data(t, admin.Do("GET", conn+"/coverage", ""), &initial)
+	if initial.ManagerAgentID != "000" || initial.Agents != 3 || initial.AgentsWithoutDevice != 2 {
+		t.Errorf("coverage before linking: %+v", initial)
+	}
+	data(t, admin.Do("GET", conn+"/agents?linked=no", ""), &list)
+	if list.Total != 2 || len(list.Agents) != 2 || list.Agents[0].AgentID != "001" || list.Agents[1].AgentID != "002" {
+		t.Errorf("agents without a device: %+v", list)
+	}
 	data(t, admin.Do("GET", conn+"/agents?linked=no&status=never_connected", ""), &list)
 	if list.Total != 1 || list.Agents[0].AgentID != "001" {
 		t.Errorf("filtered: %+v", list)
@@ -139,7 +148,7 @@ func TestAgentRoutes(t *testing.T) {
 	data(t, admin.Do("GET", conn+"/suggestions", ""), &sugg)
 	// the label first, then the host name
 	if len(sugg.Suggestions) != 2 || sugg.Suggestions[0].AgentID != "002" || sugg.Suggestions[0].DeviceID != "123456789" ||
-		strings.Join(sugg.Suggestions[0].Reasons, ",") != "label" || sugg.Suggestions[1].AgentID != "001" || sugg.Suggestions[1].DeviceID != "PC3" {
+		strings.Join(sugg.Suggestions[0].Reasons, ",") != "label" || sugg.Suggestions[1].AgentID != "001" || sugg.Suggestions[1].DeviceID != "PC3" || strings.Join(sugg.Suggestions[1].Reasons, ",") != "host_name" {
 		t.Fatalf("suggestions: %+v", sugg)
 	}
 	var out struct {
@@ -156,13 +165,18 @@ func TestAgentRoutes(t *testing.T) {
 		t.Errorf("no pairs: %d", got.Status)
 	}
 	data(t, admin.Do("DELETE", conn+"/agents/001/link", "{}"), nil)
-	if got := admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"123456789"}`); got.Status != http.StatusConflict || !strings.Contains(got.Body, "link_conflict") {
+	if got := admin.Do("PUT", conn+"/agents/001/link", `{"device_id":"123456789"}`); got.Status != http.StatusConflict || !strings.Contains(got.Body, "link_conflict") {
 		t.Errorf("link to a taken device: %d %s", got.Status, got.Body)
 	}
-	if got := admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"nope"}`); got.Status != http.StatusBadRequest || !strings.Contains(got.Body, "invalid_device_id") {
+	if got := admin.Do("PUT", conn+"/agents/001/link", `{"device_id":"nope"}`); got.Status != http.StatusBadRequest || !strings.Contains(got.Body, "invalid_device_id") {
 		t.Errorf("link to an unknown device: %d %s", got.Status, got.Body)
 	}
-	data(t, admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"PC3"}`), nil)
+	// The manager's own agent links to no device, said in the reader's language
+	if got := admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"PC3"}`, "Accept-Language", "de"); got.Status != http.StatusConflict ||
+		!strings.Contains(got.Body, `"code":"manager_agent"`) || !strings.Contains(got.Body, "Wazuh-Managers") {
+		t.Errorf("link the manager's agent: %d %s", got.Status, got.Body)
+	}
+	data(t, admin.Do("PUT", conn+"/agents/001/link", `{"device_id":"PC3"}`), nil)
 	data(t, admin.Do("POST", conn+"/suggestions/reject", `{"pairs":[{"agent_id":"001","device_id":"PC3"}]}`), &out)
 	if out.Outcomes[0].Outcome != "not_found" {
 		t.Errorf("reject after unlink (the unlink rejected it already): %+v", out)
@@ -195,7 +209,7 @@ func TestAgentRoutes(t *testing.T) {
 	if rows := auditActions(w, "wazuh_suggestion_rejected"); len(rows) != 0 {
 		t.Errorf("a reject that rejected nothing wrote %v", rows)
 	}
-	if row := auditActions(w, "wazuh_agent_linked")[0]; !strings.Contains(row, "agent 000 linked to device PC3") {
+	if row := auditActions(w, "wazuh_agent_linked")[0]; !strings.Contains(row, "agent 001 linked to device PC3") {
 		t.Errorf("link entry: %s", row)
 	}
 }

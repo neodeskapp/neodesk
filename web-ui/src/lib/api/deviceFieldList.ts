@@ -29,7 +29,9 @@ export const FieldDef = v.looseObject({
 		v.optional(v.nullable(v.array(FieldChoice)), []),
 		v.transform((c) => c ?? [])
 	),
-	position: v.optional(v.number(), 0)
+	position: v.optional(v.number(), 0),
+	/** The integration that keeps the field's values ("wazuh:<connection>"); absent or '' for none */
+	kept_by: v.optional(v.string())
 });
 export type FieldDef = v.InferOutput<typeof FieldDef>;
 

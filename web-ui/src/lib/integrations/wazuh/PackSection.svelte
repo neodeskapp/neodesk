@@ -12,6 +12,7 @@
 	import Status from '#lib/ui/Status.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import CopyBlock from './CopyBlock.svelte';
+	import { wazuhDocsHref } from './docs.ts';
 	import {
 		packFiles,
 		packSectionID,
@@ -37,9 +38,7 @@
 	const canChange = $derived(!disabled && !sending && !readError && !!view?.action && view.action !== 'docs');
 	const removing = $derived(confirm === 'remove');
 	const canConfirm = $derived(canChange && (removing ? !!status?.installed : view?.action === confirm));
-	const docs = $derived(
-		`https://docs.neode.sk${i18n.lang === 'de' ? '/de' : ''}/operations/wazuh/#install-with-the-script`
-	);
+	const docs = $derived(wazuhDocsHref('install-with-the-script', i18n.lang));
 	const currentStage = $derived(packStageIds.find((stage) => stage === run?.stage));
 	const restored = $derived(
 		run?.stages.filter((stage) => stage.id === 'restore' && stage.state === 'ok' && stage.subject) ?? []
@@ -131,7 +130,8 @@
 			<div><CopyBlock value="sudo bash install.sh" label={t('wazuh_pack.command')} /></div>
 		{:else if view.state === 'restart' && status.restart}
 			<div><CopyBlock value={status.restart.command} label={t('wazuh_pack.command')} /></div>
-		{:else if view.action === 'install_again' && view.listLines}
+		{/if}
+		{#if view.listLines && !status.running}
 			<div>
 				<p>{t('wazuh_pack.declare_lists')}</p>
 				<CopyBlock value={view.listLines} label={t('wazuh_pack.list_lines')} />
@@ -139,10 +139,10 @@
 		{/if}
 
 		{#if run && (view.state === 'failed' || view.state === 'refused' || view.state === 'restore')}
-			{#if run.error && !run.to_restore.length}<p translate="no">{run.error}</p>{/if}
+			{#if run.error && !run.to_restore.length}<p translate="no" lang="en">{run.error}</p>{/if}
 			{#if run.restored}<p>{t('wazuh_pack.restored')}</p>{/if}
 			{#if !run.restored && restored.length}
-				<ul translate="no">
+				<ul translate="no" lang="en">
 					{#each restored as stage, i (i)}
 						<li><code>{stage.subject}</code> {stage.message}</li>
 					{/each}
@@ -186,7 +186,7 @@
 							<Status tone={stage.state} label={t(packStageLabel(stage))} />
 							{#if stage.subject}
 								<code translate="no">{stage.subject}</code>{/if}
-							<p translate="no">{stage.message}</p>
+							<p translate="no" lang="en">{stage.message}</p>
 						</li>
 					{/each}
 				</ol>

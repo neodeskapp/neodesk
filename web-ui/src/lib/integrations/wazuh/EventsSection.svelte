@@ -14,6 +14,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import ForwardedDeliveryLog from '#lib/integrations/ForwardedDeliveryLog.svelte';
 	import ForwardedEventPicker from '#lib/integrations/ForwardedEventPicker.svelte';
+	import { eventLabel } from '#lib/people/forwarding.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
@@ -30,7 +31,7 @@
 	import CopyBlock from './CopyBlock.svelte';
 	import EventResult from './EventResult.svelte';
 	import { eventBody, eventBudgetLimit, eventErrors, eventForm, fieldForError, fileConfig } from './forms.ts';
-	import { pollLoopback } from './results.ts';
+	import { eventsNotice, pollLoopback } from './results.ts';
 
 	let {
 		connection,
@@ -44,6 +45,7 @@
 
 	let saved = $state.raw(untrack(() => initial));
 	let target = $state.raw(untrack(() => initial));
+	const notice = $derived(eventsNotice(target, !!connection.orphaned));
 	let command = $state<'send' | 'reload' | null>(null);
 	let testError = $state('');
 	let pollExpired = $state(false);
@@ -201,8 +203,10 @@
 	{#if connection.scope === 'organization'}
 		<p class="note">{t('wazuh.organization_events')}</p>
 	{/if}
-	{#if target.reason}
-		<Notice tone="warning" message={target.reason} />
+	{#if notice}
+		<Notice tone="warning" message={t(notice.key)}>
+			{#if notice.reason}<p lang="en">{notice.reason}</p>{/if}
+		</Notice>
 	{:else if target.state === 'checking_version'}
 		<p class="note">{t('wazuh.checking_version')}</p>
 	{/if}
@@ -325,6 +329,8 @@
 	<Disclosure title={t('auditforward.deliveries')} level={4} bind:open={logOpen}>
 		{#if logOpen}
 			<ForwardedDeliveryLog
+				eventName={(type) =>
+					type === 'integration.heartbeat' ? t('wazuh.event_heartbeat') : eventLabel(type, t)}
 				name={connection.name}
 				loadDeliveries={(signal) => listEventDeliveries(connection.id, { signal })}
 				bind:this={deliveryLog}

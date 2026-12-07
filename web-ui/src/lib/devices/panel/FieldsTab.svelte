@@ -21,7 +21,13 @@
 		valueProblem,
 		type ValueInput
 	} from '#lib/devicefields/model.ts';
-	import { problemText, yesNoWords } from '#lib/devicefields/words.ts';
+	import {
+		fieldChoiceLabel,
+		fieldHelp,
+		fieldLabel,
+		problemText,
+		yesNoWords
+	} from '#lib/devicefields/words.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -109,7 +115,7 @@
 			: '';
 	}
 
-	const shown = (f: DeviceField) => formatValue(f, f.value, words);
+	const shown = (f: DeviceField) => fieldChoiceLabel(f, formatValue(f, f.value, words));
 	const defaultText = (f: DeviceField) => (f.default === null ? '' : formatValue(f, f.default, words));
 </script>
 
@@ -141,8 +147,8 @@
 				{@const def = !f.stored ? defaultText(f) : ''}
 				<Field
 					id="dp-field-{f.key}"
-					label={f.label}
-					hint={[f.help, def ? tf('customfields.default_is', 'Default: {value}', { value: def }) : '']
+					label={fieldLabel(f)}
+					hint={[fieldHelp(f), def ? tf('customfields.default_is', 'Default: {value}', { value: def }) : '']
 						.filter(Boolean)
 						.join(' ')}
 					required={f.required}
@@ -182,7 +188,7 @@
 				{@const text = shown(f)}
 				<div class="fields-row">
 					<dt>
-						<span class="field-name">{f.label}</span>
+						<span class="field-name">{fieldLabel(f)}</span>
 						{#if f.required}<span class="required-mark" aria-label={tf('customfields.required', 'Required')}
 								>*</span
 							>{/if}
@@ -193,7 +199,7 @@
 									'Only accounts with the permission to see restricted device fields see this field.'
 								)}>{tf('customfields.restricted', 'Restricted')}</span
 							>{/if}
-						{#if f.help}<span class="field-help">{f.help}</span>{/if}
+						{#if f.help}<span class="field-help">{fieldHelp(f)}</span>{/if}
 					</dt>
 					<dd>
 						{#if !text}

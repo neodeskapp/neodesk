@@ -168,7 +168,7 @@ func (r *packRun) saveSnap(targets []*packTarget) bool {
 		return false
 	}
 	r.snap = snap
-	r.add(PackStage{ID: PackStageSnapshot, State: StateOK, Message: fmt.Sprintf("NeoDesk keeps the %d files as they were, sealed, until the run ends.", len(snap))})
+	r.add(PackStage{ID: PackStageSnapshot, State: StateOK, Message: filesSentence("NeoDesk keeps the %s as %s, sealed, until the run ends.", len(snap), "it was", "they were")})
 	return true
 }
 
@@ -193,7 +193,7 @@ func (r *packRun) readBack(targets []*packTarget) bool {
 		}
 	}
 	if n > 0 {
-		r.add(PackStage{ID: PackStageReadBack, State: StateOK, Message: fmt.Sprintf("The manager has the %d files as NeoDesk sent them.", n)})
+		r.add(PackStage{ID: PackStageReadBack, State: StateOK, Message: filesSentence("The manager has the %s as NeoDesk sent %s.", n, "it", "them")})
 	}
 	return true
 }
@@ -378,7 +378,7 @@ func (r *packRun) declared(targets []*packTarget) (left, missing []string, ok bo
 		}
 	}
 	if len(gone) == 0 {
-		r.add(PackStage{ID: PackStageDeclare, State: StateOK, Message: fmt.Sprintf("The manager declares the %d lists the pack's rules use.", len(need))})
+		r.add(PackStage{ID: PackStageDeclare, State: StateOK, Message: fmt.Sprintf("The manager declares the %s the pack's rules use.", englishCount(len(need), "list", "lists"))})
 		return nil, nil, true
 	}
 	for _, t := range targets {

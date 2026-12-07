@@ -21943,7 +21943,7 @@
    "post": {
     "operationId": "wazuhCreate",
     "summary": "Connect a Wazuh server",
-    "description": "The API's and the indexer's addresses must be https:// and pass the integrations' address rule. The passwords are sealed with the integrations' key. Writes wazuh_connection_created to the audit log.",
+    "description": "The API's and the indexer's addresses must be https:// and pass the integrations' address rule. The passwords are sealed with the integrations' key. Agent sync and alert import start off unless enabled in the request. Writes wazuh_connection_created to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -22409,7 +22409,7 @@
      {
       "name": "linked",
       "in": "query",
-      "description": "yes: only linked agents; no: only agents without a device",
+      "description": "yes: only linked agents; no: only agents without a device, excluding the manager",
       "schema": {
        "type": "string",
        "enum": [
@@ -22899,7 +22899,7 @@
       }
      },
      "409": {
-      "description": "The device has another linked agent or the agent is linked already (code link_conflict), or Wazuh no longer lists the agent (code agent_gone). The agent or suggestion changed since the caller reviewed it (code wazuh_review_changed).",
+      "description": "The device has another linked agent or the agent is linked already (code link_conflict), Wazuh no longer lists the agent (code agent_gone), or the agent is the manager's own (code manager_agent). The agent or suggestion changed since the caller reviewed it (code wazuh_review_changed).",
       "content": {
        "application/json": {
         "schema": {
@@ -127061,7 +127061,7 @@
      },
      "agents_without_device_count": {
       "type": "integer",
-      "description": "Of those, the agents linked to no device"
+      "description": "Of those, the agents linked to no device, excluding the manager"
      },
      "active_count": {
       "type": "integer",
@@ -128576,7 +128576,7 @@
      },
      "agents_without_device_count": {
       "type": "integer",
-      "description": "Of those, the agents linked to no device"
+      "description": "Of those, the agents linked to no device, excluding the manager"
      },
      "active_count": {
       "type": "integer",
@@ -128668,7 +128668,7 @@
         },
         "outcome": {
          "type": "string",
-         "description": "confirmed or rejected; conflict: the device or the agent is linked meanwhile; not_found: no open suggestion of that pair; gone: Wazuh no longer lists the agent; not_visible: the device left the connection's scope; review_changed: the agent or suggestion changed since it was reviewed",
+         "description": "confirmed or rejected; conflict: the device or the agent is linked meanwhile; not_found: no open suggestion of that pair; gone: Wazuh no longer lists the agent; not_visible: the device left the connection's scope; review_changed: the agent or suggestion changed since it was reviewed; manager: the manager's own agent links to no device",
          "enum": [
           "confirmed",
           "rejected",
@@ -128676,7 +128676,8 @@
           "not_found",
           "gone",
           "not_visible",
-          "review_changed"
+          "review_changed",
+          "manager"
          ]
         }
        },
@@ -128756,7 +128757,7 @@
         "mac"
        ]
       },
-      "description": "Why: device_report (the device's own report names the agent, without the key NeoDesk issued for it), label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
+      "description": "Every reason that matched, strongest first: device_report (the device's own report names the agent, without the key NeoDesk issued for it), label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
      },
      "candidate_count": {
       "type": "integer",

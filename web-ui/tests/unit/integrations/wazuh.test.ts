@@ -1,5 +1,9 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { Connection, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
+import type { Connection, EventStatus, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
+import { wazuhDocsHref } from '#lib/integrations/wazuh/docs.ts';
+import { goConstants } from './go-constants.ts';
 import {
 	adminErrors,
 	connectionBody,
@@ -13,7 +17,34 @@ import {
 	fileConfig,
 	loginBody
 } from '#lib/integrations/wazuh/forms.ts';
-import { eventState, loopbackTone, pollLoopback, testDetails } from '#lib/integrations/wazuh/results.ts';
+import {
+	createdSetupObjects,
+	eventState,
+	eventsNotice,
+	indexPurpose,
+	loopbackDetail,
+	loopbackTone,
+	pollLoopback,
+	setupStepLabel,
+	stageLabel,
+	testDetails
+} from '#lib/integrations/wazuh/results.ts';
+
+const langDir = resolve(__dirname, '../../../../neodesk-server/console/static/files/lang');
+const languages = readdirSync(langDir)
+	.filter((name) => name.endsWith('.json'))
+	.map((file) => ({ file, strings: JSON.parse(readFileSync(resolve(langDir, file), 'utf8')) }));
+
+/** Each key has a text in every language the console ships */
+function expectInEveryLanguage(keys: readonly string[]) {
+	expect(languages).toHaveLength(26);
+	for (const { file, strings } of languages)
+		for (const key of new Set(keys)) {
+			const text = key.split('.').reduce((value, part) => value?.[part], strings);
+			expect(text, `${file}: ${key}`).toBeTypeOf('string');
+			expect(text.trim(), `${file}: ${key}`).not.toBe('');
+		}
+}
 
 const saved: Connection = {
 	id: 'wzc_a',
@@ -61,7 +92,8 @@ const check = (state: Loopback['state'], stage: Loopback['stage']): Loopback => 
 	state,
 	stage,
 	message: state,
-	delay_seconds: 0
+	delay_seconds: 0,
+	recent_neodesk_alerts: null
 });
 
 describe('Wazuh connection form', () => {
@@ -164,7 +196,178 @@ describe('Wazuh event settings', () => {
 	});
 });
 
+describe('Go constants read by these tests', () => {
+	it('reads a constant with a type or a comment after it', () => {
+		const go = [
+			'const (',
+			'\tStageAPILogin = "api.login"',
+			'\tStageAPIX     = "api.x" // a stage with a comment',
+			'\tStageTyped Stage = "api.typed"',
+			'\tOther = "no"',
+			')'
+		].join('\n');
+		expect(goConstants(go, 'Stage')).toEqual(['api.login', 'api.x', 'api.typed']);
+	});
+});
+
+describe('Wazuh roles for the manual setup', () => {
+	it('names what NeoDesk reads from every index pattern of the server in every language', () => {
+		// v4IndexPatterns in v4.go: a new pattern without its purpose shows only its name
+		const go = readFileSync(resolve(__dirname, '../../../../neodesk-server/console/wazuh/v4.go'), 'utf8');
+		const patterns = [...go.matchAll(/\{Pattern: "([^"]+)", Purpose:/g)].map(([, p]) => p);
+		expect(patterns).toContain('wazuh-alerts-*');
+		expect(Object.keys(indexPurpose).sort()).toEqual(patterns.sort());
+		expectInEveryLanguage(Object.values(indexPurpose));
+		expectInEveryLanguage(['wazuh.setup_docs']);
+	});
+
+	it('links the docs section on what the setup creates in the console language', () => {
+		expect(wazuhDocsHref('let-neodesk-create-the-users', 'de')).toBe(
+			'https://docs.neode.sk/de/operations/wazuh/#let-neodesk-create-the-users'
+		);
+		expect(wazuhDocsHref('let-neodesk-create-the-users', 'fr')).toBe(
+			'https://docs.neode.sk/operations/wazuh/#let-neodesk-create-the-users'
+		);
+	});
+});
+
+describe('Wazuh events notice', () => {
+	const status = (over: Partial<EventStatus>): EventStatus => ({
+		enabled: true,
+		mode: 'file',
+		state: 'unavailable',
+		reason: 'WAZUH_FILE_GID must be a nonnegative numeric group ID.',
+		last_loopback: null,
+		...over
+	});
+
+	it('keeps the server reason under the sentence when events are unavailable', () => {
+		expect(eventsNotice(status({}), false)).toEqual({
+			key: 'wazuh.events_unavailable',
+			reason: 'WAZUH_FILE_GID must be a nonnegative numeric group ID.'
+		});
+		expect(eventsNotice(status({ reason: ' ' }), false)).toEqual({
+			key: 'wazuh.events_unavailable',
+			reason: ''
+		});
+	});
+
+	it('says the orphaned connection, the request budget and the API mode in the console words alone', () => {
+		expect(eventsNotice(status({}), true)).toEqual({ key: 'wazuh.orphaned', reason: '' });
+		expect(eventsNotice(status({ mode: 'api' }), false)).toEqual({
+			key: 'wazuh.event_budget_unavailable',
+			reason: ''
+		});
+		expect(eventsNotice(status({ state: 'unsupported' }), false)).toEqual({
+			key: 'wazuh.mode_api_hint',
+			reason: ''
+		});
+		expect(eventsNotice(status({ state: 'ready' }), false)).toBeNull();
+	});
+});
+
 describe('Wazuh test results', () => {
+	it('labels every connection stage defined by the server in every shipped language', () => {
+		// Every Stage... constant of the server's Wazuh package names a stage
+		// a test can return; a new one without a label shows its raw id
+		const root = resolve(__dirname, '../../../../neodesk-server/console');
+		const pkg = resolve(root, 'wazuh');
+		const stages = readdirSync(pkg)
+			.filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'))
+			.flatMap((name) => goConstants(readFileSync(resolve(pkg, name), 'utf8'), 'Stage'))
+			.filter((id) => /^[a-z]+\.[a-z_]+$/.test(id));
+		expect(stages).toContain('api.role_scope');
+		expect(Object.keys(stageLabel).sort()).toEqual(stages.sort());
+		expectInEveryLanguage(Object.values(stageLabel));
+	});
+
+	it('names what each setup step worked on in the console words and keeps the object name', () => {
+		expect(setupStepLabel('policies of role neodesk-1a2b3c4d5e6f7a8b')).toEqual({
+			label: 'wazuh.setup_role_policies',
+			name: 'neodesk-1a2b3c4d5e6f7a8b'
+		});
+		expect(setupStepLabel('admin sign-in')).toEqual({ label: 'wazuh.setup_admin_login', name: '' });
+		expect(setupStepLabel('something new neodesk-x')).toEqual({ label: '', name: 'neodesk-x' });
+		// every kind the server's setup and delete name (v4.go)
+		const kinds = [
+			'admin sign-in',
+			'version',
+			'policies',
+			'roles',
+			'users',
+			'policy',
+			'role',
+			'user',
+			'role mapping',
+			'policies of role',
+			'other policies of role',
+			'role of user',
+			'other roles of user'
+		];
+		const labels = kinds.map((kind) => setupStepLabel(kind).label);
+		expect(labels.filter((label) => !label)).toEqual([]);
+		expectInEveryLanguage(labels);
+	});
+
+	it('lists the objects the setup made by name and marks the ones it was only about to make', () => {
+		const objects = createdSetupObjects({
+			api: {
+				policies: [{ name: 'neodesk-a-agents' }],
+				role: { name: 'neodesk-a' },
+				user: { name: 'neodesk-a', pending: true }
+			},
+			indexer: { role: { name: 'neodesk-a' }, user: { name: 'neodesk-a' }, mapping: { name: 'neodesk-a' } }
+		});
+		expect(
+			objects.map(
+				({ target, label, name, pending }) => `${target} ${label} ${name}${pending ? ' pending' : ''}`
+			)
+		).toEqual([
+			'api wazuh.setup_policy neodesk-a-agents',
+			'api wazuh.setup_role neodesk-a',
+			'api wazuh.setup_user neodesk-a pending',
+			'indexer wazuh.setup_role neodesk-a',
+			'indexer wazuh.setup_user neodesk-a',
+			'indexer wazuh.setup_role_mapping neodesk-a'
+		]);
+		expect(JSON.stringify(objects)).not.toMatch(/password/i);
+		expectInEveryLanguage([...objects.map(({ label }) => label), 'wazuh.object_pending']);
+	});
+
+	it('says the arrival check in the console words, never the server message', () => {
+		const target = (state: Loopback['state'], recent: boolean | null = null): EventStatus => ({
+			enabled: true,
+			mode: 'api',
+			state: 'ready',
+			reason: '',
+			last_loopback: {
+				state,
+				stage: 'pipeline',
+				message: 'English from the server.',
+				delay_seconds: 1,
+				recent_neodesk_alerts: recent
+			}
+		});
+		expect(loopbackDetail(target('found'))).toEqual(['wazuh.loopback_detail_found']);
+		expect(loopbackDetail(target('not_found', true))).toEqual([
+			'wazuh.loopback_detail_api',
+			'wazuh.loopback_detail_threshold',
+			'wazuh.loopback_detail_recent_alerts'
+		]);
+		expect(loopbackDetail(target('not_found', false)).at(-1)).toBe('wazuh.loopback_detail_no_recent_alerts');
+		expect(loopbackDetail(target('not_found'))).toHaveLength(2);
+		expect(loopbackDetail(target('pending'))).toEqual([]);
+		const keys = (['found', 'not_checked', 'not_sent', 'indexer_unreadable', 'pending'] as const).flatMap(
+			(state) => loopbackDetail(target(state))
+		);
+		for (const mode of ['file', 'api', 'syslog'] as const)
+			keys.push(
+				...loopbackDetail({ ...target('not_found', true), mode }),
+				'wazuh.loopback_detail_no_recent_alerts'
+			);
+		expectInEveryLanguage(keys);
+	});
+
 	it('keeps stage order, warning text, denied resources and hidden counts', () => {
 		const result: TestResult = {
 			ok: false,

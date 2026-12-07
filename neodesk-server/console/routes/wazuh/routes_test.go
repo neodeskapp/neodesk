@@ -129,7 +129,8 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 		a := w.As("admin")
 		const password = "Wazuh-Api-s3cr3t."
 		body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "indexer_url": srv.URL, "ca_certs": caOf(srv),
-			"api_user": "neodesk", "indexer_user": "neodesk", "api_password": password, "indexer_password": password})
+			"api_user": "neodesk", "indexer_user": "neodesk", "api_password": password, "indexer_password": password,
+			"sync": map[string]bool{"agents": true}})
 		var made view
 		data(t, a.Do("POST", base, string(body)), &made)
 		if !strings.HasPrefix(made.ID, "wzc_") || made.APIPassword != integrations.Mask || made.IndexerPassword != integrations.Mask ||

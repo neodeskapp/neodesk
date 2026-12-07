@@ -12,6 +12,7 @@
 	import { tick } from 'svelte';
 	import type { FieldDef } from '#lib/api/deviceFieldList.ts';
 	import { checkCondition, parseYesNo, type FieldCondition, type FieldOp } from '#lib/devices/fields.ts';
+	import { fieldChoiceLabel, fieldLabel } from '#lib/devicefields/words.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -117,7 +118,8 @@
 		const f = fields.find((x) => x.key === c.key);
 		let value = c.value.trim();
 		if (f?.type === 'yesno') value = parseYesNo(value) ? t('common.yes') : t('common.no');
-		const vars = { field: f?.label ?? c.key, value };
+		else if (f) value = fieldChoiceLabel(f, value);
+		const vars = { field: f ? fieldLabel(f) : c.key, value };
 		return {
 			contains: t('customfields.cond_contains', vars),
 			eq: t('customfields.cond_eq', vars),
@@ -169,13 +171,18 @@
 
 	$effect(() => () => release?.());
 
-	const fieldOptions = $derived(fields.map((f) => ({ value: f.key, label: f.label })));
+	const fieldOptions = $derived(fields.map((f) => ({ value: f.key, label: fieldLabel(f) })));
 	const pickOptions = $derived(picks.map((p) => ({ value: p, label: pickLabel(p) })));
 	const yesNoOptions = $derived([
 		{ value: 'yes', label: t('common.yes') },
 		{ value: 'no', label: t('common.no') }
 	]);
-	const choiceOptions = $derived((field?.choices ?? []).map((c) => ({ value: c.label, label: c.label })));
+	const choiceOptions = $derived(
+		(field?.choices ?? []).map((c) => ({
+			value: c.label,
+			label: field ? fieldChoiceLabel(field, c.label) : c.label
+		}))
+	);
 	const inputType = $derived(field?.type === 'number' ? 'number' : field?.type === 'date' ? 'date' : 'text');
 </script>
 

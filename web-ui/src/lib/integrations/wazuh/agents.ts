@@ -74,6 +74,23 @@ export function coverageItems(c: AgentCoverage) {
 
 export type CoverageItem = keyof ReturnType<typeof coverageItems>;
 
+/**
+ * A count sentence split at its number, so a widget can set the number
+ * apart: lead is true when the sentence starts with the number ("3 agents
+ * without a device"); a language that puts it later keeps the sentence in
+ * one piece around it.
+ */
+export function countParts(text: string, number: string) {
+	const at = number ? text.indexOf(number) : -1;
+	if (at < 0) return { before: text, number: '', after: '', lead: false };
+	return {
+		before: text.slice(0, at),
+		number,
+		after: text.slice(at + number.length),
+		lead: text.slice(0, at).trim() === ''
+	};
+}
+
 export function coverageHref(id: string, item: CoverageItem): string {
 	return agentsHref(id, item === 'without_agent' ? { view: 'devices' } : coverageFilters[item]);
 }
@@ -96,10 +113,19 @@ export function conflictingSuggestions(rows: readonly SuggestionPair[]): Set<str
 	);
 }
 
-export function suggestionReason(reasons: readonly string[]): string {
-	if (reasons.includes('label')) return 'label';
-	const name = ['neodesk_name', 'host_name', 'short_name'].find((reason) => reasons.includes(reason));
-	return name ? `${name}${reasons.includes('address') ? '_address' : ''}` : 'unknown';
+const evidence = [
+	'device_report',
+	'label',
+	'neodesk_name',
+	'host_name',
+	'short_name',
+	'address',
+	'mac'
+] as const;
+
+export function suggestionReasons(reasons: readonly string[]): readonly string[] {
+	const known = evidence.filter((reason) => reasons.includes(reason));
+	return known.length ? known : ['unknown'];
 }
 
 /** Each submitted pair has its own outcome, even when another pair conflicted. */

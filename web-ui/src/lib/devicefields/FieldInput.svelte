@@ -10,6 +10,7 @@
   when the field is not required.
 -->
 <script lang="ts">
+	import type { FieldDef } from '#lib/api/deviceFields.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -17,10 +18,12 @@
 	import Select, { type SelectOption } from '#lib/ui/Select.svelte';
 	import Switch from '#lib/ui/Switch.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
+	import { fieldChoiceLabel, fieldLabel } from './words.ts';
 	import type { FieldLike, Limits, ValueInput } from './model.ts';
 
 	interface Props {
-		field: Pick<FieldLike, 'type' | 'multiple' | 'choices' | 'label'>;
+		field: Pick<FieldLike, 'type' | 'multiple' | 'choices' | 'label'> &
+			Partial<Pick<FieldDef, 'key' | 'kept_by'>>;
 		value: ValueInput;
 		limits: Pick<Limits, 'text' | 'value'>;
 		id: string;
@@ -49,7 +52,7 @@
 
 	const options = $derived<SelectOption[]>([
 		{ value: '', label: tf('customfields.not_set', 'Not set'), disabled: !!required && text !== '' },
-		...field.choices.map((c) => ({ value: c.label, label: c.label }))
+		...field.choices.map((c) => ({ value: c.label, label: fieldChoiceLabel(field, c.label) }))
 	]);
 
 	function toggle(label: string, on: boolean) {
@@ -129,10 +132,10 @@
 		{/if}
 	</div>
 {:else if field.type === 'choice' && field.multiple}
-	<div class="choices" {id} role="group" aria-describedby={describedby} aria-label={field.label}>
+	<div class="choices" {id} role="group" aria-describedby={describedby} aria-label={fieldLabel(field)}>
 		{#each field.choices as c (c.id)}
 			<Checkbox
-				label={c.label}
+				label={fieldChoiceLabel(field, c.label)}
 				inline
 				{disabled}
 				bind:checked={() => list.includes(c.label), (on) => toggle(c.label, on)}

@@ -10,6 +10,7 @@
 	import LoginFields from './LoginFields.svelte';
 	import SetupSteps from './SetupSteps.svelte';
 	import { adminErrors, emptyLogins, fieldForError, loginBody, ownsObjects, sides } from './forms.ts';
+	import { setupStepLabel } from './results.ts';
 
 	let {
 		connection,
@@ -69,12 +70,25 @@
 >
 	<div class="result" aria-live="polite">
 		{#if result}
-			<Notice tone={result.deleted ? 'ok' : 'danger'} message={result.error || t('wazuh.deleted')} />
+			<Notice
+				tone={result.deleted ? 'ok' : 'danger'}
+				lang={result.error ? 'en' : undefined}
+				message={result.error || t('wazuh.deleted')}
+			/>
 			<SetupSteps steps={result.steps} />
 			{#if result.left_in_wazuh.length}
 				<h3>{t('wazuh.left_in_wazuh')}</h3>
 				<ul>
-					{#each result.left_in_wazuh as item, i (i)}<li><code>{item}</code></li>{/each}
+					{#each result.left_in_wazuh as item, i (i)}
+						{@const side = sides.find((side) => item.startsWith(side + ' '))}
+						{@const subject = setupStepLabel(side ? item.slice(side.length + 1) : item)}
+						<li>
+							{#if side && subject.label}
+								<span class="side">{t(`wazuh.side_${side}`)}</span>
+								{t(subject.label)} <code>{subject.name}</code>
+							{:else}<code>{item}</code>{/if}
+						</li>
+					{/each}
 				</ul>
 			{/if}
 		{/if}
@@ -136,5 +150,12 @@
 	}
 	ul {
 		padding-inline-start: var(--space-5);
+	}
+	/* The side (API or indexer) is a column of its own, not part of the sentence */
+	.side {
+		display: inline-block;
+		min-width: 6em;
+		margin-inline-end: var(--space-2);
+		color: var(--text-muted);
 	}
 </style>

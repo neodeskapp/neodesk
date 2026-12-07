@@ -479,7 +479,10 @@ const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
  * forms ("vor 1 Tag", "vor 2 Tagen"), and in full words so it also ends a
  * sentence.
  */
-export function formatRelative(value: unknown, o: { empty?: string; now?: number } = {}): string {
+export function formatRelative(
+	value: unknown,
+	o: { empty?: string; now?: number; locale?: string } = {}
+): string {
 	const date = parseDate(value);
 	if (!date) return o.empty ?? '-';
 	const ago = (o.now ?? Date.now()) - date.getTime();
@@ -491,7 +494,7 @@ export function formatRelative(value: unknown, o: { empty?: string; now?: number
 	if (days >= 7) return formatDate(date);
 	const [count, unit]: [number, Intl.RelativeTimeFormatUnit] =
 		minutes < 60 ? [minutes, 'minute'] : hours < 24 ? [hours, 'hour'] : [days, 'day'];
-	const locale = formatLocale();
+	const locale = o.locale ?? formatLocale();
 	let fmt = relativeFormats.get(locale);
 	if (!fmt) {
 		fmt = new Intl.RelativeTimeFormat(locale, { style: 'long' });

@@ -77,7 +77,7 @@ var sameInLanguage = map[string]map[string]bool{
 		workflow workflows`),
 	"nb": wordSet(`status system type start filter info database format adapter administrator agent app
 		container cyan disk for full gateway gradient header indigo media mine node normal
-		obsidian pause person program region send signal slug standard team test transport`),
+		obsidian pause person policy program region send signal slug standard team test transport`),
 	"pl": wordSet(`status system folder operator alert transport format administrator monitoring start auto
 		link agent gradient program region separator tag test`),
 	"cs": wordSet(`text server role monitoring interval agent bearer disk docker-compose export heartbeat
@@ -92,7 +92,7 @@ var sameInLanguage = map[string]map[string]bool{
 	"it": wordSet(`password account backup database app audio client computer console container debug
 		desktop directory file gateway header layout link log media output passkey report reset
 		slide standard system tag team tooltip workflow`),
-	"es": wordSet(`general actor audio color companions error experimental local manual normal`),
+	"es": wordSet(`general actor audio color companions error experimental local manual normal roles`),
 	"tr": wordSet(`platform disk normal program test`),
 	"hu": wordSet(`platform adapter program`),
 	"ar": wordSet(`shell`),

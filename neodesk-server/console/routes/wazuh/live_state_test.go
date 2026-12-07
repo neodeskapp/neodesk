@@ -36,8 +36,8 @@ func TestLiveDeviceState(t *testing.T) {
 	}
 	w := routetest.New(t, routetest.Options{DB: db, API: api})
 	a := w.As("admin")
-	body, _ := json.Marshal(map[string]string{"name": "Device state " + version.String(), "api_url": env["WAZUH_API_URL"],
-		"indexer_url": env["WAZUH_INDEXER_URL"], "ca_certs": env["CA"]})
+	body, _ := json.Marshal(map[string]any{"name": "Device state " + version.String(), "api_url": env["WAZUH_API_URL"],
+		"indexer_url": env["WAZUH_INDEXER_URL"], "ca_certs": env["CA"], "sync": map[string]bool{"agents": true}})
 	var made struct {
 		ID string `json:"id"`
 	}

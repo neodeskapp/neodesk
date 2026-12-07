@@ -5,8 +5,7 @@
 	import DeviceStateList from '#lib/integrations/wazuh/DeviceStateList.svelte';
 	import { stillLinked } from '#lib/integrations/wazuh/device-state.ts';
 	import type { DeviceAgents } from '#lib/api/wazuh.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import AgentStatus from '#lib/integrations/wazuh/AgentStatus.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import { agentsHref, wazuhDashboardHref } from '#lib/integrations/wazuh/agents.ts';
@@ -95,7 +94,11 @@
 				{agent.version || '—'}
 				{#if agent.outdated}<span class="version-note">{t('wazuh_agents.older')}</span>{/if}
 			{/snippet}
-			{#snippet contact()}<Time value={agent.last_keepalive_at || null} seconds />{/snippet}
+			{#snippet contact()}<Time
+					value={agent.last_keepalive_at || null}
+					relativeLocale={i18n.lang}
+					seconds
+				/>{/snippet}
 			{#snippet linked()}
 				{t(`wazuh_agents.link_${agent.link_kind}`)}
 				{#if agent.linked_by}<span class="version-note"
@@ -105,7 +108,11 @@
 			{#snippet groups()}
 				<span class="truncate" title={agent.groups.join(', ')}>
 					{agent.groups.slice(0, 2).join(', ') || '—'}{#if agent.groups.length > 2}
-						{t('customfields.tags_more_values', { count: formatNumber(agent.groups.length - 2) })}{/if}
+						{tn(
+							'customfields.tags_more_values',
+							'customfields.tags_more_values',
+							agent.groups.length - 2
+						)}{/if}
 				</span>
 			{/snippet}
 			<section class="agent-details">

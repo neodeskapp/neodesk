@@ -10,7 +10,7 @@
 		type Connection
 	} from '#lib/api/wazuh.ts';
 	import { formatList, formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -189,7 +189,12 @@
 			void save();
 		}}
 	>
-		<Switch label={t('wazuh_agents.sync')} bind:checked={enabled} {disabled} />
+		<Switch
+			label={t('wazuh_agents.sync')}
+			hint={t('wazuh_agents.sync_help')}
+			bind:checked={enabled}
+			{disabled}
+		/>
 		<Field label={t('wazuh_agents.agent_group')} hint={t('wazuh_agents.agent_group_help')} width="medium">
 			{#snippet children(f)}<Input {...f} bind:value={group} {disabled} />{/snippet}
 		</Field>
@@ -204,14 +209,14 @@
 			<p>
 				<strong>{t('wazuh_agents.last_sync')}</strong>&nbsp;
 				{#if coverage.last_sync_at}
-					<Time value={coverage.last_sync_at} seconds /> · {t(
+					<Time value={coverage.last_sync_at} relativeLocale={i18n.lang} seconds /> · {t(
 						`wazuh_agents.sync_${coverage.last_sync_error ? 'failed' : coverage.last_sync_complete ? 'complete' : 'partial'}`
 					)}
 				{:else}{t('wazuh_agents.sync_never')}{/if}
 			</p>
-			{#if coverage.last_sync_error}<Notice tone="danger" message={coverage.last_sync_error} />{/if}
+			{#if coverage.last_sync_error}<Notice tone="danger" lang="en" message={coverage.last_sync_error} />{/if}
 			{#if coverage.last_sync_notes.length}
-				<ul>
+				<ul lang="en">
 					{#each coverage.last_sync_notes as note, index (index)}<li>{note}</li>{/each}
 				</ul>
 			{/if}
@@ -236,14 +241,15 @@
 	{#if counts}
 		<ul class="coverage">
 			{#each metrics as metric (metric)}
+				{@const count = tn(
+					`wazuh_agents.count_${metric}_one`,
+					`wazuh_agents.count_${metric}_many`,
+					counts[metric]
+				)}
 				<li>
 					{#if metric !== 'without_agent' || canListScopedDevices(saved, can)}
-						<a href={link(coverageHref(saved.id, metric))}
-							><strong>{formatNumber(counts[metric])}</strong>&nbsp;{t(`wazuh_agents.coverage_${metric}`)}</a
-						>
-					{:else}<strong>{formatNumber(counts[metric])}</strong>&nbsp;{t(
-							`wazuh_agents.coverage_${metric}`
-						)}{/if}
+						<a href={link(coverageHref(saved.id, metric))}>{count}</a>
+					{:else}{count}{/if}
 				</li>
 			{/each}
 		</ul>

@@ -8,6 +8,7 @@
 <script lang="ts">
 	import { bulkSetField, type FieldDef } from '#lib/api/deviceFieldList.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
+	import { fieldChoiceLabel, fieldLabel } from '#lib/devicefields/words.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -83,8 +84,13 @@
 		}
 	});
 
-	const fieldOptions = $derived(fields.map((f) => ({ value: f.key, label: f.label })));
-	const choiceOptions = $derived((field?.choices ?? []).map((c) => ({ value: c.label, label: c.label })));
+	const fieldOptions = $derived(fields.map((f) => ({ value: f.key, label: fieldLabel(f) })));
+	const choiceOptions = $derived(
+		(field?.choices ?? []).map((c) => ({
+			value: c.label,
+			label: field ? fieldChoiceLabel(field, c.label) : c.label
+		}))
+	);
 	const yesNoOptions = $derived([
 		{ value: 'true', label: t('common.yes') },
 		{ value: 'false', label: t('common.no') }
@@ -117,7 +123,7 @@
 						<span class="label" id="{uid}-choices">{t('customfields.list_value')}</span>
 						{#each field.choices as c (c.id)}
 							<Checkbox
-								label={c.label}
+								label={fieldChoiceLabel(field, c.label)}
 								checked={picked.includes(c.label)}
 								onchange={(e) => toggle(c.label, (e.currentTarget as HTMLInputElement).checked)}
 							/>

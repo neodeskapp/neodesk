@@ -21,6 +21,8 @@
 	import PackSection from './PackSection.svelte';
 	import TestDetails from './TestDetails.svelte';
 	import StateSyncSection from './StateSyncSection.svelte';
+	import { sides } from './forms.ts';
+	import { createdSetupObjects } from './results.ts';
 
 	let {
 		id,
@@ -120,6 +122,8 @@
 		return new URL(address).protocol === 'https:' ? address : null;
 	});
 
+	const setupObjects = $derived(connection ? createdSetupObjects(connection.setup_objects) : []);
+
 	const scopeName = $derived(
 		connection?.scope === 'server'
 			? t('recordings.scope_server')
@@ -167,6 +171,28 @@
 				</div>
 			{/if}
 		</div>
+
+		{#if setupObjects.length}
+			<FormSection title={t('wazuh.created_objects')}>
+				{#each sides as side (side)}
+					{@const objects = setupObjects.filter((o) => o.target === side)}
+					{#if objects.length}
+						<div class="objects">
+							<h4 id="wazuh-objects-{side}">{t(`wazuh.side_${side}`)}</h4>
+							<dl class="facts" aria-labelledby="wazuh-objects-{side}">
+								{#each objects as o, i (i)}
+									<dt>{t(o.label)}</dt>
+									<dd>
+										<code>{o.name}</code>
+										{#if o.pending}<span class="pending">{t('wazuh.object_pending')}</span>{/if}
+									</dd>
+								{/each}
+							</dl>
+						</div>
+					{/if}
+				{/each}
+			</FormSection>
+		{/if}
 
 		<FormSection title={t('wazuh.test_title')} id="wazuh-test">
 			<div>
@@ -247,5 +273,17 @@
 	}
 	p {
 		margin: 0;
+	}
+	.objects {
+		display: grid;
+		gap: var(--space-1);
+		overflow-wrap: anywhere;
+	}
+	.objects h4 {
+		margin: 0;
+	}
+	.pending {
+		margin-inline-start: var(--space-2);
+		color: var(--text-muted);
 	}
 </style>

@@ -210,6 +210,7 @@
 				<FormSection title={t('wazuh.setup_result')}>
 					<Notice
 						tone={setup.ok ? 'ok' : 'danger'}
+						lang={setup.error ? 'en' : undefined}
 						message={setup.error || t(setup.ok ? 'wazuh.setup_ok' : 'wazuh.setup_failed')}
 					/>
 					{#if setup.collision}<p class="note">{t('wazuh.collision_help')}</p>{/if}

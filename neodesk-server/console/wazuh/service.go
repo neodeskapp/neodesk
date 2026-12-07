@@ -667,8 +667,8 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection,
 	now := s.o.Now().UnixMilli()
 	c := &Connection{
 		ID: "wzc_" + uuid.NewString(), Scope: ScopeServer, Enabled: true, MinLevel: 7, Budget: DefaultBudget, PackBase: pack.DefaultBase,
-		// The alert import starts only when someone switches it on
-		Sync:      SyncSwitches{Agents: true, Vulnerabilities: true, SCA: true, Inventory: true},
+		// The agents sync and the alert import start only when someone switches them on
+		Sync:      SyncSwitches{Vulnerabilities: true, SCA: true, Inventory: true},
 		Revision:  1,
 		CreatedBy: by, CreatedMS: now, UpdatedMS: now,
 	}

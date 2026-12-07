@@ -148,7 +148,7 @@ func newAlertFleet(t *testing.T, db *store.DB, scope, org string) *alertFleet {
 	t.Helper()
 	fl := newFleet(t, db)
 	in := Input{Name: ptr("Wazuh " + scope + org), APIURL: ptr("https://wazuh.example.org:55000"), Scope: ptr(scope),
-		IndexerURL: ptr("https://wazuh.example.org:9200"), IndexerUser: ptr("neodesk"), IndexerPassword: ptr("Idx-Secr3t.")}
+		IndexerURL: ptr("https://wazuh.example.org:9200"), IndexerUser: ptr("neodesk"), IndexerPassword: ptr("Idx-Secr3t."), Sync: syncAgents(true)}
 	if org != "" {
 		in.OrgID = ptr(org)
 	}

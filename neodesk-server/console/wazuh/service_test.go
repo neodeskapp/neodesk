@@ -35,7 +35,7 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 		}
 		if !strings.HasPrefix(c.ID, "wzc_") || c.Scope != ScopeServer || c.OrgID != "" || !c.Enabled || c.MinLevel != 7 || c.Budget != 30 ||
 			c.APIUser != "ops" || c.IndexerUser != "" || c.APIURL != "https://wazuh.example.org:55000" || c.Revision != 1 ||
-			c.Sync != (SyncSwitches{true, false, true, true, true}) || c.CreatedBy != "admin" {
+			c.Sync != (SyncSwitches{false, false, true, true, true}) || c.CreatedBy != "admin" {
 			t.Errorf("created: %+v", c)
 		}
 		for _, sealed := range []string{c.APIPasswordSealed, c.IndexerPasswordSealed} {
@@ -60,11 +60,11 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 				Vulnerabilities *bool `json:"vulnerabilities"`
 				SCA             *bool `json:"sca"`
 				Inventory       *bool `json:"inventory"`
-			}{Inventory: ptr(false)}})
+			}{Agents: ptr(true)}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if strings.Join(changed, ",") != "dashboard_url,indexer_password,min_level,request_budget_count,sync.inventory" || after.Revision != 2 {
+		if strings.Join(changed, ",") != "dashboard_url,indexer_password,min_level,request_budget_count,sync.agents" || after.Revision != 2 {
 			t.Errorf("changed: %v, revision %d", changed, after.Revision)
 		}
 		loaded, err := s.Connection(ctx, c.ID)
@@ -72,7 +72,7 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 			t.Fatal(err)
 		}
 		if loaded.APIPasswordSealed != c.APIPasswordSealed || loaded.IndexerPasswordSealed != "" || loaded.MinLevel != 10 ||
-			loaded.Budget != 60 || loaded.Sync.Inventory || !loaded.Sync.Agents || loaded.DashboardURL != "https://dash.example.org" ||
+			loaded.Budget != 60 || !loaded.Sync.Inventory || !loaded.Sync.Agents || loaded.DashboardURL != "https://dash.example.org" ||
 			loaded.Revision != after.Revision || loaded.UpdatedMS != after.UpdatedMS {
 			t.Errorf("loaded: %+v", loaded)
 		}
@@ -328,4 +328,48 @@ func TestConnectionSettingsAreChecked(t *testing.T) {
 	if _, err := s.Create(t.Context(), in, "x"); err != integrations.ErrNoKey {
 		t.Errorf("without a key: %v", err)
 	}
+}
+
+func TestAgentSyncIsOffForNewConnectionsAndKeptOnUpgrade(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		s := testService(t, db)
+		ctx := t.Context()
+		if _, err := db.Exec(ctx, `INSERT INTO wazuh_connections (id, name, api_url, created_ms, updated_ms)
+			VALUES ('store-default', 'Wazuh', 'https://wazuh.example.org', 0, 0)`); err != nil {
+			t.Fatal(err)
+		}
+		c, err := s.Connection(ctx, "store-default")
+		if err != nil || c.Sync.Agents || c.Sync.Alerts {
+			t.Fatalf("store defaults: %+v, %v", c, err)
+		}
+		// An install from before this version: the table made with the old
+		// defaults (sync_agents and sync_alerts 1) and a connection in it
+		old := tables[0]
+		oldDDL := strings.NewReplacer("sync_agents INTEGER NOT NULL DEFAULT 0", "sync_agents INTEGER NOT NULL DEFAULT 1",
+			"sync_alerts INTEGER NOT NULL DEFAULT 0", "sync_alerts INTEGER NOT NULL DEFAULT 1").Replace(db.Pick(old.sqlite, old.postgres))
+		if oldDDL == db.Pick(old.sqlite, old.postgres) {
+			t.Fatal("the old defaults are no longer in the table's DDL")
+		}
+		for _, q := range []string{db.Pick(`DROP TABLE wazuh_connections`, `DROP TABLE wazuh_connections CASCADE`), oldDDL,
+			`INSERT INTO wazuh_connections (id, name, api_url, created_ms, updated_ms) VALUES ('before-upgrade', 'Wazuh', 'https://wazuh.example.org', 0, 0)`} {
+			if _, err := db.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		// The existing connection keeps its switch; a new one starts off
+		// although the old table's default is still 1
+		made, err := s.Create(ctx, Input{Name: ptr("After"), APIURL: ptr("https://wazuh.example.org:55000")}, "admin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for id, on := range map[string]bool{"before-upgrade": true, made.ID: false} {
+			c, err := s.Connection(ctx, id)
+			if err != nil || c.Sync.Agents != on {
+				t.Errorf("after the upgrade, %s: %+v, %v", id, c, err)
+			}
+		}
+	})
 }
