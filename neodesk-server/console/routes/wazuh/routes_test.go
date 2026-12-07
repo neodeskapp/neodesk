@@ -129,7 +129,8 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 		a := w.As("admin")
 		const password = "Wazuh-Api-s3cr3t."
 		body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "indexer_url": srv.URL, "ca_certs": caOf(srv),
-			"api_user": "neodesk", "indexer_user": "neodesk", "api_password": password, "indexer_password": password})
+			"api_user": "neodesk", "indexer_user": "neodesk", "api_password": password, "indexer_password": password,
+			"sync": map[string]bool{"agents": true}})
 		var made view
 		data(t, a.Do("POST", base, string(body)), &made)
 		if !strings.HasPrefix(made.ID, "wzc_") || made.APIPassword != integrations.Mask || made.IndexerPassword != integrations.Mask ||
@@ -177,7 +178,7 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 		// peers table. A tested connection still reports its sync coverage.
 		for _, kind := range []string{core.SyncVulnerabilities, core.SyncSCA, core.SyncInventory} {
 			stage := got.StateSync[kind]
-			if stage.State != "sync_disabled" || stage.StateAgentCount == nil || *stage.StateAgentCount != 0 ||
+			if stage.State != "awaiting_sync" || stage.StateAgentCount == nil || *stage.StateAgentCount != 0 ||
 				stage.WaitingAgentCount == nil || *stage.WaitingAgentCount != 0 {
 				t.Errorf("%s coverage without peers: %+v", kind, stage)
 			}
