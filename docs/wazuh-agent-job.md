@@ -69,7 +69,7 @@ device signed; a heartbeat without one gets no commands. Instead of
 | `packages[].size` | Optional, bytes. The download stops above it, and above 200 MiB in any case. |
 | `labels` | Exactly the three keys shown. Values up to 256 characters, no control characters and none of `<>&"'`; `neodesk.url` is empty or `https://`. |
 | `audit_file` | Whether the block reads the device audit file (part E). |
-| `take_over` | Optional, `false` when missing. Whether `ensure` may take over an agent NeoDesk doesn't manage (part C4). This version's server never sends it. |
+| `take_over` | Optional, `false` when missing. Reserved for taking over an agent NeoDesk doesn't manage (part C4). This version parses it and ignores it: there is no take-over yet, and the server never sends it. |
 | `enrolment` | Only in `ensure`, only in the sealed answer. `agent_id` is `[0-9]{3,9}`, `agent_name` `[A-Za-z0-9_.-]{1,128}`, `key` 64 hex digits. An `ensure` without it is refused (`enrolment_missing`). |
 
 `timeout_seconds` bounds the whole job (10 to 3600; the server sends 900).
@@ -99,15 +99,25 @@ one link, at most a few KiB, replaced by an exclusive new file and a
 rename):
 
 ```json
-{"v": 1, "connection": "8c0f3a51e2d94b7c", "agent_id": "017", "key_fp": "<64 hex digits>"}
+{"v": 1, "connection": "8c0f3a51e2d94b7c", "manager_address": "wazuh.example.com",
+ "manager_port": 1514, "agent_id": "017", "key_fp": "<64 hex digits>",
+ "block": "<64 hex digits>", "installed": true}
 ```
 
-The client writes it right after it installed the agent where there was
-none (with an empty `agent_id` and `key_fp`: NeoDesk installed it and
-hasn't enrolled it yet), and after it wrote `client.keys` for a job. The
-agent counts as NeoDesk's when the file exists and the agent's
-`client.keys` holds the agent id and a key with the fingerprint it names
-(an empty or missing `client.keys` for the empty values).
+| Member | Meaning |
+|---|---|
+| `connection` | The job's `connection`. |
+| `manager_address`, `manager_port` | The job's `manager.address` and `manager.port`. |
+| `agent_id`, `key_fp` | The registration: the enrolment's agent id and the fingerprint of its key. |
+| `block` | The digest of NeoDesk's block as written: SHA-256, in lower-case hex, of the block's text from the first byte of its begin line to the end of its end line with that line's break. |
+| `installed` | `true`: the install finished. |
+
+The client writes it only when an `ensure` finished: the agent is
+connected with this job's block and key. A record that lacks a member, has
+an empty or invalid one, or doesn't say `installed: true` proves nothing:
+the client treats it as no record and removes it when an `ensure` fails.
+The agent counts as NeoDesk's when the record is valid and the agent's
+`client.keys` holds its agent id and a key with its fingerprint.
 
 ## The key's fingerprint
 
@@ -125,14 +135,17 @@ copy after hashing).
    `permission_denied`, code `not_elevated`; on Windows and macOS status
    `unsupported`, code `unsupported_os`.
 2. Reads the agent as `report` does, and NeoDesk's state. When an agent is
-   there (its folder or its package) and NeoDesk's state is missing:
-   status `error`, code `agent_not_managed`, nothing changed. When the
-   state names another connection, or the agent's `client.keys` holds
-   another agent id or a key with another fingerprint than the state names:
-   code `agent_managed_elsewhere`, nothing changed. With `take_over: true`
-   neither refuses. An installed agent whose version can't be read is
-   refused with `version_unreadable` before anything is installed, so no
-   install can downgrade it.
+   there (its folder or its package) and NeoDesk has no valid record of a
+   finished install: status `error`, code `agent_not_managed`, nothing
+   changed. When the record names another connection, another manager
+   (address or port) or another registration (agent id or key fingerprint)
+   than the job, or the agent's `client.keys` holds another agent id or a
+   key with another fingerprint than the record: code
+   `agent_managed_elsewhere`, nothing changed. A connection pointed at
+   another manager is such a case. `take_over` changes none of this. An
+   installed agent whose version can't be read is refused with
+   `version_unreadable` before anything is installed, so no install can
+   downgrade it.
 3. Picks the package. Refuses one above `manager.version`
    (`package_newer_than_manager`) and an installed agent above it
    (`agent_newer_than_manager`). Installs when the agent is missing or older
@@ -153,23 +166,26 @@ copy after hashing).
 7. Writes `client.keys` as the single line
    `<agent_id> <agent_name> any <key>`. When the file holds that line
    already, with its fixed owner and mode, nothing is written.
-8. Writes NeoDesk's state with the connection, the agent id and the key's
-   fingerprint.
-9. Starts the service (`wazuh-agent` through systemd, else
+8. Starts the service (`wazuh-agent` through systemd, else
    `wazuh-control`), restarting it when the block or the keys changed.
-10. Waits up to 90 seconds (within the job's time) for `status='connected'`
-    in the agent's state file `wazuh-agentd.state`, counted only from a
-    state file written after this run started or restarted the service
-    (after the job started when it didn't touch the service). Not
-    connected by then: status `error`, code `not_connected`, with the
-    report.
+9. Waits up to 90 seconds (within the job's time) for `status='connected'`
+   in the agent's state file `wazuh-agentd.state`, counted only from a
+   state file written after this run started or restarted the service
+   (after the job started when it didn't touch the service). Not
+   connected by then: status `error`, code `not_connected`, with the
+   report.
+10. Writes NeoDesk's state: the connection, the manager, the registration,
+    the block's digest and `installed: true`.
 
 A second `ensure` with the same job changes nothing: the result has an
 empty `changes` list. A refusal changes nothing. A failure after the
-first write (a write, the service, `not_connected`) puts the earlier
-`ossec.conf`, `client.keys` and NeoDesk's state back and restarts the
-service when this run had restarted it; a package this run installed
-stays, with NeoDesk's state naming it as NeoDesk's.
+first write (a write, the service, `not_connected`, the state) puts the
+earlier `ossec.conf` and `client.keys` back and restarts the service when
+this run had restarted it. Each file is put back only while it is still
+the file this job wrote; a file that can't be put back ends the job with
+code `rollback_failed` (status `error`), whose sentence names the file. A
+package this run installed stays; with no record of a finished install
+the next `ensure` answers `agent_not_managed` for it.
 
 ### Files in the agent's folder
 
@@ -183,12 +199,25 @@ Wazuh's own account (`wazuh:wazuh` 0770):
   `O_NONBLOCK`, takes only a regular file with one link, and reads a
   bounded amount: at most 1 MiB of `ossec.conf`, the first line of
   `client.keys` (at most 4 KiB).
-- Every write creates a new file under a random name exclusively through
-  the handle, sets owner and mode on that new file to fixed values, never
-  copied from the file it replaces, and renames it through the handle:
+- Every write happens first in a staging folder of root's,
+  `/var/ossec/.neodesk-staging` (on the same file system as `etc`), made
+  fresh for the job through the handle of `/var/ossec` with mode 0700.
+  Wazuh's account can't enter it, and can't add or rename anything in
+  `/var/ossec`, which must be root's and writable by no one else, or the
+  job ends with `agent_folder_unsafe`. What a crashed run left at that
+  name is removed, never used, and the folder is removed when the job
+  ends.
+- In the staging folder the client creates a new file exclusively, sets
+  its owner and mode to fixed values, never copied from the file it
+  replaces, syncs it, and renames it into `etc` in one step:
   `ossec.conf` `root:wazuh` 0660, `client.keys` `root:wazuh` 0640, what
-  Wazuh's own packages set. No path-based
-  `chmod` or `chown`.
+  Wazuh's own packages set. No path-based `chmod` or `chown`.
+- Right before that rename the client checks through the handle of `etc`
+  that the name still holds the file it read (device, inode, size and
+  modification time; no file when there was none). If not, the job ends
+  with `file_changed` and the file is left as it is. A small moment stays
+  between that check and the rename; Wazuh's account can still replace
+  the file in it.
 - Anything else at those names (a link, a FIFO, a file too large, a file
   with two links) ends the job with `agent_folder_unsafe`, nothing
   changed.
@@ -219,13 +248,22 @@ a `<localfile>` for the device audit file with `log_format` json and
 
 The client finds the two lines with a scanner that knows XML comments and
 CDATA: a marker inside another comment or inside CDATA is text, not a
-marker. Only a begin line followed by an end line, both outside any other
-comment or CDATA, is the block. It replaces exactly those lines and what
-is between them; nothing after the end marker's line is consumed. Without
-a block it appends one at the end. A begin without an end, a second
-begin, or an end before a begin ends the job with `config_failed`,
-nothing changed. Unchanged text with the fixed owner and mode is not
-written.
+marker. It reads bytes, so any UTF-8 text in the file is safe. Only a
+begin line followed by an end line, both outside any other comment or
+CDATA, is the block. A begin without an end, a second begin, or an end
+before a begin ends the job with `config_failed`, nothing changed.
+
+The client rewrites only the block it wrote: the text between the markers
+must be exactly one `<ossec_config>` element, with nothing but white
+space and comments around it, and the block's digest must be the one in
+NeoDesk's state. On an agent this job installed there must be no block,
+and one is appended at the end. Any other block (changed, removed, or
+there without NeoDesk's record) is left as it is and the job ends with
+`block_changed`. The replacement covers exactly the block's lines;
+nothing after the end marker's line is consumed. A result larger than the
+1 MiB the client reads of `ossec.conf` is refused with `config_failed`
+before anything is written. Unchanged text with the fixed owner and mode
+is not written.
 
 ## The answer
 
@@ -246,7 +284,7 @@ members besides `run_id`, `started_at`, `finished_at`:
 | Status | When |
 |---|---|
 | `ok` | Done; for `ensure` the agent is connected. |
-| `error` | `code` says why: `invalid_job`, `unsupported_action`, `no_package`, `package_newer_than_manager`, `agent_newer_than_manager`, `agent_not_managed`, `agent_managed_elsewhere`, `version_unreadable`, `agent_folder_unsafe`, `enrolment_missing`, `download_failed`, `download_too_large`, `hash_mismatch`, `install_failed`, `config_failed`, `keys_failed`, `service_failed`, `not_connected`. |
+| `error` | `code` says why: `invalid_job`, `unsupported_action`, `no_package`, `package_newer_than_manager`, `agent_newer_than_manager`, `agent_not_managed`, `agent_managed_elsewhere`, `version_unreadable`, `agent_folder_unsafe`, `file_changed`, `block_changed`, `rollback_failed`, `enrolment_missing`, `download_failed`, `download_too_large`, `hash_mismatch`, `install_failed`, `config_failed`, `keys_failed`, `service_failed`, `not_connected`. |
 | `permission_denied` | `not_elevated`. |
 | `unsupported` | `unsupported_os` (Windows and macOS in this version). |
 
@@ -288,7 +326,7 @@ in each `wazuh_agent` answer, and for `action: report`:
 | `supported` | `false` on Windows and macOS in this version; the rest is then empty. |
 | `readable` | Whether the client could read the agent's files. A client without full rights on Linux can't (`/var/ossec` is `root:wazuh` 0750). |
 | `installed` | The service (`wazuh-agent.service`) or the agent's folder exists. |
-| `managed` | NeoDesk's state names this agent: the same agent id and key fingerprint as `client.keys`. |
+| `managed` | NeoDesk's state is a valid record of a finished install with the same agent id and key fingerprint as `client.keys`. |
 | `version` | `VERSION.json` (4.12 and later), else `VERSION="v…"` in `bin/wazuh-control`. |
 | `agent_id` | The first field of the first line of `client.keys`, only when it is 3 to 9 digits. |
 | `key_fp` | The fingerprint of the fourth field of that line (above), only when it is 64 hex digits; empty otherwise. |
