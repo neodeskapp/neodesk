@@ -84,7 +84,8 @@
 						{@const subject = setupStepLabel(side ? item.slice(side.length + 1) : item)}
 						<li>
 							{#if side && subject.label}
-								{t(`wazuh.side_${side}`)} · {t(subject.label)} <code>{subject.name}</code>
+								<span class="side">{t(`wazuh.side_${side}`)}</span>
+								{t(subject.label)} <code>{subject.name}</code>
 							{:else}<code>{item}</code>{/if}
 						</li>
 					{/each}
@@ -149,5 +150,12 @@
 	}
 	ul {
 		padding-inline-start: var(--space-5);
+	}
+	/* The side (API or indexer) is a column of its own, not part of the sentence */
+	.side {
+		display: inline-block;
+		min-width: 6em;
+		margin-inline-end: var(--space-2);
+		color: var(--text-muted);
 	}
 </style>

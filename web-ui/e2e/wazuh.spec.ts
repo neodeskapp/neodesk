@@ -993,6 +993,13 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 				.click();
 			await expect(edit.getByText('wazuh-alerts-*', { exact: true })).toBeVisible();
 			await expect(edit).not.toContainText('The setup names every object');
+			const roles = edit.locator('li').filter({ hasText: 'wazuh-alerts-*' });
+			await expect(roles).toContainText(w('wazuh.index_alerts'));
+			await expect(edit.getByRole('link', { name: w('wazuh.setup_docs') })).toHaveAttribute(
+				'href',
+				`https://docs.neode.sk${lang === 'de' ? '/de' : ''}/operations/wazuh/#let-neodesk-create-the-users`
+			);
+			await shot('required-roles', edit.locator('details').filter({ hasText: w('wazuh.required_roles') }));
 			await edit.getByRole('radio', { name: w('wazuh.setup_choice') }).check();
 			await edit.getByLabel(w('wazuh.api_admin_user'), { exact: true }).fill('test-admin');
 			await edit.getByLabel(w('wazuh.api_admin_password'), { exact: true }).fill('fixture-only-password');
@@ -1001,13 +1008,18 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 			await expect(setup).toContainText(w('wazuh.step_created'));
 			await expect(setup).toContainText(w('wazuh.setup_policy'));
 			await expect(setup.getByText(`policy ${objectName}-agents`, { exact: true })).toHaveCount(0);
+			await expect(setup).not.toContainText(' · ');
 			await shot('setup-result', setup);
 			await edit.getByRole('button', { name: w('wazuh.open_connection'), exact: true }).click();
 			await page.reload();
 
 			const owned = detail.getByRole('region', { name: w('wazuh.created_objects') });
 			await expect(owned.getByText(objectName, { exact: true })).toHaveCount(5);
-			await expect(owned).not.toContainText('neodesk-pending');
+			// an object the setup was about to make may exist in Wazuh
+			await expect(owned.getByRole('definition').filter({ hasText: 'neodesk-pending' })).toContainText(
+				w('wazuh.object_pending')
+			);
+			await expect(owned).not.toContainText(' · ');
 			await expect(owned).not.toContainText('fixture-only-password');
 			await shot('created-objects', owned);
 

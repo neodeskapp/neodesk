@@ -12,8 +12,9 @@
 		{#each steps as step, i (i)}
 			{@const subject = setupStepLabel(step.what)}
 			<li>
+				<span class="side">{t(`wazuh.side_${step.target}`)}</span>
 				<span>
-					{t(`wazuh.side_${step.target}`)} · {subject.label ? t(subject.label) : step.what}
+					{subject.label ? t(subject.label) : step.what}
 					{#if subject.name}<code>{subject.name}</code>{/if}
 				</span>
 				<Status tone={step.error ? 'danger' : 'good'} label={t(`wazuh.step_${step.done || 'failed'}`)} />
@@ -34,6 +35,12 @@
 	}
 	li > span {
 		margin-inline-end: var(--space-2);
+	}
+	/* The side (API or indexer) is a column of its own, not part of the sentence */
+	.side {
+		display: inline-block;
+		min-width: 6em;
+		color: var(--text-muted);
 	}
 	p {
 		margin: 0;

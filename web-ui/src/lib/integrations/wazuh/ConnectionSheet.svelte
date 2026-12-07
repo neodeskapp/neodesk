@@ -21,6 +21,7 @@
 	import PackSection from './PackSection.svelte';
 	import TestDetails from './TestDetails.svelte';
 	import StateSyncSection from './StateSyncSection.svelte';
+	import { sides } from './forms.ts';
 	import { createdSetupObjects } from './results.ts';
 
 	let {
@@ -173,12 +174,23 @@
 
 		{#if setupObjects.length}
 			<FormSection title={t('wazuh.created_objects')}>
-				<Facts
-					items={setupObjects.map(({ target, label, object }) => ({
-						label: `${t(`wazuh.side_${target}`)} · ${t(label)}`,
-						value: object?.name
-					}))}
-				/>
+				{#each sides as side (side)}
+					{@const objects = setupObjects.filter((o) => o.target === side)}
+					{#if objects.length}
+						<div class="objects">
+							<h4 id="wazuh-objects-{side}">{t(`wazuh.side_${side}`)}</h4>
+							<dl class="facts" aria-labelledby="wazuh-objects-{side}">
+								{#each objects as o, i (i)}
+									<dt>{t(o.label)}</dt>
+									<dd>
+										<code>{o.name}</code>
+										{#if o.pending}<span class="pending">{t('wazuh.object_pending')}</span>{/if}
+									</dd>
+								{/each}
+							</dl>
+						</div>
+					{/if}
+				{/each}
 			</FormSection>
 		{/if}
 
@@ -261,5 +273,17 @@
 	}
 	p {
 		margin: 0;
+	}
+	.objects {
+		display: grid;
+		gap: var(--space-1);
+		overflow-wrap: anywhere;
+	}
+	.objects h4 {
+		margin: 0;
+	}
+	.pending {
+		margin-inline-start: var(--space-2);
+		color: var(--text-muted);
 	}
 </style>

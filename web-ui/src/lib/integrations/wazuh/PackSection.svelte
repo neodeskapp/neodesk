@@ -12,6 +12,7 @@
 	import Status from '#lib/ui/Status.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import CopyBlock from './CopyBlock.svelte';
+	import { wazuhDocsHref } from './docs.ts';
 	import {
 		packFiles,
 		packSectionID,
@@ -37,9 +38,7 @@
 	const canChange = $derived(!disabled && !sending && !readError && !!view?.action && view.action !== 'docs');
 	const removing = $derived(confirm === 'remove');
 	const canConfirm = $derived(canChange && (removing ? !!status?.installed : view?.action === confirm));
-	const docs = $derived(
-		`https://docs.neode.sk${i18n.lang === 'de' ? '/de' : ''}/operations/wazuh/#install-with-the-script`
-	);
+	const docs = $derived(wazuhDocsHref('install-with-the-script', i18n.lang));
 	const currentStage = $derived(packStageIds.find((stage) => stage === run?.stage));
 	const restored = $derived(
 		run?.stages.filter((stage) => stage.id === 'restore' && stage.state === 'ok' && stage.subject) ?? []

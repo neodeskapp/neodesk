@@ -56,6 +56,27 @@ export function eventState(target: EventStatus): string {
 	return target.state === 'checking_version' ? 'wazuh.checking_version' : 'auditforward.state_delivering';
 }
 
+/**
+ * The notice above the event settings when events can't be sent: the
+ * console's sentence, and for a target that is unavailable for a reason of
+ * the server's own (such as a WAZUH_FILE_GID it can't use) that reason in
+ * the server's English, so an admin sees what to change.
+ */
+export function eventsNotice(target: EventStatus, orphaned: boolean): { key: string; reason: string } | null {
+	if (target.state === 'unsupported') return { key: 'wazuh.mode_api_hint', reason: '' };
+	if (target.state !== 'unavailable') return null;
+	if (orphaned) return { key: 'wazuh.orphaned', reason: '' };
+	if (target.mode === 'api') return { key: 'wazuh.event_budget_unavailable', reason: '' };
+	return { key: 'wazuh.events_unavailable', reason: target.reason.trim() };
+}
+
+/** What NeoDesk reads from each index pattern of the indexer role, by pattern (v4IndexPatterns in v4.go) */
+export const indexPurpose: Record<string, string> = {
+	'wazuh-alerts-*': 'wazuh.index_alerts',
+	'wazuh-states-vulnerabilities-*': 'wazuh.index_vulnerabilities',
+	'wazuh-states-inventory-*': 'wazuh.index_inventory'
+};
+
 const setupLabels = {
 	'admin sign-in': 'wazuh.setup_admin_login',
 	version: 'wazuh.version',
@@ -85,7 +106,11 @@ export function setupStepLabel(what: SetupStep['what']) {
 	return { label, name: named?.[2] ?? '' };
 }
 
-/** The users, roles and the rest the setup made in Wazuh, by name; not the ones it was only about to make */
+/**
+ * The users, roles and the rest the setup made in Wazuh, by name, with the
+ * side they are on. pending marks one the setup was about to make when it
+ * stopped: it may exist in Wazuh, so an admin can look for it.
+ */
 export function createdSetupObjects({ api, indexer }: Connection['setup_objects']) {
 	return [
 		...(api?.policies ?? []).map((object) => ({ object, label: 'wazuh.setup_policy', target: 'api' })),
@@ -94,7 +119,9 @@ export function createdSetupObjects({ api, indexer }: Connection['setup_objects'
 		{ object: indexer?.role, label: 'wazuh.setup_role', target: 'indexer' },
 		{ object: indexer?.user, label: 'wazuh.setup_user', target: 'indexer' },
 		{ object: indexer?.mapping, label: 'wazuh.setup_role_mapping', target: 'indexer' }
-	].filter(({ object }) => object && !object.pending);
+	].flatMap(({ object, label, target }) =>
+		object ? [{ name: object.name, label, target, pending: !!object.pending }] : []
+	);
 }
 
 /**

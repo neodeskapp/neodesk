@@ -31,7 +31,7 @@
 	import CopyBlock from './CopyBlock.svelte';
 	import EventResult from './EventResult.svelte';
 	import { eventBody, eventBudgetLimit, eventErrors, eventForm, fieldForError, fileConfig } from './forms.ts';
-	import { pollLoopback } from './results.ts';
+	import { eventsNotice, pollLoopback } from './results.ts';
 
 	let {
 		connection,
@@ -45,6 +45,7 @@
 
 	let saved = $state.raw(untrack(() => initial));
 	let target = $state.raw(untrack(() => initial));
+	const notice = $derived(eventsNotice(target, !!connection.orphaned));
 	let command = $state<'send' | 'reload' | null>(null);
 	let testError = $state('');
 	let pollExpired = $state(false);
@@ -202,19 +203,10 @@
 	{#if connection.scope === 'organization'}
 		<p class="note">{t('wazuh.organization_events')}</p>
 	{/if}
-	{#if target.state === 'unsupported'}
-		<Notice tone="warning" message={t('wazuh.mode_api_hint')} />
-	{:else if target.state === 'unavailable'}
-		<Notice
-			tone="warning"
-			message={t(
-				connection.orphaned
-					? 'wazuh.orphaned'
-					: target.mode === 'api'
-						? 'wazuh.event_budget_unavailable'
-						: 'wazuh.events_unavailable'
-			)}
-		/>
+	{#if notice}
+		<Notice tone="warning" message={t(notice.key)}>
+			{#if notice.reason}<p lang="en">{notice.reason}</p>{/if}
+		</Notice>
 	{:else if target.state === 'checking_version'}
 		<p class="note">{t('wazuh.checking_version')}</p>
 	{/if}

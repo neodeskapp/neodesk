@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { Connection, EventStatus, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
+import { wazuhDocsHref } from '#lib/integrations/wazuh/docs.ts';
+import { goConstants } from './go-constants.ts';
 import {
 	adminErrors,
 	connectionBody,
@@ -18,6 +20,8 @@ import {
 import {
 	createdSetupObjects,
 	eventState,
+	eventsNotice,
+	indexPurpose,
 	loopbackDetail,
 	loopbackTone,
 	pollLoopback,
@@ -192,6 +196,76 @@ describe('Wazuh event settings', () => {
 	});
 });
 
+describe('Go constants read by these tests', () => {
+	it('reads a constant with a type or a comment after it', () => {
+		const go = [
+			'const (',
+			'\tStageAPILogin = "api.login"',
+			'\tStageAPIX     = "api.x" // a stage with a comment',
+			'\tStageTyped Stage = "api.typed"',
+			'\tOther = "no"',
+			')'
+		].join('\n');
+		expect(goConstants(go, 'Stage')).toEqual(['api.login', 'api.x', 'api.typed']);
+	});
+});
+
+describe('Wazuh roles for the manual setup', () => {
+	it('names what NeoDesk reads from every index pattern of the server in every language', () => {
+		// v4IndexPatterns in v4.go: a new pattern without its purpose shows only its name
+		const go = readFileSync(resolve(__dirname, '../../../../neodesk-server/console/wazuh/v4.go'), 'utf8');
+		const patterns = [...go.matchAll(/\{Pattern: "([^"]+)", Purpose:/g)].map(([, p]) => p);
+		expect(patterns).toContain('wazuh-alerts-*');
+		expect(Object.keys(indexPurpose).sort()).toEqual(patterns.sort());
+		expectInEveryLanguage(Object.values(indexPurpose));
+		expectInEveryLanguage(['wazuh.setup_docs']);
+	});
+
+	it('links the docs section on what the setup creates in the console language', () => {
+		expect(wazuhDocsHref('let-neodesk-create-the-users', 'de')).toBe(
+			'https://docs.neode.sk/de/operations/wazuh/#let-neodesk-create-the-users'
+		);
+		expect(wazuhDocsHref('let-neodesk-create-the-users', 'fr')).toBe(
+			'https://docs.neode.sk/operations/wazuh/#let-neodesk-create-the-users'
+		);
+	});
+});
+
+describe('Wazuh events notice', () => {
+	const status = (over: Partial<EventStatus>): EventStatus => ({
+		enabled: true,
+		mode: 'file',
+		state: 'unavailable',
+		reason: 'WAZUH_FILE_GID must be a nonnegative numeric group ID.',
+		last_loopback: null,
+		...over
+	});
+
+	it('keeps the server reason under the sentence when events are unavailable', () => {
+		expect(eventsNotice(status({}), false)).toEqual({
+			key: 'wazuh.events_unavailable',
+			reason: 'WAZUH_FILE_GID must be a nonnegative numeric group ID.'
+		});
+		expect(eventsNotice(status({ reason: ' ' }), false)).toEqual({
+			key: 'wazuh.events_unavailable',
+			reason: ''
+		});
+	});
+
+	it('says the orphaned connection, the request budget and the API mode in the console words alone', () => {
+		expect(eventsNotice(status({}), true)).toEqual({ key: 'wazuh.orphaned', reason: '' });
+		expect(eventsNotice(status({ mode: 'api' }), false)).toEqual({
+			key: 'wazuh.event_budget_unavailable',
+			reason: ''
+		});
+		expect(eventsNotice(status({ state: 'unsupported' }), false)).toEqual({
+			key: 'wazuh.mode_api_hint',
+			reason: ''
+		});
+		expect(eventsNotice(status({ state: 'ready' }), false)).toBeNull();
+	});
+});
+
 describe('Wazuh test results', () => {
 	it('labels every connection stage defined by the server in every shipped language', () => {
 		// Every Stage... constant of the server's Wazuh package names a stage
@@ -200,11 +274,8 @@ describe('Wazuh test results', () => {
 		const pkg = resolve(root, 'wazuh');
 		const stages = readdirSync(pkg)
 			.filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'))
-			.flatMap((name) =>
-				[
-					...readFileSync(resolve(pkg, name), 'utf8').matchAll(/^\s*Stage\w+\s*=\s*"([a-z]+\.[a-z_]+)"$/gm)
-				].map(([, id]) => id)
-			);
+			.flatMap((name) => goConstants(readFileSync(resolve(pkg, name), 'utf8'), 'Stage'))
+			.filter((id) => /^[a-z]+\.[a-z_]+$/.test(id));
 		expect(stages).toContain('api.role_scope');
 		expect(Object.keys(stageLabel).sort()).toEqual(stages.sort());
 		expectInEveryLanguage(Object.values(stageLabel));
@@ -238,7 +309,7 @@ describe('Wazuh test results', () => {
 		expectInEveryLanguage(labels);
 	});
 
-	it('lists the objects the setup made by name, without the ones it was only about to make', () => {
+	it('lists the objects the setup made by name and marks the ones it was only about to make', () => {
 		const objects = createdSetupObjects({
 			api: {
 				policies: [{ name: 'neodesk-a-agents' }],
@@ -247,15 +318,20 @@ describe('Wazuh test results', () => {
 			},
 			indexer: { role: { name: 'neodesk-a' }, user: { name: 'neodesk-a' }, mapping: { name: 'neodesk-a' } }
 		});
-		expect(objects.map(({ target, label, object }) => `${target} ${label} ${object?.name}`)).toEqual([
+		expect(
+			objects.map(
+				({ target, label, name, pending }) => `${target} ${label} ${name}${pending ? ' pending' : ''}`
+			)
+		).toEqual([
 			'api wazuh.setup_policy neodesk-a-agents',
 			'api wazuh.setup_role neodesk-a',
+			'api wazuh.setup_user neodesk-a pending',
 			'indexer wazuh.setup_role neodesk-a',
 			'indexer wazuh.setup_user neodesk-a',
 			'indexer wazuh.setup_role_mapping neodesk-a'
 		]);
 		expect(JSON.stringify(objects)).not.toMatch(/password/i);
-		expectInEveryLanguage(objects.map(({ label }) => label));
+		expectInEveryLanguage([...objects.map(({ label }) => label), 'wazuh.object_pending']);
 	});
 
 	it('says the arrival check in the console words, never the server message', () => {
