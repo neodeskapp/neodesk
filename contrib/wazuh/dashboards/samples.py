@@ -18,6 +18,17 @@ def json_lines(path):
         return [json.loads(line) for line in file]
 
 
+def heartbeat_sample(pack):
+    vector = next(v for v in json_lines(pack / "neodesk_vectors.jsonl")
+                  if v["name"] == "event integration.heartbeat")
+    base = json.loads((pack / "manifest.json").read_text())["base"]
+    event = json.loads(vector["event"])
+    event["neodesk"]["server"]["instance"] = INSTALLATIONS[0]
+    return event, {"data": event, "rule": {
+        "id": str(base + vector["offset"]), "groups": vector["groups"], "level": vector["level"],
+    }}
+
+
 def batches(pack):
     base = json.loads((pack / "manifest.json").read_text())["base"]
     rules = {}

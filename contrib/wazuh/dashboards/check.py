@@ -17,7 +17,7 @@ from pathlib import Path
 
 from browser import verify_browser
 from saved_objects import inventory
-from samples import BATCH_SECONDS, batches, lines_to_send
+from samples import BATCH_SECONDS, batches, heartbeat_sample, lines_to_send
 
 HERE = Path(__file__).resolve().parent
 PATTERN = "wazuh-alerts-*"
@@ -27,6 +27,8 @@ NUMBERS = {"byte", "short", "integer", "long", "unsigned_long", "float", "half_f
 ALERT_GROUP = {"terms": {"rule.groups": ["neodesk"]}}
 TIME = {"range": {"timestamp": {"gte": "now-30m", "lte": "now"}}}
 SITE_SEARCH = "search/site-dashboard-check"
+SAMPLE_FILE = "/var/lib/neodesk/dashboard-samples.jsonl"
+EVENT_ID = "data.neodesk.event.id"
 
 
 class CheckError(Exception):
@@ -70,13 +72,12 @@ def apis():
     return dashboard, indexer
 
 
-def run_import(*args, expected_error=None, directory=HERE):
-    env = os.environ
+def run_import(*args, expected_error=None, directory=HERE, env=os.environ):
     cmd = ["bash", directory / "import.sh", "--url", env["WAZUH_DASHBOARD_URL"],
            "--user", env["WAZUH_INDEXER_ADMIN_USER"], "--cacert", env["WAZUH_CA_FILE"],
            *args]
     result = subprocess.run(cmd, input=env["WAZUH_INDEXER_ADMIN_PASSWORD"] + "\n", text=True,
-                            check=expected_error is None, capture_output=expected_error is not None)
+                            check=expected_error is None, capture_output=expected_error is not None, env=env)
     if expected_error is not None:
         require(result.returncode == 1 and expected_error in result.stderr,
                 f"expected import.sh to report {expected_error!r}: {result.stderr}")
@@ -123,34 +124,50 @@ def establish_baseline(dashboard):
     return find_objects(dashboard), formats
 
 
-def wait_for_samples(manager, indexer, pack):
-    file = "/var/lib/neodesk/dashboard-samples.jsonl"
-    marker = f"Analyzing file: '{file}'"
+def wait_for_logcollector(manager):
+    marker = f"Analyzing file: '{SAMPLE_FILE}'"
     subprocess.run(["docker", "exec", manager, "bash", "-ec",
                     'for ((i=0;i<60;i++)); do grep -Fq -- "$1" /var/ossec/logs/ossec.log && exit 0; sleep 1; done; exit 1',
                     "wait-logcollector", marker], check=True)
 
-    def send(rows):
-        subprocess.run(["docker", "exec", "-i", manager, "sh", "-c", 'cat >> "$1"', "append", file],
-                       input="".join(lines_to_send(rows)), text=True, check=True)
+def send_samples(manager, rows):
+    subprocess.run(["docker", "exec", "-i", manager, "sh", "-c", 'cat >> "$1"', "append", SAMPLE_FILE],
+                   input="".join(lines_to_send(rows)), text=True, check=True)
 
-    event_id = "data.neodesk.event.id"
 
-    def wait(rows, read):
-        expected = {value(sample, event_id): sample["rule"]["id"] for _, sample in rows}
-        deadline = time.monotonic() + 120
-        while True:
-            hits = read(expected)
-            found = {value(hit, event_id): value(hit, "rule.id") for hit in hits}
-            missing = expected.keys() - found.keys()
-            if not missing:
-                break
-            if time.monotonic() > deadline:
-                raise CheckError(f"missing {len(missing)} sample IDs: {sorted(missing)[:20]}")
-            time.sleep(0.5)
-        for key, rule in expected.items():
-            require(found[key] == rule, f"sample {key} reached rule {found[key]}, expected {rule}")
+def wait_for_alerts(rows, read):
+    expected = {value(sample, EVENT_ID): sample["rule"]["id"] for _, sample in rows}
+    deadline = time.monotonic() + 120
+    while True:
+        hits = read(expected)
+        found = {value(hit, EVENT_ID): value(hit, "rule.id") for hit in hits}
+        missing = expected.keys() - found.keys()
+        if not missing:
+            break
+        if time.monotonic() > deadline:
+            raise CheckError(f"missing {len(missing)} sample IDs: {sorted(missing)[:20]}")
+        time.sleep(0.5)
+    for key, rule in expected.items():
+        require(found[key] == rule, f"sample {key} reached rule {found[key]}, expected {rule}")
+    return hits
 
+
+def wait_for_indexed_samples(indexer, rows):
+    def indexed_alerts(expected):
+        result = indexer.request(f"/{PATTERN}/_search", method="POST", body={
+            "size": len(expected) + 1, "query": ALERT_GROUP, "_source": [EVENT_ID, "rule.id", "timestamp"],
+            "sort": [{"timestamp": "asc"}],
+        })
+        require(result["_shards"]["failed"] == 0, "shard failures while waiting for sample alerts")
+        return [hit["_source"] for hit in result["hits"]["hits"]]
+
+    hits = wait_for_alerts(rows, indexed_alerts)
+    require(len(hits) == len(rows), f"expected {len(rows)} sample alerts, found {len(hits)}")
+    print(f"  {len(hits)} sample alerts reached the indexer through the manager", flush=True)
+    return hits
+
+
+def wait_for_samples(manager, indexer, pack, heartbeat):
     def manager_alerts(expected):
         # Wait for each wave at analysisd before sending the next one.
         # Filebeat can publish a whole batch together later.
@@ -158,7 +175,7 @@ def wait_for_samples(manager, indexer, pack):
                                           "/var/ossec/logs/alerts/alerts.json"])
         # The manager can be halfway through writing the last JSON line.
         return [alert for line in output.split(b"\n")[:-1]
-                if value(alert := json.loads(line), event_id) in expected]
+                if value(alert := json.loads(line), EVENT_ID) in expected]
 
     rows = []
     for i, (regular, waves) in enumerate(batches(pack)):
@@ -168,25 +185,14 @@ def wait_for_samples(manager, indexer, pack):
         for step, wave in enumerate(waves):
             # Spread the ordinary events across the same batch so the
             # time charts include activity between correlation alerts.
-            send(regular[step::len(waves)] + wave)
-            wait(wave, manager_alerts)
+            send_samples(manager, regular[step::len(waves)] + wave)
+            wait_for_alerts(wave, manager_alerts)
             rows.extend(wave)
         rows.extend(regular)
         print(f"  manager processed sample batch {i + 1}", flush=True)
 
-    def indexed_alerts(expected):
-        result = indexer.request(f"/{PATTERN}/_search", method="POST", body={
-            "size": len(expected) + 1, "query": ALERT_GROUP, "_source": [event_id, "rule.id", "timestamp"],
-            "sort": [{"timestamp": "asc"}],
-        })
-        require(result["_shards"]["failed"] == 0, "shard failures while waiting for sample alerts")
-        return [hit["_source"] for hit in result["hits"]["hits"]]
-
-    wait(rows, indexed_alerts)
-    hits = indexed_alerts(rows)
-    require(len(hits) == len(rows), f"expected {len(rows)} sample alerts, found {len(hits)}")
-    print(f"  {len(hits)} sample alerts reached the indexer through the manager", flush=True)
-    return rows, hits[0]["timestamp"], hits[-1]["timestamp"]
+    hits = wait_for_indexed_samples(indexer, [heartbeat, *rows])
+    return rows, hits[1]["timestamp"], hits[-1]["timestamp"]
 
 
 def value(document, path):
@@ -479,6 +485,37 @@ def check_broken_ndjson(ndjson):
             raise CheckError("accepted broken NDJSON")
 
 
+def check_seeded_fields(before, after):
+    fields = json.loads(before["attributes"]["fields"])
+    updated = json.loads(after["attributes"]["fields"])
+    names = {field["name"] for field in fields}
+    needed = (HERE / "index-pattern-fields.txt").read_text(encoding="utf-8").splitlines()
+    require(updated[:len(fields)] == fields, "seeding fields changed an existing field")
+    require(updated[len(fields):] == [
+        {"name": name, "type": "string", "esTypes": ["keyword"], "searchable": True,
+         "aggregatable": True, "readFromDocValues": True}
+        for name in needed if name not in names
+    ], "the import did not add exactly the missing dashboard fields")
+    require({k: v for k, v in before["attributes"].items() if k != "fields"} ==
+            {k: v for k, v in after["attributes"].items() if k != "fields"},
+            "seeding fields changed another index pattern attribute")
+
+
+def remove_with_windows_python():
+    # A Store alias can be found on PATH without executing Python. Simulate
+    # that and native Windows Python's CRLF output when falling back to python.
+    with tempfile.TemporaryDirectory() as temp:
+        stub = Path(temp) / "python3"
+        stub.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        python = Path(temp) / "python"
+        python.write_text('#!/bin/bash\nset -euo pipefail\n"$WZ_DASH_TEST_PYTHON" "$@" | sed $\'s/$/\\r/\'\n',
+                          encoding="utf-8")
+        for path in (stub, python):
+            path.chmod(0o700)
+        run_import("--remove", env={**os.environ, "PATH": temp + os.pathsep + os.environ["PATH"],
+                                    "WZ_DASH_TEST_PYTHON": sys.executable})
+
+
 def main():
     manager = sys.argv[1]
     dashboard, indexer = apis()
@@ -491,34 +528,61 @@ def main():
     cached_before = baseline[f"index-pattern/{PATTERN}"]
     require(cached_before["attributes"].get("fields") and "data.neodesk." not in cached_before["attributes"]["fields"],
             "expected the existing cached field list to predate NeoDesk alerts")
-    rows, start, end = wait_for_samples(manager, indexer, Path(sys.argv[2]))
+    pack = Path(sys.argv[2])
+    wait_for_logcollector(manager)
     previous = os.environ.get("WZ_DASH_PREVIOUS")
     if previous:
         older = Path(previous)
         old_file = older / ndjson.name
         if old_file.is_file():
             old_objects = inventory(old_file)
-            run_import(directory=older)
+            skip = ["--skip-index-pattern-fields"] if (older / "index-pattern-fields.txt").is_file() else []
+            run_import(*skip, directory=older)
             require(find_objects(dashboard).keys() == baseline.keys() | old_objects.keys(),
                     "could not seed the previous dashboards from main")
             print(f"  seeded {len(old_objects)} previous saved objects from main")
+    # Seed one site-owned record for a NeoDesk field to catch replacement of
+    # existing records even when their names also appear in the generated list.
+    fields = json.loads(cached_before["attributes"]["fields"])
+    fields.append({"name": "data.neodesk.event.type", "type": "string", "esTypes": ["keyword"],
+                   "searchable": True, "aggregatable": True, "readFromDocValues": True, "count": 19})
+    dashboard.request(PATTERN_PATH, method="PUT", body={
+        "version": cached_before["version"], "attributes": {"fields": json.dumps(fields)},
+    })
+    cached_before = dashboard.request(PATTERN_PATH)
+    run_import("--skip-index-pattern-fields")
+    require(dashboard.request(PATTERN_PATH)["version"] == cached_before["version"],
+            "the skip flag changed the index pattern")
     run_import()
     first = find_objects(dashboard)
     require(first.keys() == baseline.keys() | expected.keys(), "import did not leave exactly the current dashboards and site objects")
+    check_seeded_fields(cached_before, first[f"index-pattern/{PATTERN}"])
     run_import()
     second = find_objects(dashboard)
     require(second.keys() == first.keys(), "second import changed the set of object IDs")
     for key in expected:
         require(second[key]["version"] != first[key]["version"], f"second import did not update {key}")
-    require(all(second[key]["version"] == baseline[key]["version"] for key in baseline),
-            "dashboard import changed an existing site object")
+    require(second[SITE_SEARCH]["version"] == baseline[SITE_SEARCH]["version"],
+            "dashboard import changed a site-owned saved search")
+    require(second[f"index-pattern/{PATTERN}"]["version"] == first[f"index-pattern/{PATTERN}"]["version"],
+            "second import rewrote the populated index pattern")
     print(f"  both imports confirmed every object; the second updated all {len(expected)} IDs")
+
+    heartbeat = heartbeat_sample(pack)
+    send_samples(manager, [heartbeat])
+    [alert] = wait_for_indexed_samples(indexer, [heartbeat])
+    require("data.neodesk.session.unattended" not in field_types(indexer.request(f"/{PATTERN}/_mapping")),
+            "the heartbeat scenario already has a session field in its index mapping")
+    verify_browser({key: second[key] for key in expected}, dashboard, alert["timestamp"], alert["timestamp"],
+                   heartbeat_url=heartbeat[0]["neodesk"]["server"]["url"])
+
+    rows, start, end = wait_for_samples(manager, indexer, pack, heartbeat)
 
     # Exercise the endpoint used by the index pattern's Refresh field list
     # action. Update the cached fields on the existing pattern only.
     refreshed = fetch_fields(dashboard)
     dashboard.request(PATTERN_PATH, method="PUT", body={
-        "version": cached_before["version"], "attributes": {"fields": json.dumps(refreshed)},
+        "version": second[f"index-pattern/{PATTERN}"]["version"], "attributes": {"fields": json.dumps(refreshed)},
     })
     run_import("--link-format")
     pattern = dashboard.request(PATTERN_PATH)
@@ -531,7 +595,7 @@ def main():
 
     imported = {key: dashboard.request("/api/saved_objects/" + key) for key in expected}
     verify_correlation_scope(imported)
-    validate_panels(indexer, imported, rows, refreshed)
+    validate_panels(indexer, imported, [heartbeat, *rows], refreshed)
     check_broken_ndjson(ndjson)
     verify_browser(imported, dashboard, start, end)
 
@@ -541,7 +605,7 @@ def main():
         "title": "Latest events from the previous pack",
     }})
     before_remove = find_objects(dashboard)
-    run_import("--remove")
+    remove_with_windows_python()
     after_remove = find_objects(dashboard)
     require(after_remove.keys() == baseline.keys(), "removal changed the set of site objects")
     require(all(after_remove[key]["version"] == before_remove[key]["version"] for key in after_remove),

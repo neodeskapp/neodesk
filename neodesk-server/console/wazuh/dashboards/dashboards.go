@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
@@ -55,6 +57,7 @@ type fields struct {
 	metadata  map[string]string
 	catalogue map[string]catalogue.Field
 	values    map[string]map[string]bool
+	used      map[string]struct{}
 }
 
 func panelFields() fields {
@@ -62,6 +65,7 @@ func panelFields() fields {
 		metadata:  map[string]string{timestamp: "date", ruleGroup: "keyword", ruleID: "keyword", ruleDescription: "keyword", ruleLevel: "number"},
 		catalogue: make(map[string]catalogue.Field),
 		values:    map[string]map[string]bool{eventType: {}, category: {}, action: {}},
+		used:      make(map[string]struct{}),
 	}
 	for _, field := range catalogue.Fields() {
 		f.catalogue[field.Path] = field
@@ -105,6 +109,9 @@ func (f fields) require(path string, allowed ...string) (string, error) {
 	}
 	for _, want := range allowed {
 		if kind == want {
+			if !ok {
+				f.used[name] = struct{}{}
+			}
 			return name, nil
 		}
 	}
@@ -314,7 +321,14 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 			"x": properties{"field": "hour", "type": "ordinal", "title": "Hour (UTC)", "axis": properties{"labelAngle": 0}, "scale": properties{
 				"domain": []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23},
 			}},
-			"y": properties{"field": "doc_count", "aggregate": "sum", "type": "quantitative", "title": "Session starts"},
+			"y": properties{
+				"field": "doc_count", "aggregate": "sum", "type": "quantitative", "title": "Session starts",
+				// Vega-Lite compiles the hourly sums into data_0. Give
+				// the empty chart a finite axis when no sessions match.
+				"scale": properties{"domain": properties{
+					"expr": "[0, length(data('data_0')) ? max(1, extent(pluck(data('data_0'), 'sum_doc_count'))[1]) : 1]",
+				}},
+			},
 		},
 	}
 	rawSpec, err := json.Marshal(spec)
@@ -410,7 +424,8 @@ func panelUI(p panel) properties {
 		}
 	case len(p.columns) != 0:
 		// The grid shows the Event ID bucket before the Alert time metric.
-		widths = []properties{{"colIndex": 0, "width": 360}, {"colIndex": 1, "width": 122}}
+		// Leave room for Wazuh's default MMM D, YYYY @ HH:mm:ss.SSS.
+		widths = []properties{{"colIndex": 0, "width": 326}, {"colIndex": 1, "width": 220}}
 		for i, column := range p.columns {
 			if column.width > 0 {
 				widths = append(widths, properties{"colIndex": i + 2, "width": column.width})
@@ -479,8 +494,10 @@ func savedBoard(b board, refs []reference) (object, error) {
 	}, nil
 }
 
-// Write writes one saved object per line, in a stable order.
-func Write(w io.Writer) error {
+// Write writes one saved object per line and returns the decoded fields the
+// objects use. The installer uses the field names to extend the tenant's
+// saved index pattern before those fields appear in the alerts index.
+func Write(w io.Writer) ([]string, error) {
 	f := panelFields()
 	enc := json.NewEncoder(w)
 	enc.SetEscapeHTML(false)
@@ -489,20 +506,20 @@ func Write(w io.Writer) error {
 		for i, p := range b.panels {
 			obj, err := f.savedPanel(p)
 			if err != nil {
-				return fmt.Errorf("%s / %s: %w", b.title, p.title, err)
+				return nil, fmt.Errorf("%s / %s: %w", b.title, p.title, err)
 			}
 			if err := enc.Encode(obj); err != nil {
-				return err
+				return nil, err
 			}
 			refs = append(refs, reference{Name: fmt.Sprintf("panel_%d", i), Type: obj.Type, ID: obj.ID})
 		}
 		obj, err := savedBoard(b, refs)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if err := enc.Encode(obj); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return nil
+	return slices.Sorted(maps.Keys(f.used)), nil
 }

@@ -328,25 +328,14 @@ by hand can have the same title with a different ID. If that prevents the
 health check from creating the default, a dashboard administrator can
 create the default in that tenant through the Saved Objects API. Send
 `POST /api/saved_objects/index-pattern/wazuh-alerts-%2A` with
-`{"attributes":{"title":"wazuh-alerts-*","timeFieldName":"timestamp"}}`.
-
-After alerts arrive, open **Dashboard Management → Index patterns** and
-select `wazuh-alerts-*` in the tenant that will hold the dashboards. Select
-**Refresh field list** and confirm. This makes the indexed
-`data.neodesk.*` fields available to panels. Refresh again if fields are
-added later. The same step is needed on OpenSearch Dashboards 2.19.6
-(Wazuh 4.10.5) and 2.19.7 (Wazuh 4.14.11).
+`{"attributes":{"title":"wazuh-alerts-*","timeFieldName":"timestamp"}}`. Then
+open **Dashboard Management → Index patterns**, select the pattern and use
+**Refresh field list** to load Wazuh's alert fields.
 
 ### Import or update
 
-In the dashboard UI, open **Dashboard Management →
-Saved objects → Import** and select
-[`neodesk-dashboards.ndjson`](dashboards/neodesk-dashboards.ndjson). Enable
-overwrite for updates. The five dashboards appear under **Dashboards**. Use
-the import script to clean up saved searches from earlier versions.
-
-To import with the script, run this from `contrib/wazuh/` with the dashboard
-URL and a login that can write saved objects in your tenant.
+Run this from `contrib/wazuh/` with the dashboard URL and a login that can
+write saved objects in your tenant.
 
 ```sh
 bash dashboards/import.sh --url https://dashboard.example.com --user analyst \
@@ -357,6 +346,24 @@ If multitenancy is enabled, select the target tenant in the UI or pass
 `--tenant TENANT` to the script. Leave out `--password-file` to read one
 password line from stdin. Use `--cacert` if the dashboard uses a private
 CA. The script requires HTTPS unless you pass `--allow-http`.
+
+The script adds the missing NeoDesk fields used by the panels to the saved
+`wazuh-alerts-*` field list. This is what **Refresh field list** does once
+the first alert carrying each field has been indexed. Panels can show
+**No results found** before those alerts arrive. The script preserves
+existing fields. Pass `--skip-index-pattern-fields` to skip this step. If
+you refresh the field list before all those alerts have arrived, rerun the
+import script to restore the missing entries.
+
+On Windows, run the script in Git Bash with a working Python 3 on PATH
+as `python3` or `python`. Use `--cacert` for the private CA. If curl uses
+Windows Schannel and reports a revocation error with that CA,
+`--ssl-no-revoke` disables revocation checks for the import.
+
+For a manual import, open **Dashboard Management → Saved objects → Import**
+and select [`neodesk-dashboards.ndjson`](dashboards/neodesk-dashboards.ndjson).
+Enable overwrite for updates. Refresh the field list as the first alerts
+carrying new fields arrive. The five dashboards appear under **Dashboards**.
 
 To make console links clickable in the recent alert tables and Discover, edit
 `data.neodesk.link` on `wazuh-alerts-*`. Set the format to **Url** and type to
@@ -372,7 +379,8 @@ Run the same import command with `--remove` to delete these dashboards
 and their panels by saved object ID. In the UI, you can delete the five
 dashboards and their NeoDesk searches and visualizations under **Saved
 objects**. The script also removes the NeoDesk searches from older dashboard
-imports. The alerts index pattern and its field formats stay in place.
+imports. The alerts index pattern, its fields and its field formats stay
+in place.
 
 ## Rule ids
 
