@@ -15,6 +15,7 @@ export const stageLabel: Record<string, string> = {
 	'api.login': 'wazuh.stage_api_login',
 	'api.version': 'wazuh.version',
 	'api.permission': 'wazuh.stage_api_permission',
+	'api.role_scope': 'wazuh.stage_api_role_scope',
 	'indexer.reachable': 'wazuh.stage_indexer_address',
 	'indexer.tls': 'wazuh.stage_indexer_tls',
 	'indexer.login': 'wazuh.stage_indexer_login',
