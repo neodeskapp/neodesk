@@ -870,6 +870,14 @@
       },
       {
        "count": 0,
+       "name": "wazuh_registrations"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_removals"
+      },
+      {
+       "count": 0,
        "name": "wazuh_syncs"
       }
      ],
