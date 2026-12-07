@@ -8,9 +8,9 @@ package wazuh
 //
 //	GET    /api/integrations/wazuh/connections/{id}/agents                 ?status=&linked=&link_kind=&org_id=&outdated=&gone=&search=&offset=&limit=
 //	GET    /api/integrations/wazuh/connections/{id}/agents/{agent}
-//	PUT    /api/integrations/wazuh/connections/{id}/agents/{agent}/link    {device_id}
-//	DELETE /api/integrations/wazuh/connections/{id}/agents/{agent}/link
-//	GET    /api/integrations/wazuh/connections/{id}/suggestions            ?state=open|rejected|all&offset=&limit=
+//	PUT    /api/integrations/wazuh/connections/{id}/agents/{agent}/link    {device_id, agent_version}
+//	DELETE /api/integrations/wazuh/connections/{id}/agents/{agent}/link    ?agent_version=
+//	GET    /api/integrations/wazuh/connections/{id}/suggestions            ?state=open|rejected|all&device_id=&offset=&limit=
 //	POST   /api/integrations/wazuh/connections/{id}/suggestions/confirm    {pairs: [{agent_id, device_id}]}
 //	POST   /api/integrations/wazuh/connections/{id}/suggestions/reject     {pairs: [{agent_id, device_id}]}
 //	POST   /api/integrations/wazuh/connections/{id}/sync                   run the agent sync now
@@ -30,6 +30,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
@@ -160,12 +161,13 @@ func (h *handlers) link(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in struct {
-		DeviceID string `json:"device_id"`
+		DeviceID     string `json:"device_id"`
+		AgentVersion string `json:"agent_version"`
 	}
 	if !h.body(w, r, &in) {
 		return
 	}
-	a, err := s.Link(r.Context(), c.ID, r.PathValue("agent"), strings.TrimSpace(in.DeviceID), by(r))
+	a, err := s.Link(r.Context(), c.ID, r.PathValue("agent"), strings.TrimSpace(in.DeviceID), by(r), in.AgentVersion)
 	if h.refused(w, r, err) {
 		return
 	}
@@ -182,7 +184,7 @@ func (h *handlers) unlink(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	a, was, err := s.Unlink(r.Context(), c.ID, r.PathValue("agent"), by(r))
+	a, was, err := s.Unlink(r.Context(), c.ID, r.PathValue("agent"), by(r), r.URL.Query().Get("agent_version"))
 	if h.refused(w, r, err) {
 		return
 	}
@@ -212,7 +214,12 @@ func (h *handlers) suggestions(w http.ResponseWriter, r *http.Request) {
 		h.badQuery(w, r, "limit")
 		return
 	}
-	list, err := s.Suggestions(r.Context(), c.ID, state, offset, limit)
+	deviceID := r.URL.Query().Get("device_id")
+	if deviceID != "" && !core.DeviceIDPattern.MatchString(deviceID) {
+		h.badQuery(w, r, "device_id")
+		return
+	}
+	list, err := s.Suggestions(r.Context(), c.ID, state, offset, limit, deviceID)
 	if h.refused(w, r, err) {
 		return
 	}
@@ -297,7 +304,7 @@ func (h *handlers) confirm(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	kit.OK(w, r, map[string]any{"outcomes": out})
+	replyOutcomes(w, r, out)
 }
 
 func (h *handlers) reject(w http.ResponseWriter, r *http.Request) {
@@ -314,7 +321,22 @@ func (h *handlers) reject(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	kit.OK(w, r, map[string]any{"outcomes": out})
+	replyOutcomes(w, r, out)
+}
+
+// A stale review is a conflict even when other pairs in the same submission succeeded.
+func replyOutcomes(w http.ResponseWriter, r *http.Request, outcomes []core.Outcome) {
+	data := map[string]any{"outcomes": outcomes}
+	for _, result := range outcomes {
+		if result.Outcome == "review_changed" {
+			kit.JSON(w, r, http.StatusConflict, map[string]any{
+				"success": false, "error": kit.T(r, "wazuh_agents.outcome_review_changed", nil),
+				"code": "wazuh_review_changed", "data": data,
+			})
+			return
+		}
+	}
+	kit.OK(w, r, data)
 }
 
 func (h *handlers) sync(w http.ResponseWriter, r *http.Request) {
@@ -372,18 +394,25 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
 		return
 	}
+	syncEnabled, err := s.DeviceAgentSync(ctx, id)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
 	agents, err := s.DeviceAgents(ctx, id)
 	if err != nil {
 		h.fail(w, r, err)
 		return
 	}
-	kit.OK(w, r, map[string]any{"device_id": id, "agents": agents})
+	kit.OK(w, r, map[string]any{"device_id": id, "agent_sync_enabled": syncEnabled, "agents": agents})
 }
 
 // agentRefused answers the errors of the agent routes; false when err is
 // none of them.
 func (h *handlers) agentRefused(w http.ResponseWriter, r *http.Request, err error) bool {
 	switch {
+	case errors.Is(err, core.ErrReviewChanged):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "wazuh_agents.outcome_review_changed", nil), "wazuh_review_changed")
 	case errors.Is(err, core.ErrAgentNotFound):
 		kit.FailCode(w, r, http.StatusNotFound, kit.T(r, "api_errors.wazuh_agent_not_found", nil), "agent_not_found")
 	case errors.Is(err, core.ErrAgentGone):
@@ -395,7 +424,17 @@ func (h *handlers) agentRefused(w http.ResponseWriter, r *http.Request, err erro
 	case errors.Is(err, core.ErrSyncRunning):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_sync_running", nil), "busy")
 	case errors.Is(err, core.ErrFieldsTaken):
-		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_fields_taken", kit.Vars("key", core.TakenKey(err))), "fields_taken")
+		key, reason := core.TakenKey(err), core.TakenReason(err)
+		var message string
+		switch reason {
+		case "key_taken":
+			message = kit.T(r, "customfields.err_key_taken", kit.Vars("key", key))
+		case "too_many_fields":
+			message = key + " · " + kit.T(r, "customfields.err_too_many_fields", kit.Vars("max", devicefields.MaxFields))
+		default:
+			message = kit.T(r, "wazuh_agents.fields_"+reason, kit.Vars("key", key))
+		}
+		kit.JSON(w, r, http.StatusConflict, map[string]any{"success": false, "error": message, "code": "fields_taken", "key": key, "reason": reason})
 	case errors.Is(err, core.ErrNoFields):
 		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.integrations_not_available_server", nil))
 	case errors.Is(err, core.ErrSyncOff):

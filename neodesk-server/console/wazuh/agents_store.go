@@ -135,6 +135,7 @@ var agentTables = []struct{ sqlite, postgres string }{
 			score INTEGER NOT NULL DEFAULT 0,
 			reasons TEXT NOT NULL DEFAULT '',
 			state TEXT NOT NULL DEFAULT 'open',
+			review_key TEXT NOT NULL DEFAULT '',
 			created_ms INTEGER NOT NULL,
 			updated_ms INTEGER NOT NULL,
 			decided_ms INTEGER NOT NULL DEFAULT 0,
@@ -149,6 +150,7 @@ var agentTables = []struct{ sqlite, postgres string }{
 			score INTEGER NOT NULL DEFAULT 0,
 			reasons TEXT NOT NULL DEFAULT '',
 			state TEXT NOT NULL DEFAULT 'open',
+			review_key TEXT NOT NULL DEFAULT '',
 			created_ms BIGINT NOT NULL,
 			updated_ms BIGINT NOT NULL,
 			decided_ms BIGINT NOT NULL DEFAULT 0,
@@ -411,7 +413,14 @@ func ensureAgents(ctx context.Context, db *store.DB) error {
 			return fmt.Errorf("wazuh: %w", err)
 		}
 	}
-	return nil
+	const table = "wazuh_link_suggestions"
+	if err := ensureColumn(ctx, db, table, "review_key", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return err
+	}
+	_, err := db.Exec(ctx, db.Pick(
+		`UPDATE wazuh_link_suggestions SET review_key = lower(hex(randomblob(16))) WHERE review_key = '' AND state = 'open'`,
+		`UPDATE wazuh_link_suggestions SET review_key = md5(random()::text || clock_timestamp()::text) WHERE review_key = '' AND state = 'open'`))
+	return err
 }
 
 // forgetAgents removes what was read of a connection's agents, their

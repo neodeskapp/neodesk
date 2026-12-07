@@ -166,6 +166,9 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: dev("3")}); err != nil {
 			t.Fatal(err)
 		}
+		if got := count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_link_suggestions WHERE device_id = $1 AND state = 'open'`, dev("3")); got != "0" {
+			t.Errorf("open suggestions of the moved device: %s", got)
+		}
 		if got := values(dev("3")); got != "1/0" {
 			t.Errorf("values of the moved device (all/kept): %s", got)
 		}

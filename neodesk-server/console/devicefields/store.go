@@ -265,6 +265,19 @@ func (s *Service) Create(ctx context.Context, in Input) (*Field, error) {
 }
 
 func (s *Service) create(ctx context.Context, in Input, keptBy string) (*Field, error) {
+	var f *Field
+	err := s.db.InTx(ctx, func(tx *store.Tx) error {
+		var err error
+		f, err = s.createIn(ctx, tx, in, keptBy)
+		return err
+	})
+	if err != nil && IsRefusal(err) == nil {
+		return nil, fmt.Errorf("device fields: create: %w", err)
+	}
+	return f, err
+}
+
+func (s *Service) createIn(ctx context.Context, tx *store.Tx, in Input, keptBy string) (*Field, error) {
 	f := &Field{Choices: []Choice{}, nextChoice: 1, KeptBy: keptBy}
 	if in.OrgID != nil {
 		f.OrgID = strings.TrimSpace(*in.OrgID)
@@ -286,37 +299,28 @@ func (s *Service) create(ctx context.Context, in Input, keptBy string) (*Field, 
 			return nil, err
 		}
 	}
-	err := s.db.InTx(ctx, func(tx *store.Tx) error {
-		if err := keyFree(ctx, tx, f.OrgID, f.Key, 0); err != nil {
-			return err
-		}
-		var count, last int64
-		if err := tx.QueryRow(ctx, `SELECT COUNT(*), COALESCE(MAX(position), 0) FROM device_field_defs WHERE org_id = ?`, f.OrgID).Scan(&count, &last); err != nil {
-			return err
-		}
-		if count >= MaxFields {
-			return refuse(http.StatusConflict, "too_many_fields", "There are %d fields already, the most there can be", MaxFields)
-		}
-		f.Position = last + 1
-		f.CreatedMS = httpx.MilliTime(s.nowMS())
-		f.UpdatedMS = f.CreatedMS
-		choices, _ := json.Marshal(f.Choices)
-		id, err := tx.Insert(ctx, `INSERT INTO device_field_defs (org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms, kept_by)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			f.OrgID, f.Key, f.Label, f.Type, f.Help, f.stored, dbBool(tx, f.Required), dbBool(tx, f.Restricted), dbBool(tx, f.Personal), dbBool(tx, f.Multiple),
-			string(choices), f.nextChoice, f.Position, f.CreatedMS, f.UpdatedMS, f.KeptBy)
-		if err != nil {
-			return err
-		}
-		f.ID = id
-		return nil
-	})
-	if err != nil {
-		if IsRefusal(err) != nil {
-			return nil, err
-		}
-		return nil, fmt.Errorf("device fields: create: %w", err)
+	if err := keyFree(ctx, tx, f.OrgID, f.Key, 0); err != nil {
+		return nil, err
 	}
+	var count, last int64
+	if err := tx.QueryRow(ctx, `SELECT COUNT(*), COALESCE(MAX(position), 0) FROM device_field_defs WHERE org_id = ?`, f.OrgID).Scan(&count, &last); err != nil {
+		return nil, err
+	}
+	if count >= MaxFields {
+		return nil, refuse(http.StatusConflict, "too_many_fields", "There are %d fields already, the most there can be", MaxFields)
+	}
+	f.Position = last + 1
+	f.CreatedMS = httpx.MilliTime(s.nowMS())
+	f.UpdatedMS = f.CreatedMS
+	choices, _ := json.Marshal(f.Choices)
+	id, err := tx.Insert(ctx, `INSERT INTO device_field_defs (org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms, kept_by)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		f.OrgID, f.Key, f.Label, f.Type, f.Help, f.stored, dbBool(tx, f.Required), dbBool(tx, f.Restricted), dbBool(tx, f.Personal), dbBool(tx, f.Multiple),
+		string(choices), f.nextChoice, f.Position, f.CreatedMS, f.UpdatedMS, f.KeptBy)
+	if err != nil {
+		return nil, err
+	}
+	f.ID = id
 	f.Default = f.Value(f.stored)
 	return f, nil
 }

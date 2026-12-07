@@ -36,6 +36,9 @@ export const DeviceGroupRow = v.looseObject({
 });
 export type DeviceGroupRow = v.InferOutput<typeof DeviceGroupRow>;
 
+export const wazuhAgentPresets = ['no_agent', 'disconnected'] as const;
+export type WazuhAgentPreset = (typeof wazuhAgentPresets)[number];
+
 export const Device = v.looseObject({
 	id: v.pipe(v.union([v.string(), v.number()]), v.transform(String)),
 	hostname: Str,
@@ -88,7 +91,8 @@ export const Device = v.looseObject({
 	 * Its device field values by key, of the fields the account sees
 	 * (lib/devices/fields.ts); missing when it sees none
 	 */
-	fields: v.optional(v.nullable(v.record(v.string(), v.unknown())))
+	fields: v.optional(v.nullable(v.record(v.string(), v.unknown()))),
+	wazuh_agent_presets: v.optional(v.array(v.picklist(wazuhAgentPresets)))
 });
 export type Device = v.InferOutput<typeof Device>;
 
@@ -109,7 +113,8 @@ function listedDevice<T extends { remote_target?: boolean; soft_deleted?: boolea
 export const DeviceList = wrapped(
 	v.looseObject({
 		devices: v.array(v.pipe(Device, v.transform(listedDevice))),
-		total: v.optional(v.number())
+		total: v.optional(v.number()),
+		wazuh_agent_presets: v.optional(v.boolean())
 	})
 );
 
@@ -122,8 +127,8 @@ export interface ListQuery {
 	sortOrder?: 'asc' | 'desc';
 }
 
-export async function listDevices(q: ListQuery = {}, signal?: AbortSignal): Promise<Device[]> {
-	const out = await api(DeviceList, '/api/devices', {
+export function getDevicesList(q: ListQuery = {}, signal?: AbortSignal) {
+	return api(DeviceList, '/api/devices', {
 		signal,
 		query: {
 			search: q.search,
@@ -134,7 +139,10 @@ export async function listDevices(q: ListQuery = {}, signal?: AbortSignal): Prom
 			sortOrder: q.sortOrder
 		}
 	});
-	return out.devices;
+}
+
+export async function listDevices(q: ListQuery = {}, signal?: AbortSignal): Promise<Device[]> {
+	return (await getDevicesList(q, signal)).devices;
 }
 
 /** A new key an enrolled computer brought to an invite (a reinstall or a reset makes one) */
@@ -149,6 +157,7 @@ export type KeyRequest = v.InferOutput<typeof KeyRequest>;
 
 export const DeviceDetail = v.looseObject({
 	...Device.entries,
+	agent_sync_enabled: v.optional(v.boolean()),
 	sysinfo: v.optional(v.nullable(v.looseObject({}))),
 	metrics: v.optional(v.nullable(v.looseObject({}))),
 	telemetry: v.optional(v.nullable(v.looseObject({}))),

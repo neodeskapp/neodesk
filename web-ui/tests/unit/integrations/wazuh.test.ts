@@ -21,6 +21,8 @@ const saved: Connection = {
 	scope: 'organization',
 	org_id: 'a',
 	enabled: true,
+	sync: { agents: true },
+	agent_group: '',
 	api_url: 'https://wazuh.example.com:55000',
 	api_user: 'reader',
 	api_password: true,

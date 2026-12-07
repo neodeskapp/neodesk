@@ -2,7 +2,10 @@ package wazuh
 
 import (
 	"context"
+	"crypto/rand"
+	"database/sql"
 	"errors"
+	"fmt"
 	"net"
 	"net/netip"
 	"sort"
@@ -575,15 +578,15 @@ func (s *Service) suggestIn(ctx context.Context, tx *store.Tx, c *Connection, ag
 			case ok && old.state == "rejected":
 			case ok && old.score == cand.score && old.reasons == reasons && old.org == org:
 			case ok:
-				if _, err := tx.Exec(ctx, `UPDATE wazuh_link_suggestions SET score = ?, reasons = ?, org_id = ?, updated_ms = ?
+				if _, err := tx.Exec(ctx, `UPDATE wazuh_link_suggestions SET score = ?, reasons = ?, org_id = ?, updated_ms = ?, review_key = ?
 					WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND state = 'open'`,
-					cand.score, reasons, nullable(org), now, c.ID, a.AgentID, cand.deviceID); err != nil {
+					cand.score, reasons, nullable(org), now, rand.Text(), c.ID, a.AgentID, cand.deviceID); err != nil {
 					return err
 				}
 			default:
 				if _, err := tx.Exec(ctx, `INSERT INTO wazuh_link_suggestions (connection_id, agent_id, device_id, org_id, score,
-					reasons, state, created_ms, updated_ms) VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?) ON CONFLICT DO NOTHING`,
-					c.ID, a.AgentID, cand.deviceID, nullable(org), cand.score, reasons, now, now); err != nil {
+					reasons, state, created_ms, updated_ms, review_key) VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?) ON CONFLICT DO NOTHING`,
+					c.ID, a.AgentID, cand.deviceID, nullable(org), cand.score, reasons, now, now, rand.Text()); err != nil {
 					return err
 				}
 				res.Suggested++
@@ -615,8 +618,9 @@ var (
 	// ErrDeviceNotVisible: the device is not there or not in the
 	// connection's scope.
 	ErrDeviceNotVisible = errors.New("wazuh: the connection can't link to this device")
-	// ErrLinkConflict: the device has another linked agent, or the agent
-	// is linked already, or it changed meanwhile.
+	// ErrReviewChanged means the reviewed agent or suggestion changed.
+	ErrReviewChanged = errors.New("wazuh: the agent or suggestion changed meanwhile")
+	// ErrLinkConflict means the device has another linked agent, or the agent is linked already.
 	ErrLinkConflict = errors.New("wazuh: the device or the agent is linked already")
 	// ErrAgentGone: Wazuh no longer lists the agent.
 	ErrAgentGone = errors.New("wazuh: Wazuh no longer lists this agent")
@@ -627,7 +631,7 @@ var (
 // Link links an agent to a device by a person's hand. An agent that is
 // linked already, or a device another agent of the connection is linked
 // to, is a conflict: unlink first.
-func (s *Service) Link(ctx context.Context, connID, agentID, deviceID, by string) (*AgentRow, error) {
+func (s *Service) Link(ctx context.Context, connID, agentID, deviceID, by string, expected ...string) (*AgentRow, error) {
 	c, err := s.usableConnection(ctx, connID)
 	if err != nil {
 		return nil, err
@@ -638,7 +642,7 @@ func (s *Service) Link(ctx context.Context, connID, agentID, deviceID, by string
 	}
 	var out *AgentRow
 	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
-		out, err = s.linkTx(ctx, tx, c, agentID, d, by, LinkManual)
+		out, err = s.linkTx(ctx, tx, c, agentID, d, by, LinkManual, expected...)
 		return err
 	})
 	if err != nil {
@@ -652,8 +656,8 @@ func (s *Service) Link(ctx context.Context, connID, agentID, deviceID, by string
 
 // linkTx links an agent within tx against the row it reads: the agent
 // must be unlinked and live, the device free.
-func (s *Service) linkTx(ctx context.Context, tx *store.Tx, c *Connection, agentID string, d device, by, kind string) (*AgentRow, error) {
-	a, err := loadAgent(ctx, tx, c.ID, agentID)
+func (s *Service) linkTx(ctx context.Context, tx *store.Tx, c *Connection, agentID string, d device, by, kind string, expected ...string) (*AgentRow, error) {
+	a, err := readReviewedAgent(ctx, tx, c.ID, agentID, firstVersion(expected))
 	if err != nil {
 		return nil, err
 	}
@@ -685,6 +689,9 @@ func (s *Service) linkTx(ctx context.Context, tx *store.Tx, c *Connection, agent
 	a.DeviceID, a.LinkKind, a.LinkedBy, a.LinkedMS = d.ID, kind, by, s.o.Now().UnixMilli()
 	a.OrgID = rowOrg(c, map[string]device{d.ID: d}, d.ID)
 	if err := writeLink(ctx, tx, a); err != nil {
+		if firstVersion(expected) != "" && errors.Is(err, errRaced) {
+			return nil, ErrReviewChanged
+		}
 		// Changed meanwhile, or the unique index found another link
 		return nil, ErrLinkConflict
 	}
@@ -697,7 +704,7 @@ func (s *Service) linkTx(ctx context.Context, tx *store.Tx, c *Connection, agent
 // Unlink removes an agent's link against the row it reads. A proven link
 // is refused: the sync doesn't apply the same proof again. The device is
 // not suggested for the agent again either (a rejected suggestion).
-func (s *Service) Unlink(ctx context.Context, connID, agentID, by string) (*AgentRow, string, error) {
+func (s *Service) Unlink(ctx context.Context, connID, agentID, by string, expected ...string) (*AgentRow, string, error) {
 	c, err := s.usableConnection(ctx, connID)
 	if err != nil {
 		return nil, "", err
@@ -705,7 +712,7 @@ func (s *Service) Unlink(ctx context.Context, connID, agentID, by string) (*Agen
 	var out *AgentRow
 	var was string
 	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
-		a, err := loadAgent(ctx, tx, connID, agentID)
+		a, err := readReviewedAgent(ctx, tx, connID, agentID, firstVersion(expected))
 		if err != nil {
 			return err
 		}
@@ -722,6 +729,9 @@ func (s *Service) Unlink(ctx context.Context, connID, agentID, by string) (*Agen
 		a.OrgID = rowOrg(c, nil, "")
 		if err := writeLink(ctx, tx, a); err != nil {
 			if errors.Is(err, errRaced) {
+				if firstVersion(expected) != "" {
+					return ErrReviewChanged
+				}
 				return ErrLinkConflict
 			}
 			return err
@@ -745,10 +755,59 @@ func (s *Service) Unlink(ctx context.Context, connID, agentID, by string) (*Agen
 	return out, was, nil
 }
 
+// A version is an opaque snapshot of the registration and its link revision.
+func agentReviewVersion(key string, rev int64) string {
+	return fmt.Sprintf("%s:%d", key, rev)
+}
+
+func firstVersion(expected []string) string {
+	if len(expected) != 0 {
+		return expected[0]
+	}
+	return ""
+}
+
+func readReviewedAgent(ctx context.Context, tx *store.Tx, connID, agentID, expected string) (*AgentRow, error) {
+	a, err := loadAgent(ctx, tx, connID, agentID)
+	if expected != "" && (errors.Is(err, ErrAgentNotFound) || (err == nil && expected != agentReviewVersion(a.RowKey, a.Rev))) {
+		return nil, ErrReviewChanged
+	}
+	return a, err
+}
+
+func (s *Service) reviewSuggestion(ctx context.Context, tx *store.Tx, c *Connection, p Pair) error {
+	if p.AgentVersion != "" {
+		// Hold this row through Reject, which only writes the suggestion.
+		res, err := tx.Exec(ctx, `UPDATE wazuh_agents SET rev = rev WHERE connection_id = ? AND agent_id = ?
+			AND (row_key || ':' || CAST(rev AS TEXT)) = ? AND gone_ms = 0`, c.ID, p.AgentID, p.AgentVersion)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return ErrReviewChanged
+		}
+	}
+	var version string
+	scope, scopeArgs := scopeSuggestions(s.o.DB, c, "s")
+	args := append([]any{c.ID, p.AgentID, p.DeviceID}, scopeArgs...)
+	err := tx.QueryRow(ctx, `SELECT s.review_key FROM wazuh_link_suggestions s
+		WHERE s.connection_id = ? AND s.agent_id = ? AND s.device_id = ? AND s.state = 'open'`+
+		scope+s.o.DB.Pick("", " FOR UPDATE"), args...).Scan(&version)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && p.SuggestionVersion != "" && version != p.SuggestionVersion) {
+		if p.SuggestionVersion != "" {
+			return ErrReviewChanged
+		}
+		return ErrSuggestionNotFound
+	}
+	return err
+}
+
 // Pair names a suggestion: an agent and a device.
 type Pair struct {
-	AgentID  string `json:"agent_id"`
-	DeviceID string `json:"device_id"`
+	AgentID           string `json:"agent_id"`
+	DeviceID          string `json:"device_id"`
+	AgentVersion      string `json:"agent_version,omitempty"`
+	SuggestionVersion string `json:"suggestion_version,omitempty"`
 }
 
 // Outcome is what a bulk action did with one pair: confirmed, rejected,
@@ -776,15 +835,16 @@ func (s *Service) Confirm(ctx context.Context, connID string, pairs []Pair, by s
 		d, derr := s.visibleDevice(ctx, c, p.DeviceID)
 		o.OrgID = d.OrgID
 		err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
-			var state string
-			if err := tx.QueryRow(ctx, `SELECT state FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ? AND device_id = ?`,
-				connID, p.AgentID, p.DeviceID).Scan(&state); err != nil || state != "open" {
-				return ErrSuggestionNotFound
+			if err := lockConnection(c.ID)(ctx, tx); err != nil {
+				return err
+			}
+			if err := s.reviewSuggestion(ctx, tx, c, p); err != nil {
+				return err
 			}
 			if derr != nil {
 				return derr
 			}
-			_, err := s.linkTx(ctx, tx, c, p.AgentID, d, by, LinkConfirmed)
+			_, err := s.linkTx(ctx, tx, c, p.AgentID, d, by, LinkConfirmed, p.AgentVersion)
 			return err
 		})
 		if errors.Is(err, ErrSuggestionNotFound) {
@@ -811,11 +871,18 @@ func (s *Service) Reject(ctx context.Context, connID string, pairs []Pair, by st
 	out := make([]Outcome, 0, len(pairs))
 	for _, p := range pairs {
 		o := Outcome{AgentID: p.AgentID, DeviceID: p.DeviceID, Outcome: "rejected", OrgID: s.deviceOrgOf(ctx, c, p.DeviceID)}
-		err := affected(s.o.DB.Exec(ctx, `UPDATE wazuh_link_suggestions SET state = 'rejected', decided_ms = ?, decided_by = ?, updated_ms = ?
-			WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND state = 'open'`, now, by, now, connID, p.AgentID, p.DeviceID))
-		if errors.Is(err, ErrChanged) {
-			o.Outcome = "not_found"
-		} else if err != nil {
+		err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+			if err := lockConnection(c.ID)(ctx, tx); err != nil {
+				return err
+			}
+			if err := s.reviewSuggestion(ctx, tx, c, p); err != nil {
+				return err
+			}
+			return affected(tx.Exec(ctx, `UPDATE wazuh_link_suggestions SET state = 'rejected', decided_ms = ?, decided_by = ?, updated_ms = ?
+				WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND state = 'open'`, now, by, now, connID, p.AgentID, p.DeviceID))
+		})
+		o.Outcome = outcomeOf(err, "rejected")
+		if o.Outcome == "error" {
 			return out, err
 		}
 		out = append(out, o)
@@ -833,8 +900,10 @@ func outcomeOf(err error, ok string) string {
 		return "gone"
 	case errors.Is(err, ErrDeviceNotVisible):
 		return "not_visible"
-	case errors.Is(err, ErrAgentNotFound):
+	case errors.Is(err, ErrAgentNotFound), errors.Is(err, ErrSuggestionNotFound), errors.Is(err, ErrChanged):
 		return "not_found"
+	case errors.Is(err, ErrReviewChanged):
+		return "review_changed"
 	}
 	return "error"
 }

@@ -408,7 +408,7 @@ func TestLabelIsASuggestionNeverALink(t *testing.T) {
 		if sg := list.Suggestions[0]; sg.Score != LabelScore || strings.Join(sg.Reasons, ",") != ReasonLabel || sg.OrgID != "acme" {
 			t.Errorf("label suggestion: %+v", sg)
 		}
-		out, err := fl.s.Confirm(t.Context(), acme.ID, []Pair{{"001", "100000001"}}, "admin")
+		out, err := fl.s.Confirm(t.Context(), acme.ID, []Pair{{AgentID: "001", DeviceID: "100000001"}}, "admin")
 		if err != nil || out[0].Outcome != "confirmed" {
 			t.Fatalf("confirm: %+v %v", out, err)
 		}
@@ -503,7 +503,7 @@ func TestAgentIdentityAndRepoint(t *testing.T) {
 		if _, err := fl.s.Link(ctx, c.ID, "001", "100000001", "admin"); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := fl.s.Reject(ctx, c.ID, []Pair{{"002", "100000002"}}, "admin"); err != nil {
+		if _, err := fl.s.Reject(ctx, c.ID, []Pair{{AgentID: "002", DeviceID: "100000002"}}, "admin"); err != nil {
 			t.Fatal(err)
 		}
 		// Wazuh gives both ids to new registrations
@@ -679,7 +679,7 @@ func TestBulkConfirmWithAConflictRejectAndUnlink(t *testing.T) {
 		fl.next()
 		fl.sync(c)
 		ctx := t.Context()
-		out, err := fl.s.Confirm(ctx, c.ID, []Pair{{"001", "100000001"}, {"004", "100000001"}, {"002", "100000002"}, {"003", "100000003"}, {"002", "999"}}, "admin")
+		out, err := fl.s.Confirm(ctx, c.ID, []Pair{{AgentID: "001", DeviceID: "100000001"}, {AgentID: "004", DeviceID: "100000001"}, {AgentID: "002", DeviceID: "100000002"}, {AgentID: "003", DeviceID: "100000003"}, {AgentID: "002", DeviceID: "999"}}, "admin")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -704,7 +704,7 @@ func TestBulkConfirmWithAConflictRejectAndUnlink(t *testing.T) {
 		if st := fl.suggestions(c)["003>100000003"]; st != "open" {
 			t.Fatalf("pc-03 is free again, 003 should be suggested: %v", fl.suggestions(c))
 		}
-		out, _ = fl.s.Reject(ctx, c.ID, []Pair{{"003", "100000003"}}, "admin")
+		out, _ = fl.s.Reject(ctx, c.ID, []Pair{{AgentID: "003", DeviceID: "100000003"}}, "admin")
 		if out[0].Outcome != "rejected" || out[0].OrgID != "acme" {
 			t.Errorf("reject: %+v", out)
 		}

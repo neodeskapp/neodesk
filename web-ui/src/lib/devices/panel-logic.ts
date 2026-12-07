@@ -124,7 +124,8 @@ export function banLine(d: PanelDevice): { key: string; user: string; at: Date |
 
 /* ── Tabs and views ── */
 
-export type PanelTab = 'overview' | 'hardware' | 'metrics' | 'live' | 'tags' | 'fields' | 'actions';
+export type PanelTab =
+	'overview' | 'hardware' | 'metrics' | 'live' | 'tags' | 'fields' | 'security' | 'actions';
 export type LiveView = 'services' | 'processes' | 'events' | 'activity' | 'files';
 
 /**
@@ -146,12 +147,14 @@ export function liveViews(d: PanelDevice, can: Can): LiveView[] {
  * shows when the device has a device field the person sees (hasFields);
  * RDP/VNC targets have none.
  */
-export function panelTabs(d: PanelDevice, can: Can, hasFields = false): PanelTab[] {
+export function panelTabs(d: PanelDevice, can: Can, hasFields = false, agentSyncEnabled = false): PanelTab[] {
 	const tabs: PanelTab[] = ['overview'];
 	if (!d.remote_target) tabs.push('hardware', 'metrics');
 	if (liveViews(d, can).length) tabs.push('live');
 	tabs.push('tags');
 	if (hasFields && !d.remote_target) tabs.push('fields');
+	if (agentSyncEnabled && can('device.security_view') && !d.remote_target && !d.soft_deleted)
+		tabs.push('security');
 	if (actionCount(panelActions(d, can)) > 0) tabs.push('actions');
 	return tabs;
 }

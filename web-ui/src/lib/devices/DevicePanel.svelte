@@ -34,7 +34,10 @@
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { ApiError } from '#lib/api/client.ts';
 	import { getDevice, type DeviceDetail } from '#lib/api/devices.ts';
+	import { getDeviceAgents, type DeviceAgents } from '#lib/api/wazuh.ts';
 	import { heldDevices, type HeldDevice } from '#lib/api/maintenance.ts';
 	import { EXTEND_MINUTES, heldFor, heldText, lengthText } from '#lib/maintenance/model.ts';
 	import { link } from '#lib/nav.ts';
@@ -87,6 +90,7 @@
 	import LiveTab from './panel/LiveTab.svelte';
 	import MetricsTab from './panel/MetricsTab.svelte';
 	import OverviewTab from './panel/OverviewTab.svelte';
+	import SecurityTab from './panel/SecurityTab.svelte';
 	import TagsTab from './panel/TagsTab.svelte';
 
 	let { id }: { id: string } = $props();
@@ -100,12 +104,17 @@
 		live: 'device_detail.tab_live',
 		tags: 'device_detail.tab_tags',
 		fields: 'customfields.fields_title',
+		security: 'wazuh_agents.security',
 		actions: 'device_detail.tab_actions'
 	};
 	const NO_SLOTS: FooterSlots = { edit: false, editTarget: false, connect: false };
 
 	const data = $derived(new PanelData(id));
 	let device = $state.raw<DeviceDetail | null>(null);
+	let security = $state.raw<DeviceAgents>();
+	let securityFailed = $state(false);
+	let retrySecurity = $state(0);
+	let securityDenied = $state(false);
 	let loadError = $state('');
 	let sheetOpen = $state(true);
 	let sheetEl = $state<HTMLElement | null>(null);
@@ -120,7 +129,14 @@
 
 	const slots = $derived(device ? footerSlots(device, can) : NO_SLOTS);
 	const hasFields = $derived((data.fields.value?.length ?? 0) > 0);
-	const tabIds = $derived(device ? panelTabs(device, can, hasFields) : []);
+	const agentSyncAvailable = $derived(
+		!securityDenied &&
+			can('device.security_view') &&
+			device?.agent_sync_enabled &&
+			!device.remote_target &&
+			!device.soft_deleted
+	);
+	const tabIds = $derived(device ? panelTabs(device, can, hasFields, agentSyncAvailable) : []);
 	const current = $derived<PanelTab>(tabIds.includes(tab) ? tab : 'overview');
 	const tabItems = $derived<TabItem[]>(tabIds.map((x) => ({ id: x, label: t(TAB_KEYS[x]) })));
 	const views = $derived(device ? liveViews(device, can) : []);
@@ -149,9 +165,11 @@
 			const d = await getDevice(id);
 			if (n !== seq) return;
 			device = d;
+			securityDenied = false;
 			loadError = '';
 		} catch (err) {
 			if (n !== seq) return;
+			if (err instanceof ApiError && [401, 403, 404].includes(err.status)) securityDenied = true;
 			// A failed reload keeps what is shown; only the first load shows the error
 			if (!device)
 				loadError = err instanceof Error && err.message ? err.message : t('errors.load_device_failed');
@@ -169,6 +187,38 @@
 	$effect(() => {
 		if (!sheetOpen) return;
 		return poll(load, { every: POLL_MS, immediate: false });
+	});
+
+	$effect(() => {
+		void retrySecurity;
+		const deviceID = id;
+		securityFailed = false;
+		if (!sheetOpen || !agentSyncAvailable) {
+			security = undefined;
+			return;
+		}
+		const request = new AbortController();
+		const stop = poll(
+			async () => {
+				try {
+					const result = await getDeviceAgents(deviceID, request.signal);
+					if (!request.signal.aborted) {
+						security = result.agent_sync_enabled ? result : undefined;
+						securityFailed = false;
+					}
+				} catch {
+					if (!request.signal.aborted) {
+						security = undefined;
+						securityFailed = true;
+					}
+				}
+			},
+			{ every: 60_000 }
+		);
+		return () => {
+			request.abort();
+			stop();
+		};
 	});
 
 	// Folder names for Overview
@@ -296,6 +346,14 @@
 	async function requestClose() {
 		if (!(await beforeclose())) return;
 		userClosing = false;
+		closeDevice();
+	}
+
+	async function reviewSuggestions(href: string) {
+		if (form?.busy || (form?.dirty && !(await confirmDiscard()))) return;
+		// Close after leaving /devices so its panel URL cannot trigger a history step.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- SecurityTab resolves the console link
+		await goto(href);
 		closeDevice();
 	}
 
@@ -443,6 +501,18 @@
 							<TagsTab device={d} {data} />
 						{:else if cur === 'fields'}
 							<FieldsTab device={d} {data} />
+						{:else if cur === 'security'}
+							{#if security}
+								<SecurityTab {id} agents={security.agents} onreview={reviewSuggestions} />
+							{:else if securityFailed}
+								<States
+									kind="error"
+									message={t('errors.server_error')}
+									onretry={() => (retrySecurity += 1)}
+								/>
+							{:else}
+								<States kind="loading" />
+							{/if}
 						{:else if cur === 'actions'}
 							<ActionsTab device={d} {run} onedit={startEdit} />
 						{/if}
@@ -565,6 +635,9 @@
 	}
 	.dp-body > :global(div.tabs) {
 		flex: none;
+		flex-wrap: wrap;
+		column-gap: var(--space-3);
+		row-gap: 0;
 		margin-inline: calc(var(--sheet-pad-x) - var(--tab-ring-room, 6px));
 		margin-top: var(--space-1);
 	}

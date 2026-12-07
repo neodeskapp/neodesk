@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { api, TimeMsOr0, wrapped, type RequestOptions } from './client.ts';
+import { ApiError, api, TimeMsOr0, wrapped, type RequestOptions } from './client.ts';
 import { Delivery } from './forwarding.ts';
 
 const base = '/api/integrations/wazuh';
@@ -115,6 +115,8 @@ const connection = v.object({
 	scope,
 	org_id: text,
 	enabled: flag,
+	sync: v.object({ agents: flag }),
+	agent_group: text,
 	api_url: text,
 	api_user: text,
 	api_password: v.pipe(
@@ -235,6 +237,8 @@ export type ConnectionInput = Partial<
 		Pick<
 			Connection,
 			| 'name'
+			| 'sync'
+			| 'agent_group'
 			| 'scope'
 			| 'org_id'
 			| 'api_url'
@@ -295,4 +299,150 @@ export function getPackStatus(id: string, signal?: AbortSignal) {
 }
 export function startPack(id: string, operation: v.InferOutput<typeof packOperation>, signal?: AbortSignal) {
 	return api(wrapped(packRun), `${connectionPath(id)}/pack/${operation}`, { method: 'POST', signal });
+}
+
+export const agentStates = ['active', 'disconnected', 'pending', 'never_connected'] as const;
+export type AgentState = (typeof agentStates)[number];
+const agent = v.object({
+	agent_version: text,
+	connection_id: text,
+	agent_id: text,
+	name: text,
+	os: v.object({ name: text, platform: text, version: text, arch: text }),
+	version: text,
+	outdated: flag,
+	manager: flag,
+	status: text,
+	last_keepalive_at: TimeMsOr0,
+	groups: nullableList(text),
+	device_id: text,
+	device_name: text,
+	link_kind: text,
+	linked_by: text,
+	gone_at: TimeMsOr0
+});
+export type WazuhAgent = v.InferOutput<typeof agent>;
+const deviceAgent = v.object({ ...agent.entries, connection_name: text, dashboard_url: text });
+const deviceAgents = v.object({
+	agent_sync_enabled: v.optional(flag, false),
+	agents: v.array(deviceAgent)
+});
+export type DeviceAgents = v.InferOutput<typeof deviceAgents>;
+
+const count = v.number();
+const page = { total_count: count, offset: count, limit: count };
+const agentsPage = v.object({ ...page, agents: v.array(agent) });
+export interface AgentFilters {
+	status?: string;
+	linked?: 'yes' | 'no';
+	outdated?: 'yes' | 'no';
+	gone?: 'yes' | 'no' | 'all';
+	search?: string;
+}
+const pair = v.object({ agent_id: text, device_id: text });
+export type SuggestionPair = v.InferOutput<typeof pair>;
+const suggestion = v.object({
+	...pair.entries,
+	agent_version: text,
+	suggestion_version: text,
+	agent_name: text,
+	device_name: text,
+	score: count,
+	reasons: nullableList(text),
+	candidate_count: count,
+	state: text
+});
+export type Suggestion = v.InferOutput<typeof suggestion>;
+const suggestionsPage = v.object({ ...page, suggestions: v.array(suggestion) });
+const outcome = v.object({ ...pair.entries, outcome: text });
+export type SuggestionOutcome = v.InferOutput<typeof outcome>;
+const coverage = v.object({
+	has_agent_data: flag,
+	device_count: count,
+	devices_without_agent_count: count,
+	agents_without_device_count: count,
+	disconnected_count: count,
+	outdated_count: count,
+	never_connected_count: count,
+	suggestions_open_count: count,
+	last_sync_at: TimeMsOr0,
+	last_sync_error: text,
+	last_sync_complete: flag,
+	last_sync_notes: nullableList(text)
+});
+export type AgentCoverage = v.InferOutput<typeof coverage>;
+const keptFields = v.object({ fields: nullableList(v.object({ key: text })) });
+
+export function agentFieldsKept(result: v.InferOutput<typeof keptFields>): boolean {
+	return ['wazuh_agent', 'wazuh_agent_version'].every((key) =>
+		result.fields.some((field) => field.key === key)
+	);
+}
+
+export function getDeviceAgents(id: string, signal?: AbortSignal) {
+	return api(wrapped(deviceAgents), `/api/devices/${encodeURIComponent(id)}/wazuh`, { signal });
+}
+export function listAgents(
+	id: string,
+	query: AgentFilters & { offset?: number; limit?: number },
+	signal?: AbortSignal
+) {
+	return api(wrapped(agentsPage), `${connectionPath(id)}/agents`, { query: { ...query }, signal });
+}
+export function getAgentCoverage(id: string, signal?: AbortSignal) {
+	return api(wrapped(coverage), `${connectionPath(id)}/coverage`, { signal });
+}
+export function syncAgents(id: string) {
+	return api(wrapped(v.object({ complete: flag, error: text })), `${connectionPath(id)}/sync`, {
+		method: 'POST'
+	});
+}
+export function listSuggestions(
+	id: string,
+	offset: number,
+	limit: number,
+	deviceID: string,
+	signal?: AbortSignal
+) {
+	return api(wrapped(suggestionsPage), `${connectionPath(id)}/suggestions`, {
+		query: { offset, limit, device_id: deviceID || undefined },
+		signal
+	});
+}
+const suggestionResults = wrapped(v.object({ outcomes: v.array(outcome) }));
+type ReviewedPair = Pick<Suggestion, 'agent_id' | 'device_id' | 'agent_version' | 'suggestion_version'>;
+
+export function isAgentReviewChanged(error: unknown): boolean {
+	return error instanceof ApiError && error.code === 'wazuh_review_changed';
+}
+
+export async function decideSuggestions(id: string, action: 'confirm' | 'reject', pairs: ReviewedPair[]) {
+	try {
+		return await api(suggestionResults, `${connectionPath(id)}/suggestions/${action}`, {
+			method: 'POST',
+			body: { pairs }
+		});
+	} catch (error) {
+		if (error instanceof ApiError && isAgentReviewChanged(error)) {
+			const result = v.safeParse(suggestionResults, error.data);
+			if (result.success) return result.output;
+		}
+		throw error;
+	}
+}
+
+export function changeAgentLink(id: string, row: WazuhAgent, deviceID?: string) {
+	return api(
+		wrapped(agent),
+		`${connectionPath(id)}/agents/${encodeURIComponent(row.agent_id)}/link`,
+		deviceID
+			? { method: 'PUT', body: { device_id: deviceID, agent_version: row.agent_version } }
+			: { method: 'DELETE', query: { agent_version: row.agent_version } }
+	);
+}
+export function getKeptFields(id: string, signal?: AbortSignal) {
+	return api(wrapped(keptFields), `${connectionPath(id)}/fields`, { signal });
+}
+export function setKeptFields(id: string, keep: boolean) {
+	return api(wrapped(keptFields), `${connectionPath(id)}/fields`, { method: keep ? 'POST' : 'DELETE' });
 }
