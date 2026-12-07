@@ -31,7 +31,7 @@
 	import CopyBlock from './CopyBlock.svelte';
 	import EventResult from './EventResult.svelte';
 	import { eventBody, eventBudgetLimit, eventErrors, eventForm, fieldForError, fileConfig } from './forms.ts';
-	import { eventsNotice, pollLoopback } from './results.ts';
+	import { eventsNotice, FROM_WAZUH_SKIP, pollLoopback } from './results.ts';
 
 	let {
 		connection,
@@ -332,6 +332,7 @@
 				eventName={(type) =>
 					type === 'integration.heartbeat' ? t('wazuh.event_heartbeat') : eventLabel(type, t)}
 				name={connection.name}
+				skipReason={(d) => (d.last_error === FROM_WAZUH_SKIP ? t('wazuh.delivery_skipped_from_wazuh') : '')}
 				loadDeliveries={(signal) => listEventDeliveries(connection.id, { signal })}
 				bind:this={deliveryLog}
 				bind:loading={logLoading}

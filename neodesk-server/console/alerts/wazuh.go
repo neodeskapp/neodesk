@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alertreading"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -222,7 +223,9 @@ type WazuhAlert struct {
 	AgentName      string
 	// DeviceID is the device the agent is linked to, checked just before
 	// the alert was handed over; "" for an agent linked to none.
-	DeviceID     string
+	DeviceID string
+	// DeviceName is the device's name at that time ("" when it has none)
+	DeviceName   string
 	OrgID        string
 	Level        int
 	RuleID       string
@@ -230,6 +233,25 @@ type WazuhAlert struct {
 	Groups       []string
 	MITRE        []string
 	AboutNeoDesk bool
+}
+
+// where names where the alert happened: the device by its name with its
+// id in brackets, or for an agent linked to none the agent by its name
+// ("agent 001" without one in English, "" in the reading).
+func (a WazuhAlert) where() string {
+	switch {
+	case a.DeviceID != "" && a.DeviceName != "" && a.DeviceName != a.DeviceID:
+		return a.DeviceName + " (" + a.DeviceID + ")"
+	case a.DeviceID != "":
+		return a.DeviceID
+	}
+	return a.AgentName
+}
+
+// Reading is what the rule saw, for the alert history, the mails and the
+// channels to write in their reader's language.
+func (a WazuhAlert) Reading() *alertreading.WazuhReading {
+	return &alertreading.WazuhReading{Rule: a.RuleID, Level: a.Level, Device: a.where(), Description: a.Description}
 }
 
 // ExternalID names the alert in alert_history: the connection, the
@@ -260,13 +282,20 @@ type WazuhHeld struct {
 // the alert's row in alert_history (with the rule, its key), WazuhRow the
 // imported alert's row, whose device the ticket takes when it is opened.
 type WazuhTicket struct {
-	AlertID     int64  `json:"alert_id"`
-	WazuhRow    int64  `json:"wazuh_row"`
-	RuleID      string `json:"rule_id"`
-	RuleName    string `json:"rule_name"`
-	Title       string `json:"title"`
+	AlertID  int64  `json:"alert_id"`
+	WazuhRow int64  `json:"wazuh_row"`
+	RuleID   string `json:"rule_id"`
+	RuleName string `json:"rule_name"`
+	Title    string `json:"title"`
+	// Description is the English text; the console writes the ticket from
+	// the parts below in the server's default language when it can
 	Description string `json:"description"`
 	Priority    string `json:"priority"`
+	WazuhRule   string `json:"wazuh_rule,omitempty"`
+	Level       int    `json:"level,omitempty"`
+	Where       string `json:"where,omitempty"`
+	WazuhText   string `json:"wazuh_text,omitempty"`
+	TimeMS      int64  `json:"time_ms,omitempty"`
 }
 
 // Matches reports whether the rule's Wazuh part takes the alert, before
@@ -437,12 +466,13 @@ func (e *Engine) resolveScope(ctx context.Context, scope string) (map[string]boo
 }
 
 // WazuhMessage is the stored text of an alert raised from Wazuh.
+// It is English, as for every rule; readers get Reading in their language.
 func WazuhMessage(rule string, a WazuhAlert) string {
-	agent := a.AgentName
-	if agent == "" {
-		agent = "agent " + a.AgentID
+	where := a.where()
+	if where == "" {
+		where = "agent " + a.AgentID
 	}
-	return rule + ": Wazuh rule " + a.RuleID + ", level " + strconv.Itoa(a.Level) + ", on " + agent + ": " + a.Description
+	return rule + ": Wazuh rule " + a.RuleID + ", level " + strconv.Itoa(a.Level) + ", on " + where + ": " + a.Description
 }
 
 // raiseWazuh raises one alert of a rule. ok is false when it raised
@@ -505,9 +535,9 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 			org = a.OrgID
 		}
 		var id int64
-		err = tx.QueryRow(ctx, `INSERT INTO alert_history (rule_id, device_id, severity, message, triggered_at, source, external_id, org_id)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (rule_id, external_id) WHERE external_id IS NOT NULL DO NOTHING RETURNING id`,
-			ruleID, device, sev, message, triggeredAt, SourceWazuh, a.ExternalID(), org).Scan(&id)
+		err = tx.QueryRow(ctx, `INSERT INTO alert_history (rule_id, device_id, severity, message, triggered_at, source, external_id, org_id, reading)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (rule_id, external_id) WHERE external_id IS NOT NULL DO NOTHING RETURNING id`,
+			ruleID, device, sev, message, triggeredAt, SourceWazuh, a.ExternalID(), org, a.Reading().Store()).Scan(&id)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		}
@@ -554,7 +584,7 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 			device = jsbind.String(a.DeviceID)
 		}
 		e.mailAlert(
-			mail.Alert{Severity: severity, DeviceID: device, Message: jsbind.String(message), TriggeredAt: jsbind.String(triggeredAt)},
+			mail.Alert{Severity: severity, DeviceID: device, Message: jsbind.String(message), TriggeredAt: jsbind.String(triggeredAt), WazuhReading: a.Reading()},
 			mail.AlertRule{
 				Name: rule.Name, Description: rule.Description, ConditionType: rule.ConditionType,
 				ConditionOp: rule.ConditionOp, ConditionValue: rule.ConditionValue, NotifyEmails: rule.NotifyEmails,
@@ -604,7 +634,7 @@ func (e *Engine) wazuhEvent(id int64, rule Rule, name, sev, message, triggeredAt
 		},
 	}
 	if a.DeviceID != "" {
-		ev.Device, ev.Link = &integrations.Device{ID: a.DeviceID}, integrations.DeviceLink(a.DeviceID)
+		ev.Device, ev.Link = &integrations.Device{ID: a.DeviceID, Name: a.DeviceName}, integrations.DeviceLink(a.DeviceID)
 	}
 	return ev
 }
@@ -614,14 +644,15 @@ func wazuhTicket(alertID int64, ruleID, ruleName, sev string, a WazuhAlert) *Waz
 	if priority == "" {
 		priority = "medium"
 	}
-	agent := a.AgentName
-	if agent == "" {
-		agent = a.AgentID
+	where := a.where()
+	if where == "" {
+		where = a.AgentID
 	}
-	desc := "Wazuh raised rule " + a.RuleID + " (level " + strconv.Itoa(a.Level) + ") on agent " + agent + " at " +
-		time.UnixMilli(a.TimeMS).UTC().Format(time.RFC3339) + ":\n" + a.Description + "\n\nNeoDesk alert rule: " + ruleName + "."
+	desc := "Wazuh raised rule " + a.RuleID + " (level " + strconv.Itoa(a.Level) + ") on " + where + " at " +
+		time.UnixMilli(a.TimeMS).UTC().Format("2006-01-02 15:04:05 UTC") + ":\n" + a.Description + "\n\nNeoDesk alert rule: " + ruleName + "."
 	return &WazuhTicket{AlertID: alertID, WazuhRow: a.RowID, RuleID: ruleID, RuleName: ruleName,
-		Title: "Wazuh: " + clipText(a.Description, 120), Description: desc, Priority: priority}
+		Title: "Wazuh: " + clipText(a.Description, 120), Description: desc, Priority: priority,
+		WazuhRule: a.RuleID, Level: a.Level, Where: where, WazuhText: a.Description, TimeMS: a.TimeMS}
 }
 
 func clipText(s string, n int) string {
@@ -773,8 +804,15 @@ func (e *Engine) recentWazuh(ctx context.Context, tx *store.Tx, rule Rule, a Waz
 	return fmt.Sprint(at), nil
 }
 
-// DefaultWazuhRuleName is the rule made with the first import.
-const DefaultWazuhRuleName = "Wazuh alert of level 12 or higher"
+// DefaultWazuhRuleName is the rule made with the first import, and
+// DefaultWazuhRuleDescription its description. The console shows both in
+// the reader's language while the rule keeps them (web-ui
+// integrations/wazuh/alerts.ts); changing them leaves rules made before
+// with the old text, so keep the old one there too.
+const (
+	DefaultWazuhRuleName        = "Wazuh alert of level 12 or higher"
+	DefaultWazuhRuleDescription = "Made when the first Wazuh connection started reading alerts."
+)
 
 // DefaultWazuhCooldownSecs is the default rule's cooldown: 15 minutes per
 // device, or per agent for an agent linked to none.
@@ -803,7 +841,7 @@ func EnsureDefaultWazuhRule(ctx context.Context, db *store.DB) (int64, error) {
 		if err := tx.QueryRow(ctx, `INSERT INTO alert_rules (name, description, enabled, condition_type, condition_op, condition_value,
 			severity, scope_device_id, cooldown_secs, notify_emails, created_by)
 			VALUES (?, ?, `+tx.Pick("1", "TRUE")+`, ?, 'gte', 12, 'critical', NULL, ?, '', 'system') RETURNING id`,
-			DefaultWazuhRuleName, "Made when the first Wazuh connection started reading alerts.", RuleTypeWazuh, DefaultWazuhCooldownSecs).Scan(&id); err != nil {
+			DefaultWazuhRuleName, DefaultWazuhRuleDescription, RuleTypeWazuh, DefaultWazuhCooldownSecs).Scan(&id); err != nil {
 			return err
 		}
 		if err := SetWazuhRule(ctx, tx, id, WazuhRule{MinLevel: 12, Unlinked: true, BrakePerHour: DefaultBrakePerHour}); err != nil {

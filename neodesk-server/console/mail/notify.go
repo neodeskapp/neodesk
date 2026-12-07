@@ -118,6 +118,8 @@ type Alert struct {
 	Reading *alertreading.Reading
 	// DateReading is the same for a date field rule.
 	DateReading *alertreading.DateReading
+	// WazuhReading is the same for a Wazuh alert rule.
+	WazuhReading *alertreading.WazuhReading
 }
 
 // AlertRule is the alert rule an alert mail is about: the columns of its
@@ -259,6 +261,11 @@ func alertMail(alert Alert, rule AlertRule, w mailWords, f AlertFacts) (brandmai
 	}
 	if alert.DateReading != nil {
 		if text, ok := alert.DateReading.Text(w.say, reader); ok {
+			message = text
+		}
+	}
+	if alert.WazuhReading != nil {
+		if text, ok := alert.WazuhReading.Text(w.say, reader); ok {
 			message = text
 		}
 	}

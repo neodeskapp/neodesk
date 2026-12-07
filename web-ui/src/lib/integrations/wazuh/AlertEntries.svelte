@@ -15,7 +15,7 @@
 	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Time from '#lib/ui/Time.svelte';
-	import { dataText, levelBand, raiseText } from './alerts.ts';
+	import { dataText, levelBand, raiseText, ruleNameText } from './alerts.ts';
 
 	let { alerts, wide = false }: { alerts: ImportedAlert[]; wide?: boolean } = $props();
 </script>
@@ -66,7 +66,7 @@
 						<dd>
 							{#if alert.held_back}
 								{t('wazuh_alerts.held_back', {
-									rule: alert.held_back.rule_name,
+									rule: ruleNameText(alert.held_back.rule_name),
 									duration: formatDuration(Math.max(1, Math.round(alert.held_back.after_ms / 1000)))
 								})}
 							{:else}

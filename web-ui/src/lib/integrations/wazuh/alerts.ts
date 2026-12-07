@@ -16,6 +16,7 @@ import {
 	type ImportState,
 	type LevelBands
 } from '#lib/api/wazuh-alerts.ts';
+import { t } from '#lib/i18n/i18n.svelte.ts';
 
 export type Tone = 'info' | 'ok' | 'warning' | 'danger';
 
@@ -262,6 +263,27 @@ export function localInput(value: string | undefined): string {
 /* ── The alert rule type "Wazuh alert" ── */
 
 export const WAZUH_RULE_TYPE = 'wazuh_alert';
+
+/**
+ * The rule the server makes with the first import, as it names and
+ * describes it (console/alerts DefaultWazuhRuleName and
+ * DefaultWazuhRuleDescription). While the rule keeps them, they show in
+ * the reader's language; a name or description an admin wrote stays.
+ */
+export const DEFAULT_WAZUH_RULE = {
+	name: 'Wazuh alert of level 12 or higher',
+	description: 'Made when the first Wazuh connection started reading alerts.'
+} as const;
+
+/** A rule's name in the reader's language when it is the server's default rule's name */
+export function ruleNameText(name: string): string {
+	return name === DEFAULT_WAZUH_RULE.name ? t('wazuh_alerts.default_rule_name') : name;
+}
+
+/** A rule's description in the reader's language when it is the server's default rule's */
+export function ruleDescriptionText(description: string): string {
+	return description === DEFAULT_WAZUH_RULE.description ? t('wazuh_alerts.default_rule_description') : description;
+}
 
 /** A rule's cooldown when it sets none (console/alerts DefaultCooldownSecs) */
 export const DEFAULT_COOLDOWN_SECONDS = 300;

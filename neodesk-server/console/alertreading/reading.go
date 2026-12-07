@@ -106,3 +106,32 @@ func (r DateReading) Text(say func(key string, pairs ...string) string, reader h
 	}
 	return text, true
 }
+
+// WazuhReading is the Wazuh alert a rule of the type "Wazuh alert" raised
+// an alert from: the Wazuh rule, its level, the device ("name (id)") or,
+// for an agent linked to none, the agent's name, and the alert's
+// description as Wazuh wrote it.
+type WazuhReading struct {
+	Rule        string
+	Level       int
+	Device      string
+	Description string
+}
+
+// WazuhKeys are the language file keys of a Wazuh reading.
+var WazuhKeys = []string{"wazuh_alerts.reading", "wazuh_alerts.reading_no_device"}
+
+// Text writes the reading with say (as Reading.Text) and the reader's
+// number format. ok is false for a language without the text.
+func (r WazuhReading) Text(say func(key string, pairs ...string) string, reader humanize.Reader) (text string, ok bool) {
+	key := "wazuh_alerts.reading"
+	pairs := []string{"rule", r.Rule, "level", reader.Number(float64(r.Level), 0), "device", r.Device, "description", r.Description}
+	if r.Device == "" {
+		key = "wazuh_alerts.reading_no_device"
+	}
+	text = say(key, pairs...)
+	if text == "" || text == key {
+		return "", false
+	}
+	return text, true
+}

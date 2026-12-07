@@ -13,6 +13,7 @@
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import RowList from '#lib/ui/RowList.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
+	import { ruleNameText } from '#lib/integrations/wazuh/alerts.ts';
 
 	let { snoozes, canEdit, onchanged }: { snoozes: Snooze[]; canEdit: boolean; onchanged: () => void } =
 		$props();
@@ -25,7 +26,7 @@
 		busy = m.id;
 		try {
 			await unmuteRule(m.rule_id, m.device_id);
-			toast.success(t('maintenance.rule_unmuted_toast', { name: m.rule_name, device: m.device_id }));
+			toast.success(t('maintenance.rule_unmuted_toast', { name: ruleNameText(m.rule_name), device: m.device_id }));
 		} catch (err) {
 			toast.error(`${t('automation.rule_save_failed')} ${err instanceof Error ? err.message : ''}`.trim());
 		} finally {
@@ -48,7 +49,7 @@
 		<RowList>
 			{#each mutes as m (m.id)}
 				<ListRow
-					title={t('maintenance.rule_mute_row', { name: m.rule_name || m.rule_id, device: m.device_id })}
+					title={t('maintenance.rule_mute_row', { name: ruleNameText(m.rule_name) || m.rule_id, device: m.device_id })}
 					sub={sub(m)}
 				>
 					{#snippet actions()}

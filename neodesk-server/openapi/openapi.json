@@ -128962,7 +128962,7 @@
    },
    "WazuhLevelBands": {
     "type": "object",
-    "description": "Imported alert rows by the band of their Wazuh level; a row counts once however often it repeated",
+    "description": "Imported alerts by the band of their Wazuh level; a row counts each alert it holds (alert_count)",
     "properties": {
      "low_count": {
       "type": "integer",

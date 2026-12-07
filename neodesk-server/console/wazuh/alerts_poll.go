@@ -111,6 +111,7 @@ type ImportedAlert struct {
 	AgentID        string
 	AgentName      string
 	DeviceID       string
+	DeviceName     string
 	OrgID          string
 	Level          int
 	RuleID         string
@@ -979,7 +980,7 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 				continue
 			}
 			out = append(out, ImportedAlert{RowID: a.ID, Feed: a.Feed, ConnectionID: c.ID, ConnectionName: c.Name, Manager: a.Manager, AlertID: a.AlertID,
-				TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, OrgID: org, Level: a.Level,
+				TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, DeviceName: s.deviceName(ctx, a.DeviceID), OrgID: org, Level: a.Level,
 				RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE, AboutNeoDesk: a.AboutNeoDesk})
 			fit = append(fit, id)
 		}
@@ -1013,6 +1014,19 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 		_ = count(ctx, s.o.DB, c.ID, "raised_count", int64(n))
 	}
 	return handed, raised, unfit, nil
+}
+
+// deviceName is a device's name as the device list shows it, "" for none
+// or a device that can't be read.
+func (s *Service) deviceName(ctx context.Context, id string) string {
+	if id == "" {
+		return ""
+	}
+	var name string
+	if err := s.o.DB.QueryRow(ctx, `SELECT COALESCE(NULLIF(display_name, ''), hostname, '') FROM peers WHERE id = ?`, id).Scan(&name); err != nil {
+		return ""
+	}
+	return name
 }
 
 // fitsNow checks a row against now: its device is still linked to the

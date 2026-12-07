@@ -3,12 +3,15 @@ package console
 import (
 	"context"
 	"strconv"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tickets"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 )
 
 // wazuhRaiser hands the alerts the Wazuh reader imported to the alert
@@ -23,7 +26,7 @@ func (r wazuhRaiser) RaiseWazuh(ctx context.Context, list []wazuh.ImportedAlert)
 	out := make([]alerts.WazuhAlert, 0, len(list))
 	for _, a := range list {
 		out = append(out, alerts.WazuhAlert{RowID: a.RowID, Feed: a.Feed, ConnectionID: a.ConnectionID, ConnectionName: a.ConnectionName,
-			Manager: a.Manager, AlertID: a.AlertID, TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID,
+			Manager: a.Manager, AlertID: a.AlertID, TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, DeviceName: a.DeviceName,
 			OrgID: a.OrgID, Level: a.Level, RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE,
 			AboutNeoDesk: a.AboutNeoDesk})
 	}
@@ -63,7 +66,37 @@ func (r wazuhRaiser) WorkOf(ctx context.Context, connectionID string) (wazuh.Ale
 func (s *Server) openAlertTicket(ctx context.Context, t alerts.WazuhTicket, deviceID string, after func(tx *store.Tx, ticketID int64) error) (int64, error) {
 	door := tickets.NewAlertTickets(s.deps, chat.HubOf(s.deps).ToDevice)
 	return door.Open(ctx, tickets.AlertTicket{AlertID: t.AlertID, RuleID: t.RuleID, RuleName: t.RuleName, DeviceID: deviceID,
-		Title: t.Title, Description: t.Description, Priority: t.Priority}, after)
+		Title: t.Title, Description: wazuhTicketText(s.bundle(), t), Priority: t.Priority}, after)
+}
+
+// bundle is the server's language files, nil without them.
+func (s *Server) bundle() *i18n.Bundle {
+	if s.deps.I18n == nil {
+		return nil
+	}
+	return s.deps.I18n.Bundle
+}
+
+// wazuhTicketText writes the text of a ticket a Wazuh alert opened. A
+// ticket is one text for everyone who reads it, so it is written in the
+// server's default language (DEFAULT_LANGUAGE), as a channel without a
+// language of its own is, with the time in the server's time zone; the
+// English text without language files or with a queued ticket from
+// before the parts were sent.
+func wazuhTicketText(b *i18n.Bundle, t alerts.WazuhTicket) string {
+	if b == nil || t.WazuhRule == "" || t.TimeMS == 0 {
+		return t.Description
+	}
+	lang := b.DefaultLang
+	reader := humanize.ForAccount(humanize.Account{Language: lang})
+	key := "wazuh_alerts.ticket_text"
+	text := b.Translate(lang, key, i18n.Vars{{Name: "rule", Value: t.WazuhRule}, {Name: "level", Value: reader.Number(float64(t.Level), 0)},
+		{Name: "device", Value: t.Where}, {Name: "time", Value: reader.DateTimeZone(time.UnixMilli(t.TimeMS))},
+		{Name: "description", Value: t.WazuhText}, {Name: "name", Value: t.RuleName}})
+	if text == key {
+		return t.Description
+	}
+	return text
 }
 
 // alertTicketEvent queues ticket.created of a ticket an alert opened.
