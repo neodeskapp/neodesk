@@ -2625,7 +2625,9 @@
     "action_audit_chain_broken": "Rantai hash log audit terputus",
     "action_backup_downloaded": "Cadangan diunduh",
     "action_neopbx_link_changed": "NeoPBX: tautan diubah",
-    "action_neopbx_call_started": "NeoPBX: panggilan dimulai"
+    "action_neopbx_call_started": "NeoPBX: panggilan dimulai",
+    "action_device_response_requested": "Tindakan respons pada perangkat diminta",
+    "action_device_response_finished": "Tindakan respons pada perangkat selesai"
   },
   "generator": {
     "errors": {
@@ -3459,7 +3461,9 @@
     "token_revoked": "{token}, sudah dicabut",
     "token_expired": "{token}, sudah kedaluwarsa",
     "token_deleted": "{hint}, sudah dihapus",
-    "can_device_security_view": "Dapat melihat data keamanan perangkat"
+    "can_device_security_view": "Dapat melihat data keamanan perangkat",
+    "can_device_respond": "Dapat mengakhiri sesi, mengunci perangkat, dan mengirim pesan ke perangkat",
+    "can_device_isolate": "Dapat mengisolasi perangkat dari jaringan"
   },
   "folders": {
     "title": "Folder",
@@ -7644,7 +7648,11 @@
     "perm_device_fields_restricted": "Lihat kolom perangkat terbatas",
     "help_device_fields_restricted": "Melihat kolom yang ditandai terbatas, seperti harga kontrak atau catatan internal, beserta nilainya.",
     "perm_device_security_view": "Lihat data keamanan perangkat",
-    "help_device_security_view": "Lihat data keamanan perangkat yang boleh dilihat akun: agen Wazuh yang ditautkan ke perangkat, beserta status, versi, dan kontak terakhirnya."
+    "help_device_security_view": "Lihat data keamanan perangkat yang boleh dilihat akun: agen Wazuh yang ditautkan ke perangkat, beserta status, versi, dan kontak terakhirnya.",
+    "perm_device_respond": "Mengakhiri sesi, mengunci perangkat, dan mengirim pesan",
+    "help_device_respond": "Pada perangkat yang boleh dikelola akun: mengakhiri sesi yang berjalan, memblokir dan mengizinkan kembali sesi baru, mengunci layar, dan menampilkan pesan kepada pengguna yang masuk.",
+    "perm_device_isolate": "Mengisolasi perangkat dari jaringan",
+    "help_device_isolate": "Pada perangkat yang boleh dikelola akun: memutus perangkat dari jaringan kecuali server NeoDesk, relay-nya, manajer Wazuh perangkat, dan resolusi nama, lalu melepasnya kembali."
   },
   "notifications": {
     "title": "Pemberitahuan",
@@ -9277,9 +9285,9 @@
       "todo_ask": "Minta administrator membuka blokir komputer ini, lalu sambungkan ulang."
     },
     "device_blocked": {
-      "what": "{name} diblokir di server ini.",
-      "why": "ID-nya ada di daftar blokir server, jadi server menolaknya, bahkan saat menyala.",
-      "todo": "Jika komputer harus terhubung lagi, buka blokirnya di sini. Lalu sambungkan ulang.",
+      "what": "Sesi baru ke {name} diblokir.",
+      "why": "Administrator memblokir sesi baru ke komputer ini.",
+      "todo": "Minta administrator untuk mengizinkan sesi lagi.",
       "todo_ask": "Minta administrator membuka blokir komputer ini, lalu sambungkan ulang."
     },
     "device_banned": {

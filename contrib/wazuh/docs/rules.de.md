@@ -482,3 +482,5 @@
 | 117727 | 5 | `audit.entry` | `wazuh_alert_import_changed` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `gdpr_IV_32.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
 | 117728 | 5 | `audit.entry` | `wazuh_agent_install_requested` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
 | 117729 | 3 | `audit.entry` | `wazuh_agent_install_finished` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | – | – |
+| 117730 | 7 | `audit.entry` | `device_response_requested` | `neodesk`, `neodesk_response`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117731 | 3 | `audit.entry` | `device_response_finished` | `neodesk`, `neodesk_response`, `neodesk_audit_chain` | – | – |

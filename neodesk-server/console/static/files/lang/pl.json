@@ -2623,7 +2623,9 @@
     "action_audit_chain_broken": "Łańcuch skrótów dziennika audytu jest przerwany",
     "action_backup_downloaded": "Pobrano kopię zapasową",
     "action_neopbx_link_changed": "NeoPBX: zmieniono połączenie",
-    "action_neopbx_call_started": "NeoPBX: rozpoczęto połączenie"
+    "action_neopbx_call_started": "NeoPBX: rozpoczęto połączenie",
+    "action_device_response_requested": "Zlecono działanie reagujące na urządzeniu",
+    "action_device_response_finished": "Działanie reagujące na urządzeniu zakończone"
   },
   "generator": {
     "errors": {
@@ -3516,7 +3518,9 @@
     "token_revoked": "{token}, od tego czasu unieważniony",
     "token_expired": "{token}, od tego czasu wygasły",
     "token_deleted": "{hint}, od tego czasu usunięty",
-    "can_device_security_view": "Może widzieć dane bezpieczeństwa urządzeń"
+    "can_device_security_view": "Może widzieć dane bezpieczeństwa urządzeń",
+    "can_device_respond": "Może kończyć sesje, blokować urządzenia i wysyłać do nich wiadomości",
+    "can_device_isolate": "Może izolować urządzenia od sieci"
   },
   "folders": {
     "title": "Foldery",
@@ -5592,7 +5596,11 @@
     "perm_device_fields_restricted": "Widok pól urządzeń z ograniczeniem",
     "help_device_fields_restricted": "Widzieć pola oznaczone jako ograniczone, na przykład ceny umów lub notatki wewnętrzne, i ich wartości.",
     "perm_device_security_view": "Wyświetlanie danych bezpieczeństwa urządzeń",
-    "help_device_security_view": "Wyświetlanie danych bezpieczeństwa urządzeń, które konto może widzieć: agenta Wazuh powiązanego z urządzeniem, jego stanu, wersji i ostatniego kontaktu."
+    "help_device_security_view": "Wyświetlanie danych bezpieczeństwa urządzeń, które konto może widzieć: agenta Wazuh powiązanego z urządzeniem, jego stanu, wersji i ostatniego kontaktu.",
+    "perm_device_respond": "Kończenie sesji, blokowanie urządzeń i wysyłanie wiadomości",
+    "help_device_respond": "Na urządzeniach, którymi konto może zarządzać: kończenie trwających sesji, blokowanie i ponowne zezwalanie na nowe sesje, blokowanie ekranu i wyświetlanie wiadomości zalogowanemu użytkownikowi.",
+    "perm_device_isolate": "Izolowanie urządzeń od sieci",
+    "help_device_isolate": "Na urządzeniach, którymi konto może zarządzać: odcięcie urządzenia od sieci z wyjątkiem serwera NeoDesk, jego przekaźników, menedżera Wazuh urządzenia i rozwiązywania nazw, a następnie ponowne zwolnienie."
   },
   "tokens": {
     "title": "Tokeny urządzeń",
@@ -9371,9 +9379,9 @@
       "todo_ask": "Poproś administratora o odblokowanie tego komputera, a potem połącz się ponownie."
     },
     "device_blocked": {
-      "what": "{name} jest zablokowany na tym serwerze.",
-      "why": "Jego ID jest na liście blokad serwera, więc serwer go odrzuca, nawet gdy jest włączony.",
-      "todo": "Jeśli ma się znów łączyć, odblokuj go tutaj. Potem połącz się ponownie.",
+      "what": "Nowe sesje z urządzeniem {name} są zablokowane.",
+      "why": "Administrator zablokował nowe sesje z tym komputerem.",
+      "todo": "Poproś administratora o ponowne zezwolenie na sesje.",
       "todo_ask": "Poproś administratora o odblokowanie tego komputera, a potem połącz się ponownie."
     },
     "device_banned": {

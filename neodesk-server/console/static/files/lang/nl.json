@@ -2619,7 +2619,9 @@
     "action_audit_chain_broken": "Hashketen van het auditlogboek is verbroken",
     "action_backup_downloaded": "Back-up gedownload",
     "action_neopbx_link_changed": "NeoPBX: koppeling gewijzigd",
-    "action_neopbx_call_started": "NeoPBX: gesprek gestart"
+    "action_neopbx_call_started": "NeoPBX: gesprek gestart",
+    "action_device_response_requested": "Tegenmaatregel op een apparaat aangevraagd",
+    "action_device_response_finished": "Tegenmaatregel op een apparaat beëindigd"
   },
   "generator": {
     "errors": {
@@ -3453,7 +3455,9 @@
     "token_revoked": "{token}, inmiddels ingetrokken",
     "token_expired": "{token}, inmiddels verlopen",
     "token_deleted": "{hint}, inmiddels verwijderd",
-    "can_device_security_view": "Kan de beveiligingsgegevens van apparaten zien"
+    "can_device_security_view": "Kan de beveiligingsgegevens van apparaten zien",
+    "can_device_respond": "Kan sessies beëindigen, apparaten vergrendelen en berichten naar apparaten sturen",
+    "can_device_isolate": "Kan apparaten van het netwerk isoleren"
   },
   "folders": {
     "title": "Mappen",
@@ -7638,7 +7642,11 @@
     "perm_device_fields_restricted": "Beperkte apparaatvelden zien",
     "help_device_fields_restricted": "De velden zien die als beperkt zijn gemarkeerd, zoals contractprijzen of interne notities, en hun waarden.",
     "perm_device_security_view": "Beveiligingsgegevens van apparaten zien",
-    "help_device_security_view": "De beveiligingsgegevens zien van de apparaten die het account mag zien: de Wazuh-agent die aan een apparaat is gekoppeld, met status, versie en laatste contact."
+    "help_device_security_view": "De beveiligingsgegevens zien van de apparaten die het account mag zien: de Wazuh-agent die aan een apparaat is gekoppeld, met status, versie en laatste contact.",
+    "perm_device_respond": "Sessies beëindigen, apparaten vergrendelen en berichten sturen",
+    "help_device_respond": "Op de apparaten die het account mag beheren: lopende sessies beëindigen, nieuwe sessies blokkeren en weer toestaan, het scherm vergrendelen en de aangemelde gebruiker een bericht tonen.",
+    "perm_device_isolate": "Apparaten van het netwerk isoleren",
+    "help_device_isolate": "Op de apparaten die het account mag beheren: het apparaat van het netwerk afsluiten behalve de NeoDesk-server, zijn relays, de Wazuh-manager van het apparaat en naamomzetting, en het weer vrijgeven."
   },
   "notifications": {
     "title": "Meldingen",
@@ -9271,9 +9279,9 @@
       "todo_ask": "Vraag een beheerder om deze computer te deblokkeren en maak dan opnieuw verbinding."
     },
     "device_blocked": {
-      "what": "{name} is op deze server geblokkeerd.",
-      "why": "De ID staat op de blokkeerlijst van de server, dus de server weigert hem, ook als hij aanstaat.",
-      "todo": "Als hij weer moet kunnen verbinden, deblokkeer hem dan hier. Maak dan opnieuw verbinding.",
+      "what": "Nieuwe sessies naar {name} zijn geblokkeerd.",
+      "why": "Een beheerder heeft nieuwe sessies naar deze computer geblokkeerd.",
+      "todo": "Vraag een beheerder om sessies weer toe te staan.",
       "todo_ask": "Vraag een beheerder om deze computer te deblokkeren en maak dan opnieuw verbinding."
     },
     "device_banned": {

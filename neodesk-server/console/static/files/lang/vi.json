@@ -2625,7 +2625,9 @@
     "action_audit_chain_broken": "Chuỗi hàm băm của nhật ký kiểm tra bị đứt",
     "action_backup_downloaded": "Đã tải xuống bản sao lưu",
     "action_neopbx_link_changed": "NeoPBX: đã đổi liên kết",
-    "action_neopbx_call_started": "NeoPBX: đã bắt đầu cuộc gọi"
+    "action_neopbx_call_started": "NeoPBX: đã bắt đầu cuộc gọi",
+    "action_device_response_requested": "Đã yêu cầu hành động phản ứng trên thiết bị",
+    "action_device_response_finished": "Hành động phản ứng trên thiết bị đã kết thúc"
   },
   "generator": {
     "errors": {
@@ -3459,7 +3461,9 @@
     "token_revoked": "{token}, sau đó đã bị thu hồi",
     "token_expired": "{token}, sau đó đã hết hạn",
     "token_deleted": "{hint}, sau đó đã bị xóa",
-    "can_device_security_view": "Có thể xem dữ liệu bảo mật của thiết bị"
+    "can_device_security_view": "Có thể xem dữ liệu bảo mật của thiết bị",
+    "can_device_respond": "Có thể kết thúc phiên, khóa thiết bị và gửi tin nhắn đến thiết bị",
+    "can_device_isolate": "Có thể cô lập thiết bị khỏi mạng"
   },
   "folders": {
     "title": "Thư mục",
@@ -7644,7 +7648,11 @@
     "perm_device_fields_restricted": "Xem các trường thiết bị bị hạn chế",
     "help_device_fields_restricted": "Xem các trường được đánh dấu là hạn chế, như giá hợp đồng hoặc ghi chú nội bộ, và giá trị của chúng.",
     "perm_device_security_view": "Xem dữ liệu bảo mật của thiết bị",
-    "help_device_security_view": "Xem dữ liệu bảo mật của các thiết bị mà tài khoản được phép xem: agent Wazuh liên kết với thiết bị, cùng trạng thái, phiên bản và lần liên lạc cuối."
+    "help_device_security_view": "Xem dữ liệu bảo mật của các thiết bị mà tài khoản được phép xem: agent Wazuh liên kết với thiết bị, cùng trạng thái, phiên bản và lần liên lạc cuối.",
+    "perm_device_respond": "Kết thúc phiên, khóa thiết bị và gửi tin nhắn",
+    "help_device_respond": "Trên các thiết bị mà tài khoản được quản lý: kết thúc các phiên đang chạy, chặn và cho phép lại phiên mới, khóa màn hình và hiển thị tin nhắn cho người dùng đang đăng nhập.",
+    "perm_device_isolate": "Cô lập thiết bị khỏi mạng",
+    "help_device_isolate": "Trên các thiết bị mà tài khoản được quản lý: ngắt thiết bị khỏi mạng, trừ máy chủ NeoDesk, các relay của nó, trình quản lý Wazuh của thiết bị và phân giải tên, rồi giải phóng lại."
   },
   "notifications": {
     "title": "Thông báo",
@@ -9277,9 +9285,9 @@
       "todo_ask": "Hãy nhờ quản trị viên bỏ chặn máy tính này, rồi kết nối lại."
     },
     "device_blocked": {
-      "what": "{name} bị chặn trên máy chủ này.",
-      "why": "ID của máy nằm trong danh sách chặn của máy chủ, nên máy chủ từ chối nó, kể cả khi máy đang bật.",
-      "todo": "Nếu máy cần kết nối lại, hãy bỏ chặn ở đây. Sau đó kết nối lại.",
+      "what": "Các phiên mới đến {name} đã bị chặn.",
+      "why": "Quản trị viên đã chặn các phiên mới đến máy tính này.",
+      "todo": "Hãy yêu cầu quản trị viên cho phép lại các phiên.",
       "todo_ask": "Hãy nhờ quản trị viên bỏ chặn máy tính này, rồi kết nối lại."
     },
     "device_banned": {

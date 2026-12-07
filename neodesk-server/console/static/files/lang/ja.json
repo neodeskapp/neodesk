@@ -2619,7 +2619,9 @@
     "action_audit_chain_broken": "監査ログのハッシュチェーンが破損",
     "action_backup_downloaded": "バックアップをダウンロード",
     "action_neopbx_link_changed": "NeoPBX: 連携を変更",
-    "action_neopbx_call_started": "NeoPBX: 発信を開始"
+    "action_neopbx_call_started": "NeoPBX: 発信を開始",
+    "action_device_response_requested": "デバイスへの対応アクションを要求",
+    "action_device_response_finished": "デバイスへの対応アクションが終了"
   },
   "generator": {
     "errors": {
@@ -3453,7 +3455,9 @@
     "token_revoked": "{token}、その後取り消し済み",
     "token_expired": "{token}、その後期限切れ",
     "token_deleted": "{hint}、その後削除済み",
-    "can_device_security_view": "デバイスのセキュリティデータを表示できる"
+    "can_device_security_view": "デバイスのセキュリティデータを表示できる",
+    "can_device_respond": "セッションの終了、デバイスのロック、デバイスへのメッセージ送信ができる",
+    "can_device_isolate": "デバイスをネットワークから隔離できる"
   },
   "folders": {
     "title": "フォルダー",
@@ -7638,7 +7642,11 @@
     "perm_device_fields_restricted": "制限付きデバイスフィールドの表示",
     "help_device_fields_restricted": "契約価格や社内メモなど、制限付きとしてマークされたフィールドとその値を表示します。",
     "perm_device_security_view": "デバイスのセキュリティデータを表示",
-    "help_device_security_view": "アカウントが表示できるデバイスのセキュリティデータを表示します。デバイスにリンクされた Wazuh エージェントと、その状態、バージョン、最終接続です。"
+    "help_device_security_view": "アカウントが表示できるデバイスのセキュリティデータを表示します。デバイスにリンクされた Wazuh エージェントと、その状態、バージョン、最終接続です。",
+    "perm_device_respond": "セッションの終了、デバイスのロック、メッセージの送信",
+    "help_device_respond": "アカウントが管理できるデバイスで、実行中のセッションの終了、新しいセッションのブロックと再許可、画面のロック、サインインしているユーザーへのメッセージ表示を行います。",
+    "perm_device_isolate": "デバイスをネットワークから隔離",
+    "help_device_isolate": "アカウントが管理できるデバイスで、NeoDesk サーバー、そのリレー、デバイスの Wazuh マネージャー、名前解決を除いてデバイスをネットワークから切り離し、再び解除します。"
   },
   "notifications": {
     "title": "通知",
@@ -9271,9 +9279,9 @@
       "todo_ask": "管理者にこのコンピューターのブロック解除を依頼してから、再接続してください。"
     },
     "device_blocked": {
-      "what": "{name} はこのサーバーでブロックされています。",
-      "why": "ID がサーバーのブロックリストに載っているため、電源が入っていてもサーバーは拒否します。",
-      "todo": "再び接続できるようにするには、ここでブロックを解除してから再接続してください。",
+      "what": "{name} への新しいセッションはブロックされています。",
+      "why": "管理者がこのコンピューターへの新しいセッションをブロックしました。",
+      "todo": "管理者にセッションを再び許可するよう依頼してください。",
       "todo_ask": "管理者にこのコンピューターのブロック解除を依頼してから、再接続してください。"
     },
     "device_banned": {
