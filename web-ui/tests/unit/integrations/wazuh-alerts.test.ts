@@ -77,8 +77,8 @@ describe('Wazuh alert import', () => {
 		const keys = importStates.map((s) => stateViews[s]?.key);
 		expect(new Set(keys).size).toBe(importStates.length);
 		for (const key of keys) {
-			const [prefix, name] = key.split('.');
-			expect(en[prefix][name], key).toBeTruthy();
+			const [prefix = '', name = ''] = key.split('.');
+			expect(en[prefix]?.[name], key).toBeTruthy();
 		}
 		// A stalled reader says since when and why; a failing one why
 		expect(stateView('stalled')).toMatchObject({ since: true, reason: true, tone: 'danger' });
