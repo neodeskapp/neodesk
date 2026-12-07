@@ -66,8 +66,8 @@
    "body": {
     "kind": "bytes",
     "type": "text/html",
-    "length": 2851,
-    "sha256": "9e0c8237bd47e14cbb3cc1c60fc5d0416ab4a58ba70041e4744226df50fe6b16",
+    "length": 2787,
+    "sha256": "76dde5632ced20c08288e67cbc990c2b4bcb4b49b7f5392f42c5141106b4c38c",
     "head": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\" data-theme=\"light\" data-theme-mode=\"system\">\n\t<head><meta name=\"bd-error\" content=\"403\" data-message=\"You do not have permission to access this panel section\">\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, v"
    }
   },
