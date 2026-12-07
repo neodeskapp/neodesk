@@ -22,6 +22,7 @@ func TestStateListRoutePreservesThePageReadTime(t *testing.T) {
 		"name": "Device state", "api_url": srv.URL, "ca_certs": caOf(srv),
 		"api_user": "neodesk", "api_password": "Api-Passw0rd.",
 		"indexer_url": srv.URL, "indexer_user": "neodesk", "indexer_password": "Indexer-Passw0rd.",
+		"sync": map[string]bool{"agents": true},
 	})
 	if err != nil {
 		t.Fatal(err)
