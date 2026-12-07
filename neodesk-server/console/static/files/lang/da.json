@@ -2633,7 +2633,8 @@
     "action_neopbx_link_changed": "NeoPBX: forbindelse ændret",
     "action_neopbx_call_started": "NeoPBX: opkald startet",
     "action_device_response_requested": "Modforanstaltning på en enhed anmodet",
-    "action_device_response_finished": "Modforanstaltning på en enhed afsluttet"
+    "action_device_response_finished": "Modforanstaltning på en enhed afsluttet",
+    "action_wazuh_sca_read": "Wazuh: konfigurationstjek læst igen"
   },
   "generator": {
     "errors": {
@@ -4502,7 +4503,9 @@
     "reading_date_restricted_today": "{field}: forfalder i dag eller tidligere (datoen er begrænset)",
     "rule_effect_date": "Datoregler tjekkes, når du gemmer, og derefter én gang om dagen.",
     "rule_sheet_desc_date": "Giver en advarsel, når et datofelt på en enhed er inden for det antal dage, du angiver.",
-    "page_description_wazuh": "Regler af typen Wazuh-advarsel opretter en advarsel, når NeoDesk importerer en passende advarsel fra Wazuh."
+    "page_description_wazuh": "Regler af typen Wazuh-advarsel opretter en advarsel, når NeoDesk importerer en passende advarsel fra Wazuh.",
+    "rule_sheet_desc_custom": "Gemmer en regel, som serveren ikke har nogen værdi at måle for: den giver ingen advarsler af sig selv.",
+    "rules_note_wazuh": "En regel af typen Wazuh-advarsel tæller sin nedkølingstid pr. enhed eller agent og Wazuh-regel."
   },
   "file_transfer": {
     "download": "Hent",
@@ -12334,8 +12337,9 @@
     "sca_no_scan_agents": "Agenter uden scanningsresultat i Wazuh endnu: {count}. NeoDesk spørger igen kl. {time}.",
     "sca_next_read": "Næste læsning af de ventende agenter: {time}.",
     "read_now": "Læs nu",
-    "read_done": "Læste agenter: {count}. NeoDesk læser de øvrige inden for de næste minutter.",
-    "read_failed": "Wazuh svarede med en fejl: {error}"
+    "read_done": "Agenter læst nu: {count}. Venter: {waiting}. NeoDesk læser dem, de ældste først, i læserens tempo inden for forbindelsens anmodningsbudget.",
+    "read_failed": "Wazuh svarede med en fejl: {error}",
+    "read_busy": "NeoDesk læser lige nu denne forbindelses konfigurationstjek og læser disse agenter som de næste."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12510,11 +12514,11 @@
     "rule_brake_hint": "En regel, der udløser flere inden for en time, sætter sig selv på pause og udløser en advarsel om det. Den forbliver på pause, til nogen genoptager den.",
     "rule_brake_invalid": "Angiv et helt tal fra 1 til {max}.",
     "rule_fix": "Kontrollér felterne for Wazuh-advarslen.",
-    "held_back": "Holdt tilbage af nedkølingstiden: {rule} udløste en advarsel for samme enhed og Wazuh-regel {duration} før.",
+    "held_back": "Holdt tilbage af nedkølingstiden: {rule} udløste en advarsel for samme enhed eller agent og Wazuh-regel {duration} før.",
     "raise_none_own": "Ikke til advarselsreglerne: den handler om en hændelse på denne server.",
     "raise_none_backfill": "Ikke til advarselsreglerne: læst fra før importen blev slået til.",
     "raise_none_feed": "Ikke kontrolleret: forbindelsens adresse eller agentgruppe ændrede sig, før det blev dens tur.",
-    "rule_cooldown": "Efter en advarsel udløser denne regel ingen anden advarsel for samme enhed og Wazuh-regel i {duration} (dens nedkølingstid). En advarsel fra en anden Wazuh-regel på enheden udløser stadig en.",
+    "rule_cooldown": "Efter en advarsel udløser denne regel ingen anden advarsel for samme enhed eller agent og Wazuh-regel i {duration} (dens nedkølingstid). En advarsel fra en anden Wazuh-regel udløser stadig en.",
     "rule_sheet_desc": "Udløser en advarsel, når NeoDesk importerer en Wazuh-advarsel, der passer til det, du angiver her.",
     "default_rule_name": "Wazuh-advarsel på niveau 12 eller højere",
     "default_rule_description": "Oprettet, da den første Wazuh-forbindelse begyndte at læse advarsler.",
@@ -12522,6 +12526,7 @@
     "reading_no_device": "Wazuh-regel {rule}, niveau {level}: {description}",
     "ticket_text": "Wazuh udløste regel {rule} (niveau {level}) på {device} {time}:\n{description}\n\nNeoDesk-advarselsregel: {name}.",
     "nothing_newer": "Intet nyere end {time}",
-    "capped": "De ældste advarsler blev fjernet {time}: en forbindelse beholder højst {max}."
+    "capped": "De ældste advarsler blev fjernet {time}: en forbindelse beholder højst {max}.",
+    "raised_by": "NeoDesk-advarsel udløst af {rule}"
   }
 }

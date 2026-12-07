@@ -143,7 +143,9 @@ const alert = v.object({
 			(raiseStates as readonly string[]).includes(s) ? (s as RaiseState) : 'none'
 		)
 	),
-	/** The rule whose cooldown held the alert back, and how long after its last alert */
+	/** The first rule that raised a NeoDesk alert from it; '' when none did */
+	raised_by: v.optional(text, ''),
+	/** The rule whose cooldown held the alert back, and how long after its last alert; null when a rule raised one */
 	held_back: v.optional(v.nullable(v.object({ rule_name: text, after_ms: count })), null)
 });
 export type ImportedAlert = v.InferOutput<typeof alert>;

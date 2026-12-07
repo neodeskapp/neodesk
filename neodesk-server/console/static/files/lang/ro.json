@@ -2635,7 +2635,8 @@
     "action_neopbx_link_changed": "NeoPBX: legătură modificată",
     "action_neopbx_call_started": "NeoPBX: apel inițiat",
     "action_device_response_requested": "Acțiune de răspuns solicitată pe un dispozitiv",
-    "action_device_response_finished": "Acțiunea de răspuns pe un dispozitiv s-a încheiat"
+    "action_device_response_finished": "Acțiunea de răspuns pe un dispozitiv s-a încheiat",
+    "action_wazuh_sca_read": "Wazuh: verificări de configurare citite din nou"
   },
   "generator": {
     "errors": {
@@ -4530,7 +4531,9 @@
     "reading_date_restricted_today": "{field}: scadent azi sau mai devreme (data este restricționată)",
     "rule_effect_date": "Regulile de dată sunt verificate la salvare și apoi o dată pe zi.",
     "rule_sheet_desc_date": "Generează o alertă când un câmp de dată al unui dispozitiv ajunge în numărul de zile setat.",
-    "page_description_wazuh": "Regulile de tip Alertă Wazuh creează o alertă când NeoDesk importă o alertă potrivită din Wazuh."
+    "page_description_wazuh": "Regulile de tip Alertă Wazuh creează o alertă când NeoDesk importă o alertă potrivită din Wazuh.",
+    "rule_sheet_desc_custom": "Păstrează o regulă pentru care serverul nu are nicio valoare de măsurat: nu generează singură alerte.",
+    "rules_note_wazuh": "O regulă de tip Alertă Wazuh își numără timpul de pauză pe dispozitiv sau agent și pe regulă Wazuh."
   },
   "file_transfer": {
     "download": "Descărcați",
@@ -12408,8 +12411,9 @@
     "sca_no_scan_agents": "Agenți fără rezultat de scanare în Wazuh deocamdată: {count}. NeoDesk întreabă din nou la {time}.",
     "sca_next_read": "Următoarea citire a agenților în așteptare: {time}.",
     "read_now": "Citiți acum",
-    "read_done": "Agenți citiți: {count}. NeoDesk îi citește pe ceilalți în următoarele minute.",
-    "read_failed": "Wazuh a răspuns cu o eroare: {error}"
+    "read_done": "Agenți citiți acum: {count}. În așteptare: {waiting}. NeoDesk îi citește începând cu cei mai vechi, în ritmul cititorului, în bugetul de cereri al conexiunii.",
+    "read_failed": "Wazuh a răspuns cu o eroare: {error}",
+    "read_busy": "NeoDesk citește acum verificările de configurare ale acestei conexiuni și îi citește pe acești agenți în continuare."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12585,11 +12589,11 @@
     "rule_brake_hint": "O regulă care declanșează mai multe într-o oră se pune singură pe pauză și declanșează o alertă despre asta. Rămâne pe pauză până când cineva o reia.",
     "rule_brake_invalid": "Introduceți un număr întreg de la 1 la {max}.",
     "rule_fix": "Verificați câmpurile alertei Wazuh.",
-    "held_back": "Reținută de timpul de pauză: {rule} a declanșat o alertă pentru același dispozitiv și aceeași regulă Wazuh cu {duration} înainte.",
+    "held_back": "Reținută de timpul de pauză: {rule} a declanșat o alertă pentru același dispozitiv sau agent și aceeași regulă Wazuh cu {duration} înainte.",
     "raise_none_own": "Nu pentru regulile de alertă: este despre un eveniment al acestui server.",
     "raise_none_backfill": "Nu pentru regulile de alertă: citită din perioada dinaintea activării importului.",
     "raise_none_feed": "Neverificată: adresa conexiunii sau grupul de agenți s-a schimbat înainte de rândul ei.",
-    "rule_cooldown": "După o alertă, această regulă nu mai declanșează alta pentru același dispozitiv și aceeași regulă Wazuh timp de {duration} (timpul ei de pauză). O alertă a altei reguli Wazuh pe acel dispozitiv declanșează totuși una.",
+    "rule_cooldown": "După o alertă, această regulă nu mai declanșează alta pentru același dispozitiv sau agent și aceeași regulă Wazuh timp de {duration} (timpul ei de pauză). O alertă a altei reguli Wazuh declanșează totuși una.",
     "rule_sheet_desc": "Declanșează o alertă când NeoDesk importă o alertă Wazuh care se potrivește cu ce setați aici.",
     "default_rule_name": "Alertă Wazuh de nivel 12 sau mai mare",
     "default_rule_description": "Creată când prima conexiune Wazuh a început să citească alerte.",
@@ -12597,6 +12601,7 @@
     "reading_no_device": "Regula Wazuh {rule}, nivelul {level}: {description}",
     "ticket_text": "Wazuh a declanșat regula {rule} (nivelul {level}) pe {device} la {time}:\n{description}\n\nRegula de alertă NeoDesk: {name}.",
     "nothing_newer": "Nimic mai nou decât {time}",
-    "capped": "Cele mai vechi alerte au fost eliminate la {time}: o conexiune păstrează cel mult {max}."
+    "capped": "Cele mai vechi alerte au fost eliminate la {time}: o conexiune păstrează cel mult {max}.",
+    "raised_by": "Alertă NeoDesk declanșată de {rule}"
   }
 }

@@ -13249,7 +13249,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "description": "Reads the first five agents at once and the rest within the next minutes, oldest first. agent_count counts the agents read; error carries what Wazuh answered in error. A read that is running answers 409.",
+   "description": "Reads the first five agents at once; the reader takes the rest in the order of their age at its pace, within its share of the connection's request budget. agent_count counts the agents read now, waiting_agent_count those still due; error carries what Wazuh answered in error. While the reader holds the connection's configuration checks the request answers 409, and the reader reads the agents itself. Writes wazuh_sca_read to the audit log.",
    "permission": "server.config"
   },
   {

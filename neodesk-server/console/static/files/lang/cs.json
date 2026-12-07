@@ -2629,7 +2629,8 @@
     "action_neopbx_link_changed": "NeoPBX: propojení změněno",
     "action_neopbx_call_started": "NeoPBX: hovor zahájen",
     "action_device_response_requested": "Vyžádána reakce na zařízení",
-    "action_device_response_finished": "Reakce na zařízení skončila"
+    "action_device_response_finished": "Reakce na zařízení skončila",
+    "action_wazuh_sca_read": "Wazuh: kontroly konfigurace znovu přečteny"
   },
   "generator": {
     "errors": {
@@ -4524,7 +4525,9 @@
     "reading_date_restricted_today": "{field}: splatné dnes nebo dříve (datum je chráněné)",
     "rule_effect_date": "Pravidla pro data se kontrolují při uložení a pak jednou denně.",
     "rule_sheet_desc_date": "Vyvolá upozornění, když se datové pole zařízení přiblíží na nastavený počet dní.",
-    "page_description_wazuh": "Pravidla typu Upozornění Wazuh vytvoří upozornění, když NeoDesk importuje odpovídající upozornění z Wazuh."
+    "page_description_wazuh": "Pravidla typu Upozornění Wazuh vytvoří upozornění, když NeoDesk importuje odpovídající upozornění z Wazuh.",
+    "rule_sheet_desc_custom": "Uchovává pravidlo, pro které server nemá žádnou měřitelnou hodnotu: samo upozornění nevytváří.",
+    "rules_note_wazuh": "Pravidlo typu Upozornění Wazuh počítá svou prodlevu pro každé zařízení nebo agenta a pravidlo Wazuh."
   },
   "file_transfer": {
     "download": "Stáhnout",
@@ -12402,8 +12405,9 @@
     "sca_no_scan_agents": "Agenti zatím bez výsledku kontroly ve Wazuh: {count}. NeoDesk se znovu zeptá v {time}.",
     "sca_next_read": "Další čtení čekajících agentů: {time}.",
     "read_now": "Číst nyní",
-    "read_done": "Přečtení agenti: {count}. Ostatní NeoDesk přečte během několika minut.",
-    "read_failed": "Wazuh odpověděl chybou: {error}"
+    "read_done": "Agenti přečtení nyní: {count}. Čekající: {waiting}. NeoDesk je čte od nejstarších tempem čtečky, v rámci rozpočtu požadavků připojení.",
+    "read_failed": "Wazuh odpověděl chybou: {error}",
+    "read_busy": "NeoDesk právě čte kontroly konfigurace tohoto připojení a tyto agenty přečte jako další."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12578,11 +12582,11 @@
     "rule_brake_hint": "Pravidlo, které během hodiny vyvolá víc, se samo pozastaví a vyvolá o tom jedno upozornění. Zůstane pozastavené, dokud ho někdo neobnoví.",
     "rule_brake_invalid": "Zadejte celé číslo od 1 do {max}.",
     "rule_fix": "Zkontrolujte pole upozornění Wazuh.",
-    "held_back": "Zadrženo prodlevou: {rule} vyvolalo upozornění pro stejné zařízení a stejné pravidlo Wazuh o {duration} dříve.",
+    "held_back": "Zadrženo prodlevou: {rule} vyvolalo upozornění pro stejné zařízení nebo agenta a stejné pravidlo Wazuh o {duration} dříve.",
     "raise_none_own": "Ne pro pravidla upozornění: týká se události tohoto serveru.",
     "raise_none_backfill": "Ne pro pravidla upozornění: přečteno z doby před zapnutím importu.",
     "raise_none_feed": "Nezkontrolováno: adresa připojení nebo skupina agentů se změnila dřív, než na něj přišla řada.",
-    "rule_cooldown": "Po upozornění toto pravidlo po dobu {duration} (jeho prodleva) nevyvolá další upozornění pro stejné zařízení a stejné pravidlo Wazuh. Upozornění jiného pravidla Wazuh na tomto zařízení upozornění vyvolá.",
+    "rule_cooldown": "Po upozornění toto pravidlo po dobu {duration} (jeho prodleva) nevyvolá další upozornění pro stejné zařízení nebo agenta a stejné pravidlo Wazuh. Upozornění jiného pravidla Wazuh upozornění vyvolá.",
     "rule_sheet_desc": "Vyvolá upozornění, když NeoDesk importuje upozornění Wazuh, které odpovídá tomu, co zde nastavíte.",
     "default_rule_name": "Upozornění Wazuh úrovně 12 nebo vyšší",
     "default_rule_description": "Vytvořeno, když první připojení Wazuh začalo číst upozornění.",
@@ -12590,6 +12594,7 @@
     "reading_no_device": "Pravidlo Wazuh {rule}, úroveň {level}: {description}",
     "ticket_text": "Wazuh vyvolal pravidlo {rule} (úroveň {level}) na {device} v {time}:\n{description}\n\nPravidlo upozornění NeoDesk: {name}.",
     "nothing_newer": "Nic novějšího než {time}",
-    "capped": "Nejstarší upozornění byla odebrána v {time}: připojení uchovává nejvýše {max}."
+    "capped": "Nejstarší upozornění byla odebrána v {time}: připojení uchovává nejvýše {max}.",
+    "raised_by": "Upozornění NeoDesk vyvolalo pravidlo {rule}"
   }
 }

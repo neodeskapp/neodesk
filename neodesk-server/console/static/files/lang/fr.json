@@ -2631,7 +2631,8 @@
     "action_neopbx_link_changed": "NeoPBX : liaison modifiée",
     "action_neopbx_call_started": "NeoPBX : appel lancé",
     "action_device_response_requested": "Action de réponse demandée sur un appareil",
-    "action_device_response_finished": "Action de réponse sur un appareil terminée"
+    "action_device_response_finished": "Action de réponse sur un appareil terminée",
+    "action_wazuh_sca_read": "Wazuh : contrôles de configuration relus"
   },
   "generator": {
     "errors": {
@@ -4517,7 +4518,9 @@
     "reading_date_restricted_today": "{field} : échéance aujourd'hui ou avant (la date est restreinte)",
     "rule_effect_date": "Les règles de date sont vérifiées à l’enregistrement, puis une fois par jour.",
     "rule_sheet_desc_date": "Déclenche une alerte quand un champ de date d'un appareil arrive dans le nombre de jours que vous fixez.",
-    "page_description_wazuh": "Les règles de type Alerte Wazuh déclenchent une alerte quand NeoDesk importe une alerte correspondante depuis Wazuh."
+    "page_description_wazuh": "Les règles de type Alerte Wazuh déclenchent une alerte quand NeoDesk importe une alerte correspondante depuis Wazuh.",
+    "rule_sheet_desc_custom": "Garde une règle pour laquelle le serveur n'a aucune valeur à mesurer : elle ne déclenche aucune alerte d'elle-même.",
+    "rules_note_wazuh": "Une règle de type Alerte Wazuh compte son délai de répétition par appareil ou agent et par règle Wazuh."
   },
   "file_transfer": {
     "download": "Télécharger la clé",
@@ -12332,8 +12335,9 @@
     "sca_no_scan_agents": "Agents encore sans résultat d'analyse dans Wazuh : {count}. NeoDesk redemandera à {time}.",
     "sca_next_read": "Prochaine lecture des agents en attente : {time}.",
     "read_now": "Lire maintenant",
-    "read_done": "Agents lus : {count}. NeoDesk lit les autres dans les prochaines minutes.",
-    "read_failed": "Wazuh a répondu par une erreur : {error}"
+    "read_done": "Agents lus maintenant : {count}. En attente : {waiting}. NeoDesk les lit du plus ancien au plus récent au rythme du lecteur, dans le budget de requêtes de la connexion.",
+    "read_failed": "Wazuh a répondu par une erreur : {error}",
+    "read_busy": "NeoDesk lit en ce moment les contrôles de configuration de cette connexion et lira ces agents ensuite."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12508,11 +12512,11 @@
     "rule_brake_hint": "Une règle qui en déclenche davantage en une heure se met elle-même en pause et déclenche une alerte à ce sujet. Elle reste en pause jusqu'à ce que quelqu'un la reprenne.",
     "rule_brake_invalid": "Saisissez un nombre entier de 1 à {max}.",
     "rule_fix": "Vérifiez les champs de l'alerte Wazuh.",
-    "held_back": "Retenue par le délai de répétition : {rule} a déclenché une alerte pour le même appareil et la même règle Wazuh {duration} avant.",
+    "held_back": "Retenue par le délai de répétition : {rule} a déclenché une alerte pour le même appareil ou agent et la même règle Wazuh {duration} avant.",
     "raise_none_own": "Pas pour les règles d'alerte : elle porte sur un événement de ce serveur.",
     "raise_none_backfill": "Pas pour les règles d'alerte : lue avant l'activation de l'import.",
     "raise_none_feed": "Non vérifiée : l'adresse de la connexion ou le groupe d'agents a changé avant son tour.",
-    "rule_cooldown": "Après une alerte, cette règle n'en déclenche pas d'autre pour le même appareil et la même règle Wazuh pendant {duration} (son délai de répétition). Une alerte d'une autre règle Wazuh sur cet appareil en déclenche quand même une.",
+    "rule_cooldown": "Après une alerte, cette règle n'en déclenche pas d'autre pour le même appareil ou agent et la même règle Wazuh pendant {duration} (son délai de répétition). Une alerte d'une autre règle Wazuh en déclenche quand même une.",
     "rule_sheet_desc": "Déclenche une alerte quand NeoDesk importe une alerte Wazuh qui correspond à ce que vous fixez ici.",
     "default_rule_name": "Alerte Wazuh de niveau 12 ou plus",
     "default_rule_description": "Créée quand la première connexion Wazuh a commencé à lire des alertes.",
@@ -12520,6 +12524,7 @@
     "reading_no_device": "Règle Wazuh {rule}, niveau {level} : {description}",
     "ticket_text": "Wazuh a déclenché la règle {rule} (niveau {level}) sur {device} le {time} :\n{description}\n\nRègle d'alerte NeoDesk : {name}.",
     "nothing_newer": "Rien de plus récent que {time}",
-    "capped": "Les alertes les plus anciennes ont été supprimées le {time} : une connexion en garde au plus {max}."
+    "capped": "Les alertes les plus anciennes ont été supprimées le {time} : une connexion en garde au plus {max}.",
+    "raised_by": "Alerte NeoDesk déclenchée par {rule}"
   }
 }

@@ -8,6 +8,7 @@
 import type { Alert, AlertRule, RuleBody } from '#lib/api/automation.ts';
 import { checkAddresses } from '#lib/channels/model.ts';
 import {
+	DEFAULT_WAZUH_RULE,
 	ruleDescriptionText,
 	ruleNameText,
 	WAZUH_RULE_TYPE,
@@ -182,7 +183,20 @@ export type RuleCheck =
  * mail addresses go as notify_emails, joined with ", "; the first one the
  * server would refuse is named.
  */
-export function ruleBody(v: RuleValues): RuleCheck {
+export function ruleBody(v: RuleValues, stored?: Pick<AlertRule, 'name' | 'description'> | null): RuleCheck {
+	// The server's default rule shows translated: saved while the fields
+	// still hold the translation, it keeps the server's own words, so every
+	// reader goes on seeing it in their language
+	v = {
+		...v,
+		name: storedServerText(v.name, stored?.name, DEFAULT_WAZUH_RULE.name, ruleNameText),
+		description: storedServerText(
+			v.description,
+			stored?.description,
+			DEFAULT_WAZUH_RULE.description,
+			ruleDescriptionText
+		)
+	};
 	const name = v.name.trim();
 	if (!name) return { ok: false, field: 'name' };
 	if (v.condition_type === WAZUH_RULE_TYPE) {
@@ -230,6 +244,16 @@ export function ruleBody(v: RuleValues): RuleCheck {
 			...(date ? { condition_field: v.condition_field } : {})
 		}
 	};
+}
+
+/** The server's text when the rule has it and the field still shows its translation, else what was typed */
+function storedServerText(
+	typed: string,
+	stored: string | undefined,
+	server: string,
+	translate: (s: string) => string
+): string {
+	return stored === server && typed.trim() === translate(server).trim() ? server : typed;
 }
 
 /** Cut a long payload for the table; the full text is in the title and the details */

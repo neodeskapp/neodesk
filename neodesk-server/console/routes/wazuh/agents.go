@@ -385,6 +385,12 @@ func (h *handlers) readSCA(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
+	outcome := "ok"
+	if res.Error != "" {
+		outcome = "failed: " + res.Error
+	}
+	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_sca_read", fmt.Sprintf("%s: %s; %d agents read now, %d waiting, %d requests",
+		core.Label(c), outcome, res.Agents, res.Waiting, res.Requests))
 	kit.OK(w, r, res)
 }
 

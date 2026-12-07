@@ -2631,7 +2631,8 @@
     "action_neopbx_link_changed": "NeoPBX: zmieniono połączenie",
     "action_neopbx_call_started": "NeoPBX: rozpoczęto połączenie",
     "action_device_response_requested": "Zlecono działanie reagujące na urządzeniu",
-    "action_device_response_finished": "Działanie reagujące na urządzeniu zakończone"
+    "action_device_response_finished": "Działanie reagujące na urządzeniu zakończone",
+    "action_wazuh_sca_read": "Wazuh: kontrole konfiguracji odczytane ponownie"
   },
   "generator": {
     "errors": {
@@ -4569,7 +4570,9 @@
     "reading_date_restricted_today": "{field}: termin dzisiaj lub wcześniej (data jest zastrzeżona)",
     "rule_effect_date": "Reguły dat są sprawdzane przy zapisie, a potem raz dziennie.",
     "rule_sheet_desc_date": "Zgłasza alert, gdy pole daty urządzenia znajdzie się w ustawionej liczbie dni.",
-    "page_description_wazuh": "Reguły typu Alert Wazuh tworzą alert, gdy NeoDesk zaimportuje pasujący alert z Wazuh."
+    "page_description_wazuh": "Reguły typu Alert Wazuh tworzą alert, gdy NeoDesk zaimportuje pasujący alert z Wazuh.",
+    "rule_sheet_desc_custom": "Przechowuje regułę, dla której serwer nie ma wartości do zmierzenia: sama nie zgłasza alertów.",
+    "rules_note_wazuh": "Reguła typu Alert Wazuh liczy czas wyciszenia osobno dla każdego urządzenia lub agenta i reguły Wazuh."
   },
   "file_transfer": {
     "download": "Pobierz",
@@ -12467,8 +12470,9 @@
     "sca_no_scan_agents": "Agenci bez wyniku skanowania w Wazuh: {count}. NeoDesk zapyta ponownie o {time}.",
     "sca_next_read": "Następny odczyt oczekujących agentów: {time}.",
     "read_now": "Odczytaj teraz",
-    "read_done": "Odczytani agenci: {count}. Pozostałych NeoDesk odczyta w ciągu kilku minut.",
-    "read_failed": "Wazuh odpowiedział błędem: {error}"
+    "read_done": "Odczytani teraz agenci: {count}. Oczekujący: {waiting}. NeoDesk odczytuje ich od najstarszych w tempie czytnika, w ramach budżetu żądań połączenia.",
+    "read_failed": "Wazuh odpowiedział błędem: {error}",
+    "read_busy": "NeoDesk odczytuje teraz kontrole konfiguracji tego połączenia i odczyta tych agentów jako następnych."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12643,11 +12647,11 @@
     "rule_brake_hint": "Reguła, która w ciągu godziny wywoła więcej, sama się wstrzymuje i wywołuje o tym jeden alert. Pozostaje wstrzymana, dopóki ktoś jej nie wznowi.",
     "rule_brake_invalid": "Wpisz liczbę całkowitą od 1 do {max}.",
     "rule_fix": "Sprawdź pola alertu Wazuh.",
-    "held_back": "Wstrzymany przez czas wyciszenia: {rule} wywołała alert dla tego samego urządzenia i tej samej reguły Wazuh {duration} wcześniej.",
+    "held_back": "Wstrzymany przez czas wyciszenia: {rule} wywołała alert dla tego samego urządzenia lub agenta i tej samej reguły Wazuh {duration} wcześniej.",
     "raise_none_own": "Nie dla reguł alertów: dotyczy zdarzenia tego serwera.",
     "raise_none_backfill": "Nie dla reguł alertów: odczytany sprzed włączenia importu.",
     "raise_none_feed": "Niesprawdzony: adres połączenia lub grupa agentów zmieniły się przed jego kolejką.",
-    "rule_cooldown": "Po alercie ta reguła przez {duration} (czas wyciszenia) nie wywołuje kolejnego dla tego samego urządzenia i tej samej reguły Wazuh. Alert innej reguły Wazuh na tym urządzeniu nadal go wywołuje.",
+    "rule_cooldown": "Po alercie ta reguła przez {duration} (czas wyciszenia) nie wywołuje kolejnego dla tego samego urządzenia lub agenta i tej samej reguły Wazuh. Alert innej reguły Wazuh nadal go wywołuje.",
     "rule_sheet_desc": "Wywołuje alert, gdy NeoDesk zaimportuje alert Wazuh pasujący do tego, co tu ustawisz.",
     "default_rule_name": "Alert Wazuh poziomu 12 lub wyższego",
     "default_rule_description": "Utworzona, gdy pierwsze połączenie Wazuh zaczęło odczytywać alerty.",
@@ -12655,6 +12659,7 @@
     "reading_no_device": "Reguła Wazuh {rule}, poziom {level}: {description}",
     "ticket_text": "Wazuh wywołał regułę {rule} (poziom {level}) na {device} o {time}:\n{description}\n\nReguła alertów NeoDesk: {name}.",
     "nothing_newer": "Nic nowszego niż {time}",
-    "capped": "Najstarsze alerty usunięto {time}: połączenie przechowuje najwyżej {max}."
+    "capped": "Najstarsze alerty usunięto {time}: połączenie przechowuje najwyżej {max}.",
+    "raised_by": "Alert NeoDesk wywołany przez {rule}"
   }
 }

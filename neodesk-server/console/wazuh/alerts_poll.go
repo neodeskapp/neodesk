@@ -1000,8 +1000,8 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 			return handed, raised, unfit, err
 		}
 		for row, h := range held {
-			if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_alerts SET held_rule = ?, held_after_ms = ? WHERE id = ? AND raise_state = ?`,
-				clip(h.RuleName, 200), max(h.AfterMS, 0), row, RaisePending); err != nil {
+			if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_alerts SET held_rule = ?, held_after_ms = ?, raised_rule = ? WHERE id = ? AND raise_state = ?`,
+				clip(h.RuleName, 200), max(h.AfterMS, 0), clip(h.RaisedBy, 200), row, RaisePending); err != nil {
 				return handed, raised, unfit, err
 			}
 		}

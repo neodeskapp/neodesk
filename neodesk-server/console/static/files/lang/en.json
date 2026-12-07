@@ -2635,7 +2635,8 @@
         "action_neopbx_link_changed": "NeoPBX: link changed",
         "action_neopbx_call_started": "NeoPBX: call started",
         "action_device_response_requested": "Response action on a device requested",
-        "action_device_response_finished": "Response action on a device ended"
+        "action_device_response_finished": "Response action on a device ended",
+        "action_wazuh_sca_read": "Wazuh: configuration checks read again"
     },
     "generator": {
         "errors": {
@@ -4563,7 +4564,9 @@
         "reading_date_restricted_today": "{field}: due today or earlier (the date is restricted)",
         "rule_effect_date": "Date rules are checked when you save and then once a day.",
         "rule_sheet_desc_date": "Raises an alert when a device's date field comes within the days you set.",
-        "page_description_wazuh": "Rules of the type Wazuh alert raise an alert when NeoDesk imports a matching alert from Wazuh."
+        "page_description_wazuh": "Rules of the type Wazuh alert raise an alert when NeoDesk imports a matching alert from Wazuh.",
+        "rule_sheet_desc_custom": "Keeps a rule the server has no value to measure for: it raises no alerts by itself.",
+        "rules_note_wazuh": "A rule of the type Wazuh alert counts its cooldown per device or agent and Wazuh rule."
     },
     "file_transfer": {
         "download": "Download",
@@ -12328,8 +12331,9 @@
         "sca_no_scan_agents": "Agents without a scan result in Wazuh yet: {count}. NeoDesk asks again at {time}.",
         "sca_next_read": "Next read of the waiting agents: {time}.",
         "read_now": "Read now",
-        "read_done": "Agents read: {count}. NeoDesk reads the others within the next minutes.",
-        "read_failed": "Wazuh answered with an error: {error}"
+        "read_done": "Agents read now: {count}. Waiting: {waiting}. NeoDesk reads them oldest first at the reader's pace, within the connection's request budget.",
+        "read_failed": "Wazuh answered with an error: {error}",
+        "read_busy": "NeoDesk is reading this connection's configuration checks right now and reads these agents next."
     },
     "neopbx": {
         "title": "NeoPBX",
@@ -12504,11 +12508,11 @@
         "rule_brake_hint": "A rule that raises more within an hour pauses itself and raises one alert about it. It stays paused until someone resumes it.",
         "rule_brake_invalid": "Enter a whole number from 1 to {max}.",
         "rule_fix": "Check the Wazuh alert fields.",
-        "held_back": "Held back by the cooldown: {rule} raised an alert for the same device and Wazuh rule {duration} before.",
+        "held_back": "Held back by the cooldown: {rule} raised an alert for the same device or agent and Wazuh rule {duration} before.",
         "raise_none_own": "Not for the alert rules: it is about an event of this server.",
         "raise_none_backfill": "Not for the alert rules: read from before the import was switched on.",
         "raise_none_feed": "Not checked: the connection's address or agent group changed before its turn.",
-        "rule_cooldown": "After an alert, this rule raises no other alert for the same device and Wazuh rule for {duration} (its cooldown). An alert of another Wazuh rule on that device still raises one.",
+        "rule_cooldown": "After an alert, this rule raises no other alert for the same device or agent and Wazuh rule for {duration} (its cooldown). An alert of another Wazuh rule still raises one.",
         "rule_sheet_desc": "Raises an alert when NeoDesk imports a Wazuh alert that matches what you set here.",
         "default_rule_name": "Wazuh alert of level 12 or higher",
         "default_rule_description": "Made when the first Wazuh connection started reading alerts.",
@@ -12516,6 +12520,7 @@
         "reading_no_device": "Wazuh rule {rule}, level {level}: {description}",
         "ticket_text": "Wazuh raised rule {rule} (level {level}) on {device} at {time}:\n{description}\n\nNeoDesk alert rule: {name}.",
         "nothing_newer": "Nothing newer than {time}",
-        "capped": "The oldest alerts were removed at {time}: a connection keeps at most {max}."
+        "capped": "The oldest alerts were removed at {time}: a connection keeps at most {max}.",
+        "raised_by": "NeoDesk alert raised by {rule}"
     }
 }

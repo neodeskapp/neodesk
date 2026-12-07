@@ -323,16 +323,21 @@ type AlertView struct {
 	// RaiseState is none, pending, done, unfit or expired.
 	RaiseState string `json:"raise_state"`
 	// HeldBack names the rule whose cooldown held the row back, null when
-	// none did.
+	// none did or a rule raised an alert from it.
 	HeldBack *HeldBack `json:"held_back"`
+	// RaisedBy names the first rule that raised a NeoDesk alert from the
+	// row, "" when none did.
+	RaisedBy string `json:"raised_by"`
 }
 
 // HeldBack is a rule's cooldown that held an imported alert back: the
 // rule raised an alert for the same device (or agent) and Wazuh rule
-// after_ms before.
+// after_ms before. RaisedBy, when the raiser reports it, names the rule
+// that raised an alert from it instead (and then RuleName is empty).
 type HeldBack struct {
 	RuleName string `json:"rule_name"`
 	AfterMS  int64  `json:"after_ms"`
+	RaisedBy string `json:"-"`
 }
 
 // AlertList is a page of imported alerts and how many match.
@@ -447,7 +452,8 @@ func alertView(a *AlertRow, connName string) AlertView {
 	if a.Data != "" && json.Valid([]byte(a.Data)) {
 		v.Data = json.RawMessage(a.Data)
 	}
-	if a.HeldRule != "" {
+	v.RaisedBy = a.RaisedRule
+	if a.HeldRule != "" && a.RaisedRule == "" {
 		v.HeldBack = &HeldBack{RuleName: a.HeldRule, AfterMS: a.HeldAfterMS}
 	}
 	if !alertIDPattern.MatchString(v.AlertID) {

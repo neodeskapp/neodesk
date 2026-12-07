@@ -677,9 +677,16 @@ test('says what the first real run showed in English in German, and reads the im
 						about_neodesk: true,
 						own_event: true,
 						description: 'NeoDesk: own event'
+					}),
+					// One rule raised an alert from it while another was in its cooldown
+					alertRow(4, {
+						level: 12,
+						description: 'Raised by the server rule',
+						raised_by: 'Wazuh alert of level 12 or higher',
+						held_back: null
 					})
 				],
-				total_count: 3,
+				total_count: 4,
 				offset: 0,
 				limit: 25
 			});
@@ -702,6 +709,10 @@ test('says what the first real run showed in English in German, and reads the im
 	const own = panel.getByRole('listitem').filter({ hasText: 'NeoDesk: own event' });
 	await own.locator('summary').click();
 	await expect(own).toContainText(w('wazuh_alerts.raise_none_own'));
+	const raised = panel.getByRole('listitem').filter({ hasText: 'Raised by the server rule' });
+	await raised.locator('summary').click();
+	await expect(raised).toContainText('NeoDesk-Alarm ausgelöst von Wazuh-Alarm ab Stufe 12');
+	await expect(raised).not.toContainText(w('wazuh_alerts.held_back').split(':')[0]!);
 
 	// The rule the server made and an alert raised from Wazuh, in German
 	await page.route('**/api/automation/rules', (route) =>

@@ -2627,7 +2627,8 @@
     "action_neopbx_link_changed": "NeoPBX：已更改链接",
     "action_neopbx_call_started": "NeoPBX：已发起通话",
     "action_device_response_requested": "已请求对设备执行响应操作",
-    "action_device_response_finished": "设备上的响应操作已结束"
+    "action_device_response_finished": "设备上的响应操作已结束",
+    "action_wazuh_sca_read": "Wazuh：已重新读取配置检查"
   },
   "generator": {
     "errors": {
@@ -4496,7 +4497,9 @@
     "reading_date_restricted_today": "{field}：今天或更早到期（日期受限）",
     "rule_effect_date": "日期规则在保存时检查，之后每天检查一次。",
     "rule_sheet_desc_date": "当设备的日期字段进入您设置的天数之内时发出警报。",
-    "page_description_wazuh": "类型为 Wazuh 告警的规则会在 NeoDesk 从 Wazuh 导入匹配的告警时产生告警。"
+    "page_description_wazuh": "类型为 Wazuh 告警的规则会在 NeoDesk 从 Wazuh 导入匹配的告警时产生告警。",
+    "rule_sheet_desc_custom": "保留一条服务器没有可测量值的规则：它本身不会发出警报。",
+    "rules_note_wazuh": "类型为 Wazuh 告警的规则会按设备或代理及 Wazuh 规则分别计算冷却时间。"
   },
   "file_transfer": {
     "download": "下载",
@@ -12328,8 +12331,9 @@
     "sca_no_scan_agents": "在 Wazuh 中尚无扫描结果的代理：{count}。NeoDesk 会在 {time} 再次询问。",
     "sca_next_read": "下次读取等待中的代理：{time}。",
     "read_now": "立即读取",
-    "read_done": "已读取的代理：{count}。其余的 NeoDesk 会在接下来几分钟内读取。",
-    "read_failed": "Wazuh 返回了错误：{error}"
+    "read_done": "已立即读取的代理：{count}。等待中：{waiting}。NeoDesk 会按读取器的节奏，在连接的请求预算内从最旧的开始读取。",
+    "read_failed": "Wazuh 返回了错误：{error}",
+    "read_busy": "NeoDesk 正在读取此连接的配置检查，接着会读取这些代理。"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12504,11 +12508,11 @@
     "rule_brake_hint": "一小时内触发超过此数量的规则会自行暂停，并就此触发一条告警。它会保持暂停，直到有人恢复。",
     "rule_brake_invalid": "请输入 1 到 {max} 之间的整数。",
     "rule_fix": "请检查 Wazuh 告警的字段。",
-    "held_back": "被冷却时间拦下：{rule} 在 {duration} 前已就同一设备和同一 Wazuh 规则触发告警。",
+    "held_back": "被冷却时间拦下：{rule} 在 {duration} 前已就同一设备或代理和同一 Wazuh 规则触发告警。",
     "raise_none_own": "不交给告警规则：与本服务器的事件有关。",
     "raise_none_backfill": "不交给告警规则：读取自开启导入之前。",
     "raise_none_feed": "未检查：轮到它之前，连接的地址或代理组已更改。",
-    "rule_cooldown": "触发告警后，此规则在 {duration}（冷却时间）内不会就同一设备和同一 Wazuh 规则再触发告警。该设备上其他 Wazuh 规则的告警仍会触发。",
+    "rule_cooldown": "触发告警后，此规则在 {duration}（冷却时间）内不会就同一设备或代理和同一 Wazuh 规则再触发告警。其他 Wazuh 规则的告警仍会触发。",
     "rule_sheet_desc": "当 NeoDesk 导入符合此处设置的 Wazuh 告警时触发告警。",
     "default_rule_name": "等级 12 及以上的 Wazuh 告警",
     "default_rule_description": "在第一个 Wazuh 连接开始读取告警时创建。",
@@ -12516,6 +12520,7 @@
     "reading_no_device": "Wazuh 规则 {rule}，等级 {level}：{description}",
     "ticket_text": "Wazuh 于 {time} 在 {device} 上触发规则 {rule}（等级 {level}）：\n{description}\n\nNeoDesk 告警规则：{name}。",
     "nothing_newer": "没有比 {time} 更新的",
-    "capped": "最旧的告警已于 {time} 移除：每个连接最多保留 {max} 条。"
+    "capped": "最旧的告警已于 {time} 移除：每个连接最多保留 {max} 条。",
+    "raised_by": "由 {rule} 触发 NeoDesk 告警"
   }
 }
