@@ -804,7 +804,11 @@
     "strategy_perm_privacy_mode": "隱私模式 (遮蔽本機螢幕)",
     "os_details": "完整系統資訊",
     "group_name_used_by_folder": "已有文件夾使用此名稱。名稱相同的文件夾和分組很難區分。",
-    "filter_isolated": "已隔離"
+    "filter_isolated": "已隔離",
+    "mark_isolated": "已隔離",
+    "mark_isolation_pending": "隔離待確認",
+    "mark_rolled_back": "隔離可能已還原",
+    "mark_blocked": "已封鎖新的工作階段"
   },
   "keys": {
     "download": "下載金鑰檔案",
@@ -12556,10 +12560,10 @@
     "confirm_lock_title": "鎖定 {device}？",
     "confirm_lock_message": "每位已登入使用者的工作階段都會被鎖定。進行中的工作階段保持開啟。",
     "confirm_block_title": "封鎖到 {device} 的新工作階段？",
-    "confirm_block_message": "伺服器拒絕到該裝置的所有新工作階段：經由 ID 伺服器和中繼、代理工具、CDAP 和 Mesh。進行中的工作階段保持開啟。機群工作、指令碼和回應動作仍可使用，以便修復裝置。",
+    "confirm_block_message": "伺服器拒絕到該裝置的所有新工作階段：經由 ID 伺服器和中繼、代理工具、CDAP 和 Mesh。進行中的工作階段保持開啟。機群工作、指令碼和回應動作仍可使用，以便修復裝置。依位址建立的 RDP、VNC 和 SSH 連線不在此範圍內。",
     "confirm_allow_title": "重新允許到 {device} 的新工作階段？",
     "confirm_isolate_title": "將 {device} 與網路隔離？",
-    "confirm_isolate_message": "此後裝置只能連線到以下位址和名稱解析：\n{list}\n裝置會顯示它已被你的 IT 隔離。如果伺服器在 {minutes} 分鐘內未確認隔離，裝置會撤銷隔離。",
+    "confirm_isolate_message": "此後裝置只能連線到以下位址和名稱解析：\n{list}\n裝置會顯示它已被你的 IT 隔離。如果伺服器在 {minutes} 分鐘內未確認隔離，裝置會撤銷隔離。一般橋接上的虛擬機器，以及裝置上的 macvlan 或 ipvlan 容器不會被隔離。",
     "confirm_isolate_override": "仍然隔離，儘管{reasons}",
     "reason_neodesk_server": "它執行著此 NeoDesk 伺服器",
     "reason_wazuh_manager": "它執行著 Wazuh 管理器",

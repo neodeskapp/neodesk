@@ -806,7 +806,11 @@
     "strategy_perm_privacy_mode": "Gizlilik Modu (yerel ekranı karart)",
     "os_details": "Tüm işletim sistemi ayrıntıları",
     "group_name_used_by_folder": "Bu ada sahip bir klasör zaten var. Aynı ada sahip klasörler ve gruplar birbirinden zor ayırt edilir.",
-    "filter_isolated": "Yalıtılmış"
+    "filter_isolated": "Yalıtılmış",
+    "mark_isolated": "Yalıtıldı",
+    "mark_isolation_pending": "Yalıtım bekliyor",
+    "mark_rolled_back": "Yalıtım geri alınmış olabilir",
+    "mark_blocked": "Yeni oturumlar engellendi"
   },
   "keys": {
     "download": "Anahtar dosyasını indir",
@@ -12558,10 +12562,10 @@
     "confirm_lock_title": "{device} kilitlensin mi?",
     "confirm_lock_message": "Oturum açmış her kullanıcının oturumu kilitlenir. Süren oturumlar açık kalır.",
     "confirm_block_title": "{device} cihazına yeni oturumlar engellensin mi?",
-    "confirm_block_message": "Sunucu cihaza yönelik her yeni oturumu reddeder: ID sunucusu ve aktarıcılar, ajan araçları, CDAP ve Mesh üzerinden. Süren oturumlar açık kalır. Filo görevleri, betikler ve müdahale eylemleri çalışmaya devam eder, böylece cihaz onarılabilir.",
+    "confirm_block_message": "Sunucu cihaza yönelik her yeni oturumu reddeder: ID sunucusu ve aktarıcılar, ajan araçları, CDAP ve Mesh üzerinden. Süren oturumlar açık kalır. Filo görevleri, betikler ve müdahale eylemleri çalışmaya devam eder, böylece cihaz onarılabilir. Adresle açılan RDP, VNC ve SSH bağlantıları kapsanmaz.",
     "confirm_allow_title": "{device} cihazına yeni oturumlara yeniden izin verilsin mi?",
     "confirm_isolate_title": "{device} ağdan yalıtılsın mı?",
-    "confirm_isolate_message": "Cihaz bundan sonra yalnızca bunlara ve ad çözümlemeye ulaşır:\n{list}\nBT biriminizin onu yalıttığını gösterir. Sunucu yalıtımı {minutes} dakika içinde onaylamazsa cihaz onu geri alır.",
+    "confirm_isolate_message": "Cihaz bundan sonra yalnızca bunlara ve ad çözümlemeye ulaşır:\n{list}\nBT biriminizin onu yalıttığını gösterir. Sunucu yalıtımı {minutes} dakika içinde onaylamazsa cihaz onu geri alır. Basit bir köprüdeki sanal makineler ile cihazdaki macvlan veya ipvlan kapsayıcıları yalıtılmaz.",
     "confirm_isolate_override": "Yine de yalıt, ancak {reasons}",
     "reason_neodesk_server": "bu NeoDesk sunucusunu çalıştırıyor",
     "reason_wazuh_manager": "bir Wazuh yöneticisi çalıştırıyor",

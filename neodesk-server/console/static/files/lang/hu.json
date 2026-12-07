@@ -806,7 +806,11 @@
     "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)",
     "os_details": "Az operációs rendszer összes adata",
     "group_name_used_by_folder": "Már van ilyen nevű mappa. Az azonos nevű mappákat és csoportokat nehéz megkülönböztetni.",
-    "filter_isolated": "Leválasztott"
+    "filter_isolated": "Leválasztott",
+    "mark_isolated": "Leválasztva",
+    "mark_isolation_pending": "Leválasztás függőben",
+    "mark_rolled_back": "Leválasztás talán visszavonódott",
+    "mark_blocked": "Új munkamenetek letiltva"
   },
   "keys": {
     "download": "Kulcsfájl letöltése",
@@ -12558,10 +12562,10 @@
     "confirm_lock_title": "Zárolja ezt: {device}?",
     "confirm_lock_message": "Minden bejelentkezett felhasználó munkamenete zárolódik. A futó munkamenetek nyitva maradnak.",
     "confirm_block_title": "Letiltja az új munkameneteket ide: {device}?",
-    "confirm_block_message": "A kiszolgáló minden új munkamenetet elutasít az eszköz felé: az azonosítókiszolgálón és a továbbítókon, az ügynök eszközein, a CDAP-on és a Mesh-en át. A futó munkamenetek nyitva maradnak. A flottafeladatok, szkriptek és elhárító intézkedések továbbra is működnek, így az eszköz javítható.",
+    "confirm_block_message": "A kiszolgáló minden új munkamenetet elutasít az eszköz felé: az azonosítókiszolgálón és a továbbítókon, az ügynök eszközein, a CDAP-on és a Mesh-en át. A futó munkamenetek nyitva maradnak. A flottafeladatok, szkriptek és elhárító intézkedések továbbra is működnek, így az eszköz javítható. A cím alapján nyitott RDP-, VNC- és SSH-kapcsolatokra ez nem vonatkozik.",
     "confirm_allow_title": "Újra engedélyezi az új munkameneteket ide: {device}?",
     "confirm_isolate_title": "Leválasztja a hálózatról ezt: {device}?",
-    "confirm_isolate_message": "Az eszköz ezután csak ezeket és a névfeloldást éri el:\n{list}\nMegjeleníti, hogy az informatikája leválasztotta. Ha a kiszolgáló {minutes} percen belül nem erősíti meg a leválasztást, az eszköz visszavonja.",
+    "confirm_isolate_message": "Az eszköz ezután csak ezeket és a névfeloldást éri el:\n{list}\nMegjeleníti, hogy az informatikája leválasztotta. Ha a kiszolgáló {minutes} percen belül nem erősíti meg a leválasztást, az eszköz visszavonja. Az egyszerű hídon futó virtuális gépeket és az eszköz macvlan vagy ipvlan konténereit ez nem választja le.",
     "confirm_isolate_override": "Mégis leválasztom, bár {reasons}",
     "reason_neodesk_server": "ezen fut ez a NeoDesk-kiszolgáló",
     "reason_wazuh_manager": "ezen fut egy Wazuh-kezelő",

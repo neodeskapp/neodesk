@@ -800,7 +800,11 @@
     "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)",
     "os_details": "Detalhes completos do sistema operativo",
     "group_name_used_by_folder": "Já existe uma pasta com este nome. Pastas e grupos com o mesmo nome são difíceis de distinguir.",
-    "filter_isolated": "Isolados"
+    "filter_isolated": "Isolados",
+    "mark_isolated": "Isolado",
+    "mark_isolation_pending": "Isolamento pendente",
+    "mark_rolled_back": "Isolamento talvez revertido",
+    "mark_blocked": "Novas sessões bloqueadas"
   },
   "keys": {
     "download": "Baixar arquivo da chave",
@@ -12552,10 +12556,10 @@
     "confirm_lock_title": "Bloquear {device}?",
     "confirm_lock_message": "A sessão de cada utilizador com sessão iniciada é bloqueada. As sessões em curso continuam abertas.",
     "confirm_block_title": "Bloquear novas sessões para {device}?",
-    "confirm_block_message": "O servidor recusa todas as novas sessões para o dispositivo: através do servidor de ID e dos relays, das ferramentas do agente, do CDAP e do Mesh. As sessões em curso continuam abertas. As tarefas de frota, os scripts e as ações de resposta continuam a funcionar, para que o dispositivo possa ser reparado.",
+    "confirm_block_message": "O servidor recusa todas as novas sessões para o dispositivo: através do servidor de ID e dos relays, das ferramentas do agente, do CDAP e do Mesh. As sessões em curso continuam abertas. As tarefas de frota, os scripts e as ações de resposta continuam a funcionar, para que o dispositivo possa ser reparado. As ligações RDP, VNC e SSH por endereço não são abrangidas.",
     "confirm_allow_title": "Voltar a permitir novas sessões para {device}?",
     "confirm_isolate_title": "Isolar {device} da rede?",
-    "confirm_isolate_message": "O dispositivo passa a alcançar só estes e a resolução de nomes:\n{list}\nMostra que a sua TI o isolou. Se o servidor não confirmar o isolamento em {minutes} minutos, o dispositivo desfá-lo.",
+    "confirm_isolate_message": "O dispositivo passa a alcançar só estes e a resolução de nomes:\n{list}\nMostra que a sua TI o isolou. Se o servidor não confirmar o isolamento em {minutes} minutos, o dispositivo desfá-lo. Máquinas virtuais numa bridge simples e contentores macvlan ou ipvlan no dispositivo não são isolados.",
     "confirm_isolate_override": "Isolar mesmo assim, embora {reasons}",
     "reason_neodesk_server": "corre este servidor NeoDesk",
     "reason_wazuh_manager": "corre um gestor Wazuh",

@@ -800,7 +800,11 @@
     "strategy_perm_privacy_mode": "隐私模式 (遮蔽本地屏幕)",
     "os_details": "完整系统信息",
     "group_name_used_by_folder": "已有文件夹使用此名称。名称相同的文件夹和分组很难区分。",
-    "filter_isolated": "已隔离"
+    "filter_isolated": "已隔离",
+    "mark_isolated": "已隔离",
+    "mark_isolation_pending": "隔离待确认",
+    "mark_rolled_back": "隔离可能已回滚",
+    "mark_blocked": "已阻止新会话"
   },
   "keys": {
     "download": "下载密钥文件",
@@ -12552,10 +12556,10 @@
     "confirm_lock_title": "锁定 {device}？",
     "confirm_lock_message": "每个已登录用户的会话都会被锁定。正在进行的会话保持打开。",
     "confirm_block_title": "阻止到 {device} 的新会话？",
-    "confirm_block_message": "服务器拒绝到该设备的所有新会话：经由 ID 服务器和中继、代理工具、CDAP 和 Mesh。正在进行的会话保持打开。舰队任务、脚本和响应操作仍可使用，以便修复设备。",
+    "confirm_block_message": "服务器拒绝到该设备的所有新会话：经由 ID 服务器和中继、代理工具、CDAP 和 Mesh。正在进行的会话保持打开。舰队任务、脚本和响应操作仍可使用，以便修复设备。按地址建立的 RDP、VNC 和 SSH 连接不在此范围内。",
     "confirm_allow_title": "重新允许到 {device} 的新会话？",
     "confirm_isolate_title": "将 {device} 与网络隔离？",
-    "confirm_isolate_message": "此后设备只能访问以下地址和域名解析：\n{list}\n设备会显示它已被你的 IT 隔离。如果服务器在 {minutes} 分钟内未确认隔离，设备会撤销隔离。",
+    "confirm_isolate_message": "此后设备只能访问以下地址和域名解析：\n{list}\n设备会显示它已被你的 IT 隔离。如果服务器在 {minutes} 分钟内未确认隔离，设备会撤销隔离。普通网桥上的虚拟机以及设备上的 macvlan 或 ipvlan 容器不会被隔离。",
     "confirm_isolate_override": "仍然隔离，尽管{reasons}",
     "reason_neodesk_server": "它运行着此 NeoDesk 服务器",
     "reason_wazuh_manager": "它运行着 Wazuh 管理器",

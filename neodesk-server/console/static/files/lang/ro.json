@@ -808,7 +808,11 @@
     "strategy_perm_privacy_mode": "Modul de confidențialitate (întunecați ecranul local)",
     "os_details": "Detalii complete despre sistem",
     "group_name_used_by_folder": "Există deja un dosar cu acest nume. Dosarele și grupurile cu același nume sunt greu de deosebit.",
-    "filter_isolated": "Izolate"
+    "filter_isolated": "Izolate",
+    "mark_isolated": "Izolat",
+    "mark_isolation_pending": "Izolare în așteptare",
+    "mark_rolled_back": "Izolarea poate s-a anulat",
+    "mark_blocked": "Sesiuni noi blocate"
   },
   "keys": {
     "download": "Descărcați fișierul cheii",
@@ -12633,10 +12637,10 @@
     "confirm_lock_title": "Blochezi {device}?",
     "confirm_lock_message": "Sesiunea fiecărui utilizator conectat este blocată. Sesiunile în curs rămân deschise.",
     "confirm_block_title": "Blochezi sesiunile noi către {device}?",
-    "confirm_block_message": "Serverul refuză fiecare sesiune nouă către dispozitiv: prin serverul de ID și relee, instrumentele agentului, CDAP și Mesh. Sesiunile în curs rămân deschise. Sarcinile de flotă, scripturile și acțiunile de răspuns funcționează în continuare, ca dispozitivul să poată fi reparat.",
+    "confirm_block_message": "Serverul refuză fiecare sesiune nouă către dispozitiv: prin serverul de ID și relee, instrumentele agentului, CDAP și Mesh. Sesiunile în curs rămân deschise. Sarcinile de flotă, scripturile și acțiunile de răspuns funcționează în continuare, ca dispozitivul să poată fi reparat. Conexiunile RDP, VNC și SSH după adresă nu sunt incluse.",
     "confirm_allow_title": "Permiți din nou sesiunile noi către {device}?",
     "confirm_isolate_title": "Izolezi {device} de rețea?",
-    "confirm_isolate_message": "Dispozitivul ajunge apoi doar la acestea și la rezolvarea numelor:\n{list}\nArată că IT-ul dumneavoastră l-a izolat. Dacă serverul nu confirmă izolarea în {minutes} minute, dispozitivul o anulează.",
+    "confirm_isolate_message": "Dispozitivul ajunge apoi doar la acestea și la rezolvarea numelor:\n{list}\nArată că IT-ul dumneavoastră l-a izolat. Dacă serverul nu confirmă izolarea în {minutes} minute, dispozitivul o anulează. Mașinile virtuale pe o punte simplă și containerele macvlan sau ipvlan de pe dispozitiv nu sunt izolate.",
     "confirm_isolate_override": "Izolează-l totuși, deși {reasons}",
     "reason_neodesk_server": "rulează acest server NeoDesk",
     "reason_wazuh_manager": "rulează un manager Wazuh",

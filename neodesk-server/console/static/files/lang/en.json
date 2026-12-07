@@ -808,7 +808,11 @@
         "strategy_perm_privacy_mode": "Privacy mode (black out the local screen)",
         "os_details": "Full OS details",
         "group_name_used_by_folder": "A folder already has this name. Folders and groups with the same name are hard to tell apart.",
-        "filter_isolated": "Isolated"
+        "filter_isolated": "Isolated",
+        "mark_isolated": "Isolated",
+        "mark_isolation_pending": "Isolation pending",
+        "mark_rolled_back": "Isolation may have rolled back",
+        "mark_blocked": "New sessions blocked"
     },
     "keys": {
         "download": "Download key file",
@@ -12552,10 +12556,10 @@
         "confirm_lock_title": "Lock {device}?",
         "confirm_lock_message": "Every signed-in user's session is locked. Running sessions stay open.",
         "confirm_block_title": "Block new sessions to {device}?",
-        "confirm_block_message": "The server refuses every new session to the device: through the ID server and relays, the agent tools, CDAP and Mesh. Running sessions stay open. Fleet tasks, scripts and response actions still work, so the device can be repaired.",
+        "confirm_block_message": "The server refuses every new session to the device: through the ID server and relays, the agent tools, CDAP and Mesh. Running sessions stay open. Fleet tasks, scripts and response actions still work, so the device can be repaired. RDP, VNC and SSH connections made by address aren't covered.",
         "confirm_allow_title": "Allow new sessions to {device} again?",
         "confirm_isolate_title": "Isolate {device} from the network?",
-        "confirm_isolate_message": "The device then reaches only these, and name resolution:\n{list}\nIt shows that your IT isolated it. If the server doesn't confirm the isolation within {minutes} minutes, the device undoes it.",
+        "confirm_isolate_message": "The device then reaches only these, and name resolution:\n{list}\nIt shows that your IT isolated it. If the server doesn't confirm the isolation within {minutes} minutes, the device undoes it. Virtual machines on a plain bridge and macvlan or ipvlan containers on the device aren't isolated.",
         "confirm_isolate_override": "Isolate it anyway, although {reasons}",
         "reason_neodesk_server": "it runs this NeoDesk server",
         "reason_wazuh_manager": "it runs a Wazuh manager",

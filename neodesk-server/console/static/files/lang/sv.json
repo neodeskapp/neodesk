@@ -806,7 +806,11 @@
     "strategy_perm_privacy_mode": "Sekretessläge (svärta den lokala skärmen)",
     "os_details": "Fullständiga OS-uppgifter",
     "group_name_used_by_folder": "En mapp har redan det här namnet. Mappar och grupper med samma namn är svåra att skilja åt.",
-    "filter_isolated": "Isolerade"
+    "filter_isolated": "Isolerade",
+    "mark_isolated": "Isolerad",
+    "mark_isolation_pending": "Isolering väntar",
+    "mark_rolled_back": "Isolering kan ha återställts",
+    "mark_blocked": "Nya sessioner blockerade"
   },
   "keys": {
     "download": "Ladda ner nyckelfil",
@@ -12558,10 +12562,10 @@
     "confirm_lock_title": "Låsa {device}?",
     "confirm_lock_message": "Varje inloggad användares session låses. Pågående sessioner förblir öppna.",
     "confirm_block_title": "Blockera nya sessioner till {device}?",
-    "confirm_block_message": "Servern nekar varje ny session till enheten: via ID-servern och reläerna, agentverktygen, CDAP och Mesh. Pågående sessioner förblir öppna. Fleet-uppgifter, skript och motåtgärder fungerar fortfarande, så att enheten kan repareras.",
+    "confirm_block_message": "Servern nekar varje ny session till enheten: via ID-servern och reläerna, agentverktygen, CDAP och Mesh. Pågående sessioner förblir öppna. Fleet-uppgifter, skript och motåtgärder fungerar fortfarande, så att enheten kan repareras. RDP-, VNC- och SSH-anslutningar via adress omfattas inte.",
     "confirm_allow_title": "Tillåta nya sessioner till {device} igen?",
     "confirm_isolate_title": "Isolera {device} från nätverket?",
-    "confirm_isolate_message": "Enheten når sedan bara dessa och namnuppslag:\n{list}\nDen visar att din IT har isolerat den. Om servern inte bekräftar isoleringen inom {minutes} minuter ångrar enheten den.",
+    "confirm_isolate_message": "Enheten når sedan bara dessa och namnuppslag:\n{list}\nDen visar att din IT har isolerat den. Om servern inte bekräftar isoleringen inom {minutes} minuter ångrar enheten den. Virtuella maskiner på en vanlig brygga och macvlan- eller ipvlan-containrar på enheten isoleras inte.",
     "confirm_isolate_override": "Isolera ändå, trots att {reasons}",
     "reason_neodesk_server": "den kör den här NeoDesk-servern",
     "reason_wazuh_manager": "den kör en Wazuh-manager",

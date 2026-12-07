@@ -800,7 +800,11 @@
     "strategy_perm_privacy_mode": "プライバシーモード (ローカルの画面を暗くする)",
     "os_details": "OS の詳細をすべて表示",
     "group_name_used_by_folder": "この名前のフォルダーがすでにあります。同じ名前のフォルダーとグループは区別しにくくなります。",
-    "filter_isolated": "隔離中"
+    "filter_isolated": "隔離中",
+    "mark_isolated": "隔離中",
+    "mark_isolation_pending": "隔離待ち",
+    "mark_rolled_back": "隔離が取り消された可能性",
+    "mark_blocked": "新しいセッションをブロック中"
   },
   "keys": {
     "download": "キーファイルをダウンロード",
@@ -12552,10 +12556,10 @@
     "confirm_lock_title": "{device} をロックしますか？",
     "confirm_lock_message": "サインインしている各ユーザーのセッションがロックされます。実行中のセッションは開いたままです。",
     "confirm_block_title": "{device} への新しいセッションをブロックしますか？",
-    "confirm_block_message": "サーバーはデバイスへの新しいセッションをすべて拒否します（ID サーバーとリレー、エージェントツール、CDAP、Mesh 経由）。実行中のセッションは開いたままです。フリートタスク、スクリプト、対応アクションは引き続き使えるので、デバイスを修復できます。",
+    "confirm_block_message": "サーバーはデバイスへの新しいセッションをすべて拒否します（ID サーバーとリレー、エージェントツール、CDAP、Mesh 経由）。実行中のセッションは開いたままです。フリートタスク、スクリプト、対応アクションは引き続き使えるので、デバイスを修復できます。アドレス指定の RDP、VNC、SSH 接続は対象外です。",
     "confirm_allow_title": "{device} への新しいセッションを再び許可しますか？",
     "confirm_isolate_title": "{device} をネットワークから隔離しますか？",
-    "confirm_isolate_message": "デバイスは以下と名前解決にのみ接続できるようになります。\n{list}\nIT 部門が隔離したことがデバイスに表示されます。{minutes} 分以内にサーバーが隔離を確認しない場合、デバイスは隔離を取り消します。",
+    "confirm_isolate_message": "デバイスは以下と名前解決にのみ接続できるようになります。\n{list}\nIT 部門が隔離したことがデバイスに表示されます。{minutes} 分以内にサーバーが隔離を確認しない場合、デバイスは隔離を取り消します。単純なブリッジ上の仮想マシンと、デバイス上の macvlan または ipvlan コンテナーは隔離されません。",
     "confirm_isolate_override": "それでも隔離する（{reasons}）",
     "reason_neodesk_server": "この NeoDesk サーバーが動作しています",
     "reason_wazuh_manager": "Wazuh マネージャーが動作しています",

@@ -800,7 +800,11 @@
     "strategy_perm_privacy_mode": "Privatsphäre-Modus (lokalen Bildschirm schwärzen)",
     "os_details": "Vollständige Systemangaben",
     "group_name_used_by_folder": "Ein Ordner hat schon diesen Namen. Ordner und Gruppen mit gleichem Namen sind schwer auseinanderzuhalten.",
-    "filter_isolated": "Isoliert"
+    "filter_isolated": "Isoliert",
+    "mark_isolated": "Isoliert",
+    "mark_isolation_pending": "Isolierung ausstehend",
+    "mark_rolled_back": "Isolierung vielleicht zurückgenommen",
+    "mark_blocked": "Neue Sitzungen gesperrt"
   },
   "keys": {
     "download": "Schlüsseldatei herunterladen",
@@ -12552,10 +12556,10 @@
     "confirm_lock_title": "{device} sperren?",
     "confirm_lock_message": "Die Sitzung jedes angemeldeten Benutzers wird gesperrt. Laufende Sitzungen bleiben offen.",
     "confirm_block_title": "Neue Sitzungen zu {device} sperren?",
-    "confirm_block_message": "Der Server lehnt jede neue Sitzung zum Gerät ab: über den ID-Server und die Relays, die Agent-Werkzeuge, CDAP und Mesh. Laufende Sitzungen bleiben offen. Fleet-Aufgaben, Skripte und Gegenmaßnahmen funktionieren weiter, damit sich das Gerät reparieren lässt.",
+    "confirm_block_message": "Der Server lehnt jede neue Sitzung zum Gerät ab: über den ID-Server und die Relays, die Agent-Werkzeuge, CDAP und Mesh. Laufende Sitzungen bleiben offen. Fleet-Aufgaben, Skripte und Gegenmaßnahmen funktionieren weiter, damit sich das Gerät reparieren lässt. RDP-, VNC- und SSH-Verbindungen per Adresse sind nicht abgedeckt.",
     "confirm_allow_title": "Neue Sitzungen zu {device} wieder zulassen?",
     "confirm_isolate_title": "{device} vom Netzwerk isolieren?",
-    "confirm_isolate_message": "Das Gerät erreicht dann nur noch diese und die Namensauflösung:\n{list}\nEs zeigt an, dass deine IT es isoliert hat. Bestätigt der Server die Isolierung nicht innerhalb von {minutes} Minuten, nimmt das Gerät sie zurück.",
+    "confirm_isolate_message": "Das Gerät erreicht dann nur noch diese und die Namensauflösung:\n{list}\nEs zeigt an, dass deine IT es isoliert hat. Bestätigt der Server die Isolierung nicht innerhalb von {minutes} Minuten, nimmt das Gerät sie zurück. Virtuelle Maschinen an einer einfachen Bridge und macvlan- oder ipvlan-Container auf dem Gerät werden nicht isoliert.",
     "confirm_isolate_override": "Trotzdem isolieren, obwohl {reasons}",
     "reason_neodesk_server": "darauf dieser NeoDesk-Server läuft",
     "reason_wazuh_manager": "darauf ein Wazuh-Manager läuft",

@@ -806,7 +806,11 @@
     "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)",
     "os_details": "Fulde OS-detaljer",
     "group_name_used_by_folder": "En mappe har allerede dette navn. Mapper og grupper med samme navn er svære at skelne fra hinanden.",
-    "filter_isolated": "Isolerede"
+    "filter_isolated": "Isolerede",
+    "mark_isolated": "Isoleret",
+    "mark_isolation_pending": "Isolering afventer",
+    "mark_rolled_back": "Isolering måske rullet tilbage",
+    "mark_blocked": "Nye sessioner blokeret"
   },
   "keys": {
     "download": "Download nøglefil",
@@ -12558,10 +12562,10 @@
     "confirm_lock_title": "Lås {device}?",
     "confirm_lock_message": "Alle indloggede brugeres sessioner låses. Igangværende sessioner forbliver åbne.",
     "confirm_block_title": "Bloker nye sessioner til {device}?",
-    "confirm_block_message": "Serveren afviser alle nye sessioner til enheden: via ID-serveren og relæerne, agentværktøjerne, CDAP og Mesh. Igangværende sessioner forbliver åbne. Fleet-opgaver, scripts og reaktioner virker stadig, så enheden kan repareres.",
+    "confirm_block_message": "Serveren afviser alle nye sessioner til enheden: via ID-serveren og relæerne, agentværktøjerne, CDAP og Mesh. Igangværende sessioner forbliver åbne. Fleet-opgaver, scripts og reaktioner virker stadig, så enheden kan repareres. RDP-, VNC- og SSH-forbindelser via adresse er ikke omfattet.",
     "confirm_allow_title": "Tillad nye sessioner til {device} igen?",
     "confirm_isolate_title": "Isolér {device} fra netværket?",
-    "confirm_isolate_message": "Enheden når derefter kun disse og navneopslag:\n{list}\nDen viser, at din IT har isoleret den. Hvis serveren ikke bekræfter isoleringen inden for {minutes} minutter, fortryder enheden den.",
+    "confirm_isolate_message": "Enheden når derefter kun disse og navneopslag:\n{list}\nDen viser, at din IT har isoleret den. Hvis serveren ikke bekræfter isoleringen inden for {minutes} minutter, fortryder enheden den. Virtuelle maskiner på en almindelig bro og macvlan- eller ipvlan-containere på enheden isoleres ikke.",
     "confirm_isolate_override": "Isolér den alligevel, selvom {reasons}",
     "reason_neodesk_server": "den kører denne NeoDesk-server",
     "reason_wazuh_manager": "den kører en Wazuh-manager",

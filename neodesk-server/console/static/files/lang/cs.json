@@ -802,7 +802,11 @@
     "strategy_perm_privacy_mode": "Režim soukromí (zatemnit místní obrazovku)",
     "os_details": "Úplné údaje o systému",
     "group_name_used_by_folder": "Složka s tímto názvem už existuje. Složky a skupiny se stejným názvem se špatně rozlišují.",
-    "filter_isolated": "Izolovaná"
+    "filter_isolated": "Izolovaná",
+    "mark_isolated": "Izolováno",
+    "mark_isolation_pending": "Izolace čeká",
+    "mark_rolled_back": "Izolace se možná vrátila",
+    "mark_blocked": "Nové relace zablokovány"
   },
   "keys": {
     "download": "Stáhnout soubor s klíčem",
@@ -12626,10 +12630,10 @@
     "confirm_lock_title": "Zamknout {device}?",
     "confirm_lock_message": "Relace každého přihlášeného uživatele se zamkne. Běžící relace zůstanou otevřené.",
     "confirm_block_title": "Blokovat nové relace k {device}?",
-    "confirm_block_message": "Server odmítne každou novou relaci k zařízení: přes ID server a relé, nástroje agenta, CDAP a Mesh. Běžící relace zůstanou otevřené. Úlohy flotily, skripty a reakce dál fungují, aby šlo zařízení opravit.",
+    "confirm_block_message": "Server odmítne každou novou relaci k zařízení: přes ID server a relé, nástroje agenta, CDAP a Mesh. Běžící relace zůstanou otevřené. Úlohy flotily, skripty a reakce dál fungují, aby šlo zařízení opravit. Připojení RDP, VNC a SSH podle adresy nejsou zahrnuta.",
     "confirm_allow_title": "Znovu povolit nové relace k {device}?",
     "confirm_isolate_title": "Izolovat {device} od sítě?",
-    "confirm_isolate_message": "Zařízení pak dosáhne jen na tyto adresy a překlad názvů:\n{list}\nZobrazí, že ho vaše IT izolovalo. Pokud server izolaci nepotvrdí do {minutes} minut, zařízení ji vrátí.",
+    "confirm_isolate_message": "Zařízení pak dosáhne jen na tyto adresy a překlad názvů:\n{list}\nZobrazí, že ho vaše IT izolovalo. Pokud server izolaci nepotvrdí do {minutes} minut, zařízení ji vrátí. Virtuální počítače na prostém mostu a kontejnery macvlan nebo ipvlan na zařízení se neizolují.",
     "confirm_isolate_override": "Přesto izolovat, i když {reasons}",
     "reason_neodesk_server": "na něm běží tento server NeoDesk",
     "reason_wazuh_manager": "na něm běží správce Wazuh",

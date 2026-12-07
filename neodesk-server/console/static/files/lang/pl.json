@@ -804,7 +804,11 @@
     "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)",
     "os_details": "Pełne dane systemu",
     "group_name_used_by_folder": "Folder o tej nazwie już istnieje. Foldery i grupy o tej samej nazwie trudno odróżnić.",
-    "filter_isolated": "Odizolowane"
+    "filter_isolated": "Odizolowane",
+    "mark_isolated": "Odizolowane",
+    "mark_isolation_pending": "Izolacja oczekuje",
+    "mark_rolled_back": "Izolacja mogła zostać cofnięta",
+    "mark_blocked": "Nowe sesje zablokowane"
   },
   "keys": {
     "download": "Pobierz plik klucza",
@@ -12691,10 +12695,10 @@
     "confirm_lock_title": "Zablokować {device}?",
     "confirm_lock_message": "Sesja każdego zalogowanego użytkownika zostanie zablokowana. Trwające sesje pozostaną otwarte.",
     "confirm_block_title": "Zablokować nowe sesje z {device}?",
-    "confirm_block_message": "Serwer odrzuca każdą nową sesję z urządzeniem: przez serwer ID i przekaźniki, narzędzia agenta, CDAP i Mesh. Trwające sesje pozostają otwarte. Zadania floty, skrypty i działania reagujące nadal działają, więc urządzenie można naprawić.",
+    "confirm_block_message": "Serwer odrzuca każdą nową sesję z urządzeniem: przez serwer ID i przekaźniki, narzędzia agenta, CDAP i Mesh. Trwające sesje pozostają otwarte. Zadania floty, skrypty i działania reagujące nadal działają, więc urządzenie można naprawić. Nie obejmuje to połączeń RDP, VNC i SSH nawiązywanych po adresie.",
     "confirm_allow_title": "Ponownie zezwolić na nowe sesje z {device}?",
     "confirm_isolate_title": "Odizolować {device} od sieci?",
-    "confirm_isolate_message": "Urządzenie osiągnie wtedy tylko te adresy i rozwiązywanie nazw:\n{list}\nPokaże, że Twój dział IT je odizolował. Jeśli serwer nie potwierdzi izolacji w ciągu {minutes} minut, urządzenie ją cofnie.",
+    "confirm_isolate_message": "Urządzenie osiągnie wtedy tylko te adresy i rozwiązywanie nazw:\n{list}\nPokaże, że Twój dział IT je odizolował. Jeśli serwer nie potwierdzi izolacji w ciągu {minutes} minut, urządzenie ją cofnie. Maszyny wirtualne na zwykłym mostku oraz kontenery macvlan lub ipvlan na urządzeniu nie są izolowane.",
     "confirm_isolate_override": "Mimo to odizoluj, chociaż {reasons}",
     "reason_neodesk_server": "działa na nim ten serwer NeoDesk",
     "reason_wazuh_manager": "działa na nim menedżer Wazuh",

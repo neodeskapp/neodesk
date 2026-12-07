@@ -804,7 +804,11 @@
     "strategy_perm_privacy_mode": "Mode confidentialité (masquer l'écran local)",
     "os_details": "Détails complets du système",
     "group_name_used_by_folder": "Un dossier porte déjà ce nom. Des dossiers et des groupes du même nom sont difficiles à distinguer.",
-    "filter_isolated": "Isolés"
+    "filter_isolated": "Isolés",
+    "mark_isolated": "Isolé",
+    "mark_isolation_pending": "Isolement en attente",
+    "mark_rolled_back": "Isolement peut-être annulé",
+    "mark_blocked": "Nouvelles sessions bloquées"
   },
   "keys": {
     "download": "Télécharger le fichier de clé",
@@ -12556,10 +12560,10 @@
     "confirm_lock_title": "Verrouiller {device} ?",
     "confirm_lock_message": "La session de chaque utilisateur connecté est verrouillée. Les sessions en cours restent ouvertes.",
     "confirm_block_title": "Bloquer les nouvelles sessions vers {device} ?",
-    "confirm_block_message": "Le serveur refuse toute nouvelle session vers l'appareil : via le serveur d'ID et les relais, les outils de l'agent, CDAP et Mesh. Les sessions en cours restent ouvertes. Les tâches de flotte, les scripts et les actions de réponse fonctionnent toujours, pour pouvoir réparer l'appareil.",
+    "confirm_block_message": "Le serveur refuse toute nouvelle session vers l'appareil : via le serveur d'ID et les relais, les outils de l'agent, CDAP et Mesh. Les sessions en cours restent ouvertes. Les tâches de flotte, les scripts et les actions de réponse fonctionnent toujours, pour pouvoir réparer l'appareil. Les connexions RDP, VNC et SSH par adresse ne sont pas couvertes.",
     "confirm_allow_title": "Autoriser à nouveau les nouvelles sessions vers {device} ?",
     "confirm_isolate_title": "Isoler {device} du réseau ?",
-    "confirm_isolate_message": "L'appareil n'atteint alors plus que ceux-ci et la résolution de noms :\n{list}\nIl indique que votre service informatique l'a isolé. Si le serveur ne confirme pas l'isolement dans les {minutes} minutes, l'appareil l'annule.",
+    "confirm_isolate_message": "L'appareil n'atteint alors plus que ceux-ci et la résolution de noms :\n{list}\nIl indique que votre service informatique l'a isolé. Si le serveur ne confirme pas l'isolement dans les {minutes} minutes, l'appareil l'annule. Les machines virtuelles sur un pont simple et les conteneurs macvlan ou ipvlan de l'appareil ne sont pas isolés.",
     "confirm_isolate_override": "L'isoler quand même, bien que {reasons}",
     "reason_neodesk_server": "il héberge ce serveur NeoDesk",
     "reason_wazuh_manager": "il héberge un gestionnaire Wazuh",

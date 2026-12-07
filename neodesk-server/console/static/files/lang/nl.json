@@ -800,7 +800,11 @@
     "strategy_perm_privacy_mode": "Privacymodus (lokaal scherm zwart maken)",
     "os_details": "Volledige OS-gegevens",
     "group_name_used_by_folder": "Er is al een map met deze naam. Mappen en groepen met dezelfde naam zijn moeilijk uit elkaar te houden.",
-    "filter_isolated": "Geïsoleerd"
+    "filter_isolated": "Geïsoleerd",
+    "mark_isolated": "Geïsoleerd",
+    "mark_isolation_pending": "Isolatie in afwachting",
+    "mark_rolled_back": "Isolatie misschien teruggedraaid",
+    "mark_blocked": "Nieuwe sessies geblokkeerd"
   },
   "keys": {
     "download": "Sleutelbestand downloaden",
@@ -12552,10 +12556,10 @@
     "confirm_lock_title": "{device} vergrendelen?",
     "confirm_lock_message": "De sessie van elke aangemelde gebruiker wordt vergrendeld. Lopende sessies blijven open.",
     "confirm_block_title": "Nieuwe sessies naar {device} blokkeren?",
-    "confirm_block_message": "De server weigert elke nieuwe sessie naar het apparaat: via de ID-server en relays, de agenttools, CDAP en Mesh. Lopende sessies blijven open. Fleettaken, scripts en tegenmaatregelen werken nog, zodat het apparaat te repareren is.",
+    "confirm_block_message": "De server weigert elke nieuwe sessie naar het apparaat: via de ID-server en relays, de agenttools, CDAP en Mesh. Lopende sessies blijven open. Fleettaken, scripts en tegenmaatregelen werken nog, zodat het apparaat te repareren is. RDP-, VNC- en SSH-verbindingen op adres vallen er niet onder.",
     "confirm_allow_title": "Nieuwe sessies naar {device} weer toestaan?",
     "confirm_isolate_title": "{device} van het netwerk isoleren?",
-    "confirm_isolate_message": "Het apparaat bereikt dan alleen deze en naamomzetting:\n{list}\nHet toont dat je IT het heeft geïsoleerd. Als de server de isolatie niet binnen {minutes} minuten bevestigt, draait het apparaat die terug.",
+    "confirm_isolate_message": "Het apparaat bereikt dan alleen deze en naamomzetting:\n{list}\nHet toont dat je IT het heeft geïsoleerd. Als de server de isolatie niet binnen {minutes} minuten bevestigt, draait het apparaat die terug. Virtuele machines op een gewone bridge en macvlan- of ipvlan-containers op het apparaat worden niet geïsoleerd.",
     "confirm_isolate_override": "Toch isoleren, hoewel {reasons}",
     "reason_neodesk_server": "het deze NeoDesk-server draait",
     "reason_wazuh_manager": "het een Wazuh-manager draait",

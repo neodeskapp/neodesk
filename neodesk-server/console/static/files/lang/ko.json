@@ -800,7 +800,11 @@
     "strategy_perm_privacy_mode": "개인 정보 보호 모드 (로컬 화면 가리기)",
     "os_details": "전체 OS 정보",
     "group_name_used_by_folder": "이 이름의 폴더가 이미 있습니다. 이름이 같은 폴더와 그룹은 구별하기 어렵습니다.",
-    "filter_isolated": "격리됨"
+    "filter_isolated": "격리됨",
+    "mark_isolated": "격리됨",
+    "mark_isolation_pending": "격리 대기 중",
+    "mark_rolled_back": "격리가 취소되었을 수 있음",
+    "mark_blocked": "새 세션 차단됨"
   },
   "keys": {
     "download": "키 파일 다운로드",
@@ -12552,10 +12556,10 @@
     "confirm_lock_title": "{device}을(를) 잠글까요?",
     "confirm_lock_message": "로그인한 모든 사용자의 세션이 잠깁니다. 실행 중인 세션은 열린 채로 유지됩니다.",
     "confirm_block_title": "{device}(으)로의 새 세션을 차단할까요?",
-    "confirm_block_message": "서버가 장치로의 모든 새 세션을 거부합니다: ID 서버와 릴레이, 에이전트 도구, CDAP, Mesh를 통한 세션입니다. 실행 중인 세션은 열린 채로 유지됩니다. 플릿 작업, 스크립트, 대응 조치는 계속 작동하므로 장치를 복구할 수 있습니다.",
+    "confirm_block_message": "서버가 장치로의 모든 새 세션을 거부합니다: ID 서버와 릴레이, 에이전트 도구, CDAP, Mesh를 통한 세션입니다. 실행 중인 세션은 열린 채로 유지됩니다. 플릿 작업, 스크립트, 대응 조치는 계속 작동하므로 장치를 복구할 수 있습니다. 주소로 연결하는 RDP, VNC, SSH 연결은 포함되지 않습니다.",
     "confirm_allow_title": "{device}(으)로의 새 세션을 다시 허용할까요?",
     "confirm_isolate_title": "{device}을(를) 네트워크에서 격리할까요?",
-    "confirm_isolate_message": "그러면 장치는 다음 항목과 이름 확인에만 연결할 수 있습니다.\n{list}\n장치에 IT 부서가 격리했다고 표시됩니다. 서버가 {minutes}분 안에 격리를 확인하지 않으면 장치가 격리를 되돌립니다.",
+    "confirm_isolate_message": "그러면 장치는 다음 항목과 이름 확인에만 연결할 수 있습니다.\n{list}\n장치에 IT 부서가 격리했다고 표시됩니다. 서버가 {minutes}분 안에 격리를 확인하지 않으면 장치가 격리를 되돌립니다. 일반 브리지에 연결된 가상 머신과 장치의 macvlan 또는 ipvlan 컨테이너는 격리되지 않습니다.",
     "confirm_isolate_override": "그래도 격리합니다({reasons})",
     "reason_neodesk_server": "이 NeoDesk 서버가 실행 중입니다",
     "reason_wazuh_manager": "Wazuh 관리자가 실행 중입니다",

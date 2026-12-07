@@ -806,7 +806,11 @@
     "strategy_perm_privacy_mode": "Modus Privasi (gelapkan layar lokal)",
     "os_details": "Detail OS lengkap",
     "group_name_used_by_folder": "Folder dengan nama ini sudah ada. Folder dan grup dengan nama yang sama sulit dibedakan.",
-    "filter_isolated": "Diisolasi"
+    "filter_isolated": "Diisolasi",
+    "mark_isolated": "Diisolasi",
+    "mark_isolation_pending": "Isolasi tertunda",
+    "mark_rolled_back": "Isolasi mungkin dibatalkan",
+    "mark_blocked": "Sesi baru diblokir"
   },
   "keys": {
     "download": "Unduh file kunci",
@@ -12558,10 +12562,10 @@
     "confirm_lock_title": "Kunci {device}?",
     "confirm_lock_message": "Sesi setiap pengguna yang masuk dikunci. Sesi yang berjalan tetap terbuka.",
     "confirm_block_title": "Blokir sesi baru ke {device}?",
-    "confirm_block_message": "Server menolak setiap sesi baru ke perangkat: melalui server ID dan relay, alat agen, CDAP, dan Mesh. Sesi yang berjalan tetap terbuka. Tugas fleet, skrip, dan tindakan respons tetap berfungsi, sehingga perangkat bisa diperbaiki.",
+    "confirm_block_message": "Server menolak setiap sesi baru ke perangkat: melalui server ID dan relay, alat agen, CDAP, dan Mesh. Sesi yang berjalan tetap terbuka. Tugas fleet, skrip, dan tindakan respons tetap berfungsi, sehingga perangkat bisa diperbaiki. Koneksi RDP, VNC, dan SSH lewat alamat tidak tercakup.",
     "confirm_allow_title": "Izinkan lagi sesi baru ke {device}?",
     "confirm_isolate_title": "Isolasi {device} dari jaringan?",
-    "confirm_isolate_message": "Perangkat lalu hanya menjangkau ini dan resolusi nama:\n{list}\nPerangkat menampilkan bahwa TI Anda mengisolasinya. Jika server tidak mengonfirmasi isolasi dalam {minutes} menit, perangkat membatalkannya.",
+    "confirm_isolate_message": "Perangkat lalu hanya menjangkau ini dan resolusi nama:\n{list}\nPerangkat menampilkan bahwa TI Anda mengisolasinya. Jika server tidak mengonfirmasi isolasi dalam {minutes} menit, perangkat membatalkannya. Mesin virtual pada bridge biasa serta kontainer macvlan atau ipvlan di perangkat tidak diisolasi.",
     "confirm_isolate_override": "Tetap isolasi, meskipun {reasons}",
     "reason_neodesk_server": "perangkat ini menjalankan server NeoDesk ini",
     "reason_wazuh_manager": "perangkat ini menjalankan manajer Wazuh",

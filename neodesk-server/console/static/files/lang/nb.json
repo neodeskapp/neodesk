@@ -806,7 +806,11 @@
     "strategy_perm_privacy_mode": "Personvernmodus (gjør den lokale skjermen svart)",
     "os_details": "Alle OS-detaljer",
     "group_name_used_by_folder": "En mappe har allerede dette navnet. Mapper og grupper med samme navn er vanskelige å skille fra hverandre.",
-    "filter_isolated": "Isolerte"
+    "filter_isolated": "Isolerte",
+    "mark_isolated": "Isolert",
+    "mark_isolation_pending": "Isolering venter",
+    "mark_rolled_back": "Isolering kan være rullet tilbake",
+    "mark_blocked": "Nye økter blokkert"
   },
   "keys": {
     "download": "Last ned nøkkelfil",
@@ -12558,10 +12562,10 @@
     "confirm_lock_title": "Låse {device}?",
     "confirm_lock_message": "Alle påloggede brukeres økter låses. Pågående økter forblir åpne.",
     "confirm_block_title": "Blokkere nye økter til {device}?",
-    "confirm_block_message": "Serveren avviser alle nye økter til enheten: via ID-serveren og reléene, agentverktøyene, CDAP og Mesh. Pågående økter forblir åpne. Fleet-oppgaver, skript og reaksjoner virker fortsatt, slik at enheten kan repareres.",
+    "confirm_block_message": "Serveren avviser alle nye økter til enheten: via ID-serveren og reléene, agentverktøyene, CDAP og Mesh. Pågående økter forblir åpne. Fleet-oppgaver, skript og reaksjoner virker fortsatt, slik at enheten kan repareres. RDP-, VNC- og SSH-tilkoblinger via adresse omfattes ikke.",
     "confirm_allow_title": "Tillate nye økter til {device} igjen?",
     "confirm_isolate_title": "Isolere {device} fra nettverket?",
-    "confirm_isolate_message": "Enheten når da bare disse og navneoppslag:\n{list}\nDen viser at IT-avdelingen din har isolert den. Hvis serveren ikke bekrefter isoleringen innen {minutes} minutter, angrer enheten den.",
+    "confirm_isolate_message": "Enheten når da bare disse og navneoppslag:\n{list}\nDen viser at IT-avdelingen din har isolert den. Hvis serveren ikke bekrefter isoleringen innen {minutes} minutter, angrer enheten den. Virtuelle maskiner på en vanlig bro og macvlan- eller ipvlan-containere på enheten isoleres ikke.",
     "confirm_isolate_override": "Isoler den likevel, selv om {reasons}",
     "reason_neodesk_server": "den kjører denne NeoDesk-serveren",
     "reason_wazuh_manager": "den kjører en Wazuh-manager",
