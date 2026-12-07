@@ -356,9 +356,9 @@ func updateSeen(ctx context.Context, q store.Querier, a *AgentRow) error {
 	// scan, and one may come now. Its configuration checks are read again
 	// at once and the wait without a scan starts at an hour again
 	_, err := q.Exec(ctx, `UPDATE wazuh_agents SET
-		sca_attempt_ms = CASE WHEN last_keepalive_ms = 0 AND ? > 0 AND sca_retry_ms > 0 THEN 0 ELSE sca_attempt_ms END,
-		sca_due_ms = CASE WHEN last_keepalive_ms = 0 AND ? > 0 AND sca_retry_ms > 0 THEN 0 ELSE sca_due_ms END,
-		sca_retry_ms = CASE WHEN last_keepalive_ms = 0 AND ? > 0 THEN 0 ELSE sca_retry_ms END,
+		sca_attempt_ms = CASE WHEN last_keepalive_ms = 0 AND CAST(? AS BIGINT) > 0 AND sca_retry_ms > 0 THEN 0 ELSE sca_attempt_ms END,
+		sca_due_ms = CASE WHEN last_keepalive_ms = 0 AND CAST(? AS BIGINT) > 0 AND sca_retry_ms > 0 THEN 0 ELSE sca_due_ms END,
+		sca_retry_ms = CASE WHEN last_keepalive_ms = 0 AND CAST(? AS BIGINT) > 0 THEN 0 ELSE sca_retry_ms END,
 		name = ?, ip = ?, register_ip = ?, os_name = ?, os_platform = ?, os_version = ?,
 		os_arch = ?, version = ?, version_num = ?, status = ?, last_keepalive_ms = ?, registered_ms = ?, agent_groups = ?, node = ?,
 		group_config = ?, hidden_count = ?, last_seen_ms = ?, gone_ms = 0, missed = 0 WHERE connection_id = ? AND agent_id = ?`,
