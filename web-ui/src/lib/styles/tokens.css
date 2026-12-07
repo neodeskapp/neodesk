@@ -152,13 +152,17 @@
 	--avatar-6: #4a5a62;
 
 	/* Layout */
-	--sidebar-w: 232px;
-	--topbar-h: 48px;
+	--rail-w: 76px;
+	--nav-w: 204px;
+	--rail-bg: var(--bg-subtle);
+	--sidebar-w: calc(var(--rail-w) + var(--nav-w));
+	--topbar-h: 52px;
 	/* Sticky bars at the bottom: the save bar of a changed form, and the
 	   navigation bar on phones (base.css keeps focus clear of them) */
 	--save-bar-h: 64px;
-	--bottom-nav-h: 56px;
-	--page-pad: var(--space-5);
+	--bottom-nav-h: 58px;
+	--page-pad: 40px;
+	--page-pad-y: var(--space-5);
 	--measure: 640px;
 	--content-max: 1600px;
 	--side-w: 360px;
@@ -199,9 +203,16 @@
 	}
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1099px) {
+	:root {
+		--page-pad: var(--space-5);
+	}
+}
+
+@media (max-width: 767px) {
 	:root {
 		--page-pad: var(--space-4);
+		--page-pad-y: var(--space-4);
 	}
 }
 

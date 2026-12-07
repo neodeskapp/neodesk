@@ -7,7 +7,7 @@
  */
 
 import * as v from 'valibot';
-import { Bootstrap, saveLanguage, type NavSection, type PanelAccess } from '#lib/api/console.ts';
+import { Bootstrap, saveLanguage, type NavArea, type PanelAccess } from '#lib/api/console.ts';
 import { ApiError, clientMessages, setCsrfToken, setViewingAs } from '#lib/api/client.ts';
 import { setStrings, savedLanguage, switchLanguage } from '#lib/i18n/i18n.svelte.ts';
 import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
@@ -24,7 +24,7 @@ class Session {
 	/** The page being shown, without the base: the console layout keeps it current */
 	path = $state('');
 	isSuperAdmin = $state(false);
-	nav = $state.raw<NavSection[]>([]);
+	nav = $state.raw<NavArea[]>([]);
 	appName = $state('NeoDesk');
 	appVersion = $state('');
 	/** The server's time zone (IANA name), for times the server schedules */

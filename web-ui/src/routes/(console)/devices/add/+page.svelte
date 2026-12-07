@@ -20,13 +20,7 @@
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
-	import {
-		ADD_TAB_DESC,
-		ADD_TAB_TITLE,
-		addTabs,
-		pickAddTab,
-		type AddTab
-	} from '#lib/devices-area/add-computers.ts';
+	import { ADD_TAB_DESC, addTabs, pickAddTab, type AddTab } from '#lib/devices-area/add-computers.ts';
 	import DeviceTokens from '#lib/devices-area/add/DeviceTokens.svelte';
 	import Invites from '#lib/devices-area/add/Invites.svelte';
 	import ManualSetup from '#lib/devices-area/add/ManualSetup.svelte';
@@ -35,7 +29,6 @@
 	import SilentInstall from '#lib/devices-area/add/SilentInstall.svelte';
 	import HeadlessServer from '#lib/devices-area/add/HeadlessServer.svelte';
 	import { can, session } from '#lib/state/session.svelte.ts';
-	import Tabs from '#lib/ui/Tabs.svelte';
 
 	const tabs = $derived(addTabs({ can, role: session.user?.role }));
 	let tab = $state<AddTab>(untrack(() => pickAddTab(page.url.searchParams.get('tab'), tabs)));
@@ -61,13 +54,6 @@
 			if (raw !== tab) writeUrl();
 		});
 	});
-
-	function pick(id: string) {
-		tab = pickAddTab(id, tabs);
-		writeUrl();
-	}
-
-	const items = $derived(tabs.map((id) => ({ id, label: t(ADD_TAB_TITLE[id]) })));
 </script>
 
 <div class="page page-wide devices-add-page" data-tab={tab}>
@@ -76,27 +62,23 @@
 		<p class="page-description">{t(ADD_TAB_DESC[tab])}</p>
 	</div>
 
-	<Tabs tabs={items} value={tab} label={title} onchange={pick}>
-		{#snippet children(current)}
-			{#key current}
-				{#if current === 'invites'}
-					<Invites />
-				{:else if current === 'tokens'}
-					<DeviceTokens />
-				{:else if current === 'pairing'}
-					<PairingCodes {pair} />
-				{:else if current === 'companion'}
-					<Companion />
-				{:else if current === 'silent-install'}
-					<SilentInstall />
-				{:else if current === 'server'}
-					<HeadlessServer />
-				{:else}
-					<ManualSetup />
-				{/if}
-			{/key}
-		{/snippet}
-	</Tabs>
+	{#key tab}
+		{#if tab === 'invites'}
+			<Invites />
+		{:else if tab === 'tokens'}
+			<DeviceTokens />
+		{:else if tab === 'pairing'}
+			<PairingCodes {pair} />
+		{:else if tab === 'companion'}
+			<Companion />
+		{:else if tab === 'silent-install'}
+			<SilentInstall />
+		{:else if tab === 'server'}
+			<HeadlessServer />
+		{:else}
+			<ManualSetup />
+		{/if}
+	{/key}
 </div>
 
 <style>

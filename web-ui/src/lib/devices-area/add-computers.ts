@@ -25,7 +25,7 @@ export const ADD_TAB_TITLE: Readonly<Record<AddTab, string>> = {
 	invites: 'devices_add.tab_invites',
 	tokens: 'nav.tokens',
 	pairing: 'nav.pairing',
-	companion: 'nav.companion',
+	companion: 'nav.tab_companion',
 	'silent-install': 'silent_install.tab',
 	server: 'headless.add_tab',
 	manual: 'devices_add.tab_manual'

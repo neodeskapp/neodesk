@@ -1,261 +1,270 @@
 /**
- * The sidebar, breadcrumb and bottom bar, worked out from the navigation the
- * server sent (bootstrap `nav`, from web-nodejs/lib/consoleNav.js). Pure
- * functions, so the rules stay the same as the old sidebar
- * (views/partials/ux35-sidebar.ejs) and can be tested without a DOM.
+ * The rail, area entry list, under-title tab row, phone bottom bar and
+ * document title, worked out from the navigation the server sent
+ * (bootstrap `nav`, from console/access/nav.go). Pure functions so every
+ * rule can be tested without a DOM.
  *
- * The shell never adds or hides pages: what the server sent is what the
- * person may open.
+ * The shell never adds or hides entries or tabs: what the server sent is
+ * what the person may open.
  */
 
-import type { NavPage, NavSection } from '#lib/api/console.ts';
-
-/** Pages that are the current one for another page's URL (consoleNav alsoActiveFor) */
-const ALSO_ACTIVE: Readonly<Record<string, string>> = {
-	// The old addresses of the tabs of Devices › Add computers
-	keys: 'devices-add',
-	tokens: 'devices-add',
-	pairing: 'devices-add',
-	agents: 'devices-add',
-	generator: 'devices-add'
-};
+import type { NavArea, NavEntry, NavTab } from '#lib/api/console.ts';
+import { redirectTarget } from '#lib/redirects.ts';
 
 /**
- * The page key for a URL (old path plus query), as lib/consoleNav.js
- * pageKey() made it: settings split by tab. Server status, Billing, Add
- * computers and the Server section's pages are one entry each, whatever
- * their tab.
+ * Resolve a console path and query string into the server nav's tab page key.
+ * Old addresses that redirect (lib/redirects.ts) resolve through their target
+ * so bookmarks and links highlight the right area, entry and tab immediately.
  */
-export function pageKey(path: string, search: { get(name: string): string | null } | string = ''): string {
-	const q = typeof search === 'string' ? new URLSearchParams(search) : search;
-	const [first = '', second = ''] = path.replace(/^\/+/, '').split('/');
-	const tab = q.get('tab') ?? '';
+export function pageKey(
+	path: string,
+	search: { get(name: string): string | null; toString(): string } | string = ''
+): string {
+	const rawSearch = typeof search === 'string' ? search : search.toString();
+	const redirected = redirectTarget(path, rawSearch);
+	let effectivePath = path;
+	let q: { get(name: string): string | null };
+	if (redirected) {
+		const [addr = ''] = redirected.split('#');
+		const [rPath = '', rQuery = ''] = addr.split('?');
+		effectivePath = rPath;
+		q = new URLSearchParams(rQuery);
+	} else {
+		q = typeof search === 'string' ? new URLSearchParams(search) : search;
+	}
+
+	const [first = '', second = ''] = effectivePath.replace(/^\/+/, '').split('/');
+	const tab = (q.get('tab') ?? '').toLowerCase();
+
 	if (first === '') return 'dashboard';
-	if (first === 'devices' && second === 'add') return 'devices-add';
-	// The answers after quick support are a page of their own below Help requests
+	if (first === 'devices' && second === 'add') {
+		if (!tab) return 'devices-add';
+		if (tab === 'agents') return 'devices-add:companion';
+		if (tab === 'receiver') return 'devices-add:silent-install';
+		return `devices-add:${tab}`;
+	}
 	if (first === 'help-requests' && second === 'feedback') return 'quick-support-feedback';
-	if (first === 'settings') return 'settings:' + (second === 'wazuh' ? 'integrations' : tab || 'general');
-	// Files and Services are tabs of Server status, one entry in the Server section
+	if (first === 'settings') {
+		if (second === 'wazuh') return 'settings:wazuh';
+		return `settings:${tab || 'general'}`;
+	}
 	if (first === 'server-management') return 'server-management:overview';
-	// The Server section's own pages: /server/backups is server-backups
 	if (first === 'server' && second) return `server-${second}`;
-	// Billing is one entry with its tabs (/commercialization before)
-	if (first === 'commercialization') return 'billing';
-	return ALSO_ACTIVE[first] ?? first;
+	if (first === 'security-audit') {
+		if (tab === 'events' || tab === 'forwarding') return `security-audit:${tab}`;
+		return 'security-audit:audit';
+	}
+	if (first === 'billing') {
+		if (tab === 'sessions' || tab === 'reports') return `billing:${tab}`;
+		return 'billing:packages';
+	}
+	return first;
 }
 
-export interface NavGroupHeading {
-	kind: 'group';
-	text: string;
+/**
+ * Detail and sub-pages keep their own <h1> and do not show the entry title
+ * and tab strip above them, while still highlighting their parent entry in
+ * the rail and entry list.
+ */
+export function isDetailPath(path: string): boolean {
+	const parts = path.replace(/^\/+/, '').split('/').filter(Boolean);
+	if (parts.length < 2) return false;
+	const [first, second, third] = parts;
+	if (first === 'users' || first === 'organizations' || first === 'authorize-device') return true;
+	if (first === 'cdap' && second === 'devices') return true;
+	if (first === 'remote' && second === 'session') return true;
+	if (first === 'settings' && second === 'wazuh' && third === 'alerts') return true;
+	return false;
 }
-export interface NavLinkItem {
-	kind: 'page';
-	page: NavPage;
+
+export interface NavModelTab {
+	tab: NavTab;
 	active: boolean;
 }
-export type NavRow = NavGroupHeading | NavLinkItem;
 
-export interface NavModelSection {
+export interface NavModelEntry {
+	id: string;
+	text: string;
+	href: string;
+	countId: string | null;
+	tabs: NavModelTab[];
+	active: boolean;
+}
+
+export interface NavModelArea {
 	id: string;
 	icon: string;
 	text: string;
-	/** The current page is in this section */
+	/** First visible entry's address: clicking the area on the rail lands here */
+	href: string;
+	entries: NavModelEntry[];
 	active: boolean;
-	/** Pages shown all the time */
-	core: NavLinkItem[];
-	/** Pages under "More", with a heading where the group changes */
-	more: NavRow[];
-	/** Number of pages under "More" */
-	moreCount: number;
-	/** The current page is under "More" */
-	moreActive: boolean;
 }
 
 export interface NavModel {
-	sections: NavModelSection[];
-	activeSection: NavModelSection | null;
-	activePage: NavPage | null;
+	areas: NavModelArea[];
+	/** Area holding the current page, or null when the page is outside the menu */
+	activeArea: NavModelArea | null;
+	/** Area shown in the secondary column: activeArea, else the first visible area */
+	shownArea: NavModelArea | null;
+	activeEntry: NavModelEntry | null;
+	activeTab: NavTab | null;
+	/** True when the account has more than one area (hides rail buttons & phone bottom bar when false) */
+	showAreaRail: boolean;
+	/** True when the shell draws the entry <h1> and tab row above the page */
+	showEntryHead: boolean;
+	/** True when the shell draws the under-title tab strip */
+	showEntryTabs: boolean;
+	/** True when the current page is a detail/sub-page */
+	isDetail: boolean;
+	/** True when Settings is shown in the secondary column */
+	isSettings: boolean;
 }
 
 /**
- * Pages used every day stay visible; the rest sit under "More". A section
- * with no core page, or only one extra, shows everything (same rule as the
- * old sidebar). Group headings only in the "More" list, where the group
- * changes.
+ * Build the view model for the rail, entry list and entry tabs from the
+ * server's navigation and the current page key.
  */
-export function buildNavModel(nav: readonly NavSection[], key: string): NavModel {
-	let activeSection: NavModelSection | null = null;
-	let activePage: NavPage | null = null;
-	const sections = nav
-		.filter((s) => s.pages.length > 0)
-		.map((s) => {
-			const items: NavLinkItem[] = s.pages.map((page) => ({ kind: 'page', page, active: page.page === key }));
-			let core = items.filter((i) => i.page.core);
-			let rest = items.filter((i) => !i.page.core);
-			if (!core.length || rest.length <= 1) {
-				core = items;
-				rest = [];
-			}
-			const more: NavRow[] = [];
-			let lastGroup = '';
-			for (const item of rest) {
-				if (item.page.group && item.page.group !== lastGroup) {
-					lastGroup = item.page.group;
-					more.push({ kind: 'group', text: item.page.group });
+export function buildNavModel(nav: readonly NavArea[], key: string, isDetail = false): NavModel {
+	let activeArea: NavModelArea | null = null;
+	let activeEntry: NavModelEntry | null = null;
+	let activeTab: NavTab | null = null;
+
+	const areas: NavModelArea[] = [];
+	for (const a of nav) {
+		const entries: NavModelEntry[] = [];
+		for (const e of a.entries) {
+			if (!e.tabs.length) continue;
+			let entryActive = false;
+			let matchedInstallFallback = false;
+			const tabs: NavModelTab[] = e.tabs.map((tab) => {
+				let active = tab.page === key;
+				if (!active && key === 'devices-add' && !matchedInstallFallback && tab.page.startsWith('devices-add:')) {
+					active = true;
+					matchedInstallFallback = true;
 				}
-				more.push(item);
-			}
-			const section: NavModelSection = {
-				id: s.id,
-				icon: s.icon,
-				text: s.text,
-				active: items.some((i) => i.active),
-				core,
-				more,
-				moreCount: rest.length,
-				moreActive: rest.some((i) => i.active)
+				if (active) entryActive = true;
+				return { tab, active };
+			});
+			const entryModel: NavModelEntry = {
+				id: e.id,
+				text: e.text,
+				href: e.href || e.tabs[0]!.href,
+				countId: e.countId,
+				tabs,
+				active: entryActive
 			};
-			const hit = items.find((i) => i.active);
-			if (hit) {
-				activeSection = section;
-				activePage = hit.page;
+			if (entryActive) {
+				activeEntry = entryModel;
+				activeTab = tabs.find((t) => t.active)?.tab ?? null;
 			}
-			return section;
-		});
-	return { sections, activeSection, activePage };
+			entries.push(entryModel);
+		}
+		if (!entries.length) continue;
+		const areaActive = entries.some((e) => e.active);
+		const areaModel: NavModelArea = {
+			id: a.id,
+			icon: a.icon,
+			text: a.text,
+			href: entries[0]!.href,
+			entries,
+			active: areaActive
+		};
+		if (areaActive) activeArea = areaModel;
+		areas.push(areaModel);
+	}
+
+	const shownArea = activeArea ?? areas[0] ?? null;
+	const multiOrNamed =
+		activeEntry !== null &&
+		activeTab !== null &&
+		(activeEntry.tabs.length > 1 || activeEntry.text !== activeTab.text);
+	const showEntryHead = !isDetail && multiOrNamed;
+	const showEntryTabs = showEntryHead;
+
+	return {
+		areas,
+		activeArea,
+		shownArea,
+		activeEntry,
+		activeTab,
+		showAreaRail: areas.length > 1,
+		showEntryHead,
+		showEntryTabs,
+		isDetail,
+		isSettings: shownArea?.id === 'settings'
+	};
 }
 
-/** Breadcrumb: section, then page (or the page's own title when it is not in the navigation) */
-export function breadcrumb(model: NavModel, title?: string | null): string[] {
-	const out: string[] = [];
-	if (model.activeSection) out.push(model.activeSection.text);
-	const last = title || model.activePage?.text;
-	if (last && out.at(-1) !== last) out.push(last);
-	return out;
+/**
+ * Browser tab title: names tab and entry ("All devices - Devices - NeoDesk"),
+ * deduplicating when they match ("Home - NeoDesk"), or falls back to the
+ * page's own title when outside the menu or on a detail page.
+ */
+export function documentTitle(
+	model: Pick<NavModel, 'activeEntry' | 'activeTab' | 'isDetail'>,
+	pageTitle: string | null | undefined,
+	appName: string
+): string {
+	if (!model.isDetail && model.activeEntry && model.activeTab) {
+		const tab = model.activeTab.text;
+		const entry = model.activeEntry.text;
+		if (tab && entry && tab !== entry) return `${tab} - ${entry} - ${appName}`;
+		const one = tab || entry;
+		return one ? `${one} - ${appName}` : appName;
+	}
+	if (pageTitle) return `${pageTitle} - ${appName}`;
+	return appName;
 }
 
-/** Every page with its section, for the global search */
+/**
+ * Pages whose own internal tabs stay as a quieter second row beneath the
+ * shell's entry tab row (until later page steps fold them).
+ */
+export const PAGES_WITH_SECOND_TAB_ROW: ReadonlySet<string> = new Set([
+	'automation',
+	'dataguard',
+	'fleet',
+	'toolkit',
+	'security-checks',
+	'server-management:overview',
+	'settings:wazuh'
+]);
+
+/** Whether the current page has a second row of tabs inside the page body */
+export function hasSecondTabRow(model: Pick<NavModel, 'showEntryTabs' | 'activeTab'>): boolean {
+	return model.showEntryTabs && !!model.activeTab && PAGES_WITH_SECOND_TAB_ROW.has(model.activeTab.page);
+}
+
+/** Every visible tab key across the whole navigation (for cross-links in widgets) */
+export function allNavPages(nav: readonly NavArea[]): Set<string> {
+	return new Set(nav.flatMap((a) => a.entries.flatMap((e) => e.tabs.map((t) => t.page))));
+}
+
+/** Every visible tab with its area and entry, for global search (Ctrl+K) */
 export interface SearchPage {
 	text: string;
 	href: string;
-	section: string;
-	group: string;
+	area: string;
+	entry: string;
 	keywords: string;
 	external: boolean;
 }
 
-export function searchPages(nav: readonly NavSection[]): SearchPage[] {
-	return nav.flatMap((s) =>
-		s.pages.map((p) => ({
-			text: p.text,
-			href: p.href,
-			section: s.text,
-			group: p.group,
-			keywords: p.keywords,
-			external: p.external
-		}))
+export function searchPages(nav: readonly NavArea[]): SearchPage[] {
+	return nav.flatMap((a) =>
+		a.entries.flatMap((e) =>
+			e.tabs.map((t) => ({
+				text: t.text,
+				href: t.href,
+				area: a.text,
+				entry: e.text,
+				keywords: t.keywords,
+				external: t.external
+			}))
+		)
 	);
 }
 
-/** Bottom bar on phones (views/partials/mobile-bottom-nav.ejs), built from the pages the server sent */
-export interface BottomItem {
-	id: 'home' | 'devices' | 'remote' | 'chat';
-	href: string;
-	icon: string;
-	labelKey: string;
-	active: boolean;
-}
-
-const BOTTOM: readonly { id: BottomItem['id']; page: string; icon: string; labelKey: string }[] = [
-	{ id: 'home', page: 'dashboard', icon: 'home', labelKey: 'mobile_nav.home' },
-	{ id: 'devices', page: 'devices', icon: 'devices', labelKey: 'mobile_nav.devices' },
-	{ id: 'remote', page: 'remote', icon: 'desktop_windows', labelKey: 'mobile_nav.remote' },
-	{ id: 'chat', page: 'chat', icon: 'chat', labelKey: 'mobile_nav.chat' }
-];
-
-export function bottomItems(nav: readonly NavSection[], key: string): BottomItem[] {
-	const pages = new Map(nav.flatMap((s) => s.pages).map((p) => [p.page, p]));
-	return BOTTOM.flatMap((b) => {
-		const p = pages.get(b.page);
-		return p ? [{ id: b.id, href: p.href, icon: b.icon, labelKey: b.labelKey, active: key === b.page }] : [];
-	});
-}
-
-/* ── Remembered sidebar state (same keys and meaning as the old shell) ── */
-
-/** localStorage: { sectionId: true } for "More" lists left open */
-export const MORE_KEY = 'nd_nav_more_open';
-/** sessionStorage: { sectionId: true (closed) | false (open) } for sections other than the current one */
-export const COLLAPSED_KEY = 'nd_nav_sections_collapsed';
-/** sessionStorage: the nav's scroll position */
+/** sessionStorage key for the entry list scroll position */
 export const SCROLL_KEY = 'nd_ux35_sidebar_scroll';
-
-/** Width of the docked sidebar (public/js/ux35-shell.js) */
-export const WIDTH_KEY = 'nd_ux35_sidebar_width';
-export const WIDTH_MIN = 200;
-export const WIDTH_MAX = 320;
-export const WIDTH_DEFAULT = 232;
-export const WIDTH_STEP = 10;
-
-export function clampWidth(px: number): number {
-	return Math.min(WIDTH_MAX, Math.max(WIDTH_MIN, Math.round(px)));
-}
-
-/** A saved width, or null when there is none or it is not a number */
-export function parseWidth(raw: string | null): number | null {
-	const n = parseInt(raw ?? '', 10);
-	return Number.isFinite(n) ? clampWidth(n) : null;
-}
-
-/** Read a { key: boolean } map; anything else gives {} */
-export function readFlags(storage: Pick<Storage, 'getItem'> | null, key: string): Record<string, boolean> {
-	try {
-		const parsed: unknown = JSON.parse(storage?.getItem(key) ?? '{}');
-		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-		const out: Record<string, boolean> = {};
-		for (const [k, v] of Object.entries(parsed)) if (typeof v === 'boolean') out[k] = v;
-		return out;
-	} catch {
-		return {};
-	}
-}
-
-export function writeFlags(
-	storage: Pick<Storage, 'setItem'> | null,
-	key: string,
-	flags: Record<string, boolean>
-): void {
-	try {
-		storage?.setItem(key, JSON.stringify(flags));
-	} catch {
-		/* storage blocked: still works for this page */
-	}
-}
-
-/**
- * Whether a section's page list is open. The current section is open
- * unless it was closed since this page opened (`closedHere`, not stored);
- * other sections are closed unless they were opened in this tab.
- */
-export function sectionOpen(
-	section: Pick<NavModelSection, 'id' | 'active'>,
-	collapsed: Record<string, boolean>,
-	closedHere: ReadonlySet<string>
-): boolean {
-	if (section.active) return !closedHere.has(section.id);
-	return collapsed[section.id] === false;
-}
-
-/**
- * Whether a section's "More" list is open: a choice made since this page
- * opened wins, then "the current page is in it", then the stored choice.
- */
-export function moreOpen(
-	section: Pick<NavModelSection, 'id' | 'moreActive'>,
-	stored: Record<string, boolean>,
-	here: Readonly<Record<string, boolean>>
-): boolean {
-	const now = here[section.id];
-	if (now !== undefined) return now;
-	return section.moreActive || stored[section.id] === true;
-}

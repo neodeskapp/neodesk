@@ -131,7 +131,7 @@ export function searchGrouped(query: string, data: SearchData): SearchOutcome {
 	const out: SearchResult[] = [];
 
 	const pages = data.pages
-		.filter((p) => matches([p.text, p.section, p.group, p.keywords], ws))
+		.filter((p) => matches([p.text, p.area, p.entry, p.keywords], ws))
 		// Titles that start with the first word come first; otherwise the nav order stays
 		.map((p, i) => ({ p, i, lead: norm(p.text).startsWith(first) ? 0 : 1 }))
 		.sort((a, b) => a.lead - b.lead || a.i - b.i);
@@ -140,7 +140,7 @@ export function searchGrouped(query: string, data: SearchData): SearchOutcome {
 		out.push({
 			kind: 'page',
 			title: p.text,
-			sub: [p.section, p.group].filter(Boolean).join(' › '),
+			sub: [p.area, p.entry !== p.text ? p.entry : ''].filter(Boolean).join(' › '),
 			href: p.href,
 			external: p.external
 		});

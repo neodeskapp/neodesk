@@ -3,25 +3,32 @@
 import * as v from 'valibot';
 import { api, request, TimeMsOr0 } from './client';
 
-export const NavPage = v.object({
+export const NavTab = v.object({
 	page: v.string(),
 	href: v.string(),
 	text: v.string(),
-	group: v.string(),
-	core: v.boolean(),
 	keywords: v.string(),
 	external: v.boolean(),
 	countId: v.nullable(v.string())
 });
-export type NavPage = v.InferOutput<typeof NavPage>;
+export type NavTab = v.InferOutput<typeof NavTab>;
 
-export const NavSection = v.object({
+export const NavEntry = v.object({
+	id: v.string(),
+	text: v.string(),
+	href: v.string(),
+	countId: v.nullable(v.string()),
+	tabs: v.array(NavTab)
+});
+export type NavEntry = v.InferOutput<typeof NavEntry>;
+
+export const NavArea = v.object({
 	id: v.string(),
 	icon: v.string(),
 	text: v.string(),
-	pages: v.array(NavPage)
+	entries: v.array(NavEntry)
 });
-export type NavSection = v.InferOutput<typeof NavSection>;
+export type NavArea = v.InferOutput<typeof NavArea>;
 
 export const Language = v.object({
 	code: v.string(),
@@ -72,7 +79,7 @@ export const Bootstrap = v.object({
 	access: v.optional(v.nullable(PanelAccess), null),
 	isSuperAdmin: v.boolean(),
 	emergencyMode: v.boolean(),
-	nav: v.array(NavSection),
+	nav: v.array(NavArea),
 	lang: v.object({
 		code: v.string(),
 		dir: v.picklist(['ltr', 'rtl']),

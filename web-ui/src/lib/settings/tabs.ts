@@ -62,8 +62,8 @@ export const TAB_TITLE: Readonly<Record<TabId, string>> = {
 	time: 'settings.tab_time',
 	meshcentral: 'nav.meshcentral',
 	quicksupport: 'settings.tab_quicksupport',
-	recordings: 'recordings.title',
-	integrations: 'integrations.title',
+	recordings: 'nav.recording',
+	integrations: 'channels.ui.title',
 	'device-fields': 'customfields.tab_title'
 };
 
@@ -71,33 +71,33 @@ export const TAB_TITLE: Readonly<Record<TabId, string>> = {
  * Pages of settings outside Settings: where they are, their name, the
  * section of the sidebar they are in ('' for none, as Your account, which
  * the account menu opens) and the permission they need ('' for every
- * account, 'super_admin' for Roles and permissions)
+ * account, 'super_admin' for Roles)
  */
 export const PAGES = {
 	account: { href: '/account', title: 'account.title', section: '', need: '' },
 	'server-backups': {
 		href: '/server/backups',
 		title: 'nav.server_backups',
-		section: 'nav.section_server',
+		section: 'nav.backup_and_updates',
 		need: 'server.config'
 	},
 	'server-updates': {
 		href: '/server/updates',
 		title: 'updates.tab_title',
-		section: 'nav.section_server',
+		section: 'nav.backup_and_updates',
 		need: 'server.config'
 	},
 	'server-config-files': {
 		href: '/server/config-files',
 		title: 'nav.server_config_files',
-		section: 'nav.section_server',
+		section: 'nav.backup_and_updates',
 		need: 'server.config'
 	},
-	/* Security audit › Forwarding: retention and the chain check read with audit.view, SIEM targets need server.config */
+	/* Settings › Integrations › Log forwarding: retention and the chain check read with audit.view, SIEM targets need server.config */
 	'audit-forwarding': {
 		href: '/security-audit?tab=forwarding',
-		title: 'auditforward.search_place',
-		section: 'nav.activity',
+		title: 'nav.log_forwarding',
+		section: 'integrations.title',
 		need: 'server.config'
 	},
 	/* An organization's policies: the four admin roles (requireAdmin), whatever their permissions */

@@ -75,7 +75,7 @@
 	<section class="section wazuh-list">
 		<header>
 			<a href={link('/settings?tab=integrations#wazuh-section')}>{t('wazuh.title')}</a>
-			<h1>{t(`wazuh_agents.${view === 'devices' ? 'coverage_without_agent' : view}`)}</h1>
+			<h2>{t(`wazuh_agents.${view === 'devices' ? 'coverage_without_agent' : view}`)}</h2>
 		</header>
 		{#if error}<States kind="error" message={error} onretry={() => (reload += 1)} />
 		{:else if !connections}<States kind="loading" />
@@ -123,7 +123,7 @@
 		gap: var(--space-3);
 		min-width: 0;
 	}
-	h1,
+	h2,
 	p {
 		margin: 0;
 	}
