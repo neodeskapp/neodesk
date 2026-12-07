@@ -28,10 +28,11 @@ import (
 //
 // Only two proofs link without a person, both ones NeoDesk can
 // authenticate: the device reports the agent as its own over its sealed
-// channel (reported_device_id, part C3), and NeoDesk registered the agent
-// for the device (registered_device_id, C1). A report counts only for an
-// agent whose own data fits the device (reportFits in agent_rollout.go):
-// a device can name any agent id in its report. The device's report is the
+// channel together with the fingerprint of the key NeoDesk issued for it
+// (reported_device_id, part C3), and NeoDesk registered the agent for the
+// device (registered_device_id, C1); agent_proofs.go works both out. A
+// report without the matching key proves nothing and is the strongest
+// suggestion (DeviceReportScore). The device's report is the
 // stronger. A proof naming a device the connection can't see, or one that
 // isn't there, links nothing. When several live agents prove the same
 // device, the stronger proof wins, then the connected agent; agents still
@@ -57,22 +58,24 @@ import (
 
 // Scores of a suggestion.
 const (
-	LabelScore       = 100
-	NeoDeskNameScore = 60
-	HostNameScore    = 50
-	ShortNameScore   = 40
-	AddressScore     = 30
-	MACScore         = AddressScore
+	DeviceReportScore = 150
+	LabelScore        = 100
+	NeoDeskNameScore  = 60
+	HostNameScore     = 50
+	ShortNameScore    = 40
+	AddressScore      = 30
+	MACScore          = AddressScore
 )
 
 // Reasons of a suggestion, in its reasons column and answers.
 const (
-	ReasonLabel       = "label"
-	ReasonNeoDeskName = "neodesk_name"
-	ReasonHostName    = "host_name"
-	ReasonShortName   = "short_name"
-	ReasonAddress     = "address"
-	ReasonMAC         = "mac"
+	ReasonDeviceReport = "device_report"
+	ReasonLabel        = "label"
+	ReasonNeoDeskName  = "neodesk_name"
+	ReasonHostName     = "host_name"
+	ReasonShortName    = "short_name"
+	ReasonAddress      = "address"
+	ReasonMAC          = "mac"
 )
 
 // device is a device a connection may link to.
@@ -209,8 +212,10 @@ func (s *Service) relink(ctx context.Context, c *Connection, run *syncRun, now i
 	if err != nil {
 		return err
 	}
-	// The devices' own reports first: they are the strongest proof
-	if err := s.applyReports(ctx, c, run, devices); err != nil {
+	// The proofs first, from NeoDesk's registrations and the devices'
+	// reports (agent_proofs.go)
+	unproven, err := s.applyProofs(ctx, c, run, devices)
+	if err != nil {
 		return err
 	}
 	agents, err := loadAgents(ctx, s.o.DB, `connection_id = ? AND gone_ms = 0 ORDER BY agent_id`, c.ID)
@@ -405,7 +410,7 @@ func (s *Service) relink(ctx context.Context, c *Connection, run *syncRun, now i
 			linked[a.DeviceID] = true
 		}
 	}
-	return s.suggest(ctx, c, run, agents, devices, linked, now, res)
+	return s.suggest(ctx, c, run, agents, devices, linked, unproven, now, res)
 }
 
 // sameDevice checks in q that a device is still the row it was read as:
@@ -468,7 +473,7 @@ type candidate struct {
 
 // candidatesFor scores the devices that may be an agent's: the device its
 // label names, then by host name.
-func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[string][]device, linked map[string]bool) []candidate {
+func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[string][]device, linked map[string]bool, reportedBy []string) []candidate {
 	scores := map[string]*candidate{}
 	add := func(d device, score int, reason string) {
 		if linked[d.ID] {
@@ -481,6 +486,13 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 		}
 		if score > cand.score {
 			cand.score, cand.reasons = score, []string{reason}
+		}
+	}
+	// The device says it runs this agent, without the key NeoDesk issued
+	// for it: the strongest suggestion
+	for _, id := range reportedBy {
+		if d, ok := devices[id]; ok {
+			add(d, DeviceReportScore, ReasonDeviceReport)
 		}
 	}
 	if d, ok := devices[a.LabelDeviceID]; ok && a.LabelDeviceID != "" {
@@ -531,7 +543,8 @@ func shortName(s string) string {
 // suggest writes the open suggestions of the connection's live, unlinked
 // agents and removes the open ones that no longer hold; a suggestion that
 // didn't change is not written. Rejected ones stay.
-func (s *Service) suggest(ctx context.Context, c *Connection, run *syncRun, agents []*AgentRow, devices map[string]device, linked map[string]bool, now int64, res *SyncResult) error {
+func (s *Service) suggest(ctx context.Context, c *Connection, run *syncRun, agents []*AgentRow, devices map[string]device, linked map[string]bool,
+	reported map[string][]string, now int64, res *SyncResult) error {
 	byHost, byShort := map[string][]device{}, map[string][]device{}
 	for _, d := range devices {
 		h := strings.ToLower(strings.TrimSpace(d.Host))
@@ -542,7 +555,7 @@ func (s *Service) suggest(ctx context.Context, c *Connection, run *syncRun, agen
 		byShort[shortName(h)] = append(byShort[shortName(h)], d)
 	}
 	candidates := func(a *AgentRow) []candidate {
-		return candidatesFor(a, devices, byHost, byShort, linked)
+		return candidatesFor(a, devices, byHost, byShort, linked, reported[a.AgentID])
 	}
 	var macMatches map[suggestionKey]bool
 	if stateEnabled(c, SyncInventory) {
@@ -972,14 +985,6 @@ func (s *Service) deviceOrgOf(ctx context.Context, c *Connection, id string) str
 	var org string
 	_ = s.o.DB.QueryRow(ctx, `SELECT `+deviceOrg+` FROM peers p WHERE p.id = ?`, id).Scan(&org)
 	return org
-}
-
-// AgentRegistered records that NeoDesk registered an agent of the
-// connection for a device (part C1 calls it after the registration); the
-// next sync links them.
-func (s *Service) AgentRegistered(ctx context.Context, connID, agentID, deviceID string) error {
-	_, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET registered_device_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ?`, deviceID, connID, agentID)
-	return err
 }
 
 // Relink works the links and suggestions of a connection out again from

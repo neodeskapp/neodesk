@@ -14,106 +14,141 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// A device's report proves only an agent whose own data fits the device
-// (W60, point 5 of the brief): registered by NeoDesk for it, or named
-// <host>-<its id>. A device that names another device's agent, two
-// devices that name the same agent, a report about an agent of another
-// organization's connection and an old report link nothing.
-func TestReportsProveOnlyAgentsThatFitTheDevice(t *testing.T) {
+// `reported` holds only when a device's report names an agent NeoDesk
+// registered for that device row and the fingerprint of the key NeoDesk
+// issued (W70). A device naming another device's agent with its own
+// key, a report with the wrong key, a name that merely fits, a report
+// about an agent of another organization's connection, an old report and
+// a fingerprint replayed after the agent was registered again prove
+// nothing; a report without the key is the strongest suggestion.
+func TestReportsProveOnlyWithTheIssuedKey(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		fl := newFleet(t, db)
 		fl.device("100000001", "pc-01", "", "acme")
 		fl.device("100000002", "pc-02", "", "acme")
 		fl.device("100000003", "pc-03", "", "globex")
-		c, _ := fl.connection(ScopeServer, "",
-			active("010", "pc-01-100000001", ""), active("011", "pc-02-100000002", ""),
-			active("012", "stranger", ""), active("014", "custom-name", ""))
+		fl.device("100000004", "pc-04", "", "acme")
+		c, f := fl.connection(ScopeServer, "",
+			active("010", "pc-01-100000001", ""), active("014", "custom-name", ""), active("015", "pc-04-100000004", ""))
 		g, _ := fl.connection(ScopeOrganization, "globex", active("010", "pc-01-100000001", ""))
 		fl.sync(c)
 		fl.sync(g)
+		fl.register(c, "010", "100000001")
 		fl.register(c, "014", "100000002")
+		suggested := func(agent, device string) string {
+			var reasons string
+			_ = fl.db.QueryRow(t.Context(), `SELECT reasons FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND state = 'open'`,
+				c.ID, agent, device).Scan(&reasons)
+			return reasons
+		}
 
-		// Device 2 names device 1's agent, device 1 names its own: only
-		// device 1 links it
-		fl.report("100000002", "010")
+		// Device 2 names device 1's agent with the key NeoDesk issued it
+		// for its own agent: nothing proven, a suggestion at most
+		fl.reportKey("100000002", "010", testKeyOf("014"))
 		fl.next()
 		fl.sync(c)
-		if a := fl.agent(c, "010"); a.DeviceID != "" || a.ReportedDeviceID != "" {
-			t.Errorf("another device's report linked agent 010: %+v", a)
+		if a := fl.agent(c, "010"); a.ReportedDeviceID != "" || a.DeviceID != "100000001" || a.LinkKind != LinkRegistered {
+			t.Errorf("another device's report: %+v", a)
 		}
+		// Device 1 names its agent with the wrong key
+		fl.reportKey("100000001", "010", "wrong")
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, "010"); a.ReportedDeviceID != "" || a.LinkKind != LinkRegistered {
+			t.Errorf("the wrong key: %+v", a)
+		}
+		// and with the key NeoDesk issued: reported
 		fl.report("100000001", "010")
 		fl.next()
 		fl.sync(c)
-		if a := fl.agent(c, "010"); a.DeviceID != "100000001" || a.LinkKind != LinkReported || a.ReportedDeviceID != "100000001" {
-			t.Errorf("own report: %+v", a)
+		if a := fl.agent(c, "010"); a.ReportedDeviceID != "100000001" || a.DeviceID != "100000001" || a.LinkKind != LinkReported {
+			t.Errorf("the issued key: %+v", a)
 		}
-		// Both report it: the one it fits keeps it
-		fl.report("100000002", "010")
+		// A name that fits proves nothing: the report is a suggestion
+		fl.reportKey("100000004", "015", "any")
 		fl.next()
 		fl.sync(c)
-		if a := fl.agent(c, "010"); a.DeviceID != "100000001" || a.ReportedDeviceID != "100000001" {
-			t.Errorf("two devices report 010: %+v", a)
+		if a := fl.agent(c, "015"); a.DeviceID != "" || a.ReportedDeviceID != "" {
+			t.Errorf("a name that fits linked: %+v", a)
 		}
-		// An agent whose name fits nobody links to nobody by a report
-		fl.report("100000002", "012")
-		fl.next()
-		fl.sync(c)
-		if a := fl.agent(c, "012"); a.DeviceID != "" || a.ReportedDeviceID != "" {
-			t.Errorf("a report linked an agent whose name fits no device: %+v", a)
+		if got := suggested("015", "100000004"); !strings.HasPrefix(got, ReasonDeviceReport) {
+			t.Errorf("the report's suggestion: %q", got)
 		}
-		// NeoDesk's registration fits whatever the name
-		fl.report("100000002", "014")
-		fl.next()
-		fl.sync(c)
-		if a := fl.agent(c, "014"); a.DeviceID != "100000002" || a.LinkKind != LinkReported {
-			t.Errorf("registered and reported: %+v", a)
-		}
-		// Globex's connection has an agent 010 named for device 1, which is
-		// Acme's: the connection doesn't see the device, nothing links
+		// Globex's connection doesn't see device 1
 		fl.sync(g)
-		if a := fl.agent(g, "010"); a.DeviceID != "" || a.ReportedDeviceID != "" {
+		if a := fl.agent(g, "010"); a.DeviceID != "" || a.ReportedDeviceID != "" || a.RegisteredDeviceID != "" {
 			t.Errorf("another organization's connection took the report: %+v", a)
 		}
-		// A report older than ReportFresh counts no more
-		fl.reportAt("100000001", "010", fl.now.Add(-ReportFresh-time.Minute))
+		// An old report ends `reported`; the registration still holds
+		fl.reportAt("100000001", "010", KeyFingerprint(testKeyOf("010")), fl.now.Add(-ReportFresh-time.Minute))
 		fl.next()
 		fl.sync(c)
-		if a := fl.agent(c, "010"); a.ReportedDeviceID != "" || a.LinkKind == LinkReported {
-			t.Errorf("an old report still proves: %+v", a)
+		if a := fl.agent(c, "010"); a.ReportedDeviceID != "" || a.LinkKind != LinkRegistered || a.RegisteredDeviceID != "100000001" {
+			t.Errorf("an old report: %+v", a)
+		}
+		// Wazuh registers the id again: the old registration and its
+		// fingerprint prove nothing any more
+		again := active("010", "pc-01-100000001", "")
+		again.DateAdd = "2027-02-01T08:00:00+00:00"
+		f.set(again, active("014", "custom-name", ""), active("015", "pc-04-100000004", ""))
+		fl.report("100000001", "010")
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, "010"); a.ReportedDeviceID != "" || a.RegisteredDeviceID != "" || a.DeviceID != "" {
+			t.Errorf("replayed after a new registration: %+v", a)
 		}
 	})
 }
 
 // fakeRollout is the fleet for InstallAgent.
 type fakeRollout struct {
-	mu       sync.Mutex
-	capable  bool
-	restrict string
-	jobs     []json.RawMessage
-	accounts []string
-	next     int64
+	mu        sync.Mutex
+	capable   bool
+	restrict  string
+	keys      map[string][]byte
+	jobs      []json.RawMessage
+	queueErr  error
+	next      int64
+	withdrawn []int64
 }
 
 func (f *fakeRollout) Capable(string) bool       { return f.capable }
 func (f *fakeRollout) Restriction(string) string { return f.restrict }
+func (f *fakeRollout) DeviceKey(id string) []byte {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if k, ok := f.keys[id]; ok {
+		return k
+	}
+	return []byte("pinned-key-of-" + id)
+}
 func (f *fakeRollout) Queue(account, orgID, deviceID, name string, job json.RawMessage) (int64, int64, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.queueErr != nil {
+		return 0, 0, f.queueErr
+	}
 	f.next++
 	f.jobs = append(f.jobs, append(json.RawMessage(nil), job...))
-	f.accounts = append(f.accounts, account)
 	return f.next, 100 + f.next, nil
+}
+func (f *fakeRollout) Withdraw(taskID, runID int64, note string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.withdrawn = append(f.withdrawn, runID)
+	return true
 }
 
 // The fake Wazuh's registration: names it holds, keys it hands out.
 type fakeRegistry struct {
-	mu        sync.Mutex
 	registers []string
 	keys      map[string]string
 	groups    []string
+	removed   []string
+	failIDs   bool
 }
 
-var testKeys = map[int]string{1: strings.Repeat("a1", 32), 2: strings.Repeat("b2", 32), 3: strings.Repeat("c3", 32)}
+var testKeys = map[int]string{1: strings.Repeat("a1", 32), 2: strings.Repeat("b2", 32), 3: strings.Repeat("c3", 32), 4: strings.Repeat("d4", 32)}
 
 func (f *fakeAgents) Info(ctx context.Context) (Info, error) {
 	return Info{Version: Version{4, 14, 11}}, nil
@@ -136,8 +171,7 @@ func (f *fakeAgents) RegisterAgent(ctx context.Context, name string) (*Registrat
 		f.reg.keys = map[string]string{}
 	}
 	f.reg.keys[id] = key
-	a := Agent{ID: id, Name: name, Status: "never_connected", RegisterIP: "any", IP: "any", DateAdd: "2027-01-01T00:00:00+00:00"}
-	f.agents = append(f.agents, a)
+	f.agents = append(f.agents, Agent{ID: id, Name: name, Status: "never_connected", RegisterIP: "any", IP: "any", DateAdd: "2027-01-01T00:00:00+00:00"})
 	line := base64.StdEncoding.EncodeToString([]byte(id + " " + name + " any " + key))
 	return registrationOf(id, name, line)
 }
@@ -159,28 +193,61 @@ func (f *fakeAgents) AssignAgentGroup(ctx context.Context, id, group string) err
 	return nil
 }
 
+func (f *fakeAgents) RemoveAgent(ctx context.Context, id string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.reg.removed = append(f.reg.removed, id)
+	for i, a := range f.agents {
+		if a.ID == id {
+			f.agents = append(f.agents[:i:i], f.agents[i+1:]...)
+			break
+		}
+	}
+	return nil
+}
+
+func (f *fakeAgents) removed() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.reg.removed...)
+}
+
 func rolloutFleet(t *testing.T, db *store.DB) (*fleet, *Connection, *fakeAgents, *fakeRollout) {
 	t.Helper()
 	fl := newFleet(t, db)
 	fl.device("100000001", "PC 01", "", "acme")
-	fl.exec(`UPDATE peers SET os = 'Windows 11' WHERE id = '100000001'`)
+	fl.exec(`UPDATE peers SET os = 'Ubuntu 24.04' WHERE id = '100000001'`)
 	fl.device("100000002", "srv", "", "acme")
 	fl.exec(`UPDATE peers SET os = 'Linux' WHERE id = '100000002'`)
 	c, f := fl.connection(ScopeServer, "")
 	fl.sync(c)
-	ro := &fakeRollout{capable: true}
+	ro := &fakeRollout{capable: true, keys: map[string][]byte{}}
 	fl.s.SetAgentFleet(ro)
-	// The tests sync themselves
-	fl.s.syncAfterAnswer = func(string) {}
 	fl.s.fetchPackageFile = fakePackageFiles(nil)
+	// The tests sync and remove themselves, at once
+	fl.s.syncAfterAnswer = func(string) {}
+	fl.s.removeAfterEnd = func(connID string) { fl.s.processRemovals(t.Context(), connID) }
 	return fl, c, f, ro
 }
 
-// Installing registers the agent under <host>-<id>, links it as
-// registered at once, keeps the key only sealed and only until the
-// device's answer names the agent, and puts it into no task, view or
-// audit entry.
-func TestInstallAgentRegistersSealsAndForgetsTheKey(t *testing.T) {
+func success(agentID, key string) json.RawMessage {
+	return json.RawMessage(fmt.Sprintf(`{"output":"done","changes":["installed","config","keys","service"],
+		"wazuh_agent":{"agent_id":%q,"key_fp":%q,"version":"4.14.11","state":"connected"}}`, agentID, KeyFingerprint(key)))
+}
+
+func (fl *fleet) enrolmentCount(t *testing.T) int {
+	var n int
+	_ = fl.db.QueryRow(t.Context(), `SELECT COUNT(*) FROM wazuh_enrolments`).Scan(&n)
+	return n
+}
+
+// Installing reserves the job, registers the agent under <host>-<id>,
+// records its registration with the key's fingerprint, links it as
+// registered at once, keeps the key only sealed and hands it out only to
+// that run of that device with its pinned key. The device's success with
+// the agent and the key's fingerprint confirms it: the key goes and the
+// state is "installed" until a sync sees the agent connected.
+func TestInstallAgentRegistersSealsAndConfirms(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		fl, c, f, ro := rolloutFleet(t, db)
 		ctx := t.Context()
@@ -199,6 +266,11 @@ func TestInstallAgentRegistersSealsAndForgetsTheKey(t *testing.T) {
 		if a := fl.agent(c, "101"); a.RegisteredDeviceID != "100000001" || a.DeviceID != "100000001" || a.LinkKind != LinkRegistered {
 			t.Errorf("the registration doesn't link at once: %+v", a)
 		}
+		var fp string
+		_ = fl.db.QueryRow(ctx, `SELECT key_fp FROM wazuh_registrations WHERE connection_id = ? AND agent_id = '101'`, c.ID).Scan(&fp)
+		if fp != KeyFingerprint(key) || strings.Contains(fp, key) {
+			t.Errorf("the registration's fingerprint %q", fp)
+		}
 		var job agentJobJSON
 		if err := json.Unmarshal(ro.jobs[0], &job); err != nil {
 			t.Fatal(err)
@@ -206,9 +278,7 @@ func TestInstallAgentRegistersSealsAndForgetsTheKey(t *testing.T) {
 		if strings.Contains(string(ro.jobs[0]), key) || strings.Contains(string(ro.jobs[0]), "enrolment") {
 			t.Fatalf("the task holds the key: %s", ro.jobs[0])
 		}
-		if job.Manager.Address != "wazuh.example.org" || job.Manager.Port != 1514 || job.Manager.Version != "4.14.11" ||
-			job.Labels["neodesk.device_id"] != "100000001" || job.Labels["neodesk.org"] != "acme" ||
-			job.Labels["neodesk.url"] != "https://desk.example.com/devices?open=100000001" || len(job.Packages) != 1 || job.Packages[0].Format != "msi" {
+		if job.Ref == "" || job.Manager.Address != "wazuh.example.org" || job.Labels["neodesk.org"] != "acme" || len(job.Packages) != 4 {
 			t.Errorf("job %+v", job)
 		}
 		var sealed string
@@ -218,86 +288,293 @@ func TestInstallAgentRegistersSealsAndForgetsTheKey(t *testing.T) {
 		if sealed == "" || strings.Contains(sealed, key) {
 			t.Fatalf("the key is stored as %q", sealed)
 		}
-		got := fl.s.Enrolment(ctx, "100000001", ro.jobs[0])
+		pinned := ro.DeviceKey("100000001")
+		got, decision := fl.s.Enrolment(ctx, "100000001", 101, ro.jobs[0], pinned)
 		var e map[string]string
 		_ = json.Unmarshal(got, &e)
-		if e["key"] != key || e["agent_id"] != "101" || e["agent_name"] != "PC-01-100000001" {
-			t.Fatalf("enrolment %s", got)
+		if decision != EnrolmentSend || e["key"] != key || e["agent_id"] != "101" || e["agent_name"] != "PC-01-100000001" {
+			t.Fatalf("enrolment %s %v", got, decision)
 		}
-		if fl.s.Enrolment(ctx, "100000002", ro.jobs[0]) != nil {
-			t.Error("another device gets the enrolment")
+		// Another run, or another device, gets nothing
+		if _, d := fl.s.Enrolment(ctx, "100000001", 999, ro.jobs[0], pinned); d != EnrolmentWithdraw {
+			t.Errorf("another run: %v", d)
+		}
+		if _, d := fl.s.Enrolment(ctx, "100000002", 101, ro.jobs[0], ro.DeviceKey("100000002")); d != EnrolmentWithdraw {
+			t.Errorf("another device: %v", d)
 		}
 		// A second install while the first waits is refused
 		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); !errors.Is(err, ErrAgentJobBusy) {
 			t.Errorf("second install: %v", err)
 		}
-
-		// The device starts: the key stays; its answer names the agent: the key goes
-		fl.s.RunAnswered(ctx, "100000001", 101, "running", json.RawMessage(`{"run_id":101}`))
-		if fl.s.Enrolment(ctx, "100000001", ro.jobs[0]) == nil {
+		// Running keeps the key; a success with another key confirms nothing
+		fl.s.RunAnswered(ctx, "100000001", 101, "running", nil)
+		if fl.enrolmentCount(t) != 1 {
 			t.Fatal("the key went before the device confirmed")
 		}
-		fl.s.RunAnswered(ctx, "100000001", 101, "success", json.RawMessage(`{"run_id":101,"output":"connected",
-			"changes":["installed","config","keys","service"],"wazuh_agent":{"agent_id":"101","version":"4.14.11","state":"connected"}}`))
-		var n int
-		_ = fl.db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_enrolments`).Scan(&n)
-		if n != 0 || fl.s.Enrolment(ctx, "100000001", ro.jobs[0]) != nil {
-			t.Fatalf("%d enrolments left after the confirmation", n)
+		fl.s.RunAnswered(ctx, "100000001", 101, "success", success("101", key))
+		if fl.enrolmentCount(t) != 0 {
+			t.Fatal("the key stayed after the confirmation")
 		}
-		// Wazuh was last read before the device's answer: the answer stands
 		states, err := fl.s.DeviceAgentStates(ctx, "100000001")
-		if err != nil || len(states) != 1 || states[0].State != AgentConnected || states[0].Version != "4.14.11" {
-			t.Errorf("states %+v %v", states, err)
+		if err != nil || len(states) != 1 || states[0].State != AgentInstalled || states[0].Version != "4.14.11" {
+			t.Errorf("before Wazuh saw it: %+v %v", states, err)
 		}
-		// Read after it, Wazuh's pending is an agent that is connecting
-		f.set(Agent{ID: "101", Name: "PC-01-100000001", Status: "pending", Version: "Wazuh v4.14.11", DateAdd: "2027-01-01T00:00:00+00:00"})
+		// Pending after the install: still installed; active: connected
+		f.set(Agent{ID: "101", Name: "PC-01-100000001", Status: "pending", DateAdd: "2027-01-01T00:00:00+00:00"})
 		fl.next()
 		fl.sync(c)
-		if states, _ = fl.s.DeviceAgentStates(ctx, "100000001"); len(states) != 1 || states[0].State != AgentConnected {
-			t.Errorf("Wazuh says pending after the answer: %+v", states)
-		}
-		// and its disconnected counts, as does its active
-		f.set(Agent{ID: "101", Name: "PC-01-100000001", Status: "disconnected", Version: "Wazuh v4.14.11", DateAdd: "2027-01-01T00:00:00+00:00"})
-		fl.next()
-		fl.sync(c)
-		if states, _ = fl.s.DeviceAgentStates(ctx, "100000001"); len(states) != 1 || states[0].State != AgentDisconnected {
-			t.Errorf("Wazuh says disconnected after the answer: %+v", states)
+		if states, _ = fl.s.DeviceAgentStates(ctx, "100000001"); states[0].State != AgentInstalled {
+			t.Errorf("pending: %+v", states)
 		}
 		f.set(Agent{ID: "101", Name: "PC-01-100000001", Status: "active", Version: "Wazuh v4.14.11", DateAdd: "2027-01-01T00:00:00+00:00"})
 		fl.next()
 		fl.sync(c)
-		if states, _ = fl.s.DeviceAgentStates(ctx, "100000001"); len(states) != 1 || states[0].State != AgentConnected {
-			t.Errorf("after the sync: %+v", states)
+		if states, _ = fl.s.DeviceAgentStates(ctx, "100000001"); states[0].State != AgentConnected {
+			t.Errorf("active: %+v", states)
 		}
 		for _, entry := range fl.audit {
 			if strings.Contains(entry, key) {
 				t.Fatalf("the key is in the audit entry %q", entry)
 			}
 		}
-		if len(fl.audit) == 0 || !strings.HasPrefix(fl.audit[len(fl.audit)-1], "wazuh_agent_install_finished|") {
-			t.Errorf("audit %q", fl.audit)
+		if len(f.removed()) != 0 {
+			t.Errorf("removed %q", f.removed())
 		}
+	})
+}
 
-		// A key nobody confirms goes after EnrolmentWait, and the install
-		// says why
+// A success that names another agent or another key confirms nothing:
+// the job ends and its registration is removed from Wazuh.
+func TestASuccessWithAnotherKeyEndsTheJob(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, _ := rolloutFleet(t, db)
+		ctx := t.Context()
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); err != nil {
+			t.Fatal(err)
+		}
+		fl.s.RunAnswered(ctx, "100000001", 101, "success", success("101", "another key"))
+		states, _ := fl.s.DeviceAgentStates(ctx, "100000001")
+		if len(states) != 1 || states[0].State != AgentFailed || states[0].Code != "not_confirmed" || fl.enrolmentCount(t) != 0 {
+			t.Errorf("states %+v", states)
+		}
+		if got := f.removed(); len(got) != 1 || got[0] != "101" {
+			t.Errorf("removed %q", got)
+		}
+	})
+}
+
+// An enrolment ends when anything it is bound to changes: the
+// connection switched off or pointed elsewhere, the device moved,
+// re-keyed or deleted, the run cancelled or timed out. Each time the key
+// goes, the command is withdrawn and the registration removed from
+// Wazuh; a stale ensure never goes out.
+func TestEnrolmentEndsWithWhatItIsBoundTo(t *testing.T) {
+	cases := []struct {
+		name, code string
+		change     func(fl *fleet, c *Connection, ro *fakeRollout)
+		// answered: the run ended in the fleet (no withdrawal needed)
+		answered bool
+	}{
+		{"connection off", "connection_off", func(fl *fleet, c *Connection, ro *fakeRollout) {
+			fl.exec(`UPDATE wazuh_connections SET enabled = ? WHERE id = ?`, false, c.ID)
+		}, false},
+		{"connection pointed elsewhere", "connection_changed", func(fl *fleet, c *Connection, ro *fakeRollout) {
+			fl.exec(`UPDATE wazuh_connections SET inventory_gen = inventory_gen + 1 WHERE id = ?`, c.ID)
+		}, false},
+		{"device moved", "device_moved", func(fl *fleet, c *Connection, ro *fakeRollout) {
+			fl.exec(`UPDATE org_devices SET org_id = 'globex' WHERE device_id = '100000001'`)
+		}, false},
+		{"device re-keyed", "device_rekeyed", func(fl *fleet, c *Connection, ro *fakeRollout) {
+			ro.mu.Lock()
+			ro.keys["100000001"] = []byte("a new key")
+			ro.mu.Unlock()
+		}, false},
+		{"device deleted", "device_changed", func(fl *fleet, c *Connection, ro *fakeRollout) {
+			fl.exec(`DELETE FROM org_devices WHERE device_id = '100000001'`)
+			fl.exec(`DELETE FROM peers WHERE id = '100000001'`)
+		}, false},
+		{"run cancelled", "cancelled", func(fl *fleet, c *Connection, ro *fakeRollout) {
+			fl.s.RunAnswered(fl.t.Context(), "100000001", 101, "cancelled", nil)
+		}, true},
+		{"run timed out", "timeout", func(fl *fleet, c *Connection, ro *fakeRollout) {
+			fl.s.RunAnswered(fl.t.Context(), "100000001", 101, "timeout", nil)
+		}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+				fl, c, f, ro := rolloutFleet(t, db)
+				ctx := t.Context()
+				if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); err != nil {
+					t.Fatal(err)
+				}
+				tc.change(fl, c, ro)
+				if !tc.answered {
+					got, d := fl.s.Enrolment(ctx, "100000001", 101, ro.jobs[0], ro.DeviceKey("100000001"))
+					if d != EnrolmentWithdraw || got != nil {
+						t.Fatalf("delivered after the change: %s %v", got, d)
+					}
+					ro.mu.Lock()
+					withdrawn := append([]int64(nil), ro.withdrawn...)
+					ro.mu.Unlock()
+					if len(withdrawn) != 1 || withdrawn[0] != 101 {
+						t.Errorf("withdrawn %v", withdrawn)
+					}
+				}
+				if fl.enrolmentCount(t) != 0 {
+					t.Error("the key stayed")
+				}
+				var state, code string
+				_ = fl.db.QueryRow(ctx, `SELECT state, code FROM wazuh_agent_jobs WHERE connection_id = ?`, c.ID).Scan(&state, &code)
+				if state != AgentFailed || code != tc.code {
+					t.Errorf("job %s/%s", state, code)
+				}
+				removed := f.removed()
+				if tc.code == "connection_off" || tc.code == "connection_changed" {
+					// Wazuh can't be asked now: the removal waits
+					var n int
+					_ = fl.db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_removals WHERE connection_id = ? AND agent_id = '101'`, c.ID).Scan(&n)
+					if n != 1 && len(removed) == 0 {
+						t.Errorf("no removal noted: %q, %d noted", removed, n)
+					}
+					return
+				}
+				if len(removed) != 1 || removed[0] != "101" {
+					t.Errorf("removed from Wazuh: %q", removed)
+				}
+			})
+		})
+	}
+}
+
+// The sweep ends what nothing else ended: a job stuck while it was being
+// queued, a key nobody took, a binding that changed while the device was
+// away; and removes what Wazuh couldn't take before.
+func TestSweepEndsStuckAndStaleJobs(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, ro := rolloutFleet(t, db)
+		ctx := t.Context()
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); err != nil {
+			t.Fatal(err)
+		}
+		// A job reserved by a request that died before it registered
+		fl.exec(`INSERT INTO wazuh_agent_jobs (connection_id, device_id, state, ref, requested_ms, updated_ms) VALUES (?, '100000002', 'reserved', 'r2', ?, ?)`,
+			c.ID, fl.now.UnixMilli(), fl.now.UnixMilli())
+		// An early heartbeat while it is queued waits
+		if _, d := fl.s.Enrolment(ctx, "100000002", 102, json.RawMessage(`{"action":"ensure","connection":"`+c.ID+`","ref":"r2"}`), ro.DeviceKey("100000002")); d != EnrolmentHold {
+			t.Errorf("early heartbeat: %v", d)
+		}
+		fl.now = fl.now.Add(queueLimit + time.Minute)
+		fl.s.sweepJobs(ctx)
+		var code string
+		_ = fl.db.QueryRow(ctx, `SELECT code FROM wazuh_agent_jobs WHERE device_id = '100000002'`).Scan(&code)
+		if code != "queue_failed" {
+			t.Errorf("stuck job: %q", code)
+		}
+		if fl.enrolmentCount(t) != 1 {
+			t.Error("the sweep ended a job that waits for its device")
+		}
+		fl.now = fl.now.Add(EnrolmentWait)
+		fl.s.sweepJobs(ctx)
+		_ = fl.db.QueryRow(ctx, `SELECT code FROM wazuh_agent_jobs WHERE device_id = '100000001'`).Scan(&code)
+		if code != "not_picked_up" || fl.enrolmentCount(t) != 0 {
+			t.Errorf("a key nobody took: %q", code)
+		}
+		if got := f.removed(); len(got) != 1 || got[0] != "101" {
+			t.Errorf("removed %q", got)
+		}
+	})
+}
+
+// Queueing is one recoverable piece: a failure after the registration
+// removes it again and leaves a job that says why; nothing of it blocks
+// the next install.
+func TestAFailedQueueRemovesItsRegistration(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, ro := rolloutFleet(t, db)
+		ctx := t.Context()
+		ro.queueErr = errors.New("fleet down")
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); err == nil {
+			t.Fatal("no error")
+		}
+		states, _ := fl.s.DeviceAgentStates(ctx, "100000001")
+		if len(states) != 1 || states[0].State != AgentFailed || states[0].Code != "queue_failed" || fl.enrolmentCount(t) != 0 {
+			t.Errorf("states %+v", states)
+		}
+		if got := f.removed(); len(got) != 1 || got[0] != "101" {
+			t.Errorf("removed %q", got)
+		}
+		ro.queueErr = nil
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); err != nil {
+			t.Fatalf("the next install: %v", err)
+		}
+	})
+}
+
+// A registration is reused only while Wazuh has the same id with the
+// same registration time; a new registration under the old id is not
+// taken, and an id that can't be read stops the install (fail closed).
+func TestRegistrationReuseNeedsTheSameRegistration(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, ro := rolloutFleet(t, db)
+		ctx := t.Context()
 		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); err != nil {
 			t.Fatal(err)
 		}
-		fl.now = fl.now.Add(EnrolmentWait + 2*time.Hour)
-		fl.s.expireEnrolments(ctx)
-		_ = fl.db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_enrolments`).Scan(&n)
-		if n != 0 {
-			t.Errorf("%d enrolments left after their time", n)
+		fl.s.RunAnswered(ctx, "100000002", 101, "success", success("101", testKeys[1]))
+		// Wazuh saw the agent connected: then the device installs again
+		f.set(Agent{ID: "101", Name: "srv-100000002", Status: "active", Version: "Wazuh v4.14.11", DateAdd: "2027-01-01T00:00:00+00:00"})
+		fl.next()
+		fl.sync(c)
+		fl.next()
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); err != nil {
+			t.Fatal(err)
 		}
-		if states, _ := fl.s.DeviceAgentStates(ctx, "100000002"); len(states) != 1 || states[0].State != AgentFailed || states[0].Code != "not_picked_up" {
-			t.Errorf("expired: %+v", states)
+		if len(f.reg.registers) != 1 {
+			t.Fatalf("registered again: %q", f.reg.registers)
+		}
+		if e, d := fl.s.Enrolment(ctx, "100000002", 102, ro.jobs[1], ro.DeviceKey("100000002")); d != EnrolmentSend || !strings.Contains(string(e), `"agent_id":"101"`) {
+			t.Errorf("reuse: %s %v", e, d)
+		}
+		fl.next()
+		fl.s.RunAnswered(ctx, "100000002", 102, "success", success("101", testKeys[1]))
+		// What Wazuh said before this install doesn't make it connected
+		if states, _ := fl.s.DeviceAgentStates(ctx, "100000002"); len(states) != 1 || states[0].State != AgentInstalled {
+			t.Errorf("an old sync counted: %+v", states)
+		}
+		// Wazuh gives id 101 to a new registration of the same name
+		f.mu.Lock()
+		for i := range f.agents {
+			if f.agents[i].ID == "101" {
+				f.agents[i].DateAdd = "2027-03-01T00:00:00+00:00"
+			}
+		}
+		f.mu.Unlock()
+		f.set(Agent{ID: "101", Name: "srv-100000002x", Status: "active", DateAdd: "2027-03-01T00:00:00+00:00"})
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); err != nil {
+			t.Fatal(err)
+		}
+		if len(f.reg.registers) != 2 {
+			t.Errorf("the new registration was taken as NeoDesk's: %q", f.reg.registers)
+		}
+		fl.s.RunAnswered(ctx, "100000002", 103, "success", success("102", testKeys[2]))
+		// Wazuh can't be read: nothing is reused or registered
+		f.mu.Lock()
+		f.reg.failIDs = true
+		f.mu.Unlock()
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); err == nil {
+			t.Fatal("an unreadable registration was reused")
+		}
+		if len(f.reg.registers) != 2 {
+			t.Errorf("registered while Wazuh couldn't be read: %q", f.reg.registers)
 		}
 	})
 }
 
 // Before anything is registered in Wazuh, InstallAgent refuses a device
 // whose client can't take the task, one with an agent NeoDesk didn't
-// install, one of an unsupported system, and a name another agent has.
+// install, one of a system NeoDesk doesn't install on, and a name another
+// agent has.
 func TestInstallAgentRefusesBeforeRegistering(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		fl, c, f, ro := rolloutFleet(t, db)
@@ -313,19 +590,19 @@ func TestInstallAgentRefusesBeforeRegistering(t *testing.T) {
 			t.Errorf("restricted: %v", err)
 		}
 		ro.restrict = ""
-		fl.exec(`DELETE FROM device_telemetry_snapshots WHERE device_id = '100000001'`)
-		fl.exec(`INSERT INTO device_telemetry_snapshots (device_id, kind, sample_id, status, payload, collected_at, received_at)
-			VALUES ('100000001', 'wazuh_agent', 's', 'ok', `+fl.db.Pick("?", "CAST(? AS JSONB)")+`, ?, ?)`,
-			`{"installed":true,"managed":false,"agent_id":"055"}`, fl.now.UTC().Format(time.RFC3339), fl.now.UTC().Format(time.RFC3339))
+		fl.reportAt("100000001", "055", "", fl.now)
+		fl.exec(`UPDATE device_telemetry_snapshots SET payload = `+fl.db.Pick("?", "CAST(? AS JSONB)")+` WHERE device_id = '100000001'`,
+			`{"installed":true,"managed":false,"agent_id":"055"}`)
 		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); !errors.Is(err, ErrAgentNotManaged) {
 			t.Errorf("unmanaged agent: %v", err)
 		}
-		fl.exec(`UPDATE peers SET os = 'macOS 15' WHERE id = '100000002'`)
-		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); !errors.Is(err, ErrAgentOSUnsupported) {
-			t.Errorf("macOS: %v", err)
+		for _, os := range []string{"macOS 15", "Windows 11"} {
+			fl.exec(`UPDATE peers SET os = ? WHERE id = '100000002'`, os)
+			if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); !errors.Is(err, ErrAgentOSUnsupported) {
+				t.Errorf("%s: %v", os, err)
+			}
 		}
 		fl.exec(`UPDATE peers SET os = 'Linux' WHERE id = '100000002'`)
-		// Someone else's agent has the name NeoDesk would give
 		f.set(active("077", "srv-100000002", ""))
 		fl.next()
 		fl.sync(c)
@@ -341,33 +618,7 @@ func TestInstallAgentRefusesBeforeRegistering(t *testing.T) {
 	})
 }
 
-// A repeated install takes the agent NeoDesk registered for the device
-// before instead of registering another.
-func TestInstallAgentAgainKeepsTheRegistration(t *testing.T) {
-	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
-		fl, c, f, ro := rolloutFleet(t, db)
-		ctx := t.Context()
-		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); err != nil {
-			t.Fatal(err)
-		}
-		fl.s.RunAnswered(ctx, "100000002", 101, "failed", json.RawMessage(`{"code":"hash_mismatch","output":"The package's SHA-512 is not the one the server named."}`))
-		if states, _ := fl.s.DeviceAgentStates(ctx, "100000002"); len(states) != 1 || states[0].State != AgentFailed || states[0].Code != "hash_mismatch" {
-			t.Errorf("failed: %+v", states)
-		}
-		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); err != nil {
-			t.Fatal(err)
-		}
-		if len(f.reg.registers) != 1 {
-			t.Errorf("registered again: %q", f.reg.registers)
-		}
-		e := fl.s.Enrolment(ctx, "100000002", ro.jobs[1])
-		if !strings.Contains(string(e), `"agent_id":"101"`) {
-			t.Errorf("enrolment %s", e)
-		}
-	})
-}
-
-// The name NeoDesk gives a device's agent, and what counts as fitting.
+// The name NeoDesk gives a device's agent.
 func TestAgentNames(t *testing.T) {
 	for host, want := range map[string]string{
 		"pc-01": "pc-01-123", "PC 01": "PC-01-123", "büro.lan": "b-ro.lan-123", "": "device-123", "--": "device-123",
@@ -376,9 +627,6 @@ func TestAgentNames(t *testing.T) {
 		if got := AgentNameFor(host, "123"); got != want || !agentNamePattern.MatchString(got) {
 			t.Errorf("%q: %q, want %q", host, got, want)
 		}
-	}
-	if !nameFits("pc-01-123", "123") || nameFits("pc-01-1234", "123") || nameFits("-123", "123") || nameFits("123", "123") || nameFits("x-123", "") {
-		t.Error("nameFits")
 	}
 }
 

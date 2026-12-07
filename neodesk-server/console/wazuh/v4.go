@@ -1085,6 +1085,27 @@ func (c *v4) AssignAgentGroup(ctx context.Context, id, group string) error {
 	return err
 }
 
+// RemoveAgent is DELETE /agents with the agent, every status and
+// older_than=0s: without it Wazuh keeps agents younger than seven days.
+func (c *v4) RemoveAgent(ctx context.Context, id string) error {
+	if !agentIDPattern.MatchString(id) || id == v4ManagerAgent {
+		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one NeoDesk removes"}
+	}
+	q := url.Values{}
+	q.Set("agents_list", id)
+	q.Set("status", "all")
+	q.Set("older_than", "0s")
+	env, err := c.call(ctx, http.MethodDelete, "/agents", q, nil, false)
+	if err != nil {
+		return err
+	}
+	var d itemsData
+	if json.Unmarshal(env.Data, &d) != nil || len(d.Failed) > 0 {
+		return &RequestError{Target: TargetAPI, Kind: KindFailed, Status: http.StatusOK, Message: "Wazuh did not remove the agent"}
+	}
+	return nil
+}
+
 // agentIDPattern is an agent id as Wazuh 4.x gives them: three digits or
 // more.
 var agentIDPattern = regexp.MustCompile(`^[0-9]{3,9}$`)

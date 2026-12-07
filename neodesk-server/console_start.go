@@ -279,14 +279,27 @@ func (f wazuhAgentFleet) Queue(account, orgID, deviceID, name string, job json.R
 	return f.api.QueueWazuhAgentTask(account, orgID, deviceID, name, job)
 }
 
+func (f wazuhAgentFleet) DeviceKey(deviceID string) []byte { return f.api.DeviceSigningKey(deviceID) }
+
+func (f wazuhAgentFleet) Withdraw(taskID, runID int64, note string) bool {
+	return f.api.WithdrawWazuhAgentRun(taskID, runID, note)
+}
+
 // wazuhAgentJobs is the Wazuh service as the fleet asks it for the
 // enrolment of a sealed answer and tells it of answers.
 type wazuhAgentJobs struct{ w *wazuh.Service }
 
-func (j wazuhAgentJobs) Enrolment(deviceID string, runID int64, job json.RawMessage) json.RawMessage {
+func (j wazuhAgentJobs) Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) (json.RawMessage, api.EnrolmentDecision) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	return j.w.Enrolment(ctx, deviceID, job)
+	enrolment, decision := j.w.Enrolment(ctx, deviceID, runID, job, deviceKey)
+	switch decision {
+	case wazuh.EnrolmentSend:
+		return enrolment, api.EnrolmentSend
+	case wazuh.EnrolmentHold:
+		return nil, api.EnrolmentHold
+	}
+	return nil, api.EnrolmentWithdraw
 }
 
 func (j wazuhAgentJobs) RunAnswered(deviceID string, run api.WazuhAgentRun) {

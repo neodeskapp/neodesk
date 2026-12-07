@@ -64,6 +64,9 @@ func (f *fakeAgents) Agents(ctx context.Context, q AgentQuery) (*AgentPage, erro
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.groups = append(f.groups, q.Group)
+	if len(q.IDs) > 0 && f.reg.failIDs {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindFailed, Status: 500, Message: "Wazuh failed with an internal error."}
+	}
 	page := f.pages
 	f.pages++
 	if page == f.failPage {
@@ -235,27 +238,47 @@ func active(id, name, ip string) Agent {
 		LastKeepAlive: "2027-01-15T08:00:00+00:00", DateAdd: "2026-12-01T08:00:00+00:00", Groups: []string{"default"}, Node: "node01"}
 }
 
-// register records that NeoDesk registered an agent for a device, as
-// part C1 will.
+// testKeyOf is the key NeoDesk issued for an agent in these tests.
+func testKeyOf(agentID string) string { return strings.Repeat("a", 61) + agentID }
+
+// register records that NeoDesk registered an agent for a device row,
+// with the agent's registration time as the sync read it (or the one
+// active() gives) and the fingerprint of testKeyOf.
 func (fl *fleet) register(c *Connection, agentID, deviceID string) {
 	fl.t.Helper()
-	if err := fl.s.AgentRegistered(fl.t.Context(), c.ID, agentID, deviceID); err != nil {
+	ctx := fl.t.Context()
+	at := time.Date(2026, 12, 1, 8, 0, 0, 0, time.UTC).UnixMilli()
+	if a, err := loadAgent(ctx, fl.db, c.ID, agentID); err == nil && a.RegisteredMS != 0 {
+		at = a.RegisteredMS
+	}
+	var key string
+	if err := fl.db.QueryRow(ctx, `SELECT `+deviceKey+` FROM peers p WHERE p.id = ?`, deviceID).Scan(&key); err != nil {
 		fl.t.Fatal(err)
 	}
+	fl.exec(`DELETE FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ?`, c.ID, agentID)
+	fl.exec(`INSERT INTO wazuh_registrations (connection_id, agent_id, registered_ms, device_id, device_key, key_fp, created_ms) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		c.ID, agentID, at, deviceID, key, KeyFingerprint(testKeyOf(agentID)), fl.now.UnixMilli())
 }
 
 func (fl *fleet) next() { fl.now = fl.now.Add(AgentSyncEvery) }
 
 // report stores a device's wazuh_agent report as its verified heartbeat
-// does, received now; an empty agentID reports no agent.
+// does, received now, with the fingerprint of the key NeoDesk issued for
+// the agent (testKeyOf); an empty agentID reports no agent.
 func (fl *fleet) report(deviceID, agentID string) {
 	fl.t.Helper()
-	fl.reportAt(deviceID, agentID, fl.now)
+	fl.reportAt(deviceID, agentID, KeyFingerprint(testKeyOf(agentID)), fl.now)
 }
 
-func (fl *fleet) reportAt(deviceID, agentID string, at time.Time) {
+// reportKey reports the agent with the fingerprint of another key.
+func (fl *fleet) reportKey(deviceID, agentID, key string) {
 	fl.t.Helper()
-	payload := fmt.Sprintf(`{"v":1,"supported":true,"readable":true,"installed":%t,"managed":true,"agent_id":%q}`, agentID != "", agentID)
+	fl.reportAt(deviceID, agentID, KeyFingerprint(key), fl.now)
+}
+
+func (fl *fleet) reportAt(deviceID, agentID, fp string, at time.Time) {
+	fl.t.Helper()
+	payload := fmt.Sprintf(`{"v":1,"supported":true,"readable":true,"installed":%t,"managed":true,"agent_id":%q,"key_fp":%q}`, agentID != "", agentID, fp)
 	fl.exec(`DELETE FROM device_telemetry_snapshots WHERE device_id = ? AND kind = 'wazuh_agent'`, deviceID)
 	received := fl.db.Pick(at.UTC().Format("2006-01-02 15:04:05"), at.UTC().Format(time.RFC3339))
 	fl.exec(`INSERT INTO device_telemetry_snapshots (device_id, kind, sample_id, status, payload, collected_at, received_at)

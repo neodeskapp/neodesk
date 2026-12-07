@@ -22,6 +22,16 @@ import (
 //	                that again when it reads them); the values of the
 //	                device fields Wazuh keeps go with them
 //
+// A Wazuh agent install that still waits or runs (wazuh_agent_jobs,
+// wazuh_enrolments) belongs to the device row, its organization, its id
+// and its signing key: any of these lifecycle steps ends it in the same
+// transaction. Its sealed key goes, a command still waiting for the
+// device is cancelled, the job fails with the reason, and the
+// registration it made is noted in wazuh_removals with its whole
+// identity; the console's worker removes it from Wazuh only when it can
+// prove it NeoDesk's. NeoDesk's registrations (wazuh_registrations) of a
+// deleted device go; they follow a new id.
+//
 // The alerts the console imported from Wazuh (wazuh_alerts) belong to
 // the device row the same way: a deleted device's alerts go, a changed id
 // is followed, and a device that changes organization loses the alerts of
@@ -42,20 +52,54 @@ import (
 const wazuhEndLinks = `UPDATE wazuh_agents SET device_id = '', link_kind = '', linked_ms = 0, linked_by = '', rev = rev + 1,
 	org_id = (SELECT c.org_id FROM wazuh_connections c WHERE c.id = wazuh_agents.connection_id) WHERE device_id <> '' AND `
 
+// wazuhJobsEnd ends the waiting or running installs of the devices a
+// condition selects, with a reason, in the transaction of what ends them
+// (W74): the registration an install made is noted for removal with its
+// whole identity (the worker deletes it only when Wazuh still shows that
+// registration on the same manager; without a registration time it is
+// listed for the admin), the sealed key goes, and a command still
+// waiting for the device is cancelled before it goes out.
+func wazuhJobsEnd(reason, cond string) []string {
+	const open = `state IN ('reserved', 'registered', 'installing')`
+	return []string{
+		`INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, reason, manual, created_ms)
+			SELECT connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, '` + reason + `',
+				CASE WHEN registered_ms = 0 OR agent_name = '' THEN 1 ELSE 0 END, 0 FROM wazuh_agent_jobs
+			WHERE agent_id <> '' AND fresh = 1 AND ` + open + ` AND ` + cond + ` ON CONFLICT DO NOTHING`,
+		`UPDATE device_telemetry_commands SET status = 'cancelled', completed_at = CURRENT_TIMESTAMP WHERE status = 'pending' AND id IN (
+			SELECT r.command_id FROM fleet_task_runs r WHERE r.id IN (SELECT run_id FROM wazuh_agent_jobs WHERE run_id > 0 AND ` + open + ` AND ` + cond + `))`,
+		`DELETE FROM wazuh_enrolments WHERE ` + cond,
+		`UPDATE wazuh_agent_jobs SET state = 'failed', code = '` + reason + `', message = ''
+			WHERE ` + open + ` AND ` + cond,
+	}
+}
+
+// wazuhDeviceRekeyed are the statements for a device whose signing key an
+// admin replaced ($1 its id): its install's key was sealed for the old
+// key's device.
+var wazuhDeviceRekeyed = wazuhJobsEnd("device_rekeyed", `device_id = $1`)
+
 // wazuhDeviceDeleted are the statements for a deleted device ($1 its id).
-var wazuhDeviceDeleted = []string{
+var wazuhDeviceDeleted = append(wazuhJobsEnd("device_deleted", `device_id = $1`), []string{
 	wazuhEndLinks + `device_id = $1`,
 	`DELETE FROM wazuh_device_state WHERE device_id = $1`,
 	wazuhKeptValues + `device_id = $1`,
 	`UPDATE wazuh_agents SET registered_device_id = '', rev = rev + 1 WHERE registered_device_id = $1`,
 	`UPDATE wazuh_agents SET reported_device_id = '', rev = rev + 1 WHERE reported_device_id = $1`,
 	`DELETE FROM wazuh_link_suggestions WHERE device_id = $1`,
+	`DELETE FROM wazuh_registrations WHERE device_id = $1`,
 	`DELETE FROM wazuh_alerts WHERE device_id = $1`,
-}
+}...)
 
 // wazuhDeviceRenamed are the statements for a changed id ($1 the new id,
-// $2 the old one).
-var wazuhDeviceRenamed = []string{
+// $2 the old one). The key of an install is sealed for the old id: the
+// install ends.
+// The new id is named in the condition too: PostgreSQL types every
+// parameter a statement is sent.
+var wazuhDeviceRenamed = append(wazuhJobsEnd("device_changed", `device_id = $2 AND CAST($1 AS TEXT) <> ''`), []string{
+	`DELETE FROM wazuh_agent_jobs WHERE device_id = $1`,
+	`UPDATE wazuh_agent_jobs SET device_id = $1 WHERE device_id = $2`,
+	`UPDATE wazuh_registrations SET device_id = $1 WHERE device_id = $2`,
 	`UPDATE wazuh_agents SET device_id = $1, rev = rev + 1 WHERE device_id = $2`,
 	`UPDATE wazuh_device_state SET device_id = $1 WHERE device_id = $2`,
 	`UPDATE wazuh_agents SET registered_device_id = $1, rev = rev + 1 WHERE registered_device_id = $2`,
@@ -64,7 +108,7 @@ var wazuhDeviceRenamed = []string{
 	`DELETE FROM wazuh_link_suggestions WHERE device_id = $1`,
 	`UPDATE wazuh_link_suggestions SET device_id = $1 WHERE device_id = $2`,
 	`UPDATE wazuh_alerts SET device_id = $1 WHERE device_id = $2`,
-}
+}...)
 
 // wazuhKeptValues are the values of the device fields Wazuh connections
 // keep (console/devicefields, kept_by 'wazuh:<connection>'): a device
@@ -83,29 +127,29 @@ const (
 
 // wazuhDeviceMoved ends the links of a device whose organization changed,
 // clears its kept values and open suggestions, removes its alerts of
-// organizations' connections and gives those of server-wide connections
-// its organization now ($1 its id; org_devices holds the new organization
-// or none when the statements run).
-var wazuhDeviceMoved = []string{
+// organizations' connections, gives those of server-wide connections its
+// organization now, and ends its install ($1 its id; org_devices holds
+// the new organization or none when the statements run).
+var wazuhDeviceMoved = append([]string{
 	wazuhEndLinks + `device_id = $1`,
 	`DELETE FROM wazuh_device_state WHERE device_id = $1`,
 	wazuhKeptValues + `device_id = $1`,
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id = $1`,
 	`DELETE FROM wazuh_alerts WHERE ` + wazuhOrgAlerts + `device_id = $1`,
 	`UPDATE wazuh_alerts SET org_id = (SELECT MIN(org_id) FROM org_devices WHERE device_id = $1) WHERE ` + wazuhServerAlerts + `device_id = $1`,
-}
+}, wazuhJobsEnd("device_moved", `device_id = $1`)...)
 
 // wazuhOrgDevicesMoved ends the links of an organization's devices and
 // clears their kept values ($1 the organization), before the
 // organization lets them go.
-var wazuhOrgDevicesMoved = []string{
+var wazuhOrgDevicesMoved = append([]string{
 	wazuhEndLinks + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	`DELETE FROM wazuh_device_state WHERE device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	wazuhKeptValues + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	`DELETE FROM wazuh_alerts WHERE ` + wazuhOrgAlerts + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	`UPDATE wazuh_alerts SET org_id = NULL WHERE ` + wazuhServerAlerts + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
-}
+}, wazuhJobsEnd("device_moved", `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`)...)
 
 // sqliteWazuh runs statements in a SQLite transaction; a missing table
 // is no error.

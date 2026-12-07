@@ -20,7 +20,7 @@ package wazuh
 //	DELETE /api/integrations/wazuh/connections/{id}/fields                 stop keeping them: values cleared, definitions stay
 //	GET    /api/devices/{id}/wazuh                                         the device's linked agents and its agent's state per connection
 //	POST   /api/devices/{id}/wazuh/agent                                   install the Wazuh agent on the device through a connection
-//	                                                                       {connection_id, manager_address?, manager_port?, manage_existing?}
+//	                                                                       {connection_id, manager_address?, manager_port?}
 //
 // Installing needs device.security_view and org.manage_devices, the
 // permission of every fleet task: it registers an agent in Wazuh and
@@ -449,13 +449,12 @@ func (h *handlers) installAgent(w http.ResponseWriter, r *http.Request) {
 		ConnectionID   string `json:"connection_id"`
 		ManagerAddress string `json:"manager_address"`
 		ManagerPort    int    `json:"manager_port"`
-		ManageExisting bool   `json:"manage_existing"`
 	}
 	if !h.body(w, r, &in) {
 		return
 	}
 	req := core.InstallRequest{ConnectionID: strings.TrimSpace(in.ConnectionID), DeviceID: id, Account: by(r),
-		ManagerAddress: strings.TrimSpace(in.ManagerAddress), ManagerPort: in.ManagerPort, ManageExisting: in.ManageExisting}
+		ManagerAddress: strings.TrimSpace(in.ManagerAddress), ManagerPort: in.ManagerPort}
 	if h.d.Mail != nil {
 		req.PublicURL = h.d.Mail.GetPanelBaseURL()
 	}

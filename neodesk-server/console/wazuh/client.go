@@ -53,6 +53,8 @@ type Client interface {
 	AgentKey(ctx context.Context, id, name string) (*Registration, error)
 	// AssignAgentGroup puts an agent into a group.
 	AssignAgentGroup(ctx context.Context, id, group string) error
+	// RemoveAgent deletes an agent in Wazuh, whatever its state and age.
+	RemoveAgent(ctx context.Context, id string) error
 
 	// IngestEvents submits a batch and identifies the lines Wazuh could
 	// not accept. reserve is called for every POST that uses the event
@@ -613,6 +615,9 @@ type Registration struct {
 	ID   string
 	Name string
 	Key  string
+	// RegisteredMS is Wazuh's registration time, read back after the
+	// registration
+	RegisteredMS int64
 }
 
 // ErrAgentNameTaken is a registration under a name Wazuh has already.
