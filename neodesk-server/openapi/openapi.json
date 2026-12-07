@@ -119297,6 +119297,10 @@
       ],
       "description": "Only while the device is isolated: pending until it confirms, may_have_rolled_back when it never confirmed and went silent"
      },
+     "response_state_unreadable": {
+      "type": "boolean",
+      "description": "Only when true, in the answer for one device: the server couldn't read the device's block and isolation, so the console refuses its tools for it"
+     },
      "blocked": {
       "type": "string",
       "description": "Only when set: device_revoked or device_blocked, the ID is on the blocklist"
@@ -123560,6 +123564,10 @@
        "may_have_rolled_back"
       ],
       "description": "Only while the device is isolated: pending until it confirms, may_have_rolled_back when it never confirmed and went silent"
+     },
+     "response_state_unreadable": {
+      "type": "boolean",
+      "description": "Only when true, in the answer for one device: the server couldn't read the device's block and isolation, so the console refuses its tools for it"
      },
      "blocked": {
       "type": "string",

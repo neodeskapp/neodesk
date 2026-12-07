@@ -35,8 +35,10 @@ export const ResponseAction = v.object({
 	message: v.optional(v.string(), ''),
 	revision: v.optional(v.number(), 0),
 	requested_by: v.optional(v.string(), ''),
-	requested_at: v.optional(v.string(), ''),
-	finished_at: v.optional(v.string(), '')
+	requested_at: v.optional(v.nullable(v.string()), null),
+	expires_at: v.optional(v.nullable(v.string()), null),
+	shown_at: v.optional(v.nullable(v.string()), null),
+	finished_at: v.optional(v.nullable(v.string()), null)
 });
 export type ResponseAction = v.InferOutput<typeof ResponseAction>;
 
@@ -51,12 +53,12 @@ export const ResponseView = v.object({
 	}),
 	state: v.object({
 		blocked: v.optional(v.boolean(), false),
-		blocked_since: v.optional(v.string(), ''),
+		blocked_since: v.optional(v.nullable(v.string()), null),
 		blocked_by: v.optional(v.string(), ''),
 		block_on_device: v.optional(v.string(), ''),
 		isolated: v.optional(v.boolean(), false),
-		isolated_since: v.optional(v.string(), ''),
-		isolated_until: v.optional(v.string(), ''),
+		isolated_since: v.optional(v.nullable(v.string()), null),
+		isolated_until: v.optional(v.nullable(v.string()), null),
 		isolated_by: v.optional(v.string(), ''),
 		isolation: v.optional(v.string(), 'none')
 	}),

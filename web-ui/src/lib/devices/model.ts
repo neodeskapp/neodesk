@@ -50,6 +50,21 @@ export function stateLabelKey(state: DeviceState): string {
 	return `status.${state}`;
 }
 
+/**
+ * The response actions in force, as marks next to the state: new sessions
+ * blocked, and the isolation (pending until the device confirms it, "may
+ * have rolled back" for one it never confirmed and went silent).
+ */
+export function responseMarks(d: DeviceLike): { tone: string; key: string }[] {
+	const marks: { tone: string; key: string }[] = [];
+	if (d.response_isolation === 'isolated') marks.push({ tone: 'danger', key: 'devices.mark_isolated' });
+	else if (d.response_isolation === 'pending') marks.push({ tone: 'waiting', key: 'devices.mark_isolation_pending' });
+	else if (d.response_isolation === 'may_have_rolled_back')
+		marks.push({ tone: 'warning', key: 'devices.mark_rolled_back' });
+	if (d.response_blocked) marks.push({ tone: 'warning', key: 'devices.mark_blocked' });
+	return marks;
+}
+
 /** The name the list shows: display name, else host name, else the note */
 export function deviceName(d: DeviceLike): string {
 	return String(d.display_name || d.hostname || d.note || '').trim();

@@ -56,7 +56,7 @@
 		return by === FOUND_ON_DEVICE || by === '' ? t('device_response.found_on_device') : by;
 	}
 
-	function when(at: string): string {
+	function when(at: string | null): string {
 		return at ? formatDateTime(at) : '';
 	}
 
