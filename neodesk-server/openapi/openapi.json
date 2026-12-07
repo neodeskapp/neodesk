@@ -99990,6 +99990,10 @@
             }
            }
           },
+          "allow_version": {
+           "type": "string",
+           "description": "The version of the allow list the server would send now; empty when it can't build one. The device reports the version in force in state.report.allow_version"
+          },
           "protected": {
            "type": "array",
            "items": {
@@ -119299,7 +119303,7 @@
      },
      "response_state_unreadable": {
       "type": "boolean",
-      "description": "Only when true, in the answer for one device: the server couldn't read the device's block and isolation, so the console refuses its tools for it"
+      "description": "Only when true: the server couldn't read the block and isolation (of this device, or of every device in a list), so the device may be blocked or isolated, and the console refuses its tools"
      },
      "blocked": {
       "type": "string",
@@ -123567,7 +123571,7 @@
      },
      "response_state_unreadable": {
       "type": "boolean",
-      "description": "Only when true, in the answer for one device: the server couldn't read the device's block and isolation, so the console refuses its tools for it"
+      "description": "Only when true: the server couldn't read the block and isolation (of this device, or of every device in a list), so the device may be blocked or isolated, and the console refuses its tools"
      },
      "blocked": {
       "type": "string",

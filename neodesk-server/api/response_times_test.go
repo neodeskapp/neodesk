@@ -88,3 +88,18 @@ func TestConfirmedIsolationStaysIsolatedInTheView(t *testing.T) {
 		t.Fatalf("unconfirmed isolation of a quiet device: %s", v)
 	}
 }
+
+// The view carries the version of the allow list the server would send
+// now, which the console compares with the version the device reports.
+func TestResponseViewCarriesTheAllowVersion(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	_, view := callResponse(t, d.srv, http.MethodGet, d.id, "super_admin", "", nil)
+	_, want, err := d.srv.responseAllowList(d.id)
+	if err != nil || len(want) != 64 || view["allow_version"] != want {
+		t.Fatalf("allow_version %v, want %q (%v)", view["allow_version"], want, err)
+	}
+	d.srv.SetResponseEndpoints(nil)
+	if _, view = callResponse(t, d.srv, http.MethodGet, d.id, "super_admin", "", nil); view["allow_version"] != "" {
+		t.Fatalf("allow_version without endpoints: %v", view["allow_version"])
+	}
+}

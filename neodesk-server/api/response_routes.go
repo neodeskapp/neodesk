@@ -327,16 +327,16 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 	}
 	// What an isolation leaves open, for the confirmation: the list the
 	// device would get, as this request reached the server
-	allow, _, err := s.responseAllowList(id)
+	allow, allowVersion, err := s.responseAllowList(id)
 	if allow == nil || err != nil {
-		allow = []allowEntry{}
+		allow, allowVersion = []allowEntry{}, ""
 	}
 	protected := s.protectedReasons(r.Context(), peer)
 	if protected == nil {
 		protected = []string{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"device_id": id, "capabilities": s.responseCapabilities(id),
-		"state": state, "allow": allow, "protected": protected, "actions": list,
+		"state": state, "allow": allow, "allow_version": allowVersion, "protected": protected, "actions": list,
 		"rollback_minutes": int(ResponseRollbackWindow / time.Minute)})
 }
 
