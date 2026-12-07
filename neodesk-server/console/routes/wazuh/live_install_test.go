@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -44,6 +45,9 @@ func TestLiveAgentInstall(t *testing.T) {
 	api.Fallback = func(c routetest.Call) routetest.Reply {
 		if c.Target == "/api/peers/"+device {
 			return routetest.Reply{Status: 200, Body: `{"id":"` + device + `","hostname":"nd-install-01"}`}
+		}
+		if c.Target == "/api/peers/990000012" {
+			return routetest.Reply{Status: 200, Body: `{"id":"990000012","hostname":"nd-install-02"}`}
 		}
 		return routetest.Reply{Status: 404, Body: `{"error":"not found"}`}
 	}
@@ -212,8 +216,20 @@ func TestLiveAgentInstall(t *testing.T) {
 	if one.DeviceID != device || one.LinkKind != core.LinkReported && one.LinkKind != core.LinkRegistered {
 		t.Errorf("the registered agent: %+v", one)
 	}
-	if got := auditActions(w, "wazuh_agent_install"); len(got) != 2 {
-		t.Errorf("audit: %q", got)
+	// Attempts Wazuh answered 502 right after the setup end as failed
+	// installs of their own: one request and its confirmation are the
+	// install that went through
+	requested, confirmed := 0, 0
+	for _, row := range auditActions(w, "wazuh_agent_install") {
+		switch {
+		case strings.HasPrefix(row, "wazuh_agent_install_requested|"):
+			requested++
+		case strings.Contains(row, "run "+strconv.FormatInt(out.AgentState.RunID, 10)+": installed"):
+			confirmed++
+		}
+	}
+	if requested != 1 || confirmed != 1 {
+		t.Errorf("audit: %q", auditActions(w, "wazuh_agent_install"))
 	}
 	for _, row := range w.AuditRows() {
 		if strings.Contains(row, key) {
@@ -238,6 +254,7 @@ func TestLiveAgentInstall(t *testing.T) {
 			wz.api("DELETE", "/agents?agents_list="+agent2+"&status=all&older_than=0s", nil)
 		}
 	})
+	listed.Data.Items = nil
 	_ = json.Unmarshal(wz.api("GET", "/agents?name="+name2+"&select=id", nil), &listed)
 	if agent2 == "" || len(listed.Data.Items) != 1 {
 		t.Fatalf("second install: %+v, Wazuh %+v", out2.AgentState, listed.Data.Items)
@@ -251,6 +268,7 @@ func TestLiveAgentInstall(t *testing.T) {
 		t.Error("a cancelled install still hands out its key")
 	}
 	for deadline := time.Now().Add(time.Minute); ; time.Sleep(2 * time.Second) {
+		listed.Data.Items = nil
 		_ = json.Unmarshal(wz.api("GET", "/agents?name="+name2+"&select=id", nil), &listed)
 		if len(listed.Data.Items) == 0 {
 			agent2 = ""
