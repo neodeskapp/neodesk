@@ -96,6 +96,11 @@ func TestAlertCountsByLevelFollowTheDeviceScope(t *testing.T) {
 		t.Errorf("device summary: %+v, want %+v", device.Agents, want)
 	}
 
+	// Recorded, so the schema test covers the device answer with imported
+	// alerts and the counts route
+	recordAnswer(t, "device-wazuh-alerts", "GET", "/api/devices/PC3/wazuh", viewer.Do("GET", "/api/devices/PC3/wazuh", "").Body)
+	recordAnswer(t, "alert-levels", "GET", "/api/integrations/wazuh/alert-levels", viewer.Do("GET", "/api/integrations/wazuh/alert-levels", "").Body)
+
 	var levels core.AlertLevels
 	data(t, viewer.Do("GET", "/api/integrations/wazuh/alert-levels", ""), &levels)
 	if levels != want.AlertLevels {
