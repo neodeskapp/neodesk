@@ -21,9 +21,9 @@ import (
 // Whose alerts. Several managers can write into one indexer, each with
 // its own agent ids and alert ids, so the reader asks only for its own
 // manager's alerts (W73): by cluster.name when the manager is a cluster,
-// by manager.name otherwise, the names the API reports (kept by the
-// connection test and the agent sync). Until a name is known it reads
-// nothing.
+// by manager.name otherwise, with the connection's state manager, which
+// the connection test and the agent sync keep. Until it is known the
+// reader reads nothing; another one starts a new feed.
 //
 // What it covers. The main walk reads wazuh-alerts-* in the order time,
 // manager, alert id with search_after, from where the feed starts (the
@@ -202,13 +202,18 @@ func alertImportOn(c *Connection) bool {
 }
 
 // alertSource is the manager or the cluster whose alerts the connection
-// reads (W73): the cluster's name when its manager is a cluster, the
-// manager's name otherwise; neither before the connection was tested.
+// reads (W73): the connection's state manager (state_manager.go, kept by
+// the connection test and the agent sync), which is the cluster's name
+// when the manager is a cluster and the manager's name otherwise; neither
+// before it is known.
 func alertSource(c *Connection) (manager, cluster string) {
-	if c.ClusterName != "" {
-		return "", c.ClusterName
+	switch {
+	case c.StateManager == "":
+		return "", ""
+	case c.ClusterName != "" && c.ClusterName == c.StateManager:
+		return "", c.StateManager
 	}
-	return c.ManagerName, ""
+	return c.StateManager, ""
 }
 
 // The reasons the reader reads nothing.
@@ -278,7 +283,7 @@ func (s *Service) PollAlertsNow(ctx context.Context, connID string) (*AlertPollR
 	dbCtx, cancelDB := context.WithTimeout(base, alertPollDeadline)
 	defer cancelDB()
 	started := s.o.Now()
-	run := &syncRun{connID: c.ID, gen: c.InventoryGen, token: token, kind: SyncAlerts}
+	run := &syncRun{connID: c.ID, gen: c.InventoryGen, token: token, kind: SyncAlerts, db: s.o.DB}
 	res := s.pollAlerts(wazuhCtx, dbCtx, c, run, &requests)
 	res.Requests = int(atomic.LoadInt64(&requests))
 	res.DurationMS = s.o.Now().Sub(started).Milliseconds()

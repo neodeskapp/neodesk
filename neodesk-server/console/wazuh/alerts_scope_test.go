@@ -107,22 +107,23 @@ func TestAlertSweepsCoverTheReach(t *testing.T) {
 // The reader asks only for its own manager's alerts (W73): several
 // managers write into one indexer, each with an agent 001 and its own
 // alert ids. A single manager is asked for by manager.name, a cluster by
-// cluster.name; a connection whose manager's name isn't known reads
-// nothing and says so; the agent sync keeps the name current.
+// cluster.name, both by the connection's state manager; a connection
+// whose state manager isn't known reads nothing and says so; when the
+// agent sync finds another manager, the alerts start a new feed.
 func TestAlertReadsOnlyItsOwnManager(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		af := newAlertFleet(t, db, ScopeServer, "")
 		af.idx.clusters = map[string]string{"master": "", "elsewhere": ""}
-		af.exec(`UPDATE wazuh_connections SET cluster_name = '', manager_name = '' WHERE id = ?`, af.c.ID)
+		af.exec(`UPDATE wazuh_connections SET cluster_name = '', state_manager = '' WHERE id = ?`, af.c.ID)
 		af.switchOn(0)
 		if res := af.poll(); res.NotReading != noManagerName || res.Requests != 0 {
-			t.Fatalf("without a manager name: %+v", res)
+			t.Fatalf("without a manager: %+v", res)
 		}
 		if st := af.state(); st.State != "no_manager" {
 			t.Fatalf("state: %+v", st)
 		}
 		// One manager
-		af.exec(`UPDATE wazuh_connections SET manager_name = 'master' WHERE id = ?`, af.c.ID)
+		af.exec(`UPDATE wazuh_connections SET state_manager = 'master' WHERE id = ?`, af.c.ID)
 		t0 := af.now
 		af.idx.add(alertDoc(t0.Add(time.Second), "master", "1.1", "001", 10, "5760"),
 			alertDoc(t0.Add(time.Second), "elsewhere", "1.1", "001", 10, "5760"))
@@ -134,9 +135,9 @@ func TestAlertReadsOnlyItsOwnManager(t *testing.T) {
 		}
 		// A cluster: its nodes' alerts, not another cluster's
 		af.idx.clusters = map[string]string{"master": "wazuh-test", "worker": "wazuh-test", "elsewhere": "other"}
-		af.exec(`UPDATE wazuh_connections SET cluster_name = 'wazuh-test' WHERE id = ?`, af.c.ID)
+		af.exec(`UPDATE wazuh_connections SET cluster_name = 'wazuh-test', state_manager = 'wazuh-test' WHERE id = ?`, af.c.ID)
 		af.idx.add(alertDoc(t0.Add(2*time.Second), "worker", "1.2", "001", 10, "5712"),
-			alertDoc(t0.Add(2*time.Second), "elsewhere", "1.2", "001", 10, "5760"))
+			alertDoc(t0.Add(2*time.Second), "elsewhere", "1.2", "001", 10, "5712"))
 		if res := af.poll(); res.New != 1 {
 			t.Fatalf("cluster: %+v", res)
 		}
@@ -145,13 +146,18 @@ func TestAlertReadsOnlyItsOwnManager(t *testing.T) {
 				t.Fatalf("a query for every manager: %+v", q)
 			}
 		}
-		// The agent sync reads the names again
-		af.fakes[af.c.ID].info = Info{Hostname: "wazuh.manager"}
+		// The agent sync finds another manager: a new feed
+		var before int64
+		_ = db.QueryRow(t.Context(), `SELECT alert_feed FROM wazuh_connections WHERE id = ?`, af.c.ID).Scan(&before)
+		af.fakes[af.c.ID].info = &Info{Hostname: "wazuh.manager", Version: V(4, 14, 11), Cluster: Cluster{Known: true}}
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
 			t.Fatal(err)
 		}
-		if c, _ := af.s.Connection(t.Context(), af.c.ID); c.ManagerName != "wazuh.manager" || c.ClusterName != "" {
-			t.Fatalf("after the agent sync: %q %q", c.ManagerName, c.ClusterName)
+		c, _ := af.s.Connection(t.Context(), af.c.ID)
+		var after int64
+		_ = db.QueryRow(t.Context(), `SELECT alert_feed FROM wazuh_connections WHERE id = ?`, af.c.ID).Scan(&after)
+		if c.StateManager != "wazuh.manager" || c.ClusterName != "" || after != before+1 {
+			t.Fatalf("after the agent sync: %q %q, feed %d after %d", c.StateManager, c.ClusterName, after, before)
 		}
 	})
 }

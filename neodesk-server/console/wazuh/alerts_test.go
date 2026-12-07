@@ -158,11 +158,12 @@ func newAlertFleet(t *testing.T, db *store.DB, scope, org string) *alertFleet {
 	}
 	fl.fakes[c.ID] = newFakeAgents()
 	// A tested connection of the cluster wazuh-test, whose nodes write
-	// as master, worker and worker-1
-	if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET cluster_name = 'wazuh-test', manager_name = 'master' WHERE id = ?`, c.ID); err != nil {
+	// as master, worker and worker-1; the agent sync keeps it so
+	if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET cluster_name = 'wazuh-test', state_manager = 'wazuh-test' WHERE id = ?`, c.ID); err != nil {
 		t.Fatal(err)
 	}
-	c.ClusterName, c.ManagerName = "wazuh-test", "master"
+	c.ClusterName, c.StateManager = "wazuh-test", "wazuh-test"
+	fl.fakes[c.ID].info = &Info{Hostname: "master", Version: V(4, 14, 11), Cluster: Cluster{Known: true, Enabled: true, Running: true, Name: "wazuh-test", Node: "master"}}
 	idx := &fakeIndexer{fakeAgents: fl.fakes[c.ID], hidden: map[string]bool{}, tooLarge: map[string]AlertShape{}, cluster: "wazuh-test",
 		clusters: map[string]string{}}
 	af := &alertFleet{fleet: fl, c: c, idx: idx, raiser: &fakeRaiser{}}
