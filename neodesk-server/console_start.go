@@ -155,6 +155,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	apiSrv.SetResponseAudit(func(e api.ResponseAuditEvent) {
 		srv.DeviceAuditEvent(e.Actor, e.DeviceID, e.Action, e.Details, e.IP)
 	})
+	apiSrv.SetResponseEndAudit(func(e api.ResponseEndEvent) {
+		srv.DeviceAuditEnded(e.DeviceID, e.Action, e.Details)
+	})
 	// A computer that joins with an enrollment token gets the token's
 	// device field presets, which the console keeps
 	apiSrv.SetEnrollmentPresets(func(e api.EnrollmentPresets) {
@@ -201,6 +204,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
 		apiSrv.SetResponseAudit(nil)
+		apiSrv.SetResponseEndAudit(nil)
 		apiSrv.SetResponseEndpoints(nil)
 		apiSrv.SetFleetPermission(nil)
 		apiSrv.SetEnrollmentPresets(nil)

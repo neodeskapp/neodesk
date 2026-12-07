@@ -99835,7 +99835,7 @@
       }
      }
     },
-    "x-permission": "device.respond or device.isolate",
+    "x-permission": "device.view, and device.respond or device.isolate for the action",
     "security": [
      {
       "serverApiKey": []

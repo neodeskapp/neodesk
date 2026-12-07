@@ -7,9 +7,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"strings"
 	"sync"
 )
@@ -27,6 +29,11 @@ func recordAudit(srv *Server) *auditRecorder {
 		rec.mu.Lock()
 		defer rec.mu.Unlock()
 		rec.entries = append(rec.entries, e)
+	})
+	srv.SetResponseEndAudit(func(e ResponseEndEvent) {
+		rec.mu.Lock()
+		defer rec.mu.Unlock()
+		rec.entries = append(rec.entries, ResponseAuditEvent{DeviceID: e.DeviceID, Action: e.Action, Details: e.Details})
 	})
 	return rec
 }
@@ -59,7 +66,7 @@ func callResponse(t *testing.T, srv *Server, method, deviceID, role, orgID strin
 	if method == http.MethodGet {
 		srv.requirePermission(auth.PermDeviceView, srv.handleGetPeerResponse)(rec, req)
 	} else {
-		srv.requireAnyPermission([]string{auth.PermDeviceRespond, auth.PermDeviceIsolate}, srv.handlePostPeerResponse)(rec, req)
+		srv.requirePermission(auth.PermDeviceView, srv.handlePostPeerResponse)(rec, req)
 	}
 	var out map[string]any
 	_ = json.Unmarshal(rec.Body.Bytes(), &out)
@@ -80,9 +87,12 @@ func TestResponseRoutesNeedTheirPermission(t *testing.T) {
 	if code, _ := callResponse(t, d.srv, http.MethodPost, d.id, auth.RoleOperator, "", map[string]any{"action": "isolate"}); code != http.StatusForbidden {
 		t.Fatalf("isolate with device.respond only: %d, want 403", code)
 	}
-	if n := len(audited.of("device_response_requested")); n != 0 {
-		t.Fatalf("%d audit entries for refused requests", n)
+	// Both refusals are in the audit log, with why
+	if refused := audited.of("device_response_requested"); len(refused) != 2 || !strings.Contains(refused[0].Details, "status=refused") ||
+		!strings.Contains(refused[1].Details, "reason=permission") {
+		t.Fatalf("audit entries for refused requests %+v", refused)
 	}
+	audited.entries = nil
 	code, out := callResponse(t, d.srv, http.MethodPost, d.id, auth.RoleOperator, "", map[string]any{"action": "lock_screen"})
 	if code != http.StatusAccepted {
 		t.Fatalf("lock with device.respond: %d %v", code, out)
@@ -162,7 +172,8 @@ func TestIsolatingAProtectedHostNeedsTheOverride(t *testing.T) {
 		t.Fatalf("isolate with the override: %d %v", code, out)
 	}
 	entries := audited.of("device_response_requested")
-	if len(entries) != 1 || !strings.Contains(entries[0].Details, "override_protected=true") {
+	if len(entries) != 2 || !strings.Contains(entries[0].Details, "reason=protected_host") ||
+		!strings.Contains(entries[1].Details, "override_protected=wazuh_manager") {
 		t.Fatalf("audit entries %+v", entries)
 	}
 }
@@ -256,5 +267,31 @@ func TestWorkflowMessageNeedsDeviceRespond(t *testing.T) {
 	}
 	if n := len(commandsNamed(t, d.srv.db, d.id, "response.message")); n != 0 {
 		t.Fatalf("%d messages reached the device for an account that may not send them", n)
+	}
+}
+
+// A block of a device that enforces nothing itself is done on the server
+// and ends like every action: an end entry and an event.
+func TestServerOnlyBlockEndsWithItsEntry(t *testing.T) {
+	d := newResponseDevice(t)
+	audited := recordAudit(d.srv)
+	bus := events.NewBus()
+	d.srv.SetEventBus(bus)
+	sub := bus.Subscribe(events.EventDeviceResponse)
+	a, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions})
+	if err != nil || a.Status != db.ResponseDone || a.Code != "server_only" {
+		t.Fatalf("block %+v (%v)", a, err)
+	}
+	ended := audited.of("device_response_finished")
+	if len(ended) != 1 || !strings.Contains(ended[0].Details, "code=server_only") {
+		t.Fatalf("end entries %+v", ended)
+	}
+	select {
+	case ev := <-sub.Ch:
+		if ev.Data["phase"] != "finished" || ev.Data["action"] != db.ResponseBlockSessions || ev.Data["device_id"] != d.id {
+			t.Fatalf("event %+v", ev.Data)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("no event on the bus")
 	}
 }

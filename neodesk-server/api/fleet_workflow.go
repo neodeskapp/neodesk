@@ -764,16 +764,20 @@ func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
 				cannot = append(cannot, device)
 				continue
 			}
-			action, err := s.IssueResponse(ResponseRequest{DeviceID: device, Kind: db.ResponseMessage, By: actor,
+			action, err := s.IssueResponse(ResponseRequest{DeviceID: device, Kind: db.ResponseMessage, By: account,
 				Title: title, Text: text})
 			if err != nil {
 				cannot = append(cannot, device)
 				continue
 			}
 			shown++
-			s.responseAudit(ResponseAuditEvent{Actor: actor, DeviceID: device, Action: "device_response_requested",
-				Details: auditLine("Response action message on "+device+" requested", "action=message",
-					"action_id="+action.ActionID, "status="+action.Status, "workflow="+name)})
+			fields := []string{"action=message", "action_id=" + action.ActionID, "status=" + action.Status, "workflow=" + name}
+			if strings.HasPrefix(actor, fleetSchedulePrefix) {
+				fields = append(fields, "run=scheduled")
+			}
+			s.responseAudit(ResponseAuditEvent{Actor: account, DeviceID: device, Action: "device_response_requested",
+				Details: auditLine("Response action message on "+device+" requested", fields...)})
+			s.publishResponse("requested", device, db.ResponseMessage, action.ActionID, action.Status, "")
 		}
 		if shown > 0 {
 			p.say(0, "%s: the message is shown on %d devices", n.step, shown)

@@ -1026,6 +1026,17 @@ func (s *Server) DeviceAuditEvent(actor, deviceID, action, details, ip string) {
 	}
 }
 
+// DeviceAuditEnded writes an audit entry about a device that no account
+// made (api.SetResponseEndAudit): a device's answer, an expiry.
+func (s *Server) DeviceAuditEnded(deviceID, action, details string) {
+	if s.deps.Audit == nil {
+		return
+	}
+	if err := s.deps.Audit.ForDevice(deviceID).Write(context.Background(), 0, action, details, ""); err != nil {
+		logging.Logf("console", "WARN: audit entry %s of device %s: %v", action, deviceID, err)
+	}
+}
+
 // ApplyEnrollmentPresets gives a device that joined with an enrollment
 // token the token's device field presets, for the fields without a value
 // on the device (devicefields.Service.ApplyPresets), with one audit entry

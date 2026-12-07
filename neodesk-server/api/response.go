@@ -149,8 +149,9 @@ type responseRuntime struct {
 	// endpoints gives the server's public endpoints (SetResponseEndpoints)
 	endpoints atomic.Pointer[func() (ResponseEndpoints, bool)]
 	// adopted counts the states taken from devices' reports
-	adopted atomic.Int64
-	audit   atomic.Pointer[func(ResponseAuditEvent)]
+	adopted  atomic.Int64
+	audit    atomic.Pointer[func(ResponseAuditEvent)]
+	endAudit atomic.Pointer[func(ResponseEndEvent)]
 }
 
 // responseKeyFP is the fingerprint of a device's signing key the commands
@@ -393,11 +394,15 @@ func (s *Server) issueResponseState(action *db.ResponseAction, req ResponseReque
 			return err
 		}
 		action.Revision = st.Revision
-		if !s.responseStateTaker(req.DeviceID) {
-			action.Status, action.FinishedAt = db.ResponseDone, stamp
-			action.Code = "server_only"
+		if err := store.CreateResponseAction(action); err != nil {
+			return err
 		}
-		return store.CreateResponseAction(action)
+		// A device that doesn't take the state has nothing to report: the
+		// server alone holds it, and the action ends now
+		if !s.responseStateTaker(req.DeviceID) {
+			s.finishResponse(action, db.ResponseDone, "server_only", "", "")
+		}
+		return nil
 	}
 	return ErrResponseRetrySave
 }
@@ -832,6 +837,7 @@ func (s *Server) responseAdopted(deviceID string, st *db.ResponseState) {
 	s.response.adopted.Add(1)
 	log.Printf("[response] state of %s taken from the device: blocked %t, isolated %t, revision %d",
 		deviceID, st.Blocked, st.Isolated, st.Revision)
+	s.auditResponseAdopted(deviceID, st)
 }
 
 // releasedOnDevice takes back on the server an isolation the device says

@@ -14,13 +14,14 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
 
 // The routes of the response actions (docs/device-response.md):
 //
 //	GET  /api/peers/{id}/response  what the device can do, its state and
 //	                               its recent actions (device.view)
-//	POST /api/peers/{id}/response  take one action: device.respond, or
+//	POST /api/peers/{id}/response  take one action (device.view to reach it, every refusal audited): device.respond, or
 //	                               device.isolate for isolate and release
 
 // responseRouteActions are the actions the POST route takes, by their
@@ -269,6 +270,7 @@ func (s *Server) handlePostPeerResponse(w http.ResponseWriter, r *http.Request) 
 		perm = auth.PermDeviceIsolate
 	}
 	if !s.permitted(w, r, perm) {
+		s.auditRefused(r, id, kind, "permission")
 		return
 	}
 	peer, err := s.db.GetPeer(id)
@@ -276,6 +278,7 @@ func (s *Server) handlePostPeerResponse(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "device_not_found"})
 		return
 	}
+	var protected []string
 	req := ResponseRequest{DeviceID: id, Kind: kind, By: s.eventActor(r), Title: body.Title, Text: body.Text,
 		WaitSeconds: body.WaitSeconds, Override: body.Override && kind == db.ResponseIsolate}
 	if body.DurationMinutes != 0 {
@@ -287,15 +290,44 @@ func (s *Server) handlePostPeerResponse(w http.ResponseWriter, r *http.Request) 
 	}
 	// NeoDesk's own host and a Wazuh manager's are isolated only on purpose
 	if kind == db.ResponseIsolate {
-		if reasons := s.protectedReasons(r.Context(), peer); len(reasons) > 0 && !body.Override {
+		reasons := s.protectedReasons(r.Context(), peer)
+		if len(reasons) > 0 && !body.Override {
+			s.auditRefused(r, id, kind, "protected_host")
 			writeJSON(w, http.StatusConflict, map[string]any{"error": "protected_host", "reasons": reasons})
 			return
 		}
+		// The override counts only where there is something to override
+		req.Override = len(reasons) > 0
+		protected = reasons
 	}
 	action, err := s.IssueResponse(req)
 	var capErr *ResponseCapabilityError
 	var invalid *ResponseInvalidError
+	if err != nil {
+		reason := "failed"
+		switch {
+		case errors.As(err, &capErr):
+			reason = "capability_missing"
+		case errors.As(err, &invalid):
+			reason = "invalid_" + invalid.Field
+		case errors.Is(err, ErrResponseNoChange):
+			reason = "no_change"
+		case errors.Is(err, ErrResponseTooMany):
+			reason = "too_many_open"
+		case errors.Is(err, ErrResponseServerAddress):
+			reason = "server_address_unknown"
+		case errors.Is(err, ErrResponseNoKey):
+			reason = "device_key_missing"
+		}
+		s.auditRefused(r, id, kind, reason)
+	}
 	switch {
+	case errors.Is(err, ErrResponseTooMany):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "too_many_open"})
+		return
+	case errors.Is(err, ErrResponseServerAddress):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "server_address_unknown"})
+		return
 	case errors.As(err, &capErr):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "capability_missing", "capability": capErr.Capability})
 		return
@@ -323,10 +355,11 @@ func (s *Server) handlePostPeerResponse(w http.ResponseWriter, r *http.Request) 
 		fields = append(fields, "until="+req.Until.UTC().Format(time.RFC3339))
 	}
 	if action.Override {
-		fields = append(fields, "override_protected=true")
+		fields = append(fields, "override_protected="+strings.Join(protected, ","))
 	}
 	s.responseAudit(ResponseAuditEvent{Actor: actorFromCtx(r), DeviceID: id, Action: "device_response_requested",
 		Details: auditLine("Response action "+kind+" on "+id+" requested", fields...), IP: s.remoteIP(r)})
+	s.publishResponse("requested", id, kind, action.ActionID, action.Status, action.Code)
 	writeJSON(w, http.StatusAccepted, map[string]any{"action": responseActionView(action),
 		"capabilities": s.responseCapabilities(id)})
 }
@@ -366,8 +399,9 @@ func (s *Server) auditResponseEnded(action *db.ResponseAction) {
 	if action.Revision > 0 {
 		fields = append(fields, "revision="+strconv.FormatInt(action.Revision, 10))
 	}
-	s.responseAudit(ResponseAuditEvent{DeviceID: action.DeviceID, Action: "device_response_finished",
+	s.responseEndAudit(ResponseEndEvent{DeviceID: action.DeviceID, Action: "device_response_finished",
 		Details: auditLine("Response action "+action.Kind+" on "+action.DeviceID+" ended "+action.Status, fields...)})
+	s.publishResponse("finished", action.DeviceID, action.Kind, action.ActionID, action.Status, action.Code)
 }
 
 // auditResponseReleased writes the audit entry of a block or isolation
@@ -377,7 +411,63 @@ func (s *Server) auditResponseReleased(deviceID, part, reason string, revision i
 	if part == db.ResponseBlockSessions {
 		release = db.ResponseAllowSessions
 	}
-	s.responseAudit(ResponseAuditEvent{DeviceID: deviceID, Action: "device_response_finished",
+	s.responseEndAudit(ResponseEndEvent{DeviceID: deviceID, Action: "device_response_finished",
 		Details: auditLine("Response action "+release+" on "+deviceID+" ended done", "action="+release,
 			"status="+db.ResponseDone, "released_by="+reason, "revision="+strconv.FormatInt(revision, 10))})
+	s.publishResponse("finished", deviceID, release, "", db.ResponseDone, reason)
+}
+
+// auditResponseAdopted writes the audit entry of a state the server took
+// from the device's report (adoptReportedState).
+func (s *Server) auditResponseAdopted(deviceID string, st *db.ResponseState) {
+	s.responseEndAudit(ResponseEndEvent{DeviceID: deviceID, Action: "device_response_finished",
+		Details: auditLine("Response state of "+deviceID+" found on the device", "action=found_on_device",
+			"blocked="+strconv.FormatBool(st.Blocked), "isolated="+strconv.FormatBool(st.Isolated),
+			"revision="+strconv.FormatInt(st.Revision, 10))})
+	s.publishResponse("found", deviceID, "found_on_device", "", db.ResponseDone, "")
+}
+
+// auditRefused writes the audit entry of a request the server refused,
+// with why.
+func (s *Server) auditRefused(r *http.Request, deviceID, kind, reason string) {
+	s.responseAudit(ResponseAuditEvent{Actor: actorFromCtx(r), DeviceID: deviceID, Action: "device_response_requested",
+		Details: auditLine("Response action "+kind+" on "+deviceID+" refused", "action="+kind, "status=refused",
+			"reason="+reason), IP: s.remoteIP(r)})
+}
+
+// ResponseEndEvent is the audit entry of an action's end, which no
+// account makes: the device's answer, its expiry, a release by itself.
+type ResponseEndEvent struct {
+	DeviceID string
+	Action   string
+	Details  string
+}
+
+// SetResponseEndAudit names where the end entries go (the console's
+// audit log, about the device, without an account); nil for nowhere.
+func (s *Server) SetResponseEndAudit(fn func(ResponseEndEvent)) {
+	if fn == nil {
+		s.response.endAudit.Store(nil)
+		return
+	}
+	s.response.endAudit.Store(&fn)
+}
+
+func (s *Server) responseEndAudit(e ResponseEndEvent) {
+	if fn := s.response.endAudit.Load(); fn != nil {
+		(*fn)(e)
+	}
+}
+
+// publishResponse puts one event on the bus for every request and every
+// end of a response action (phase "requested", "finished" or "found"),
+// for workflows and rules to act on.
+func (s *Server) publishResponse(phase, deviceID, kind, actionID, status, code string) {
+	if s.eventBus == nil {
+		return
+	}
+	orgID, _ := s.db.GetDeviceOrgID(deviceID)
+	s.eventBus.Publish(events.Event{Type: events.EventDeviceResponse, Data: map[string]string{
+		"phase": phase, "device_id": deviceID, "action": kind, "action_id": actionID, "status": status,
+		"code": code, "org_id": orgID}})
 }

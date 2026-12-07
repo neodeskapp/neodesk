@@ -1733,6 +1733,7 @@ event	connection_ended	events/bus	history
 event	connection_started	events/bus	history
 event	device_approved	events/bus	tenant-resource
 event	device_credentials_ended	events/bus	tenant-resource
+event	device_response	events/bus	tenant-resource
 event	enrollment_pending	events/bus	tenant-resource
 event	file_transfer	events/bus	history
 event	fleet_run_finished	events/bus	tenant-resource
