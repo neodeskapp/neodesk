@@ -473,12 +473,12 @@ type candidate struct {
 
 // candidatesFor scores the devices that may be an agent's and keeps every
 // reason that matched, strongest first: the device's own report of it,
-// the device its label names, the
-// name NeoDesk gives the agents it registers, the host name, the first
-// part of the host name, then a shared address. The strongest label or
-// name match is the score, the address adds to it. The first part of the
-// host name counts only for a device whose whole host name differs: for
-// the same name it is no evidence of its own.
+// the device its label names, the name NeoDesk gives the agents it
+// registers, the host name, the first part of the host name, then a
+// shared address. The strongest report, label or name match is the
+// score, the address adds to it. The first part of the host name counts
+// only for a device no whole name matched: for the same name it is no
+// evidence of its own.
 func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[string][]device, linked map[string]bool, reportedBy []string) []candidate {
 	scores := map[string]*candidate{}
 	add := func(d device, score int, reason string) {
@@ -500,6 +500,9 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 			add(d, DeviceReportScore, ReasonDeviceReport)
 		}
 	}
+	// named holds the devices a whole name already matched: the first
+	// part of the same name is no evidence of its own for them
+	named := map[string]bool{}
 	if d, ok := devices[a.LabelDeviceID]; ok && a.LabelDeviceID != "" {
 		add(d, LabelScore, ReasonLabel)
 	}
@@ -510,14 +513,16 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 			for _, d := range byHost[name[:i]] {
 				if strings.EqualFold(d.ID, name[i+1:]) {
 					add(d, NeoDeskNameScore, ReasonNeoDeskName)
+					named[d.ID] = true
 				}
 			}
 		}
 		for _, d := range byHost[name] {
 			add(d, HostNameScore, ReasonHostName)
+			named[d.ID] = true
 		}
 		for _, d := range byShort[shortName(name)] {
-			if !strings.EqualFold(strings.TrimSpace(d.Host), name) {
+			if !named[d.ID] {
 				add(d, ShortNameScore, ReasonShortName)
 			}
 		}
