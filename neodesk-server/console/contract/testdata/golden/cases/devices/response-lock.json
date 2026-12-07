@@ -103,7 +103,8 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Insufficient permissions"
+     "error": "Permission denied: device.respond",
+     "success": false
     }
    }
   },
