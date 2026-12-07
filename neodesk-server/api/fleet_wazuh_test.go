@@ -315,8 +315,9 @@ func TestWazuhEnrolmentGoesOnlyToTheSignerOfTheHeartbeat(t *testing.T) {
 	if got := srv.wazuhEnrolments(deviceID, srv.telemetryCommandsForDevice(deviceID), signer); len(got) != 1 {
 		t.Fatalf("the heartbeat's own signer gets %d commands", len(got))
 	}
-	// The key is replaced as an approved re-key does
-	peer.PK = append([]byte{1}, signer[1:]...)
+	// The key is replaced as an approved re-key does: by one that differs
+	// whatever the first one's bytes are
+	peer.PK = append([]byte{signer[0] ^ 0xff}, signer[1:]...)
 	if err := srv.db.UpsertPeer(peer); err != nil {
 		t.Fatal(err)
 	}
