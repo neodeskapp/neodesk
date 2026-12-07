@@ -84,6 +84,8 @@ export const deviceState = v.object({
 	),
 	sca_state: status,
 	sca_at: TimeMsOr0,
+	/** While Wazuh has no scan result, or NeoDesk hasn't read one yet: when NeoDesk asks again */
+	sca_next_at: v.optional(TimeMsOr0, null),
 	sca: v.nullable(
 		v.object({
 			score: maybeCount,
@@ -116,7 +118,11 @@ const sync = v.object({
 	waiting_agent_count: count,
 	last_error: text,
 	last_error_at: TimeMsOr0,
-	page_agent_count: v.optional(count)
+	page_agent_count: v.optional(count),
+	/** Configuration checks only: agents Wazuh had no scan result for at the last read */
+	no_scan_agent_count: v.optional(count, 0),
+	/** Configuration checks only: the next read of an agent without a result */
+	next_read_at: v.optional(TimeMsOr0, null)
 });
 export const stateSyncs = v.object({ vulnerabilities: sync, sca: sync, inventory: sync });
 

@@ -4266,7 +4266,8 @@
     "comment_delete_title": "Eliminar este comentário?",
     "comment_delete_confirm": "O comentário desaparece para todos os que veem este ticket. O texto não fica guardado em lado nenhum.",
     "comment_saved": "Comentário guardado.",
-    "comment_deleted": "Comentário eliminado."
+    "comment_deleted": "Comentário eliminado.",
+    "created_by_alert": "Alerta do NeoDesk n.º {id}"
   },
   "activity": {
     "title": "Monitorização de atividade",
@@ -4493,7 +4494,9 @@
     "reading_date_past": "{field}: {date} ({days} de atraso)",
     "reading_date_restricted": "{field}: vence dentro de {days} (a data é restrita)",
     "reading_date_restricted_today": "{field}: vence hoje ou antes (a data é restrita)",
-    "rule_effect_date": "As regras de data são verificadas ao guardar e depois uma vez por dia."
+    "rule_effect_date": "As regras de data são verificadas ao guardar e depois uma vez por dia.",
+    "rule_sheet_desc_date": "Gera um alerta quando um campo de data de um dispositivo fica dentro dos dias que definir.",
+    "page_description_wazuh": "As regras do tipo Alarme do Wazuh geram um alerta quando o NeoDesk importa um alarme correspondente do Wazuh."
   },
   "file_transfer": {
     "download": "Transferir",
@@ -10690,7 +10693,8 @@
     "framing_newline": "Quebra de linha",
     "framing_hint": "Escolha a contagem de bytes para indicar o comprimento no início ou a quebra de linha para recetores que leem uma mensagem por linha, como um gestor Wazuh 4.x.",
     "header": "Cabeçalho syslog",
-    "header_hint": "Escolha RFC 5424 para recetores compatíveis ou RFC 3164 para um cabeçalho syslog BSD com o nome de programa neodesk. A marca temporal de RFC 3164 está em UTC."
+    "header_hint": "Escolha RFC 5424 para recetores compatíveis ou RFC 3164 para um cabeçalho syslog BSD com o nome de programa neodesk. A marca temporal de RFC 3164 está em UTC.",
+    "status_skipped": "Ignorado"
   },
   "mailintake": {
     "title": "Tickets por e-mail",
@@ -12035,7 +12039,8 @@
     "index_vulnerabilities": "Vulnerabilidades",
     "index_inventory": "Inventário",
     "setup_docs": "O que o NeoDesk cria no Wazuh",
-    "object_pending": "Pode existir no Wazuh"
+    "object_pending": "Pode existir no Wazuh",
+    "delivery_skipped_from_wazuh": "Não enviado: resulta de um alarme que o NeoDesk leu do Wazuh, por isso só voltaria."
   },
   "wazuh_pack": {
     "title": "Pacote de conteúdo do Wazuh",
@@ -12317,7 +12322,14 @@
     "widget": "Dispositivos mais vulneráveis",
     "widget_help": "Dispositivos ordenados primeiro pelo número de vulnerabilidades críticas e depois pelo número de vulnerabilidades de gravidade elevada.",
     "widget_empty": "Nenhum dispositivo visível tem deteções críticas ou de gravidade elevada.",
-    "release_fields": "Os valores guardados dos campos que libertar são apagados. As definições continuam editáveis, e os grupos e regras podem continuar a usar um valor predefinido configurado."
+    "release_fields": "Os valores guardados dos campos que libertar são apagados. As definições continuam editáveis, e os grupos e regras podem continuar a usar um valor predefinido configurado.",
+    "sca_no_scan_next": "O Wazuh ainda não tem resultado de análise para este agente. O NeoDesk volta a perguntar às {time}.",
+    "sca_awaiting_next": "O NeoDesk ainda não leu as verificações de configuração deste agente. Lê-as às {time}.",
+    "sca_no_scan_agents": "Agentes ainda sem resultado de análise no Wazuh: {count}. O NeoDesk volta a perguntar às {time}.",
+    "sca_next_read": "Próxima leitura dos agentes em espera: {time}.",
+    "read_now": "Ler agora",
+    "read_done": "Agentes lidos: {count}. O NeoDesk lê os restantes nos próximos minutos.",
+    "read_failed": "O Wazuh respondeu com um erro: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12373,7 +12385,7 @@
     "min_level": "Nível mínimo",
     "min_level_hint": "Os alarmes abaixo deste nível do Wazuh não são lidos. De {min} a {max}.",
     "keep_days": "Dias de conservação",
-    "keep_days_hint": "Os alarmes importados mais antigos são eliminados. De {min} a {max} dias.",
+    "keep_days_hint": "Os alarmes importados mais antigos são eliminados, e também os mais velhos quando uma ligação tem mais de {cap}. De {min} a {max} dias.",
     "backfill": "Horas lidas para trás ao ativar",
     "backfill_hint": "Também são lidos os alarmes até este número de horas antes da ativação. São conservados e nunca geram um alarme do NeoDesk. De {min} a {max}.",
     "reach": "Janela de releitura",
@@ -12386,7 +12398,7 @@
     "state_no_indexer": "Os alarmes são lidos no indexador do Wazuh. Introduza o endereço, o utilizador e a palavra-passe dele nas definições da ligação.",
     "state_no_agents": "A ligação de uma organização só importa os alarmes dos seus próprios agentes. Ative primeiro a sincronização de agentes.",
     "state_no_group": "A ligação de uma organização só importa os alarmes dos seus próprios agentes. Introduza primeiro o grupo de agentes do Wazuh dos seus agentes.",
-    "state_no_manager": "Ainda não é lido nada porque o nome do manager não é conhecido. Execute o teste da ligação ou aguarde pela próxima sincronização de agentes.",
+    "state_no_manager": "Ainda não é lido nada porque o nome do manager não é conhecido. Execute o teste da ligação para o ler.",
     "state_waiting_agents": "Não é lido nada até terminar uma sincronização de agentes. Execute-a em Agentes ou aguarde pela próxima.",
     "state_waiting": "A importação está ativada. A primeira leitura começa dentro de 15 segundos.",
     "state_ok": "A importação está em dia.",
@@ -12404,7 +12416,6 @@
     "stored": "Alarmes conservados",
     "imported": "Importados",
     "about_neodesk": "Sobre eventos do NeoDesk",
-    "raised": "Verificados pelas regras de alarme",
     "pending": "À espera das regras de alarme",
     "work_failed": "Passos seguintes que falharam",
     "read_now": "Ler agora",
@@ -12443,7 +12454,6 @@
     "times": "{count} vezes",
     "until": "até",
     "raise": "Alarme do NeoDesk",
-    "raise_none": "Não é para as regras de alarme: lido de antes da ativação, ou sobre eventos deste servidor",
     "raise_pending": "À espera das regras de alarme",
     "raise_done": "Verificado pelas regras de alarme",
     "raise_unfit": "Não verificado: o dispositivo ou a organização mudou antes da sua vez",
@@ -12493,6 +12503,19 @@
     "rule_brake": "Máximo de alarmes por hora",
     "rule_brake_hint": "Uma regra que gera mais numa hora coloca-se em pausa e gera um alarme sobre isso. Fica em pausa até alguém a retomar.",
     "rule_brake_invalid": "Introduza um número inteiro de 1 a {max}.",
-    "rule_fix": "Verifique os campos do alarme do Wazuh."
+    "rule_fix": "Verifique os campos do alarme do Wazuh.",
+    "held_back": "Retido pelo tempo de espera: {rule} gerou um alarme para o mesmo dispositivo e a mesma regra do Wazuh {duration} antes.",
+    "raise_none_own": "Não é para as regras de alarme: é sobre um evento deste servidor.",
+    "raise_none_backfill": "Não é para as regras de alarme: lido de antes de a importação ser ativada.",
+    "raise_none_feed": "Não verificado: o endereço da ligação ou o grupo de agentes mudou antes da sua vez.",
+    "rule_cooldown": "Depois de um alarme, esta regra não gera outro para o mesmo dispositivo e a mesma regra do Wazuh durante {duration} (o seu tempo de espera). Um alarme de outra regra do Wazuh nesse dispositivo continua a gerar um.",
+    "rule_sheet_desc": "Gera um alarme quando o NeoDesk importa um alarme do Wazuh que corresponde ao que definir aqui.",
+    "default_rule_name": "Alarme do Wazuh de nível 12 ou superior",
+    "default_rule_description": "Criada quando a primeira ligação ao Wazuh começou a ler alarmes.",
+    "reading": "Regra do Wazuh {rule}, nível {level}, em {device}: {description}",
+    "reading_no_device": "Regra do Wazuh {rule}, nível {level}: {description}",
+    "ticket_text": "O Wazuh gerou a regra {rule} (nível {level}) em {device} em {time}:\n{description}\n\nRegra de alarme do NeoDesk: {name}.",
+    "nothing_newer": "Nada mais recente do que {time}",
+    "capped": "Os alarmes mais antigos foram removidos em {time}: uma ligação guarda no máximo {max}."
   }
 }

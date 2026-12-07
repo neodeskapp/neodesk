@@ -4287,7 +4287,8 @@
     "comment_delete_title": "要刪除這則留言嗎?",
     "comment_delete_confirm": "所有能看到此工單的人都將看不到這則留言。留言內容不會保留在任何地方。",
     "comment_saved": "已儲存留言。",
-    "comment_deleted": "已刪除留言。"
+    "comment_deleted": "已刪除留言。",
+    "created_by_alert": "NeoDesk 警示 #{id}"
   },
   "activity": {
     "title": "活動監控",
@@ -4514,7 +4515,9 @@
     "reading_date_past": "{field}：{date}（已逾期 {days}）",
     "reading_date_restricted": "{field}：{days} 內到期（日期受限）",
     "reading_date_restricted_today": "{field}：今天或更早到期（日期受限）",
-    "rule_effect_date": "日期規則會在儲存時檢查，之後每天檢查一次。"
+    "rule_effect_date": "日期規則會在儲存時檢查，之後每天檢查一次。",
+    "rule_sheet_desc_date": "當裝置的日期欄位進入您設定的天數之內時發出警示。",
+    "page_description_wazuh": "類型為 Wazuh 告警的規則會在 NeoDesk 從 Wazuh 匯入相符的告警時產生警示。"
   },
   "file_transfer": {
     "download": "下載",
@@ -10694,7 +10697,8 @@
     "framing_newline": "換行",
     "framing_hint": "選擇位元組計數可在訊息前加上長度。若接收端每行讀取一則訊息，例如 Wazuh 4.x 管理器，請選擇換行。",
     "header": "Syslog 標頭",
-    "header_hint": "若接收端支援 RFC 5424，請選用該格式。若需要程式名稱為 neodesk 的 BSD syslog 標頭，請選擇 RFC 3164。RFC 3164 的時間戳記採用 UTC。"
+    "header_hint": "若接收端支援 RFC 5424，請選用該格式。若需要程式名稱為 neodesk 的 BSD syslog 標頭，請選擇 RFC 3164。RFC 3164 的時間戳記採用 UTC。",
+    "status_skipped": "已略過"
   },
   "mailintake": {
     "title": "郵件工單",
@@ -12039,7 +12043,8 @@
     "index_vulnerabilities": "弱點",
     "index_inventory": "資產清單",
     "setup_docs": "NeoDesk 在 Wazuh 中建立的內容",
-    "object_pending": "可能存在於 Wazuh 中"
+    "object_pending": "可能存在於 Wazuh 中",
+    "delivery_skipped_from_wazuh": "未傳送：它源自 NeoDesk 從 Wazuh 讀取的告警，傳送後只會再傳回來。"
   },
   "wazuh_pack": {
     "title": "Wazuh 內容套件",
@@ -12321,7 +12326,14 @@
     "widget": "漏洞最嚴重的裝置",
     "widget_help": "裝置先按重大漏洞數量排序，再按高嚴重性漏洞數量排序。",
     "widget_empty": "可查看的裝置中沒有重大或高嚴重性的發現。",
-    "release_fields": "解除維護的欄位會清除已儲存的值。欄位定義仍可編輯，群組和規則仍可使用已設定的預設值。"
+    "release_fields": "解除維護的欄位會清除已儲存的值。欄位定義仍可編輯，群組和規則仍可使用已設定的預設值。",
+    "sca_no_scan_next": "Wazuh 還沒有此代理程式的掃描結果。NeoDesk 會在 {time} 再次詢問。",
+    "sca_awaiting_next": "NeoDesk 還沒讀取此代理程式的組態檢查，會在 {time} 讀取。",
+    "sca_no_scan_agents": "在 Wazuh 中尚無掃描結果的代理程式：{count}。NeoDesk 會在 {time} 再次詢問。",
+    "sca_next_read": "下次讀取等候中的代理程式：{time}。",
+    "read_now": "立即讀取",
+    "read_done": "已讀取的代理程式：{count}。其餘的 NeoDesk 會在接下來幾分鐘內讀取。",
+    "read_failed": "Wazuh 回應錯誤：{error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12377,7 +12389,7 @@
     "min_level": "最低等級",
     "min_level_hint": "低於此 Wazuh 等級的告警不會讀取。範圍 {min} 到 {max}。",
     "keep_days": "保留天數",
-    "keep_days_hint": "早於此期限的已匯入告警會被刪除。範圍 {min} 到 {max} 天。",
+    "keep_days_hint": "早於此期限的已匯入告警會被刪除；連線的告警超過 {cap} 則時，最舊的也會被刪除。範圍 {min} 到 {max} 天。",
     "backfill": "開啟時回溯的小時數",
     "backfill_hint": "開啟前最多這麼多小時內的告警也會讀取。這些告警會保留下來，但不會觸發 NeoDesk 告警。範圍 {min} 到 {max}。",
     "reach": "重讀範圍",
@@ -12390,7 +12402,7 @@
     "state_no_indexer": "告警從 Wazuh 的索引器讀取。請在連線設定中填寫其位址、使用者和密碼。",
     "state_no_agents": "組織的連線只匯入其自身代理程式的告警。請先開啟代理程式同步。",
     "state_no_group": "組織的連線只匯入其自身代理程式的告警。請先填寫其代理程式所在的 Wazuh 代理程式群組。",
-    "state_no_manager": "由於還不知道管理器名稱，暫時不讀取任何內容。請執行連線測試，或等候下一次代理程式同步。",
+    "state_no_manager": "由於還不知道管理器名稱，暫時不讀取任何內容。請執行連線測試以讀取名稱。",
     "state_waiting_agents": "在一次代理程式同步完成前不讀取任何內容。請在「代理程式」中執行同步，或等候下一次。",
     "state_waiting": "匯入已開啟。第一次讀取會在 15 秒內開始。",
     "state_ok": "匯入已是最新。",
@@ -12408,7 +12420,6 @@
     "stored": "保留的告警",
     "imported": "已匯入",
     "about_neodesk": "關於 NeoDesk 事件",
-    "raised": "已由告警規則檢查",
     "pending": "等候告警規則",
     "work_failed": "失敗的後續步驟",
     "read_now": "立即讀取",
@@ -12447,7 +12458,6 @@
     "times": "{count} 次",
     "until": "至",
     "raise": "NeoDesk 告警",
-    "raise_none": "不交給告警規則：讀取自開啟之前，或與本伺服器自身事件有關",
     "raise_pending": "等候告警規則",
     "raise_done": "已由告警規則檢查",
     "raise_unfit": "未檢查：輪到之前其裝置或組織已變更",
@@ -12497,6 +12507,19 @@
     "rule_brake": "每小時告警上限",
     "rule_brake_hint": "一小時內觸發超過此數量的規則會自行暫停，並就此觸發一則告警。它會保持暫停，直到有人恢復。",
     "rule_brake_invalid": "請輸入 1 到 {max} 之間的整數。",
-    "rule_fix": "請檢查 Wazuh 告警的欄位。"
+    "rule_fix": "請檢查 Wazuh 告警的欄位。",
+    "held_back": "被冷卻時間攔下：{rule} 在 {duration} 前已就同一裝置和同一 Wazuh 規則觸發告警。",
+    "raise_none_own": "不交給告警規則：與本伺服器的事件有關。",
+    "raise_none_backfill": "不交給告警規則：讀取自開啟匯入之前。",
+    "raise_none_feed": "未檢查：輪到它之前，連線的位址或代理程式群組已變更。",
+    "rule_cooldown": "觸發告警後，此規則在 {duration}（冷卻時間）內不會就同一裝置和同一 Wazuh 規則再觸發告警。該裝置上其他 Wazuh 規則的告警仍會觸發。",
+    "rule_sheet_desc": "當 NeoDesk 匯入符合此處設定的 Wazuh 告警時觸發告警。",
+    "default_rule_name": "等級 12 以上的 Wazuh 告警",
+    "default_rule_description": "在第一個 Wazuh 連線開始讀取告警時建立。",
+    "reading": "Wazuh 規則 {rule}，等級 {level}，位於 {device}：{description}",
+    "reading_no_device": "Wazuh 規則 {rule}，等級 {level}：{description}",
+    "ticket_text": "Wazuh 於 {time} 在 {device} 上觸發規則 {rule}（等級 {level}）：\n{description}\n\nNeoDesk 告警規則：{name}。",
+    "nothing_newer": "沒有比 {time} 更新的",
+    "capped": "最舊的告警已於 {time} 移除：每個連線最多保留 {max} 則。"
   }
 }

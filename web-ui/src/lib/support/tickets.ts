@@ -28,6 +28,14 @@ export function fromComputer(t: Pick<Ticket, 'source'>): boolean {
 	return t.source === 'device';
 }
 
+/**
+ * The NeoDesk alert that opened it (an alert rule that opens tickets; the
+ * server writes created_by "alert #<id>"), null for any other ticket
+ */
+export function openedByAlert(t: { created_by?: string | null }): string | null {
+	return /^alert #(\d+)$/.exec(t.created_by ?? '')?.[1] ?? null;
+}
+
 /** A mail to a support mailbox opened it (Settings, Email, Tickets by email) */
 export function fromMail(t: Pick<Ticket, 'source'>): boolean {
 	return t.source === 'mail';

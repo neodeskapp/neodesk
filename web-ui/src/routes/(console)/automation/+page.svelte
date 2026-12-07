@@ -34,6 +34,7 @@
 		type Snooze
 	} from '#lib/api/automation.ts';
 	import { allRuleChannels, listChannels, type ChannelName } from '#lib/api/channels.ts';
+	import { getServerStatus } from '#lib/api/dashboard.ts';
 	import {
 		deleteWindow,
 		endWindow,
@@ -57,6 +58,7 @@
 	} from '#lib/maintenance/model.ts';
 	import { recipientSummary } from '#lib/channels/model.ts';
 	import { readingText } from '#lib/automation/reading.ts';
+	import { ruleDescriptionText, ruleNameText } from '#lib/integrations/wazuh/alerts.ts';
 	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t, pluralKey, tn } from '#lib/i18n/i18n.svelte.ts';
 	import {
@@ -154,6 +156,16 @@
 
 	/* ── Rules ── */
 
+	/* The intro names Wazuh alerts when a connection imports them */
+	let wazuhImporting = $state(false);
+	$effect(() => {
+		const ctrl = new AbortController();
+		getServerStatus(ctrl.signal)
+			.then((status) => (wazuhImporting = !!status.wazuh_alert_import))
+			.catch(() => {});
+		return () => ctrl.abort();
+	});
+
 	let rules = $state.raw<AlertRule[]>([]);
 	let rulesLoaded = $state(false);
 	let rulesError = $state<string | null>(null);
@@ -246,16 +258,23 @@
 		try {
 			if (answer === 'off') {
 				await updateRule(rule.id, { enabled: false });
-				toast.success(t('automation.rule_disabled_toast', { name: rule.name }));
+				toast.success(t('automation.rule_disabled_toast', { name: ruleNameText(rule.name) }));
 			} else if (question.kind === 'mute' && device) {
 				await muteRule(rule.id, device, answer);
 				toast.success(
-					t('maintenance.rule_muted_toast', { name: rule.name, device, time: snoozeTime(answer.ends_at) })
+					t('maintenance.rule_muted_toast', {
+						name: ruleNameText(rule.name),
+						device,
+						time: snoozeTime(answer.ends_at)
+					})
 				);
 			} else {
 				await pauseRule(rule.id, answer);
 				toast.success(
-					t('maintenance.rule_paused_toast', { name: rule.name, time: snoozeTime(answer.ends_at) })
+					t('maintenance.rule_paused_toast', {
+						name: ruleNameText(rule.name),
+						time: snoozeTime(answer.ends_at)
+					})
 				);
 			}
 		} catch (err) {
@@ -276,7 +295,7 @@
 
 	function askMute(a: Alert) {
 		if (!a.rule_id || !a.device_id) return;
-		const name = a.rule_name || a.rule_id;
+		const name = ruleNameText(a.rule_name) || a.rule_id;
 		snoozeAsk = {
 			question: snoozeQuestion('mute', t, { rule: name, device: a.device_id }),
 			rule: { id: a.rule_id, name },
@@ -314,7 +333,7 @@
 			label: t('automation.rule_name'),
 			cell: ruleNameCell,
 			primary: true,
-			sortValue: (r) => r.name.toLowerCase(),
+			sortValue: (r) => ruleNameText(r.name).toLowerCase(),
 			class: 'col-name'
 		},
 		{
@@ -656,9 +675,8 @@
 </script>
 
 <!-- Rules -->
-{#snippet ruleNameCell(r: AlertRule)}<span class="strong">{r.name}</span>{#if r.description}<span
-			class="cell-sub">{r.description}</span
-		>{/if}{/snippet}
+{#snippet ruleNameCell(r: AlertRule)}<span class="strong">{ruleNameText(r.name)}</span
+	>{#if r.description}<span class="cell-sub">{ruleDescriptionText(r.description)}</span>{/if}{/snippet}
 {#snippet conditionCell(r: AlertRule)}{labelFor(
 		t,
 		'type',
@@ -723,7 +741,7 @@
 
 <!-- Alerts -->
 {#snippet alertTimeCell(a: Alert)}<Time value={a.triggered_at} />{/snippet}
-{#snippet alertRuleCell(a: Alert)}{#if a.rule_name}{a.rule_name}{:else}<Empty />{/if}{/snippet}
+{#snippet alertRuleCell(a: Alert)}{#if a.rule_name}{ruleNameText(a.rule_name)}{:else}<Empty />{/if}{/snippet}
 {#snippet alertDeviceCell(a: Alert)}{#if a.device_id}<ValueCopy value={a.device_id} />{:else}<Empty
 		/>{/if}{/snippet}
 {#snippet alertDetailsCell(a: Alert)}{@const reading = readingText(
@@ -755,7 +773,7 @@
 			onclick={() => void ack(a)}>{t('automation.acknowledge')}</Button
 		>{/if}{#if canEdit && a.rule_id && a.device_id}<MenuButton
 			kebab
-			label={t('maintenance.alert_actions', { name: a.rule_name || a.rule_id })}
+			label={t('maintenance.alert_actions', { name: ruleNameText(a.rule_name) || a.rule_id })}
 			bind:open={
 				() => alertMenuFor === a.id,
 				(v) => (alertMenuFor = v ? a.id : alertMenuFor === a.id ? null : alertMenuFor)
@@ -834,7 +852,11 @@
 	<div class="page page-wide automation-page">
 		<div class="page-head">
 			<h1>{t('nav.automation')}</h1>
-			<p class="page-description">{t('automation.page_description')}</p>
+			<p class="page-description">
+				{wazuhImporting
+					? `${t('automation.page_description')} ${t('automation.page_description_wazuh')}`
+					: t('automation.page_description')}
+			</p>
 		</div>
 		<ReadOnlyHint writes={['server.config']} />
 

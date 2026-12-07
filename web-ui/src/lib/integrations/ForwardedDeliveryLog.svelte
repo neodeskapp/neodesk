@@ -14,12 +14,15 @@
 		name,
 		loadDeliveries,
 		eventName = (type) => eventLabel(type, t),
+		skipReason = () => '',
 		loading = $bindable(false)
 	}: {
 		name: string;
 		loadDeliveries: (signal: AbortSignal) => Promise<Delivery[]>;
 		loading?: boolean;
 		eventName?: (type: string) => string;
+		/** Why a delivery was skipped on purpose, in the reader's words; '' to name no reason */
+		skipReason?: (d: Delivery) => string;
 	} = $props();
 	let pending: AbortController | null = null;
 
@@ -66,12 +69,14 @@
 			>{formatDateTime(d.created_at, { seconds: true })}</time
 		>{:else}<Empty />{/if}{/snippet}
 {#snippet eventCell(d: Delivery)}{eventName(d.event_type)}{/snippet}
-{#snippet statusCell(d: Delivery)}<Status
+{#snippet statusCell(d: Delivery)}{@const reason = d.status === 'skipped' ? skipReason(d) : ''}<Status
 		tone={DELIVERY_TONE[d.status] ?? 'neutral'}
 		label={statusLabel(d.status)}
-	/>{/snippet}
+	/>{#if reason}<span class="reason">{reason}</span>{/if}{/snippet}
 {#snippet attemptsCell(d: Delivery)}{d.attempts}{/snippet}
-{#snippet errorCell(d: Delivery)}{#if d.last_error}{d.last_error}{:else}<Empty />{/if}{/snippet}
+<!-- A skip on purpose is no error: its reason goes with the result -->
+{#snippet errorCell(d: Delivery)}{#if d.last_error && d.status !== 'skipped'}{d.last_error}{:else}<Empty
+		/>{/if}{/snippet}
 
 <div class="log">
 	{#if failed !== null}
@@ -92,6 +97,10 @@
 <style>
 	.log :global(td.col-time) {
 		white-space: nowrap;
+	}
+	.reason {
+		display: block;
+		color: var(--text-secondary);
 	}
 	.log :global(td.col-error) {
 		overflow-wrap: anywhere;

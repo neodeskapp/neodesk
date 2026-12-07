@@ -49,25 +49,37 @@ func TestAlertCountsByLevelFollowTheDeviceScope(t *testing.T) {
 
 	now := time.Now()
 	ago := func(d time.Duration) int64 { return now.Add(-d).UnixMilli() }
+	// The low row is nine failed logins: the counts are alerts, not rows
 	for i, row := range []struct {
 		device string
 		level  int
 		last   int64
+		count  int
 	}{
-		{"PC3", 5, ago(time.Hour)},
-		{"PC3", 12, ago(2 * time.Hour)},
-		{"PC3", 15, ago(3 * 24 * time.Hour)},
-		{"PC3", 8, ago(10 * 24 * time.Hour)},
-		{"123456789", 10, ago(time.Hour)},
-		{"", 13, ago(time.Hour)},
+		{"PC3", 5, ago(time.Hour), 9},
+		{"PC3", 12, ago(2 * time.Hour), 1},
+		{"PC3", 15, ago(3 * 24 * time.Hour), 1},
+		{"PC3", 8, ago(10 * 24 * time.Hour), 1},
+		{"123456789", 10, ago(time.Hour), 1},
+		{"", 13, ago(time.Hour), 1},
 	} {
 		if _, err := w.DB.Exec(context.Background(), `INSERT INTO wazuh_alerts (connection_id, manager, alert_id, time_ms, first_ms, last_ms,
-			imported_ms, agent_id, device_id, level, rule_id) VALUES (?, 'wazuh-manager', ?, ?, ?, ?, ?, '001', ?, ?, '5710')`,
-			id, "1765000000."+string(rune('0'+i)), row.last, row.last, row.last, row.last, row.device, row.level); err != nil {
+			imported_ms, agent_id, device_id, level, rule_id, alert_count) VALUES (?, 'wazuh-manager', ?, ?, ?, ?, ?, '001', ?, ?, '5710', ?)`,
+			id, "1765000000."+string(rune('0'+i)), row.last, row.last, row.last, row.last, row.device, row.level, row.count); err != nil {
 			t.Fatal(err)
 		}
 	}
+	// The import's switch alone doesn't read: without an indexer login
+	// the status says what the reader does, nothing
 	if _, err := w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET sync_alerts = 1 WHERE id = ?`, id); err != nil {
+		t.Fatal(err)
+	}
+	data(t, viewer.Do("GET", "/api/server/status", ""), &status)
+	if status.AlertImport {
+		t.Error("a connection without an indexer login can't import, the status says one does")
+	}
+	if _, err := w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET indexer_url = 'https://wazuh.example.org:9200',
+		indexer_user = 'neodesk', indexer_password_sealed = 'sealed' WHERE id = ?`, id); err != nil {
 		t.Fatal(err)
 	}
 	data(t, viewer.Do("GET", "/api/server/status", ""), &status)
@@ -76,13 +88,18 @@ func TestAlertCountsByLevelFollowTheDeviceScope(t *testing.T) {
 	}
 
 	data(t, viewer.Do("GET", "/api/devices/PC3/wazuh", ""), &device)
-	want := core.DeviceAlerts{Importing: false, Total: 4, AlertLevels: core.AlertLevels{
-		LastDay:  core.LevelBands{Low: 1, High: 1},
-		LastWeek: core.LevelBands{Low: 1, High: 1, Critical: 1},
+	want := core.DeviceAlerts{Importing: true, Total: 4, AlertLevels: core.AlertLevels{
+		LastDay:  core.LevelBands{Low: 9, High: 1},
+		LastWeek: core.LevelBands{Low: 9, High: 1, Critical: 1},
 	}}
 	if len(device.Agents) != 1 || device.Agents[0].Alerts == nil || *device.Agents[0].Alerts != want {
 		t.Errorf("device summary: %+v, want %+v", device.Agents, want)
 	}
+
+	// Recorded, so the schema test covers the device answer with imported
+	// alerts and the counts route
+	recordAnswer(t, "device-wazuh-alerts", "GET", "/api/devices/PC3/wazuh", viewer.Do("GET", "/api/devices/PC3/wazuh", "").Body)
+	recordAnswer(t, "alert-levels", "GET", "/api/integrations/wazuh/alert-levels", viewer.Do("GET", "/api/integrations/wazuh/alert-levels", "").Body)
 
 	var levels core.AlertLevels
 	data(t, viewer.Do("GET", "/api/integrations/wazuh/alert-levels", ""), &levels)
@@ -90,7 +107,7 @@ func TestAlertCountsByLevelFollowTheDeviceScope(t *testing.T) {
 		t.Errorf("viewer counts another organization's device or an unlinked agent: %+v", levels)
 	}
 	data(t, admin.Do("GET", "/api/integrations/wazuh/alert-levels", ""), &levels)
-	if levels.LastDay != (core.LevelBands{Low: 1, Medium: 1, High: 1}) || levels.LastWeek != (core.LevelBands{Low: 1, Medium: 1, High: 1, Critical: 1}) {
+	if levels.LastDay != (core.LevelBands{Low: 9, Medium: 1, High: 1}) || levels.LastWeek != (core.LevelBands{Low: 9, Medium: 1, High: 1, Critical: 1}) {
 		t.Errorf("admin counts: %+v", levels)
 	}
 	if res := w.As("operator").Do("GET", "/api/integrations/wazuh/alert-levels", ""); res.Status != http.StatusForbidden {

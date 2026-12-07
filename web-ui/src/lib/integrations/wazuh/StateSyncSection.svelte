@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { updateConnection, type ConnectionDetail } from '#lib/api/wazuh.ts';
+	import { readSCA, updateConnection, type ConnectionDetail } from '#lib/api/wazuh.ts';
 	import { stateKinds, type StateKind } from '#lib/api/wazuh-state.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -22,7 +22,9 @@
 
 	let changes = $state<Partial<Record<StateKind, boolean>>>({});
 	let busy = $state(false);
+	let reading = $state(false);
 	let error = $state('');
+	let readResult = $state('');
 	const disabled = $derived(
 		!canWrite('server.config') || connection.orphaned || connection.setup_running || busy
 	);
@@ -31,6 +33,24 @@
 		const next = { ...changes, [kind]: value };
 		if (value === connection.sync[kind]) next[kind] = undefined;
 		changes = next;
+	}
+
+	async function readNow() {
+		if (disabled || reading) return;
+		reading = true;
+		error = '';
+		readResult = '';
+		try {
+			const res = await readSCA(connection.id);
+			readResult = res.error
+				? t('wazuh_state.read_failed', { error: res.error })
+				: t('wazuh_state.read_done', { count: formatNumber(res.agent_count) });
+			await onrefresh();
+		} catch (err) {
+			error = err instanceof Error ? err.message : t('errors.server_error');
+		} finally {
+			reading = false;
+		}
 	}
 
 	async function save(event: SubmitEvent) {
@@ -85,6 +105,24 @@
 								<dd>{formatNumber(state.waiting_agent_count)}</dd>
 							</div>
 						</dl>
+					{/if}
+					{#if kind === 'sca' && state.no_scan_agent_count > 0 && state.next_read_at}
+						<p>
+							{t('wazuh_state.sca_no_scan_agents', {
+								count: formatNumber(state.no_scan_agent_count),
+								time: formatDateTime(state.next_read_at)
+							})}
+						</p>
+					{:else if kind === 'sca' && state.waiting_agent_count > 0 && state.next_read_at}
+						<p>{t('wazuh_state.sca_next_read', { time: formatDateTime(state.next_read_at) })}</p>
+					{/if}
+					{#if kind === 'sca' && connection.sync.sca && (state.state === 'available' || state.state === 'awaiting_sync' || state.state === 'error') && canWrite('server.config')}
+						<div class="buttons">
+							<Button size="sm" onclick={readNow} disabled={disabled || reading} busy={reading}
+								>{t('wazuh_state.read_now')}</Button
+							>
+						</div>
+						{#if readResult}<p role="status">{readResult}</p>{/if}
 					{/if}
 					{#if state.page_agent_count !== undefined}
 						<p>{t('wazuh_state.page_reduced', { count: formatNumber(state.page_agent_count) })}</p>

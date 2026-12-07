@@ -243,6 +243,13 @@ func ensureAlerts(ctx context.Context, db *store.DB) error {
 			return fmt.Errorf("wazuh alerts: %w", err)
 		}
 	}
+	// A rule's cooldown that held the row back: the first such rule's
+	// name and how long after its last alert for the device and Wazuh rule
+	for _, col := range []struct{ name, def string }{{"held_rule", "TEXT NOT NULL DEFAULT ''"}, {"held_after_ms", "BIGINT NOT NULL DEFAULT 0"}} {
+		if err := ensureColumn(ctx, db, "wazuh_alerts", col.name, col.def); err != nil {
+			return fmt.Errorf("wazuh alerts: %w", err)
+		}
+	}
 	has := func(tx *store.Tx, col string) (bool, error) {
 		var n int
 		err := tx.QueryRow(ctx, db.Pick(
@@ -509,11 +516,13 @@ type AlertRow struct {
 	OwnEvent     bool
 	Hidden       int
 	RaiseState   int
+	HeldRule     string
+	HeldAfterMS  int64
 }
 
 const alertColumns = `id, connection_id, feed, manager, alert_id, time_ms, first_ms, last_ms, alert_count, imported_ms, live, late, agent_id,
 	agent_row, agent_name, device_id, org_id, level, rule_id, description, rule_groups, mitre, data, about_neodesk, own_event, hidden_count,
-	raise_state`
+	raise_state, held_rule, held_after_ms`
 
 func scanAlert(row scanner) (*AlertRow, error) {
 	var a AlertRow
@@ -522,7 +531,7 @@ func scanAlert(row scanner) (*AlertRow, error) {
 	var live, late, about, own int
 	if err := row.Scan(&a.ID, &a.ConnectionID, &a.Feed, &a.Manager, &a.AlertID, &a.TimeMS, &a.FirstMS, &a.LastMS, &a.Count, &a.ImportedMS,
 		&live, &late, &a.AgentID, &a.AgentRow, &a.AgentName, &a.DeviceID, &org, &a.Level, &a.RuleID, &a.Description, &groups, &mitre,
-		&a.Data, &about, &own, &a.Hidden, &a.RaiseState); err != nil {
+		&a.Data, &about, &own, &a.Hidden, &a.RaiseState, &a.HeldRule, &a.HeldAfterMS); err != nil {
 		return nil, err
 	}
 	a.OrgID, a.Live, a.Late, a.AboutNeoDesk, a.OwnEvent = org.String, live != 0, late != 0, about != 0, own != 0

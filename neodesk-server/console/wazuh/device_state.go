@@ -471,9 +471,12 @@ type DeviceState struct {
 	SCA                  *SCAState           `json:"sca"`
 	SCAAt                httpx.MilliTime     `json:"sca_at"`
 	SCAState             string              `json:"sca_state"`
-	Inventory            *InventoryState     `json:"inventory"`
-	InventoryAt          httpx.MilliTime     `json:"inventory_at"`
-	InventoryState       string              `json:"inventory_state"`
+	// SCANextAt is when NeoDesk asks Wazuh again while it has no scan
+	// result for the agent; 0 otherwise.
+	SCANextAt      httpx.MilliTime `json:"sca_next_at"`
+	Inventory      *InventoryState `json:"inventory"`
+	InventoryAt    httpx.MilliTime `json:"inventory_at"`
+	InventoryState string          `json:"inventory_state"`
 }
 
 func (s *Service) deviceState(ctx context.Context, c *Connection, a *AgentRow) (*DeviceState, error) {
@@ -535,6 +538,11 @@ func (s *Service) statePayload(ctx context.Context, c *Connection, a *AgentRow, 
 }
 
 func clearDeviceState(ctx context.Context, q store.Querier, connID string, kinds ...string) error {
+	if len(kinds) == 0 || containsString(kinds, SyncSCA) {
+		if err := resetSCASchedule(ctx, q, connID, ""); err != nil {
+			return err
+		}
+	}
 	args := []any{connID}
 	query := `DELETE FROM wazuh_device_state WHERE connection_id = ?`
 	if len(kinds) > 0 {

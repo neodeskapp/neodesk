@@ -322,6 +322,17 @@ type AlertView struct {
 	HiddenCount    int             `json:"hidden_count"`
 	// RaiseState is none, pending, done, unfit or expired.
 	RaiseState string `json:"raise_state"`
+	// HeldBack names the rule whose cooldown held the row back, null when
+	// none did.
+	HeldBack *HeldBack `json:"held_back"`
+}
+
+// HeldBack is a rule's cooldown that held an imported alert back: the
+// rule raised an alert for the same device (or agent) and Wazuh rule
+// after_ms before.
+type HeldBack struct {
+	RuleName string `json:"rule_name"`
+	AfterMS  int64  `json:"after_ms"`
 }
 
 // AlertList is a page of imported alerts and how many match.
@@ -435,6 +446,9 @@ func alertView(a *AlertRow, connName string) AlertView {
 		Data: json.RawMessage("{}")}
 	if a.Data != "" && json.Valid([]byte(a.Data)) {
 		v.Data = json.RawMessage(a.Data)
+	}
+	if a.HeldRule != "" {
+		v.HeldBack = &HeldBack{RuleName: a.HeldRule, AfterMS: a.HeldAfterMS}
 	}
 	if !alertIDPattern.MatchString(v.AlertID) {
 		v.AlertID = ""

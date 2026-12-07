@@ -4272,7 +4272,8 @@
     "comment_delete_title": "Slette denne kommentaren?",
     "comment_delete_confirm": "Kommentaren fjernes for alle som kan se denne saken. Teksten lagres ingen steder.",
     "comment_saved": "Kommentar lagret.",
-    "comment_deleted": "Kommentar slettet."
+    "comment_deleted": "Kommentar slettet.",
+    "created_by_alert": "NeoDesk-varsel #{id}"
   },
   "activity": {
     "title": "Aktivitetsovervåking",
@@ -4499,7 +4500,9 @@
     "reading_date_past": "{field}: {date} ({days} på overtid)",
     "reading_date_restricted": "{field}: forfaller innen {days} (datoen er begrenset)",
     "reading_date_restricted_today": "{field}: forfaller i dag eller tidligere (datoen er begrenset)",
-    "rule_effect_date": "Datoregler sjekkes når du lagrer, og deretter én gang om dagen."
+    "rule_effect_date": "Datoregler sjekkes når du lagrer, og deretter én gang om dagen.",
+    "rule_sheet_desc_date": "Gir et varsel når et datofelt på en enhet kommer innenfor antallet dager du setter.",
+    "page_description_wazuh": "Regler av typen Wazuh-varsel lager et varsel når NeoDesk importerer et passende varsel fra Wazuh."
   },
   "file_transfer": {
     "download": "Last ned",
@@ -10696,7 +10699,8 @@
     "framing_newline": "Linjeskift",
     "framing_hint": "Velg bytetelling for å angi lengden først, eller linjeskift for mottakere som leser én melding per linje, for eksempel en Wazuh 4.x-manager.",
     "header": "Syslog-hode",
-    "header_hint": "Velg RFC 5424 for mottakere som støtter det, eller RFC 3164 for et BSD-syslog-hode med programnavnet neodesk. Tidsstempelet i RFC 3164 er i UTC."
+    "header_hint": "Velg RFC 5424 for mottakere som støtter det, eller RFC 3164 for et BSD-syslog-hode med programnavnet neodesk. Tidsstempelet i RFC 3164 er i UTC.",
+    "status_skipped": "Hoppet over"
   },
   "mailintake": {
     "title": "Saker via e-post",
@@ -12041,7 +12045,8 @@
     "index_vulnerabilities": "Sårbarheter",
     "index_inventory": "Inventar",
     "setup_docs": "Hva NeoDesk oppretter i Wazuh",
-    "object_pending": "Finnes kanskje i Wazuh"
+    "object_pending": "Finnes kanskje i Wazuh",
+    "delivery_skipped_from_wazuh": "Ikke sendt: det følger av et varsel NeoDesk leste fra Wazuh, så det ville bare komme tilbake."
   },
   "wazuh_pack": {
     "title": "Innholdspakke for Wazuh",
@@ -12128,7 +12133,7 @@
     "review_device": "Gjennomgå forslag for denne enheten",
     "reviewing_device": "Forslag til enhet {id}",
     "sync": "Synkroniseringsagenter fra Wazuh",
-    "agent_group": "Wazuh agentgruppe",
+    "agent_group": "Wazuh-agentgruppe",
     "agent_group_help": "La dette stå tomt for å synkronisere agenter fra alle grupper.",
     "last_sync": "Siste agentsynkronisering",
     "sync_now": "Synkroniser agenter nå",
@@ -12323,7 +12328,14 @@
     "widget": "Mest sårbare enheter",
     "widget_help": "Enheter sortert etter antall kritiske sårbarheter, deretter etter antall sårbarheter med høy alvorlighetsgrad.",
     "widget_empty": "Ingen synlige enheter har kritiske funn eller funn med høy alvorlighetsgrad.",
-    "release_fields": "Lagrede verdier slettes for feltene du frigir. Definisjonene kan fortsatt redigeres, og grupper og regler kan bruke en eventuell standardverdi."
+    "release_fields": "Lagrede verdier slettes for feltene du frigir. Definisjonene kan fortsatt redigeres, og grupper og regler kan bruke en eventuell standardverdi.",
+    "sca_no_scan_next": "Wazuh har ikke noe skanningsresultat for denne agenten ennå. NeoDesk spør igjen kl. {time}.",
+    "sca_awaiting_next": "NeoDesk har ikke lest konfigurasjonskontrollene til denne agenten ennå. Den leser dem kl. {time}.",
+    "sca_no_scan_agents": "Agenter uten skanningsresultat i Wazuh ennå: {count}. NeoDesk spør igjen kl. {time}.",
+    "sca_next_read": "Neste lesing av agentene som venter: {time}.",
+    "read_now": "Les nå",
+    "read_done": "Leste agenter: {count}. NeoDesk leser resten i løpet av de neste minuttene.",
+    "read_failed": "Wazuh svarte med en feil: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12379,7 +12391,7 @@
     "min_level": "Laveste nivå",
     "min_level_hint": "Varsler under dette Wazuh-nivået leses ikke. Fra {min} til {max}.",
     "keep_days": "Dager lagret",
-    "keep_days_hint": "Importerte varsler som er eldre, slettes. Fra {min} til {max} dager.",
+    "keep_days_hint": "Importerte varsler som er eldre, slettes, og de eldste så snart en tilkobling har flere enn {cap}. Fra {min} til {max} dager.",
     "backfill": "Timer lest bakover ved påslag",
     "backfill_hint": "Varsler fra opptil så mange timer før påslaget leses også. De lagres og utløser aldri et NeoDesk-varsel. Fra {min} til {max}.",
     "reach": "Vindu for ny lesing",
@@ -12392,7 +12404,7 @@
     "state_no_indexer": "Varsler leses fra Wazuhs indeksering. Skriv inn adressen, brukeren og passordet i innstillingene for tilkoblingen.",
     "state_no_agents": "En organisasjons tilkobling importerer bare varsler fra sine egne agenter. Slå på agentsynkroniseringen først.",
     "state_no_group": "En organisasjons tilkobling importerer bare varsler fra sine egne agenter. Skriv inn Wazuh-agentgruppen til agentene først.",
-    "state_no_manager": "Ingenting leses ennå, fordi navnet på manageren ikke er kjent. Kjør tilkoblingstesten, eller vent på neste agentsynkronisering.",
+    "state_no_manager": "Ingenting leses ennå, fordi navnet på manageren ikke er kjent. Kjør tilkoblingstesten for å lese det.",
     "state_waiting_agents": "Ingenting leses før en agentsynkronisering er ferdig. Kjør den under Agenter, eller vent på den neste.",
     "state_waiting": "Importen er på. Den første lesingen starter innen 15 sekunder.",
     "state_ok": "Importen er à jour.",
@@ -12410,7 +12422,6 @@
     "stored": "Lagrede varsler",
     "imported": "Importert",
     "about_neodesk": "Om NeoDesk-hendelser",
-    "raised": "Kontrollert av varselreglene",
     "pending": "Venter på varselreglene",
     "work_failed": "Mislykkede oppfølgingstrinn",
     "read_now": "Les nå",
@@ -12449,7 +12460,6 @@
     "times": "{count} ganger",
     "until": "til",
     "raise": "NeoDesk-varsel",
-    "raise_none": "Ikke for varselreglene: lest fra før påslaget, eller om denne serverens egne hendelser",
     "raise_pending": "Venter på varselreglene",
     "raise_done": "Kontrollert av varselreglene",
     "raise_unfit": "Ikke kontrollert: enheten eller organisasjonen endret seg før det var dens tur",
@@ -12491,7 +12501,7 @@
     "rule_value_invalid": "«{value}» er ikke en gyldig verdi.",
     "rule_list_too_long": "Skriv inn høyst {max}.",
     "rule_unlinked": "Også varsler fra agenter uten koblet enhet",
-    "rule_unlinked_hint": "Et slikt varsel har ingen enhet: ingen vedlikeholdsvindu holder det tilbake, og pausetiden telles per Wazuh-agent.",
+    "rule_unlinked_hint": "Et slikt varsel har ingen enhet: ingen vedlikeholdsvindu holder det tilbake, og nedkjølingstiden telles per Wazuh-agent.",
     "rule_neodesk_events": "Også varsler om hendelser fra andre NeoDesk-servere",
     "rule_neodesk_events_hint": "Av med mindre du slår det på. Varsler om denne serverens egne hendelser utløser aldri et NeoDesk-varsel, uansett hva som står her, slik at de ikke går i ring via Wazuh.",
     "rule_open_ticket": "Opprett en sak",
@@ -12499,6 +12509,19 @@
     "rule_brake": "Høyst antall varsler i timen",
     "rule_brake_hint": "En regel som utløser flere i løpet av en time, setter seg selv på pause og utløser et varsel om det. Den forblir på pause til noen gjenopptar den.",
     "rule_brake_invalid": "Skriv inn et heltall fra 1 til {max}.",
-    "rule_fix": "Kontroller feltene for Wazuh-varselet."
+    "rule_fix": "Kontroller feltene for Wazuh-varselet.",
+    "held_back": "Holdt tilbake av nedkjølingstiden: {rule} utløste et varsel for samme enhet og Wazuh-regel {duration} før.",
+    "raise_none_own": "Ikke for varselreglene: det gjelder en hendelse på denne serveren.",
+    "raise_none_backfill": "Ikke for varselreglene: lest fra før importen ble slått på.",
+    "raise_none_feed": "Ikke kontrollert: tilkoblingens adresse eller agentgruppe endret seg før det ble dens tur.",
+    "rule_cooldown": "Etter et varsel utløser denne regelen ikke noe nytt varsel for samme enhet og Wazuh-regel i {duration} (nedkjølingstiden). Et varsel fra en annen Wazuh-regel på enheten utløser fortsatt et.",
+    "rule_sheet_desc": "Utløser et varsel når NeoDesk importerer et Wazuh-varsel som passer med det du angir her.",
+    "default_rule_name": "Wazuh-varsel på nivå 12 eller høyere",
+    "default_rule_description": "Opprettet da den første Wazuh-tilkoblingen begynte å lese varsler.",
+    "reading": "Wazuh-regel {rule}, nivå {level}, på {device}: {description}",
+    "reading_no_device": "Wazuh-regel {rule}, nivå {level}: {description}",
+    "ticket_text": "Wazuh utløste regel {rule} (nivå {level}) på {device} {time}:\n{description}\n\nNeoDesk-varselregel: {name}.",
+    "nothing_newer": "Ingenting nyere enn {time}",
+    "capped": "De eldste varslene ble fjernet {time}: en tilkobling beholder høyst {max}."
   }
 }

@@ -45,6 +45,18 @@ func TestStateListsReadRecordedWazuhDocuments(t *testing.T) {
 	if err := json.Unmarshal(read(ListVulnerabilities).Items, &findings); err != nil || len(findings) != 1 {
 		t.Fatalf("vulnerability items: %+v %v", findings, err)
 	}
+	// The worst first (the first real server listed by CVE id, oldest
+	// medium findings before 104 critical ones): severity, score, id
+	var sent struct {
+		Sort []json.RawMessage `json:"sort"`
+	}
+	bodies := w.bodies[vulnerabilitySearch]
+	if len(bodies) == 0 || json.Unmarshal([]byte(bodies[len(bodies)-1]), &sent) != nil || len(sent.Sort) != 4 ||
+		!strings.Contains(string(sent.Sort[0]), `"_script"`) || !strings.Contains(string(sent.Sort[0]), `'critical' ? 4`) ||
+		!strings.Contains(string(sent.Sort[1]), `"vulnerability.score.base":{"missing":"_last","order":"desc"`) ||
+		!strings.Contains(string(sent.Sort[2]), `"vulnerability.id":{"missing":"_last","order":"asc"`) {
+		t.Fatalf("vulnerability sort: %s", sent.Sort)
+	}
 	finding := findings[0]
 	if finding.ID != "CVE-2026-7210" || finding.Score != 3.7 || finding.PublishedAt == 0 || finding.DetectedAt == 0 ||
 		len(finding.References) != 3 || !strings.HasPrefix(finding.Reference, "https://ubuntu.com/security/CVE-") {

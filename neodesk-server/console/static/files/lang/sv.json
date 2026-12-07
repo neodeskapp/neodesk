@@ -4272,7 +4272,8 @@
     "comment_delete_title": "Ta bort den här kommentaren?",
     "comment_delete_confirm": "Kommentaren försvinner för alla som kan se det här ärendet. Texten sparas ingenstans.",
     "comment_saved": "Kommentaren sparades.",
-    "comment_deleted": "Kommentaren togs bort."
+    "comment_deleted": "Kommentaren togs bort.",
+    "created_by_alert": "NeoDesk-larm #{id}"
   },
   "activity": {
     "title": "Aktivitetsövervakning",
@@ -4499,7 +4500,9 @@
     "reading_date_past": "{field}: {date} ({days} försenad)",
     "reading_date_restricted": "{field}: förfaller inom {days} (datumet är begränsat)",
     "reading_date_restricted_today": "{field}: förfaller i dag eller tidigare (datumet är begränsat)",
-    "rule_effect_date": "Datumregler kontrolleras när du sparar och sedan en gång om dagen."
+    "rule_effect_date": "Datumregler kontrolleras när du sparar och sedan en gång om dagen.",
+    "rule_sheet_desc_date": "Ger en varning när ett datumfält på en enhet kommer inom det antal dagar du anger.",
+    "page_description_wazuh": "Regler av typen Wazuh-larm skapar ett larm när NeoDesk importerar ett matchande larm från Wazuh."
   },
   "file_transfer": {
     "download": "Ladda ned",
@@ -10696,7 +10699,8 @@
     "framing_newline": "Radbrytning",
     "framing_hint": "Välj byteräkning för att ange längden först, eller radbrytning för mottagare som läser ett meddelande per rad, till exempel en Wazuh 4.x-hanterare.",
     "header": "Syslog-huvud",
-    "header_hint": "Välj RFC 5424 för mottagare som stöder det, eller RFC 3164 för ett BSD-syslog-huvud med programnamnet neodesk. Tidsstämpeln i RFC 3164 anges i UTC."
+    "header_hint": "Välj RFC 5424 för mottagare som stöder det, eller RFC 3164 för ett BSD-syslog-huvud med programnamnet neodesk. Tidsstämpeln i RFC 3164 anges i UTC.",
+    "status_skipped": "Överhoppat"
   },
   "mailintake": {
     "title": "Ärenden via e-post",
@@ -12041,7 +12045,8 @@
     "index_vulnerabilities": "Sårbarheter",
     "index_inventory": "Inventering",
     "setup_docs": "Vad NeoDesk skapar i Wazuh",
-    "object_pending": "Kan finnas i Wazuh"
+    "object_pending": "Kan finnas i Wazuh",
+    "delivery_skipped_from_wazuh": "Inte skickat: det följer av ett larm som NeoDesk läste från Wazuh, så det skulle bara komma tillbaka."
   },
   "wazuh_pack": {
     "title": "Innehållspaket för Wazuh",
@@ -12099,7 +12104,7 @@
   "wazuh_agents": {
     "security": "Säkerhet",
     "agents": "Wazuh-agenter",
-    "agent": "Wazuh agent",
+    "agent": "Wazuh-agent",
     "agent_id": "Agent ID",
     "name": "Namn",
     "connection": "Wazuh-anslutning",
@@ -12128,7 +12133,7 @@
     "review_device": "Granska förslag för den här enheten",
     "reviewing_device": "Förslag på enhet {id}",
     "sync": "Synkroniseringsagenter från Wazuh",
-    "agent_group": "Wazuh agentgrupp",
+    "agent_group": "Wazuh-agentgrupp",
     "agent_group_help": "Lämna detta tomt för att synkronisera agenter från alla grupper.",
     "last_sync": "Senaste agentsynkronisering",
     "sync_now": "Synkronisera agenter nu",
@@ -12323,7 +12328,14 @@
     "widget": "Mest sårbara enheter",
     "widget_help": "Enheter sorterade efter antalet kritiska sårbarheter och sedan antalet sårbarheter med hög allvarlighetsgrad.",
     "widget_empty": "Inga synliga enheter har kritiska fynd eller fynd med hög allvarlighetsgrad.",
-    "release_fields": "De lagrade fältvärdena för de fält du frigör raderas. Definitionerna går fortfarande att redigera, och grupper och regler kan fortsätta använda ett inställt standardvärde."
+    "release_fields": "De lagrade fältvärdena för de fält du frigör raderas. Definitionerna går fortfarande att redigera, och grupper och regler kan fortsätta använda ett inställt standardvärde.",
+    "sca_no_scan_next": "Wazuh har inget genomsökningsresultat för den här agenten än. NeoDesk frågar igen kl. {time}.",
+    "sca_awaiting_next": "NeoDesk har inte läst den här agentens konfigurationskontroller än. Den läser dem kl. {time}.",
+    "sca_no_scan_agents": "Agenter utan genomsökningsresultat i Wazuh än: {count}. NeoDesk frågar igen kl. {time}.",
+    "sca_next_read": "Nästa läsning av de väntande agenterna: {time}.",
+    "read_now": "Läs nu",
+    "read_done": "Lästa agenter: {count}. NeoDesk läser resten inom de närmaste minuterna.",
+    "read_failed": "Wazuh svarade med ett fel: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12379,7 +12391,7 @@
     "min_level": "Lägsta nivå",
     "min_level_hint": "Larm under den här Wazuh-nivån läses inte. Från {min} till {max}.",
     "keep_days": "Dagar som sparas",
-    "keep_days_hint": "Importerade larm som är äldre tas bort. Från {min} till {max} dagar.",
+    "keep_days_hint": "Importerade larm som är äldre tas bort, och de äldsta så snart en anslutning har fler än {cap}. Från {min} till {max} dagar.",
     "backfill": "Timmar bakåt vid påslag",
     "backfill_hint": "Larm från upp till så många timmar före påslaget läses också. De sparas och utlöser aldrig något NeoDesk-larm. Från {min} till {max}.",
     "reach": "Fönster för omläsning",
@@ -12392,7 +12404,7 @@
     "state_no_indexer": "Larm läses från Wazuhs indexerare. Ange dess adress, användare och lösenord i anslutningens inställningar.",
     "state_no_agents": "En organisations anslutning importerar bara larm från sina egna agenter. Slå först på agentsynkroniseringen.",
     "state_no_group": "En organisations anslutning importerar bara larm från sina egna agenter. Ange först Wazuh-agentgruppen för dess agenter.",
-    "state_no_manager": "Inget läses än, eftersom managerns namn inte är känt. Kör anslutningstestet eller vänta på nästa agentsynkronisering.",
+    "state_no_manager": "Inget läses än, eftersom managerns namn inte är känt. Kör anslutningstestet för att läsa det.",
     "state_waiting_agents": "Inget läses förrän en agentsynkronisering är klar. Kör den under Agenter eller vänta på nästa.",
     "state_waiting": "Importen är på. Den första läsningen börjar inom 15 sekunder.",
     "state_ok": "Importen är i fas.",
@@ -12410,7 +12422,6 @@
     "stored": "Sparade larm",
     "imported": "Importerade",
     "about_neodesk": "Om NeoDesk-händelser",
-    "raised": "Kontrollerade av larmreglerna",
     "pending": "Väntar på larmreglerna",
     "work_failed": "Misslyckade följdsteg",
     "read_now": "Läs nu",
@@ -12449,7 +12460,6 @@
     "times": "{count} gånger",
     "until": "till",
     "raise": "NeoDesk-larm",
-    "raise_none": "Inte för larmreglerna: läst från före påslaget, eller om den här serverns egna händelser",
     "raise_pending": "Väntar på larmreglerna",
     "raise_done": "Kontrollerat av larmreglerna",
     "raise_unfit": "Inte kontrollerat: enheten eller organisationen ändrades före dess tur",
@@ -12499,6 +12509,19 @@
     "rule_brake": "Högst antal larm per timme",
     "rule_brake_hint": "En regel som utlöser fler inom en timme pausar sig själv och utlöser ett larm om det. Den förblir pausad tills någon återupptar den.",
     "rule_brake_invalid": "Ange ett heltal från 1 till {max}.",
-    "rule_fix": "Kontrollera fälten för Wazuh-larmet."
+    "rule_fix": "Kontrollera fälten för Wazuh-larmet.",
+    "held_back": "Hölls kvar av vilotiden: {rule} utlöste ett larm för samma enhet och Wazuh-regel {duration} innan.",
+    "raise_none_own": "Inte för larmreglerna: det gäller en händelse på den här servern.",
+    "raise_none_backfill": "Inte för larmreglerna: läst från före att importen slogs på.",
+    "raise_none_feed": "Inte kontrollerat: anslutningens adress eller agentgrupp ändrades innan det var dess tur.",
+    "rule_cooldown": "Efter ett larm utlöser regeln inget nytt larm för samma enhet och Wazuh-regel under {duration} (dess vilotid). Ett larm från en annan Wazuh-regel på enheten utlöser fortfarande ett.",
+    "rule_sheet_desc": "Utlöser ett larm när NeoDesk importerar ett Wazuh-larm som stämmer med det du anger här.",
+    "default_rule_name": "Wazuh-larm på nivå 12 eller högre",
+    "default_rule_description": "Skapad när den första Wazuh-anslutningen började läsa larm.",
+    "reading": "Wazuh-regel {rule}, nivå {level}, på {device}: {description}",
+    "reading_no_device": "Wazuh-regel {rule}, nivå {level}: {description}",
+    "ticket_text": "Wazuh utlöste regel {rule} (nivå {level}) på {device} {time}:\n{description}\n\nNeoDesk-larmregel: {name}.",
+    "nothing_newer": "Inget nyare än {time}",
+    "capped": "De äldsta larmen togs bort {time}: en anslutning behåller högst {max}."
   }
 }

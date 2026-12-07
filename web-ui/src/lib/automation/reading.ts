@@ -19,6 +19,11 @@ export interface AlertReading {
 	date?: string;
 	left?: number;
 	days?: number;
+	/** Kind "wazuh": the Wazuh rule, its level, the device ("name (id)") or agent, the alert's description */
+	wazuh_rule?: string;
+	level?: number;
+	device?: string;
+	description?: string;
 }
 
 const OPS: Record<string, string> = {
@@ -83,6 +88,16 @@ export function readingText(stored: unknown, t: T): string {
 		if (reading.left < 0)
 			return say(t, 'automation.reading_date_past', { field, date, days: days(reading.left) });
 		return say(t, 'automation.reading_date_today', { field, date });
+	}
+	if (reading.kind === 'wazuh') {
+		if (!reading.wazuh_rule || !num(reading.level)) return '';
+		const params = {
+			rule: reading.wazuh_rule,
+			level: formatNumber(reading.level),
+			device: reading.device ?? '',
+			description: reading.description ?? ''
+		};
+		return say(t, reading.device ? 'wazuh_alerts.reading' : 'wazuh_alerts.reading_no_device', params);
 	}
 	return '';
 }

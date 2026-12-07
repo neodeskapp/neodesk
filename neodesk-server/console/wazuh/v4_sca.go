@@ -1,6 +1,7 @@
 package wazuh
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -12,6 +13,11 @@ import (
 )
 
 const maxSCAPolicies = 64
+
+// scaNoDatabase is Wazuh's error 2007, "There is no database for agent
+// …": the answer of /sca/{agent} before the agent first connected
+// (recorded on 4.14.11).
+const scaNoDatabase = 2007
 
 var scaPolicyID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`)
 
@@ -33,6 +39,11 @@ func (c *v4) SCASummary(ctx context.Context, a stateAgent) (SCAState, error) {
 	c.api.count(resultOf(res.Status))
 	if res.Status == http.StatusUnauthorized {
 		c.tokens.dropToken(c.tokenKey(), token)
+	}
+	// An agent that never connected has no database in the manager yet:
+	// that is no scan yet, not a failed read
+	if res.Status == http.StatusBadRequest && codeOf(res.Body) == scaNoDatabase && bytes.Contains(res.Body, []byte("no database for agent")) {
+		return out, nil
 	}
 	if res.Status != http.StatusOK {
 		return out, apiError(res.Status, res.Body)

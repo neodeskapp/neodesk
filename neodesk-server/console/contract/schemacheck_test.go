@@ -342,6 +342,11 @@ func TestGoldenAnswersFollowTheirSchema(t *testing.T) {
 		t.Fatal(err)
 	}
 	problems := schemaProblems(t, filepath.Join("testdata", "golden"), raw, leftOutRoutes(t, commands))
+	// Answers the suite can't reach with data, recorded by the routes'
+	// own tests in the same form (imported Wazuh alerts need a Wazuh)
+	for _, dir := range []string{filepath.Join("..", "routes", "wazuh", "testdata", "answers")} {
+		problems = append(problems, schemaProblems(t, dir, raw, nil)...)
+	}
 	if len(problems) > 0 {
 		t.Errorf("%d answers have members openapi.json doesn't describe:\n  %s", len(problems), strings.Join(problems, "\n  "))
 	}

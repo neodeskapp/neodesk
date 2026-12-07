@@ -242,7 +242,7 @@
 				void loadConnection(false);
 			}}
 		/>
-		<AlertImportSection {connection} />
+		<AlertImportSection {connection} {onchange} />
 		<StateSyncSection
 			{connection}
 			onrefresh={() => loadConnection(false)}

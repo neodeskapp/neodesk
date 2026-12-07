@@ -4266,7 +4266,8 @@
     "comment_delete_title": "Diesen Kommentar löschen?",
     "comment_delete_confirm": "Der Kommentar verschwindet für alle, die dieses Ticket sehen. Sein Text wird nirgends aufbewahrt.",
     "comment_saved": "Kommentar gespeichert.",
-    "comment_deleted": "Kommentar gelöscht."
+    "comment_deleted": "Kommentar gelöscht.",
+    "created_by_alert": "NeoDesk-Alarm #{id}"
   },
   "activity": {
     "title": "App-Nutzung",
@@ -4493,7 +4494,9 @@
     "reading_date_past": "{field}: {date} ({days} überfällig)",
     "reading_date_restricted": "{field}: fällig innerhalb von {days} (das Datum ist geschützt)",
     "reading_date_restricted_today": "{field}: heute oder früher fällig (das Datum ist geschützt)",
-    "rule_effect_date": "Datumsregeln werden beim Speichern und danach einmal am Tag geprüft."
+    "rule_effect_date": "Datumsregeln werden beim Speichern und danach einmal am Tag geprüft.",
+    "rule_sheet_desc_date": "Löst einen Alarm aus, wenn ein Datumsfeld eines Geräts in die von dir gesetzte Zahl von Tagen rückt.",
+    "page_description_wazuh": "Regeln vom Typ Wazuh-Alarm lösen einen Alarm aus, wenn NeoDesk einen passenden Alarm aus Wazuh importiert."
   },
   "file_transfer": {
     "download": "Schlüssel herunterladen",
@@ -10690,7 +10693,8 @@
     "framing_newline": "Zeilenumbruch",
     "framing_hint": "Wähle Bytezählung für eine vorangestellte Längenangabe oder Zeilenumbruch für Empfänger, die eine Nachricht pro Zeile lesen, etwa einen Wazuh-4.x-Manager.",
     "header": "Syslog-Header",
-    "header_hint": "Wähle RFC 5424, wenn dein Empfänger es unterstützt, oder RFC 3164 für einen BSD-Syslog-Header mit dem Programmnamen neodesk. Der RFC-3164-Zeitstempel steht in UTC."
+    "header_hint": "Wähle RFC 5424, wenn dein Empfänger es unterstützt, oder RFC 3164 für einen BSD-Syslog-Header mit dem Programmnamen neodesk. Der RFC-3164-Zeitstempel steht in UTC.",
+    "status_skipped": "Übersprungen"
   },
   "mailintake": {
     "title": "Tickets per E-Mail",
@@ -12035,7 +12039,8 @@
     "index_vulnerabilities": "Schwachstellen",
     "index_inventory": "Inventar",
     "setup_docs": "Was NeoDesk in Wazuh anlegt",
-    "object_pending": "Existiert möglicherweise in Wazuh"
+    "object_pending": "Existiert möglicherweise in Wazuh",
+    "delivery_skipped_from_wazuh": "Nicht gesendet: Es folgt aus einem Alarm, den NeoDesk aus Wazuh gelesen hat, und käme nur zurück."
   },
   "wazuh_pack": {
     "title": "Wazuh-Regelpaket",
@@ -12317,7 +12322,14 @@
     "widget": "Geräte mit den schwerwiegendsten Schwachstellen",
     "widget_help": "Geräte nach der Anzahl kritischer Schwachstellen und danach nach der Anzahl der Schwachstellen mit hohem Schweregrad sortiert.",
     "widget_empty": "Keines der sichtbaren Geräte hat kritische Befunde oder Befunde mit hohem Schweregrad.",
-    "release_fields": "Die gespeicherten Werte der Felder, die du freigibst, werden gelöscht. Die Felddefinitionen bleiben bearbeitbar. Gruppen und Regeln können einen eingestellten Standardwert weiterhin verwenden."
+    "release_fields": "Die gespeicherten Werte der Felder, die du freigibst, werden gelöscht. Die Felddefinitionen bleiben bearbeitbar. Gruppen und Regeln können einen eingestellten Standardwert weiterhin verwenden.",
+    "sca_no_scan_next": "Wazuh hat für diesen Agenten noch kein Scan-Ergebnis. NeoDesk fragt um {time} erneut.",
+    "sca_awaiting_next": "NeoDesk hat die Konfigurationsprüfungen dieses Agenten noch nicht gelesen. Es liest sie um {time}.",
+    "sca_no_scan_agents": "Agenten ohne Scan-Ergebnis in Wazuh: {count}. NeoDesk fragt um {time} erneut.",
+    "sca_next_read": "Nächstes Lesen der wartenden Agenten: {time}.",
+    "read_now": "Jetzt lesen",
+    "read_done": "Gelesene Agenten: {count}. Die übrigen liest NeoDesk in den nächsten Minuten.",
+    "read_failed": "Wazuh hat mit einem Fehler geantwortet: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12373,7 +12385,7 @@
     "min_level": "Niedrigste Stufe",
     "min_level_hint": "Alarme unter dieser Wazuh-Stufe werden nicht gelesen. Von {min} bis {max}.",
     "keep_days": "Aufbewahrung in Tagen",
-    "keep_days_hint": "Importierte Alarme, die älter sind, werden gelöscht. Von {min} bis {max} Tagen.",
+    "keep_days_hint": "Importierte Alarme, die älter sind, werden gelöscht, ebenso die ältesten, sobald eine Verbindung mehr als {cap} hat. Von {min} bis {max} Tagen.",
     "backfill": "Stunden rückwirkend beim Einschalten",
     "backfill_hint": "Alarme aus bis zu so vielen Stunden vor dem Einschalten werden auch gelesen, aufbewahrt und lösen nie einen NeoDesk-Alarm aus. Von {min} bis {max}.",
     "reach": "Fenster für erneutes Lesen",
@@ -12386,7 +12398,7 @@
     "state_no_indexer": "Alarme werden aus dem Indexer von Wazuh gelesen. Trag seine Adresse, seinen Benutzer und sein Passwort in den Einstellungen der Verbindung ein.",
     "state_no_agents": "Eine Verbindung einer Organisation importiert nur die Alarme ihrer eigenen Agenten. Schalte zuerst die Agentensynchronisierung ein.",
     "state_no_group": "Eine Verbindung einer Organisation importiert nur die Alarme ihrer eigenen Agenten. Trag zuerst die Wazuh-Agentengruppe ihrer Agenten ein.",
-    "state_no_manager": "Noch wird nichts gelesen, weil der Name des Managers nicht bekannt ist. Führe den Verbindungstest aus oder warte auf die nächste Agentensynchronisierung.",
+    "state_no_manager": "Noch wird nichts gelesen, weil der Name des Managers nicht bekannt ist. Führe den Verbindungstest aus, um ihn zu lesen.",
     "state_waiting_agents": "Es wird nichts gelesen, bis eine Agentensynchronisierung abgeschlossen ist. Starte sie unter Agenten oder warte auf die nächste.",
     "state_waiting": "Der Import ist an. Das erste Lesen beginnt innerhalb von 15 Sekunden.",
     "state_ok": "Der Import ist auf dem aktuellen Stand.",
@@ -12404,7 +12416,6 @@
     "stored": "Aufbewahrte Alarme",
     "imported": "Importiert",
     "about_neodesk": "Zu NeoDesk-Ereignissen",
-    "raised": "Von den Alarmregeln geprüft",
     "pending": "Warten auf die Alarmregeln",
     "work_failed": "Fehlgeschlagene Folgeschritte",
     "read_now": "Jetzt lesen",
@@ -12443,7 +12454,6 @@
     "times": "{count}-mal",
     "until": "bis",
     "raise": "NeoDesk-Alarm",
-    "raise_none": "Nicht für die Alarmregeln: vor dem Einschalten gelesen oder zu eigenen Ereignissen dieses Servers",
     "raise_pending": "Wartet auf die Alarmregeln",
     "raise_done": "Von den Alarmregeln geprüft",
     "raise_unfit": "Nicht geprüft: Gerät oder Organisation haben sich vorher geändert",
@@ -12493,6 +12503,19 @@
     "rule_brake": "Höchstens Alarme pro Stunde",
     "rule_brake_hint": "Eine Regel, die innerhalb einer Stunde mehr auslöst, pausiert sich selbst und löst dazu einen Alarm aus. Danach bleibt die Regel pausiert, bis jemand sie fortsetzt.",
     "rule_brake_invalid": "Gib eine ganze Zahl von 1 bis {max} ein.",
-    "rule_fix": "Prüfe die Felder zum Wazuh-Alarm."
+    "rule_fix": "Prüfe die Felder zum Wazuh-Alarm.",
+    "held_back": "Von der Abklingzeit zurückgehalten: {rule} hat {duration} vorher einen Alarm für dasselbe Gerät und dieselbe Wazuh-Regel ausgelöst.",
+    "raise_none_own": "Nicht für die Alarmregeln: Er betrifft ein Ereignis dieses Servers.",
+    "raise_none_backfill": "Nicht für die Alarmregeln: aus der Zeit vor dem Einschalten des Imports gelesen.",
+    "raise_none_feed": "Nicht geprüft: Adresse oder Agentengruppe der Verbindung haben sich vorher geändert.",
+    "rule_cooldown": "Nach einem Alarm löst diese Regel für dasselbe Gerät und dieselbe Wazuh-Regel {duration} lang keinen weiteren aus (ihre Abklingzeit). Ein Alarm einer anderen Wazuh-Regel auf dem Gerät löst trotzdem einen aus.",
+    "rule_sheet_desc": "Löst einen Alarm aus, wenn NeoDesk einen Wazuh-Alarm importiert, der zu dem passt, was du hier festlegst.",
+    "default_rule_name": "Wazuh-Alarm ab Stufe 12",
+    "default_rule_description": "Angelegt, als die erste Wazuh-Verbindung begann, Alarme zu lesen.",
+    "reading": "Wazuh-Regel {rule}, Stufe {level}, auf {device}: {description}",
+    "reading_no_device": "Wazuh-Regel {rule}, Stufe {level}: {description}",
+    "ticket_text": "Wazuh hat Regel {rule} (Stufe {level}) auf {device} am {time} ausgelöst:\n{description}\n\nNeoDesk-Alarmregel: {name}.",
+    "nothing_newer": "Nichts Neueres als {time}",
+    "capped": "Die ältesten Alarme wurden am {time} entfernt: Eine Verbindung behält höchstens {max}."
   }
 }

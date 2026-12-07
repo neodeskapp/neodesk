@@ -4266,7 +4266,8 @@
     "comment_delete_title": "이 댓글을 삭제할까요?",
     "comment_delete_confirm": "이 티켓을 볼 수 있는 모든 사람에게서 댓글이 사라집니다. 내용은 어디에도 남지 않습니다.",
     "comment_saved": "댓글을 저장했습니다.",
-    "comment_deleted": "댓글을 삭제했습니다."
+    "comment_deleted": "댓글을 삭제했습니다.",
+    "created_by_alert": "NeoDesk 경고 #{id}"
   },
   "activity": {
     "title": "활동 모니터링",
@@ -4493,7 +4494,9 @@
     "reading_date_past": "{field}: {date} ({days} 지남)",
     "reading_date_restricted": "{field}: {days} 이내 만료 (날짜는 제한됨)",
     "reading_date_restricted_today": "{field}: 오늘 또는 그 이전 만료 (날짜는 제한됨)",
-    "rule_effect_date": "날짜 규칙은 저장할 때와 그 후 하루에 한 번 확인합니다."
+    "rule_effect_date": "날짜 규칙은 저장할 때와 그 후 하루에 한 번 확인합니다.",
+    "rule_sheet_desc_date": "장치의 날짜 필드가 설정한 일수 이내로 다가오면 알림을 발생시킵니다.",
+    "page_description_wazuh": "Wazuh 경고 유형의 규칙은 NeoDesk가 Wazuh에서 일치하는 경고를 가져오면 경고를 만듭니다."
   },
   "file_transfer": {
     "download": "다운로드",
@@ -10690,7 +10693,8 @@
     "framing_newline": "줄바꿈",
     "framing_hint": "메시지 앞에 길이를 붙이려면 바이트 수를, Wazuh 4.x 매니저처럼 한 줄에 메시지 하나를 읽는 수신기에는 줄바꿈을 선택하세요.",
     "header": "syslog 헤더",
-    "header_hint": "지원하는 수신기에는 RFC 5424를, 프로그램 이름이 neodesk인 BSD syslog 헤더에는 RFC 3164를 선택하세요. RFC 3164 타임스탬프는 UTC로 표시됩니다."
+    "header_hint": "지원하는 수신기에는 RFC 5424를, 프로그램 이름이 neodesk인 BSD syslog 헤더에는 RFC 3164를 선택하세요. RFC 3164 타임스탬프는 UTC로 표시됩니다.",
+    "status_skipped": "건너뜀"
   },
   "mailintake": {
     "title": "메일로 티켓 받기",
@@ -12035,7 +12039,8 @@
     "index_vulnerabilities": "취약점",
     "index_inventory": "인벤토리",
     "setup_docs": "NeoDesk가 Wazuh에 만드는 항목",
-    "object_pending": "Wazuh에 있을 수 있음"
+    "object_pending": "Wazuh에 있을 수 있음",
+    "delivery_skipped_from_wazuh": "보내지 않음: NeoDesk가 Wazuh에서 읽은 경고에서 생긴 것이라 보내도 다시 돌아올 뿐입니다."
   },
   "wazuh_pack": {
     "title": "Wazuh 콘텐츠 팩",
@@ -12107,7 +12112,7 @@
     "state_gone": "Wazuh에서 제거됨",
     "state_unknown": "알 수 없음",
     "os": "운영 체제",
-    "groups": "대리인 그룹",
+    "groups": "에이전트 그룹",
     "last_contact": "마지막 연락",
     "link": "이 장치에 연결됨",
     "link_manual": "손으로 연결",
@@ -12122,7 +12127,7 @@
     "review_device": "이 장치에 대한 제안을 검토하세요",
     "reviewing_device": "장치 {id}에 대한 제안",
     "sync": "Wazuh의 동기화 에이전트",
-    "agent_group": "Wazuh 요원 그룹",
+    "agent_group": "Wazuh 에이전트 그룹",
     "agent_group_help": "모든 그룹의 에이전트를 동기화하려면 이 항목을 비워 두세요.",
     "last_sync": "마지막 에이전트 동기화",
     "sync_now": "지금 에이전트 동기화",
@@ -12317,7 +12322,14 @@
     "widget": "취약점이 가장 많은 장치",
     "widget_help": "치명적 취약점 수, 그다음 심각도가 높은 취약점 수를 기준으로 정렬한 장치입니다.",
     "widget_empty": "볼 수 있는 장치에 치명적이거나 심각도가 높은 발견 사항이 없습니다.",
-    "release_fields": "관리에서 해제한 필드의 저장된 값이 삭제됩니다. 정의는 계속 편집할 수 있고 그룹과 규칙에서 설정된 기본값을 계속 사용할 수 있습니다."
+    "release_fields": "관리에서 해제한 필드의 저장된 값이 삭제됩니다. 정의는 계속 편집할 수 있고 그룹과 규칙에서 설정된 기본값을 계속 사용할 수 있습니다.",
+    "sca_no_scan_next": "Wazuh에 이 에이전트의 검사 결과가 아직 없습니다. NeoDesk가 {time}에 다시 요청합니다.",
+    "sca_awaiting_next": "NeoDesk가 이 에이전트의 구성 검사를 아직 읽지 않았습니다. {time}에 읽습니다.",
+    "sca_no_scan_agents": "Wazuh에 아직 검사 결과가 없는 에이전트: {count}. NeoDesk가 {time}에 다시 요청합니다.",
+    "sca_next_read": "대기 중인 에이전트의 다음 읽기: {time}.",
+    "read_now": "지금 읽기",
+    "read_done": "읽은 에이전트: {count}. 나머지는 NeoDesk가 몇 분 안에 읽습니다.",
+    "read_failed": "Wazuh가 오류로 응답했습니다: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12373,7 +12385,7 @@
     "min_level": "최저 수준",
     "min_level_hint": "이 Wazuh 수준보다 낮은 경고는 읽지 않습니다. {min}에서 {max}까지.",
     "keep_days": "보관 일수",
-    "keep_days_hint": "이보다 오래된 가져온 경고는 삭제됩니다. {min}일에서 {max}일까지.",
+    "keep_days_hint": "이보다 오래된 가져온 경고는 삭제되며, 연결 하나에 {cap}개가 넘으면 가장 오래된 경고도 삭제됩니다. {min}일에서 {max}일까지.",
     "backfill": "켤 때 거슬러 읽는 시간",
     "backfill_hint": "켜기 전 최대 이 시간까지의 경고도 읽습니다. 이 경고는 보관되며 NeoDesk 경고를 발생시키지 않습니다. {min}에서 {max}까지.",
     "reach": "다시 읽기 범위",
@@ -12386,7 +12398,7 @@
     "state_no_indexer": "경고는 Wazuh 인덱서에서 읽습니다. 연결 설정에 인덱서의 주소, 사용자, 비밀번호를 입력하세요.",
     "state_no_agents": "조직의 연결은 자기 에이전트의 경고만 가져옵니다. 먼저 에이전트 동기화를 켜세요.",
     "state_no_group": "조직의 연결은 자기 에이전트의 경고만 가져옵니다. 먼저 해당 에이전트의 Wazuh 에이전트 그룹을 입력하세요.",
-    "state_no_manager": "관리자 이름을 알 수 없어서 아직 아무것도 읽지 않습니다. 연결 테스트를 실행하거나 다음 에이전트 동기화를 기다리세요.",
+    "state_no_manager": "관리자 이름을 알 수 없어서 아직 아무것도 읽지 않습니다. 연결 테스트를 실행해 이름을 읽으세요.",
     "state_waiting_agents": "에이전트 동기화가 끝날 때까지 아무것도 읽지 않습니다. 에이전트에서 동기화를 실행하거나 다음 동기화를 기다리세요.",
     "state_waiting": "가져오기가 켜져 있습니다. 첫 읽기는 15초 안에 시작됩니다.",
     "state_ok": "가져오기가 최신 상태입니다.",
@@ -12404,7 +12416,6 @@
     "stored": "보관 중인 경고",
     "imported": "가져옴",
     "about_neodesk": "NeoDesk 이벤트 관련",
-    "raised": "경고 규칙이 확인함",
     "pending": "경고 규칙 대기 중",
     "work_failed": "실패한 후속 단계",
     "read_now": "지금 읽기",
@@ -12443,7 +12454,6 @@
     "times": "{count}회",
     "until": "부터",
     "raise": "NeoDesk 경고",
-    "raise_none": "경고 규칙 대상 아님: 켜기 전 시점에서 읽었거나 이 서버 자체 이벤트에 관한 경고",
     "raise_pending": "경고 규칙 대기 중",
     "raise_done": "경고 규칙이 확인함",
     "raise_unfit": "확인 안 됨: 차례가 오기 전에 장치나 조직이 바뀌었습니다",
@@ -12493,6 +12503,19 @@
     "rule_brake": "시간당 최대 경고 수",
     "rule_brake_hint": "한 시간 안에 이보다 많이 발생시킨 규칙은 스스로 일시 중지하고 이에 대한 경고를 하나 발생시킵니다. 누군가 다시 시작할 때까지 일시 중지된 상태로 남습니다.",
     "rule_brake_invalid": "1에서 {max} 사이의 정수를 입력하세요.",
-    "rule_fix": "Wazuh 경고 항목을 확인하세요."
+    "rule_fix": "Wazuh 경고 항목을 확인하세요.",
+    "held_back": "대기 시간으로 보류됨: {rule}이(가) {duration} 전에 같은 장치와 같은 Wazuh 규칙으로 경고를 발생시켰습니다.",
+    "raise_none_own": "경고 규칙 대상 아님: 이 서버의 이벤트에 관한 경고입니다.",
+    "raise_none_backfill": "경고 규칙 대상 아님: 가져오기를 켜기 전 시점에서 읽었습니다.",
+    "raise_none_feed": "확인 안 됨: 차례가 오기 전에 연결 주소나 에이전트 그룹이 바뀌었습니다.",
+    "rule_cooldown": "경고를 발생시킨 뒤 이 규칙은 같은 장치와 같은 Wazuh 규칙에 대해 {duration} 동안(대기 시간) 다른 경고를 발생시키지 않습니다. 그 장치에서 다른 Wazuh 규칙의 경고는 여전히 경고를 발생시킵니다.",
+    "rule_sheet_desc": "여기서 설정한 조건에 맞는 Wazuh 경고를 NeoDesk가 가져오면 경고를 발생시킵니다.",
+    "default_rule_name": "레벨 12 이상의 Wazuh 경고",
+    "default_rule_description": "첫 Wazuh 연결이 경고를 읽기 시작할 때 만들어졌습니다.",
+    "reading": "Wazuh 규칙 {rule}, 레벨 {level}, {device}: {description}",
+    "reading_no_device": "Wazuh 규칙 {rule}, 레벨 {level}: {description}",
+    "ticket_text": "Wazuh가 {time}에 {device}에서 규칙 {rule}(레벨 {level})을 발생시켰습니다:\n{description}\n\nNeoDesk 경고 규칙: {name}.",
+    "nothing_newer": "{time} 이후 새 항목 없음",
+    "capped": "{time}에 가장 오래된 경고를 삭제했습니다. 연결 하나에 최대 {max}개까지 보관합니다."
   }
 }

@@ -12,6 +12,7 @@ export function stateView(status: StateStatus, admin: boolean) {
 			return 'data';
 		case 'connection_required':
 		case 'link_changed':
+		case 'no_scan':
 		case 'policy_missing':
 		case 'not_linked':
 			return status;
@@ -178,4 +179,12 @@ export function referenceLinks(references: string[]) {
 			return url?.protocol === 'https:' && url.hostname && !url.username && !url.password;
 		})
 		.slice(0, 4);
+}
+
+/**
+ * Whether a finding has a score to show: Wazuh leaves it out for a finding
+ * of unknown severity, which the server answers as 0
+ */
+export function hasScore(finding: { severity: string; score: number }): boolean {
+	return finding.score > 0 || ['critical', 'high', 'medium', 'low'].includes(finding.severity);
 }

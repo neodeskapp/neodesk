@@ -18,7 +18,7 @@
 		type ImportSetting
 	} from '#lib/api/wazuh-alerts.ts';
 	import type { Connection } from '#lib/api/wazuh.ts';
-	import { formatDuration, formatNumber } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatDuration, formatNumber } from '#lib/i18n/format.ts';
 	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
@@ -38,6 +38,7 @@
 		importInputs,
 		importValues,
 		invalidSettings,
+		MAX_STORED_ALERTS,
 		pollCounts,
 		pollOutcome,
 		settingKeys,
@@ -46,7 +47,7 @@
 		type ImportValues
 	} from './alerts.ts';
 
-	let { connection }: { connection: Connection } = $props();
+	let { connection, onchange }: { connection: Connection; onchange?: () => void } = $props();
 
 	const uid = $props.id();
 	let stored = $state.raw<AlertImport>();
@@ -135,6 +136,8 @@
 		try {
 			take(await updateAlertImport(connection.id, change));
 			run = undefined;
+			// The connection list's link to the imported alerts follows the switch
+			if (change.enabled !== undefined) onchange?.();
 		} catch (error) {
 			saveError = messageOf(error);
 		} finally {
@@ -201,7 +204,11 @@
 					<Field
 						id="{uid}-{key}"
 						label={t(labels[key])}
-						hint={t(hints[key], { min: formatNumber(min), max: formatNumber(max) })}
+						hint={t(hints[key], {
+							min: formatNumber(min),
+							max: formatNumber(max),
+							cap: formatNumber(MAX_STORED_ALERTS)
+						})}
 						error={invalid.includes(key)
 							? t('wazuh_alerts.out_of_range', { min: formatNumber(min), max: formatNumber(max) })
 							: undefined}
@@ -261,6 +268,15 @@
 			/>
 		{/if}
 
+		{#if stored.capped_at}
+			<p class="capped">
+				{t('wazuh_alerts.capped', {
+					time: formatDateTime(stored.capped_at),
+					max: formatNumber(MAX_STORED_ALERTS)
+				})}
+			</p>
+		{/if}
+
 		<div class="buttons">
 			{#if current?.poll && stored.enabled}
 				<Button busy={polling} disabled={disabled || polling} onclick={pollNow}
@@ -306,10 +322,11 @@
 		seconds
 		empty={t('wazuh_agents.sync_never')}
 	/>{/snippet}
-{#snippet readUpTo()}<Time
-		value={stored?.read_up_to_at || null}
-		empty={t('wazuh_alerts.not_yet')}
-	/>{/snippet}
+<!-- Caught up, the position is the newest alert there is: the time
+     since it isn't a delay, so it doesn't read like one next to the lag -->
+{#snippet readUpTo()}{#if stored?.state === 'ok' && stored.read_up_to_at}{t('wazuh_alerts.nothing_newer', {
+			time: formatDateTime(stored.read_up_to_at)
+		})}{:else}<Time value={stored?.read_up_to_at || null} empty={t('wazuh_alerts.not_yet')} />{/if}{/snippet}
 
 <style>
 	form,
@@ -351,5 +368,9 @@
 	.reason {
 		color: var(--text-secondary);
 		overflow-wrap: anywhere;
+	}
+	.capped {
+		margin: 0;
+		color: var(--text-secondary);
 	}
 </style>

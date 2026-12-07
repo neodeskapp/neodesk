@@ -199,3 +199,6 @@ export async function pollLoopback(
 	}
 	return state;
 }
+
+/** The reason the server gives a delivery it skipped on purpose (console/wazuh eventEncodeError) */
+export const FROM_WAZUH_SKIP = 'events received from Wazuh are skipped';

@@ -73,6 +73,14 @@ func vulnerabilityReferences(raw string) []string {
 	return out
 }
 
+// severityRank sorts findings by severity, critical first; a finding
+// without one, or with "unknown" or "none", goes last. Wazuh writes the
+// severity capitalized ("Critical"); the script reads any case.
+var severityRank = map[string]any{"_script": map[string]any{"type": "number", "order": "desc", "script": map[string]any{"lang": "painless",
+	"source": "if (!doc.containsKey('vulnerability.severity') || doc['vulnerability.severity'].size() == 0) { return 0; } " +
+		"String s = doc['vulnerability.severity'].value.toLowerCase(); " +
+		"return s == 'critical' ? 4 : s == 'high' ? 3 : s == 'medium' ? 2 : s == 'low' ? 1 : 0;"}}}
+
 func (c *v4) StateList(ctx context.Context, v Version, manager string, a stateAgent, q StateListQuery) (StateList, error) {
 	out := StateList{Offset: q.Offset, Limit: q.Limit, Items: json.RawMessage("[]")}
 	if q.InvalidField() != "" || !agentIDPattern.MatchString(a.ID) || (a.ID == c.ManagerAgent() && q.feature() != SyncSCA) || a.RegisteredMS <= 0 {
@@ -112,8 +120,13 @@ func (c *v4) StateList(ctx context.Context, v Version, manager string, a stateAg
 	if q.Text != "" {
 		filter = append(filter, map[string]any{"prefix": map[string]any{field: map[string]any{"value": q.Text, "case_insensitive": true}}})
 	}
+	sort := []any{stateSort(field, "asc", "keyword"), "_doc"}
+	if q.Kind == ListVulnerabilities {
+		// The worst first: by severity, then score, then id
+		sort = []any{severityRank, stateSort("vulnerability.score.base", "desc", "float"), stateSort(field, "asc", "keyword"), "_doc"}
+	}
 	body := map[string]any{"size": q.Limit, "from": q.Offset, "_source": source, "track_total_hits": true,
-		"query": stateFilter(filter...), "sort": []any{stateSort(field, "asc", "keyword"), "_doc"}}
+		"query": stateFilter(filter...), "sort": sort}
 	res, err := c.stateSearch(ctx, index, body)
 	if errors.Is(err, errStateIndexMissing) {
 		out.State = "index_missing"
