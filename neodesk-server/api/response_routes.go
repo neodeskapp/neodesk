@@ -254,8 +254,16 @@ func responseActionView(a *db.ResponseAction, orgID string) map[string]any {
 	}
 	return map[string]any{"action_id": a.ActionID, "action": a.Kind, "status": a.Status, "code": a.Code,
 		"message": a.Message, "result": result, "revision": a.Revision, "requested_by": by,
-		"requested_at": a.CreatedAt, "expires_at": a.ExpiresAt, "shown_at": a.ShownAt, "finished_at": a.FinishedAt,
-		"override": a.Override}
+		"requested_at": timeOrNull(a.CreatedAt), "expires_at": timeOrNull(a.ExpiresAt), "shown_at": timeOrNull(a.ShownAt),
+		"finished_at": timeOrNull(a.FinishedAt), "override": a.Override}
+}
+
+// timeOrNull is a stored time for an answer: null when there is none.
+func timeOrNull(at string) any {
+	if at == "" {
+		return nil
+	}
+	return at
 }
 
 // handleGetPeerResponse answers what the device can do, its state, what
@@ -283,14 +291,14 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 	}
 	state := map[string]any{"revision": int64(0), "blocked": false, "blocked_since": "", "blocked_by": "",
 		"isolated": false, "isolated_since": "", "isolated_until": "", "isolated_by": "",
-		"isolation": isolationView(st, time.Now()), "report": nil, "report_at": ""}
+		"isolation": isolationView(st, time.Now()), "report": nil, "report_at": nil}
 	if st != nil {
 		state["revision"], state["blocked"], state["blocked_since"], state["blocked_by"] = st.Revision, st.Blocked, st.BlockedSince, st.BlockedBy
 		state["isolated"], state["isolated_since"], state["isolated_until"], state["isolated_by"] = st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy
 		if json.Valid([]byte(st.Report)) && st.Report != "" {
 			state["report"] = json.RawMessage(st.Report)
 		}
-		state["report_at"] = st.ReportAt
+		state["report_at"] = timeOrNull(st.ReportAt)
 		state["block_on_device"] = blockOnDevice(st, s.responseCapabilities(id)["block_sessions"] == "device")
 	}
 	orgID, _ := s.db.GetDeviceOrgID(id)

@@ -99469,7 +99469,12 @@
              "description": "The device's last response_report"
             },
             "report_at": {
-             "type": "string"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When the device's last report came in; null before the first"
             }
            }
           },
@@ -99576,19 +99581,32 @@
              },
              "requested_at": {
               "type": "string",
-              "description": "RFC 3339"
+              "format": "date-time",
+              "description": "When the action was asked for"
              },
              "expires_at": {
-              "type": "string",
-              "description": "RFC 3339; empty for block and isolation"
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "When a command that no device took expires; null for block and isolation"
              },
              "shown_at": {
-              "type": "string",
-              "description": "When a message window was shown, RFC 3339"
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "When a message window was shown; null before that"
              },
              "finished_at": {
-              "type": "string",
-              "description": "RFC 3339; empty while open"
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "When the action ended; null while it is open"
              },
              "override": {
               "type": "boolean",
@@ -99752,19 +99770,32 @@
             },
             "requested_at": {
              "type": "string",
-             "description": "RFC 3339"
+             "format": "date-time",
+             "description": "When the action was asked for"
             },
             "expires_at": {
-             "type": "string",
-             "description": "RFC 3339; empty for block and isolation"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When a command that no device took expires; null for block and isolation"
             },
             "shown_at": {
-             "type": "string",
-             "description": "When a message window was shown, RFC 3339"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When a message window was shown; null before that"
             },
             "finished_at": {
-             "type": "string",
-             "description": "RFC 3339; empty while open"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When the action ended; null while it is open"
             },
             "override": {
              "type": "boolean",
