@@ -131,7 +131,8 @@
 			<div><CopyBlock value="sudo bash install.sh" label={t('wazuh_pack.command')} /></div>
 		{:else if view.state === 'restart' && status.restart}
 			<div><CopyBlock value={status.restart.command} label={t('wazuh_pack.command')} /></div>
-		{:else if view.action === 'install_again' && view.listLines}
+		{/if}
+		{#if view.listLines && !status.running}
 			<div>
 				<p>{t('wazuh_pack.declare_lists')}</p>
 				<CopyBlock value={view.listLines} label={t('wazuh_pack.list_lines')} />

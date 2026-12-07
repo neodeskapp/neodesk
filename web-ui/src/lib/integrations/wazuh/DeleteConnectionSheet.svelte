@@ -10,6 +10,7 @@
 	import LoginFields from './LoginFields.svelte';
 	import SetupSteps from './SetupSteps.svelte';
 	import { adminErrors, emptyLogins, fieldForError, loginBody, ownsObjects, sides } from './forms.ts';
+	import { setupStepLabel } from './results.ts';
 
 	let {
 		connection,
@@ -74,7 +75,15 @@
 			{#if result.left_in_wazuh.length}
 				<h3>{t('wazuh.left_in_wazuh')}</h3>
 				<ul>
-					{#each result.left_in_wazuh as item, i (i)}<li><code>{item}</code></li>{/each}
+					{#each result.left_in_wazuh as item, i (i)}
+						{@const side = sides.find((side) => item.startsWith(side + ' '))}
+						{@const subject = setupStepLabel(side ? item.slice(side.length + 1) : item)}
+						<li>
+							{#if side && subject.label}
+								{t(`wazuh.side_${side}`)} · {t(subject.label)} <code>{subject.name}</code>
+							{:else}<code>{item}</code>{/if}
+						</li>
+					{/each}
 				</ul>
 			{/if}
 		{/if}

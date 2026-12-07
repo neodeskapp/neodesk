@@ -20,6 +20,7 @@
 	interface Props {
 		value: unknown;
 		relative?: boolean;
+		relativeLocale?: string;
 		kind?: 'date' | 'dateTime' | 'time';
 		seconds?: boolean;
 		timeZone?: string;
@@ -31,6 +32,7 @@
 	let {
 		value,
 		relative = true,
+		relativeLocale,
 		kind = 'dateTime',
 		seconds = false,
 		timeZone,
@@ -46,7 +48,7 @@
 		!date
 			? ''
 			: relative
-				? formatRelative(date, { empty: '', now: minuteNow() })
+				? formatRelative(date, { empty: '', now: minuteNow(), locale: relativeLocale })
 				: kind === 'date'
 					? formatDate(date, zone)
 					: kind === 'time'

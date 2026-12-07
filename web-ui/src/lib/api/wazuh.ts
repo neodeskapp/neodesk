@@ -93,7 +93,7 @@ export type PackStatus = v.InferOutput<typeof packStatus>;
 
 const org = v.object({ id: text, name: text });
 export type OrganizationScope = v.InferOutput<typeof org>;
-const ownedObject = v.object({ name: text });
+const ownedObject = v.object({ name: text, pending: v.optional(flag) });
 const ownership = v.object({
 	api: v.optional(
 		v.object({

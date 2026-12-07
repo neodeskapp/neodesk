@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { Connection, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
 import {
@@ -13,7 +15,13 @@ import {
 	fileConfig,
 	loginBody
 } from '#lib/integrations/wazuh/forms.ts';
-import { eventState, loopbackTone, pollLoopback, testDetails } from '#lib/integrations/wazuh/results.ts';
+import {
+	eventState,
+	loopbackTone,
+	pollLoopback,
+	stageLabel,
+	testDetails
+} from '#lib/integrations/wazuh/results.ts';
 
 const saved: Connection = {
 	id: 'wzc_a',
@@ -165,6 +173,23 @@ describe('Wazuh event settings', () => {
 });
 
 describe('Wazuh test results', () => {
+	it('labels every connection stage defined by the server in every shipped language', () => {
+		const root = resolve(__dirname, '../../../../neodesk-server/console');
+		const go = readFileSync(resolve(root, 'wazuh/check.go'), 'utf8');
+		const stages = [...go.matchAll(/^\s*Stage\w+\s*= "([^"]+)"$/gm)].map(([, id]) => id);
+		expect(stages.length).toBeGreaterThan(0);
+		expect(Object.keys(stageLabel).sort()).toEqual(stages.sort());
+
+		const langDir = resolve(root, 'static/files/lang');
+		for (const file of readdirSync(langDir).filter((name) => name.endsWith('.json'))) {
+			const strings = JSON.parse(readFileSync(resolve(langDir, file), 'utf8'));
+			for (const key of Object.values(stageLabel)) {
+				const label = key.split('.').reduce((value, part) => value?.[part], strings);
+				expect(label, `${file}: ${key}`).toBeTypeOf('string');
+				expect(label.trim(), `${file}: ${key}`).not.toBe('');
+			}
+		}
+	});
 	it('keeps stage order, warning text, denied resources and hidden counts', () => {
 		const result: TestResult = {
 			ok: false,

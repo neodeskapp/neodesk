@@ -65,7 +65,7 @@
 		type FieldCondition
 	} from '#lib/devices/fields.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
-	import { yesNoWords } from '#lib/devicefields/words.ts';
+	import { fieldChoiceLabel, fieldLabel, yesNoWords } from '#lib/devicefields/words.ts';
 	import { link } from '#lib/nav.ts';
 	import { heldFor, heldText } from '#lib/maintenance/model.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
@@ -526,7 +526,7 @@
 			setup: (element) => {
 				const node = element as HTMLElement;
 				$effect(() => {
-					const text = fieldValueText(def, row().fields?.[def.key], yesNo);
+					const text = fieldChoiceLabel(def, fieldValueText(def, row().fields?.[def.key], yesNo));
 					node.replaceChildren();
 					if (text) {
 						node.textContent = text;
@@ -554,7 +554,7 @@
 	const fieldColumnList = $derived<Column<Device>[]>(
 		fieldDefs.map((def) => ({
 			id: fieldColumnId(def.key),
-			label: def.label,
+			label: fieldLabel(def),
 			cell: fieldCell(def),
 			sortValue: (d: Device) => fieldSortValue(def, d.fields?.[def.key]),
 			align: def.type === 'number' ? ('num' as const) : undefined,

@@ -28,7 +28,7 @@
 	import { ICONS } from '#lib/util/display.ts';
 	import FieldSheet from './FieldSheet.svelte';
 	import { moved, takenKeys } from './model.ts';
-	import { typeName } from './words.ts';
+	import { fieldLabel, typeName } from './words.ts';
 
 	interface Props {
 		/** The section's element id (the settings search jumps to it) */
@@ -146,7 +146,7 @@
 				{#each fields as f, i (f.id)}
 					<li class="field-row" data-field-row={i}>
 						<div class="field-text">
-							<span class="field-name">{f.label}</span>
+							<span class="field-name">{fieldLabel(f)}</span>
 							<span class="field-sub"
 								><code class="field-key">{f.key}</code><span class="field-type"
 									>{f.type === 'choice' && f.multiple
@@ -180,14 +180,14 @@
 							<IconButton
 								class="field-up"
 								icon="expand_less"
-								label={tf('customfields.move_up', 'Move up: {name}', { name: f.label })}
+								label={tf('customfields.move_up', 'Move up: {name}', { name: fieldLabel(f) })}
 								disabled={i === 0 || !!busy}
 								onclick={() => void move(i, -1)}
 							/>
 							<IconButton
 								class="field-down"
 								icon="expand_more"
-								label={tf('customfields.move_down', 'Move down: {name}', { name: f.label })}
+								label={tf('customfields.move_down', 'Move down: {name}', { name: fieldLabel(f) })}
 								disabled={i === fields.length - 1 || !!busy}
 								onclick={() => void move(i, 1)}
 							/>
@@ -195,13 +195,13 @@
 								<IconButton
 									class="field-edit"
 									icon={ICONS.edit}
-									label={tf('customfields.change', 'Change: {name}', { name: f.label })}
+									label={tf('customfields.change', 'Change: {name}', { name: fieldLabel(f) })}
 									onclick={() => (editing = { field: f })}
 								/>
 								<IconButton
 									class="field-delete"
 									icon={ICONS.delete}
-									label={tf('customfields.delete_named', 'Delete: {name}', { name: f.label })}
+									label={tf('customfields.delete_named', 'Delete: {name}', { name: fieldLabel(f) })}
 									disabled={!!busy}
 									onclick={() => void remove(f)}
 								/>

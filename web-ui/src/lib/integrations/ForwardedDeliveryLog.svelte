@@ -13,11 +13,13 @@
 	let {
 		name,
 		loadDeliveries,
+		eventName = (type) => eventLabel(type, t),
 		loading = $bindable(false)
 	}: {
 		name: string;
 		loadDeliveries: (signal: AbortSignal) => Promise<Delivery[]>;
 		loading?: boolean;
+		eventName?: (type: string) => string;
 	} = $props();
 	let pending: AbortController | null = null;
 
@@ -63,7 +65,7 @@
 {#snippet timeCell(d: Delivery)}{#if d.created_at}<time datetime={new Date(d.created_at).toISOString()}
 			>{formatDateTime(d.created_at, { seconds: true })}</time
 		>{:else}<Empty />{/if}{/snippet}
-{#snippet eventCell(d: Delivery)}{eventLabel(d.event_type, t)}{/snippet}
+{#snippet eventCell(d: Delivery)}{eventName(d.event_type)}{/snippet}
 {#snippet statusCell(d: Delivery)}<Status
 		tone={DELIVERY_TONE[d.status] ?? 'neutral'}
 		label={statusLabel(d.status)}

@@ -9,7 +9,7 @@ import {
 	coverageConnection,
 	conflictingSuggestions,
 	applySuggestionOutcomes,
-	suggestionReason,
+	suggestionReasons,
 	wazuhDashboardHref
 } from '#lib/integrations/wazuh/agents.ts';
 
@@ -69,10 +69,16 @@ describe('Wazuh agents', () => {
 		);
 	});
 
-	it('shows a label ahead of name evidence and names a shared address as well', () => {
-		expect(suggestionReason(['host_name', 'label', 'address'])).toBe('label');
-		expect(suggestionReason(['host_name', 'address'])).toBe('host_name_address');
-		expect(suggestionReason(['short_name'])).toBe('short_name');
+	it('shows matching name, label and network evidence in order', () => {
+		expect(suggestionReasons(['host_name', 'label', 'mac', 'address', 'short_name'])).toEqual([
+			'label',
+			'host_name',
+			'short_name',
+			'address',
+			'mac'
+		]);
+		expect(suggestionReasons(['address', 'neodesk_name'])).toEqual(['neodesk_name', 'address']);
+		expect(suggestionReasons(['future_reason'])).toEqual(['unknown']);
 	});
 
 	it('opens the agent in a dashboard installed at a subpath and rejects unsafe addresses', () => {

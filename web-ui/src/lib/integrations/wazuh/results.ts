@@ -1,4 +1,11 @@
-import type { Connection, EventStatus, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
+import type {
+	Connection,
+	EventStatus,
+	EventTarget,
+	Loopback,
+	SetupStep,
+	TestResult
+} from '#lib/api/wazuh.ts';
 
 export const stageTone = { ok: 'good', failed: 'danger', warning: 'warning', skipped: 'neutral' } as const;
 
@@ -8,6 +15,7 @@ export const stageLabel: Record<string, string> = {
 	'api.login': 'wazuh.stage_api_login',
 	'api.version': 'wazuh.version',
 	'api.permission': 'wazuh.stage_api_permission',
+	'api.role_scope': 'wazuh.stage_api_role_scope',
 	'indexer.reachable': 'wazuh.stage_indexer_address',
 	'indexer.tls': 'wazuh.stage_indexer_tls',
 	'indexer.login': 'wazuh.stage_indexer_login',
@@ -46,6 +54,55 @@ export function eventState(target: EventStatus): string {
 	if (target.state === 'unsupported' || target.state === 'unavailable') return 'wazuh.events_unavailable';
 	if (target.last_loopback) return `wazuh.loopback_${target.last_loopback.state}`;
 	return target.state === 'checking_version' ? 'wazuh.checking_version' : 'auditforward.state_delivering';
+}
+
+const setupLabels = {
+	'admin sign-in': 'auth.login',
+	version: 'wazuh.version',
+	policies: 'wazuh.api_policies',
+	roles: 'settings.oidc_role_mapping',
+	users: 'wazuh.users',
+	policy: 'policies.col_policy',
+	role: 'users.role',
+	user: 'users.page_title',
+	'role mapping': 'wazuh.setup_role_mapping',
+	'policies of role': 'wazuh.api_policies',
+	'other policies of role': 'wazuh.api_policies',
+	'role of user': 'users.role',
+	'other roles of user': 'settings.oidc_role_mapping'
+} as const;
+
+// Setup targets send a kind followed by an object name, or a step label
+// on its own. Object names are kept verbatim.
+export function setupStepLabel(what: SetupStep['what']) {
+	const named = what.match(/^(.*) (neodesk-[A-Za-z0-9._-]+)$/);
+	const kind = named?.[1] ?? what;
+	const label = Object.hasOwn(setupLabels, kind) ? setupLabels[kind as keyof typeof setupLabels] : '';
+	return { label, name: named?.[2] ?? '' };
+}
+
+export function createdSetupObjects({ api, indexer }: Connection['setup_objects']) {
+	return [
+		...(api?.policies ?? []).map((object) => ({ object, label: 'policies.col_policy', target: 'api' })),
+		{ object: api?.role, label: 'users.role', target: 'api' },
+		{ object: api?.user, label: 'users.page_title', target: 'api' },
+		{ object: indexer?.role, label: 'users.role', target: 'indexer' },
+		{ object: indexer?.user, label: 'users.page_title', target: 'indexer' },
+		{ object: indexer?.mapping, label: 'wazuh.setup_role_mapping', target: 'indexer' }
+	].filter(({ object }) => object && !object.pending);
+}
+
+export function loopbackDetail(target: EventStatus): string {
+	switch (target.last_loopback?.state) {
+		case 'found':
+			return 'wazuh.loopback_detail_found';
+		case 'not_checked':
+			return 'wazuh.loopback_detail_not_checked';
+		case 'not_found':
+			return `wazuh.loopback_detail_${target.mode}`;
+		default:
+			return '';
+	}
 }
 
 function delay(ms: number, signal: AbortSignal): Promise<void> {

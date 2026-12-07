@@ -4,6 +4,7 @@
  * customfields.).
  */
 
+import type { FieldDef } from '#lib/api/deviceFields.ts';
 import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 import type { DraftProblem, FieldType, Limits, ValueWords } from './model.ts';
 
@@ -102,4 +103,49 @@ export function problemText(p: DraftProblem | undefined, limits: Limits): string
 		case 'not_choice':
 			return tf('customfields.p_not_choice', 'Pick a value from the list.');
 	}
+}
+
+// A Wazuh field can adopt a definition that the administrator previously
+// named. Translate the built-in words and leave those custom words as saved.
+const wazuhLabels: Record<string, [string, string]> = {
+	wazuh_agent: ['Wazuh agent', 'wazuh_agents.agent'],
+	wazuh_agent_version: ['Wazuh agent version', 'wazuh_agents.field_agent_version'],
+	wazuh_critical_vulnerabilities: ['Critical vulnerabilities', 'wazuh_agents.field_critical_vulnerabilities'],
+	wazuh_high_vulnerabilities: ['High vulnerabilities', 'wazuh_agents.field_high_vulnerabilities'],
+	wazuh_sca_score: ['SCA score', 'wazuh_agents.field_sca_score'],
+	wazuh_serial_number: ['Serial number', 'toolkit.serial']
+};
+const wazuhAgentChoices: Record<string, string> = {
+	Active: 'wazuh_agents.state_active',
+	Disconnected: 'wazuh_agents.state_disconnected',
+	Pending: 'wazuh_agents.state_pending',
+	'Never connected': 'wazuh_agents.state_never_connected',
+	'No agent': 'wazuh_agents.preset_no_agent'
+};
+
+type FieldIdentity = Partial<Pick<FieldDef, 'key' | 'kept_by'>>;
+
+function keptWazuhKey(field: FieldIdentity) {
+	return field.kept_by?.startsWith('wazuh:') && field.key && Object.hasOwn(wazuhLabels, field.key)
+		? field.key
+		: '';
+}
+
+export function fieldLabel(field: FieldIdentity & Pick<FieldDef, 'label'>): string {
+	const builtIn = wazuhLabels[keptWazuhKey(field)];
+	return builtIn && field.label === builtIn[0] ? t(builtIn[1]) : field.label;
+}
+
+export function fieldHelp(field: FieldIdentity & Pick<FieldDef, 'help'>): string {
+	return keptWazuhKey(field) && field.help.startsWith('Kept by a Wazuh connection')
+		? t('wazuh_agents.field_help')
+		: field.help;
+}
+
+export function fieldChoiceLabel(field: FieldIdentity, value: string): string {
+	const key =
+		keptWazuhKey(field) === 'wazuh_agent' && Object.hasOwn(wazuhAgentChoices, value)
+			? wazuhAgentChoices[value]
+			: undefined;
+	return key ? t(key) : value;
 }

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { TestResult } from '#lib/api/wazuh.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Status from '#lib/ui/Status.svelte';
@@ -18,7 +17,7 @@
 			tone={result.ok ? 'good' : 'danger'}
 			label={t(result.ok ? 'wazuh.test_ok' : 'wazuh.test_failed')}
 		/>
-		<Time value={result.tested_at} />
+		<Time value={result.tested_at} relativeLocale={i18n.lang} />
 	</p>
 	{#if !result.stored}<Notice tone="warning" message={t('wazuh.test_unsaved')} />{/if}
 
@@ -31,8 +30,8 @@
 						<code
 							>{t('wazuh.permission_on', { action: permission.action, resource: permission.resource })}</code
 						>
-						<p>{permission.purpose}</p>
-						{#if permission.note}<p>{permission.note}</p>{/if}
+						<p lang="en">{permission.purpose}</p>
+						{#if permission.note}<p lang="en">{permission.note}</p>{/if}
 						{#if permission.denied?.length}
 							<p><strong>{t('wazuh.denied_resources')}</strong></p>
 							<ul>
@@ -58,13 +57,13 @@
 		<section>
 			<h4>{t('wazuh.warnings')}</h4>
 			<ul>
-				{#each report.warnings as stage, i (i)}<li>{stage.message}</li>{/each}
+				{#each report.warnings as stage, i (i)}<li lang="en">{stage.message}</li>{/each}
 			</ul>
 		</section>
 	{/if}
 
 	{#if report.hiddenCount}
-		<p>{t('wazuh.hidden_values', { count: formatNumber(report.hiddenCount) })}</p>
+		<p>{tn('wazuh.hidden_values_one', 'wazuh.hidden_values', report.hiddenCount)}</p>
 	{/if}
 
 	<Disclosure title={t('wazuh.test_stages')} level={4} open>
@@ -76,7 +75,7 @@
 						<Status tone={stage.tone} label={t(`wazuh.stage_${stage.state}`)} />
 					</div>
 					{#if stage.subject}<code>{stage.subject}</code>{/if}
-					<p>{stage.message}</p>
+					<p lang="en">{stage.message}</p>
 				</li>
 			{/each}
 		</ol>

@@ -21,6 +21,7 @@
 	import PackSection from './PackSection.svelte';
 	import TestDetails from './TestDetails.svelte';
 	import StateSyncSection from './StateSyncSection.svelte';
+	import { createdSetupObjects } from './results.ts';
 
 	let {
 		id,
@@ -120,6 +121,8 @@
 		return new URL(address).protocol === 'https:' ? address : null;
 	});
 
+	const setupObjects = $derived(connection ? createdSetupObjects(connection.setup_objects) : []);
+
 	const scopeName = $derived(
 		connection?.scope === 'server'
 			? t('recordings.scope_server')
@@ -167,6 +170,17 @@
 				</div>
 			{/if}
 		</div>
+
+		{#if setupObjects.length}
+			<FormSection title={t('wazuh.created_objects')}>
+				<Facts
+					items={setupObjects.map(({ target, label, object }) => ({
+						label: `${t(`wazuh.side_${target}`)} · ${t(label)}`,
+						value: object?.name
+					}))}
+				/>
+			</FormSection>
+		{/if}
 
 		<FormSection title={t('wazuh.test_title')} id="wazuh-test">
 			<div>

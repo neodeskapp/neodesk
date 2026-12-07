@@ -4,10 +4,11 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Status from '#lib/ui/Status.svelte';
 	import { packSectionID } from './pack.ts';
-	import { eventState, loopbackTone } from './results.ts';
+	import { eventState, loopbackDetail, loopbackTone } from './results.ts';
 
 	let { target, compact = false }: { target: EventStatus; compact?: boolean } = $props();
 	const result = $derived(target.last_loopback);
+	const detail = $derived(loopbackDetail(target));
 	const tone = $derived(
 		target.state === 'disabled'
 			? 'neutral'
@@ -45,7 +46,7 @@
 			})}
 		/>
 		<p><strong>{t(`wazuh.loopback_stage_${result.stage}`)}</strong></p>
-		<p>{result.message}</p>
+		{#if detail}<p>{t(detail)}</p>{/if}
 		{#if result.state === 'not_found'}<p>
 				<a
 					href="#{packSectionID}"

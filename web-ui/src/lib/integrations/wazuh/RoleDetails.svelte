@@ -55,13 +55,10 @@
 		<CopyBlock label={t('wazuh.indexer_role')} value={JSON.stringify(indexer, null, 2)} />
 		<ul>
 			{#each roles.indexer.index_patterns as pattern (pattern.pattern)}
-				<li><code>{pattern.pattern}</code> <span>{pattern.purpose} ({pattern.since_version})</span></li>
+				<li><code>{pattern.pattern}</code> <span>({t('wazuh.version')} {pattern.since_version}+)</span></li>
 			{/each}
 		</ul>
 	</FormSection>
-	<ul>
-		{#each roles.notes as note, i (i)}<li>{note}</li>{/each}
-	</ul>
 {/if}
 
 <style>

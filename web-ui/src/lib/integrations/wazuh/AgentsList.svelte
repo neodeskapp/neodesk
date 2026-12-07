@@ -9,8 +9,7 @@
 		type Connection,
 		type WazuhAgent
 	} from '#lib/api/wazuh.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -138,7 +137,7 @@
 
 {#snippet name(row: WazuhAgent)}<strong class="truncate" title={row.name || row.agent_id}
 		>{row.name || row.agent_id}</strong
-	>{/snippet}
+	>{#if row.manager}<span class="secondary">{t('wazuh_agents.manager')}</span>{/if}{/snippet}
 {#snippet agentId(row: WazuhAgent)}<code>{row.agent_id}</code>{/snippet}
 {#snippet status(row: WazuhAgent)}<AgentStatus status={row.status} gone={!!row.gone_at} />{/snippet}
 {#snippet version(row: WazuhAgent)}{row.version || '—'}{#if row.outdated}<span class="secondary"
@@ -149,10 +148,14 @@
 {#snippet groups(row: WazuhAgent)}
 	<span class="truncate" title={row.groups.join(', ')}>
 		{row.groups.slice(0, 2).join(', ') || '—'}{#if row.groups.length > 2}
-			{t('customfields.tags_more_values', { count: formatNumber(row.groups.length - 2) })}{/if}
+			{tn('customfields.tags_more_values', 'customfields.tags_more_values', row.groups.length - 2)}{/if}
 	</span>
 {/snippet}
-{#snippet contact(row: WazuhAgent)}<Time value={row.last_keepalive_at || null} seconds />{/snippet}
+{#snippet contact(row: WazuhAgent)}<Time
+		value={row.last_keepalive_at || null}
+		relativeLocale={i18n.lang}
+		seconds
+	/>{/snippet}
 {#snippet device(row: WazuhAgent)}
 	{#if row.device_id && can('device.view')}<a
 			href={link(`/devices?open=${encodeURIComponent(row.device_id)}`)}>{row.device_name || row.device_id}</a
@@ -163,13 +166,19 @@
 	{@const agentName = row.name || row.agent_id}
 	{#if row.device_id}
 		{@const label = t('wazuh_agents.unlink')}
-		<Button size="sm" {disabled} aria-label={`${label} ${agentName}`} onclick={() => void unlink(row)}
-			>{label}</Button
+		<Button
+			size="sm"
+			{disabled}
+			aria-label={t('wazuh_agents.unlink_named', { agent: agentName })}
+			onclick={() => void unlink(row)}>{label}</Button
 		>
 	{:else if !row.manager && !row.gone_at && canListScopedDevices(connection, can)}
 		{@const label = t('wazuh_agents.link_device')}
-		<Button size="sm" {disabled} aria-label={`${label} ${agentName}`} onclick={() => (selected = row)}
-			>{label}</Button
+		<Button
+			size="sm"
+			{disabled}
+			aria-label={t('wazuh_agents.link_named', { agent: agentName })}
+			onclick={() => (selected = row)}>{label}</Button
 		>
 	{/if}
 {/snippet}
@@ -192,7 +201,7 @@
 				options={[
 					all,
 					{ value: 'yes', label: t('wazuh_agents.linked') },
-					{ value: 'no', label: t('wazuh_agents.unlinked') }
+					{ value: 'no', label: t('wazuh_agents.coverage_unlinked') }
 				]}
 			/>{/snippet}
 	</Field>
@@ -265,6 +274,9 @@
 		grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
 		align-items: end;
 		gap: var(--space-2);
+	}
+	.filters > :global(.form-group) {
+		margin-block-end: 0;
 	}
 	.secondary {
 		display: block;

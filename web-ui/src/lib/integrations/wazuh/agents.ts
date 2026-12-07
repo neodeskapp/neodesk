@@ -96,10 +96,11 @@ export function conflictingSuggestions(rows: readonly SuggestionPair[]): Set<str
 	);
 }
 
-export function suggestionReason(reasons: readonly string[]): string {
-	if (reasons.includes('label')) return 'label';
-	const name = ['neodesk_name', 'host_name', 'short_name'].find((reason) => reasons.includes(reason));
-	return name ? `${name}${reasons.includes('address') ? '_address' : ''}` : 'unknown';
+const evidence = ['label', 'neodesk_name', 'host_name', 'short_name', 'address', 'mac'] as const;
+
+export function suggestionReasons(reasons: readonly string[]): readonly string[] {
+	const known = evidence.filter((reason) => reasons.includes(reason));
+	return known.length ? known : ['unknown'];
 }
 
 /** Each submitted pair has its own outcome, even when another pair conflicted. */

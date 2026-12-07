@@ -14,6 +14,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import ForwardedDeliveryLog from '#lib/integrations/ForwardedDeliveryLog.svelte';
 	import ForwardedEventPicker from '#lib/integrations/ForwardedEventPicker.svelte';
+	import { eventLabel } from '#lib/people/forwarding.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
@@ -201,8 +202,19 @@
 	{#if connection.scope === 'organization'}
 		<p class="note">{t('wazuh.organization_events')}</p>
 	{/if}
-	{#if target.reason}
-		<Notice tone="warning" message={target.reason} />
+	{#if target.state === 'unsupported'}
+		<Notice tone="warning" message={t('wazuh.mode_api_hint')} />
+	{:else if target.state === 'unavailable'}
+		<Notice
+			tone="warning"
+			message={t(
+				connection.orphaned
+					? 'wazuh.orphaned'
+					: target.mode === 'api'
+						? 'wazuh.event_budget_unavailable'
+						: 'wazuh.events_unavailable'
+			)}
+		/>
 	{:else if target.state === 'checking_version'}
 		<p class="note">{t('wazuh.checking_version')}</p>
 	{/if}
@@ -325,6 +337,8 @@
 	<Disclosure title={t('auditforward.deliveries')} level={4} bind:open={logOpen}>
 		{#if logOpen}
 			<ForwardedDeliveryLog
+				eventName={(type) =>
+					type === 'integration.heartbeat' ? t('wazuh.event_heartbeat') : eventLabel(type, t)}
 				name={connection.name}
 				loadDeliveries={(signal) => listEventDeliveries(connection.id, { signal })}
 				bind:this={deliveryLog}

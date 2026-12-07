@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { decideSuggestions, listSuggestions, type Connection, type Suggestion } from '#lib/api/wazuh.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -15,7 +14,7 @@
 		applySuggestionOutcomes,
 		conflictingSuggestions,
 		pairKey,
-		suggestionReason
+		suggestionReasons
 	} from './agents.ts';
 
 	let { connection, device }: { connection: Connection; device: string } = $props();
@@ -112,7 +111,7 @@
 			rows = result.rows;
 			selection = new Set();
 			if (result.completed)
-				feedback = t(`wazuh_agents.batch_${action}`, { count: formatNumber(result.completed) });
+				feedback = tn(`wazuh_agents.batch_${action}_one`, `wazuh_agents.batch_${action}`, result.completed);
 		} catch (error) {
 			actionError = error instanceof Error ? error.message : t('errors.server_error');
 		} finally {
@@ -143,11 +142,14 @@
 	{#if can('device.view')}<a href={link(`/devices?open=${encodeURIComponent(row.device_id)}`)}
 			>{row.device_name || row.device_id}</a
 		>
-	{:else}{row.device_name || row.device_id}{/if}
+	{:else}<span class="name" title={row.device_name || row.device_id}>{row.device_name || row.device_id}</span
+		>{/if}
 	{#if row.device_name}<span class="secondary">{row.device_id}</span>{/if}
 {/snippet}
 {#snippet reason(row: Suggestion)}
-	{t(`wazuh_agents.reason_${suggestionReason(row.reasons)}`)}
+	{#each suggestionReasons(row.reasons) as item (item)}
+		<div>{t(`wazuh_agents.reason_${item}`)}</div>
+	{/each}
 	{#if row.candidate_count > 1}<span class="secondary">{t('wazuh_agents.other_candidates')}</span>{/if}
 	{#if conflicts.has(pairKey(row))}<span class="failure">{t('wazuh_agents.selection_conflict_row')}</span
 		>{/if}
