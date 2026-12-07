@@ -2,7 +2,7 @@
 	import { readSCA, updateConnection, type ConnectionDetail } from '#lib/api/wazuh.ts';
 	import { stateKinds, type StateKind } from '#lib/api/wazuh-state.ts';
 	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
-	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import FormSection from '#lib/ui/FormSection.svelte';
@@ -44,7 +44,7 @@
 			const res = await readSCA(connection.id);
 			readResult = res.error
 				? t('wazuh_state.read_failed', { error: res.error })
-				: tn('wazuh_state.read_done_one', 'wazuh_state.read_done_other', res.agent_count);
+				: t('wazuh_state.read_done', { count: formatNumber(res.agent_count) });
 			await onrefresh();
 		} catch (err) {
 			error = err instanceof Error ? err.message : t('errors.server_error');
@@ -108,7 +108,8 @@
 					{/if}
 					{#if kind === 'sca' && state.no_scan_agent_count > 0 && state.next_read_at}
 						<p>
-							{tn('wazuh_state.sca_no_scan_agents_one', 'wazuh_state.sca_no_scan_agents_other', state.no_scan_agent_count, {
+							{t('wazuh_state.sca_no_scan_agents', {
+								count: formatNumber(state.no_scan_agent_count),
 								time: formatDateTime(state.next_read_at)
 							})}
 						</p>
