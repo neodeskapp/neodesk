@@ -139,9 +139,11 @@ jobs:
           grep -Ev '^neodesk-server/(.*_test\.go|.*/testdata/.*|cmd/repotool/.*)$' code > server || true
           console=$(part '^(neodesk-server/|web-ui/|\.github/test-stack/)' server)
           # Live Wazuh tests depend on the client and routes, the shared
-          # delivery, audit, address guard and secret code, and the container
-          # scripts and versions.
-          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/(alerts/wazuh|routes/automation/wazuh)\.go$|neodesk-server/console/integrations/(guard|secrets|ordered|syslog|audit)\.go$|\.github/test-wazuh/)')
+          # delivery, audit, address guard and secret code, the alert
+          # engine's wiring of Wazuh alerts (rules, tickets, the source on
+          # acknowledgments, summaries and audit entries, the named-channel
+          # scope), and the container scripts and versions.
+          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/(wazuh_alerts|maintenance_start|server)\.go$|neodesk-server/console/alerts/(wazuh|engine)\.go$|neodesk-server/console/routes/automation/(wazuh|alerts)\.go$|neodesk-server/console/routes/tickets/alerts\.go$|neodesk-server/console/auditlog/(refs|chain)\.go$|neodesk-server/console/integrations/(guard|secrets|ordered|syslog|audit|webhook|service)\.go$|\.github/test-wazuh/)')
           wazuh_versions=$(grep -Ev '^(#|$)' .github/test-wazuh/versions.txt | jq -R . | jq -sc .)
           build=false
           if [ "$go" = true ] || [ "$web" = true ] || [ "$console" = true ]; then build=true; fi
