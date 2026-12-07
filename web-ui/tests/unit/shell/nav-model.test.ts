@@ -168,6 +168,17 @@ describe('buildNavModel', () => {
 		expect(viewerModel.activeTab?.page).toBe('devices-add:manual');
 	});
 
+	test('an Install tab the account lacks marks its first tab, as the page opens it', () => {
+		const m = buildNavModel(viewer, pageKey('/devices/add', '?tab=tokens'));
+		expect(m.activeEntry?.id).toBe('install');
+		expect(m.activeTab?.page).toBe('devices-add:manual');
+		expect(m.showEntryHead).toBe(true);
+		// An admin has the tab: it stays the open one
+		expect(buildNavModel(admin, pageKey('/devices/add', '?tab=tokens')).activeTab?.page).toBe(
+			'devices-add:tokens'
+		);
+	});
+
 	test('single-tab entries whose tab matches the entry name omit the shell tab header', () => {
 		for (const path of ['/', '/chat', '/scaling', '/settings?tab=recordings']) {
 			const [p = '', q = ''] = path.split('?');

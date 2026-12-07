@@ -127,6 +127,9 @@ export interface NavModel {
  * server's navigation and the current page key.
  */
 export function buildNavModel(nav: readonly NavArea[], key: string, isDetail = false): NavModel {
+	// Install opens its first tab for a tab the account doesn't have, as the
+	// page does (pickAddTab)
+	if (key.startsWith('devices-add:') && !allNavPages(nav).has(key)) key = 'devices-add';
 	let activeArea: NavModelArea | null = null;
 	let activeEntry: NavModelEntry | null = null;
 	let activeTab: NavTab | null = null;
