@@ -879,7 +879,7 @@
     "totp_disable_warning": "Het uitschakelen van tweefactorauthenticatie maakt uw account minder veilig.",
     "totp_disabled_success": "Tweefactorauthenticatie is uitgeschakeld.",
     "tab_auth": "Aanmelden",
-    "ldap_title": "Directory",
+    "ldap_title": "Directoryservice",
     "ldap_desc": "Configureer externe authenticatie via LDAP of Active Directory. Gebruikers kunnen zich aanmelden met hun domeinreferenties.",
     "ldap_enabled": "LDAP-authenticatie inschakelen",
     "ldap_enabled_hint": "Indien ingeschakeld kunnen directorygebruikers inloggen met LDAP/AD-gegevens. Elk account is gekoppeld aan één provider (local, LDAP of OIDC) — lokale wachtwoorden worden niet geaccepteerd voor LDAP-accounts.",
