@@ -240,7 +240,7 @@ seed_state() (
     index="$WAZUH_INDEXER_URL/wazuh-states-vulnerabilities-neodesk-state-test"
     curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
         -X PUT -H 'Content-Type: application/json' "$index" --data-binary @- >/dev/null <<'JSON'
-{"mappings":{"properties":{
+{"settings":{"number_of_replicas":0},"mappings":{"properties":{
   "agent":{"properties":{"id":{"type":"keyword"}}},
   "package":{"properties":{"name":{"type":"keyword"},"version":{"type":"keyword"}}},
   "vulnerability":{"properties":{"id":{"type":"keyword"},"severity":{"type":"keyword"},

@@ -341,7 +341,11 @@ func TestLiveConnection(t *testing.T) {
 	}
 	green := func(when string, res liveResult) {
 		t.Helper()
-		if d := diffStages(wantStages(want), res); len(d) > 0 || !res.OK || !res.Stored || res.Version != want.String() ||
+		stages := wantStages(want)
+		if env["WAZUH_STATE_FIXTURE"] == "1" {
+			stages["indexer.index wazuh-states-vulnerabilities-*"] = "ok"
+		}
+		if d := diffStages(stages, res); len(d) > 0 || !res.OK || !res.Stored || res.Version != want.String() ||
 			len(res.Missing) != 0 || len(res.Unreadable) != 0 {
 			t.Fatalf("%s on %s: ok %v stored %v version %q\n%s", when, want, res.OK, res.Stored, res.Version, strings.Join(d, "\n"))
 		}
