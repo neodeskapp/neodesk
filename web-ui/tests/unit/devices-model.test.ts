@@ -122,6 +122,7 @@ describe('filters', () => {
 		expect(keys({ response_isolation: 'pending' })).toEqual(['devices.mark_isolation_pending']);
 		expect(keys({ response_isolation: 'may_have_rolled_back' })).toEqual(['devices.mark_rolled_back']);
 		expect(keys({})).toEqual([]);
+		expect(keys({ response_state_unreadable: true })).toEqual(['devices.mark_response_unknown']);
 	});
 
 	test('status: isolated takes devices with an isolation in any state', () => {

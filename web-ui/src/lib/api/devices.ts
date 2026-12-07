@@ -59,6 +59,8 @@ export const Device = v.looseObject({
 	response_blocked: v.optional(v.boolean()),
 	/** While isolated: pending, isolated or may_have_rolled_back */
 	response_isolation: v.optional(v.string()),
+	/** Only when true: the server couldn't read the block and isolation */
+	response_state_unreadable: v.optional(v.boolean()),
 	created_at: Str,
 	last_online: Str,
 	ban_reason: Str,

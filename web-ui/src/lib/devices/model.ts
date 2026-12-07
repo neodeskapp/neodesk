@@ -63,6 +63,8 @@ export function responseMarks(d: DeviceLike): { tone: string; key: string }[] {
 	else if (d.response_isolation === 'may_have_rolled_back')
 		marks.push({ tone: 'warning', key: 'devices.mark_rolled_back' });
 	if (d.response_blocked) marks.push({ tone: 'warning', key: 'devices.mark_blocked' });
+	// The server couldn't read the states: the device may be blocked or isolated
+	if (d.response_state_unreadable) marks.push({ tone: 'warning', key: 'devices.mark_response_unknown' });
 	return marks;
 }
 

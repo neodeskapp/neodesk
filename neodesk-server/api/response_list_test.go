@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -48,5 +49,38 @@ func TestPeerListCarriesTheResponseState(t *testing.T) {
 	}
 	if seen != 2 || !strings.Contains(body, "response_blocked") {
 		t.Fatalf("list %s", body)
+	}
+}
+
+type failingStateList struct{ db.Database }
+
+func (f failingStateList) Response() db.ResponseStore { return failingListStore{f.Database.Response()} }
+
+type failingListStore struct{ db.ResponseStore }
+
+func (failingListStore) ListResponseStates([]string) (map[string]*db.ResponseState, error) {
+	return nil, errors.New("disk on fire")
+}
+
+// When the states can't be read, every row of the list says so instead of
+// looking neither blocked nor isolated.
+func TestPeerListSaysWhenTheStatesCantBeRead(t *testing.T) {
+	d := newResponseDevice(t, CapResponseBlockSessions)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	d.srv.db = failingStateList{d.srv.db}
+	status, body := callAs(t, d.srv, Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin}, http.MethodGet, "/api/peers", "")
+	if status != http.StatusOK {
+		t.Fatalf("list: %d %s", status, body)
+	}
+	var peers []map[string]any
+	if err := json.Unmarshal([]byte(body), &peers); err != nil || len(peers) == 0 {
+		t.Fatalf("%v: %s", err, body)
+	}
+	for _, p := range peers {
+		if p["response_state_unreadable"] != true {
+			t.Fatalf("row without the mark: %v", p)
+		}
 	}
 }
