@@ -2621,7 +2621,8 @@
     "action_neopbx_link_changed": "NeoPBX: koppeling gewijzigd",
     "action_neopbx_call_started": "NeoPBX: gesprek gestart",
     "action_device_response_requested": "Tegenmaatregel op een apparaat aangevraagd",
-    "action_device_response_finished": "Tegenmaatregel op een apparaat beëindigd"
+    "action_device_response_finished": "Tegenmaatregel op een apparaat beëindigd",
+    "action_wazuh_sca_read": "Wazuh: configuratiecontroles opnieuw gelezen"
   },
   "generator": {
     "errors": {
@@ -4490,7 +4491,9 @@
     "reading_date_restricted_today": "{field}: vervalt vandaag of eerder (de datum is afgeschermd)",
     "rule_effect_date": "Datumregels worden gecontroleerd bij opslaan en daarna één keer per dag.",
     "rule_sheet_desc_date": "Geeft een melding wanneer een datumveld van een apparaat binnen het ingestelde aantal dagen komt.",
-    "page_description_wazuh": "Regels van het type Wazuh-alarm maken een waarschuwing wanneer NeoDesk een passend alarm uit Wazuh importeert."
+    "page_description_wazuh": "Regels van het type Wazuh-alarm maken een waarschuwing wanneer NeoDesk een passend alarm uit Wazuh importeert.",
+    "rule_sheet_desc_custom": "Bewaart een regel waarvoor de server geen waarde kan meten: hij geeft zelf geen meldingen.",
+    "rules_note_wazuh": "Een regel van het type Wazuh-alarm telt zijn afkoeltijd per apparaat of agent en per Wazuh-regel."
   },
   "file_transfer": {
     "download": "Downloaden",
@@ -12327,8 +12330,9 @@
     "sca_no_scan_agents": "Agents nog zonder scanresultaat in Wazuh: {count}. NeoDesk vraagt het opnieuw om {time}.",
     "sca_next_read": "Volgende keer lezen van de wachtende agents: {time}.",
     "read_now": "Nu lezen",
-    "read_done": "Gelezen agents: {count}. NeoDesk leest de overige in de komende minuten.",
-    "read_failed": "Wazuh antwoordde met een fout: {error}"
+    "read_done": "Nu gelezen agents: {count}. Wachtend: {waiting}. NeoDesk leest ze, de oudste eerst, in het tempo van de lezer binnen het verzoekbudget van de verbinding.",
+    "read_failed": "Wazuh antwoordde met een fout: {error}",
+    "read_busy": "NeoDesk leest nu de configuratiecontroles van deze verbinding en leest deze agents als volgende."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12503,11 +12507,11 @@
     "rule_brake_hint": "Een regel die er binnen een uur meer geeft, pauzeert zichzelf en geeft daarover één alarm. Hij blijft gepauzeerd tot iemand hem hervat.",
     "rule_brake_invalid": "Voer een geheel getal van 1 tot {max} in.",
     "rule_fix": "Controleer de velden van het Wazuh-alarm.",
-    "held_back": "Tegengehouden door de afkoeltijd: {rule} gaf {duration} eerder een alarm voor hetzelfde apparaat en dezelfde Wazuh-regel.",
+    "held_back": "Tegengehouden door de afkoeltijd: {rule} gaf {duration} eerder een alarm voor hetzelfde apparaat of dezelfde agent en dezelfde Wazuh-regel.",
     "raise_none_own": "Niet voor de alarmregels: het gaat over een gebeurtenis van deze server.",
     "raise_none_backfill": "Niet voor de alarmregels: gelezen van vóór het inschakelen van de import.",
     "raise_none_feed": "Niet gecontroleerd: het adres of de agentgroep van de verbinding veranderde vóór zijn beurt.",
-    "rule_cooldown": "Na een alarm geeft deze regel {duration} lang (de afkoeltijd) geen nieuw alarm voor hetzelfde apparaat en dezelfde Wazuh-regel. Een alarm van een andere Wazuh-regel op dat apparaat geeft er wel een.",
+    "rule_cooldown": "Na een alarm geeft deze regel {duration} lang (de afkoeltijd) geen nieuw alarm voor hetzelfde apparaat of dezelfde agent en dezelfde Wazuh-regel. Een alarm van een andere Wazuh-regel geeft er wel een.",
     "rule_sheet_desc": "Geeft een alarm wanneer NeoDesk een Wazuh-alarm importeert dat past bij wat u hier instelt.",
     "default_rule_name": "Wazuh-alarm van niveau 12 of hoger",
     "default_rule_description": "Aangemaakt toen de eerste Wazuh-verbinding alarmen begon te lezen.",
@@ -12515,6 +12519,7 @@
     "reading_no_device": "Wazuh-regel {rule}, niveau {level}: {description}",
     "ticket_text": "Wazuh gaf regel {rule} (niveau {level}) op {device} op {time}:\n{description}\n\nNeoDesk-alarmregel: {name}.",
     "nothing_newer": "Niets nieuwers dan {time}",
-    "capped": "De oudste alarmen zijn op {time} verwijderd: een verbinding bewaart er hoogstens {max}."
+    "capped": "De oudste alarmen zijn op {time} verwijderd: een verbinding bewaart er hoogstens {max}.",
+    "raised_by": "NeoDesk-alarm gegeven door {rule}"
   }
 }
