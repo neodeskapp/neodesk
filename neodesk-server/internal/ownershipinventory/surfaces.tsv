@@ -1923,6 +1923,8 @@ table	device_groups	console/store	device
 table	device_inventory	console/store	device
 table	device_password_policies	db/device_passwords	device
 table	device_passwords	db/device_passwords	device
+table	device_response_actions	db/response	device
+table	device_response_state	db/response	device
 table	device_sealed_signin	db/sqlite	device
 table	device_signin	db/sqlite	device
 table	device_telemetry	console/store	device

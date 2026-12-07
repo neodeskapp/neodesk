@@ -701,6 +701,7 @@ func (s *SQLiteDB) migrateSchema() error {
 		serverEventsActionIndex,
 	}
 	statements = append(statements, fleetSchema("INTEGER PRIMARY KEY AUTOINCREMENT", "INTEGER")...)
+	statements = append(statements, responseSchema("INTEGER PRIMARY KEY AUTOINCREMENT", "INTEGER")...)
 	statements = append(statements, sqliteSitesSchema...)
 	statements = append(statements, sqliteSharedAddressBookSchema...)
 	statements = append(statements, devicePasswordSchema("INTEGER")...)
@@ -2087,6 +2088,11 @@ func (s *SQLiteDB) cascadePeerIDInTx(tx *sql.Tx, oldID, newID string) error {
 		{`UPDATE resource_policies SET scope_id = ? WHERE scope = 'report' AND scope_id = ?`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_snapshots SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_commands SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
+		// Response actions and the block or isolation stay with the device
+		{`UPDATE device_response_actions SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
+		{`DELETE FROM device_response_state WHERE device_id = ? AND EXISTS
+			(SELECT 1 FROM device_response_state WHERE device_id = ?)`, []any{newID, oldID}},
+		{`UPDATE device_response_state SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE fleet_task_runs SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`DELETE FROM fleet_device_resources WHERE device_id = ? OR device_id = ?`, []any{oldID, newID}},
 		{`DELETE FROM fleet_compliance WHERE device_id = ? AND EXISTS

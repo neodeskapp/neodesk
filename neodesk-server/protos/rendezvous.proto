@@ -290,6 +290,11 @@ message HttpProxyResponse {
   string error = 4;
 }
 
+// Asks the device to send a sealed heartbeat now. It carries nothing: what
+// the device does comes only in the sealed heartbeat answer, so a forged
+// one costs one extra heartbeat (NeoDesk).
+message NdHeartbeatNow {}
+
 message RendezvousMessage {
   oneof union {
     RegisterPeer register_peer = 6;
@@ -317,5 +322,8 @@ message RendezvousMessage {
     HttpProxyResponse http_proxy_response = 28;
     // WebRTC trickle-ICE candidate relay between two new peers.
     IceCandidate ice_candidate = 29;
+    // NeoDesk: the server asks the device to send a sealed heartbeat now
+    // (docs/device-response.md, "The nudge").
+    NdHeartbeatNow nd_heartbeat_now = 1001;
   }
 }
