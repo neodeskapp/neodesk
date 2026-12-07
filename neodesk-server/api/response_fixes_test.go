@@ -255,8 +255,6 @@ func TestKeyedClientThatNeverSealedGetsDisconnect(t *testing.T) {
 
 // The answer to a paused heartbeat carries the state like any other.
 func TestPausedAnswerCarriesTheState(t *testing.T) {
-// The view says when the device no longer enforces the server's block.
-func TestViewSaysTheDeviceNoLongerEnforcesTheBlock(t *testing.T) {
 	d := newResponseDevice(t, CapResponseBlockSessions)
 	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
 		t.Fatal(err)
@@ -264,6 +262,26 @@ func TestViewSaysTheDeviceNoLongerEnforcesTheBlock(t *testing.T) {
 	st, _ := d.beat(t, map[string]any{"paused": true})["response_state"].(map[string]any)
 	if st == nil || st["block_sessions"] == nil {
 		t.Fatalf("paused answer without the state: %v", st)
+	}
+}
+
+// The view says when the device no longer enforces the server's block.
+func TestViewSaysTheDeviceNoLongerEnforcesTheBlock(t *testing.T) {
+	d := newResponseDevice(t, CapResponseBlockSessions)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	view := func() any {
+		_, v := callResponse(t, d.srv, http.MethodGet, d.id, "super_admin", "", nil)
+		return v["state"].(map[string]any)["block_on_device"]
+	}
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 1, "outcome": "done", "blocked": true}})
+	if got := view(); got != "yes" {
+		t.Fatalf("block_on_device %v, want yes", got)
+	}
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 1, "outcome": "done", "blocked": false, "released_by": "local_admin"}})
+	if got := view(); got != "no" {
+		t.Fatalf("block_on_device %v, want no", got)
 	}
 }
 
@@ -307,17 +325,6 @@ func TestIsolationKeepsItsLastAllowList(t *testing.T) {
 	allow, _ := iso["allow"].(map[string]any)
 	if allow == nil || allow["version"] != first["version"] {
 		t.Fatalf("answer without endpoints: %v", st)
-	view := func() any {
-		_, v := callResponse(t, d.srv, http.MethodGet, d.id, "super_admin", "", nil)
-		return v["state"].(map[string]any)["block_on_device"]
-	}
-	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 1, "outcome": "done", "blocked": true}})
-	if got := view(); got != "yes" {
-		t.Fatalf("block_on_device %v, want yes", got)
-	}
-	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 1, "outcome": "done", "blocked": false, "released_by": "local_admin"}})
-	if got := view(); got != "no" {
-		t.Fatalf("block_on_device %v, want no", got)
 	}
 }
 
