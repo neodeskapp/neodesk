@@ -142,7 +142,9 @@ const alert = v.object({
 		v.transform((s): RaiseState =>
 			(raiseStates as readonly string[]).includes(s) ? (s as RaiseState) : 'none'
 		)
-	)
+	),
+	/** The rule whose cooldown held the alert back, and how long after its last alert */
+	held_back: v.optional(v.nullable(v.object({ rule_name: text, after_ms: count })), null)
 });
 export type ImportedAlert = v.InferOutput<typeof alert>;
 

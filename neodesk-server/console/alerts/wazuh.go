@@ -238,10 +238,23 @@ type WazuhAlert struct {
 // agent comes second, so the cooldown of an unlinked agent finds its
 // alerts by the prefix.
 func (a WazuhAlert) ExternalID() string {
-	return a.agentKey() + strconv.FormatInt(a.Feed, 10) + "|" + a.Manager + "|" + a.AlertID
+	return a.ruleKey() + strconv.FormatInt(a.Feed, 10) + "|" + a.Manager + "|" + a.AlertID
 }
 
 func (a WazuhAlert) agentKey() string { return "wazuh|" + a.ConnectionID + "|" + a.AgentID + "|" }
+
+// ruleKey adds the Wazuh rule to the agent: the cooldown counts per
+// NeoDesk rule, device (or agent) and Wazuh rule, so the brute-force
+// alert that follows a failed login's alert still raises (W81).
+func (a WazuhAlert) ruleKey() string { return a.agentKey() + "r" + a.RuleID + "|" }
+
+// WazuhHeld says which rule's cooldown held an imported alert back, and
+// how long after that rule's last alert for the same device (or agent)
+// and Wazuh rule.
+type WazuhHeld struct {
+	RuleName string
+	AfterMS  int64
+}
 
 // WazuhTicket is the ticket a rule opens for an alert it sent: AlertID is
 // the alert's row in alert_history (with the rule, its key), WazuhRow the
@@ -320,6 +333,19 @@ func allDevices(scope string) bool {
 // external id. What the raised alerts have to send is queued with them
 // (alert_work) and sent by RunWazuhWorkOnce.
 func (e *Engine) RaiseWazuh(ctx context.Context, list []WazuhAlert) (int, error) {
+	n, _, err := e.RaiseWazuhHeld(ctx, list)
+	return n, err
+}
+
+// RaiseWazuhHeld is RaiseWazuh that also answers, by the alerts' RowID,
+// the ones a rule's cooldown held back (the first such rule).
+func (e *Engine) RaiseWazuhHeld(ctx context.Context, list []WazuhAlert) (int, map[int64]WazuhHeld, error) {
+	held := map[int64]WazuhHeld{}
+	n, err := e.raiseWazuhList(ctx, list, held)
+	return n, held, err
+}
+
+func (e *Engine) raiseWazuhList(ctx context.Context, list []WazuhAlert, held map[int64]WazuhHeld) (int, error) {
 	ctx = auditlog.WithSource(ctx, SourceWazuh)
 	if len(list) == 0 {
 		return 0, nil
@@ -367,9 +393,15 @@ func (e *Engine) RaiseWazuh(ctx context.Context, list []WazuhAlert) (int, error)
 					continue
 				}
 			}
-			ok, err := e.raiseWazuh(ctx, rule, wr, a)
+			ok, after, err := e.raiseWazuh(ctx, rule, wr, a)
 			if err != nil {
 				return raised, err
+			}
+			if after >= 0 {
+				if _, seen := held[a.RowID]; !seen {
+					var t texts
+					held[a.RowID] = WazuhHeld{RuleName: t.of(rule.Name), AfterMS: after}
+				}
 			}
 			if !ok {
 				continue
@@ -415,17 +447,19 @@ func WazuhMessage(rule string, a WazuhAlert) string {
 
 // raiseWazuh raises one alert of a rule. ok is false when it raised
 // none: the Gate dropped it, the cooldown held it, or the rule raised it
-// before. A sent alert's event and ticket are queued in the transaction
-// that writes it.
-func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a WazuhAlert) (ok bool, err error) {
+// before. heldAfter is how long after the rule's last alert the cooldown
+// held this one back, -1 when it didn't. A sent alert's event and ticket
+// are queued in the transaction that writes it.
+func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a WazuhAlert) (ok bool, heldAfter int64, err error) {
+	heldAfter = -1
 	var t texts
 	name := t.of(rule.Name)
 	if t.err != nil {
-		return false, t.err
+		return false, -1, t.err
 	}
 	cooldown, err := ruleCooldown(rule.CooldownSecs)
 	if err != nil {
-		return false, err
+		return false, -1, err
 	}
 	severity := rule.Severity.Or(jsbind.String("warning"))
 	sev, _ := jsString(severity)
@@ -435,7 +469,7 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 		decision = e.opts.Gate.Decide(ctx, Due{RuleID: rule.ID.ToString(), DeviceID: a.DeviceID, Severity: sev, At: e.now()})
 	}
 	if decision.Drop {
-		return false, nil
+		return false, -1, nil
 	}
 	message := WazuhMessage(name, a)
 	sent := decision.Hold == nil && !decision.Quiet
@@ -451,13 +485,17 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 				return fmt.Errorf("lock the alert cooldown: %w", err)
 			}
 		}
-		recent, err := e.recentWazuh(ctx, tx, rule, a, cooldown, decision.Hold != nil)
-		if err != nil || recent {
-			return err
-		}
 		if err := tx.QueryRow(ctx, tx.Pick(`SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
 			`SELECT to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`)).Scan(&triggeredAt); err != nil {
 			return fmt.Errorf("read the database's time: %w", err)
+		}
+		recent, err := e.recentWazuh(ctx, tx, rule, a, cooldown, decision.Hold != nil)
+		if err != nil {
+			return err
+		}
+		if recent != "" {
+			heldAfter = max(msBetween(recent, triggeredAt), 0)
+			return nil
 		}
 		var device, org any
 		if a.DeviceID != "" {
@@ -498,15 +536,15 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 		return err
 	})
 	if err != nil || !ok {
-		return false, err
+		return false, heldAfter, err
 	}
 	switch {
 	case decision.Hold != nil:
 		e.log.Info("ALERT held by maintenance window " + decision.Hold.WindowName + ": " + message + " for " + a.DeviceID)
-		return true, nil
+		return true, -1, nil
 	case decision.Quiet:
 		e.log.Info("ALERT recorded in quiet hours: " + message)
-		return true, nil
+		return true, -1, nil
 	}
 	e.log.Info("ALERT fired: " + message)
 	// The mail goes once, after the row is written: at most once
@@ -522,7 +560,29 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 				ConditionOp: rule.ConditionOp, ConditionValue: rule.ConditionValue, NotifyEmails: rule.NotifyEmails,
 			})
 	}
-	return true, nil
+	return true, -1, nil
+}
+
+// msBetween is the time from one stored alert time to another in
+// milliseconds, 0 when either can't be read.
+func msBetween(from, to string) int64 {
+	a, errA := parseStoredTime(from)
+	b, errB := parseStoredTime(to)
+	if errA != nil || errB != nil {
+		return 0
+	}
+	return b.Sub(a).Milliseconds()
+}
+
+// parseStoredTime reads alert_history.triggered_at as the two databases
+// write it.
+func parseStoredTime(s string) (time.Time, error) {
+	for _, layout := range []string{time.RFC3339Nano, "2006-01-02 15:04:05.999999999-07:00", "2006-01-02 15:04:05.999999999", "2006-01-02T15:04:05.999999999"} {
+		if t, err := time.Parse(layout, s); err == nil {
+			return t, nil
+		}
+	}
+	return time.Time{}, fmt.Errorf("unreadable alert time %q", s)
 }
 
 // wazuhEvent is the alert.raised of an alert raised from Wazuh: the
@@ -668,32 +728,49 @@ func (e *Engine) brake(ctx context.Context, rule Rule, wr *WazuhRule) (stop bool
 // brakeBy is created_by of the brake's pause.
 const brakeBy = "brake"
 
-// recentWazuh is the cooldown: an alert of the rule for the device (or,
-// without one, for the agent) within cooldown seconds, by the database's
-// clock. Alerts a window held count only for alerts a window holds.
-func (e *Engine) recentWazuh(ctx context.Context, tx *store.Tx, rule Rule, a WazuhAlert, cooldown float64, held bool) (bool, error) {
+// recentWazuh is the cooldown: an alert of the rule for the same Wazuh
+// rule on the device (or, without one, on the agent) within cooldown
+// seconds, by the database's clock. Alerts a window held count only for
+// alerts a window holds. It answers the latest such alert's time, ""
+// when there is none.
+func (e *Engine) recentWazuh(ctx context.Context, tx *store.Tx, rule Rule, a WazuhAlert, cooldown float64, held bool) (string, error) {
+	recent := tx.Pick(`datetime(triggered_at) > datetime('now', '-' || ? || ' seconds')`, `triggered_at > NOW() - INTERVAL '1 second' * ?`)
+	ruleID := int64(rule.ID.ToNumber())
+	var query string
+	var args []any
 	if a.DeviceID != "" {
-		recent, err := GetRecentAlert(ctx, tx, rule.ID, jsbind.String(a.DeviceID), jsbind.Number(cooldown))
-		if err != nil || recent || !held {
-			return recent, err
+		marks := ""
+		if !held {
+			marks = ` AND id NOT IN (SELECT alert_id FROM maintenance_alert_marks WHERE kind = 'window')`
 		}
-		return GetRecentHeldAlert(ctx, tx, rule.ID, jsbind.String(a.DeviceID), jsbind.Number(cooldown))
+		// The connection and agent may differ for one device; the Wazuh
+		// rule sits between two bars that nothing else in the key has
+		query = `SELECT triggered_at FROM alert_history WHERE rule_id = ? AND device_id = ? AND source = 'wazuh'
+			AND external_id LIKE ? AND ` + recent + marks + ` ORDER BY triggered_at DESC LIMIT 1`
+		args = []any{ruleID, a.DeviceID, "wazuh|%|r" + a.RuleID + "|%", int64(cooldown)}
+	} else {
+		prefix := a.ruleKey()
+		query = `SELECT triggered_at FROM alert_history WHERE rule_id = ? AND device_id IS NULL AND source = 'wazuh'
+			AND substr(external_id, 1, ?) = ? AND ` + recent + ` ORDER BY triggered_at DESC LIMIT 1`
+		args = []any{ruleID, len(prefix), prefix, int64(cooldown)}
 	}
-	prefix := a.agentKey()
-	var id int64
-	err := tx.QueryRow(ctx, tx.Pick(
-		`SELECT id FROM alert_history WHERE rule_id = ? AND device_id IS NULL AND source = 'wazuh' AND substr(external_id, 1, ?) = ?
-		   AND datetime(triggered_at) > datetime('now', '-' || ? || ' seconds') LIMIT 1`,
-		`SELECT id FROM alert_history WHERE rule_id = ? AND device_id IS NULL AND source = 'wazuh' AND substr(external_id, 1, ?) = ?
-		   AND triggered_at > NOW() - INTERVAL '1 second' * ? LIMIT 1`),
-		int64(rule.ID.ToNumber()), len(prefix), prefix, int64(cooldown)).Scan(&id)
+	var at any
+	err := tx.QueryRow(ctx, query, args...).Scan(&at)
 	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
+		return "", nil
 	}
 	if err != nil {
-		return false, fmt.Errorf("look for a recent alert: %w", err)
+		return "", fmt.Errorf("look for a recent alert: %w", err)
 	}
-	return true, nil
+	switch v := at.(type) {
+	case time.Time:
+		return v.UTC().Format(time.RFC3339Nano), nil
+	case []byte:
+		return string(v), nil
+	case string:
+		return v, nil
+	}
+	return fmt.Sprint(at), nil
 }
 
 // DefaultWazuhRuleName is the rule made with the first import.

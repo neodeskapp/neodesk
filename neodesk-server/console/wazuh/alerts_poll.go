@@ -123,10 +123,11 @@ type ImportedAlert struct {
 // AlertRaiser is what decides on imported alerts: the alert rules.
 type AlertRaiser interface {
 	// RaiseWazuh decides on each alert and answers how many alerts the
-	// rules raised. An error leaves them all to the next poll (an alert
-	// a rule raised already is refused by its external_id); a failed read
-	// of the rules is an error.
-	RaiseWazuh(ctx context.Context, alerts []ImportedAlert) (int, error)
+	// rules raised and, by row, the alerts a rule's cooldown held back.
+	// An error leaves them all to the next poll (an alert a rule raised
+	// already is refused by its external_id); a failed read of the rules
+	// is an error.
+	RaiseWazuh(ctx context.Context, alerts []ImportedAlert) (int, map[int64]HeldBack, error)
 	// ImportSwitchedOn is called with every poll: the first time it makes
 	// the default rule, then nothing.
 	ImportSwitchedOn(ctx context.Context) error
@@ -993,9 +994,15 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 		if len(out) == 0 {
 			continue
 		}
-		n, err := r.RaiseWazuh(ctx, out)
+		n, held, err := r.RaiseWazuh(ctx, out)
 		if err != nil {
 			return handed, raised, unfit, err
+		}
+		for row, h := range held {
+			if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_alerts SET held_rule = ?, held_after_ms = ? WHERE id = ? AND raise_state = ?`,
+				clip(h.RuleName, 200), max(h.AfterMS, 0), row, RaisePending); err != nil {
+				return handed, raised, unfit, err
+			}
 		}
 		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_alerts SET raise_state = ? WHERE raise_state = ? AND id IN (`+strings.Join(fit, ",")+`)`,
 			RaiseDone, RaisePending); err != nil {

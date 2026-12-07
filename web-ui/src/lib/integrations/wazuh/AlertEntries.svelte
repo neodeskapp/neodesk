@@ -11,11 +11,11 @@
 <script lang="ts">
 	import type { ImportedAlert } from '#lib/api/wazuh-alerts.ts';
 	import { openDeviceAt } from '#lib/devices/panel.svelte.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatDuration, formatNumber } from '#lib/i18n/format.ts';
 	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Time from '#lib/ui/Time.svelte';
-	import { dataText, levelBand } from './alerts.ts';
+	import { dataText, levelBand, raiseText } from './alerts.ts';
 
 	let { alerts, wide = false }: { alerts: ImportedAlert[]; wide?: boolean } = $props();
 </script>
@@ -34,6 +34,9 @@
 					<span class="description" title={alert.description}
 						>{alert.description || alert.rule_id || '—'}</span
 					>
+					{#if alert.alert_count > 1}
+						<span class="count">{tn('wazuh_alerts.times_one', 'wazuh_alerts.times', alert.alert_count)}</span>
+					{/if}
 					<span class="when"><Time value={alert.last_at || null} /></span>
 				</summary>
 				<dl>
@@ -60,7 +63,16 @@
 					</div>
 					<div>
 						<dt>{t('wazuh_alerts.raise')}</dt>
-						<dd>{t(`wazuh_alerts.raise_${alert.raise_state}`)}</dd>
+						<dd>
+							{#if alert.held_back}
+								{t('wazuh_alerts.held_back', {
+									rule: alert.held_back.rule_name,
+									duration: formatDuration(Math.max(1, Math.round(alert.held_back.after_ms / 1000)))
+								})}
+							{:else}
+								{t(raiseText(alert))}
+							{/if}
+						</dd>
 					</div>
 					{#if alert.groups.length}
 						<div>
@@ -153,6 +165,7 @@
 		font-weight: 600;
 	}
 	.when,
+	.count,
 	.band,
 	dt,
 	.range {

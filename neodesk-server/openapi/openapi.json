@@ -130408,6 +130408,32 @@
      "raise_state": {
       "type": "string",
       "description": "What the alert rules did with it: none (kept only), pending, done, unfit (its device or organization no longer fit) or expired"
+     },
+     "held_back": {
+      "description": "The rule whose cooldown held the alert back: it raised an alert for the same device (or agent) and Wazuh rule after_ms before; null when no cooldown held it",
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "rule_name": {
+          "type": "string",
+          "description": "The NeoDesk alert rule's name"
+         },
+         "after_ms": {
+          "type": "integer",
+          "description": "Milliseconds since that rule's last alert for the same device (or agent) and Wazuh rule",
+          "minimum": 0
+         }
+        },
+        "required": [
+         "rule_name",
+         "after_ms"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     }
    },

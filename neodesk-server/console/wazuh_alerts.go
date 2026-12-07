@@ -16,9 +16,9 @@ import (
 // import, and counts what the raised alerts still have to send.
 type wazuhRaiser struct{ s *Server }
 
-func (r wazuhRaiser) RaiseWazuh(ctx context.Context, list []wazuh.ImportedAlert) (int, error) {
+func (r wazuhRaiser) RaiseWazuh(ctx context.Context, list []wazuh.ImportedAlert) (int, map[int64]wazuh.HeldBack, error) {
 	if r.s.deps.Alerts == nil {
-		return 0, nil
+		return 0, nil, nil
 	}
 	out := make([]alerts.WazuhAlert, 0, len(list))
 	for _, a := range list {
@@ -27,7 +27,15 @@ func (r wazuhRaiser) RaiseWazuh(ctx context.Context, list []wazuh.ImportedAlert)
 			OrgID: a.OrgID, Level: a.Level, RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE,
 			AboutNeoDesk: a.AboutNeoDesk})
 	}
-	return r.s.deps.Alerts.RaiseWazuh(ctx, out)
+	n, held, err := r.s.deps.Alerts.RaiseWazuhHeld(ctx, out)
+	var rows map[int64]wazuh.HeldBack
+	for row, h := range held {
+		if rows == nil {
+			rows = map[int64]wazuh.HeldBack{}
+		}
+		rows[row] = wazuh.HeldBack{RuleName: h.RuleName, AfterMS: h.AfterMS}
+	}
+	return n, rows, err
 }
 
 // ImportSwitchedOn runs with every poll: it makes the default rule the
