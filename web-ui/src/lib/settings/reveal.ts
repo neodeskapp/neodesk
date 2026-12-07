@@ -124,11 +124,22 @@ export function revealFor(target: HTMLElement): HTMLElement | null {
 	return focus;
 }
 
+/** Room the save bar takes at the bottom of the window, when it shows */
+function saveBarRoom(): number {
+	const value = getComputedStyle(document.documentElement).getPropertyValue('--save-bar-h');
+	return parseFloat(value) || 0;
+}
+
 /** Scroll to the target's block, outline it for a moment, and focus the right control */
 export function highlight(target: HTMLElement): void {
 	const control = revealFor(target);
 	const block = target.closest<HTMLElement>(BLOCK) ?? target;
-	block.scrollIntoView({ block: 'center' });
+	// A setting that shows on the first screen keeps the page at its top,
+	// with the title and the menu's tabs in view
+	const rect = block.getBoundingClientRect();
+	const firstScreen = rect.bottom + window.scrollY <= window.innerHeight - saveBarRoom();
+	if (firstScreen) window.scrollTo({ top: 0 });
+	else block.scrollIntoView({ block: 'center' });
 	block.classList.add('is-found');
 	setTimeout(() => block.classList.remove('is-found'), FOUND_MS);
 	if (control) {
