@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -155,12 +156,12 @@ func (s *Service) handPackages() ([]AgentPackage, bool, error) {
 	if s.o.DataDir == "" {
 		return nil, false, nil
 	}
-	raw, err := os.ReadFile(filepath.Join(s.o.DataDir, "wazuh", HandPackagesFile))
+	raw, err := readHandFile(filepath.Join(s.o.DataDir, "wazuh", HandPackagesFile), maxHandFile)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, false, nil
 	}
 	if err != nil {
-		return nil, true, fmt.Errorf("wazuh: %s can't be read: %w", HandPackagesFile, err)
+		return nil, true, fmt.Errorf("wazuh: %s can't be used: %w", HandPackagesFile, err)
 	}
 	var list []AgentPackage
 	if err := json.Unmarshal(raw, &list); err != nil {
@@ -183,8 +184,8 @@ func checkHandPackage(p AgentPackage) error {
 		return errors.New("arch is x86_64, aarch64 or any")
 	case p.Format != "msi" && p.Format != "deb" && p.Format != "rpm":
 		return errors.New("format is msi, deb or rpm")
-	case !strings.HasPrefix(p.URL, "https://") || len(p.URL) > 2048:
-		return errors.New("url is an https address")
+	case !mirrorURL(p.URL):
+		return errors.New("url is an https address with a host name and nothing else before the path")
 	case !sha512Pattern.MatchString(strings.ToLower(p.SHA512)):
 		return errors.New("sha512 is 128 hex digits")
 	case p.Size < 0:
@@ -226,33 +227,76 @@ func (s *Service) readPackages(ctx context.Context, v Version) []AgentPackage {
 	return out
 }
 
-// fetch reads a file of packages.wazuh.com through the guard, at most max
-// bytes.
-func (s *Service) fetch(ctx context.Context, url string, max int64) ([]byte, error) {
-	if s.fetchPackageFile != nil {
-		return s.fetchPackageFile(ctx, url, max)
+// mirrorURL is an https address with a host, no user, no fragment, at
+// most 2048 characters: what a package's address may be.
+func mirrorURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && len(raw) <= 2048 && u.Scheme == "https" && u.Host != "" && u.Hostname() != "" && u.User == nil && u.Fragment == ""
+}
+
+// packagesHost is the only host the server reads Wazuh's metadata from,
+// on every hop.
+const packagesHost = "packages.wazuh.com"
+
+// packagesHop checks one hop of a metadata read: https to
+// packagesHost, on the standard port, nothing else.
+func packagesHop(u *url.URL) error {
+	if u.Scheme != "https" || u.Hostname() != packagesHost || (u.Port() != "" && u.Port() != "443") || u.User != nil {
+		return errors.New("wazuh: package metadata is read from https://" + packagesHost + " only, on every hop")
 	}
-	if _, err := s.o.Guard().CheckURL(url); err != nil {
+	return nil
+}
+
+// pinRedirects follows a redirect only to packagesHost over https,
+// then asks next.
+func pinRedirects(next func(*http.Request, []*http.Request) error) func(*http.Request, []*http.Request) error {
+	return func(r *http.Request, via []*http.Request) error {
+		if err := packagesHop(r.URL); err != nil {
+			return err
+		}
+		if next == nil {
+			return nil
+		}
+		return next(r, via)
+	}
+}
+
+// maxHandFile bounds the hand-named list.
+const maxHandFile = 64 << 10
+
+// fetch reads a file of packages.wazuh.com through the guard, at most max
+// bytes, over https on every hop: a redirect to another scheme or host
+// is refused.
+func (s *Service) fetch(ctx context.Context, rawURL string, max int64) ([]byte, error) {
+	if s.fetchPackageFile != nil {
+		return s.fetchPackageFile(ctx, rawURL, max)
+	}
+	if u, err := url.Parse(rawURL); err != nil || packagesHop(u) != nil {
+		return nil, errors.New("wazuh: package metadata is read from https://" + packagesHost + " only")
+	}
+	if _, err := s.o.Guard().CheckURL(rawURL); err != nil {
 		return nil, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
 		return nil, err
 	}
-	res, err := s.o.Guard().HTTPClient(30 * time.Second).Do(req)
+	client := s.o.Guard().HTTPClient(30 * time.Second)
+	client.CheckRedirect = pinRedirects(client.CheckRedirect)
+	res, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK || res.Request.URL.Scheme != "https" {
-		return nil, fmt.Errorf("wazuh: %s answered %d", url, res.StatusCode)
+	if res.StatusCode != http.StatusOK || res.Request.URL.Scheme != "https" || res.Request.URL.Hostname() != packagesHost {
+		return nil, fmt.Errorf("wazuh: %s answered %d", rawURL, res.StatusCode)
 	}
 	body, err := io.ReadAll(io.LimitReader(res.Body, max+1))
 	if err != nil {
 		return nil, err
 	}
 	if int64(len(body)) > max {
-		return nil, fmt.Errorf("wazuh: %s is larger than expected", url)
+		return nil, fmt.Errorf("wazuh: %s is larger than expected", rawURL)
 	}
 	return body, nil
 }

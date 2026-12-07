@@ -8,10 +8,13 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"testing"
 )
 
@@ -166,3 +169,71 @@ func TestRegistrationLineIsChecked(t *testing.T) {
 }
 
 func base64Std(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
+
+// Wazuh's metadata is read over https from packages.wazuh.com only, on
+// every hop: a first request elsewhere and a redirect elsewhere are
+// refused before anything is read.
+func TestPackageMetadataStaysOnWazuhsHost(t *testing.T) {
+	for _, raw := range []string{
+		"https://packages.wazuh.com/4.x/checksums/wazuh/4.14.11/x.sha512",
+		"https://packages.wazuh.com:443/4.x/a",
+	} {
+		u, _ := url.Parse(raw)
+		if err := packagesHop(u); err != nil {
+			t.Errorf("%s refused: %v", raw, err)
+		}
+	}
+	for _, raw := range []string{
+		"http://packages.wazuh.com/4.x/a", "https://packages.wazuh.com.evil.example/4.x/a", "https://mirror.lan/4.x/a",
+		"https://packages.wazuh.com:8443/4.x/a", "https://user@packages.wazuh.com/4.x/a",
+	} {
+		u, _ := url.Parse(raw)
+		if err := packagesHop(u); err == nil {
+			t.Errorf("%s taken", raw)
+		}
+	}
+	asked := 0
+	check := pinRedirects(func(*http.Request, []*http.Request) error { asked++; return nil })
+	for raw, ok := range map[string]bool{
+		"https://packages.wazuh.com/4.x/b": true, "http://packages.wazuh.com/4.x/b": false, "https://mirror.lan/4.x/b": false,
+	} {
+		r, _ := http.NewRequest(http.MethodGet, raw, nil)
+		if err := check(r, nil); (err == nil) != ok {
+			t.Errorf("redirect to %s: %v", raw, err)
+		}
+	}
+	if asked != 1 {
+		t.Errorf("the guard's own redirect check ran %d times, want 1", asked)
+	}
+}
+
+// The hand-written list is read only as a small regular file with one
+// link that the server's own account alone can write.
+func TestHandListMustBeTheServersOwn(t *testing.T) {
+	dir := t.TempDir()
+	good := filepath.Join(dir, "good.json")
+	if err := os.WriteFile(good, []byte("[]"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readHandFile(good, 100); err != nil {
+		t.Fatalf("a good file: %v", err)
+	}
+	wide := filepath.Join(dir, "wide.json")
+	_ = os.WriteFile(wide, []byte("[]"), 0o600)
+	_ = os.Chmod(wide, 0o666)
+	target := filepath.Join(dir, "target.json")
+	_ = os.WriteFile(target, []byte("[]"), 0o600)
+	link := filepath.Join(dir, "link.json")
+	_ = os.Symlink(target, link)
+	hard := filepath.Join(dir, "hard.json")
+	_ = os.Link(good, hard)
+	big := filepath.Join(dir, "big.json")
+	_ = os.WriteFile(big, make([]byte, 200), 0o600)
+	fifo := filepath.Join(dir, "fifo.json")
+	_ = syscall.Mkfifo(fifo, 0o600)
+	for name, path := range map[string]string{"writable by others": wide, "a link": link, "two links": hard, "too large": big, "a FIFO": fifo} {
+		if _, err := readHandFile(path, 100); err == nil {
+			t.Errorf("%s was read", name)
+		}
+	}
+}
