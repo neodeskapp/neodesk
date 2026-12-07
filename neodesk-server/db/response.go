@@ -192,6 +192,8 @@ func responseSchema(serial, bigint string) []string {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_device_response_actions_device ON device_response_actions(device_id, id)`,
 		`CREATE INDEX IF NOT EXISTS idx_device_response_actions_status ON device_response_actions(status, expires_at)`,
+		// Every heartbeat asks for the device's open actions
+		`CREATE INDEX IF NOT EXISTS idx_device_response_actions_open ON device_response_actions(device_id, status)`,
 		`CREATE TABLE IF NOT EXISTS device_response_state (
 			device_id TEXT PRIMARY KEY,
 			org_id TEXT NOT NULL DEFAULT '',

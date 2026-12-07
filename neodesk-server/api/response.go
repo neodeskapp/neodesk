@@ -10,10 +10,10 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"time"
 	"unicode"
@@ -62,6 +62,8 @@ const (
 	responseReportMax  = 4096
 	responseResultMax  = 4096
 	responseFailureMax = 200
+	// responseOpenMax is how many actions may wait for one device
+	responseOpenMax = 20
 )
 
 // responseCommandOf is the telemetry command of each one-shot kind.
@@ -106,6 +108,7 @@ var (
 	ErrResponseNoChange  = errors.New("response: the device is already in that state")
 	ErrResponseCommand   = errors.New("response: the command could not be queued")
 	ErrResponseRetrySave = errors.New("response: the state kept changing")
+	ErrResponseTooMany   = errors.New("response: the device has too many open actions")
 )
 
 // ResponseCapabilityError is an action a device can't take: it lacks
@@ -139,12 +142,11 @@ type ResponseRequest struct {
 	Override bool
 }
 
-// responseRuntime is the in-memory part: each device's connection ids of
-// its last heartbeat, for an old client's disconnect.
+// responseRuntime holds the hooks of the response actions.
 type responseRuntime struct {
-	mu     sync.Mutex
-	conns  map[string][]int32
 	nudger atomic.Pointer[nudgerHolder]
+	// endpoints gives the server's public endpoints (SetResponseEndpoints)
+	endpoints atomic.Pointer[func() (ResponseEndpoints, bool)]
 }
 
 // responseKeyFP is the fingerprint of a device's signing key the commands
@@ -170,7 +172,8 @@ func newResponseActionID() (string, error) {
 func responseTime(t time.Time) string { return httpx.ISOTime(t) }
 
 // plainText checks a text for the device: within max characters, valid
-// UTF-8, and no control characters but line breaks where lines is true.
+// UTF-8, no format characters (bidi overrides, zero-width characters) and
+// no control characters but line breaks where lines is true.
 func plainText(s string, max int, lines bool) bool {
 	if !utf8.ValidString(s) || utf8.RuneCountInString(s) > max {
 		return false
@@ -179,7 +182,7 @@ func plainText(s string, max int, lines bool) bool {
 		if r == '\n' && lines {
 			continue
 		}
-		if unicode.IsControl(r) || r == ' ' || r == ' ' {
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) || r == '\u2028' || r == '\u2029' {
 			return false
 		}
 	}
@@ -201,7 +204,7 @@ func (s *Server) responseITName(deviceID string) string {
 	var b strings.Builder
 	n := 0
 	for _, r := range strings.TrimSpace(name) {
-		if unicode.IsControl(r) || r == ' ' || r == ' ' {
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) || r == '\u2028' || r == '\u2029' {
 			continue
 		}
 		if n == responseITNameMax {
@@ -229,6 +232,16 @@ func (s *Server) IssueResponse(req ResponseRequest) (*db.ResponseAction, error) 
 	}
 	if capability := ResponseCapabilityOf(req.Kind); capability != "" && !s.DeviceCapable(req.DeviceID, capability) {
 		return nil, &ResponseCapabilityError{Capability: capability}
+	}
+	if req.Kind == db.ResponseIsolate {
+		if _, _, err := s.responseAllowList(req.DeviceID); err != nil {
+			return nil, err
+		}
+	}
+	if open, err := s.db.Response().ListOpenResponseActions(req.DeviceID); err != nil {
+		return nil, err
+	} else if len(open) >= responseOpenMax {
+		return nil, ErrResponseTooMany
 	}
 	actionID, err := newResponseActionID()
 	if err != nil {
@@ -281,12 +294,12 @@ func (s *Server) issueResponseCommand(action *db.ResponseAction, req ResponseReq
 	if !legacy && action.KeyFP == "" {
 		return ErrResponseNoKey
 	}
-	if err := s.db.Response().CreateResponseAction(action); err != nil {
-		return err
-	}
 	if legacy {
-		return nil
+		return s.db.Response().CreateResponseAction(action)
 	}
+	// The command is queued first and the action stored with its id, so
+	// no heartbeat sees a typed action without its command (which an old
+	// client's end sessions looks like)
 	args := map[string]any{"v": 1, "action_id": action.ActionID, "device_id": req.DeviceID, "key_fp": action.KeyFP,
 		"issued_at": responseTime(now), "expires_at": responseTime(expires), "it_name": s.responseITName(req.DeviceID)}
 	for k, v := range own {
@@ -299,11 +312,14 @@ func (s *Server) issueResponseCommand(action *db.ResponseAction, req ResponseReq
 	commandID, err := s.db.QueueTelemetryCommand(&db.TelemetryCommand{DeviceID: req.DeviceID,
 		Command: responseCommandOf[req.Kind], Args: string(argsJSON), ExpiresAt: httpx.TimeOf(expires)})
 	if err != nil {
-		_, _ = s.db.Response().FinishResponseAction(action.ActionID, db.ResponseFailed, "queue_failed", "", "", responseTime(time.Now()))
 		return ErrResponseCommand
 	}
 	action.CommandID = commandID
-	return s.db.Response().SetResponseCommand(action.ActionID, commandID)
+	if err := s.db.Response().CreateResponseAction(action); err != nil {
+		_ = s.db.CompleteTelemetryCommand(req.DeviceID, commandID, "cancelled", "")
+		return err
+	}
+	return nil
 }
 
 // issueResponseState makes a new revision of the device's lasting state
@@ -423,10 +439,11 @@ func (s *Server) responseCommands(deviceID string, commands []queuedTelemetryCom
 			continue
 		}
 		action, err := s.db.Response().GetResponseActionByCommand(deviceID, c.ID)
-		if err != nil {
+		if err != nil || action == nil {
+			// Not stored yet, or not readable: the command waits
 			continue
 		}
-		if action == nil || !db.ResponseOpen(action.Status) {
+		if !db.ResponseOpen(action.Status) {
 			_ = s.db.CompleteTelemetryCommand(deviceID, c.ID, "cancelled", "")
 			continue
 		}
@@ -623,6 +640,7 @@ func (s *Server) noteResponseReport(deviceID string, raw json.RawMessage) {
 		log.Printf("[response] report of %s: %v", deviceID, err)
 		return
 	}
+	s.adoptReportedState(deviceID, rep)
 	open, err := store.ListOpenResponseActions(deviceID)
 	if err != nil {
 		return
@@ -665,9 +683,85 @@ func (s *Server) noteResponseReport(deviceID string, raw json.RawMessage) {
 	}
 }
 
-// releasedOnDevice takes back on the server what the device says it
-// released by itself, with a new revision, so the device and the server
-// agree.
+// ResponseFoundOnDevice is who set a block or isolation the server
+// learned of from the device's report (adoptReportedState).
+const ResponseFoundOnDevice = "unknown (found on the device)"
+
+// responseRevisionMax is the highest revision a report may name: higher
+// ones are not taken, so the server's revision can always go above it.
+const responseRevisionMax = 1 << 50
+
+// adoptReportedState takes the device's state as in force when its report
+// names a higher revision than the server has (a server restored from a
+// backup, a device deleted and added again): the block and isolation as
+// the device reports them, set by ResponseFoundOnDevice, at a revision
+// above the report's, so the device applies the server's next change. It
+// reports whether it took it.
+func (s *Server) adoptReportedState(deviceID string, rep responseReport) bool {
+	if rep.Revision <= 0 || rep.Revision > responseRevisionMax {
+		return false
+	}
+	store := s.db.Response()
+	for range 3 {
+		st, err := store.GetResponseState(deviceID)
+		if err != nil {
+			return false
+		}
+		prev := int64(0)
+		if st == nil {
+			st = &db.ResponseState{DeviceID: deviceID}
+		} else {
+			prev = st.Revision
+		}
+		if prev >= rep.Revision {
+			return false
+		}
+		now := responseTime(time.Now())
+		st.Blocked, st.BlockedSince, st.BlockedBy, st.BlockActionID = rep.Blocked, "", "", ""
+		if rep.Blocked {
+			st.BlockedSince, st.BlockedBy = reportedTime(rep.BlockedSince, now), ResponseFoundOnDevice
+		}
+		st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID = rep.Isolated, "", "", "", ""
+		if rep.Isolated {
+			st.IsolatedSince, st.IsolatedBy = reportedTime(rep.IsolatedSince, now), ResponseFoundOnDevice
+			if rep.IsolatedUntil != "" {
+				st.IsolatedUntil = reportedTime(rep.IsolatedUntil, "")
+			}
+		}
+		if orgID, err := s.db.GetDeviceOrgID(deviceID); err == nil {
+			st.OrgID = orgID
+		}
+		st.Revision, st.UpdatedAt = rep.Revision+1, now
+		if err := store.SaveResponseState(st, prev); errors.Is(err, db.ErrResponseStateChanged) {
+			continue
+		} else if err != nil {
+			return false
+		}
+		s.responseAdopted(deviceID, st)
+		return true
+	}
+	return false
+}
+
+// reportedTime is a time a device reported, in the server's form; def
+// when it isn't one.
+func reportedTime(v, def string) string {
+	t, err := time.Parse(time.RFC3339Nano, v)
+	if err != nil {
+		return def
+	}
+	return t.UTC().Format(time.RFC3339Nano)
+}
+
+// responseAdopted is told of a state taken from the device's report.
+func (s *Server) responseAdopted(deviceID string, st *db.ResponseState) {
+	log.Printf("[response] state of %s taken from the device: blocked %t, isolated %t, revision %d",
+		deviceID, st.Blocked, st.Isolated, st.Revision)
+}
+
+// releasedOnDevice takes back on the server an isolation the device says
+// it released by itself, with a new revision, so the device and the server
+// agree. A block stays: it is the server's.
 func (s *Server) releasedOnDevice(deviceID string, rep responseReport) {
 	store := s.db.Response()
 	for range 3 {
@@ -681,10 +775,8 @@ func (s *Server) releasedOnDevice(deviceID string, rep responseReport) {
 			st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID = false, "", "", "", ""
 			released = append(released, db.ResponseIsolate)
 		}
-		if st.Blocked && !rep.Blocked {
-			st.Blocked, st.BlockedSince, st.BlockedBy, st.BlockActionID = false, "", "", ""
-			released = append(released, db.ResponseBlockSessions)
-		}
+		// The block of new sessions is the server's: nothing the device
+		// reports lifts it (docs/device-response.md 5.1)
 		if len(released) == 0 {
 			return
 		}
@@ -707,29 +799,25 @@ func (s *Server) responseReleased(deviceID, part, reason string, revision int64)
 	log.Printf("[response] %s of %s released (%s), revision %d", part, deviceID, reason, revision)
 }
 
-// noteConns keeps the connection ids of the device's heartbeat and
-// answers the ones an old client's disconnect should end now.
-func (s *Server) noteConns(deviceID string, conns []int32) []int32 {
+// noteConns takes the connection ids of the device's heartbeat and
+// answers the ones an old client's disconnect should end now. A device
+// that signs its heartbeats (pinned) counts only through verified ones; a
+// client that never signed counts through plain ones, and its result says
+// so.
+func (s *Server) noteConns(deviceID string, conns []int32, verified, pinned bool) []int32 {
+	if pinned && !verified {
+		return nil
+	}
 	if len(conns) > 256 {
 		conns = conns[:256]
 	}
-	s.response.mu.Lock()
-	if s.response.conns == nil {
-		s.response.conns = map[string][]int32{}
-	}
-	if len(conns) == 0 {
-		delete(s.response.conns, deviceID)
-	} else {
-		s.response.conns[deviceID] = append([]int32(nil), conns...)
-	}
-	s.response.mu.Unlock()
-	return s.legacyDisconnect(deviceID, conns)
+	return s.legacyDisconnect(deviceID, conns, verified)
 }
 
 // legacyDisconnect settles an old client's end-sessions actions against
 // the connections its heartbeat lists, and answers the ids to send in
 // disconnect.
-func (s *Server) legacyDisconnect(deviceID string, conns []int32) []int32 {
+func (s *Server) legacyDisconnect(deviceID string, conns []int32, verified bool) []int32 {
 	open, err := s.db.Response().ListOpenResponseActions(deviceID)
 	if err != nil {
 		return nil
@@ -742,7 +830,7 @@ func (s *Server) legacyDisconnect(deviceID string, conns []int32) []int32 {
 		}
 		if a.SentAt == "" {
 			if len(conns) == 0 {
-				s.finishResponse(a, db.ResponseDone, "", "", `{"ended":0}`)
+				s.finishResponse(a, db.ResponseDone, "", "", fmt.Sprintf(`{"ended":0,"verified":%t}`, verified))
 				continue
 			}
 			list, _ := json.Marshal(conns)
@@ -760,7 +848,7 @@ func (s *Server) legacyDisconnect(deviceID string, conns []int32) []int32 {
 			}
 		}
 		if len(left) == 0 {
-			s.finishResponse(a, db.ResponseDone, "", "", fmt.Sprintf(`{"ended":%d}`, len(sent)))
+			s.finishResponse(a, db.ResponseDone, "", "", fmt.Sprintf(`{"ended":%d,"verified":%t}`, len(sent), verified))
 			continue
 		}
 		if at, err := time.Parse(time.RFC3339Nano, a.SentAt); err == nil && now.Sub(at) > responseLegacyWait {
@@ -822,16 +910,60 @@ type allowPort struct {
 	Proto string `json:"proto"`
 }
 
-// responseAllowList is what an isolated device keeps reaching: the API as
-// the device reached it (apiHost, apiPort), the ID servers, the relays
-// and the Wazuh manager the device's agent reports to.
-func (s *Server) responseAllowList(deviceID, apiHost string, apiPort int) (map[string]any, bool) {
+// ResponseEndpoints are the server's public endpoints as devices are
+// configured with them: the API address, the ID server (a host, with or
+// without a port) and the relay (host:port).
+type ResponseEndpoints struct {
+	API      string
+	IDServer string
+	Relay    string
+}
+
+// ErrResponseServerAddress is an isolation the server can't make safe:
+// it can't name its own public API and ID server endpoints.
+var ErrResponseServerAddress = errors.New("response: the server's public API and ID server addresses are not known")
+
+// SetResponseEndpoints names where the server's public endpoints come
+// from (the console's server info); nil for nowhere, which refuses every
+// isolation.
+func (s *Server) SetResponseEndpoints(fn func() (ResponseEndpoints, bool)) {
+	if fn == nil {
+		s.response.endpoints.Store(nil)
+		return
+	}
+	s.response.endpoints.Store(&fn)
+}
+
+// responseEndpoints are the public endpoints, false when they aren't
+// known.
+func (s *Server) responseEndpoints() (ResponseEndpoints, bool) {
+	fn := s.response.endpoints.Load()
+	if fn == nil {
+		return ResponseEndpoints{}, false
+	}
+	ep, ok := (*fn)()
+	if !ok || strings.TrimSpace(ep.API) == "" || strings.TrimSpace(ep.IDServer) == "" {
+		return ResponseEndpoints{}, false
+	}
+	return ep, true
+}
+
+// responseAllowList is what an isolated device keeps reaching: the API
+// and ID server as devices are configured with them, the relays and relay
+// nodes, and the Wazuh manager its agent reports to. It fails with
+// ErrResponseServerAddress when the server can't name its API and ID
+// server.
+func (s *Server) responseAllowList(deviceID string) ([]allowEntry, string, error) {
+	ep, ok := s.responseEndpoints()
+	if !ok {
+		return nil, "", ErrResponseServerAddress
+	}
 	var entries []allowEntry
 	seen := map[string]bool{}
-	add := func(role, host string, ports ...allowPort) {
+	add := func(role, host string, ports ...allowPort) bool {
 		host = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "["), "]")
 		if !validAllowHost(host) || len(entries) >= responseAllowMax {
-			return
+			return false
 		}
 		var keep []allowPort
 		for _, p := range ports {
@@ -845,16 +977,29 @@ func (s *Server) responseAllowList(deviceID, apiHost string, apiPort int) (map[s
 		if len(keep) > 8 {
 			keep = keep[:8]
 		}
-		if len(keep) > 0 {
-			entries = append(entries, allowEntry{Role: role, Host: host, Ports: keep})
+		if len(keep) == 0 {
+			return false
 		}
+		entries = append(entries, allowEntry{Role: role, Host: host, Ports: keep})
+		return true
 	}
-	add("api", apiHost, allowPort{apiPort, "tcp"})
+	apiHost, apiPort, ok := urlHostPort(ep.API)
+	if !ok || !add("api", apiHost, allowPort{apiPort, "tcp"}) {
+		return nil, "", ErrResponseServerAddress
+	}
+	idHost, idPort := splitHostPortDefault(ep.IDServer, s.cfg.SignalPort)
+	if !add("signal", idHost, allowPort{idPort, "tcp"}, allowPort{idPort, "udp"}, allowPort{idPort - 1, "tcp"}, allowPort{idPort + 2, "tcp"}) {
+		return nil, "", ErrResponseServerAddress
+	}
 	for _, server := range s.cfg.GetRendezvousServers() {
 		host, port := splitHostPortDefault(server, s.cfg.SignalPort)
 		add("signal", host, allowPort{port, "tcp"}, allowPort{port, "udp"}, allowPort{port - 1, "tcp"}, allowPort{port + 2, "tcp"})
 	}
-	for _, relay := range s.cfg.GetRelayServers() {
+	relays := append([]string{ep.Relay}, s.cfg.GetRelayServers()...)
+	for _, relay := range relays {
+		if strings.TrimSpace(relay) == "" {
+			continue
+		}
 		host, port := splitHostPortDefault(relay, s.cfg.RelayPort)
 		add("relay", host, allowPort{port, "tcp"}, allowPort{port + 2, "tcp"})
 	}
@@ -864,18 +1009,36 @@ func (s *Server) responseAllowList(deviceID, apiHost string, apiPort int) (map[s
 				continue
 			}
 			host, port := splitHostPortDefault(n.PublicAddr, s.cfg.RelayPort)
-			add("relay", host, allowPort{port, "tcp"})
+			add("relay", host, allowPort{port, "tcp"}, allowPort{port + 2, "tcp"})
 		}
 	}
 	if host, port, ok := s.wazuhManagerOf(deviceID); ok {
 		add("wazuh_manager", host, allowPort{port, "tcp"})
 	}
-	if len(entries) == 0 {
-		return nil, false
-	}
 	raw, _ := json.Marshal(entries)
 	sum := sha256.Sum256(raw)
-	return map[string]any{"version": hex.EncodeToString(sum[:]), "entries": entries}, true
+	return entries, hex.EncodeToString(sum[:]), nil
+}
+
+// urlHostPort is the host and port of an http or https address, with the
+// scheme's port when it names none.
+func urlHostPort(raw string) (string, int, bool) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Hostname() == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return "", 0, false
+	}
+	port := 80
+	if u.Scheme == "https" {
+		port = 443
+	}
+	if p := u.Port(); p != "" {
+		n, err := strconv.Atoi(p)
+		if err != nil {
+			return "", 0, false
+		}
+		port = n
+	}
+	return u.Hostname(), port, true
 }
 
 // wazuhManagerOf is the manager the device's Wazuh agent reports to, as
@@ -928,19 +1091,28 @@ func validAllowHost(host string) bool {
 	return true
 }
 
-// responseStateWire is the response_state of a sealed answer for a device
-// that takes it, signed by its pinned key; false for none.
-func (s *Server) responseStateWire(deviceID string, signer []byte, apiHost string, apiPort int) (map[string]any, bool) {
+// ErrResponseStateUnavailable is a state the server couldn't build for a
+// device that takes it; the heartbeat answer fails rather than go out
+// without it, which the device would count as a silent server.
+var ErrResponseStateUnavailable = errors.New("response: the device's state could not be built")
+
+// responseStateWire is the response_state of a sealed answer: nil for a
+// device that doesn't take it or a heartbeat not signed by its pinned
+// key, ErrResponseStateUnavailable when it can't be built.
+func (s *Server) responseStateWire(deviceID string, signer []byte) (map[string]any, error) {
 	if !s.responseStateTaker(deviceID) {
-		return nil, false
+		return nil, nil
 	}
 	peer, err := s.db.GetPeer(deviceID)
-	if err != nil || peer == nil || len(signer) == 0 || responseKeyFP(peer.PK) != responseKeyFP(signer) {
-		return nil, false
+	if err != nil {
+		return nil, ErrResponseStateUnavailable
+	}
+	if peer == nil || len(signer) == 0 || responseKeyFP(peer.PK) != responseKeyFP(signer) {
+		return nil, nil
 	}
 	st, err := s.db.Response().GetResponseState(deviceID)
 	if err != nil {
-		return nil, false
+		return nil, ErrResponseStateUnavailable
 	}
 	if st == nil {
 		st = &db.ResponseState{DeviceID: deviceID}
@@ -952,18 +1124,18 @@ func (s *Server) responseStateWire(deviceID string, signer []byte, apiHost strin
 		wire["block_sessions"] = map[string]any{"since": wireStoredTime(st.BlockedSince), "action_id": st.BlockActionID}
 	}
 	if st.Isolated {
-		allow, ok := s.responseAllowList(deviceID, apiHost, apiPort)
-		if !ok {
-			return nil, false
+		entries, version, err := s.responseAllowList(deviceID)
+		if err != nil {
+			return nil, ErrResponseStateUnavailable
 		}
 		var until any
 		if st.IsolatedUntil != "" {
 			until = wireStoredTime(st.IsolatedUntil)
 		}
 		wire["isolation"] = map[string]any{"since": wireStoredTime(st.IsolatedSince), "until": until,
-			"action_id": st.IsolateActionID, "allow": allow}
+			"action_id": st.IsolateActionID, "allow": map[string]any{"version": version, "entries": entries}}
 	}
-	return wire, true
+	return wire, nil
 }
 
 // wireStoredTime is a stored RFC 3339 time in the device protocol's form.
@@ -973,14 +1145,4 @@ func wireStoredTime(stored string) string {
 		return stored
 	}
 	return responseTime(t)
-}
-
-// apiAddressOf is the API host and port as the device reached it: the
-// request's host, with the scheme's port when it names none.
-func apiAddressOf(host string, tls bool) (string, int) {
-	def := 80
-	if tls {
-		def = 443
-	}
-	return splitHostPortDefault(host, def)
 }

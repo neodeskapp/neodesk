@@ -1232,7 +1232,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	if envelopeVerified {
 		s.noteResponseReport(deviceID, body.ResponseReport)
 	}
-	disconnect := s.noteConns(deviceID, body.Conns)
+	disconnect := s.noteConns(deviceID, body.Conns, envelopeVerified, len(peer.PK) > 0)
 	// A verified device gets the resources it has not applied with this
 	// answer (fleet.resources)
 	if envelopeVerified {
@@ -1255,9 +1255,16 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		if commands := s.telemetryCommandsForDevice(deviceID); len(commands) > 0 {
 			resp["telemetry_commands"] = commands
 		}
-		// The device's lasting response state, sealed like the commands
-		host, port := apiAddressOf(r.Host, r.TLS != nil || s.forwardedHeader(r, "X-Forwarded-Proto") == "https")
-		if state, ok := s.responseStateWire(deviceID, verifiedDeviceKey, host, port); ok {
+		// The device's lasting response state, sealed like the commands.
+		// An answer to a device that takes it never goes out without it:
+		// the device would count that as a silent server
+		state, err := s.responseStateWire(deviceID, verifiedDeviceKey)
+		if err != nil {
+			log.Printf("[response] state of %s: %v", deviceID, err)
+			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "response_state_unavailable"})
+			return
+		}
+		if state != nil {
 			resp["response_state"] = state
 		}
 	}

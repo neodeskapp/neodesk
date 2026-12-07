@@ -142,6 +142,17 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	apiSrv.SetDevicePasswordEvents(func(e api.DevicePasswordEvent) {
 		srv.DevicePasswordEvent(e.Actor, e.DeviceID, e.Action, e.Details, e.IP)
 	})
+	// An isolated device keeps reaching the server at the endpoints
+	// devices are configured with
+	if info := srv.Deps().ServerInfo; info != nil {
+		apiSrv.SetResponseEndpoints(func() (api.ResponseEndpoints, bool) {
+			ep := info.ResolveRustDeskEndpoints(nil, "")
+			if ep.Host == "" || ep.API == "" || ep.Sources.Host == serverinfo.SourceDefault {
+				return api.ResponseEndpoints{}, false
+			}
+			return api.ResponseEndpoints{API: ep.API, IDServer: ep.Host, Relay: ep.Relay}, true
+		})
+	}
 	// A computer that joins with an enrollment token gets the token's
 	// device field presets, which the console keeps
 	apiSrv.SetEnrollmentPresets(func(e api.EnrollmentPresets) {
@@ -181,6 +192,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
+		apiSrv.SetResponseEndpoints(nil)
 		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetCompanionUpdates(nil)
 		apiSrv.SetCompanionUpdateFiles(nil)

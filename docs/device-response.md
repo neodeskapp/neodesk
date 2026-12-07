@@ -11,7 +11,7 @@ neodeskapp/neodesk; the client side in neodeskapp/hbb_common (the nudge
 message) and neodeskapp/neodesk-client. This file is the whole contract: a
 client built from it alone must work with the server.
 
-Version 2, 2026-12-07.
+Version 3, 2026-12-07.
 
 Words: "device" is the NeoDesk client on one
 computer (Desktop, Companion with `companion=Y`, Headless). "Sealed answer"
@@ -91,7 +91,7 @@ own:
 | `issued_at` | RFC 3339 UTC with milliseconds, server time. |
 | `expires_at` | Same format. Equals the command's `expires_at`. |
 | `server_time` | Same format: the server's clock when it built this answer (3.4). |
-| `it_name` | The name the device shows as the sender: the device's organization in NeoDesk, else the server's company name from its branding, else empty. Plain text, at most 64 characters, no control characters. The device shows "your IT" with it ("your IT (Example Ltd)"), or "your IT" alone when it is empty. Who did it is never sent; it is in the server's audit log. |
+| `it_name` | The name the device shows as the sender: the device's organization in NeoDesk, else the server's company name from its branding, else empty. Plain text, at most 64 characters, no control or format characters (Unicode categories Cc and Cf). The device shows "your IT" with it ("your IT (Example Ltd)"), or "your IT" alone when it is empty. Who did it is never sent; it is in the server's audit log. |
 
 These commands come only from inside the sealed answer. The client already
 keeps `telemetry_commands` in `SEALED_ONLY`; a plain answer's copy is
@@ -114,7 +114,12 @@ Old clients (without `response_end_sessions_v1`): the server stores the
 `conns` list of each heartbeat (the client's own connection ids, `[i32]`,
 which every client sends while it has connections, as often as every 3
 seconds). For an end-sessions action it puts `"disconnect": [<those ids>]`
-into the answer of the device's next heartbeat, plain or sealed. The
+into the answer of the device's next heartbeat. For a device that signs its
+heartbeats (the server pinned its key), only verified heartbeats count:
+the server reads `conns` from them alone, sends `disconnect` only in the
+answer to one, and only one of them finishes the action. For a client that
+never signed, plain heartbeats count, and the result says `verified:
+false`. The
 client's existing handler (`sync.rs`, `rsp.remove("disconnect")`) ends them.
 The server takes it as done when a later heartbeat no longer lists any of
 those ids, and as failed (`still_connected`) when after 30 seconds one is
@@ -145,8 +150,8 @@ Own `args`:
 
 | Member | Type and limits |
 |---|---|
-| `title` | 1 to 80 characters, plain text, no control characters. |
-| `text` | 1 to 2000 characters, plain text; line breaks (`\n`) allowed, no other control characters. No markup, no links made clickable. |
+| `title` | 1 to 80 characters, plain text, no control or format characters (Unicode categories Cc and Cf, which hold the bidi overrides and zero-width characters). |
+| `text` | 1 to 2000 characters, plain text; line breaks (`\n`) allowed, no other control and no format characters. No markup, no links made clickable. |
 | `wait_seconds` | How long the window waits for the press, 60 to 86400; default 3600. |
 
 Expiry (delivery): 60 minutes after `issued_at`. The server checks every
@@ -298,7 +303,14 @@ Rules for the device:
   5 minutes apart from first to last, without `response_state` releases
   both parts and reports `released_by: server_silent`. The server no
   longer speaks this (downgraded), and nobody could release it otherwise.
-  A plain answer or one that doesn't open counts for nothing.
+  A plain answer or one that doesn't open counts for nothing. The server
+  never sends a sealed answer without `response_state` to a device that
+  lists a lasting capability because of an error of its own: when it can't
+  build the state, the heartbeat answer fails (HTTP 503), which counts for
+  nothing too.
+- **A re-key.** When the server pins a new key for the device (the same
+  computer joined again), the lasting state goes on to the new key with its
+  revision; open one-shot commands are withdrawn (3.5).
 - **The state survives a restart.** The device keeps the applied revision,
   both parts and the allow list on disk (privileged process only) and
   re-applies them at start before it opens any network connection other
@@ -315,11 +327,22 @@ While in force the device refuses every new incoming session, direct or
 relayed, with the reason "Blocked by your IT" shown to the caller. Running
 sessions continue (ending them is 3.1). Outgoing sessions are not affected.
 
-The server refuses too, whatever the client: the signal server answers a
-session request for the device (punch hole or relay request, any
-transport) with a refusal and brokers nothing, and the relay pairs no
-session for it. This is the server's own state and doesn't wait for the
-device.
+The server refuses too, whatever the client, with the reason
+`device_blocked`: every interactive way onto the device that the server
+takes part in. That is the signal server (punch hole over UDP, TCP and
+WebSocket, relay requests, relay tickets, the LAN exchange), the console's
+agent tools over the management channel (screen, input, clipboard,
+terminal, files), CDAP (terminal, desktop, files, video, audio), the Mesh
+terminal, and remote targets of the device. It does not cover fleet tasks,
+scripts, `exec` and the response actions themselves: a blocked device
+must stay repairable. Direct connections inside the device's own network
+don't pass the server; only the device's own block (this section) stops
+them. A device whose sessions the server can't stop (no NeoDesk client and
+a kind the server doesn't broker) is refused the block with the reason.
+
+The block is the server's state. It doesn't wait for the device, and
+nothing the device reports lifts it (6.1): only a person with the right
+lifts it.
 
 ### 5.2 `isolation`
 
@@ -410,15 +433,20 @@ contact as for any device.
 | `host` | A DNS name (`[A-Za-z0-9.-]`, labels of 1 to 63, at most 253) or one IPv4 or IPv6 address without brackets. No ranges. |
 | `ports` | 1 to 8 of `{"port": 1..65535, "proto": "tcp" or "udp"}`. |
 
-The server builds it from: its public API address, the ID server address
-and ports it gives devices, every relay it may hand out (the configured
+The server builds it from its public endpoints as devices are configured
+with them (the same values the console hands out in client configurations,
+not the address a request came in on): its public API address, the ID
+server address and ports it gives devices (with the NAT test and WebSocket
+ports), every relay it may hand out (the configured
 relays and the relay nodes), and for `wazuh_manager` the manager address
 and port of the device's agent (from the install NeoDesk made, else from
 the device's own `wazuh_agent` report). **The device adds its own
 configuration on top**: the API, ID and relay servers it is configured
 with, and the manager in its NeoDesk-managed Wazuh agent block, with the
 same ports. So a list that lacks something still leaves the device able to
-reach what it is configured to use.
+reach what it is configured to use. When the server can't name its public
+API and ID server endpoints, it refuses to isolate (`server_address_unknown`)
+instead of sending a list without them.
 
 The device resolves host names when it applies the list, again every 5
 minutes and when the list changes, and allows every address the names
@@ -486,10 +514,19 @@ Times are RFC 3339 UTC with milliseconds.
 - The action that set a revision is done, refused or failed by the report
   of that revision. For an isolation, `done` means the report says
   `isolated: true` with that revision.
-- `released_by` ends the state on the server too: the device's block or
-  isolation shows as released, with the reason, and the audit entry and
-  event say so ("released on the device by an administrator",
-  "released by the device: never confirmed").
+- `released_by` ends an isolation on the server too: it shows as released,
+  with the reason, and the audit entry and event say so ("released on the
+  device by an administrator", "released by the device: never
+  confirmed"). It never ends the server's block of new sessions (5.1):
+  that stays in force, and the console shows that the device no longer
+  enforces it, until a person lifts it.
+- A report with a higher `revision` than the server has (after a restore of
+  the server, or a device deleted and added again) is taken as in force:
+  the server sets its state to what the device reports (block, isolation
+  with `since` and `until`), marked as found on the device, with a revision
+  above the report's, so the device applies the server's next change. It
+  is shown, audited and releasable like any other; never released
+  silently.
 - The server keeps the report with the time of the heartbeat it came in.
   Every verified heartbeat replaces it.
 

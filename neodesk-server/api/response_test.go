@@ -28,6 +28,9 @@ func newResponseDevice(t *testing.T, caps ...string) *responseDevice {
 	t.Helper()
 	srv, id, uuid, priv, rpub, rpriv := newConnectionModeFixture(t)
 	d := &responseDevice{srv: srv, id: id, uuid: uuid, priv: priv, rpub: rpub, rpriv: rpriv, capabilities: caps}
+	srv.SetResponseEndpoints(func() (ResponseEndpoints, bool) {
+		return ResponseEndpoints{API: "https://desk.example.com", IDServer: "id.example.com", Relay: "relay.example.com:21117"}, true
+	})
 	d.beat(t, nil)
 	return d
 }
@@ -271,8 +274,7 @@ func TestResponseStateSettlesByRevision(t *testing.T) {
 // it, and is done only when the device says it is isolated.
 func TestResponseIsolationCarriesItsAllowList(t *testing.T) {
 	d := newResponseDevice(t, CapResponseIsolate)
-	d.srv.cfg.RendezvousServers = "id.example.com"
-	d.srv.cfg.RelayServers = "relay.example.com:21117"
+	d.srv.cfg.RelayServers = "relay2.example.com:21117"
 	if err := d.srv.db.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: d.id, Kind: "wazuh_agent", Status: "ok",
 		Payload: `{"manager":"wazuh.example.com:1514"}`, CollectedAt: httpx.StoredTime("2026-12-07T00:00:00Z")}); err != nil {
 		t.Fatal(err)
@@ -299,9 +301,9 @@ func TestResponseIsolationCarriesItsAllowList(t *testing.T) {
 		}
 		return false
 	}
-	// The test request reached the API as example.com over plain http
-	if !has("api", "example.com", 80) || !has("signal", "id.example.com", 21116) ||
-		!has("relay", "relay.example.com", 21117) || !has("wazuh_manager", "wazuh.example.com", 1514) {
+	// The public endpoints, not the address the heartbeat came in on
+	if !has("api", "desk.example.com", 443) || !has("signal", "id.example.com", 21116) || !has("relay", "relay.example.com", 21117) ||
+		!has("relay", "relay2.example.com", 21117) || !has("wazuh_manager", "wazuh.example.com", 1514) || has("api", "example.com", 80) {
 		t.Fatalf("allow list %s", raw)
 	}
 	if v, _ := allow["version"].(string); len(v) != 64 {
@@ -349,7 +351,7 @@ func TestOldClientEndSessionsGoesAsDisconnect(t *testing.T) {
 		t.Fatalf("disconnect %s, want [5,7]", raw)
 	}
 	d.beat(t, map[string]any{})
-	if got := action(t, d.srv, a.ActionID); got.Status != db.ResponseDone || got.Result != `{"ended":2}` {
+	if got := action(t, d.srv, a.ActionID); got.Status != db.ResponseDone || got.Result != `{"ended":2,"verified":true}` {
 		t.Fatalf("action %+v", got)
 	}
 }
