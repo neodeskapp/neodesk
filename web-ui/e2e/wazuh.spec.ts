@@ -625,7 +625,7 @@ test('reads Wazuh device state and pages only while a list is open', async ({
 	expect(requests.every((url) => url.pathname === securityPath)).toBe(true);
 	await vulnerabilities.getByRole('button', { name: 'Show all' }).click();
 	await expect(panel.getByText('<img src=x onerror=alert(1)>', { exact: true })).toBeVisible();
-	await expect(panel.getByText(/As of .*seconds ago/)).toBeVisible();
+	await expect(panel.getByText('As of just now', { exact: true })).toBeVisible();
 	const reference = panel.getByRole('link', { name: 'https://example.test/advisory' });
 	await expect(reference).toHaveAttribute('rel', 'noopener noreferrer');
 	await expect(reference).toHaveAttribute('target', '_blank');

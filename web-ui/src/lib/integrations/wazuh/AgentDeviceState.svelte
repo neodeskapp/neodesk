@@ -61,7 +61,7 @@
 				{#if vuln.worst_cve}
 					<div>
 						<dt>{t('wazuh_state.worst')}</dt>
-						<dd title={vuln.worst_cve.id}>{vuln.worst_cve.id} · {formatNumber(vuln.worst_cve.score)}</dd>
+						<dd title={vuln.worst_cve.id}>{vuln.worst_cve.id} ({formatNumber(vuln.worst_cve.score)})</dd>
 					</div>
 				{/if}
 				<div>
@@ -165,7 +165,7 @@
 							{:else if count > 0}
 								<Button
 									size="sm"
-									aria-label={`${t(`wazuh_state.${kind}`)} · ${formatNumber(count)}`}
+									aria-label={`${t(`wazuh_state.${kind}`)}, ${t('wazuh_state.row_count', { count: formatNumber(count) })}`}
 									onclick={(e) => onopen({ kind }, e.currentTarget)}>{formatNumber(count)}</Button
 								>
 							{:else}

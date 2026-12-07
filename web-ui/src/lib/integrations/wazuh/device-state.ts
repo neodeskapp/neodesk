@@ -69,7 +69,11 @@ type Translate = (key: string, vars?: Record<string, string>) => string;
  * none: adding a field everyone who can see the device reads names those
  * fields, releasing one says its values are cleared.
  */
-export function fieldConfirmation(change: FieldChange, translate: Translate, list: (items: string[]) => string) {
+export function fieldConfirmation(
+	change: FieldChange,
+	translate: Translate,
+	list: (items: string[]) => string
+) {
 	const lines: string[] = [];
 	if (change.disclosed.length) {
 		const fields = list(change.disclosed.map((key) => translate(fieldLabelKeys[key] ?? key)));

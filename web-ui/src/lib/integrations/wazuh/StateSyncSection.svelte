@@ -28,8 +28,9 @@
 	);
 
 	function change(kind: StateKind, value: boolean) {
-		if (value === connection.sync[kind]) delete changes[kind];
-		else changes[kind] = value;
+		const next = { ...changes, [kind]: value };
+		if (value === connection.sync[kind]) next[kind] = undefined;
+		changes = next;
 	}
 
 	async function save(event: SubmitEvent) {
@@ -38,7 +39,9 @@
 		busy = true;
 		error = '';
 		try {
-			await updateConnection(connection.id, { sync: { ...changes } });
+			await updateConnection(connection.id, {
+				sync: Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined))
+			});
 			await onchange();
 			changes = {};
 		} catch (err) {
@@ -53,18 +56,17 @@
 	<form onsubmit={save}>
 		{#each stateKinds as kind (kind)}
 			{@const state = connection.state_sync?.[kind]}
-			{@const on = changes[kind] ?? connection.sync[kind]}
 			<div class="sync-kind">
 				<Switch
 					label={t(kind === 'sca' ? 'wazuh_state.sync_sca' : `wazuh_state.${kind}`)}
-					checked={on}
+					checked={changes[kind] ?? connection.sync[kind]}
 					{disabled}
 					onchange={(e) => change(kind, e.currentTarget.checked)}
 				/>
 				{#if state}
 					{#if state.state === 'sync_disabled'}
-						<!-- Switched off here says so itself; switched on, the connection or its agent sync is off -->
-						{#if on}<p>{t('wazuh_state.sync_needs_agents')}</p>{/if}
+						<!-- Off here says so itself; saved as on, the connection or its agent sync is off -->
+						{#if connection.sync[kind]}<p>{t('wazuh_state.sync_needs_agents')}</p>{/if}
 					{:else if state.state !== 'available' && state.state !== 'error'}
 						<p>{t(`wazuh_state.status_${state.state}`)}</p>
 					{/if}
@@ -90,16 +92,17 @@
 					{#if state.last_error}
 						<dl>
 							<div>
-								<dt>{t('wazuh_state.last_error')} · <Time value={state.last_error_at} /></dt>
-								<dd title={state.last_error}>{state.last_error}</dd>
+								<dt>{t('wazuh_state.last_error')}</dt>
+								<dd><Time value={state.last_error_at} /></dd>
 							</div>
 						</dl>
+						<p class="last-error" title={state.last_error}>{state.last_error}</p>
 					{/if}
 				{/if}
 			</div>
 		{/each}
 		<div class="buttons">
-			{#if Object.keys(changes).length}
+			{#if Object.values(changes).some((value) => value !== undefined)}
 				<Button type="submit" variant="primary" {disabled} {busy}>{t('actions.save')}</Button>
 			{/if}
 			<Button onclick={onrefresh} disabled={busy}>{t('actions.refresh')}</Button>

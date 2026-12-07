@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stateStatuses } from '#lib/api/wazuh-state.ts';
+import { addable, defaultBoard, visibleTo } from '#lib/dashboard/model.ts';
 import {
 	fieldChanges,
 	fieldConfirmation,
@@ -73,7 +74,9 @@ describe('Wazuh device state', () => {
 		const translate = (key: string, vars?: Record<string, string>) =>
 			vars ? `${key}(${Object.values(vars).join('|')})` : key;
 		const list = (items: string[]) => items.join(' & ');
-		expect(fieldConfirmation({ add: ['wazuh_agent'], release: [], disclosed: [] }, translate, list)).toBeNull();
+		expect(
+			fieldConfirmation({ add: ['wazuh_agent'], release: [], disclosed: [] }, translate, list)
+		).toBeNull();
 		expect(
 			fieldConfirmation(
 				{
@@ -100,7 +103,9 @@ describe('Wazuh device state', () => {
 			message: 'wazuh_state.visible_to_device_view(wazuh_state.field_sca) wazuh_state.release_fields',
 			danger: true
 		});
-		expect(fieldConfirmation({ add: [], release: ['wazuh_sca_score'], disclosed: [] }, translate, list)).toEqual({
+		expect(
+			fieldConfirmation({ add: [], release: ['wazuh_sca_score'], disclosed: [] }, translate, list)
+		).toEqual({
 			title: 'wazuh_agents.release_title',
 			message: 'wazuh_state.release_fields',
 			danger: true
@@ -144,5 +149,20 @@ describe('Wazuh device state', () => {
 				'https://a.example/5'
 			])
 		).toEqual(urls);
+	});
+
+	it('offers the most vulnerable devices widget only with device.security_view and a vulnerability sync', () => {
+		const board = defaultBoard('Overview');
+		const security = (permission: string) =>
+			permission === 'device.security_view' || permission === 'device.view';
+		const offered = (can: (permission: string) => boolean, syncing: boolean) =>
+			addable(board, can, false, syncing).some((kind) => kind.type === 'wazuh-vulnerable');
+		expect(offered(security, true)).toBe(true);
+		expect(offered(security, false)).toBe(false);
+		expect(offered((permission) => permission === 'device.view', true)).toBe(false);
+		// A board that has it already hides it again when the sync stops
+		const placed = { id: 'w1', type: 'wazuh-vulnerable', size: 'm' } as const;
+		expect(visibleTo(placed, security, false, true)).toBe(true);
+		expect(visibleTo(placed, security, false, false)).toBe(false);
 	});
 });

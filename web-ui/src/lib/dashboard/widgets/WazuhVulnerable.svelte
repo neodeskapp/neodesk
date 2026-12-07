@@ -61,7 +61,7 @@
 							<div>
 								<dt>{t('wazuh_state.worst')}</dt>
 								<dd title={device.worst_cve.id}>
-									{device.worst_cve.id} · {formatNumber(device.worst_cve.score)}
+									{device.worst_cve.id} ({formatNumber(device.worst_cve.score)})
 								</dd>
 							</div>
 						{/if}

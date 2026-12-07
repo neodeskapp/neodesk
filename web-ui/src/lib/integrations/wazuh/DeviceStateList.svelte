@@ -6,7 +6,7 @@
 		type InventoryItem,
 		type StateListTarget
 	} from '#lib/api/wazuh-state.ts';
-	import { formatDateTime, formatLocale, formatNumber, formatRelative } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber, formatRelative } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -70,14 +70,8 @@
 			label: t(`wazuh_state.${value}`)
 		}))
 	]);
-	const age = $derived.by(() => {
-		const at = page?.cached_at;
-		if (!at) return '';
-		const seconds = Math.max(0, Math.floor((minuteNow() - at) / 1000));
-		return seconds < 60
-			? new Intl.RelativeTimeFormat(formatLocale()).format(-seconds, 'second')
-			: formatRelative(at, { now: minuteNow() });
-	});
+	// How old the page is: the server caches a page for a short while
+	const age = $derived(page?.cached_at ? formatRelative(page.cached_at, { now: minuteNow() }) : '');
 
 	$effect(() => heading.focus());
 	$effect(() => {
