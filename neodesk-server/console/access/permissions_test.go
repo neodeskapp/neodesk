@@ -65,9 +65,11 @@ func TestRoleHasPermissionForEveryRoleAndPermission(t *testing.T) {
 	// but the super admins has, the two of device fields, the check of the
 	// audit log's hash chain and the security data of devices, which only
 	// the admin roles have, and the response actions and isolation of
-	// devices, which the super admins and global admins have
-	if len(auth.AllPermissions) != 69 {
-		t.Fatalf("the server knows %d permissions, the console's contract was written for 69", len(auth.AllPermissions))
+	// devices, which the super admins and global admins have, and the Wazuh
+	// connections of an account's organizations, which only the super
+	// admins have
+	if len(auth.AllPermissions) != 70 {
+		t.Fatalf("the server knows %d permissions, the console's contract was written for 70", len(auth.AllPermissions))
 	}
 	for role, granted := range consoleRoleMap {
 		want := newPermissionSet(granted)

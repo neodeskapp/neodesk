@@ -165,6 +165,12 @@ const (
 	// The admin roles hold both: super admins and global admins.
 	PermDeviceRespond = "device.respond"
 	PermDeviceIsolate = "device.isolate"
+
+	// PermWazuhManage manages the Wazuh connections an account reaches
+	// (console/routes/wazuh), as server.config does, and opens nothing
+	// else: an organization's admin gets its organization's connections
+	// without every server setting.
+	PermWazuhManage = "wazuh.manage"
 )
 
 // AllPermissions is the complete list of permission strings for validation.
@@ -194,6 +200,7 @@ var AllPermissions = []string{
 	PermAuditVerify,
 	PermDeviceSecurityView,
 	PermDeviceRespond, PermDeviceIsolate,
+	PermWazuhManage,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.

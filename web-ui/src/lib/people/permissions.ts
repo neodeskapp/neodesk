@@ -107,6 +107,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
 		id: 'server',
 		permissions: [
 			'server.config',
+			'wazuh.manage',
 			'server.keys',
 			'server.attestation',
 			'blocklist.edit',

@@ -25,7 +25,7 @@ import (
 
 func registerRollout(d *kit.Deps, h *handlers) {
 	r := d.Router
-	perm := d.RequirePermission(Permission)
+	perm := d.RequireAnyPermission(Permission, ManagePermission)
 	change := d.RequirePermission(InstallPermission)
 	const base = "/api/integrations/wazuh/connections/{id}/rollout"
 	r.Get(base, h.rollout, d.RequireAuth, perm)

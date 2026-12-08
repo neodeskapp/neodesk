@@ -37,14 +37,20 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
 
-// Permission is what every route needs.
-const Permission = "server.config"
+// Permission is what every route of a connection needs, or
+// ManagePermission instead: server.config opens every server setting,
+// wazuh.manage only the Wazuh connections the account reaches.
+const (
+	Permission       = "server.config"
+	ManagePermission = auth.PermWazuhManage
+)
 
 type handlers struct {
 	d   *kit.Deps
@@ -55,7 +61,7 @@ type handlers struct {
 func Register(d *kit.Deps) {
 	h := &handlers{d: d, log: d.Log.Child("WAZUH")}
 	r := d.Router
-	perm := d.RequirePermission(Permission)
+	perm := d.RequireAnyPermission(Permission, ManagePermission)
 	const base = "/api/integrations/wazuh/connections"
 	r.Get(base, h.list, d.RequireAuth, perm)
 	r.Post(base, h.create, d.RequireAuth, perm)

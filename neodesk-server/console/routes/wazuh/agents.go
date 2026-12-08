@@ -55,7 +55,7 @@ const maxPairs = 500
 
 func registerAgents(d *kit.Deps, h *handlers) {
 	r := d.Router
-	perm := d.RequirePermission(Permission)
+	perm := d.RequireAnyPermission(Permission, ManagePermission)
 	const base = "/api/integrations/wazuh/connections/{id}"
 	r.Get(base+"/agents", h.agents, d.RequireAuth, perm)
 	r.Get(base+"/agents/{agent}", h.agent, d.RequireAuth, perm)
