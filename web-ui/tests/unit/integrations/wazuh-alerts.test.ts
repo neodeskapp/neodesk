@@ -382,6 +382,13 @@ describe('The alert rule type "Wazuh alert"', () => {
 		v.actions.isolate.on = false;
 		const off = wazuhRulePart({ ...v, isolate_hours: null });
 		expect(off.ok && off.part.actions).toEqual([{ action: 'lock_screen' }]);
+		// A block carries its own end, like an isolation
+		const blocked = wazuhRuleValues({ actions: [{ action: 'block_sessions', until_hours: 3 }] });
+		expect(blocked.block_hours).toBe(3);
+		const b = wazuhRulePart(blocked);
+		expect(b.ok && b.part.actions).toEqual([{ action: 'block_sessions', until_hours: 3 }]);
+		expect(wazuhRulePart({ ...blocked, block_hours: 30 })).toEqual({ ok: false, field: 'block_hours' });
+		expect(go).toContain(`a.Action != "block_sessions"`);
 	});
 
 	it('saves a rule that compares gte its lowest level and carries its Wazuh part', () => {

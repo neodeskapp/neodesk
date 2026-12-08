@@ -333,6 +333,8 @@ export const ResponseFence = v.looseObject({
 	auto_isolate: Bool,
 	per_hour_count: v.number(),
 	per_source_hour_count: v.number(),
+	actions_per_hour_count: v.number(),
+	actions_per_source_hour_count: v.number(),
 	ban_failed_signins: Bool,
 	ban_minutes: v.number()
 });
@@ -348,7 +350,7 @@ export const AutoResponseEntry = v.looseObject({
 	source_name: Str,
 	account: Str,
 	alert: Str,
-	/** issued, dry_run, refused, skipped, capped; lifted for a ban that ended, proposed for a token */
+	/** issued, dry_run, refused, skipped, capped; lifted for a block or ban the server ended, proposed for a ban or token a person confirms */
 	outcome: Str,
 	reason: Str,
 	action_id: Str,
@@ -373,9 +375,11 @@ export interface FenceBody {
 	auto_isolate?: boolean;
 	per_hour_count?: number;
 	per_source_hour_count?: number;
+	actions_per_hour_count?: number;
+	actions_per_source_hour_count?: number;
 	ban_failed_signins?: boolean;
 	ban_minutes?: number;
-	/** Needed to switch automatic isolation on */
+	/** Needed to switch automatic isolation or the ban on */
 	confirm?: boolean;
 }
 

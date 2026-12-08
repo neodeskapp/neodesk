@@ -307,7 +307,15 @@ export interface RuleAction {
 	until_hours?: number;
 }
 
-/** An automatic isolation ends after 4 hours unless the rule says, after 24 at most */
+/** The permission each action needs (console/alerts RuleActionNames) */
+export const RULE_ACTION_PERMISSION: Record<RuleActionName, string> = {
+	end_sessions: 'device.respond',
+	block_sessions: 'device.respond',
+	lock_screen: 'device.respond',
+	isolate: 'device.isolate'
+};
+
+/** An automatic isolation or block ends after 4 hours unless the rule says, after 24 at most */
 export const ISOLATE_HOURS_DEFAULT = 4;
 export const ISOLATE_HOURS_MAX = 24;
 
@@ -324,6 +332,7 @@ export interface WazuhRuleValues {
 	/** Which actions the rule takes, each with its dry run */
 	actions: Record<RuleActionName, { on: boolean; dry_run: boolean }>;
 	isolate_hours: number | null;
+	block_hours: number | null;
 }
 
 export interface WazuhRulePart {
@@ -356,12 +365,20 @@ export function wazuhRuleValues(part: Partial<WazuhRulePart> | null | undefined)
 				return [name, { on: !!a, dry_run: !!a?.dry_run }];
 			})
 		) as WazuhRuleValues['actions'],
-		isolate_hours: part?.actions?.find((x) => x.action === 'isolate')?.until_hours ?? ISOLATE_HOURS_DEFAULT
+		isolate_hours: part?.actions?.find((x) => x.action === 'isolate')?.until_hours ?? ISOLATE_HOURS_DEFAULT,
+		block_hours:
+			part?.actions?.find((x) => x.action === 'block_sessions')?.until_hours ?? ISOLATE_HOURS_DEFAULT
 	};
 }
 
 export type WazuhRuleField =
-	'min_level' | 'groups' | 'rule_ids' | 'mitre_ids' | 'brake_per_hour_count' | 'isolate_hours';
+	| 'min_level'
+	| 'groups'
+	| 'rule_ids'
+	| 'mitre_ids'
+	| 'brake_per_hour_count'
+	| 'isolate_hours'
+	| 'block_hours';
 export type WazuhRuleCheck =
 	{ ok: true; part: WazuhRulePart } | { ok: false; field: WazuhRuleField; value?: string };
 
@@ -397,10 +414,11 @@ export function wazuhRulePart(v: WazuhRuleValues): WazuhRuleCheck {
 		if (!a.on) continue;
 		const out: RuleAction = { action: name };
 		if (a.dry_run) out.dry_run = true;
-		if (name === 'isolate') {
-			const h = v.isolate_hours;
+		if (name === 'isolate' || name === 'block_sessions') {
+			const field = name === 'isolate' ? 'isolate_hours' : 'block_hours';
+			const h = v[field];
 			if (typeof h !== 'number' || !Number.isInteger(h) || h < 1 || h > ISOLATE_HOURS_MAX)
-				return { ok: false, field: 'isolate_hours' };
+				return { ok: false, field };
 			out.until_hours = h;
 		}
 		actions.push(out);

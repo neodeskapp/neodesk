@@ -697,7 +697,16 @@ export const ActiveResponseOffer = v.looseObject({
 	reason: v.optional(v.string(), ''),
 	connection_id: v.optional(v.string(), ''),
 	agent_id: v.optional(v.string(), ''),
-	commands: v.array(v.looseObject({ name: v.string(), fields: v.array(ARField) }))
+	commands: v.array(
+		v.looseObject({
+			name: v.string(),
+			fields: v.array(ARField),
+			/** The program the manager maps the command to */
+			executable: v.optional(v.string(), ''),
+			/** It leaves a state Wazuh doesn't end: it stays until someone undoes it on the device */
+			lasting: v.optional(v.boolean(), false)
+		})
+	)
 });
 export type ActiveResponseOffer = v.InferOutput<typeof ActiveResponseOffer>;
 

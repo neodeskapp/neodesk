@@ -1,9 +1,12 @@
 <!--
   Wazuh's active response on a device's agent: the stock commands its
-  manager offers (read from the manager, never typed in), the field the
-  chosen one reads, and a confirmation that names what runs where. Needs
-  device.isolate, as the server checks. A manager that can't (Wazuh 5,
-  no linked agent) says why.
+  manager offers (read from the manager, never typed in) with the program
+  each runs, the field the chosen one reads, and a confirmation that names
+  what runs where and for which address or account. A new command or value
+  clears the confirmation. Wazuh doesn't end a command NeoDesk sends: a
+  lasting one says it stays until someone undoes it on the device. Needs
+  device.isolate, as the server checks. A manager that can't (Wazuh 5, no
+  linked agent) says why.
 -->
 <script lang="ts">
 	import { getActiveResponse, runActiveResponse, type ActiveResponseOffer } from '#lib/api/wazuh.ts';
@@ -49,6 +52,19 @@
 	});
 
 	const chosen = $derived(offer?.commands.find((c) => c.name === command));
+	/** What the command acts on, for the confirmation: the address or account typed */
+	const target = $derived(
+		(chosen?.fields ?? [])
+			.map((f) => (values[f.name] ?? '').trim())
+			.filter(Boolean)
+			.join(', ')
+	);
+	// A yes given for one command and value is no yes for another
+	$effect(() => {
+		void command;
+		void target;
+		confirmed = false;
+	});
 	const ready = $derived(
 		!!chosen && confirmed && chosen.fields.every((f) => (values[f.name] ?? '').trim() !== '') && !running
 	);
@@ -85,18 +101,21 @@
 		<Notice tone="warning" message={offer.reason || t(`auto_response.ar_state_${offer.state}`)} />
 	{:else}
 		<p>{t('auto_response.ar_intro')}</p>
-		<Field label={t('auto_response.ar_command')}>
+		<Field
+			label={t('auto_response.ar_command')}
+			hint={chosen?.executable
+				? t('auto_response.ar_executable', { executable: chosen.executable })
+				: undefined}
+		>
 			{#snippet children(f)}<Select
 					{...f}
 					options={offer?.commands.map((c) => ({ value: c.name, label: c.name })) ?? []}
 					bind:value={command}
 				/>{/snippet}
 		</Field>
+		{#if chosen?.lasting}<Notice tone="warning" message={t('auto_response.ar_lasting')} />{/if}
 		{#each chosen?.fields ?? [] as field (field.name)}
-			<Field
-				label={t(`auto_response.ar_field_${field.kind}`)}
-				width="host"
-			>
+			<Field label={t(`auto_response.ar_field_${field.kind}`)} width="host">
 				{#snippet children(f)}<Input
 						{...f}
 						class="mono"
@@ -107,7 +126,9 @@
 			</Field>
 		{/each}
 		<Checkbox
-			label={t('auto_response.ar_confirm', { command: command, agent: agentName })}
+			label={target
+				? t('auto_response.ar_confirm_target', { command, agent: agentName, target })
+				: t('auto_response.ar_confirm', { command, agent: agentName })}
 			bind:checked={confirmed}
 		/>
 		{#if runError}<Notice tone="danger" message={runError} />{/if}

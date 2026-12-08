@@ -9,6 +9,9 @@ export const FENCE_LIMITS = {
 	perHour: 10,
 	/** One rule's or workflow's cap an hour when none was set */
 	perSource: 5,
+	/** The other automatic actions' caps when none were set */
+	actionsPerHour: 60,
+	actionsPerSource: 20,
 	/** The highest cap */
 	max: 1000,
 	/** The longest ban, in minutes */

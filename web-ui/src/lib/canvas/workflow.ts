@@ -203,16 +203,24 @@ const DRY_RUN: StepField = {
 	optionKeys: { '': 'fleet.prop_dry_run_off', true: 'fleet.prop_dry_run_on' }
 };
 const RESPONSE: readonly StepField[] = [{ ...RESPONSE_DEVICES, hint: 'fleet.node_response_hint' }, DRY_RUN];
-/** Wazuh's stock commands the server offers (console/wazuh/active_response.go) */
-export const WAZUH_AR_COMMANDS = [
-	'firewall-drop',
-	'host-deny',
-	'route-null',
-	'win_route-null',
-	'netsh',
-	'disable-account',
-	'restart-wazuh'
-] as const;
+/**
+ * Wazuh's stock commands a workflow may run by itself (api/response_auto.go
+ * WazuhARRunsByItself): only one that leaves nothing to end, because Wazuh
+ * doesn't end a command NeoDesk sends. The others run by hand from a
+ * device's Security tab.
+ */
+export const WAZUH_AR_COMMANDS = ['restart-wazuh'] as const;
+
+/** The permission a step needs to be saved and to run (api/fleet_workflow.go workflowResponseSteps) */
+export const STEP_PERMISSION: Readonly<Record<string, string>> = {
+	action_message: 'device.respond',
+	action_end_sessions: 'device.respond',
+	action_block_sessions: 'device.respond',
+	action_lock: 'device.respond',
+	action_isolate: 'device.isolate',
+	action_release: 'device.isolate',
+	action_wazuh_ar: 'device.isolate'
+};
 
 export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
 	trigger_manual: [TARGETS],
@@ -274,7 +282,11 @@ export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
 		CHANNELS('channels.flow.alert_hint')
 	],
 	action_end_sessions: RESPONSE,
-	action_block_sessions: RESPONSE,
+	action_block_sessions: [
+		{ ...RESPONSE_DEVICES, hint: 'fleet.node_response_hint' },
+		F('until_hours', 'Ends after hours', '4'),
+		DRY_RUN
+	],
 	action_lock: RESPONSE,
 	action_isolate: [
 		{ ...RESPONSE_DEVICES, hint: 'fleet.node_isolate_hint' },
@@ -284,8 +296,6 @@ export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
 	action_release: RESPONSE,
 	action_wazuh_ar: [
 		{ ...S('command', 'Command', WAZUH_AR_COMMANDS), hint: 'fleet.node_wazuh_ar_hint' },
-		F('srcip', 'Address', '198.51.100.7', true),
-		F('dstuser', 'Account', '', true),
 		RESPONSE_DEVICES,
 		DRY_RUN
 	],

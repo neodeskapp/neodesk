@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { WorkflowEditor } from '../../../src/lib/canvas/workflow-editor.svelte.ts';
 import {
@@ -12,10 +14,13 @@ import {
 	STEP_DEFS,
 	STEP_FIELDS,
 	STEP_GROUPS,
+	STEP_PERMISSION,
 	stepTitle,
 	workflowFile,
 	type Workflow
 } from '../../../src/lib/canvas/workflow.ts';
+
+const SERVER = resolve(__dirname, '../../../../neodesk-server');
 
 function wf(...types: string[]): { doc: Workflow; ids: Ids } {
 	const doc: Workflow = { nodes: [], connections: [] };
@@ -56,19 +61,28 @@ describe('step types', () => {
 			'per_hour_all'
 		]);
 		expect(JSON.stringify(STEP_FIELDS)).not.toMatch(/disk_full|cpu_high|user_login|service_down/);
-		// The response steps: an isolation has an end, a dry run, and the
-		// Wazuh step offers the stock commands the server runs
+		// The response steps: an isolation and a block have an end, each a
+		// dry run, and the Wazuh step offers only the commands a workflow
+		// may run by itself: Wazuh doesn't end what NeoDesk sends
 		expect(STEP_FIELDS.action_isolate?.map((f) => f.key)).toEqual(['devices', 'until_hours', 'dry_run']);
-		expect(STEP_FIELDS.action_lock?.map((f) => f.key)).toEqual(['devices', 'dry_run']);
-		expect(STEP_FIELDS.action_wazuh_ar?.find((f) => f.key === 'command')?.options).toEqual([
-			'firewall-drop',
-			'host-deny',
-			'route-null',
-			'win_route-null',
-			'netsh',
-			'disable-account',
-			'restart-wazuh'
+		expect(STEP_FIELDS.action_block_sessions?.map((f) => f.key)).toEqual([
+			'devices',
+			'until_hours',
+			'dry_run'
 		]);
+		expect(STEP_FIELDS.action_lock?.map((f) => f.key)).toEqual(['devices', 'dry_run']);
+		const auto = readFileSync(join(SERVER, 'api/response_auto.go'), 'utf8');
+		const oneShot = auto.match(/wazuhAROneShot = map\[string\]bool\{([^}]*)\}/)?.[1] ?? '';
+		expect(STEP_FIELDS.action_wazuh_ar?.find((f) => f.key === 'command')?.options).toEqual(
+			[...oneShot.matchAll(/"([^"]+)": true/g)].map((m) => m[1])
+		);
+		expect(STEP_FIELDS.action_wazuh_ar?.map((f) => f.key)).toEqual(['command', 'devices', 'dry_run']);
+		// Each response step needs the permission the server asks of it
+		const wf = readFileSync(join(SERVER, 'api/fleet_workflow.go'), 'utf8');
+		for (const [type, perm] of Object.entries(STEP_PERMISSION)) {
+			const want = perm === 'device.isolate' ? 'auth.PermDeviceIsolate' : 'auth.PermDeviceRespond';
+			expect(wf).toMatch(new RegExp(`"${type}":\\s*${want.replace('.', '\\.')}`));
+		}
 		expect(STEP_FIELDS.cond_threshold?.map((f) => [f.key, f.kind])).toEqual([
 			['metric', 'select'],
 			['operator', 'select'],
