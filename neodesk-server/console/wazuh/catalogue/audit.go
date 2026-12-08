@@ -554,6 +554,6 @@ var auditRows = []def{
 	row(743, "device_response_capped", Response, 10, tChange, "Automatic action stopped by its cap"),
 	row(744, "response_fence_changed", Admin, 8, tConfig, "Automatic isolation switched on or off, or the caps of automatic actions changed"),
 	row(745, "wazuh_active_response_requested", Response, 8, tChange, "Wazuh active response run on a device's agent"),
-	row(746, "address_banned_by_rule", Response, 10, tChange, "Address banned by the rule on many failed sign-ins").anonymous(),
+	row(746, "address_banned_by_rule", Response, 10, tChange, "Address banned, or a ban proposed, by the rule on many failed sign-ins").anonymous(),
 	row(747, "token_revoke_proposed", Response, 10, tChange, "Revoking an API token proposed after many deleted or banned devices").anonymous(),
 }

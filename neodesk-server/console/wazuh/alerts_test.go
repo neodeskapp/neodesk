@@ -1420,7 +1420,13 @@ func TestServerAlertTrustsOnlyItsOwnTransport(t *testing.T) {
 		// The same path on another agent: its own copy of the file
 		samePath := alertDoc(t0.Add(4*time.Second), "master", "16.4", "008", 10, "117900", "neodesk", "neodesk_correlation")
 		samePath.Integration, samePath.Instance, samePath.Location = raw("neodesk"), raw(own), raw(file)
-		af.idx.add(sent, forged, sameAgent, samePath)
+		// A line of a device's own audit file (origin device), even with
+		// this installation's id: never this installation's event (#990),
+		// so it isn't handed over at all
+		deviceLine := alertDoc(t0.Add(5*time.Second), "master", "16.5", "009", 10, "117900", "neodesk", "neodesk_correlation")
+		deviceLine.Integration, deviceLine.Instance, deviceLine.Origin = raw("neodesk"), raw(own), raw("device")
+		deviceLine.Location = raw("/var/lib/neodesk-audit/device-audit.json")
+		af.idx.add(sent, forged, sameAgent, samePath, deviceLine)
 		af.poll()
 		af.poll()
 		if len(got) != 4 || got[0].AgentID != "000" || got[0].Location != file || got[1].AgentID != "007" || got[1].Location != "journald" {
