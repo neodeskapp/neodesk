@@ -2595,7 +2595,7 @@ func (c *v4) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error) {
 				doc.Time, doc.AgentID, doc.AgentName = src.Timestamp, src.Agent.ID, src.Agent.Name
 				doc.Level, doc.RuleID, doc.Description = src.Rule.Level, src.Rule.ID, src.Rule.Description
 				doc.Groups, doc.MITRE, doc.Data = src.Rule.Groups, src.Rule.MITRE.ID, src.Data
-				doc.Integration, doc.Instance = v4LoopMarks(src.Data)
+				doc.Integration, doc.Instance, doc.Origin = v4LoopMarks(src.Data)
 				if q.Shape == AlertLight {
 					doc.Data = nil
 				}
@@ -2643,19 +2643,22 @@ func v4SortPos(sort []json.RawMessage) (AlertPos, bool) {
 	return AlertPos{TimeMS: n, Manager: manager, ID: id}, true
 }
 
-// v4LoopMarks reads data.integration and data.neodesk.server.instance of
-// an alert: what NeoDesk's own events carry.
-func v4LoopMarks(data json.RawMessage) (integration, instance json.RawMessage) {
+// v4LoopMarks reads data.integration, data.neodesk.server.instance and
+// data.neodesk.event.origin of an alert: what NeoDesk's own events carry.
+func v4LoopMarks(data json.RawMessage) (integration, instance, origin json.RawMessage) {
 	var d struct {
 		Integration json.RawMessage `json:"integration"`
 		NeoDesk     struct {
 			Server struct {
 				Instance json.RawMessage `json:"instance"`
 			} `json:"server"`
+			Event struct {
+				Origin json.RawMessage `json:"origin"`
+			} `json:"event"`
 		} `json:"neodesk"`
 	}
 	if len(data) == 0 || json.Unmarshal(data, &d) != nil {
-		return nil, nil
+		return nil, nil, nil
 	}
-	return d.Integration, d.NeoDesk.Server.Instance
+	return d.Integration, d.NeoDesk.Server.Instance, d.NeoDesk.Event.Origin
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 	"sort"
 	"strconv"
 	"strings"
@@ -1009,6 +1010,47 @@ func TestAlertAboutOwnEventsNeverRaises(t *testing.T) {
 		for _, r := range af.rows() {
 			if r.AlertID == "14.1" && (!r.OwnEvent || r.RaiseState != RaiseNone) {
 				t.Errorf("own event: %+v", r)
+			}
+		}
+	})
+}
+
+// An alert about a line of a device's own audit file (origin device) is
+// about NeoDesk and reaches the rules, also when the line carries this
+// installation's id: the server never sends such a line, so it can't
+// loop through the event target, and a device can't silence its own
+// alerts by writing the id. v4 reads the origin from the alert's data.
+func TestAlertAboutADeviceAuditLineIsNotOwn(t *testing.T) {
+	sample := catalogue.Sample(func() catalogue.Row { r, _ := catalogue.Lookup(catalogue.Event, "client.session.started"); return r }())
+	integration, instance, origin := v4LoopMarks(sample)
+	if string(integration) != `"neodesk"` || instance != nil || string(origin) != `"device"` {
+		t.Fatalf("loop marks of a device line: %s %s %s", integration, instance, origin)
+	}
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		own, err := af.s.installationID(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		af.switchOn(0)
+		af.poll()
+		t0 := af.now
+		device := alertDoc(t0.Add(time.Second), "master", "16.1", "000", 12, "117908", "neodesk", "neodesk_session")
+		device.Integration, device.Origin = raw("neodesk"), raw("device")
+		forged := alertDoc(t0.Add(2*time.Second), "master", "16.2", "000", 12, "117909", "neodesk", "neodesk_session")
+		forged.Integration, forged.Instance, forged.Origin = raw("neodesk"), raw(own), raw("device")
+		mine := alertDoc(t0.Add(3*time.Second), "master", "16.3", "000", 10, "117900", "neodesk", "neodesk_signin")
+		mine.Integration, mine.Instance, mine.Origin = raw("neodesk"), raw(own), raw("server")
+		af.idx.add(device, forged, mine)
+		if res := af.poll(); res.New != 3 || res.NeoDesk != 3 {
+			t.Fatalf("poll: %+v", res)
+		}
+		if ids := af.raiser.ids(); strings.Join(ids, ",") != "16.1,16.2" {
+			t.Fatalf("handed %v", ids)
+		}
+		for _, r := range af.rows() {
+			if (r.AlertID == "16.1" || r.AlertID == "16.2") && (r.OwnEvent || !r.AboutNeoDesk) {
+				t.Errorf("device line: %+v", r)
 			}
 		}
 	})

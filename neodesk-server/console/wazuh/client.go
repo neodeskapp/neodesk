@@ -614,9 +614,12 @@ type AlertDoc struct {
 	MITRE        json.RawMessage
 	Data         json.RawMessage
 	// Integration and Instance are data.integration and the NeoDesk
-	// installation that sent the event, for the loop guard.
+	// installation that sent the event, for the loop guard; Origin is
+	// data.neodesk.event.origin, device for a line of a device's own
+	// audit file.
 	Integration json.RawMessage
 	Instance    json.RawMessage
+	Origin      json.RawMessage
 }
 
 // Registration is an agent NeoDesk registered for a device, with the key
