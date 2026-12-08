@@ -187,6 +187,10 @@ func newOrgWorldRoles(t *testing.T, shared bool, roles routetest.Overrides) *org
 	api := routetest.NewAPI()
 	hosts := map[string]string{acmeDevice: "acme-pc", globexDevice: "globex-pc", looseDevice: "loose-pc"}
 	api.Fallback = func(c routetest.Call) routetest.Reply {
+		// The API server's response actions of any device
+		if strings.HasPrefix(c.Target, "/api/peers/") && strings.Contains(c.Target, "/response") {
+			return routetest.Reply{Status: 200, Body: `{"actions":[],"capabilities":{}}`}
+		}
 		if c.Target == "/api/peers" || strings.HasPrefix(c.Target, "/api/peers?") {
 			var peers []string
 			for _, id := range []string{acmeDevice, globexDevice, looseDevice} {
@@ -1318,6 +1322,80 @@ func TestWazuhManageOpensNoConnectionOfTheServer(t *testing.T) {
 		if c.ID == o.server {
 			t.Errorf("the list shows the server's connection")
 		}
+	}
+}
+
+// A rollout runs as the account that last changed it: once that account
+// no longer reaches the connection's organization, nothing runs (the
+// dry run says why; a run stops with the same code).
+func TestARolloutStopsWhenItsAccountLeavesTheOrganization(t *testing.T) {
+	o := newOrgWorld(t, false)
+	rollout := base + "/" + o.a + "/rollout"
+	data(t, o.adminA.Do("PATCH", rollout, `{"version":"4.10.5"}`), nil)
+	dry := func() string {
+		res := o.superAdmin.Do("POST", rollout+"/dry-run", "{}")
+		if res.Status != http.StatusOK {
+			t.Fatalf("dry run: %d %s", res.Status, res.Body)
+		}
+		return res.Body
+	}
+	if body := dry(); strings.Contains(body, "account_no_reach") {
+		t.Fatalf("Acme's admin is still Acme's: %s", body)
+	}
+	if _, err := o.w.DB.Exec(context.Background(), `DELETE FROM org_users WHERE username = 'e2e_operator'`); err != nil {
+		t.Fatal(err)
+	}
+	if body := dry(); !strings.Contains(body, "account_no_reach") {
+		t.Errorf("the rollout of an account that left Acme: %s", body)
+	}
+}
+
+// A "Wazuh alert" rule is made only on a connection its author reaches
+// (W94): an organization's admin who holds server.config names its own
+// organization's connection; another organization's, or none (every
+// connection), is refused. The super admin makes a rule on any.
+func TestAWazuhAlertRuleNamesAConnectionItsAuthorReaches(t *testing.T) {
+	o := newOrgWorldWith(t, false, map[string]bool{auth.PermServerConfig: true, auth.PermDeviceSecurityView: true, auth.PermOrgManageDevices: true})
+	rule := func(conn string) string {
+		part := `{"min_level":10}`
+		if conn != "" {
+			part = `{"min_level":10,"connection_id":"` + conn + `"}`
+		}
+		return `{"name":"R","condition_type":"wazuh_alert","severity":"critical","wazuh":` + part + `}`
+	}
+	for _, conn := range []string{o.b, o.server, ""} {
+		if res := o.adminA.Do("POST", "/api/automation/rules", rule(conn)); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "connection_id") {
+			t.Errorf("Acme's admin makes a rule on %q: %d %s", conn, res.Status, res.Body)
+		}
+	}
+	if res := o.adminA.Do("POST", "/api/automation/rules", rule(o.a)); res.Status >= 300 {
+		t.Errorf("Acme's admin makes a rule on Acme's connection: %d %s", res.Status, res.Body)
+	}
+	if res := o.superAdmin.Do("POST", "/api/automation/rules", rule("")); res.Status >= 300 {
+		t.Errorf("the super admin makes a rule on every connection: %d %s", res.Status, res.Body)
+	}
+}
+
+// The response actions of a device follow its organization like its
+// Wazuh rows: Acme's admin reads and takes them on Acme's device and on
+// none of Globex's, although Globex's device is in its device scope.
+func TestResponseActionsFollowTheDevicesOrganization(t *testing.T) {
+	o := newOrgWorldWith(t, false, map[string]bool{auth.PermWazuhManage: true, auth.PermDeviceSecurityView: true,
+		auth.PermOrgManageDevices: true, auth.PermDeviceRespond: true})
+	for _, c := range []struct{ method, path, body string }{
+		{"GET", "/api/devices/" + globexDevice + "/response", ""},
+		{"POST", "/api/devices/" + globexDevice + "/response", `{"action":"lock_screen"}`},
+		{"POST", "/api/devices/" + globexDevice + "/response/act_1/cancel", `{}`},
+	} {
+		if res := o.adminA.Do(c.method, c.path, c.body); res.Status != http.StatusNotFound {
+			t.Errorf("Acme's admin: %s %s: %d %s", c.method, c.path, res.Status, res.Body)
+		}
+	}
+	if res := o.adminA.Do("GET", "/api/devices/"+acmeDevice+"/response", ""); res.Status != http.StatusOK {
+		t.Errorf("Acme's admin on Acme's device: %d %s", res.Status, res.Body)
+	}
+	if res := o.superAdmin.Do("GET", "/api/devices/"+globexDevice+"/response", ""); res.Status != http.StatusOK {
+		t.Errorf("the super admin on Globex's device: %d %s", res.Status, res.Body)
 	}
 }
 

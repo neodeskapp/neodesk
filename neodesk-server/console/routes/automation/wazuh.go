@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	wazuhroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/wazuh"
 	"net/http"
 	"strconv"
 
@@ -173,6 +174,9 @@ func (h *handlers) wazuhChange(w http.ResponseWriter, r *http.Request, rule *rec
 	}
 	before := part
 	part, refused := wazuhOf(body, part)
+	if refused == "" {
+		refused = h.wazuhConnectionRefused(r, part)
+	}
 	if refused != "" {
 		fail(w, r, http.StatusBadRequest, refused)
 		return u, false
@@ -249,4 +253,30 @@ func onlyHarmless(body middleware.JSONObject) bool {
 		}
 	}
 	return true
+}
+
+// wazuhConnectionRefused holds a "Wazuh alert" rule to the connections its
+// author reaches (routes/wazuh Reach): an account that doesn't act on the
+// whole server names one of its organizations' connections, since a rule
+// on every connection would raise alerts of the others. "" when the rule
+// may be saved.
+func (h *handlers) wazuhConnectionRefused(r *http.Request, part alerts.WazuhRule) string {
+	if h.d.Wazuh == nil {
+		return ""
+	}
+	x, err := wazuhroutes.ReachOf(h.d, r)
+	if err != nil {
+		return "Invalid wazuh.connection_id: the account's organizations could not be read"
+	}
+	if x.ServerWide() {
+		return ""
+	}
+	if part.ConnectionID == "" {
+		return "Invalid wazuh.connection_id: name a connection of your organization"
+	}
+	c, err := h.d.Wazuh.Connection(r.Context(), part.ConnectionID)
+	if err != nil || !x.Connection(r.Context(), c, wazuhroutes.Permission) {
+		return "Invalid wazuh.connection_id: no such connection"
+	}
+	return ""
 }

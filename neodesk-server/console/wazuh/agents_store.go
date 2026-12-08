@@ -463,9 +463,16 @@ func forgetAgents(ctx context.Context, q store.Querier, connID string) error {
 // forgetConnectionRows removes what NeoDesk keeps of a connection's
 // agents: called when the connection is deleted.
 func forgetConnectionRows(ctx context.Context, q store.Querier, connID string) {
-	for _, t := range []string{"wazuh_agents", "wazuh_link_suggestions", "wazuh_syncs", "wazuh_enrolments", "wazuh_agent_jobs",
-		"wazuh_registrations", "wazuh_removals", "wazuh_rollouts", "wazuh_rollout_devices", "wazuh_upgrades", "wazuh_adoptions"} {
+	for _, t := range ConnectionTables {
 		_, _ = q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID)
 	}
-	forgetAlerts(ctx, q, connID)
 }
+
+// ConnectionTables are the tables whose rows a connection owns: deleting
+// the connection, or the organization of one, deletes them by statement,
+// not by a foreign key's cascade that a later table could lack. A test
+// lists the tables with a connection_id column from the schema and fails
+// for one missing here.
+var ConnectionTables = []string{"wazuh_agents", "wazuh_link_suggestions", "wazuh_syncs", "wazuh_enrolments", "wazuh_agent_jobs",
+	"wazuh_registrations", "wazuh_removals", "wazuh_rollouts", "wazuh_rollout_devices", "wazuh_upgrades", "wazuh_adoptions",
+	"wazuh_device_state", "wazuh_alerts", "wazuh_alert_keys", "wazuh_cursors"}

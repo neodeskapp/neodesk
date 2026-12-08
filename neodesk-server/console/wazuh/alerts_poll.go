@@ -107,20 +107,23 @@ type ImportedAlert struct {
 	Feed           int64
 	ConnectionID   string
 	ConnectionName string
-	Manager        string
-	AlertID        string
-	TimeMS         int64
-	AgentID        string
-	AgentName      string
-	DeviceID       string
-	DeviceName     string
-	OrgID          string
-	Level          int
-	RuleID         string
-	Description    string
-	Groups         []string
-	MITRE          []string
-	AboutNeoDesk   bool
+	// ServerConnection is an alert read through a connection of the
+	// server: an organization's copy of it doesn't name the connection
+	ServerConnection bool
+	Manager          string
+	AlertID          string
+	TimeMS           int64
+	AgentID          string
+	AgentName        string
+	DeviceID         string
+	DeviceName       string
+	OrgID            string
+	Level            int
+	RuleID           string
+	Description      string
+	Groups           []string
+	MITRE            []string
+	AboutNeoDesk     bool
 }
 
 // AlertRaiser is what decides on imported alerts: the alert rules.
@@ -1001,7 +1004,7 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 				bad = append(bad, id)
 				continue
 			}
-			out = append(out, ImportedAlert{RowID: a.ID, Feed: a.Feed, ConnectionID: c.ID, ConnectionName: c.Name, Manager: a.Manager, AlertID: a.AlertID,
+			out = append(out, ImportedAlert{RowID: a.ID, Feed: a.Feed, ConnectionID: c.ID, ConnectionName: c.Name, ServerConnection: c.Scope == ScopeServer, Manager: a.Manager, AlertID: a.AlertID,
 				TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, DeviceName: s.deviceName(ctx, a.DeviceID), OrgID: org, Level: a.Level,
 				RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE, AboutNeoDesk: a.AboutNeoDesk})
 			fit = append(fit, id)

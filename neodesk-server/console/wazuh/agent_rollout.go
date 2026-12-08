@@ -314,7 +314,9 @@ func ensureRollout(ctx context.Context, db *store.DB) error {
 			return fmt.Errorf("wazuh: %w", err)
 		}
 	}
-	return nil
+	// A removal carries the organization of its agent's device, as every
+	// row of this build does (design rule 7)
+	return ensureColumn(ctx, db, "wazuh_removals", "org_id", "TEXT")
 }
 
 // Errors of InstallAgent.
@@ -977,7 +979,7 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 	readBack := int64(0)
 	fresh := func(cause error) (*Registration, error) {
 		reg.Key = ""
-		s.noteRemoval(ctx, removal{conn: c.ID, agent: reg.ID, name: reg.Name, at: readBack, gen: c.InventoryGen, manager: c.ClusterName, device: d.ID},
+		s.noteRemoval(ctx, removal{conn: c.ID, agent: reg.ID, name: reg.Name, at: readBack, gen: c.InventoryGen, manager: c.ClusterName, device: d.ID, org: d.OrgID},
 			"registration_unreadable")
 		return nil, cause
 	}
@@ -1207,7 +1209,7 @@ func (s *Service) noteRegistration(ctx context.Context, c *Connection, d device,
 		return err
 	})
 	if err != nil && fresh {
-		s.noteRemoval(ctx, removal{conn: c.ID, agent: reg.ID, name: reg.Name, at: reg.RegisteredMS, gen: c.InventoryGen, manager: c.ClusterName, device: d.ID}, "queue_failed")
+		s.noteRemoval(ctx, removal{conn: c.ID, agent: reg.ID, name: reg.Name, at: reg.RegisteredMS, gen: c.InventoryGen, manager: c.ClusterName, device: d.ID, org: d.OrgID}, "queue_failed")
 	}
 	return err
 }
@@ -1229,14 +1231,14 @@ func guardGen(ctx context.Context, q store.Querier, connID string, gen int64) er
 // name and registration time Wazuh gave it, and the manager it was made
 // on (the connection's generation and the manager's cluster name).
 type removal struct {
-	conn, agent, name string
-	at, gen           int64
-	manager, device   string
+	conn, agent, name    string
+	at, gen              int64
+	manager, device, org string
 }
 
 // removalOf is the removal of a job's registration.
 func removalOf(j *jobRow) removal {
-	return removal{conn: j.ConnectionID, agent: j.AgentID, name: j.AgentName, at: j.RegisteredMS, gen: j.ConnGen, manager: j.Manager, device: j.DeviceID}
+	return removal{conn: j.ConnectionID, agent: j.AgentID, name: j.AgentName, at: j.RegisteredMS, gen: j.ConnGen, manager: j.Manager, device: j.DeviceID, org: j.OrgID}
 }
 
 // noteRemoval notes a registration NeoDesk made for removal from Wazuh
@@ -1246,8 +1248,8 @@ func noteRemoval(ctx context.Context, q store.Querier, r removal, reason string,
 	if r.agent == "" {
 		return nil
 	}
-	_, err := q.Exec(ctx, `INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, reason, manual, created_ms)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`, r.conn, r.agent, r.at, r.name, r.gen, r.manager, r.device, reason,
+	_, err := q.Exec(ctx, `INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, org_id, reason, manual, created_ms)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`, r.conn, r.agent, r.at, r.name, r.gen, r.manager, r.device, nullable(r.org), reason,
 		boolInt(r.at == 0 || r.name == ""), nowMS)
 	return err
 }

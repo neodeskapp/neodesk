@@ -2,12 +2,15 @@ package wazuh
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -464,6 +467,23 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 		}
 		return plan, nil
 	}
+	// An account that no longer reaches the connection's organization (for
+	// a connection of the server: that no longer acts server-wide) stops
+	// the rollout before anything else is asked
+	if r.RunAs != "" {
+		reaches, err := s.accountReaches(ctx, r.RunAs, c)
+		if err != nil {
+			return nil, err
+		}
+		if !reaches {
+			if dry {
+				return fail("account_no_reach")
+			}
+			plan.Stopped, err = s.stopRollout(ctx, c, RolloutStop{Code: "account_no_reach"},
+				fmt.Sprintf("the account %q it runs as %s", r.RunAs, accountRefusals["account_no_reach"]))
+			return plan, err
+		}
+	}
 	switch {
 	case !c.Enabled:
 		return fail("connection_off")
@@ -753,6 +773,7 @@ var accountRefusals = map[string]string{
 	"account_gone":     "no longer exists",
 	"account_disabled": "is disabled",
 	"account_no_fleet": "may no longer manage devices (org.manage_devices)",
+	"account_no_reach": "no longer reaches the connection's organization",
 }
 
 // queueRolloutJob queues a device's job through the install, as the
@@ -1223,4 +1244,29 @@ type RolloutNotice struct {
 // rollout.
 func (s *Service) SetRolloutNotice(f func(ctx context.Context, n RolloutNotice) error) {
 	s.rolloutNotice = f
+}
+
+// accountReaches reports whether the account a rollout runs as, by its
+// name, still reaches the connection the way the routes hold it
+// (routes/wazuh Reach): a server-level role reaches every connection, any
+// other account only the connections of the organizations it is a member
+// of. An account that is gone reaches nothing.
+func (s *Service) accountReaches(ctx context.Context, account string, c *Connection) (bool, error) {
+	var id int64
+	var role string
+	err := s.o.DB.QueryRow(ctx, `SELECT id, COALESCE(role, '') FROM users WHERE username = ?`, account).Scan(&id, &role)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if auth.IsServerLevel(role) {
+		return true, nil
+	}
+	if c.Scope != ScopeOrganization {
+		return false, nil
+	}
+	orgs, _ := devicefields.Memberships(ctx, s.o.DB, id, account)
+	return orgs[c.OrgID], nil
 }

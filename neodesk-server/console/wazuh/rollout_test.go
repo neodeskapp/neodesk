@@ -616,6 +616,7 @@ func TestRolloutRunsAsItsAccountAndStopsWhenItCantManageDevices(t *testing.T) {
 		}
 		// A second admin's change makes them the account; a save that
 		// changes nothing doesn't
+		b.exec(`INSERT INTO users (username, password_hash, role) VALUES ('second', 'x', 'admin')`)
 		if r, err := b.s.UpdateRollout(ctx, b.c.ID, RolloutInput{OrgGroups: ptr(true)}, "second"); err != nil || r.RunAs != "second" {
 			t.Fatalf("changed: %+v %v", r, err)
 		}

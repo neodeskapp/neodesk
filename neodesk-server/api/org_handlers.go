@@ -568,11 +568,14 @@ func (s *Server) handleAssignOrgDevice(w http.ResponseWriter, r *http.Request) {
 		Tags:           body.Tags,
 	}
 
+	from, _ := s.db.GetDeviceOrgID(d.DeviceID)
 	if err := s.db.AssignDeviceToOrg(d); err != nil {
 		log.Printf("[org] AssignDeviceToOrg error: %v", err)
 		http.Error(w, `{"error":"failed to assign device"}`, http.StatusInternalServerError)
 		return
 	}
+	to, _ := s.db.GetDeviceOrgID(d.DeviceID)
+	s.releaseResponseOnMove(d.DeviceID, from, to)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
@@ -607,11 +610,14 @@ func (s *Server) handleUnassignOrgDevice(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	from, _ := s.db.GetDeviceOrgID(deviceID)
 	if err := s.db.UnassignDeviceFromOrg(orgID, deviceID); err != nil {
 		log.Printf("[org] UnassignDeviceFromOrg error: %v", err)
 		http.Error(w, `{"error":"failed to unassign device"}`, http.StatusInternalServerError)
 		return
 	}
+	to, _ := s.db.GetDeviceOrgID(deviceID)
+	s.releaseResponseOnMove(deviceID, from, to)
 	w.WriteHeader(http.StatusNoContent)
 }
 

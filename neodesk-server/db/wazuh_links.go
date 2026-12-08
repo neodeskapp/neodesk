@@ -21,7 +21,9 @@ import (
 //	organization    its links end: a link is only good for the
 //	changed         organization it was made in (the console checks
 //	                that again when it reads them); the values of the
-//	                device fields Wazuh keeps go with them
+//	                device fields Wazuh keeps go with them, and so do its
+//	                place in the rollouts, the adoptions asked there and
+//	                the device of an upgrade under way
 //
 // A Wazuh agent install that still waits or runs (wazuh_agent_jobs,
 // wazuh_enrolments) belongs to the device row, its organization, its id
@@ -63,8 +65,8 @@ const wazuhEndLinks = `UPDATE wazuh_agents SET device_id = '', link_kind = '', l
 func wazuhJobsEnd(reason, cond string) []string {
 	const open = `state IN ('reserved', 'registered', 'installing', 'removing')`
 	return []string{
-		`INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, reason, manual, created_ms)
-			SELECT connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, '` + reason + `',
+		`INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, org_id, reason, manual, created_ms)
+			SELECT connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, org_id, '` + reason + `',
 				CASE WHEN registered_ms = 0 OR agent_name = '' THEN 1 ELSE 0 END, 0 FROM wazuh_agent_jobs
 			WHERE agent_id <> '' AND fresh = 1 AND ` + open + ` AND ` + cond + ` ON CONFLICT DO NOTHING`,
 		`UPDATE device_telemetry_commands SET status = 'cancelled', completed_at = CURRENT_TIMESTAMP WHERE status = 'pending' AND id IN (
@@ -92,8 +94,8 @@ const wazuhReportFresh = 26 * time.Hour
 // person had NeoDesk manage there. The console's worker deletes each only
 // when Wazuh still shows that registration on the same manager.
 const wazuhRemoveWithDevice = `INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id,
-		reason, manual, created_ms)
-	SELECT a.connection_id, a.agent_id, a.registered_ms, a.name, c.inventory_gen, c.cluster_name, a.device_id, 'device_deleted',
+		org_id, reason, manual, created_ms)
+	SELECT a.connection_id, a.agent_id, a.registered_ms, a.name, c.inventory_gen, c.cluster_name, a.device_id, a.org_id, 'device_deleted',
 		CASE WHEN a.registered_ms = 0 OR a.name = '' THEN 1 ELSE 0 END, 0
 	FROM wazuh_agents a JOIN wazuh_connections c ON c.id = a.connection_id JOIN wazuh_rollouts r ON r.connection_id = a.connection_id
 	WHERE a.device_id = $1 AND a.gone_ms = 0 AND r.remove_on_delete = 1 AND r.state <> 'off'
@@ -155,6 +157,18 @@ const (
 	wazuhServerAlerts = `org_scope = 0 AND `
 )
 
+// wazuhMovedRows end what a moved device's rows of the old organization
+// still hold ($1 selects the devices): its place in the rollouts (the next
+// run decides again), the agents a person asked NeoDesk to manage there,
+// and an upgrade under way, which no longer names the device.
+func wazuhMovedRows(cond string) []string {
+	return []string{
+		`DELETE FROM wazuh_rollout_devices WHERE ` + cond,
+		`DELETE FROM wazuh_adoptions WHERE ` + cond,
+		`UPDATE wazuh_upgrades SET device_id = '', org_id = (SELECT c.org_id FROM wazuh_connections c WHERE c.id = wazuh_upgrades.connection_id) WHERE ` + cond,
+	}
+}
+
 // wazuhDeviceMoved ends the links of a device whose organization changed,
 // clears its kept values and open suggestions, removes its alerts of
 // organizations' connections, gives those of server-wide connections its
@@ -167,7 +181,7 @@ var wazuhDeviceMoved = append([]string{
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id = $1`,
 	`DELETE FROM wazuh_alerts WHERE ` + wazuhOrgAlerts + `device_id = $1`,
 	`UPDATE wazuh_alerts SET org_id = (SELECT MIN(org_id) FROM org_devices WHERE device_id = $1) WHERE ` + wazuhServerAlerts + `device_id = $1`,
-}, wazuhJobsEnd("device_moved", `device_id = $1`)...)
+}, append(wazuhMovedRows(`device_id = $1`), wazuhJobsEnd("device_moved", `device_id = $1`)...)...)
 
 // wazuhOrgDevicesMoved ends the links of an organization's devices and
 // clears their kept values ($1 the organization), before the
@@ -179,7 +193,8 @@ var wazuhOrgDevicesMoved = append([]string{
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	`DELETE FROM wazuh_alerts WHERE ` + wazuhOrgAlerts + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	`UPDATE wazuh_alerts SET org_id = NULL WHERE ` + wazuhServerAlerts + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
-}, wazuhJobsEnd("device_moved", `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`)...)
+}, append(wazuhMovedRows(`device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`),
+	wazuhJobsEnd("device_moved", `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`)...)...)
 
 // wazuhDeviceFirstOrg are the statements for a device of no organization
 // that joins one ($1 the device, $2 the organization): a connection of the
@@ -209,7 +224,7 @@ var wazuhDeviceLeftOrg = append([]string{
 		WHERE kept_by IN (SELECT 'wazuh:' || id FROM wazuh_connections WHERE org_id = $2))`,
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND ` + wazuhLeftOrgConn,
 	`DELETE FROM wazuh_alerts WHERE ` + wazuhLeftOrgConn,
-}, wazuhJobsEnd("device_moved", wazuhLeftOrgConn)...)
+}, append(wazuhMovedRows(wazuhLeftOrgConn), wazuhJobsEnd("device_moved", wazuhLeftOrgConn)...)...)
 
 // sqliteWazuh runs statements in a SQLite transaction; a missing table
 // is no error.
