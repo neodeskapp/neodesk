@@ -725,7 +725,10 @@ placeholder (or hosts without that line) every session would look like
 one through an unknown server, so the rules wait for someone to keep the
 list. Fill it with every ID server and relay your devices use, by host
 name or address as the devices have it set, without port, in lower case,
-IPv6 in double quotes without brackets:
+IPv6 in its short form (`2001:db8::7`, not `2001:0db8:0:0:0:0:0:7`) in
+double quotes without brackets. An entry in another form never matches:
+`install.sh` and the console's install name such entries with a warning
+and the form to write, and install the pack anyway. A kept list:
 
 ```
 neodesk:maintained

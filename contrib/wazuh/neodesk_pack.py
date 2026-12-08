@@ -695,22 +695,53 @@ WARNING = re.compile(r"\((7617|7612|7616|1103|1104)\): (.*)$")
 MISSING_PARENT = re.compile(r"^\(7617\): \D*'(\d+)'\D*'(\d+)'")
 
 
+SERVERS_LIST = "neodesk-servers"
+
+
+def never_matching(text):
+    """The keys of a neodesk-servers list that can never match a session's
+    host, with how to write them: the device decoder hands the rules the
+    host as the app writes it, in lower case and an IPv6 address in its
+    short form, and a CDB lookup compares exactly."""
+    import ipaddress
+    out = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith('"'):
+            key = line[1:].split('"', 1)[0]
+        else:
+            key = line.split(":", 1)[0]
+        if key == "neodesk":
+            continue
+        try:
+            short = ipaddress.IPv6Address(key).compressed
+        except ValueError:
+            short = None
+        if short is not None and short != key:
+            out.append((key, short))
+        elif short is None and key != key.lower():
+            out.append((key, key.lower()))
+    return out
+
+
 def stock_parent_gone(warnings, base):
     """The pack's rules whose if_sid names a rule of Wazuh's own this
-    manager doesn't have (7617), as {rule: that rule}: an endpoint rule on
-    a Wazuh version or ruleset without its stock parent. Wazuh drops such
-    a rule once no parent is left, nothing of the site hangs on the pack's
-    endpoint rules, so the warning doesn't stop the install. Base 0 (a
-    removal) has none."""
+    manager doesn't have (7617), as {rule: [those rules]}: an endpoint rule
+    on a Wazuh version or ruleset without a stock parent. Wazuh drops such
+    a rule once no parent is left and keeps it on the others; nothing of
+    the site hangs on the pack's endpoint rules, so the warning doesn't
+    stop the install. Base 0 (a removal) has none."""
     out = {}
     if not base:
         return out
-    for w in warnings:
+    for w in sorted(warnings):
         m = MISSING_PARENT.match(w)
         if m:
             parent, rule = int(m.group(1)), int(m.group(2))
             if base <= rule < base + SIZE and not base <= parent < base + SIZE:
-                out[rule] = parent
+                out.setdefault(rule, []).append(parent)
     return out
 
 
@@ -1408,8 +1439,9 @@ def transaction(args, wazuh, version, state, targets, writes, record_raw, old_re
         ok, lines, after = wazuh.test_config()
         gone = stock_parent_gone(after - before, 0 if args.uninstall else args.base)
         new = sorted(w for w in after - before if not (MISSING_PARENT.match(w) and int(MISSING_PARENT.match(w).group(2)) in gone))
-        for rule, parent in sorted(gone.items()):
-            say("Wazuh leaves out rule %d: it hangs on Wazuh's rule %d, which this manager doesn't have" % (rule, parent))
+        for rule, parents in sorted(gone.items()):
+            say("Wazuh's rule %s, which rule %d hangs on, isn't on this manager: Wazuh leaves rule %d out if it has no other"
+                % (" and ".join(map(str, sorted(parents))), rule, rule))
         if not ok:
             for l in lines:
                 warn("  " + l)
@@ -1554,6 +1586,11 @@ def install(args):
         say("installing pack version %d (rule ids %d to %d)" % (m["version"], m["base"], m["base"] + SIZE - 1))
         for name in kept:
             say("keeping etc/lists/%s as it is: it holds entries (NeoDesk's or yours)" % name)
+        for t in lists:
+            if t.name == SERVERS_LIST and t.name in kept:
+                for key, fix in never_matching(t.old.decode("utf-8", "replace")):
+                    warn("etc/lists/%s: the entry %s will never match a session's server: write it as %s"
+                         % (SERVERS_LIST, key, fix))
 
         def check():
             say("sending the pack's vectors and sequences through logtest")
@@ -1724,8 +1761,14 @@ def selftest():
     gone = ["(7617): Signature ID '2946' was not found and will be ignored in the 'if_sid' option of rule '117911'.",
             "(7617): Signature ID '117575' was not found and will be ignored in the 'if_sid' option of rule '100100'.",
             "(7617): Signature ID '117094' was not found and will be ignored in the 'if_sid' option of rule '117908'."]
-    if stock_parent_gone(gone, 117000) != {117911: 2946}:
+    gone.append("(7617): Signature ID '63103' was not found and will be ignored in the 'if_sid' option of rule '117912'.")
+    if stock_parent_gone(gone, 117000) != {117911: [2946], 117912: [63103]}:
         problems.append("a pack rule without its stock parent: %r" % stock_parent_gone(gone, 117000))
+    servers = 'neodesk:maintained\ndesk.example.com:server\nMixed.Example.org:server\n"2001:db8::7":relay\n' \
+        '"2001:0db8:0:0:0:0:0:7":relay\n"2001:DB8::8":relay\n10.0.0.1:relay\n'
+    want = [("Mixed.Example.org", "mixed.example.org"), ("2001:0db8:0:0:0:0:0:7", "2001:db8::7"), ("2001:DB8::8", "2001:db8::8")]
+    if never_matching(servers) != want:
+        problems.append("never matching entries: %r" % never_matching(servers))
     if stock_parent_gone(gone, 0):
         problems.append("a removal leaves rules out")
     for p in problems:

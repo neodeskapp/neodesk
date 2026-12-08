@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
@@ -428,6 +429,9 @@ func (r *packRun) createLists(p *pack.Pack) (created bool, ok bool) {
 		switch {
 		case failedWith(err, v4FileExists):
 			r.add(PackStage{ID: PackStageUpload, Subject: f.Name, State: StateSkipped, Message: "The manager has a list of this name: it is the admin's, and NeoDesk leaves it as it is."})
+			if ListName(f.Name) == catalogue.ListServers {
+				r.checkServers(f.Name)
+			}
 		case err != nil:
 			r.failLog(PackStageUpload, f.Name, "Wazuh refused the list", err)
 			return created, false

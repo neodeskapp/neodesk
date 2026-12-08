@@ -133629,7 +133629,7 @@
      },
      "left_out": {
       "type": "array",
-      "description": "The pack's rules Wazuh left out because a rule of Wazuh's own they hang on is missing on the manager (warning 7620)",
+      "description": "The pack's rules Wazuh left out because a rule of Wazuh's own they hang on is missing on the manager (warnings 7617, 7619, 7620)",
       "items": {
        "type": "object",
        "properties": {
@@ -133645,6 +133645,32 @@
        "required": [
         "rule_id",
         "needs_rule_id"
+       ]
+      }
+     },
+     "list_warnings": {
+      "type": "array",
+      "description": "Entries of the manager's neodesk-servers that can never match a session's server (an upper-case letter, an IPv6 address not in its short form); nothing is refused for them",
+      "items": {
+       "type": "object",
+       "properties": {
+        "list": {
+         "type": "string",
+         "description": "The list"
+        },
+        "entry": {
+         "type": "string",
+         "description": "The entry's key as the list has it"
+        },
+        "write": {
+         "type": "string",
+         "description": "The form that matches: lower case, an IPv6 address in its short form"
+        }
+       },
+       "required": [
+        "list",
+        "entry",
+        "write"
        ]
       }
      },
@@ -133693,6 +133719,7 @@
      "to_restore",
      "needs_setup",
      "left_out",
+     "list_warnings",
      "restore_pending_since",
      "error",
      "request_count",

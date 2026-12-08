@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
@@ -1195,16 +1196,22 @@ func TestAnInstallAsksForTheSetupWhenTheRoleLacksAFile(t *testing.T) {
 // A rule Wazuh leaves out because a rule of its own it hangs on is
 // missing (an endpoint rule on 4.10.5, which has no 2946: warnings 7617
 // and 7619, as 4.10.5 prints them) doesn't stop the install; the run
-// lists it with the rule it needs.
+// lists it with the rule it needs. So does a rule that lost only one of
+// its stock parents (7617 alone): it still answers the others.
 func TestAnInstallNamesTheRulesWazuhLeftOut(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
 	m.missingStock = []string{"(7617): Signature ID '2946' was not found and will be ignored in the 'if_sid' option of rule '117911'.",
-		"(7619): Empty 'if_sid' value. Rule '117911' will be ignored."}
+		"(7619): Empty 'if_sid' value. Rule '117911' will be ignored.",
+		"(7617): Signature ID '63103' was not found and will be ignored in the 'if_sid' option of rule '117912'."}
 	run := install(t, s, c.ID)
-	if run.Result != PackInstalled || len(run.LeftOut) != 1 || run.LeftOut[0] != (PackLeftOut{RuleID: 117911, NeedsID: 2946}) {
+	want := []PackLeftOut{{RuleID: 117911, NeedsID: 2946}, {RuleID: 117912, NeedsID: 63103}}
+	if run.Result != PackInstalled || !slices.Equal(run.LeftOut, want) {
 		t.Fatalf("run:%s", dump(run))
 	}
-	if st := stage(run, PackStageWarnings, "117911"); st == nil || st.State != StateWarning || !strings.Contains(st.Message, "2946") {
+	if st := stage(run, PackStageWarnings, "117911"); st == nil || st.State != StateWarning || !strings.Contains(st.Message, "leaves out rule 117911") || !strings.Contains(st.Message, "2946") {
+		t.Errorf("stage %+v", st)
+	}
+	if st := stage(run, PackStageWarnings, "117912"); st == nil || st.State != StateWarning || !strings.Contains(st.Message, "answers without") || !strings.Contains(st.Message, "63103") {
 		t.Errorf("stage %+v", st)
 	}
 }
@@ -1551,5 +1558,31 @@ func TestAReloadWithoutAnAnswerFails(t *testing.T) {
 	run := install(t, s, c.ID)
 	if run.Result != PackFailed || !run.Restored || !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) {
 		t.Fatalf("run:%s", dump(run))
+	}
+}
+
+// An entry of the manager's neodesk-servers that can never match a
+// session's server (upper case, an IPv6 address not in its short form) is
+// named with the form that matches; the install goes on and the list
+// stays as the admin wrote it.
+func TestAnInstallWarnsOnServerEntriesThatNeverMatch(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	mine := []byte("neodesk:maintained\ndesk.example.com:server\nMixed.Example.org:server\n\"2001:db8::7\":relay\n" +
+		"\"2001:0db8:0:0:0:0:0:7\":relay\n10.0.0.1:relay\n")
+	m.mu.Lock()
+	m.declared[""] = append(m.declared[""], catalogue.ListServers)
+	m.mu.Unlock()
+	m.set("lists", catalogue.ListServers, mine)
+	run := install(t, s, c.ID)
+	want := []PackListEntry{{List: catalogue.ListServers, Entry: "Mixed.Example.org", Write: "mixed.example.org"},
+		{List: catalogue.ListServers, Entry: "2001:0db8:0:0:0:0:0:7", Write: "2001:db8::7"}}
+	if run.Result != PackInstalled || !slices.Equal(run.ListWarnings, want) {
+		t.Fatalf("warnings %v run:%s", run.ListWarnings, dump(run))
+	}
+	if st := stage(run, PackStageUpload, catalogue.ListServers+" Mixed.Example.org"); st == nil || st.State != StateWarning || !strings.Contains(st.Message, "mixed.example.org") {
+		t.Errorf("stage %+v", st)
+	}
+	if !bytes.Equal(m.file("lists", catalogue.ListServers), mine) {
+		t.Error("the run changed the admin's list")
 	}
 }
