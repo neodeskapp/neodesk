@@ -183,14 +183,14 @@ type RolloutPlan struct {
 	Error string `json:"error"`
 	// Running is how many of the connection's agent jobs wait or run;
 	// Slots how many more may start
-	Running int            `json:"running"`
+	Running int            `json:"running_count"`
 	Slots   int            `json:"slots"`
 	Queue   []PlannedJob   `json:"queue"`
 	Waiting []PlannedJob   `json:"waiting"`
 	Counts  map[string]int `json:"counts"`
 	// Ended are the jobs of devices that left the scope
 	Ended []string `json:"ended"`
-	Wave  int64    `json:"wave"`
+	Wave  int64    `json:"wave_count"`
 }
 
 // PlannedJob is a device's job in a plan. Wait is why it waits:

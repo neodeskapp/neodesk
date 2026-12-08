@@ -130995,7 +130995,7 @@
       "type": "string",
       "description": "Why nothing would be queued at all (as WazuhRollout.last_error); empty otherwise"
      },
-     "running": {
+     "running_count": {
       "type": "integer",
       "description": "How many of the connection's agent jobs wait or run"
      },
@@ -131031,9 +131031,9 @@
       },
       "description": "Devices whose rollout job would end because they left the scope"
      },
-     "wave": {
+     "wave_count": {
       "type": "integer",
-      "description": "The number of the rollout's last run that queued jobs"
+      "description": "How many of the rollout's runs queued jobs (the last one's number; the rollout's jobs carry it)"
      }
     },
     "required": [
@@ -131041,13 +131041,13 @@
      "dry_run",
      "stopped",
      "error",
-     "running",
+     "running_count",
      "slots",
      "queue",
      "waiting",
      "counts",
      "ended",
-     "wave"
+     "wave_count"
     ]
    },
    "WazuhDeviceRollout": {
