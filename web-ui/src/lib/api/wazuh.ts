@@ -359,6 +359,8 @@ export type RolloutState = (typeof rolloutStates)[number];
 const deviceRollout = v.object({
 	state: text,
 	reason: text,
+	/** Why the device waits for its job: offline, backoff, slots; empty when it doesn't */
+	wait: v.optional(text, ''),
 	attempts: v.number(),
 	next_try_at: TimeMsOr0,
 	updated_at: TimeMsOr0
@@ -512,11 +514,19 @@ const plannedJob = v.object({
 });
 export type PlannedJob = v.InferOutput<typeof plannedJob>;
 const rolloutPlan = v.object({
+	state: v.optional(text, ''),
+	stopped: v.optional(v.nullable(rolloutStop), null),
 	error: text,
 	running_count: count,
 	slots: count,
+	/** The lists stop at 200; the counts are exact */
 	queue: nullableList(plannedJob),
 	waiting: nullableList(plannedJob),
+	queue_count: v.optional(count, 0),
+	waiting_count: v.optional(count, 0),
+	action_counts: v.optional(v.record(text, count), {}),
+	wait_counts: v.optional(v.record(text, count), {}),
+	reason_counts: v.optional(v.record(text, count), {}),
 	counts: v.record(text, count),
 	ended: nullableList(text)
 });
@@ -531,8 +541,9 @@ export function updateRollout(id: string, body: RolloutInput) {
 export function resumeRollout(id: string) {
 	return api(wrapped(rollout), `${rolloutPath(id)}/resume`, { method: 'POST', body: {} });
 }
-export function rolloutDryRun(id: string, signal?: AbortSignal) {
-	return api(wrapped(rolloutPlan), `${rolloutPath(id)}/dry-run`, { signal });
+/** What the rollout's next run would do; with a change, what it would do after it, run as the caller */
+export function rolloutDryRun(id: string, change: RolloutInput = {}, signal?: AbortSignal) {
+	return api(wrapped(rolloutPlan), `${rolloutPath(id)}/dry-run`, { method: 'POST', body: change, signal });
 }
 export function listAgents(
 	id: string,

@@ -1,10 +1,10 @@
 <!--
   The device's Wazuh agent on each connection that sees the device (the
   device route's agent_states): its state, why it failed or is not in a
-  rollout, the last upgrade, and the actions that apply. Install, upgrade,
-  remove and manage need org.manage_devices besides the Security tab's
-  device.security_view; each asks first and says what happens on the
-  device.
+  rollout or waits for its job, the last upgrade, and the actions that
+  apply. Install, upgrade, remove and manage need org.manage_devices
+  besides the Security tab's device.security_view; each asks first and
+  says what happens on the device.
 -->
 <script lang="ts">
 	import { agentAction, type AgentAction, type AgentJobState } from '#lib/api/wazuh.ts';
@@ -14,7 +14,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import Notice from '#lib/ui/Notice.svelte';
-	import { agentActions as actions, agentReason } from './rollout.ts';
+	import { agentActions as actions, agentReason, waitReason } from './rollout.ts';
 
 	let { id, states, onchange }: { id: string; states: AgentJobState[]; onchange: () => void } = $props();
 
@@ -24,7 +24,14 @@
 
 	function reason(s: AgentJobState): string {
 		const why = agentReason(s);
-		return why ? t(why.key, why.params) : '';
+		if (!why) return '';
+		const text = t(why.key);
+		return text === why.key ? t('wazuh_rollout.code_other') : text;
+	}
+
+	function waiting(s: AgentJobState): string {
+		const w = waitReason(s);
+		return w ? t(w.key, { time: w.at ? formatDateTime(w.at) : '' }) : '';
 	}
 
 	async function act(s: AgentJobState, action: AgentAction) {
@@ -59,6 +66,7 @@
 
 {#each states as s (s.connection_id)}
 	{@const why = reason(s)}
+	{@const wait = waiting(s)}
 	<section class="agent-job" aria-label={t('wazuh_rollout.agent_on', { connection: s.connection_name })}>
 		<h3>{t('wazuh_rollout.agent_on', { connection: s.connection_name })}</h3>
 		<p class="state">
@@ -72,7 +80,9 @@
 				{t(`wazuh_rollout.upgrade_${s.upgrade.state}`, { version: s.upgrade.to_version })}
 			</p>
 		{/if}
-		{#if s.rollout?.next_try_at}
+		{#if wait}
+			<p class="note">{wait}</p>
+		{:else if s.rollout?.next_try_at}
 			<p class="note">{t('wazuh_rollout.next_try', { time: formatDateTime(s.rollout.next_try_at) })}</p>
 		{/if}
 		{#if allowed && actions(s).length}

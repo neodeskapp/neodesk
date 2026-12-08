@@ -3,7 +3,10 @@
   on, the version, the Wazuh groups, whether deleting a device removes its
   agent; the state with the devices counted by state, why it stopped with
   Resume, and a dry run of the next run. Reading needs server.config like
-  the page; changing it and resuming also org.manage_devices.
+  the page; changing it and resuming also org.manage_devices. Switching it
+  on, changing its devices or version while it is on, and switching on the
+  removal with the device ask first, with the numbers of a dry run of the
+  change.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -33,7 +36,7 @@
 	import Select from '#lib/ui/Select.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Switch from '#lib/ui/Switch.svelte';
-	import { rolloutBody, rolloutForm, type RolloutForm } from './rollout.ts';
+	import { asksFirst, codeKey, planNumbers, rolloutBody, rolloutForm, type RolloutForm } from './rollout.ts';
 
 	let { connection, organizations }: { connection: ConnectionDetail; organizations: OrganizationScope[] } =
 		$props();
@@ -85,9 +88,77 @@
 
 	const input = (): RolloutInput => rolloutBody(form, connection);
 
+	/** A code's words, never the code */
+	function codeText(code: string): string {
+		const key = codeKey(code);
+		const text = t(key);
+		return text === key ? t('wazuh_rollout.code_other') : text;
+	}
+
+	/** Which devices a change selects, in words */
+	function scopeText(body: RolloutInput): string {
+		switch (body.scope) {
+			case 'organization':
+				return t('wazuh_rollout.scope_text_organization', {
+					name: organizations.find((o) => o.id === body.scope_org_id)?.name ?? body.scope_org_id ?? ''
+				});
+			case 'group': {
+				const group = groups.find((x) => Number(x.id) === body.scope_group_id);
+				return t('wazuh_rollout.scope_text_group', {
+					name: group?.name ?? String(body.scope_group_id ?? '')
+				});
+			}
+		}
+		return t(orgConnection ? 'wazuh_rollout.scope_org_all' : 'wazuh_rollout.scope_all');
+	}
+
+	/** Asks before a save that does more to devices, with the numbers of a dry run of it; false: don't save */
+	async function confirmed(body: RolloutInput): Promise<boolean> {
+		const ask = rollout ? asksFirst(rollout, body) : null;
+		if (!ask) return true;
+		let p: RolloutPlan;
+		try {
+			p = await rolloutDryRun(connection.id, body);
+		} catch (err) {
+			error = err instanceof Error ? err.message : t('errors.server_error');
+			return false;
+		}
+		if (p.error) {
+			error = t(`wazuh_rollout.error_${p.error}`);
+			return false;
+		}
+		const n = planNumbers(p);
+		const removal = body.remove_on_delete === true && !rollout?.remove_on_delete;
+		const removalText = t('wazuh_rollout.confirm_remove_on_delete', { count: formatNumber(n.inScope) });
+		let message =
+			ask === 'remove_on_delete'
+				? removalText
+				: t(`wazuh_rollout.confirm_${ask}`, {
+						scope: scopeText(body),
+						install: formatNumber(n.install),
+						upgrade: formatNumber(n.upgrade)
+					});
+		if (n.outOfScope > 0)
+			message += ' ' + t('wazuh_rollout.confirm_out_of_scope', { count: formatNumber(n.outOfScope) });
+		return confirm({
+			title: t(`wazuh_rollout.confirm_${ask}_title`),
+			message,
+			items: n.reasons.map((r) =>
+				t('wazuh_rollout.reason_count', {
+					count: formatNumber(r.count),
+					reason: t(`wazuh_rollout.reason_${r.reason}`)
+				})
+			),
+			after: removal && ask !== 'remove_on_delete' ? removalText : undefined,
+			confirmLabel: ask === 'on' ? t('wazuh_rollout.switch_on') : t('actions.save'),
+			danger: ask === 'remove_on_delete' || removal
+		});
+	}
+
 	async function save(body: RolloutInput) {
-		busy = true;
 		error = '';
+		if (!(await confirmed(body))) return;
+		busy = true;
 		try {
 			fill(await updateRollout(connection.id, body));
 			plan = undefined;
@@ -99,12 +170,7 @@
 	}
 
 	async function switchOn() {
-		const ok = await confirm({
-			title: t('wazuh_rollout.confirm_on_title'),
-			message: t('wazuh_rollout.confirm_on'),
-			confirmLabel: t('wazuh_rollout.switch_on')
-		});
-		if (ok) await save({ ...input(), enabled: true });
+		await save({ ...input(), enabled: true });
 	}
 
 	async function resume() {
@@ -163,11 +229,13 @@
 		{#if rollout.stop}
 			<Notice
 				tone="danger"
-				message={t('wazuh_rollout.stopped_because', {
-					failed: formatNumber(rollout.stop.failed_count),
-					finished: formatNumber(rollout.stop.finished_count),
-					code: rollout.stop.code
-				})}
+				message={rollout.stop.finished_count > 0
+					? t('wazuh_rollout.stopped_because', {
+							failed: formatNumber(rollout.stop.failed_count),
+							finished: formatNumber(rollout.stop.finished_count),
+							reason: codeText(rollout.stop.code)
+						})
+					: t('wazuh_rollout.stopped_account', { reason: codeText(rollout.stop.code) })}
 			/>
 			{#if canChange}
 				<div class="buttons">
@@ -190,6 +258,9 @@
 			</ul>
 		{/if}
 
+		{#if !canChange && !connection.orphaned}
+			<p class="note">{t('wazuh_rollout.read_only')}</p>
+		{/if}
 		<form
 			onsubmit={(event) => {
 				event.preventDefault();
@@ -282,8 +353,27 @@
 				{#if plan.error}
 					<p>{t(`wazuh_rollout.error_${plan.error}`)}</p>
 				{:else}
-					<p>{t('wazuh_rollout.plan_queue', { count: formatNumber(plan.queue.length) })}</p>
-					<p>{t('wazuh_rollout.plan_waiting', { count: formatNumber(plan.waiting.length) })}</p>
+					{@const n = planNumbers(plan)}
+					{#if plan.state === 'stopped' || plan.state === 'off'}
+						<p>{t(`wazuh_rollout.plan_${plan.state}`)}</p>
+					{/if}
+					<p>{t('wazuh_rollout.plan_install', { count: formatNumber(n.install) })}</p>
+					<p>{t('wazuh_rollout.plan_upgrade', { count: formatNumber(n.upgrade) })}</p>
+					<p>{t('wazuh_rollout.plan_queue', { count: formatNumber(plan.queue_count) })}</p>
+					<p>{t('wazuh_rollout.plan_waiting', { count: formatNumber(plan.waiting_count) })}</p>
+					{#if n.outOfScope}
+						<p>{t('wazuh_rollout.plan_out_of_scope', { count: formatNumber(n.outOfScope) })}</p>
+						<ul>
+							{#each n.reasons as r (r.reason)}
+								<li>
+									{t('wazuh_rollout.reason_count', {
+										count: formatNumber(r.count),
+										reason: t(`wazuh_rollout.reason_${r.reason}`)
+									})}
+								</li>
+							{/each}
+						</ul>
+					{/if}
 					{#if plan.queue.length}
 						<ul>
 							{#each plan.queue.slice(0, 20) as job (job.device_id)}

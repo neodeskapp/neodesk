@@ -1,4 +1,11 @@
-import type { AgentAction, AgentJobState, ConnectionDetail, Rollout, RolloutInput } from '#lib/api/wazuh.ts';
+import type {
+	AgentAction,
+	AgentJobState,
+	ConnectionDetail,
+	Rollout,
+	RolloutInput,
+	RolloutPlan
+} from '#lib/api/wazuh.ts';
 
 /**
  * The actions that apply to a device's agent in its state on a
@@ -13,6 +20,8 @@ export function agentActions(s: Pick<AgentJobState, 'state' | 'rollout'>): Agent
 	// that would only be refused
 	const reason = s.rollout?.state === 'not_in_scope' ? s.rollout.reason : '';
 	if (reason === 'no_package' || reason === 'client_cant_install' || reason === 'fleet_restricted') return [];
+	// A removal the device didn't confirm: remove again, or install again
+	if (reason === 'removal_failed') return ['remove', 'install'];
 	switch (s.state) {
 		case 'missing':
 		case 'failed':
@@ -30,12 +39,24 @@ export function agentActions(s: Pick<AgentJobState, 'state' | 'rollout'>): Agent
 	return [];
 }
 
-/** Why the agent is as it is, as a string key and its values; null when there is nothing to say */
-export function agentReason(s: AgentJobState): { key: string; params?: Record<string, string> } | null {
+/** Why the agent is as it is, as a string key; null when there is nothing to say */
+export function agentReason(s: AgentJobState): { key: string } | null {
 	if (s.rollout?.state === 'not_in_scope' && s.rollout.reason)
 		return { key: `wazuh_rollout.reason_${s.rollout.reason}` };
-	if (s.state === 'failed' && s.code) return { key: 'wazuh_rollout.failed_code', params: { code: s.code } };
+	if (s.state === 'failed' && s.code) return { key: codeKey(s.code) };
 	return null;
+}
+
+/** The string key of a job's code: its words, never the code itself */
+export function codeKey(code: string): string {
+	return /^[a-z0-9_]+$/.test(code) ? `wazuh_rollout.code_${code}` : 'wazuh_rollout.code_other';
+}
+
+/** Why a device waits for its job, as a string key; null when it doesn't wait */
+export function waitReason(s: Pick<AgentJobState, 'rollout'>): { key: string; at: number } | null {
+	const w = s.rollout?.wait;
+	if (w !== 'offline' && w !== 'backoff' && w !== 'slots') return null;
+	return { key: `wazuh_rollout.wait_${w}`, at: s.rollout?.next_try_at ?? 0 };
 }
 
 /** The rollout's form as the person changes it */
@@ -89,4 +110,52 @@ export function rolloutBody(
 		manager_address: form.address.trim(),
 		manager_port: form.port.trim() ? Number(form.port) : 0
 	};
+}
+
+/** The numbers a person confirms: devices that get an agent, agents upgraded, devices out of scope by why */
+export interface PlanNumbers {
+	install: number;
+	upgrade: number;
+	inScope: number;
+	outOfScope: number;
+	reasons: { reason: string; count: number }[];
+}
+
+export function planNumbers(plan: RolloutPlan): PlanNumbers {
+	const a = plan.action_counts;
+	const reasons = Object.entries(plan.reason_counts)
+		.filter(([, n]) => n > 0)
+		.map(([reason, count]) => ({ reason, count }))
+		.sort((x, y) => y.count - x.count || x.reason.localeCompare(y.reason));
+	const outOfScope = reasons.reduce((sum, r) => sum + r.count, 0);
+	const all = Object.values(plan.counts).reduce((sum, n) => sum + n, 0);
+	return {
+		install: a.ensure ?? 0,
+		upgrade: (a.upgrade ?? 0) + (a.upgrade_job ?? 0),
+		inScope: all - outOfScope,
+		outOfScope,
+		reasons
+	};
+}
+
+/**
+ * What saving the form asks first, given the rollout as saved: switching
+ * it on, changing which devices or which version while it is on, and
+ * switching on the removal of agents with their devices each ask with the
+ * numbers of a dry run. null: the save asks nothing.
+ */
+export function asksFirst(saved: Rollout, body: RolloutInput): 'on' | 'change' | 'remove_on_delete' | null {
+	if (body.enabled === true && saved.state === 'off') return 'on';
+	if (saved.state !== 'off') {
+		const selection = (r: RolloutInput) => `${r.scope}|${r.scope_org_id}|${r.scope_group_id}|${r.version}`;
+		const was = selection({
+			scope: saved.scope,
+			scope_org_id: saved.scope_org_id,
+			scope_group_id: saved.scope_group_id,
+			version: saved.version
+		});
+		if (body.scope !== undefined && selection(body) !== was) return 'change';
+	}
+	if (body.remove_on_delete === true && !saved.remove_on_delete) return 'remove_on_delete';
+	return null;
 }
