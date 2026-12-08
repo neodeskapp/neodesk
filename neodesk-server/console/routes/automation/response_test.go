@@ -121,7 +121,7 @@ func TestResponseFenceRoute(t *testing.T) {
 			t.Fatalf("the ban on by a server admin: %d %s", got.Status, got.Body)
 		}
 		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"ban_minutes":30}`); got.Status != 400 ||
-			!strings.Contains(got.Body, "desktop client behind the address") {
+			!strings.Contains(got.Body, "NeoDesk Desktop behind the address") {
 			t.Fatalf("the ban on without confirm: %d %s", got.Status, got.Body)
 		}
 		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"ban_minutes":30,"confirm":true}`); got.Status != 200 ||

@@ -11921,7 +11921,7 @@
         "wazuh_ar_whose_wazuh_manager": "an address of a Wazuh manager",
         "wazuh_ar_whose_device_address": "an address of the device itself",
         "response_ban_minutes_invalid": "Invalid ban_minutes: 5 to {max} minutes",
-        "response_ban_confirm": "Switching the ban on needs confirm: true. A ban keeps every device and desktop client behind the address off NeoDesk for {minutes} minutes; it doesn't keep anyone out of the console",
+        "response_ban_confirm": "Switching the ban on needs confirm: true. A ban keeps every device and NeoDesk Desktop behind the address off the server for {minutes} minutes; it doesn't keep anyone out of the console",
         "response_ban_isolate_needed": "Only an account that may isolate devices (device.isolate) can switch the ban after many failed sign-ins on or change its length",
         "wazuh_rollout_not_stopped": "The rollout is not stopped.",
         "wazuh_rollout_group_missing": "Wazuh has no agent group named {group}.",
