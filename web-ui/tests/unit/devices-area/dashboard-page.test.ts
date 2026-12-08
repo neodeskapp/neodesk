@@ -118,15 +118,21 @@ function as(permissions: string[], navPages: string[] = []) {
 			id: 'main',
 			icon: '',
 			text: '',
-			pages: navPages.map((page) => ({
-				page,
-				href: '/' + page,
+			entries: navPages.map((page) => ({
+				id: page,
 				text: page,
-				group: '',
-				core: false,
-				keywords: '',
-				external: false,
-				countId: null
+				href: '/' + page,
+				countId: null,
+				tabs: [
+					{
+						page,
+						href: '/' + page,
+						text: page,
+						keywords: '',
+						external: false,
+						countId: null
+					}
+				]
 			}))
 		}
 	];

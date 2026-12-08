@@ -23,19 +23,19 @@ import (
 // bootstrapAnswer is the answer of GET /api/console/bootstrap, with the
 // keys in the order the web app has always received them.
 type bootstrapAnswer struct {
-	Success       bool                         `json:"success"`
-	User          bootstrapUser                `json:"user"`
-	Permissions   []string                     `json:"permissions"`
-	Access        *access.BootstrapAccess      `json:"access"`
-	IsSuperAdmin  bool                         `json:"isSuperAdmin"`
-	EmergencyMode bool                         `json:"emergencyMode"`
-	Nav           []access.BootstrapNavSection `json:"nav"`
-	Lang          bootstrapLang                `json:"lang"`
-	Branding      *branding.Object             `json:"branding"`
-	Palettes      any                          `json:"palettes"`
-	SessionPolicy session.Policy               `json:"sessionPolicy"`
-	CSRFToken     string                       `json:"csrfToken"`
-	AppVersion    string                       `json:"appVersion"`
+	Success       bool                      `json:"success"`
+	User          bootstrapUser             `json:"user"`
+	Permissions   []string                  `json:"permissions"`
+	Access        *access.BootstrapAccess   `json:"access"`
+	IsSuperAdmin  bool                      `json:"isSuperAdmin"`
+	EmergencyMode bool                      `json:"emergencyMode"`
+	Nav           []access.BootstrapNavArea `json:"nav"`
+	Lang          bootstrapLang             `json:"lang"`
+	Branding      *branding.Object          `json:"branding"`
+	Palettes      any                       `json:"palettes"`
+	SessionPolicy session.Policy            `json:"sessionPolicy"`
+	CSRFToken     string                    `json:"csrfToken"`
+	AppVersion    string                    `json:"appVersion"`
 	// ServerTimeZone is the server's time zone (SERVER_TIMEZONE), the
 	// zone of the times the server schedules: "UTC", "Europe/Berlin".
 	ServerTimeZone string `json:"server_time_zone"`

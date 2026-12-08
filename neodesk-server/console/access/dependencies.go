@@ -8,7 +8,7 @@ import "github.com/neodeskapp/neodesk/neodesk-server/auth"
 //
 // Reasons:
 //   - devices_page: the permission is only used on All devices and in the
-//     device panel. All devices is shown with device.view (NavSections),
+//     device panel. All devices is shown with device.view (NavAreas),
 //     lists from GET /api/devices (device.view), and the panel opens a
 //     device with GET /api/devices/{id} (device.view).
 //   - users_page: only used on Users, which shows its content with

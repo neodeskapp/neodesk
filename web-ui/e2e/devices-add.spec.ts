@@ -1,38 +1,43 @@
-import { test, expect } from './fixtures.ts';
+import { test, expect, entryTabs, expectPlace } from './fixtures.ts';
 import { UI } from './roles.ts';
 
 /**
- * Devices › Add computers (/devices/add): every way a computer gets in,
- * as tabs for the accounts that may use them; the old pages lead to their
- * tab, Enter a pairing code opens its dialog there, and the sidebar has
- * one entry instead of five.
+ * Manage › Install (/devices/add and Joining rules): every way a computer
+ * gets in, as tabs for the accounts that may use them; the old pages lead
+ * to their tab, Enter a pairing code opens its dialog there, and the menu
+ * has one entry instead of five.
  */
 
-const tabs = (page: import('@playwright/test').Page) => page.getByRole('tablist').getByRole('tab');
+const tabs = entryTabs;
 
 test.describe('as a super admin', () => {
 	test.use({ role: 'super_admin' });
 
-	test('one entry under Devices, seven tabs, the Add a computer button stays on All devices', async ({
+	test('one entry under Manage, eight tabs, the Add a computer button stays on All devices', async ({
 		page
 	}) => {
 		await page.goto(`${UI}/devices`);
+		await expect(page.locator('main').getByRole('button', { name: 'Add a computer' })).toBeVisible();
+		await page.locator('.shell-rail').getByRole('link', { name: 'Manage' }).click();
 		const nav = page.locator('.shell-sidebar');
-		await expect(nav.getByRole('link', { name: 'Add computers' })).toHaveAttribute('href', /\/devices\/add$/);
+		await expect(nav.getByRole('link', { name: 'Install' })).toHaveAttribute(
+			'href',
+			/\/devices\/add\?tab=invites$/
+		);
 		for (const gone of ['/keys', '/tokens', '/pairing', '/agents', '/?activateAgent=1'])
 			await expect(nav.locator(`a[href$="${gone}"]`), gone).toHaveCount(0);
-		await expect(page.locator('main').getByRole('button', { name: 'Add a computer' })).toBeVisible();
 
-		await nav.getByRole('link', { name: 'Add computers' }).click();
-		await expect(page.getByRole('heading', { level: 1, name: 'Add computers' })).toBeVisible();
+		await nav.getByRole('link', { name: 'Install' }).click();
+		await expectPlace(page, 'Install', 'Install links');
 		await expect(tabs(page)).toHaveText([
-			'Invites and install links',
+			'Install links',
 			'Device tokens',
 			'Pairing codes',
-			'NeoDesk Companion',
+			'Companion',
 			'Silent install',
 			'Server',
-			'Manual setup'
+			'Manual setup',
+			'Joining rules'
 		]);
 		await tabs(page).filter({ hasText: 'Device tokens' }).click();
 		await expect(page).toHaveURL(/\/devices\/add\?tab=tokens$/);
@@ -81,7 +86,7 @@ test.describe('as a super admin', () => {
 		await page.goto(`${UI}/?activateAgent=1`);
 		await expect(page).toHaveURL(/\/devices\/add\?tab=pairing/);
 		await expect(page.getByRole('dialog', { name: 'Pairing code' })).toBeVisible();
-		await expect(tabs(page).filter({ hasText: 'Pairing codes' })).toHaveAttribute('aria-selected', 'true');
+		await expect(tabs(page).filter({ hasText: 'Pairing codes' })).toHaveAttribute('aria-current', 'page');
 	});
 });
 

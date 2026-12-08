@@ -26,7 +26,7 @@ test.describe('as an admin', () => {
 		await box.fill('zeitzone');
 		const group = page.getByRole('group', { name: /^Settings/ });
 		const option = group.getByRole('option', { name: /Time zone/ }).first();
-		await expect(option).toContainText('Settings, Time');
+		await expect(option).toContainText('Settings › Server › Time');
 		// Arrow down until the setting is the highlighted option
 		const id = await option.getAttribute('id');
 		for (let i = 0; i < 12 && (await box.getAttribute('aria-activedescendant')) !== id; i++)
@@ -40,6 +40,28 @@ test.describe('as an admin', () => {
 		await expect(
 			page.locator('.is-found:has(#time-server-timezone), .is-found#time-server-timezone')
 		).toHaveCount(1);
+	});
+
+	test('a tab is found by its new name and by its old one, with its place in the menu', async ({ page }) => {
+		await page.goto(`${UI}/devices`);
+		for (const [query, name, place, url] of [
+			['waiting to join', 'Waiting to join', 'Support › Devices', /\/registrations$/],
+			['join requests', 'Waiting to join', 'Support › Devices', /\/registrations$/],
+			['scheduled tasks', 'Scheduled tasks', 'Manage › Rules', /\/fleet$/],
+			['fleet', 'Scheduled tasks', 'Manage › Rules', /\/fleet$/],
+			['add computers', 'Install links', 'Manage › Install', /\/devices\/add\?tab=invites$/],
+			['log forwarding', 'Log forwarding', 'Settings › Integrations', /\/security-audit\?tab=forwarding$/]
+		] as const) {
+			const box = await openSearch(page);
+			await box.fill(query);
+			const option = page
+				.getByRole('group', { name: /^Pages/ })
+				.getByRole('option', { name: new RegExp(`^${name}`) })
+				.first();
+			await expect(option, query).toContainText(place);
+			await option.click();
+			await expect(page, query).toHaveURL(url);
+		}
 	});
 
 	test('a setting on another tab of the page that is open: the tab changes and the field shows', async ({
@@ -78,7 +100,7 @@ test.describe('as an admin', () => {
 		await box.fill('invite');
 		const actions = page.getByRole('group', { name: /^Actions/ });
 		await expect(actions).toBeVisible();
-		// The page Add computers (its Invites tab) is found too; the action opens the dialog
+		// The page Install links (a tab of Install) is found too; the action opens the dialog
 		await actions.getByRole('option', { name: /Add a computer/ }).click();
 		await expect(page).toHaveURL(/\/devices$/);
 		await expect(page.getByRole('dialog', { name: 'Add a computer' })).toBeVisible();
@@ -105,8 +127,8 @@ test.describe('as a viewer', () => {
 		await page.goto(`${UI}/`);
 		const box = await openSearch(page);
 		await box.fill('ldap');
-		// Directory (LDAP) is a tab for server.config: neither the page nor its settings
-		await expect(page.getByRole('option', { name: /Directory \(LDAP\)/ })).toHaveCount(0);
+		// Directory is a tab for server.config: neither the page nor its settings
+		await expect(page.getByRole('option', { name: /Directory/ })).toHaveCount(0);
 		await expect(page.getByRole('group', { name: /^Settings/ })).toHaveCount(0);
 		await box.fill('password');
 		await expect(

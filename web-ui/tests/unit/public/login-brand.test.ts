@@ -89,9 +89,19 @@ describe('logo', () => {
 
 		render(Sidebar, {
 			id: 'sb',
-			model: { sections: [], activeSection: null, activePage: null },
+			model: {
+				areas: [],
+				activeArea: null,
+				shownArea: null,
+				activeEntry: null,
+				activeTab: null,
+				showAreaRail: false,
+				showEntryHead: false,
+				showEntryTabs: false,
+				isDetail: false,
+				isSettings: false
+			},
 			drawer: false,
-			navigation: 0,
 			branding: {
 				logoType: 'text',
 				logoText: 'Example',

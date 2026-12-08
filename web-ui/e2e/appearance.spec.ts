@@ -64,5 +64,5 @@ test('the text font is the font of the console text', async ({ page }) => {
 	await page.goto(`${UI}/devices`);
 	await expect(page.locator('.shell')).toBeVisible();
 	expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Courier New"?,/);
-	await expect(page.locator('.sidebar-nav')).toHaveCSS('font-family', /^"?Courier New"?,/);
+	await expect(page.locator('.shell-sidebar .area-list')).toHaveCSS('font-family', /^"?Courier New"?,/);
 });

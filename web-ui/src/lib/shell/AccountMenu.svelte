@@ -31,6 +31,15 @@
 	import { chooseLanguage, currentLanguageName } from './language.ts';
 	import { signOut } from './sign-out.ts';
 
+	interface Props {
+		/** 'beside' opens next to the left rail; 'vertical' opens below the top bar button */
+		placement?: 'vertical' | 'beside';
+		/** Styled for the left rail footer (bordered avatar box on --rail-bg) */
+		rail?: boolean;
+	}
+
+	let { placement = 'vertical', rail = false }: Props = $props();
+
 	const uid = $props.id();
 	let open = $state(false);
 	let devices = $state(false);
@@ -92,7 +101,7 @@
 	<button
 		bind:this={button}
 		type="button"
-		class="account-icon-btn"
+		class={['account-icon-btn', rail && 'is-rail']}
 		aria-haspopup="menu"
 		aria-expanded={open}
 		aria-controls={open ? `${uid}-menu` : undefined}
@@ -108,6 +117,7 @@
 		bind:open
 		anchor={button}
 		align="end"
+		{placement}
 		{initialFocus}
 		id={`${uid}-menu`}
 		label={tf('user_menu.label', 'Account')}
@@ -164,6 +174,7 @@
 		bind:open={languages}
 		anchor={button}
 		align="end"
+		{placement}
 		id={`${uid}-languages`}
 		label={t('settings.language')}
 		initialFocus="checked"
@@ -207,6 +218,14 @@
 	.account-icon-btn[aria-expanded='true'] {
 		--presence-ring: var(--hover);
 		background: var(--hover);
+	}
+	.account-icon-btn.is-rail {
+		--presence-ring: var(--rail-bg);
+		border: 1px solid var(--rule);
+	}
+	.account-icon-btn.is-rail:hover,
+	.account-icon-btn.is-rail[aria-expanded='true'] {
+		border-color: var(--border);
 	}
 	.account-text {
 		display: flex;

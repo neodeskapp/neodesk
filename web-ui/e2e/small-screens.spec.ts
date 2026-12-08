@@ -407,16 +407,16 @@ test.describe('skip link', () => {
 test.describe('top bar on a narrow phone', () => {
 	test.use({ viewport: { width: 360, height: 640 } });
 
-	// Small-screen pass, usability 1: the breadcrumb was cut to one letter ("U...")
-	test('shows no cut page name; screen readers still have it', async ({ page }) => {
+	// Small-screen pass, usability 1: the breadcrumb was cut to one letter ("U...").
+	// The top bar now names the menu entry on the button that opens the entry list
+	test('names the menu entry in full; screen readers have it on the button', async ({ page }) => {
 		await open(page, '/users', 'en');
-		const crumb = page.locator('.shell-breadcrumb [aria-current="page"]');
-		await expect(crumb).toHaveText('Users');
-		const width = await crumb.evaluate((el) => el.getBoundingClientRect().width);
-		expect(width, 'visible width of the page name').toBeLessThanOrEqual(1);
-		await page.setViewportSize({ width: 768, height: 1024 });
-		await expect(crumb).toBeVisible();
-		expect(await crumb.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(20);
+		const button = page.locator('.shell-topbar .phone-nav-btn');
+		await expect(button).toHaveAccessibleName(/People/);
+		const label = button.locator('.phone-nav-label');
+		await expect(label).toHaveText('People');
+		const cut = await label.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+		expect(cut, 'the entry name is cut').toBe(false);
 	});
 });
 
@@ -425,10 +425,14 @@ test.describe('tab strips on a phone', () => {
 
 	// Small-screen pass, usability 3: a page opened on a later tab showed a strip with no tab selected
 	test('the open tab is in view when the page opens on it', async ({ page }) => {
-		await open(page, '/security-audit?tab=events', 'en');
-		const strip = page.getByRole('tablist').first();
-		const tab = strip.getByRole('tab', { selected: true });
+		// Install's row of eight tabs is far wider than 360 px; Manual setup is the seventh
+		await open(page, '/devices/add?tab=manual', 'en');
+		const strip = page.locator('.shell-entry-tabs');
+		const tab = strip.locator('[aria-current="page"]');
+		await expect(tab).toHaveText('Manual setup');
 		await expect(tab).toBeVisible();
+		const wide = await strip.evaluate((el) => el.scrollWidth > el.clientWidth + 100);
+		expect(wide, 'the row does not fit the screen').toBe(true);
 		const [s, t] = await Promise.all([strip.boundingBox(), tab.boundingBox()]);
 		expect(t!.x, 'start of the open tab').toBeGreaterThanOrEqual(s!.x);
 		expect(t!.x + t!.width, 'end of the open tab').toBeLessThanOrEqual(s!.x + s!.width);

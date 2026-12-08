@@ -81,8 +81,16 @@ export function norm(s: unknown): string {
 		.replace(/[̀-ͯ]/g, '');
 }
 
+/**
+ * The typed words, lower case, without the punctuation around them:
+ * "Directory (LDAP)" is directory and ldap. Punctuation inside a word stays,
+ * so sign-in, an address or an ID with dots still match as typed.
+ */
 export function words(query: string): string[] {
-	return norm(query).split(/\s+/).filter(Boolean);
+	return norm(query)
+		.split(/\s+/)
+		.map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+		.filter(Boolean);
 }
 
 function matches(hay: unknown[], ws: string[]): boolean {
@@ -131,7 +139,7 @@ export function searchGrouped(query: string, data: SearchData): SearchOutcome {
 	const out: SearchResult[] = [];
 
 	const pages = data.pages
-		.filter((p) => matches([p.text, p.section, p.group, p.keywords], ws))
+		.filter((p) => matches([p.text, p.area, p.entry, p.keywords], ws))
 		// Titles that start with the first word come first; otherwise the nav order stays
 		.map((p, i) => ({ p, i, lead: norm(p.text).startsWith(first) ? 0 : 1 }))
 		.sort((a, b) => a.lead - b.lead || a.i - b.i);
@@ -140,7 +148,7 @@ export function searchGrouped(query: string, data: SearchData): SearchOutcome {
 		out.push({
 			kind: 'page',
 			title: p.text,
-			sub: [p.section, p.group].filter(Boolean).join(' › '),
+			sub: [p.area, p.entry !== p.text ? p.entry : ''].filter(Boolean).join(' › '),
 			href: p.href,
 			external: p.external
 		});

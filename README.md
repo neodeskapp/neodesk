@@ -171,7 +171,7 @@ first; that lasts until you close the window. See
    The API server can stay empty: the client then calls port 21114 of the
    ID server, which every install answers with the client API.
 
-The device then waits under **Join requests** until someone approves
+The device then waits under **Devices**, **Waiting to join** until someone approves
 it, as every new install starts in the Managed join mode. To join many
 computers by script instead, RustDesk 1.5 or newer takes a device token:
 `rustdesk --deploy --token <device token>`. See
@@ -207,8 +207,8 @@ Demo data, in both themes.
 |---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-overview-dark.png"><img src="docs/assets/readme/screen-overview-light.png" alt="Overview: what needs attention, device counts, trends and client setup"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-devices-dark.png"><img src="docs/assets/readme/screen-devices-light.png" alt="All devices: folders, groups and the device table"></picture> |
 | Overview | All devices |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-device-dark.png"><img src="docs/assets/readme/screen-device-light.png" alt="A device's details in a side panel next to the list"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-registrations-dark.png"><img src="docs/assets/readme/screen-registrations-light.png" alt="Join requests with Approve and Reject for each device"></picture> |
-| Device details | Join requests |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-device-dark.png"><img src="docs/assets/readme/screen-device-light.png" alt="A device's details in a side panel next to the list"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-registrations-dark.png"><img src="docs/assets/readme/screen-registrations-light.png" alt="Waiting to join with Approve and Reject for each device"></picture> |
+| Device details | Waiting to join |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-settings-auth-dark.png"><img src="docs/assets/readme/screen-settings-auth-light.png" alt="Sign-in settings: password, two-factor sign-in, LDAP and OIDC"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-login-dark.png"><img src="docs/assets/readme/screen-login-light.png" alt="The sign-in page"></picture> |
 | Sign-in settings | Sign in |
 

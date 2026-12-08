@@ -22,7 +22,6 @@
 	import { auditTab, type AuditTab } from '#lib/people/audit.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
-	import Tabs from '#lib/ui/Tabs.svelte';
 	import AuditLogTab, { type AuditFilters } from './AuditLogTab.svelte';
 	import EventsTab from './EventsTab.svelte';
 	import ForwardingTab from './ForwardingTab.svelte';
@@ -32,6 +31,12 @@
 
 	let tab = $state<AuditTab>(auditTab(params.get('tab')));
 	const AUDIT_PARAMS = ['q', 'type', 'from', 'to'] as const;
+	/** The page's own title names the open tab: the menu has Log forwarding elsewhere, or not at all */
+	const TAB_TITLES: Record<AuditTab, string> = {
+		audit: 'security_audit.tab_audit_log',
+		events: 'security_audit.tab_server_events',
+		forwarding: 'nav.log_forwarding'
+	};
 	let filters = $state.raw<AuditFilters>({
 		q: params.get('q') ?? '',
 		type: params.get('type') ?? '',
@@ -42,6 +47,24 @@
 	const opened = new SvelteSet<AuditTab>([untrack(() => tab)]);
 	/** Bumped by Refresh: the open tab mounts again and loads */
 	let generation = $state(0);
+
+	// The address is the truth: the shell's tab links (?tab=audit|events|forwarding),
+	// a link with a filter and the browser's Back set the tab and the filters
+	$effect(() => {
+		const now = page.url.searchParams;
+		const wanted = auditTab(now.get('tab'));
+		const next: AuditFilters = {
+			q: now.get('q') ?? '',
+			type: now.get('type') ?? '',
+			from: now.get('from') ?? '',
+			to: now.get('to') ?? ''
+		};
+		untrack(() => {
+			tab = wanted;
+			if (AUDIT_PARAMS.some((name) => next[name] !== filters[name])) filters = next;
+			opened.add(tab);
+		});
+	});
 
 	function writeUrl() {
 		const url = new URL(location.href);
@@ -55,13 +78,6 @@
 		replaceState(url, page.state);
 	}
 
-	function pick(id: string) {
-		tab = auditTab(id);
-		if (tab !== 'audit') filters = { q: '', type: '', from: '', to: '' };
-		opened.add(tab);
-		writeUrl();
-	}
-
 	$effect(() =>
 		onRefresh(() => {
 			opened.clear();
@@ -69,49 +85,39 @@
 			generation++;
 		})
 	);
-
-	const tabs = $derived([
-		{ id: 'audit', label: t('security_audit.tab_audit_log') },
-		{ id: 'events', label: t('security_audit.tab_server_events') },
-		{ id: 'forwarding', label: t('auditforward.tab') }
-	]);
 </script>
 
 {#if !allowed}
 	<NoAccess />
 {:else}
-	<div class="page page-wide secaudit-page">
+	<div class="page page-wide secaudit-page" data-tab={tab}>
 		<div class="page-head">
-			<h1>{t('security_audit.tab_audit_log')}</h1>
+			<h1>{t(TAB_TITLES[tab])}</h1>
 			<p class="page-description">{t('security_audit.audit_page_description')}</p>
 		</div>
 
 		<div class="body">
-			<Tabs {tabs} value={tab} label={t('security_audit.tab_audit_log')} onchange={pick}>
-				{#snippet children(current)}
-					{#key generation}
-						<div class="panels">
-							{#if opened.has('audit')}
-								<div hidden={current !== 'audit'}>
-									<AuditLogTab
-										{filters}
-										onfilter={(next) => {
-											filters = next;
-											writeUrl();
-										}}
-									/>
-								</div>
-							{/if}
-							{#if opened.has('events')}
-								<div hidden={current !== 'events'}><EventsTab /></div>
-							{/if}
-							{#if opened.has('forwarding')}
-								<div hidden={current !== 'forwarding'}><ForwardingTab /></div>
-							{/if}
+			{#key generation}
+				<div class="panels">
+					{#if opened.has('audit')}
+						<div hidden={tab !== 'audit'}>
+							<AuditLogTab
+								{filters}
+								onfilter={(next) => {
+									filters = next;
+									writeUrl();
+								}}
+							/>
 						</div>
-					{/key}
-				{/snippet}
-			</Tabs>
+					{/if}
+					{#if opened.has('events')}
+						<div hidden={tab !== 'events'}><EventsTab /></div>
+					{/if}
+					{#if opened.has('forwarding')}
+						<div hidden={tab !== 'forwarding'}><ForwardingTab /></div>
+					{/if}
+				</div>
+			{/key}
 		</div>
 	</div>
 {/if}

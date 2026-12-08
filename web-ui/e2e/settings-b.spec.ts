@@ -16,7 +16,7 @@
  * console restart.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoAxeViolations } from './fixtures.ts';
+import { test, expect, expectNoAxeViolations, expectPlace } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
@@ -218,7 +218,8 @@ test.describe('system settings tasks', () => {
 	test('backups: both retention counts on one page; old addresses lead here', async ({ page }) => {
 		await page.goto(`${UI}/settings?tab=backup#scheduled-backup-retention`);
 		await expect(page).toHaveURL(/\/server\/backups#scheduled-backup-retention$/, START);
-		await expect(page.getByRole('heading', { level: 1, name: 'Backups' })).toBeVisible(START);
+		await expect(page.getByRole('heading', { level: 1, name: 'Backup and updates' })).toBeVisible(START);
+		await expectPlace(page, 'Backup and updates', 'Backups');
 		await expect(page.getByRole('heading', { name: 'Before updates' })).toBeVisible(START);
 		// "Keep all" is a switch with the number beside it, not 0
 		const keep = page.getByRole('group', { name: 'Keep update backups' });
@@ -241,7 +242,8 @@ test.describe('system settings tasks', () => {
 		await expect(page.locator('#update-remote-version')).toBeVisible(START);
 		await page.goto(`${UI}/settings?tab=advanced`);
 		await expect(page).toHaveURL(/\/server\/config-files$/, START);
-		await expect(page.getByRole('heading', { level: 1, name: 'Configuration files' })).toBeVisible(START);
+		await expect(page.getByRole('heading', { level: 1, name: 'Backup and updates' })).toBeVisible(START);
+		await expectPlace(page, 'Backup and updates', 'Configuration files');
 		await expectNoAxeViolations(page);
 	});
 
@@ -275,7 +277,7 @@ test.describe('system settings tasks', () => {
 		await expect(page).toHaveURL(/#de$/);
 		await expect(page.getByRole('heading', { level: 2, name: /\(de\)$/ })).toBeFocused();
 		await expect(page.locator('.texts-table tbody tr').first()).toBeVisible({ timeout: 20000 });
-		await page.getByRole('searchbox').last().fill('settings.tab_backup');
+		await page.getByRole('searchbox').last().fill('settings.tab_email');
 		await expect(page.locator('.texts-table tbody tr')).toHaveCount(1);
 		await page.getByRole('button', { name: 'Missing', exact: true }).click();
 		await expectNoAxeViolations(page);

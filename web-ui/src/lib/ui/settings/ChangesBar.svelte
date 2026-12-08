@@ -166,7 +166,7 @@
 	/* Above the bottom navigation on phones; buttons share the row */
 	@media (max-width: 767px) {
 		.changes-bar {
-			bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+			bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
 		}
 		.changes-buttons {
 			flex: 1 1 100%;

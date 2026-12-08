@@ -7,7 +7,7 @@
  * admin creates a package and deletes it again.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoAxeViolations, type Problems } from './fixtures.ts';
+import { test, expect, entryTab, expectNoAxeViolations, expectPlace, type Problems } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
@@ -133,8 +133,8 @@ for (const role of ROLES) {
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
 			const can = await perms(page);
 			if (!can('billing.view')) return;
-			await expect(page.getByRole('heading', { level: 1, name: 'Billing' })).toBeVisible();
-			await expect(page.getByRole('tab', { name: 'Sessions' })).toHaveAttribute('aria-selected', 'true');
+			await expectPlace(page, 'Billing', 'Sessions');
+			await expect(entryTab(page, 'Sessions')).toHaveAttribute('aria-current', 'page');
 			await expect(page.locator('.sessions-refresh')).toBeVisible();
 			await expect(page.getByRole('button', { name: 'Export' })).toHaveCount(can('billing.export') ? 1 : 0);
 			const rows = page.locator('.sessions-table tbody tr[data-key]');

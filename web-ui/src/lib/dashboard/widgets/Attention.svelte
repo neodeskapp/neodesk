@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import { allNavPages } from '#lib/shell/nav-model.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import RowList from '#lib/ui/RowList.svelte';
@@ -16,7 +17,7 @@
 	const uid = $props.id();
 
 	const canDevices = can('device.view');
-	const navPages = new Set(session.nav.flatMap((s) => s.pages.map((p) => p.page)));
+	const navPages = allNavPages(session.nav);
 	const showServerLink = navPages.has('server-management:overview');
 
 	const banned = $derived(canDevices && data.stats ? deviceParts(data.stats).banned : 0);

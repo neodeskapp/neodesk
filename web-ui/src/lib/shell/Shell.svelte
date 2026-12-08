@@ -1,38 +1,35 @@
 <!--
-  The console around every page (views/layouts/main.ejs): skip link,
-  the Sign in as bar while an admin views the console as another account
-  (ViewingAsBanner), sidebar (a drawer below 1100 px), top bar, the page in <main>, the Help
-  panel, the bottom bar on phones, and once each: the search dialog, the
-  accessibility panel, the idle warning, the dialog, toast and device
-  panel hosts. Inside a Desktop Mode window (?embed=1) only the page.
-
-  Remote sessions opened in the console live here, above the pages
-  (ConsoleViewer.svelte): on their page (/remote/session/<id>) the viewer
-  fills the main area and the sidebar is a drawer behind the top bar's
-  menu, so opening it never resizes the remote screen; in full screen the console's bars step aside; on the other pages the
-  sessions stay connected and a strip under the top bar leads back.
-
-  On every navigation: dialogs from code, menus and the drawer close. When the page itself changes (not just its query),
-  focus moves to the page's heading, so keyboard and screen reader users
-  start there.
+  The console around every page: skip link, emergency/impersonation/demo
+  banners, slim left rail (Support, Manage, Settings; Help and Account at
+  bottom), secondary entry list (flat list or 9 Settings sections; drawer
+  below 1100 px; bottom sheet on phones), top bar (Search, Notifications,
+  Quick support), entry title + horizontal tab row above page content, Help
+  panel, phone bottom area rail (hidden for single-area accounts), and once
+  each: search dialog, idle warning, dialog, toast, device panel and chat
+  hosts. Inside a Desktop Mode window (?embed=1) only the page.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { onMount, tick } from 'svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { onImpersonationChange } from '#lib/api/impersonation.ts';
 	import ChatHost from '#lib/chat/ChatHost.svelte';
 	import { chat } from '#lib/chat/client.svelte.ts';
+	import DemoBanner from '#lib/demo/DemoBanner.svelte';
 	import DevicePanelHost from '#lib/devices/DevicePanelHost.svelte';
+	import GuideReturn from '#lib/guide/GuideReturn.svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { appPath, link } from '#lib/nav.ts';
 	import { consoleSessions } from '#lib/remote/console-sessions.svelte.ts';
 	import { fromRemoteScreen } from '#lib/remote/screen-focus.ts';
 	import ConsoleViewer from '#lib/remote/viewer/ConsoleViewer.svelte';
 	import SessionStrip from '#lib/remote/viewer/SessionStrip.svelte';
-	import GuideReturn from '#lib/guide/GuideReturn.svelte';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
-	import { appPath } from '#lib/nav.ts';
+	import { liveUpdates } from '#lib/state/live-updates.svelte.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import DialogHost from '#lib/ui/DialogHost.svelte';
+	import LiveStatus from '#lib/ui/LiveStatus.svelte';
 	import SkipLink from '#lib/ui/SkipLink.svelte';
 	import ToastHost from '#lib/ui/ToastHost.svelte';
 	import { closeDialogs } from '#lib/ui/dialogs.svelte.ts';
@@ -44,64 +41,112 @@
 	import BottomNav from './BottomNav.svelte';
 	import HelpPanel from './HelpPanel.svelte';
 	import IdleWarning from './IdleWarning.svelte';
+	import Rail from './Rail.svelte';
 	import SearchDialog from './SearchDialog.svelte';
 	import Sidebar from './Sidebar.svelte';
 	import Topbar from './Topbar.svelte';
+	import ViewingAsBanner from './ViewingAsBanner.svelte';
 	import { brandingExtras } from './api.ts';
-	import { onPanelEvents, startLiveEvents, stopLiveEvents } from './live-events.svelte.ts';
-	import { bottomItems, breadcrumb, buildNavModel, pageKey } from './nav-model.ts';
+	import { live, onPanelEvents, startLiveEvents, stopLiveEvents } from './live-events.svelte.ts';
+	import { buildNavModel, documentTitle, isDetailPath, pageHeadingOf, pageKey } from './nav-model.ts';
 	import { onPanelEvent, startNotifications, stopNotifications } from './notifications.svelte.ts';
 	import { embedded, pageInfo } from './page.svelte.ts';
 	import { isSearchShortcut } from './search.ts';
 	import { startGuard, stopGuard } from './session-guard.svelte.ts';
-	import { liveUpdates } from '#lib/state/live-updates.svelte.ts';
-	import LiveStatus from '#lib/ui/LiveStatus.svelte';
-	import ViewingAsBanner from './ViewingAsBanner.svelte';
-	import DemoBanner from '#lib/demo/DemoBanner.svelte';
 	import { viewedName, viewingTitle } from './viewing-as.ts';
-	import { onImpersonationChange } from '#lib/api/impersonation.ts';
 
-	let { children }: { children: Snippet } = $props();
+	let { children, denied = false }: { children: Snippet; denied?: boolean } = $props();
 
 	const uid = $props.id();
 	const sidebarId = `${uid}-sidebar`;
 	const helpId = `${uid}-help`;
 	const DRAWER_QUERY = '(max-width: 1099px)';
+	const PHONE_QUERY = '(max-width: 767px)';
 	const restartPrompt = lazy(() => import('#lib/settings/RestartPrompt.svelte'));
 
 	const cs = consoleSessions;
-	/** Below 1100 px the sidebar is a drawer */
 	let narrow = $state(typeof window !== 'undefined' && window.matchMedia(DRAWER_QUERY).matches);
-	/** The page of a remote session: the viewer fills the main area */
+	let phone = $state(typeof window !== 'undefined' && window.matchMedia(PHONE_QUERY).matches);
+
 	const SESSION_ROUTE = '/(console)/remote/session/[deviceId]';
-	// The route as text: the generated list of route ids is not needed to compare with it
 	const routeId = $derived<string | null>(page.route.id);
 	const sessionPage = $derived(routeId === SESSION_ROUTE);
-	// On a session's page and in full screen the sidebar opens as a drawer over the viewer
 	const drawer = $derived(narrow || cs.immersive || sessionPage);
 	let drawerOpen = $state(false);
 	let helpOpen = $state(false);
 	let searchOpen = $state(false);
-	let navigation = $state(0);
 	const branding = $derived(session.raw ? brandingExtras(session.raw.branding) : null);
 	let sidebar = $state<HTMLElement | null>(null);
 	let main = $state<HTMLElement | null>(null);
-	let helpButton = $state<HTMLButtonElement | null>(null);
+	let railHelpButton = $state<HTMLButtonElement | null>(null);
+	let topbarHelpButton = $state<HTMLButtonElement | null>(null);
+	const helpOpener = $derived(drawer ? topbarHelpButton : railHelpButton);
 
-	const key = $derived(pageKey(appPath(page.url.pathname), page.url.searchParams));
-	const model = $derived(buildNavModel(session.nav, key));
-	const crumbs = $derived(breadcrumb(model, pageInfo.title));
-	const bottom = $derived(bottomItems(session.nav, key));
-	const pageName = $derived(pageInfo.title || model.activePage?.text || '');
-	const baseTitle = $derived(pageName ? `${pageName} - ${session.appName}` : session.appName);
-	// Sign in as: the tab says whose console it is, first
+	const cleanPath = $derived(appPath(page.url.pathname));
+	const detail = $derived(isDetailPath(cleanPath));
+	const key = $derived(pageKey(cleanPath, page.url.searchParams));
+	const model = $derived(buildNavModel(session.nav, key, detail));
+	const showEntryHead = $derived(model.showEntryHead && !denied && !sessionPage && !page.error);
+	const showBottomNav = $derived(!sessionPage && model.showAreaRail);
+	// Without the bottom bar (one area, a session page, a Desktop Mode window)
+	// it takes no room: --bottom-nav-h is 0 for Chat, the save bars and the
+	// scroll padding (tokens.css)
+	$effect(() => {
+		const off = embedded || !showBottomNav;
+		document.documentElement.toggleAttribute('data-no-bottom-nav', off);
+		return () => document.documentElement.removeAttribute('data-no-bottom-nav');
+	});
+	// The page's own h1, kept current while the page changes it (a tab, a name)
+	let pageHeading = $state('');
+	$effect(() => {
+		const el = main;
+		if (!el) return;
+		let frame = 0;
+		const read = () => {
+			frame = 0;
+			pageHeading = pageHeadingOf(el);
+		};
+		read();
+		const watch = new MutationObserver(() => {
+			if (!frame) frame = requestAnimationFrame(read);
+		});
+		watch.observe(el, { subtree: true, childList: true, characterData: true });
+		return () => {
+			watch.disconnect();
+			if (frame) cancelAnimationFrame(frame);
+		};
+	});
+	/** A page outside the menu, or a detail page, keeps its own title */
+	const ownTitle = $derived(pageInfo.title || pageHeading || null);
+	const currentEntryLabel = $derived(model.activeEntry?.text || ownTitle || session.appName);
+
+	const baseTitle = $derived(documentTitle(model, ownTitle, session.appName));
 	const docTitle = $derived(
 		session.impersonation
 			? viewingTitle(t('impersonation.tab_title', { username: viewedName(session.user) }), baseTitle)
 			: baseTitle
 	);
 
-	/* ── Drawer ── */
+	/* ── The open tab in view: a narrow row scrolls to it ── */
+
+	let entryTabs = $state<HTMLElement | null>(null);
+	$effect(() => {
+		const strip = entryTabs;
+		void model.activeTab;
+		if (!strip) return;
+		void tick().then(() => {
+			const tab = strip.querySelector<HTMLElement>('[aria-current="page"]');
+			if (!tab) return;
+			const box = strip.getBoundingClientRect();
+			const own = tab.getBoundingClientRect();
+			// Whole pixels: browsers drop a fraction of scrollLeft, which left
+			// the tab a quarter of a pixel past the edge in Firefox
+			if (own.left < box.left) strip.scrollLeft -= Math.ceil(box.left - own.left);
+			else if (own.right > box.right) strip.scrollLeft += Math.ceil(own.right - box.right);
+		});
+	});
+
+	/* ── Drawer / Phone sheet ── */
 
 	function openDrawer() {
 		if (drawer) drawerOpen = true;
@@ -123,7 +168,6 @@
 		});
 		const onKey = (e: KeyboardEvent) => trapTab(el, e);
 		el.addEventListener('keydown', onKey);
-		// The drawer slides in; focus its first stop on the next frame
 		const frame = requestAnimationFrame(() => focusables(el)[0]?.focus({ preventScroll: true }));
 		document.body.style.overflow = 'hidden';
 		return () => {
@@ -148,12 +192,9 @@
 		closeDialogs();
 		closePopups();
 		drawerOpen = false;
-		navigation++;
 		if (type === 'enter' || !from || !to || from.url.pathname === to.url.pathname) return;
-		// A remote session's page: the viewer gives its screen the keyboard itself
 		if ((to.route.id as string | null) === SESSION_ROUTE) return;
 		void tick().then(() => {
-			// A sheet or dialog the new page opened (a device from ?open=) keeps the focus
 			if (openLayers() > 0) return;
 			const heading = main?.querySelector<HTMLElement>('h1');
 			const target = heading ?? main;
@@ -166,15 +207,23 @@
 	/* ── Start: real-time data, session watch ── */
 
 	onMount(() => {
-		const mq = window.matchMedia(DRAWER_QUERY);
-		const onMq = () => {
-			narrow = mq.matches;
+		const mqDrawer = window.matchMedia(DRAWER_QUERY);
+		const mqPhone = window.matchMedia(PHONE_QUERY);
+		const onDrawerMq = () => {
+			narrow = mqDrawer.matches;
 		};
-		mq.addEventListener('change', onMq);
+		const onPhoneMq = () => {
+			phone = mqPhone.matches;
+		};
+		mqDrawer.addEventListener('change', onDrawerMq);
+		mqPhone.addEventListener('change', onPhoneMq);
 
 		startGuard(session.raw?.sessionPolicy);
-		const cleanups: (() => void)[] = [() => mq.removeEventListener('change', onMq), stopGuard];
-		// Another tab started or stopped Sign in as: the cookies changed for this one too
+		const cleanups: (() => void)[] = [
+			() => mqDrawer.removeEventListener('change', onDrawerMq),
+			() => mqPhone.removeEventListener('change', onPhoneMq),
+			stopGuard
+		];
 		cleanups.push(onImpersonationChange(() => location.reload()));
 		if (!embedded) {
 			startNotifications();
@@ -187,7 +236,6 @@
 		return () => cleanups.forEach((fn) => fn());
 	});
 
-	/** A help request or a device asking to join: tell the person (the old shell only updated the bell) */
 	function announce(payload: Record<string, unknown>) {
 		const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '');
 		if (payload.type === 'help_request') {
@@ -208,7 +256,6 @@
 	/* ── Keys and gestures ── */
 
 	function onkeydown(e: KeyboardEvent) {
-		// Keys on the remote screen go to the remote computer
 		if (embedded || fromRemoteScreen(e) || !isSearchShortcut(e)) return;
 		e.preventDefault();
 		searchOpen = true;
@@ -223,7 +270,7 @@
 		touchFromEdge = rtl ? window.innerWidth - x < 40 : x < 40;
 	}
 	function ontouchend(e: TouchEvent) {
-		if (!drawer || !window.matchMedia('(pointer: coarse)').matches) return;
+		if (!drawer || phone || !window.matchMedia('(pointer: coarse)').matches) return;
 		const rtl = document.documentElement.dir === 'rtl';
 		const raw = (e.changedTouches[0]?.clientX ?? touchX) - touchX;
 		const dx = rtl ? -raw : raw;
@@ -251,12 +298,23 @@
 		<div class="emergency-banner" role="alert">{t('auth.emergency_mode_banner')}</div>
 	{/if}
 	{#if session.impersonation}<ViewingAsBanner />{:else if __ND_DEMO__}<DemoBanner />{/if}
-	<div class={['shell', sessionPage && 'is-session']}>
+	<div class={['shell', sessionPage && 'is-session', !showBottomNav && 'no-bottom-nav']}>
+		{#if !drawer}
+			<Rail
+				{model}
+				{branding}
+				{helpOpen}
+				{helpId}
+				bind:helpButton={railHelpButton}
+				onhelp={() => (helpOpen = !helpOpen)}
+			/>
+		{/if}
 		<Sidebar
 			bind:element={sidebar}
 			id={sidebarId}
 			{model}
 			{drawer}
+			{phone}
 			open={drawerOpen}
 			onlinkclick={closeDrawer}
 			onhelp={() => {
@@ -264,22 +322,21 @@
 				helpOpen = true;
 			}}
 			{branding}
-			{navigation}
 		/>
 		{#if drawer && drawerOpen}
-			<!-- A click on the dimmed page closes the drawer; Escape does it for the keyboard -->
 			<div class="drawer-overlay" aria-hidden="true" onclick={closeDrawer}></div>
 		{/if}
 		<div class="shell-main" inert={drawer && drawerOpen}>
 			{#if !cs.immersive}
 				<Topbar
-					{crumbs}
+					currentEntry={currentEntryLabel}
 					{drawer}
+					{phone}
 					{drawerOpen}
 					{sidebarId}
 					{helpOpen}
 					{helpId}
-					bind:helpButton
+					bind:helpButton={topbarHelpButton}
 					ondrawer={() => (drawerOpen ? closeDrawer() : openDrawer())}
 					onsearch={() => (searchOpen = true)}
 					onhelp={() => (helpOpen = !helpOpen)}
@@ -290,29 +347,61 @@
 				<main
 					bind:this={main}
 					id="main-content"
-					class={['main-content', sessionPage && 'is-session']}
+					class={['main-content', sessionPage && 'is-session', showEntryHead && 'has-shell-head']}
 					tabindex="-1"
 				>
 					<GuideReturn />
-					<!-- Live updates paused on a page without its own "Last updated" line: Refresh here -->
 					{#if liveUpdates.paused && liveUpdates.active > 0 && liveUpdates.lines === 0}<LiveStatus
 							fallback
 						/>{/if}
+					{#if showEntryHead && model.activeEntry}
+						<div class="shell-entry-head">
+							<h1 class="shell-entry-title">{model.activeEntry.text}</h1>
+							<nav class="shell-entry-tabs" aria-label={model.activeEntry.text} bind:this={entryTabs}>
+								{#each model.activeEntry.tabs as item (item.tab.page)}
+									<a
+										class="shell-entry-tab"
+										href={link(item.tab.href)}
+										aria-current={item.active ? 'page' : undefined}
+										target={item.tab.external ? '_blank' : undefined}
+										rel={item.tab.external ? 'noopener noreferrer' : undefined}
+									>
+										<span>{item.tab.text}</span>
+										{#if item.tab.countId === 'reg-sidebar-badge' && live.registrations}
+											<span class="tab-count">
+												<span class="sr-only"
+													>{tf('nav.registrations_waiting', '{count} waiting', {
+														count: formatNumber(live.registrations)
+													})}</span
+												>
+												<span aria-hidden="true">{live.registrations}</span>
+											</span>
+										{:else if item.tab.countId === 'chat-unread' && chat.total}
+											<span class="tab-count">
+												<span class="sr-only"
+													>{t('chat.unread_count', { count: formatNumber(chat.total) })}</span
+												>
+												<span aria-hidden="true">{chat.total > 99 ? '99+' : chat.total}</span>
+											</span>
+										{/if}
+									</a>
+								{/each}
+							</nav>
+						</div>
+					{/if}
 					{#if cs.count}<ConsoleViewer />{/if}
 					{@render children()}
 				</main>
-				<HelpPanel bind:open={helpOpen} docked={!drawer} id={helpId} opener={helpButton} />
+				<HelpPanel bind:open={helpOpen} docked={!drawer} id={helpId} opener={helpOpener} />
 			</div>
 		</div>
-		{#if !sessionPage}<BottomNav items={bottom} drawerId={sidebarId} {drawerOpen} onmore={openDrawer} />{/if}
+		{#if showBottomNav}<BottomNav areas={model.areas} />{/if}
 	</div>
 	<SearchDialog bind:open={searchOpen} />
 {/if}
 <IdleWarning />
 <DialogHost />
 {#if can('server.config')}
-	<!-- "Restart required" after a save, and a restart still waiting from before; loaded only for those who can restart.
-	     Leaving the page cuts the load off: no error, the next page loads it -->
 	{#await restartPrompt.optional() then prompt}<prompt.default />{/await}
 {/if}
 <ToastHost />
@@ -333,13 +422,11 @@
 		background: var(--bg);
 		color: var(--text);
 	}
-	/* A session's page is as high as the window below the Sign in as or demo bar: the viewer fills it, nothing scrolls */
 	.shell.is-session {
 		height: calc(100vh - var(--viewing-banner-h, 0px));
 		height: calc(100dvh - var(--viewing-banner-h, 0px));
 		overflow: hidden;
 	}
-	/* The session's shell is its own scroll box and already starts below the bar: the top bar sticks at its top */
 	.shell.is-session :global(.shell-topbar) {
 		top: 0;
 	}
@@ -357,8 +444,7 @@
 	.main-content {
 		flex: 1;
 		min-width: 0;
-		padding: var(--page-pad);
-		padding-bottom: var(--space-7);
+		padding: var(--page-pad-y, var(--space-5)) var(--page-pad) var(--space-7);
 	}
 	.main-content:focus {
 		outline: none;
@@ -370,7 +456,6 @@
 		padding: 0;
 		overflow: hidden;
 	}
-	/* The heading takes focus after a page change only to start reading there; it is not a control */
 	.main-content :global(h1[tabindex='-1']:focus) {
 		outline: none;
 	}
@@ -378,6 +463,126 @@
 		display: block;
 		padding: var(--space-4);
 	}
+
+	/* Entry title + horizontal tab row above page content (matches mock-up rail.css) */
+	.shell-entry-head {
+		margin-bottom: 20px;
+	}
+	.shell-entry-title {
+		margin: 0 0 12px;
+		color: var(--text);
+		font-size: var(--text-xl);
+		font-weight: 600;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+	}
+	.shell-entry-tabs {
+		--tab-ring-room: 6px;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-inline: calc(-1 * var(--tab-ring-room));
+		padding-inline: var(--tab-ring-room);
+		scroll-padding-inline: var(--tab-ring-room);
+		background: linear-gradient(var(--rule), var(--rule)) no-repeat bottom / 100% 1px content-box;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.shell-entry-tabs::-webkit-scrollbar {
+		display: none;
+	}
+	.shell-entry-tab {
+		position: relative;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 12px 10px;
+		color: var(--text-muted);
+		font-size: var(--text-base);
+		font-weight: 500;
+		white-space: nowrap;
+		text-decoration: none;
+		transition: color var(--motion);
+	}
+	.shell-entry-tab:first-child {
+		padding-inline-start: 0;
+	}
+	.shell-entry-tab:hover {
+		color: var(--text);
+		text-decoration: none;
+	}
+	.shell-entry-tab[aria-current='page'] {
+		color: var(--text);
+		font-weight: 600;
+	}
+	.shell-entry-tab[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset-inline: 12px;
+		bottom: 0;
+		height: 2px;
+		background: var(--text);
+	}
+	.shell-entry-tab:first-child[aria-current='page']::after {
+		inset-inline-start: 0;
+	}
+	.shell-entry-tab:focus-visible {
+		outline: none;
+	}
+	.shell-entry-tab:focus-visible::before {
+		content: '';
+		position: absolute;
+		inset-block: 3px;
+		inset-inline: 2px;
+		border: var(--focus-ring);
+		border-radius: var(--control-radius);
+		pointer-events: none;
+	}
+	.shell-entry-tab:first-child:focus-visible::before {
+		inset-inline-start: calc(-1 * var(--tab-ring-room));
+	}
+	.tab-count {
+		color: var(--warning);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Hide duplicate page <h1> when the shell renders the entry title & tabs,
+	   keeping actions, metadata, descriptions and Settings search intact */
+	.main-content.has-shell-head :global(.page:not(.no-access) > .page-head > h1) {
+		display: none;
+	}
+	.main-content.has-shell-head :global(.page:not(.no-access) > .page-head:not(:has(> :not(h1)))) {
+		display: none;
+		margin: 0;
+	}
+	/* Compact settings page-head grid when its <h1> is hidden */
+	@media (min-width: 1200px) {
+		.main-content.has-shell-head :global(.settings-page > .page-head > .page-description) {
+			grid-row: 1;
+		}
+		.main-content.has-shell-head :global(.settings-page > .page-head > .settings-search) {
+			grid-row: 1;
+		}
+	}
+
+	/* Second row of tabs inside pages that keep their own sub-tabs: quieter */
+	.main-content.has-shell-head :global(.tabs) {
+		gap: var(--space-3);
+	}
+	.main-content.has-shell-head :global(.tabs .tab) {
+		min-height: 32px;
+		font-size: var(--text-sm);
+		font-weight: 500;
+	}
+	.main-content.has-shell-head :global(.tabs .tab[aria-selected='true']) {
+		border-bottom-color: var(--text-muted);
+		color: var(--text);
+		font-weight: 600;
+	}
+
 	.drawer-overlay {
 		position: fixed;
 		inset: 0;
@@ -386,10 +591,30 @@
 	}
 	@media (max-width: 767px) {
 		.main-content {
-			padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+			padding-bottom: calc(var(--bottom-nav-h) + 20px + env(safe-area-inset-bottom, 0px));
 		}
+		.shell.no-bottom-nav .main-content,
 		.main-content.is-session {
-			padding-bottom: env(safe-area-inset-bottom, 0px);
+			padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+		}
+		.shell-entry-tab {
+			padding: 8px 8px 10px;
+			font-size: var(--text-sm);
+		}
+		.shell-entry-tab:first-child {
+			padding-inline-start: 0;
+		}
+		.shell-entry-tab[aria-current='page']::after {
+			inset-inline: 8px;
+		}
+		.shell-entry-tab:first-child[aria-current='page']::after {
+			inset-inline-start: 0;
+		}
+	}
+	@media (forced-colors: active) {
+		.shell-entry-tab[aria-current='page']::after {
+			height: 3px;
+			background: Highlight;
 		}
 	}
 </style>

@@ -1,199 +1,175 @@
 [
 	{
-		"id": "devices",
-		"icon": "devices",
-		"text": "Devices",
-		"pages": [
-			{
-				"page": "dashboard",
-				"href": "/",
-				"text": "Overview",
-				"group": "",
-				"core": true,
-				"keywords": "home dashboard start",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "devices",
-				"href": "/devices",
-				"text": "All devices",
-				"group": "",
-				"core": true,
-				"keywords": "computers peers machines connect",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "devices-add",
-				"href": "/devices/add",
-				"text": "Add computers",
-				"group": "",
-				"core": true,
-				"keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "inventory",
-				"href": "/inventory",
-				"text": "Inventory",
-				"group": "",
-				"core": false,
-				"keywords": "hardware software",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "network",
-				"href": "/network",
-				"text": "Network monitoring",
-				"group": "",
-				"core": false,
-				"keywords": "ping monitor latency targets",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "cdap",
-				"href": "/cdap",
-				"text": "IoT devices",
-				"group": "",
-				"core": false,
-				"keywords": "cdap iot scada sensors gateway",
-				"external": false,
-				"countId": null
-			}
-		]
-	},
-	{
 		"id": "support",
 		"icon": "support_agent",
 		"text": "Support",
-		"pages": [
+		"entries": [
 			{
-				"page": "help-requests",
+				"id": "home",
+				"text": "Home",
+				"href": "/",
+				"countId": null,
+				"tabs": [
+					{
+						"page": "dashboard",
+						"href": "/",
+						"text": "Home",
+						"keywords": "home overview dashboard start",
+						"external": false,
+						"countId": null
+					}
+				]
+			},
+			{
+				"id": "devices",
+				"text": "Devices",
+				"href": "/devices",
+				"countId": null,
+				"tabs": [
+					{
+						"page": "devices",
+						"href": "/devices",
+						"text": "All devices",
+						"keywords": "all devices computers peers machines connect",
+						"external": false,
+						"countId": null
+					},
+					{
+						"page": "address-books",
+						"href": "/address-books",
+						"text": "Address books",
+						"keywords": "address books shared contacts computers app members",
+						"external": false,
+						"countId": null
+					},
+					{
+						"page": "sites",
+						"href": "/sites",
+						"text": "Sites",
+						"keywords": "sites offices locations relay nodes networks",
+						"external": false,
+						"countId": null
+					}
+				]
+			},
+			{
+				"id": "requests",
+				"text": "Requests",
 				"href": "/help-requests",
-				"text": "Help requests",
-				"group": "",
-				"core": true,
-				"keywords": "help support requests",
-				"external": false,
-				"countId": null
+				"countId": null,
+				"tabs": [
+					{
+						"page": "help-requests",
+						"href": "/help-requests",
+						"text": "Help requests",
+						"keywords": "help requests support requests",
+						"external": false,
+						"countId": null
+					},
+					{
+						"page": "tickets",
+						"href": "/tickets",
+						"text": "Tickets",
+						"keywords": "tickets issues",
+						"external": false,
+						"countId": null
+					}
+				]
 			},
 			{
-				"page": "tickets",
-				"href": "/tickets",
-				"text": "Tickets",
-				"group": "",
-				"core": true,
-				"keywords": "issues",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "chat",
-				"href": "/chat",
+				"id": "chat",
 				"text": "Chat",
-				"group": "",
-				"core": true,
-				"keywords": "messages",
-				"external": false,
-				"countId": null
+				"href": "/chat",
+				"countId": "chat-unread",
+				"tabs": [
+					{
+						"page": "chat",
+						"href": "/chat",
+						"text": "Chat",
+						"keywords": "chat messages support team",
+						"external": false,
+						"countId": "chat-unread"
+					}
+				]
 			}
 		]
 	},
 	{
-		"id": "activity",
-		"icon": "history",
-		"text": "Activity",
-		"pages": [
+		"id": "manage",
+		"icon": "tune",
+		"text": "Manage",
+		"entries": [
 			{
-				"page": "security-audit",
-				"href": "/security-audit",
-				"text": "Audit log",
-				"group": "",
-				"core": true,
-				"keywords": "audit log who banned events server events",
-				"external": false,
-				"countId": null
+				"id": "monitoring",
+				"text": "Monitoring",
+				"href": "/inventory",
+				"countId": null,
+				"tabs": [
+					{
+						"page": "inventory",
+						"href": "/inventory",
+						"text": "Inventory",
+						"keywords": "inventory hardware software",
+						"external": false,
+						"countId": null
+					},
+					{
+						"page": "network",
+						"href": "/network",
+						"text": "Network",
+						"keywords": "network network monitoring ping monitor latency targets",
+						"external": false,
+						"countId": null
+					},
+					{
+						"page": "security-checks",
+						"href": "/security-checks",
+						"text": "Security checks",
+						"keywords": "security checks hardening vulnerabilities",
+						"external": false,
+						"countId": null
+					},
+					{
+						"page": "activity",
+						"href": "/activity",
+						"text": "App usage",
+						"keywords": "app usage activity monitoring",
+						"external": false,
+						"countId": null
+					}
+				]
 			},
 			{
-				"page": "security-checks",
-				"href": "/security-checks",
-				"text": "Security checks",
-				"group": "",
-				"core": true,
-				"keywords": "security checks hardening vulnerabilities",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "activity",
-				"href": "/activity",
-				"text": "App usage",
-				"group": "",
-				"core": false,
-				"keywords": "app usage activity monitoring",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "reports",
+				"id": "reports",
+				"text": "Reports and log",
 				"href": "/reports",
-				"text": "Reports",
-				"group": "",
-				"core": true,
-				"keywords": "reports export trends",
-				"external": false,
-				"countId": null
-			}
-		]
-	},
-	{
-		"id": "settings",
-		"icon": "settings",
-		"text": "Settings",
-		"pages": [
-			{
-				"page": "settings:general",
-				"href": "/settings",
-				"text": "General",
-				"group": "Console",
-				"core": true,
-				"keywords": "settings relay address public endpoints connection strategy",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "settings:branding",
-				"href": "/settings?tab=branding",
-				"text": "Appearance",
-				"group": "Console",
-				"core": false,
-				"keywords": "appearance theme colours colors fonts dark mode",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "settings:brand",
-				"href": "/settings?tab=brand",
-				"text": "Branding",
-				"group": "Console",
-				"core": false,
-				"keywords": "branding brand logo name sign-in page download page client app white label",
-				"external": false,
-				"countId": null
-			},
-			{
-				"page": "cdap-studio",
-				"href": "/cdap-studio",
-				"text": "Flow builder",
-				"group": "Developer tools",
-				"core": false,
-				"keywords": "sdk studio flows widgets",
-				"external": false,
-				"countId": null
+				"countId": null,
+				"tabs": [
+					{
+						"page": "reports",
+						"href": "/reports",
+						"text": "Reports",
+						"keywords": "reports export trends",
+						"external": false,
+						"countId": null
+					},
+					{
+						"page": "security-audit:audit",
+						"href": "/security-audit",
+						"text": "Audit log",
+						"keywords": "audit log security audit who banned",
+						"external": false,
+						"countId": null
+					},
+					{
+						"page": "security-audit:events",
+						"href": "/security-audit?tab=events",
+						"text": "Server events",
+						"keywords": "server events audit log events",
+						"external": false,
+						"countId": null
+					}
+				]
 			}
 		]
 	}

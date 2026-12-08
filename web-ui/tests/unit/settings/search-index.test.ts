@@ -11,6 +11,9 @@ import { TAB_TERMS, TERMS } from '../../../src/lib/settings/search-terms.ts';
 import { BADGE_ROWS, searchSettings, settingEntries } from '../../../src/lib/settings/search.ts';
 import { TABS, tabAllowed, isPlace, placeAllowed } from '../../../src/lib/settings/tabs.ts';
 import { searchGrouped, MAX_SETTINGS, type SearchSetting } from '../../../src/lib/shell/search.ts';
+import { menuPlaces } from '../../../src/lib/shell/nav-model.ts';
+import type { NavArea } from '../../../src/lib/api/console.ts';
+import navAdmin from '../../fixtures/nav-admin.json';
 
 const langDir = path.resolve(__dirname, '../../../../neodesk-server/console/static/files/lang');
 type Strings = { [k: string]: string | Strings };
@@ -103,7 +106,7 @@ describe('settingEntries', () => {
 		const host = entries.find((e) => e.id === 'ldap-host');
 		expect(host).toMatchObject({
 			label: 'Host',
-			where: 'Settings, Directory (LDAP)',
+			where: 'Settings, Directory',
 			href: '/settings?tab=ldap#ldap-host'
 		});
 		const name = entries.find((e) => e.id === 'brand-name');
@@ -111,9 +114,9 @@ describe('settingEntries', () => {
 		expect(name?.href).toBe('/settings?tab=brand#brand-name');
 		// General has no ?tab= in its address
 		expect(entries.find((e) => e.id === 'public-server-id')?.href).toBe('/settings#public-server-id');
-		// The server's own settings are on the pages of the Server section
+		// Backups live under Backup and updates
 		const scheduled = entries.find((e) => e.id === 'scheduled-backup-enabled');
-		expect(scheduled?.where).toBe('Server, Backups, Scheduled backups');
+		expect(scheduled?.where).toBe('Backup and updates, Backups, Scheduled backups');
 		expect(scheduled?.href).toBe('/server/backups#scheduled-backup-enabled');
 		expect(entries.find((e) => e.id === 'backup-retention-input')).toMatchObject({
 			label: 'Keep update backups',
@@ -122,6 +125,35 @@ describe('settingEntries', () => {
 		expect(entries.find((e) => e.id === 'update-channel-panel')?.href).toBe(
 			'/server/updates#update-channel-panel'
 		);
+	});
+
+	test('with the menu, a setting says area, entry and tab where the menu has its page', () => {
+		const menuPlace = menuPlaces(navAdmin as NavArea[]);
+		const entries = settingEntries({ t: tOf(en), can: everyone, admin: true, superAdmin: true, menuPlace });
+		// Joining rules sit under Manage, Install, not under Settings
+		expect(entries.find((e) => e.place === 'joining')?.where).toBe('Manage › Install › Joining rules');
+		expect(entries.find((e) => e.id === 'ldap-host')?.where).toBe('Settings › Sign-in › Directory');
+		expect(entries.find((e) => e.id === 'scheduled-backup-enabled')?.where).toBe(
+			'Settings › Backup and updates › Backups › Scheduled backups'
+		);
+		// An entry with one tab of the same name is said once
+		expect(entries.find((e) => e.place === 'recordings')?.where).toMatch(/^Settings › Recording(?: › |$)/);
+		// Your account is not in the menu: its old place stays
+		expect(entries.find((e) => e.id === 'new-password')?.where).not.toContain('›');
+	});
+
+	test('Log forwarding is found only with server.config and audit.view, as its page needs both', () => {
+		const forwarding = (perms: string[]) =>
+			settingEntries({ t: tOf(en), can: (p: string) => perms.includes(p) }).filter(
+				(e) => e.place === 'audit-forwarding'
+			).length;
+		expect(forwarding(['server.config'])).toBe(0);
+		expect(forwarding(['audit.view'])).toBe(0);
+		expect(forwarding(['server.config', 'audit.view'])).toBeGreaterThan(0);
+		expect(placeAllowed('audit-forwarding', { can: (p) => p === 'server.config' })).toBe(false);
+		expect(
+			placeAllowed('audit-forwarding', { can: (p) => p === 'server.config' || p === 'audit.view' })
+		).toBe(true);
 	});
 
 	test('your password and two-factor sign-in are on Your account, for every account', () => {
@@ -240,7 +272,7 @@ describe('permissions on Roles and permissions', () => {
 		expect(supers.find((e) => e.id === 'perm-device-delete')).toMatchObject({
 			place: 'permissions',
 			label: 'Delete devices',
-			where: 'People, Roles and permissions, See and manage devices',
+			where: 'People, Roles, See and manage devices',
 			href: '/permissions#perm-device-delete'
 		});
 		// Every other account: the page is for super admins

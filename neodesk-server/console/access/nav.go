@@ -2,184 +2,249 @@ package access
 
 import "strings"
 
-// The console's navigation: seven sections, each with its pages. A page is
-// shown to exactly the accounts its route lets in, so each page carries the
-// check its route uses. The account's panel access policy then hides the
-// pages whose section it may not read.
+// The console's navigation: three rail areas (Support, Manage, Settings),
+// each with flat entries, each entry with its tabs. A tab is one of the
+// console's pages, or one tab of a page, and is shown to exactly the
+// accounts its route lets in. One tab narrows that: Log forwarding is the
+// audit log's page (audit.view), but the menu shows it only with
+// server.config as well, the permission that changes it, so that a viewer
+// gets no Settings area for a read-only page; its address answers as
+// before. The account's panel access policy then hides the tabs whose
+// section it may not read. An entry appears when it has at least one
+// visible tab and leads to the first of them; an area appears when it has
+// at least one visible entry.
 
-// navRule is the check a page's route uses.
+// navRule is the check a tab's route uses.
 type navRule int
 
 const (
 	navAlways                  navRule = iota // every signed-in account
-	navPermission                             // one of the page's permissions
+	navPermission                             // one of the tab's permissions
 	navAdminRole                              // the four admin roles
-	navRoleOrSuper                            // the page's role, or a super admin
+	navRoleOrSuper                            // the tab's role, or a super admin
 	navSuperAdmin                             // super admins
-	navPermissionOrAdmin                      // one of the page's permissions, or an admin role
-	navAdminOrConfigPermission                // an admin role or server.config, with one of the page's permissions
+	navAllPermissions                         // every one of the tab's permissions
+	navPermissionOrAdmin                      // one of the tab's permissions, or an admin role
+	navAdminOrConfigPermission                // an admin role or server.config, with one of the tab's permissions
 )
 
-// NavPage is one page of the navigation.
-type NavPage struct {
+// NavTab is one page (or one tab of a page) inside a navigation entry.
+type NavTab struct {
 	Page     string
 	Keywords string
-	Core     bool
 	Href     string
-	// Label and Group are translation keys.
+	// Label is a translation key.
 	Label string
-	Group string
-	// Access names the page's panel section where its address alone does
+	// Access names the tab's panel section where its address alone does
 	// not.
 	Access        string
 	CountID       string
-	ID            string
 	External      bool
 	AlsoActiveFor []string
+
+	// also is a further check the tab asks as well (its page's, for a tab
+	// of a page that asks its own)
+	also *NavTab
 
 	rule        navRule
 	permissions []string
 	role        string
 }
 
-// NavSection is a top-level section of the navigation.
-type NavSection struct {
+// NavEntry is one flat item in an area's sidebar list.
+type NavEntry struct {
 	ID    string
 	Label string
-	Icon  string
-	Pages []NavPage
+	Tabs  []NavTab
 }
 
-func withPermission(permissions ...string) func(*NavPage) {
-	return func(p *NavPage) { p.rule, p.permissions = navPermission, permissions }
+// NavArea is one rail area of the navigation.
+type NavArea struct {
+	ID      string
+	Label   string
+	Icon    string
+	Entries []NavEntry
 }
 
-func withRule(rule navRule) func(*NavPage) {
-	return func(p *NavPage) { p.rule = rule }
+func withPermission(permissions ...string) func(*NavTab) {
+	return func(t *NavTab) { t.rule, t.permissions = navPermission, permissions }
 }
 
 // withPermissionOrAdminRole lets the four admin roles in besides the
 // accounts with one of the permissions.
-func withPermissionOrAdminRole(permissions ...string) func(*NavPage) {
-	return func(p *NavPage) { p.rule, p.permissions = navPermissionOrAdmin, permissions }
+func withPermissionOrAdminRole(permissions ...string) func(*NavTab) {
+	return func(t *NavTab) { t.rule, t.permissions = navPermissionOrAdmin, permissions }
 }
 
 // withAdminOrConfigAndPermission lets in the accounts that have one of the
 // permissions and an admin role or server.config.
-func withAdminOrConfigAndPermission(permissions ...string) func(*NavPage) {
-	return func(p *NavPage) { p.rule, p.permissions = navAdminOrConfigPermission, permissions }
+func withAdminOrConfigAndPermission(permissions ...string) func(*NavTab) {
+	return func(t *NavTab) { t.rule, t.permissions = navAdminOrConfigPermission, permissions }
 }
 
-func withRole(role string) func(*NavPage) {
-	return func(p *NavPage) { p.rule, p.role = navRoleOrSuper, role }
-}
-
-func navPage(page, keywords, href, label string, check func(*NavPage), more ...func(*NavPage)) NavPage {
-	p := NavPage{Page: page, Keywords: keywords, Href: href, Label: label}
-	check(&p)
-	for _, set := range more {
-		set(&p)
+// andAlso asks a second check besides the tab's own, as a page that every
+// tab of it passes first.
+func andAlso(check func(*NavTab)) func(*NavTab) {
+	return func(t *NavTab) {
+		also := &NavTab{}
+		check(also)
+		t.also = also
 	}
-	return p
 }
 
-func core(p *NavPage) { p.Core = true }
+// withAllPermissions asks every one of the permissions.
+func withAllPermissions(permissions ...string) func(*NavTab) {
+	return func(t *NavTab) { t.rule, t.permissions = navAllPermissions, permissions }
+}
 
-func inGroup(group string) func(*NavPage) { return func(p *NavPage) { p.Group = group } }
-func countID(id string) func(*NavPage)    { return func(p *NavPage) { p.CountID = id } }
+func withRule(rule navRule) func(*NavTab) {
+	return func(t *NavTab) { t.rule = rule }
+}
 
-const (
-	groupConsole   = "nav.group_console"
-	groupDeveloper = "nav.group_developer"
-)
+func navTab(page, keywords, href, label string, check func(*NavTab), more ...func(*NavTab)) NavTab {
+	t := NavTab{Page: page, Keywords: keywords, Href: href, Label: label}
+	check(&t)
+	for _, set := range more {
+		set(&t)
+	}
+	return t
+}
 
-// NavSections is the whole navigation, before any account's checks.
-var NavSections = []NavSection{
-	{ID: "devices", Label: "nav.devices", Icon: "devices", Pages: []NavPage{
-		navPage("dashboard", "home dashboard start", "/", "nav.dashboard", withRule(navAlways), core),
-		navPage("devices", "computers peers machines connect", "/devices", "folders.all_devices", withPermission("device.view"), core),
-		navPage("registrations", "enrollment approve new device registration pending", "/registrations", "nav.registrations", withPermission("enrollment.approve"), core, countID("reg-sidebar-badge")),
-		// Every way a computer gets in, as tabs, for the accounts that let
-		// computers join: each tab asks its own permission, Manual setup
-		// either of the two
-		navPage("devices-add", "add computers install join invite install links client setup keys device tokens pairing codes support agents", "/devices/add", "nav.devices_add", withPermission("enrollment.approve", "enrollment.manage"), core,
-			func(p *NavPage) { p.AlsoActiveFor = []string{"keys", "tokens", "pairing", "agents", "generator"} }),
-		navPage("remote", "web client browser remote control sessions", "/remote/sessions", "nav.remote", withPermission("device.connect"), core),
-		// Monitoring: the inventory list and the network targets ask
-		// metrics.view (routes/inventory, routes/network)
-		navPage("inventory", "hardware software", "/inventory", "nav.inventory", withPermission("metrics.view")),
-		navPage("network", "ping monitor latency targets", "/network", "nav.network", withPermission("metrics.view")),
-		// Sites are per organization, so every account that sees devices
-		// reads its organizations' sites (routes/sites)
-		navPage("sites", "sites offices locations relay nodes networks", "/sites", "nav.sites", withPermission("device.view")),
-		// Shared address books: every account that sees devices sees the
-		// books it owns or is a member of (routes/addressbooks)
-		navPage("address-books", "address books shared contacts computers app members", "/address-books", "nav.address_books", withPermission("device.view")),
-		navPage("fleet", "fleet bulk tasks workflows compliance", "/fleet", "nav.fleet", withPermission("org.manage_devices")),
-		navPage("cdap", "cdap iot scada sensors gateway", "/cdap", "nav.cdap", withPermission("cdap.view")),
+func countID(id string) func(*NavTab) { return func(t *NavTab) { t.CountID = id } }
+
+func alsoActiveFor(keys ...string) func(*NavTab) {
+	return func(t *NavTab) { t.AlsoActiveFor = keys }
+}
+
+// NavAreas is the whole navigation, before any account's checks.
+var NavAreas = []NavArea{
+	{ID: "support", Label: "nav.section_support", Icon: "support_agent", Entries: []NavEntry{
+		{ID: "home", Label: "nav.dashboard", Tabs: []NavTab{
+			navTab("dashboard", "home overview dashboard start", "/", "nav.dashboard", withRule(navAlways)),
+		}},
+		{ID: "devices", Label: "nav.devices", Tabs: []NavTab{
+			navTab("devices", "all devices computers peers machines connect", "/devices", "folders.all_devices", withPermission("device.view")),
+			navTab("registrations", "waiting to join join requests enrollment approve new device registration pending", "/registrations", "nav.registrations", withPermission("enrollment.approve"), countID("reg-sidebar-badge")),
+			// Shared address books: every account that sees devices sees the
+			// books it owns or is a member of (routes/addressbooks)
+			navTab("address-books", "address books shared contacts computers app members", "/address-books", "nav.address_books", withPermission("device.view")),
+			// Sites are per organization, so every account that sees devices
+			// reads its organizations' sites (routes/sites)
+			navTab("sites", "sites offices locations relay nodes networks", "/sites", "nav.sites", withPermission("device.view")),
+			// A technician's tools sit with the devices (console menus M9)
+			navTab("toolkit", "network tools toolkit ping dns port ssl diagnostics", "/toolkit", "nav.toolkit", withPermission("device.connect")),
+		}},
+		{ID: "requests", Label: "nav.requests", Tabs: []NavTab{
+			navTab("help-requests", "help requests support requests", "/help-requests", "nav.help_requests", withPermission("device.view")),
+			navTab("tickets", "tickets issues", "/tickets", "nav.tickets", withPermission("device.view")),
+			navTab("quick-support-feedback", "feedback quick support rating stars answers survey", "/help-requests/feedback", "nav.quick_support_feedback", withPermission("device.connect")),
+		}},
+		{ID: "chat", Label: "nav.chat", Tabs: []NavTab{
+			navTab("chat", "chat messages support team", "/chat", "nav.chat", withPermission("chat.support", "chat.team"), countID("chat-unread")),
+		}},
+		{ID: "sessions", Label: "nav.sessions", Tabs: []NavTab{
+			navTab("remote", "open now remote sessions web client browser remote control sessions", "/remote/sessions", "nav.sessions_open", withPermission("device.connect")),
+			// Session recordings kept on the server (routes/recordings)
+			navTab("recordings", "recordings session recording video playback replay audit", "/recordings", "nav.recordings", withPermission("recording.view")),
+		}},
 	}},
-	{ID: "support", Label: "nav.section_support", Icon: "support_agent", Pages: []NavPage{
-		navPage("help-requests", "help support requests", "/help-requests", "nav.help_requests", withPermission("device.view"), core),
-		navPage("quick-support-feedback", "feedback quick support rating stars answers survey", "/help-requests/feedback", "nav.quick_support_feedback", withPermission("device.connect"), core),
-		navPage("tickets", "issues", "/tickets", "nav.tickets", withPermission("device.view"), core),
-		navPage("chat", "messages", "/chat", "nav.chat", withPermission("chat.support", "chat.team"), core),
-		navPage("toolkit", "toolkit ping dns port ssl diagnostics", "/toolkit", "nav.toolkit", withPermission("device.connect")),
+	{ID: "manage", Label: "nav.area_manage", Icon: "tune", Entries: []NavEntry{
+		{ID: "install", Label: "nav.devices_add", Tabs: []NavTab{
+			// Every way a computer gets in, as tabs of /devices/add, plus
+			// Joining rules (/settings?tab=joining). The page asks
+			// enrollment.approve or enrollment.manage, each tab its own check
+			// as well (web-ui lib/devices-area/add-computers.ts).
+			navTab("devices-add:invites", "install links invites and install links add computers join", "/devices/add?tab=invites", "devices_add.tab_invites", withPermission("enrollment.approve")),
+			navTab("devices-add:tokens", "device tokens tokens enrollment mode install add computers", "/devices/add?tab=tokens", "nav.tokens", withPermission("enrollment.manage"), alsoActiveFor("tokens")),
+			navTab("devices-add:pairing", "pairing codes pairing code install add computers", "/devices/add?tab=pairing", "nav.pairing", withPermission("enrollment.approve"), alsoActiveFor("pairing")),
+			navTab("devices-add:companion", "companion neodesk companion agents installers generator install add computers", "/devices/add?tab=companion", "nav.tab_companion", withRule(navAdminRole), andAlso(withPermission("enrollment.approve", "enrollment.manage")), alsoActiveFor("agents", "generator", "devices-add:agents")),
+			navTab("devices-add:silent-install", "silent install receiver unattended msi deploy install", "/devices/add?tab=silent-install", "silent_install.tab", withPermission("enrollment.manage"), alsoActiveFor("devices-add:receiver")),
+			navTab("devices-add:server", "server headless linux cli install", "/devices/add?tab=server", "headless.add_tab", withPermission("enrollment.approve")),
+			navTab("devices-add:manual", "manual setup keys public key qr client setup rustdesk config install add computers", "/devices/add?tab=manual", "devices_add.tab_manual", withPermission("enrollment.approve", "enrollment.manage"), alsoActiveFor("keys")),
+			navTab("settings:joining", "joining rules join joining enrollment approval visibility availability history", "/settings?tab=joining", "settings.enrollment_title", withPermission("server.config")),
+		}},
+		{ID: "people", Label: "nav.section_people", Tabs: []NavTab{
+			navTab("users", "people users accounts operators", "/users", "nav.users", withPermission("user.view")),
+			navTab("organizations", "organizations tenants customers", "/organizations", "nav.organizations", withPermission("org.create", "org.edit", "org.manage_users")),
+			navTab("permissions", "roles roles and permissions rights access", "/permissions", "nav.permissions", withRule(navSuperAdmin)),
+		}},
+		{ID: "rules", Label: "nav.section_rules", Tabs: []NavTab{
+			navTab("policies", "policies rules", "/policies", "nav.policies", withRule(navAdminRole)),
+			navTab("automation", "alerts and automation automation alerts commands rules maintenance", "/automation", "nav.automation", withPermission("server.config")),
+			navTab("resource-control", "usb and drives usb and drive access resource control drives disks", "/resource-control", "nav.resource_control", withPermission("server.config")),
+			navTab("dataguard", "data protection data loss prevention dataguard dlp data loss", "/dataguard", "nav.dataguard", withPermission("server.config")),
+			navTab("attestation", "device verification device identity attestation fingerprint hardware identity", "/attestation", "nav.attestation", withRule(navAdminRole)),
+			navTab("fleet", "scheduled tasks fleet tasks bulk tasks workflows compliance", "/fleet", "nav.fleet", withPermission("org.manage_devices")),
+		}},
+		{ID: "monitoring", Label: "nav.monitoring", Tabs: []NavTab{
+			// The inventory list and the network targets ask metrics.view
+			// (routes/inventory, routes/network); Inventory is a page of the
+			// devices section, so PageAllowed asks device.view as well
+			navTab("inventory", "inventory hardware software", "/inventory", "nav.inventory", withPermission("metrics.view")),
+			navTab("network", "network network monitoring ping monitor latency targets", "/network", "nav.network", withPermission("metrics.view")),
+			navTab("security-checks", "security checks hardening vulnerabilities", "/security-checks", "security_audit.tab_checks", withPermission("audit.view")),
+			navTab("activity", "app usage activity monitoring", "/activity", "activity.title", withPermission("audit.view")),
+		}},
+		{ID: "reports", Label: "nav.reports_and_log", Tabs: []NavTab{
+			navTab("reports", "reports export trends", "/reports", "nav.reports", withPermission("audit.view")),
+			navTab("security-audit:audit", "audit log security audit who banned", "/security-audit", "security_audit.tab_audit_log", withPermission("audit.view"), alsoActiveFor("security-audit")),
+			navTab("security-audit:events", "server events audit log events", "/security-audit?tab=events", "security_audit.tab_server_events", withPermission("audit.view")),
+		}},
+		{ID: "billing", Label: "nav.commercialization", Tabs: []NavTab{
+			navTab("billing:packages", "billing packages contracts commercialization", "/billing?tab=packages", "commercialization.tabs.packages", withPermission("billing.view"), alsoActiveFor("billing", "commercialization:packages")),
+			navTab("billing:sessions", "billing sessions minutes work commercialization", "/billing?tab=sessions", "commercialization.tabs.sessions", withPermission("billing.view"), alsoActiveFor("commercialization:sessions")),
+			navTab("billing:reports", "billing reports work reports commercialization", "/billing?tab=reports", "commercialization.tabs.reports", withPermission("billing.view")),
+		}},
 	}},
-	{ID: "people", Label: "nav.section_people", Icon: "group", Pages: []NavPage{
-		navPage("users", "accounts people operators", "/users", "nav.users", withPermission("user.view"), core),
-		navPage("organizations", "tenants customers", "/organizations", "nav.organizations", withPermission("org.create", "org.edit", "org.manage_users")),
-		navPage("permissions", "roles rights access", "/permissions", "nav.permissions", withRule(navSuperAdmin)),
-	}},
-	{ID: "activity", Label: "nav.activity", Icon: "history", Pages: []NavPage{
-		navPage("security-audit", "audit log who banned events server events forwarding siem syslog retention hash chain verify", "/security-audit", "security_audit.tab_audit_log", withPermission("audit.view"), core),
-		navPage("security-checks", "security checks hardening vulnerabilities", "/security-checks", "security_audit.tab_checks", withPermission("audit.view"), core),
-		navPage("activity", "app usage activity monitoring", "/activity", "activity.title", withPermission("audit.view")),
-		// Session recordings kept on the server (routes/recordings)
-		navPage("recordings", "recordings session recording video playback replay audit", "/recordings", "nav.recordings", withPermission("recording.view")),
-		navPage("reports", "reports export trends", "/reports", "nav.reports", withPermission("audit.view"), core),
-		navPage("billing", "billing commercialization packages contracts sessions minutes work reports", "/billing", "nav.commercialization", withPermission("billing.view"),
-			func(p *NavPage) {
-				p.AlsoActiveFor = []string{"commercialization:packages", "commercialization:sessions"}
-			}),
-	}},
-	{ID: "rules", Label: "nav.section_rules", Icon: "shield", Pages: []NavPage{
-		navPage("policies", "policies rules", "/policies", "nav.policies", withRule(navAdminRole), core),
-		navPage("automation", "automation alerts commands rules", "/automation", "nav.automation", withPermission("server.config"), core),
-		navPage("resource-control", "resource control usb drives disks", "/resource-control", "nav.resource_control", withPermission("server.config")),
-		navPage("dataguard", "dataguard dlp data loss", "/dataguard", "nav.dataguard", withPermission("server.config")),
-		navPage("attestation", "attestation fingerprint hardware identity", "/attestation", "nav.attestation", withRule(navAdminRole)),
-	}},
-	{ID: "server", Label: "nav.section_server", Icon: "dns", Pages: []NavPage{
-		navPage("server-management:overview", "server management status health cpu memory uptime files services systemd", "/server-management", "nav.server_status", withPermission("server.config"), core,
-			func(p *NavPage) { p.AlsoActiveFor = []string{"server-management:files", "server-management:services"} }),
-		navPage("scaling", "scaling relays relay servers", "/scaling", "nav.scaling", withPermission("server.config"), core),
-		navPage("server-backups", "backup backups restore schedule", "/server/backups", "nav.server_backups", withPermission("server.config"), core),
-		navPage("server-updates", "updates version upgrade channel", "/server/updates", "updates.tab_title", withPermission("server.config"), core),
-		navPage("server-config-files", "advanced configuration config files env restart", "/server/config-files", "nav.server_config_files", withPermission("server.config")),
-		navPage("server-attestation", "server attestation capacity benchmark load test badge", "/server-attestation", "nav.server_attestation", withPermission("server.attestation")),
-	}},
-	{ID: "settings", Label: "nav.settings", Icon: "settings", Pages: []NavPage{
-		// General shows the server information to the admin roles and the
-		// settings to server.config; Appearance and Branding are read-only
-		// without branding.edit (web-ui lib/settings/tabs.ts, tabAllowed)
-		navPage("settings:general", "settings relay address public endpoints connection strategy", "/settings", "settings.tab_general", withPermissionOrAdminRole("server.config"), core, inGroup(groupConsole)),
-		navPage("settings:auth", "sign-in authentication 2fa two-factor require client sessions", "/settings?tab=auth", "settings.tab_auth", withPermission("server.config"), core, inGroup(groupConsole)),
-		navPage("settings:ldap", "ldap active directory directory sign-in", "/settings?tab=ldap", "settings.ldap_title", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:sso", "sso oidc oauth openid single sign-on", "/settings?tab=sso", "settings.oidc_title", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:joining", "join joining enrollment approval visibility availability history", "/settings?tab=joining", "settings.enrollment_title", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:branding", "appearance theme colours colors fonts dark mode", "/settings?tab=branding", "settings.tab_branding", withPermission("server.config", "branding.edit"), inGroup(groupConsole)),
-		navPage("settings:brand", "branding brand logo name sign-in page download page client app white label", "/settings?tab=brand", "settings.tab_brand", withPermission("server.config", "branding.edit"), inGroup(groupConsole)),
-		navPage("settings:email", "email smtp mail", "/settings?tab=email", "settings.tab_email", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:time", "time zone timezone ntp clock", "/settings?tab=time", "settings.tab_time", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:meshcentral", "meshcentral mesh meshagent", "/settings?tab=meshcentral", "nav.meshcentral", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:quicksupport", "quick support feedback form questions survey", "/settings?tab=quicksupport", "settings.tab_quicksupport", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:recordings", "recordings recording storage s3 retention encryption rules", "/settings?tab=recordings", "recordings.title", withPermission("server.config", "recording.manage"), inGroup(groupConsole)),
-		navPage("settings:integrations", "integrations webhooks notification channels slack teams discord ntfy gotify pushover events", "/settings?tab=integrations", "integrations.title", withPermission("server.config"), inGroup(groupConsole)),
-		// Defining fields needs device.fields_edit with an admin role or
-		// server.config (routes/devicefields, fillViewer)
-		navPage("settings:device-fields", "device fields custom fields customer contract warranty asset inventory tags", "/settings?tab=device-fields", "customfields.tab_title", withAdminOrConfigAndPermission("device.fields_edit"), inGroup(groupConsole)),
-		navPage("languages", "languages translations i18n", "/languages", "nav.languages", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("cdap-studio", "sdk studio flows widgets", "/cdap-studio", "nav.sdk_studio", withPermission("cdap.command"), inGroup(groupDeveloper)),
+	{ID: "settings", Label: "nav.settings", Icon: "settings", Entries: []NavEntry{
+		{ID: "server", Label: "nav.section_server", Tabs: []NavTab{
+			// General shows the server information to the admin roles and
+			// the settings to server.config
+			navTab("settings:general", "general settings relay address public endpoints connection strategy prometheus metrics", "/settings", "settings.tab_general", withPermissionOrAdminRole("server.config")),
+			navTab("settings:time", "time time zone timezone ntp clock", "/settings?tab=time", "settings.tab_time", withPermission("server.config")),
+			navTab("server-management:overview", "status server status server management health cpu memory uptime files services systemd", "/server-management", "nav.server_status", withPermission("server.config"), alsoActiveFor("server-management:files", "server-management:services")),
+		}},
+		{ID: "relays", Label: "nav.scaling", Tabs: []NavTab{
+			navTab("scaling", "relay servers scaling relays", "/scaling", "nav.scaling", withPermission("server.config")),
+		}},
+		{ID: "signin", Label: "settings.tab_auth", Tabs: []NavTab{
+			navTab("settings:auth", "sign-in authentication 2fa two-factor require client sessions", "/settings?tab=auth", "settings.tab_auth", withPermission("server.config")),
+			navTab("settings:ldap", "directory ldap active directory sign-in", "/settings?tab=ldap", "settings.ldap_title", withPermission("server.config")),
+			navTab("settings:sso", "single sign-on sso oidc oauth openid saml", "/settings?tab=sso", "settings.oidc_title", withPermission("server.config")),
+		}},
+		{ID: "brand", Label: "nav.look_and_brand", Tabs: []NavTab{
+			// Branding and Appearance: server.config or branding.edit (which
+			// global_admin holds without server.config) read and change them
+			navTab("settings:brand", "branding brand logo name sign-in page download page client app white label", "/settings?tab=brand", "settings.tab_brand", withPermission("server.config", "branding.edit")),
+			navTab("settings:branding", "appearance theme colours colors fonts dark mode", "/settings?tab=branding", "settings.tab_branding", withPermission("server.config", "branding.edit")),
+			navTab("languages", "translations languages i18n", "/languages", "nav.languages", withPermission("server.config")),
+		}},
+		{ID: "mail", Label: "nav.mail_and_notifications", Tabs: []NavTab{
+			navTab("settings:email", "email smtp mail", "/settings?tab=email", "settings.tab_email", withPermission("server.config")),
+			navTab("settings:integrations", "notification channels integrations webhooks slack teams discord ntfy gotify pushover events neopbx", "/settings?tab=integrations", "channels.ui.title", withPermission("server.config")),
+			navTab("settings:quicksupport", "quick support form quick support feedback form questions survey", "/settings?tab=quicksupport", "settings.tab_quicksupport", withPermission("server.config")),
+		}},
+		{ID: "device-options", Label: "nav.device_options", Tabs: []NavTab{
+			navTab("settings:device-fields", "device fields custom fields customer contract warranty asset inventory tags", "/settings?tab=device-fields", "customfields.tab_title", withAdminOrConfigAndPermission("device.fields_edit")),
+			navTab("cdap", "iot devices cdap iot scada sensors gateway", "/cdap", "nav.cdap", withPermission("cdap.view")),
+			navTab("cdap-studio", "flow builder sdk studio flows widgets", "/cdap-studio", "nav.sdk_studio", withPermission("cdap.command")),
+		}},
+		{ID: "recording", Label: "nav.recording", Tabs: []NavTab{
+			navTab("settings:recordings", "recording recordings storage s3 retention encryption rules", "/settings?tab=recordings", "nav.recording", withPermission("server.config", "recording.manage")),
+		}},
+		{ID: "backup", Label: "nav.backup_and_updates", Tabs: []NavTab{
+			navTab("server-backups", "backups backup restore schedule", "/server/backups", "nav.server_backups", withPermission("server.config")),
+			navTab("server-updates", "updates version upgrade channel", "/server/updates", "updates.tab_title", withPermission("server.config")),
+			navTab("server-config-files", "configuration files advanced configuration config files env restart", "/server/config-files", "nav.server_config_files", withPermission("server.config")),
+			navTab("server-attestation", "capacity test server attestation benchmark load test badge", "/server-attestation", "nav.server_attestation", withPermission("server.attestation")),
+		}},
+		{ID: "integrations", Label: "integrations.title", Tabs: []NavTab{
+			navTab("settings:meshcentral", "meshcentral mesh meshagent", "/settings?tab=meshcentral", "nav.meshcentral", withPermission("server.config")),
+			navTab("settings:wazuh", "wazuh agents alerts security siem", "/settings/wazuh", "wazuh.title", withPermission("server.config"), alsoActiveFor("settings:wazuh:alerts")),
+			// The audit log page asks audit.view; only server.config changes
+			// the forwarding (see the head of this file)
+			navTab("security-audit:forwarding", "log forwarding forwarding siem syslog retention hash chain verify", "/security-audit?tab=forwarding", "nav.log_forwarding", withAllPermissions("audit.view", "server.config")),
+		}},
 	}},
 }
 
@@ -191,64 +256,80 @@ type NavInput struct {
 	Role         string
 	// T translates a key; nil leaves keys as they are.
 	T func(key string) string
-	// CurrentPage and CurrentTab mark the active page.
+	// CurrentPage and CurrentTab mark the active area, entry and tab.
 	CurrentPage string
 	CurrentTab  string
-	// ActivateAgentNav marks the old Pair agent entry of Node's navigation
-	// (/?activateAgent=1), which the oracle tests still build; the console's
-	// own navigation has no such entry since plan step 8 of L494.
-	ActivateAgentNav bool
 	// Allows is a further filter, in practice PageAllowed; nil lets every
-	// page through.
-	Allows func(NavPage) bool
+	// tab through.
+	Allows func(NavTab) bool
 }
 
-// NavItem is a visible page with its translated texts.
-type NavItem struct {
-	NavPage
-	Text      string
-	GroupText string
-	Active    bool
-}
-
-// NavGroup is a visible section with its visible pages.
-type NavGroup struct {
-	ID     string
-	Icon   string
+// NavTabItem is a visible tab with its translated text.
+type NavTabItem struct {
+	NavTab
 	Text   string
-	Pages  []NavItem
 	Active bool
+}
+
+// NavEntryItem is a visible entry with its translated text and visible tabs.
+type NavEntryItem struct {
+	ID      string
+	Text    string
+	Href    string
+	CountID string
+	Tabs    []NavTabItem
+	Active  bool
+}
+
+// NavAreaItem is a visible area with its translated text and visible entries.
+type NavAreaItem struct {
+	ID      string
+	Icon    string
+	Text    string
+	Entries []NavEntryItem
+	Active  bool
 }
 
 // Nav is the navigation of one account.
 type Nav struct {
-	Sections      []NavGroup
-	ActiveSection *NavGroup
-	ActivePage    *NavItem
+	Areas       []NavAreaItem
+	ActiveArea  *NavAreaItem
+	ActiveEntry *NavEntryItem
+	ActiveTab   *NavTabItem
 }
 
-func (p NavPage) visible(in NavInput) bool {
-	switch p.rule {
+func (t NavTab) visible(in NavInput) bool {
+	if t.also != nil && !t.also.visible(in) {
+		return false
+	}
+	switch t.rule {
 	case navAlways:
 		return true
 	case navPermission:
-		return p.anyPermission(in)
+		return t.anyPermission(in)
 	case navPermissionOrAdmin:
-		return IsAdminRole(in.Role) || p.anyPermission(in)
+		return IsAdminRole(in.Role) || t.anyPermission(in)
 	case navAdminOrConfigPermission:
-		return (IsAdminRole(in.Role) || in.Can != nil && in.Can("server.config")) && p.anyPermission(in)
+		return (IsAdminRole(in.Role) || in.Can != nil && in.Can("server.config")) && t.anyPermission(in)
 	case navAdminRole:
 		return IsAdminRole(in.Role)
 	case navRoleOrSuper:
-		return in.Role == p.role || IsSuperAdminRole(in.Role)
+		return in.Role == t.role || IsSuperAdminRole(in.Role)
 	case navSuperAdmin:
 		return in.IsSuperAdmin
+	case navAllPermissions:
+		for _, permission := range t.permissions {
+			if in.Can == nil || !in.Can(permission) {
+				return false
+			}
+		}
+		return len(t.permissions) > 0
 	}
 	return false
 }
 
-func (p NavPage) anyPermission(in NavInput) bool {
-	for _, permission := range p.permissions {
+func (t NavTab) anyPermission(in NavInput) bool {
+	for _, permission := range t.permissions {
 		if in.Can != nil && in.Can(permission) {
 			return true
 		}
@@ -257,88 +338,126 @@ func (p NavPage) anyPermission(in NavInput) bool {
 }
 
 // NavPageKey turns the current page, and the tab for pages that split by
-// tab, into the page key of NavSections.
-func NavPageKey(currentPage, currentTab string, activateAgentNav bool) string {
+// tab, into the tab page key of NavAreas.
+func NavPageKey(currentPage, currentTab string) string {
 	orDefault := func(tab, fallback string) string {
 		if tab == "" {
 			return fallback
 		}
 		return tab
 	}
-	switch {
-	case activateAgentNav:
-		return "activate-agent"
-	case currentPage == "settings":
+	switch currentPage {
+	case "settings":
 		return "settings:" + orDefault(currentTab, "general")
-	case currentPage == "server-management":
+	case "server-management":
 		return "server-management:" + orDefault(currentTab, "overview")
-	// Billing (/billing) is one page with its tabs; the old commercialization
-	// keys stay for its old address.
-	case currentPage == "commercialization":
-		if tab := orDefault(currentTab, "packages"); tab == "sessions" || tab == "reports" {
-			return "commercialization:sessions"
+	case "devices-add":
+		switch currentTab {
+		case "":
+			return "devices-add"
+		case "agents":
+			return "devices-add:companion"
+		case "receiver":
+			return "devices-add:silent-install"
+		default:
+			return "devices-add:" + currentTab
 		}
-		return "commercialization:packages"
+	case "security-audit":
+		switch currentTab {
+		case "events", "forwarding":
+			return "security-audit:" + currentTab
+		default:
+			return "security-audit:audit"
+		}
+	case "billing", "commercialization":
+		switch currentTab {
+		case "sessions", "reports":
+			return "billing:" + currentTab
+		default:
+			return "billing:packages"
+		}
 	}
 	return currentPage
 }
 
-// BuildNav returns the pages an account sees. A section without a visible
-// page is left out.
+// BuildNav returns the areas, entries and tabs an account sees. An entry
+// without a visible tab and an area without a visible entry are left out.
 func BuildNav(in NavInput) Nav {
 	t := in.T
 	if t == nil {
 		t = func(key string) string { return key }
 	}
-	key := NavPageKey(in.CurrentPage, in.CurrentTab, in.ActivateAgentNav)
-	nav := Nav{Sections: []NavGroup{}}
-	for _, section := range NavSections {
-		group := NavGroup{ID: section.ID, Icon: section.Icon, Text: t(section.Label), Pages: []NavItem{}}
-		for _, page := range section.Pages {
-			if !page.visible(in) || (in.Allows != nil && !in.Allows(page)) {
-				continue
+	key := NavPageKey(in.CurrentPage, in.CurrentTab)
+	nav := Nav{Areas: []NavAreaItem{}}
+	for _, area := range NavAreas {
+		areaItem := NavAreaItem{ID: area.ID, Icon: area.Icon, Text: t(area.Label), Entries: []NavEntryItem{}}
+		for _, entry := range area.Entries {
+			entryItem := NavEntryItem{ID: entry.ID, Text: t(entry.Label), Tabs: []NavTabItem{}}
+			for _, tab := range entry.Tabs {
+				if !tab.visible(in) || (in.Allows != nil && !in.Allows(tab)) {
+					continue
+				}
+				item := NavTabItem{NavTab: tab, Text: t(tab.Label)}
+				item.Active = tab.Page == key
+				for _, other := range tab.AlsoActiveFor {
+					item.Active = item.Active || other == key
+				}
+				// Bare /devices/add opens the account's first visible
+				// Install tab.
+				if !item.Active && key == "devices-add" && !entryItem.Active && strings.HasPrefix(tab.Page, "devices-add:") {
+					item.Active = true
+				}
+				if entryItem.Href == "" {
+					entryItem.Href = tab.Href
+				}
+				if entryItem.CountID == "" && tab.CountID != "" {
+					entryItem.CountID = tab.CountID
+				}
+				entryItem.Active = entryItem.Active || item.Active
+				entryItem.Tabs = append(entryItem.Tabs, item)
 			}
-			item := NavItem{NavPage: page, Text: t(page.Label)}
-			if page.Group != "" {
-				item.GroupText = t(page.Group)
+			if len(entryItem.Tabs) > 0 {
+				areaItem.Active = areaItem.Active || entryItem.Active
+				areaItem.Entries = append(areaItem.Entries, entryItem)
 			}
-			item.Active = page.Page == key
-			for _, other := range page.AlsoActiveFor {
-				item.Active = item.Active || other == key
-			}
-			group.Active = group.Active || item.Active
-			group.Pages = append(group.Pages, item)
 		}
-		if len(group.Pages) > 0 {
-			nav.Sections = append(nav.Sections, group)
+		if len(areaItem.Entries) > 0 {
+			nav.Areas = append(nav.Areas, areaItem)
 		}
 	}
-	for i := range nav.Sections {
-		section := &nav.Sections[i]
-		if !section.Active {
+	for i := range nav.Areas {
+		area := &nav.Areas[i]
+		if !area.Active {
 			continue
 		}
-		nav.ActiveSection = section
-		for j := range section.Pages {
-			if section.Pages[j].Active {
-				nav.ActivePage = &section.Pages[j]
+		nav.ActiveArea = area
+		for j := range area.Entries {
+			entry := &area.Entries[j]
+			if !entry.Active {
+				continue
+			}
+			nav.ActiveEntry = entry
+			for k := range entry.Tabs {
+				if entry.Tabs[k].Active {
+					nav.ActiveTab = &entry.Tabs[k]
+				}
 			}
 		}
 	}
 	return nav
 }
 
-// PageAllowed returns the navigation filter for a policy: a page passes
+// PageAllowed returns the navigation filter for a policy: a tab passes
 // when it has no panel section or the policy lets the account read its
-// section. Without a policy every page passes.
-func PageAllowed(policy *Policy) func(NavPage) bool {
+// section. Without a policy every tab passes.
+func PageAllowed(policy *Policy) func(NavTab) bool {
 	if policy == nil {
-		return func(NavPage) bool { return true }
+		return func(NavTab) bool { return true }
 	}
-	return func(p NavPage) bool {
-		section := p.Access
+	return func(tab NavTab) bool {
+		section := tab.Access
 		if section == "" {
-			path, _, _ := strings.Cut(p.Href, "?")
+			path, _, _ := strings.Cut(tab.Href, "?")
 			path, _, _ = strings.Cut(path, "#")
 			if rule, ok := FindRule(path); ok {
 				section = rule.Section
@@ -348,44 +467,73 @@ func PageAllowed(policy *Policy) func(NavPage) bool {
 	}
 }
 
-// BootstrapNavPage is a page of the navigation as the bootstrap sends it.
-type BootstrapNavPage struct {
+// BootstrapNavTab is one tab inside a navigation entry as the bootstrap
+// sends it.
+type BootstrapNavTab struct {
 	Page     string  `json:"page"`
 	Href     string  `json:"href"`
 	Text     string  `json:"text"`
-	Group    string  `json:"group"`
-	Core     bool    `json:"core"`
 	Keywords string  `json:"keywords"`
 	External bool    `json:"external"`
 	CountID  *string `json:"countId"`
 }
 
-// BootstrapNavSection is a section of the navigation as the bootstrap
+// BootstrapNavEntry is one flat entry of an area as the bootstrap sends it.
+type BootstrapNavEntry struct {
+	ID      string            `json:"id"`
+	Text    string            `json:"text"`
+	Href    string            `json:"href"`
+	CountID *string           `json:"countId"`
+	Tabs    []BootstrapNavTab `json:"tabs"`
+}
+
+// BootstrapNavArea is one rail area of the navigation as the bootstrap
 // sends it.
-type BootstrapNavSection struct {
-	ID    string             `json:"id"`
-	Icon  string             `json:"icon"`
-	Text  string             `json:"text"`
-	Pages []BootstrapNavPage `json:"pages"`
+type BootstrapNavArea struct {
+	ID      string              `json:"id"`
+	Icon    string              `json:"icon"`
+	Text    string              `json:"text"`
+	Entries []BootstrapNavEntry `json:"entries"`
 }
 
 // Bootstrap returns the navigation in the shape of the bootstrap's "nav".
-func (n Nav) Bootstrap() []BootstrapNavSection {
-	out := make([]BootstrapNavSection, 0, len(n.Sections))
-	for _, section := range n.Sections {
-		s := BootstrapNavSection{ID: section.ID, Icon: section.Icon, Text: section.Text, Pages: make([]BootstrapNavPage, 0, len(section.Pages))}
-		for _, page := range section.Pages {
-			p := BootstrapNavPage{
-				Page: page.Page, Href: page.Href, Text: page.Text, Group: page.GroupText,
-				Core: page.Core, Keywords: page.Keywords, External: page.External,
-			}
-			if page.CountID != "" {
-				id := page.CountID
-				p.CountID = &id
-			}
-			s.Pages = append(s.Pages, p)
+func (n Nav) Bootstrap() []BootstrapNavArea {
+	out := make([]BootstrapNavArea, 0, len(n.Areas))
+	for _, area := range n.Areas {
+		a := BootstrapNavArea{
+			ID:      area.ID,
+			Icon:    area.Icon,
+			Text:    area.Text,
+			Entries: make([]BootstrapNavEntry, 0, len(area.Entries)),
 		}
-		out = append(out, s)
+		for _, entry := range area.Entries {
+			e := BootstrapNavEntry{
+				ID:   entry.ID,
+				Text: entry.Text,
+				Href: entry.Href,
+				Tabs: make([]BootstrapNavTab, 0, len(entry.Tabs)),
+			}
+			if entry.CountID != "" {
+				id := entry.CountID
+				e.CountID = &id
+			}
+			for _, tab := range entry.Tabs {
+				t := BootstrapNavTab{
+					Page:     tab.Page,
+					Href:     tab.Href,
+					Text:     tab.Text,
+					Keywords: tab.Keywords,
+					External: tab.External,
+				}
+				if tab.CountID != "" {
+					id := tab.CountID
+					t.CountID = &id
+				}
+				e.Tabs = append(e.Tabs, t)
+			}
+			a.Entries = append(a.Entries, e)
+		}
+		out = append(out, a)
 	}
 	return out
 }

@@ -1547,7 +1547,9 @@
 		flex: none;
 	}
 
-	/* ── The table adapts to the width of the list, not the window ── */
+	/* ── The table adapts to the width of the list, not the window ──
+	   (beside the rail, the entry list and the folders: 1366 px windows
+	   leave the list about 775 px) */
 
 	@container devlist (max-width: 860px) {
 		.devices-table :global(.col-type) {
@@ -1557,7 +1559,7 @@
 	/* A long list has fixed column widths: below this width they leave the
 	   name too little room, so Type goes (its filter stays), ID and Platform
 	   narrow (cut with "…") and Tags keeps a column for one tag and its count */
-	@container devlist (min-width: 781px) and (max-width: 1200px) {
+	@container devlist (min-width: 701px) and (max-width: 1120px) {
 		.devices-table.is-long :global(.col-type) {
 			display: none;
 		}
@@ -1571,13 +1573,32 @@
 			width: 7rem;
 		}
 	}
+	/* Beside the rail and the entry list a 1366 px window leaves about 775 px:
+	   the fixed columns narrow further so the name keeps its room */
+	@container devlist (min-width: 701px) and (max-width: 860px) {
+		.devices-table.is-long :global(th.col-id) {
+			width: 6.75rem;
+		}
+		.devices-table.is-long :global(th.col-platform) {
+			width: 7rem;
+		}
+		.devices-table.is-long :global(th.col-seen) {
+			width: 6.75rem;
+		}
+		.devices-table.is-long :global(th.col-status) {
+			width: 6rem;
+		}
+		.devices-table.is-long :global(th.col-tags) {
+			width: 6.5rem;
+		}
+	}
 	/* Narrower still, Tags goes before the name is squeezed */
-	@container devlist (max-width: 830px) {
+	@container devlist (max-width: 750px) {
 		.devices-table.is-long :global(.col-tags) {
 			display: none;
 		}
 	}
-	@container devlist (max-width: 780px) {
+	@container devlist (max-width: 700px) {
 		.devices-table :global(.col-tags) {
 			display: none;
 		}

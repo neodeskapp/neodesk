@@ -39,12 +39,15 @@ test('Your account opens the account page; API tokens open their part of it', as
 	expect(screen.queryByRole('menuitem', { name: 'nav.account_2fa' })).toBeNull();
 });
 
-test('an account that may not make API tokens gets no API tokens item', async () => {
+test('an account that may not make API tokens gets no API tokens item, and no link into Settings', async () => {
 	session.user = { id: 8, username: 'demo_ui_viewer', role: 'viewer' } as User;
 	const AccountMenu = (await import('../../../src/lib/shell/AccountMenu.svelte')).default;
 	render(AccountMenu);
 	await userEvent.click(screen.getByRole('button', { name: /demo_ui_viewer/ }));
 	expect(screen.getByRole('menuitem', { name: 'account.title' })).toBeTruthy();
+	// The theme of this browser stays a choice of the menu; Appearance is a page of Settings
+	expect(screen.queryByRole('menuitem', { name: 'settings.tab_branding' })).toBeNull();
+	expect(document.querySelector('a[href*="/settings"]')).toBeNull();
 	expect(screen.queryByRole('menuitem', { name: 'api_tokens.title' })).toBeNull();
 });
 

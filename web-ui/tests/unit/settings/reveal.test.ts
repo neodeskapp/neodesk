@@ -118,6 +118,24 @@ describe('jumping there', () => {
 		expect(document.activeElement?.id).toBe('r-control');
 	});
 
+	test('a setting on the first screen keeps the page at its top; one further down is centred', () => {
+		page(`<section class="section"><div class="form-group" id="b"><input id="i"></div></section>`);
+		const into = vi.fn();
+		const to = vi.fn();
+		Element.prototype.scrollIntoView = into;
+		window.scrollTo = to as unknown as typeof window.scrollTo;
+		const block = document.getElementById('b')!;
+		block.getBoundingClientRect = () => new DOMRect(0, 300, 100, 40);
+		highlight(block);
+		expect(to).toHaveBeenCalledWith({ top: 0 });
+		expect(into).not.toHaveBeenCalled();
+		to.mockClear();
+		block.getBoundingClientRect = () => new DOMRect(0, window.innerHeight + 200, 100, 40);
+		highlight(block);
+		expect(into).toHaveBeenCalledWith({ block: 'center' });
+		expect(to).not.toHaveBeenCalled();
+	});
+
 	test('waits for a tab to draw the element, and gives up when told to', async () => {
 		page('');
 		const ctrl = new AbortController();

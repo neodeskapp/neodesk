@@ -10,6 +10,7 @@
 	import { formatDuration } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import { allNavPages } from '#lib/shell/nav-model.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Status from '#lib/ui/Status.svelte';
@@ -18,7 +19,7 @@
 	let { widget, data }: WidgetProps = $props();
 	const uid = $props.id();
 
-	const navPages = new Set(session.nav.flatMap((s) => s.pages.map((p) => p.page)));
+	const navPages = allNavPages(session.nav);
 	const showServerLink = navPages.has('server-management:overview');
 
 	const signalState = $derived<PartState | 'checking'>(

@@ -165,7 +165,7 @@ test('the top bar search finds "delete devices" and opens its row', async ({ pag
 	await expect(box).toBeFocused();
 	await box.fill('delete devices');
 	const option = page.getByRole('option', { name: /Delete devices/ }).first();
-	await expect(option).toContainText('People, Roles and permissions');
+	await expect(option).toContainText('Manage › People › Roles');
 	await option.click();
 	await expect(page).toHaveURL(/\/permissions#perm-device-delete$/);
 	await expect(page.locator('#perm-device-delete')).toBeInViewport();

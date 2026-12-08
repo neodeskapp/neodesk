@@ -2,29 +2,47 @@ package access
 
 import (
 	"context"
+	"sort"
 	"strings"
 	"testing"
 )
 
-// roleNavPages lists the pages a built-in role with its default
-// permissions gets in its navigation, in order: BuildNav with the role's
-// checks and its resolved policy, as the bootstrap builds it.
-func roleNavPages(t *testing.T, role string) string {
-	t.Helper()
-	c := roleContext(t, role)
-	nav := BuildNav(NavInput{
-		Can:          c.HasPermission,
-		IsSuperAdmin: IsSuperAdminRole(role),
-		Role:         role,
-		Allows:       PageAllowed(c.Policy),
-	})
-	var pages []string
-	for _, section := range nav.Sections {
-		for _, page := range section.Pages {
-			pages = append(pages, page.Page)
+// pageOfTab is the page a tab of the three areas belongs to: the tabs of
+// Add computers, the audit log and Billing are one page each.
+func pageOfTab(tab string) string {
+	for _, page := range []string{"devices-add", "security-audit", "billing"} {
+		if strings.HasPrefix(tab, page+":") {
+			return page
 		}
 	}
-	return strings.Join(pages, " ")
+	return tab
+}
+
+// navPages lists the pages of a navigation, each once, sorted.
+func navPages(nav Nav) []string {
+	seen := map[string]bool{}
+	for _, area := range nav.Areas {
+		for _, entry := range area.Entries {
+			for _, tab := range entry.Tabs {
+				seen[pageOfTab(tab.Page)] = true
+			}
+		}
+	}
+	return sortedKeys(seen)
+}
+
+// roleNavPages lists the pages a built-in role with its default
+// permissions gets in its navigation: BuildNav with the role's checks and
+// its resolved policy, as the bootstrap builds it.
+func roleNavPages(t *testing.T, role string) string {
+	t.Helper()
+	return strings.Join(navPages(bootstrapNavForRole(t, role)), " ")
+}
+
+func sortedWords(s string) string {
+	words := strings.Fields(s)
+	sort.Strings(words)
+	return strings.Join(words, " ")
 }
 
 // The default technician (operator) gets the daily support pages and
@@ -40,7 +58,7 @@ func TestBuiltInRoleNav(t *testing.T) {
 		"server-management:overview scaling server-backups server-updates server-config-files server-attestation " +
 		"settings:general settings:auth settings:ldap settings:sso settings:joining settings:branding settings:brand " +
 		"settings:email settings:time settings:meshcentral settings:quicksupport settings:recordings settings:integrations " +
-		"settings:device-fields languages cdap-studio"
+		"settings:device-fields languages cdap-studio settings:wazuh"
 	for role, want := range map[string]string{
 		"super_admin": everything,
 		"admin":       everything,
@@ -48,7 +66,8 @@ func TestBuiltInRoleNav(t *testing.T) {
 			"security-audit security-checks activity reports policies automation resource-control dataguard attestation " +
 			"server-management:overview scaling server-backups server-updates server-config-files server-attestation " +
 			"settings:general settings:auth settings:ldap settings:sso settings:joining settings:branding settings:brand " +
-			"settings:email settings:time settings:meshcentral settings:quicksupport settings:recordings settings:integrations languages",
+			"settings:email settings:time settings:meshcentral settings:quicksupport settings:recordings settings:integrations languages " +
+			"settings:wazuh",
 		// The Flow builder asks cdap.command now, which global admins hold
 		"global_admin": "dashboard devices registrations devices-add remote inventory network sites address-books fleet cdap " +
 			"help-requests quick-support-feedback tickets chat toolkit users organizations " +
@@ -60,7 +79,7 @@ func TestBuiltInRoleNav(t *testing.T) {
 		"guest_issuer": "dashboard devices sites address-books help-requests tickets",
 		"pro":          "",
 	} {
-		if got := roleNavPages(t, role); got != want {
+		if got := roleNavPages(t, role); got != sortedWords(want) {
 			t.Errorf("%s:\n got  %s\n want %s", role, got, want)
 		}
 	}
@@ -81,10 +100,8 @@ func TestNavSettingsRulesWithRoles(t *testing.T) {
 		}
 		c := &Context{UserID: 7, HasUser: true, Role: role, Loaded: true, Permissions: newPermissionSet(permissions), Policy: policy}
 		out := map[string]bool{}
-		for _, section := range BuildNav(NavInput{Can: c.HasPermission, Role: role, Allows: PageAllowed(c.Policy)}).Sections {
-			for _, page := range section.Pages {
-				out[page.Page] = true
-			}
+		for _, page := range navPages(BuildNav(NavInput{Can: c.HasPermission, Role: role, Allows: PageAllowed(c.Policy)})) {
+			out[page] = true
 		}
 		return out
 	}

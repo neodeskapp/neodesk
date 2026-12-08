@@ -70,7 +70,7 @@
 </script>
 
 {#if session.ready}
-	<Shell
+	<Shell {denied}
 		>{#if denied}<NoAccess />{:else}{@render children()}{/if}</Shell
 	>
 	<IncomingCalls />
@@ -82,7 +82,8 @@
 {:else}
 	<div class="start-frame" aria-busy="true">
 		<p class="sr-only">{loadingText}</p>
-		<div class="frame-sidebar"></div>
+		<div class="frame-rail"></div>
+		<div class="frame-nav"></div>
 		<div class="frame-main"><div class="frame-topbar"></div></div>
 	</div>
 {/if}
@@ -93,11 +94,17 @@
 		min-height: 100vh;
 		min-height: 100dvh;
 	}
-	.frame-sidebar {
+	.frame-rail {
 		flex: none;
-		width: var(--sidebar-w);
+		width: var(--rail-w);
 		border-inline-end: 1px solid var(--rule);
-		background: var(--bg-subtle);
+		background: var(--rail-bg);
+	}
+	.frame-nav {
+		flex: none;
+		width: var(--nav-w);
+		border-inline-end: 1px solid var(--rule);
+		background: var(--bg);
 	}
 	.frame-main {
 		flex: 1;
@@ -107,7 +114,8 @@
 		border-bottom: 1px solid var(--rule);
 	}
 	@media (max-width: 1099px) {
-		.frame-sidebar {
+		.frame-rail,
+		.frame-nav {
 			display: none;
 		}
 	}

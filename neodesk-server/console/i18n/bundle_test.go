@@ -577,7 +577,7 @@ func TestLanguageFilesKeepTheirPromises(t *testing.T) {
 	}
 	required := []string{
 		"meta.lang", "meta.name",
-		"mobile_nav.label", "mobile_nav.home", "mobile_nav.devices", "mobile_nav.remote", "mobile_nav.chat", "mobile_nav.more",
+		"mobile_nav.label", "mobile_nav.more",
 		"remote.input_mode_touch", "remote.input_mode_touchpad", "remote.show_keyboard", "remote.special_keys",
 		"remote_viewer.phone_title", "remote_viewer.phone_body", "remote_viewer.phone_turn",
 	}

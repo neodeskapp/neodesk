@@ -81,6 +81,23 @@
 	let from = $state(DAY.test(start.from) ? start.from : '');
 	let to = $state(DAY.test(start.to) ? start.to : '');
 
+	// The page's filters follow the address (a link, Back): take them over
+	$effect(() => {
+		const f = filters;
+		untrack(() => {
+			const nextKind = isAuditFilter(f.type) ? f.type : '';
+			const nextFrom = DAY.test(f.from) ? f.from : '';
+			const nextTo = DAY.test(f.to) ? f.to : '';
+			if (f.q === query && nextKind === kind && nextFrom === from && nextTo === to) return;
+			searchInput = f.q;
+			query = f.q;
+			kind = nextKind;
+			from = nextFrom;
+			to = nextTo;
+			pageNo = 1;
+		});
+	});
+
 	/** The filters as the server reads them */
 	const serverQuery = () => auditQuery({ q: query, type: kind, from, to }, i18n.strings.audit);
 

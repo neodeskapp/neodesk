@@ -118,7 +118,7 @@
 		untrack(() => void go2(tabHref(name) + page.url.hash, { replace: true, reset: false }));
 	});
 
-	// A tab this person may not open is not in their sidebar: name it in the breadcrumb
+	// The tab's name: the shell uses it where its menu has no entry for this tab
 	$effect(() => {
 		setPageTitle(allowed || !anyAllowed ? null : title);
 	});

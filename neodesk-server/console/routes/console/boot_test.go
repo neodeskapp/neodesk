@@ -45,6 +45,14 @@ const nodeA11y = `    // Accessibility panel settings: same key, defaults and li
 // nodePublicPaths are the pages without a session in the Node recordings.
 const nodePublicPaths = `"publicPaths":["/login","/portal","/d","/remote"]`
 
+// nodeSidebarWidth set the old sidebar's saved width before the app
+// loaded; the rail and the entry list have fixed widths, so the console
+// sends nothing in its place.
+const nodeSidebarWidth = `    // Sidebar width (same key and 200-320 px range as the shell), so the layout does not jump on load
+    var sw = parseInt(get('nd_ux35_sidebar_width') || '', 10);
+    if (sw > 0) root.style.setProperty('--sidebar-w', Math.min(320, Math.max(200, sw)) + 'px');
+`
+
 // The boot script is, byte for byte, the one the Node route sent for the
 // same boot values (testdata/bootscript.json, recorded from the Node
 // console, see testdata/README.md): the script itself, the values as
@@ -79,6 +87,10 @@ func TestBootScriptAsNodeSentIt(t *testing.T) {
 			t.Fatalf("vector %d: the recording has no accessibility part", i)
 		}
 		want := strings.Replace(v.Body, nodeA11y, bootScriptA11y, 1)
+		if strings.Count(want, nodeSidebarWidth) != 1 {
+			t.Fatalf("vector %d: the recording has no sidebar width part", i)
+		}
+		want = strings.Replace(want, nodeSidebarWidth, "", 1)
 		// The pages without a session are more than Node had
 		if strings.Count(want, nodePublicPaths) != 1 {
 			t.Fatalf("vector %d: the recording has no public paths", i)

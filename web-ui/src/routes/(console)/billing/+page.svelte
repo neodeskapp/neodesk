@@ -11,17 +11,15 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
 	import { timesyncStatus } from '#lib/api/billing.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { setPageTitle } from '#lib/shell/page.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
-	import { BILLING_TABS, billingTab, opensSettings, type BillingTab } from '#lib/serverarea/billing.ts';
+	import { billingTab, opensSettings, type BillingTab } from '#lib/serverarea/billing.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import ReadOnlyHint from '#lib/ui/ReadOnlyHint.svelte';
-	import Tabs from '#lib/ui/Tabs.svelte';
 	import { ICONS } from '#lib/util/display.ts';
 	import PackagesView from './PackagesView.svelte';
 	import SessionsView from './SessionsView.svelte';
@@ -36,25 +34,13 @@
 
 	$effect(() => setPageTitle(title));
 
-	// A link to another tab of this page while it is open
+	// Driven by the shell's entry tab links (?tab=packages|sessions|reports)
 	$effect(() => {
 		const wanted = billingTab(page.url.searchParams.get('tab'));
 		untrack(() => {
 			if (wanted !== tab) tab = wanted;
 		});
 	});
-
-	function pick(id: string) {
-		tab = billingTab(id);
-		const url = new URL(location.href);
-		url.searchParams.set('tab', tab);
-		url.searchParams.delete('settings');
-		// This page's own address with another tab
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(url, page.state);
-	}
-
-	const tabs = $derived(BILLING_TABS.map((id) => ({ id, label: t(`commercialization.tabs.${id}`) })));
 
 	let unsynced = $state(false);
 	$effect(() => {
@@ -96,21 +82,17 @@
 			<Notice tone="warning" message={t('commercialization.clock.unsynced')} />
 		{/if}
 
-		<Tabs {tabs} value={tab} label={title} onchange={pick}>
-			{#snippet children(current)}
-				{#key current}
-					{#if current === 'packages'}
-						<PackagesView bind:this={packagesView} {canManage} {settingsOpen} />
-					{:else}
-						<SessionsView
-							part={current === 'reports' ? 'reports' : 'sessions'}
-							{canManage}
-							canWrite={can('billing.reports')}
-							canExport={can('billing.export')}
-						/>
-					{/if}
-				{/key}
-			{/snippet}
-		</Tabs>
+		{#key tab}
+			{#if tab === 'packages'}
+				<PackagesView bind:this={packagesView} {canManage} {settingsOpen} />
+			{:else}
+				<SessionsView
+					part={tab === 'reports' ? 'reports' : 'sessions'}
+					{canManage}
+					canWrite={can('billing.reports')}
+					canExport={can('billing.export')}
+				/>
+			{/if}
+		{/key}
 	</div>
 {/if}

@@ -82,6 +82,36 @@ export async function safeRequestFetch(
 	}
 }
 
+/** The shell's row of tabs under the entry's title */
+export const entryTabs = (page: Page) => page.locator('.shell-entry-tabs').getByRole('link');
+
+/** One tab of the shell's row, by its name */
+export const entryTab = (page: Page, name: string) =>
+	page.locator('.shell-entry-tabs').getByRole('link', { name, exact: true });
+
+/**
+ * The page is open in its place in the menu: the title is the menu entry
+ * and, when given, the open tab of the shell's row is the page's name
+ */
+export async function expectPlace(page: Page, entry: string, tab?: string): Promise<void> {
+	await expect(
+		page.locator('#main-content').getByRole('heading', { level: 1, name: entry, exact: true })
+	).toBeVisible();
+	if (tab !== undefined)
+		await expect(page.locator('.shell-entry-tabs [aria-current="page"] > span').first()).toHaveText(tab);
+}
+
+/**
+ * The page has no row of tabs from the menu (outside the account's menu,
+ * or an entry with one tab of its own name) and shows its own title
+ */
+export async function expectOwnTitle(page: Page, title: string): Promise<void> {
+	await expect(
+		page.locator('#main-content').getByRole('heading', { level: 1, name: title, exact: true })
+	).toBeVisible();
+	await expect(page.locator('.shell-entry-head')).toHaveCount(0);
+}
+
 /** axe with the WCAG 2.2 AA rules (2.0 and 2.1 included); fails the test on any violation */
 export async function expectNoAxeViolations(page: Page, include?: string): Promise<void> {
 	await settledMotion(page);

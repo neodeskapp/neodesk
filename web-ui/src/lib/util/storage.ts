@@ -44,9 +44,6 @@ export function writeJsonPref(key: string, value: unknown): void {
 export const PREF = {
 	theme: 'nd-theme-choice',
 	a11y: 'neodesk_accessibility_v2',
-	sidebarWidth: 'nd_ux35_sidebar_width',
-	sidebarCollapsed: 'nd_ux35_sidebar_collapsed',
-	navMoreOpen: 'nd_nav_more_open',
 	lang: 'neodesk_lang',
 	presence: 'nd_my_presence'
 } as const;
