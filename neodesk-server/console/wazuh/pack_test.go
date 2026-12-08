@@ -295,7 +295,8 @@ func TestFilesCompareAsTheAPIGivesThemBack(t *testing.T) {
 // also when a run fails and puts the files of before back, and on
 // removal. The removal names the lists and their <list> lines.
 func TestListsAreTheAdmins(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
+	f, m, s, c := packWorld(t, "4.14.11")
+	grantListPack(t, f)
 	s.setPackSource(listPack(t, nil))
 	m.mu.Lock()
 	m.declared[""] = append(m.declared[""], "neodesk-test-list")
@@ -347,7 +348,8 @@ func TestListsAreTheAdmins(t *testing.T) {
 // one the manager has already stays as it is: the run ends partial and
 // names the <list> lines. Declarations are compared without ".cdb".
 func TestPartialWhileListsAreNotDeclared(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
+	f, m, s, c := packWorld(t, "4.14.11")
+	grantListPack(t, f)
 	s.setPackSource(listPack(t, nil))
 	run := install(t, s, c.ID)
 	st := stage(run, PackStageDeclare, "")
@@ -830,11 +832,32 @@ func TestDiagnosticsNameOnlyThePack(t *testing.T) {
 func TestWarningsCompareByCount(t *testing.T) {
 	missing := Warning{Code: 1103, IDs: []int{}}
 	before := warnCounts([]Warning{missing})
-	if got := newWarnings(before, []Warning{missing, missing}); len(got) != 1 {
+	if got := newWarnings(before, []Warning{missing, missing}, 117000); len(got) != 1 {
 		t.Errorf("new: %+v", got)
 	}
-	if got := newWarnings(before, []Warning{missing}); len(got) != 0 {
+	if got := newWarnings(before, []Warning{missing}, 117000); len(got) != 0 {
 		t.Errorf("same: %+v", got)
+	}
+}
+
+// A pack rule whose stock parent is gone is left out; a site rule whose
+// parent is a pack rule, or a pack rule whose parent is one of the pack's,
+// still stops the change, and so does anything in a removal (base 0).
+func TestOnlyAPackRuleWithoutItsStockParentIsLeftOut(t *testing.T) {
+	gone := []Warning{{Code: 7617, IDs: []int{2946, 117911}}, {Code: 7619, IDs: []int{117911}}}
+	if got := newWarnings(nil, gone, 117000); len(got) != 0 {
+		t.Errorf("stock parent: %+v", got)
+	}
+	if got := newWarnings(nil, gone, 0); len(got) != 2 {
+		t.Errorf("in a removal: %+v", got)
+	}
+	site := []Warning{{Code: 7617, IDs: []int{117575, 100100}}, {Code: 7619, IDs: []int{100100}}}
+	if got := newWarnings(nil, site, 117000); len(got) != 2 {
+		t.Errorf("site rule: %+v", got)
+	}
+	ours := []Warning{{Code: 7617, IDs: []int{117094, 117908}}, {Code: 7619, IDs: []int{117908}}}
+	if got := newWarnings(nil, ours, 117000); len(got) != 2 {
+		t.Errorf("pack parent: %+v", got)
 	}
 }
 
@@ -1117,6 +1140,26 @@ func TestAnInstallNamesAMissingReloadPermission(t *testing.T) {
 	}
 }
 
+// grantListPack has the connection's user hold the permissions of the
+// files listPack adds, as a setup for that pack would grant them.
+func grantListPack(t *testing.T, f *fake) {
+	t.Helper()
+	var answer map[string]any
+	_ = json.Unmarshal(load(t, "me_policies").Body, &answer)
+	data := answer["data"].(map[string]any)
+	data["rules:delete"].(map[string]any)["rule:file:0013-neodesk_test.xml"] = "allow"
+	data["lists:read"].(map[string]any)["list:file:neodesk-test-list"] = "allow"
+	wide, _ := json.Marshal(answer)
+	inner := f.handle
+	f.handle = func(w http.ResponseWriter, r *http.Request, body []byte) bool {
+		if r.URL.Path == "/security/users/me/policies" {
+			f.reply(w, recorded{Status: 200, Body: wide})
+			return true
+		}
+		return inner(w, r, body)
+	}
+}
+
 // An install whose user lacks the permissions of files a newer pack has
 // (a connection set up before them) is refused before it reads anything,
 // names the permissions and says to run the setup again (NeedsSetup).
@@ -1150,11 +1193,13 @@ func TestAnInstallAsksForTheSetupWhenTheRoleLacksAFile(t *testing.T) {
 }
 
 // A rule Wazuh leaves out because a rule of its own it hangs on is
-// missing (warning 7620: an endpoint rule on 4.10, which has no 2946)
-// doesn't stop the install; the run lists it with the rule it needs.
+// missing (an endpoint rule on 4.10.5, which has no 2946: warnings 7617
+// and 7619, as 4.10.5 prints them) doesn't stop the install; the run
+// lists it with the rule it needs.
 func TestAnInstallNamesTheRulesWazuhLeftOut(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
-	m.missingStock = []string{"(7620): Signature ID '2946' was not found. Invalid 'if_matched_sid'.Rule '117911' will be ignored."}
+	m.missingStock = []string{"(7617): Signature ID '2946' was not found and will be ignored in the 'if_sid' option of rule '117911'.",
+		"(7619): Empty 'if_sid' value. Rule '117911' will be ignored."}
 	run := install(t, s, c.ID)
 	if run.Result != PackInstalled || len(run.LeftOut) != 1 || run.LeftOut[0] != (PackLeftOut{RuleID: 117911, NeedsID: 2946}) {
 		t.Fatalf("run:%s", dump(run))

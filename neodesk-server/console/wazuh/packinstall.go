@@ -240,7 +240,7 @@ func (r *packRun) load(before map[string]int) (ok, restart bool) {
 		r.failLog(PackStageLoad, "", "analysisd could not reload the rules", err)
 		return false, false
 	}
-	if added := newWarnings(before, rl.Warnings); len(added) > 0 {
+	if added := newWarnings(before, rl.Warnings, r.rec.Base); len(added) > 0 {
 		r.add(PackStage{ID: PackStageLoad, State: StateFailed, Warnings: added,
 			Message: "analysisd reloaded and drops or skips rules it didn't before: " + warningSentences(added)})
 		return false, false
@@ -759,7 +759,7 @@ func (r *packRun) uninstall() {
 		r.failed("Wazuh's ruleset doesn't load without the pack.", PackRefused)
 		return
 	}
-	if added := newWarnings(before, warnings); len(added) > 0 {
+	if added := newWarnings(before, warnings, r.rec.Base); len(added) > 0 {
 		r.add(PackStage{ID: PackStageWarnings, State: StateFailed, Warnings: added,
 			Message: "Without the pack Wazuh drops rules of the site that hang on the pack's: " + warningSentences(added)})
 		r.failed("Rules of the site hang on the pack's rules: change or remove them first.", PackRefused)

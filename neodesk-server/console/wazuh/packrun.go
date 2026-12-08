@@ -215,19 +215,44 @@ func (r *packRun) filesAllowed(p *pack.Pack) bool {
 	return false
 }
 
-// leftOut records the pack's rules a logtest session's warnings say Wazuh
-// dropped for a missing rule of its own (7620), once each.
-func (r *packRun) leftOut(ws []Warning, base int) {
+// stockParentGone are the pack's rules that name a rule of Wazuh's own
+// this manager doesn't have in their if_sid (7617, "Signature ID '2946'
+// was not found ... of rule '117911'"), with that rule: an endpoint rule
+// on a Wazuh version or ruleset without its stock parent. Wazuh drops
+// such a rule when no parent is left (7619), and nothing of the site
+// hangs on the pack's endpoint rules, so neither warning stops a change.
+// Base 0 (a removal) has none.
+func stockParentGone(ws []Warning, base int) map[int]int {
+	out := map[int]int{}
+	if base == 0 {
+		return out
+	}
+	ours := func(id int) bool { return id >= base && id < base+catalogue.Size }
 	for _, w := range ws {
-		if w.Code != 7620 {
-			continue
+		if w.Code == 7617 && len(w.IDs) == 2 && !ours(w.IDs[0]) && ours(w.IDs[1]) {
+			out[w.IDs[1]] = w.IDs[0]
 		}
+	}
+	return out
+}
+
+// leftOut records the pack's rules a logtest session's warnings say Wazuh
+// dropped for a missing rule of its own, once each: an if_sid parent gone
+// (7617 and then 7619) or an if_matched_sid one (7620).
+func (r *packRun) leftOut(ws []Warning, base int) {
+	gone := stockParentGone(ws, base)
+	for _, w := range ws {
 		var ours, needs int
-		for _, id := range w.IDs {
-			if id >= base && id < base+catalogue.Size {
-				ours = id
-			} else {
-				needs = id
+		switch {
+		case w.Code == 7619 && len(w.IDs) == 1 && gone[w.IDs[0]] != 0:
+			ours, needs = w.IDs[0], gone[w.IDs[0]]
+		case w.Code == 7620:
+			for _, id := range w.IDs {
+				if id >= base && id < base+catalogue.Size {
+					ours = id
+				} else {
+					needs = id
+				}
 			}
 		}
 		if ours == 0 || slices.ContainsFunc(r.rec.LeftOut, func(l PackLeftOut) bool { return l.RuleID == ours }) {

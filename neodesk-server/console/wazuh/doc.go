@@ -154,7 +154,9 @@
 // hand. NeoDesk never restarts a manager: before 4.13 a run ends
 // restart_needed with the command for the admin, and the status shows the
 // change loaded once analysisd started after the run's last write. A new
-// warning 7617, 7619, 7616, 7612 or 1103 fails a change. Wazuh's own text
+// warning 7617, 7619, 7616, 7612 or 1103 fails a change, except a pack
+// rule whose stock parent the manager lacks (7617 and 7619 for an endpoint
+// rule): Wazuh leaves that rule out and the run lists it. Wazuh's own text
 // is never kept: a stage has NeoDesk's words, Wazuh's numbers and the
 // pack's own names, and points to the manager's log.
 //

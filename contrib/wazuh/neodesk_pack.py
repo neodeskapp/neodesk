@@ -65,7 +65,8 @@ var/neodesk-pack/ossec.conf.backup, inside the same rollback.
 install checks the pack folder's manifest and files (exact shape, sizes
 and hashes), copies them into the state folder and installs those copies.
 It runs wazuh-analysisd -t before and after writing (a new warning 7617,
-a rule whose parent is missing, 7612, an id twice, 7616, a list that
+a rule whose parent is missing, except a pack rule whose parent is a rule
+of Wazuh's own the manager lacks, which Wazuh leaves out, 7612, an id twice, 7616, a list that
 can't be loaded, 1103, a declared file that can't be opened, or 1104, a
 value Wazuh cuts, fails the install), sends every vector and the sequences that need no list entries
 through logtest, saves the record, then reloads analysisd (4.13 and
@@ -691,6 +692,26 @@ def unit_executables(execstart, environment):
 # ---------------------------------------------------------------- Wazuh
 
 WARNING = re.compile(r"\((7617|7612|7616|1103|1104)\): (.*)$")
+MISSING_PARENT = re.compile(r"^\(7617\): \D*'(\d+)'\D*'(\d+)'")
+
+
+def stock_parent_gone(warnings, base):
+    """The pack's rules whose if_sid names a rule of Wazuh's own this
+    manager doesn't have (7617), as {rule: that rule}: an endpoint rule on
+    a Wazuh version or ruleset without its stock parent. Wazuh drops such
+    a rule once no parent is left, nothing of the site hangs on the pack's
+    endpoint rules, so the warning doesn't stop the install. Base 0 (a
+    removal) has none."""
+    out = {}
+    if not base:
+        return out
+    for w in warnings:
+        m = MISSING_PARENT.match(w)
+        if m:
+            parent, rule = int(m.group(1)), int(m.group(2))
+            if base <= rule < base + SIZE and not base <= parent < base + SIZE:
+                out[rule] = parent
+    return out
 
 
 class Wazuh:
@@ -1385,7 +1406,10 @@ def transaction(args, wazuh, version, state, targets, writes, record_raw, old_re
         for t, data in writes:
             t.write(data)
         ok, lines, after = wazuh.test_config()
-        new = sorted(after - before)
+        gone = stock_parent_gone(after - before, 0 if args.uninstall else args.base)
+        new = sorted(w for w in after - before if not (MISSING_PARENT.match(w) and int(MISSING_PARENT.match(w).group(2)) in gone))
+        for rule, parent in sorted(gone.items()):
+            say("Wazuh leaves out rule %d: it hangs on Wazuh's rule %d, which this manager doesn't have" % (rule, parent))
         if not ok:
             for l in lines:
                 warn("  " + l)
@@ -1697,6 +1721,13 @@ def selftest():
     m = WARNING.search(line)
     if not m or m.group(1) != "7617":
         problems.append("warning 7617 not recognised")
+    gone = ["(7617): Signature ID '2946' was not found and will be ignored in the 'if_sid' option of rule '117911'.",
+            "(7617): Signature ID '117575' was not found and will be ignored in the 'if_sid' option of rule '100100'.",
+            "(7617): Signature ID '117094' was not found and will be ignored in the 'if_sid' option of rule '117908'."]
+    if stock_parent_gone(gone, 117000) != {117911: 2946}:
+        problems.append("a pack rule without its stock parent: %r" % stock_parent_gone(gone, 117000))
+    if stock_parent_gone(gone, 0):
+        problems.append("a removal leaves rules out")
     for p in problems:
         print("FAIL selftest: " + p)
     print("selftest: %s" % ("%d problems" % len(problems) if problems else "passed"))
