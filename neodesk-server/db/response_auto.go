@@ -206,21 +206,40 @@ func (r *responseStore) RecentAddressUse(ip string, since time.Time) (devices, c
 		return got != nil && got.Equal(want)
 	}
 	text := want.String()
-	err = r.b.each(`SELECT ip, last_online FROM peers WHERE ip = ? OR ip LIKE ? OR ip LIKE ?`, []any{text, text + ":%", "[" + text + "]:%"},
+	// Each device once: its current address and the ones it left within
+	// the window
+	seenDevices := map[string]bool{}
+	err = r.b.each(`SELECT id, ip, last_online FROM peers WHERE ip = ? OR ip LIKE ? OR ip LIKE ?`, []any{text, text + ":%", "[" + text + "]:%"},
 		func(scan func(dest ...any) error) error {
-			var addr string
+			var id, addr string
 			var seen any
-			if err := scan(&addr, &seen); err != nil {
+			if err := scan(&id, &addr, &seen); err != nil {
 				return err
 			}
 			if t, ok := anyTime(seen); ok && !t.Before(since) && same(addr) {
-				devices++
+				seenDevices[id] = true
 			}
 			return nil
 		})
 	if err != nil {
 		return 0, 0, err
 	}
+	err = r.b.each(`SELECT device_id, ip, last_seen FROM device_response_addresses WHERE ip = ? OR ip LIKE ? OR ip LIKE ?`,
+		[]any{text, text + ":%", "[" + text + "]:%"},
+		func(scan func(dest ...any) error) error {
+			var id, addr, seen string
+			if err := scan(&id, &addr, &seen); err != nil {
+				return err
+			}
+			if t, ok := anyTime(seen); ok && !t.Before(since) && same(addr) {
+				seenDevices[id] = true
+			}
+			return nil
+		})
+	if err != nil {
+		return 0, 0, err
+	}
+	devices = len(seenDevices)
 	err = r.b.each(`SELECT ip_address, last_used FROM client_sessions WHERE ip_address = ?`, []any{text},
 		func(scan func(dest ...any) error) error {
 			var addr string
@@ -252,4 +271,9 @@ func anyTime(v any) (time.Time, bool) {
 		}
 	}
 	return time.Time{}, false
+}
+
+func (r *responseStore) PruneAddressHistory(before time.Time) error {
+	_, err := r.b.exec(`DELETE FROM device_response_addresses WHERE last_seen < ?`, before.UTC().Format(time.RFC3339))
+	return err
 }

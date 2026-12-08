@@ -2145,11 +2145,15 @@
            },
            "ban_failed_signins": {
             "type": "boolean",
-            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events, through its own transport: the agent and location of the heartbeat the connection's delivery check found) bans the address through the blocklist for ban_minutes; off until switched on. The blocklist keeps the devices and desktop clients behind the address off NeoDesk; it doesn't touch console sign-ins. Never a loopback, private, link-local or shared address, an address of this server, its endpoints or relay nodes, one of its or the console's trusted proxies, or a Wazuh manager's. For an address a device or a signed-in desktop client connected from within the last 24 hours it writes a proposal (outcome proposed) instead"
+            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events, through its own transport: file mode, with the agent and location of the heartbeat the connection's delivery check found) bans the address through the blocklist for ban_minutes; off until switched on. The blocklist keeps the devices and desktop clients behind the address off NeoDesk; it doesn't touch console sign-ins. Never a loopback, private, link-local or shared address (also in its NAT64 or 6to4 form), an address of this server, its endpoints or relay nodes, one of its or the console's trusted proxies, or a Wazuh manager's. For an address a device or a signed-in desktop client connected from within the last 24 hours, also one a device has left since, it writes a proposal (outcome proposed) instead"
            },
            "ban_minutes": {
             "type": "integer",
             "description": "How long such a ban lasts, 5 to 10080 minutes, 60 by default; the server lifts it then"
+           },
+           "ban_file_mode": {
+            "type": "boolean",
+            "description": "Whether a Wazuh connection delivers this installation's events in file mode, the only mode the ban acts on: in API mode every event is agent 000 at API-Webhook, a syslog sender's address can be forged"
            }
           },
           "required": [
@@ -2159,7 +2163,8 @@
            "actions_per_hour_count",
            "actions_per_source_hour_count",
            "ban_failed_signins",
-           "ban_minutes"
+           "ban_minutes",
+           "ban_file_mode"
           ]
          },
           "entries": {
@@ -2369,11 +2374,15 @@
            },
            "ban_failed_signins": {
             "type": "boolean",
-            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events, through its own transport: the agent and location of the heartbeat the connection's delivery check found) bans the address through the blocklist for ban_minutes; off until switched on. The blocklist keeps the devices and desktop clients behind the address off NeoDesk; it doesn't touch console sign-ins. Never a loopback, private, link-local or shared address, an address of this server, its endpoints or relay nodes, one of its or the console's trusted proxies, or a Wazuh manager's. For an address a device or a signed-in desktop client connected from within the last 24 hours it writes a proposal (outcome proposed) instead"
+            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events, through its own transport: file mode, with the agent and location of the heartbeat the connection's delivery check found) bans the address through the blocklist for ban_minutes; off until switched on. The blocklist keeps the devices and desktop clients behind the address off NeoDesk; it doesn't touch console sign-ins. Never a loopback, private, link-local or shared address (also in its NAT64 or 6to4 form), an address of this server, its endpoints or relay nodes, one of its or the console's trusted proxies, or a Wazuh manager's. For an address a device or a signed-in desktop client connected from within the last 24 hours, also one a device has left since, it writes a proposal (outcome proposed) instead"
            },
            "ban_minutes": {
             "type": "integer",
             "description": "How long such a ban lasts, 5 to 10080 minutes, 60 by default; the server lifts it then"
+           },
+           "ban_file_mode": {
+            "type": "boolean",
+            "description": "Whether a Wazuh connection delivers this installation's events in file mode, the only mode the ban acts on: in API mode every event is agent 000 at API-Webhook, a syslog sender's address can be forged"
            }
           },
           "required": [
@@ -2383,7 +2392,8 @@
            "actions_per_hour_count",
            "actions_per_source_hour_count",
            "ban_failed_signins",
-           "ban_minutes"
+           "ban_minutes",
+           "ban_file_mode"
           ]
          }
          },

@@ -48,6 +48,35 @@ type AddressBan struct {
 	Protected map[string]string
 }
 
+// notBannable is an address no ban names: loopback, unspecified,
+// multicast, private, link-local, shared or broadcast.
+func notBannable(ip net.IP) bool {
+	return ip.IsLoopback() || ip.IsUnspecified() || ip.IsMulticast() || ip.IsPrivate() || ip.IsLinkLocalUnicast() ||
+		ip.IsLinkLocalMulticast() || sharedNet.Contains(ip) || ip.Equal(net.IPv4bcast)
+}
+
+// The IPv6 forms that carry an IPv4 address: NAT64 (64:ff9b::/96) and 6to4
+// (2002::/16).
+var (
+	nat64Net = &net.IPNet{IP: net.ParseIP("64:ff9b::"), Mask: net.CIDRMask(96, 128)}
+	sixTo4   = &net.IPNet{IP: net.ParseIP("2002::"), Mask: net.CIDRMask(16, 128)}
+)
+
+// embeddedV4 is the IPv4 address a NAT64 or 6to4 address carries, nil for
+// none.
+func embeddedV4(ip net.IP) net.IP {
+	v6 := ip.To16()
+	switch {
+	case ip.To4() != nil || v6 == nil:
+		return nil
+	case nat64Net.Contains(ip):
+		return net.IPv4(v6[12], v6[13], v6[14], v6[15])
+	case sixTo4.Contains(ip):
+		return net.IPv4(v6[2], v6[3], v6[4], v6[5])
+	}
+	return nil
+}
+
 // sharedNet is the shared address space of carrier-grade NAT
 // (100.64.0.0/10): many customers behind one address.
 var sharedNet = &net.IPNet{IP: net.IPv4(100, 64, 0, 0), Mask: net.CIDRMask(10, 32)}
@@ -76,8 +105,7 @@ func (s *Server) BanByRule(b AddressBan) AutoResult {
 	entry.DeviceID = "" // a ban is about an address, not a device
 	addr := ip.String()
 	entry.ActionID = "ip:" + addr
-	if ip.IsLoopback() || ip.IsUnspecified() || ip.IsMulticast() || ip.IsPrivate() || ip.IsLinkLocalUnicast() ||
-		ip.IsLinkLocalMulticast() || sharedNet.Contains(ip) || ip.Equal(net.IPv4bcast) {
+	if notBannable(ip) || (embeddedV4(ip) != nil && notBannable(embeddedV4(ip))) {
 		return finish(db.ResponseAutoRefused, "not an address a ban may name (loopback, private, link-local or shared): "+addr)
 	}
 	if why := s.ownAddress(ip); why != "" {
@@ -162,6 +190,9 @@ func addressInRange(raw string, ip net.IP) bool {
 // bans in force (issued, with an end that passed), however many other
 // entries the log holds.
 func (s *Server) liftAutoBans(now time.Time) {
+	// The addresses devices left more than a day ago no longer hold a ban
+	// back
+	_ = s.db.Response().PruneAddressHistory(now.Add(-addressInUse))
 	if s.blocklist == nil {
 		return
 	}

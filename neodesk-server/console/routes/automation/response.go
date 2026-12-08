@@ -36,6 +36,9 @@ type fenceView struct {
 	// sign-ins (Wazuh correlation rule 117900), for ban_minutes
 	BanFailedSignins bool `json:"ban_failed_signins"`
 	BanMinutes       int  `json:"ban_minutes"`
+	// BanFileMode says whether a connection delivers this installation's
+	// events in file mode, the only one the ban acts on (W95)
+	BanFileMode bool `json:"ban_file_mode"`
 }
 
 func viewOf(f alerts.ResponseFence) fenceView {
@@ -117,7 +120,7 @@ func (h *handlers) responseLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	out := responseAnswer{Success: true, Fence: viewOf(alerts.ReadResponseFence(r.Context(), h.db)), Entries: []autoEntry{}}
+	out := responseAnswer{Success: true, Fence: h.fenceViewOf(r, alerts.ReadResponseFence(r.Context(), h.db)), Entries: []autoEntry{}}
 	for rows.Next() {
 		var e autoEntry
 		var created, until string
@@ -209,16 +212,6 @@ func (h *handlers) setFence(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.BanMinutes != nil {
 		if *body.BanMinutes < 5 || *body.BanMinutes > banMinutesMax {
-			fail(w, r, http.StatusBadRequest, "Invalid ban_minutes: 5 to 10080 minutes")
-			return
-		}
-		f.BanMinutes = *body.BanMinutes
-	}
-	if body.BanFailedSignins != nil {
-		f.BanFailedSignins = *body.BanFailedSignins
-	}
-	if body.BanMinutes != nil {
-		if *body.BanMinutes < 5 || *body.BanMinutes > banMinutesMax {
 			fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.response_ban_minutes_invalid", kit.Vars("max", banMinutesMax)))
 			return
 		}
@@ -281,5 +274,15 @@ func (h *handlers) setFence(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, struct {
 		Success bool      `json:"success"`
 		Fence   fenceView `json:"fence"`
-	}{true, after})
+	}{true, h.fenceViewOf(r, f)})
+}
+
+// fenceViewOf is the fence as the routes answer it, with whether the ban
+// can act at all.
+func (h *handlers) fenceViewOf(r *http.Request, f alerts.ResponseFence) fenceView {
+	v := viewOf(f)
+	if w := h.d.Wazuh; w != nil {
+		v.BanFileMode = w.BanTransport(r.Context())
+	}
+	return v
 }

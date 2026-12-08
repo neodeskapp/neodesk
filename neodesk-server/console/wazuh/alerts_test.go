@@ -1432,6 +1432,10 @@ func TestServerAlertTrustsOnlyItsOwnTransport(t *testing.T) {
 		if len(got) != 4 || got[0].AgentID != "000" || got[0].Location != file || got[1].AgentID != "007" || got[1].Location != "journald" {
 			t.Fatalf("handed %+v", got)
 		}
+		// Events in file mode, the one mode the ban acts on
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_settings = '{"enabled":true,"mode":"file"}' WHERE id = ?`, af.c.ID); err != nil {
+			t.Fatal(err)
+		}
 		// A check that didn't find its heartbeat proves nothing, whatever
 		// it holds
 		missed, _ := json.Marshal(LoopbackResult{State: "not_found", Stage: "pipeline", AgentID: "000", Location: file})
@@ -1442,6 +1446,35 @@ func TestServerAlertTrustsOnlyItsOwnTransport(t *testing.T) {
 			if ok, why := af.s.OwnTransport(t.Context(), got[i]); ok || why != want {
 				t.Errorf("alert %d before a heartbeat was found: %v %q", i, ok, why)
 			}
+		}
+		mode := func(m string) {
+			t.Helper()
+			if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_settings = ? WHERE id = ?`,
+				`{"enabled":true,"mode":"`+m+`"}`, af.c.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		// In API mode every event is agent 000 at API-Webhook, whoever sent
+		// it (the probe's case); in syslog mode the location is the
+		// sender's address: neither says it was NeoDesk's (W95)
+		apiHeartbeat, _ := json.Marshal(LoopbackResult{State: "found", Stage: "complete", AgentID: "000", Location: "API-Webhook"})
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_loopback = ? WHERE id = ?`, string(apiHeartbeat), af.c.ID); err != nil {
+			t.Fatal(err)
+		}
+		viaAPI := got[0]
+		viaAPI.AgentID, viaAPI.Location = "000", "API-Webhook"
+		for _, m := range []string{ModeAPI, ModeSyslog} {
+			mode(m)
+			if ok, why := af.s.OwnTransport(t.Context(), viaAPI); ok || why != "mode" {
+				t.Errorf("an alert through the %s mode: %v %q", m, ok, why)
+			}
+		}
+		if af.s.BanTransport(t.Context()) {
+			t.Error("the ban's transport is there without file mode")
+		}
+		mode(ModeFile)
+		if !af.s.BanTransport(t.Context()) {
+			t.Error("the ban's transport isn't there in file mode")
 		}
 		found, _ := json.Marshal(LoopbackResult{State: "found", Stage: "complete", AgentID: "000", Location: file})
 		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_loopback = ? WHERE id = ?`, string(found), af.c.ID); err != nil {

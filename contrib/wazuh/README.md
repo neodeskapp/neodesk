@@ -579,6 +579,34 @@ What they catch and don't:
   already counted (the failures of 117900, the removals of 117902) aren't
   compared.
 
+NeoDesk can act on two of them itself (Automation, Responses):
+
+- 117900 bans the address on the server's blocklist for a time, when the
+  ban after many failed sign-ins is switched on (it needs
+  `device.isolate` and a confirmation). The blocklist keeps the devices
+  and NeoDesk Desktop behind the address off the server; console sign-ins
+  aren't affected. The ban acts only on alerts of this installation's own
+  events that reached the manager through the file NeoDesk's agent reads
+  (file mode), with the agent and location of the heartbeat the
+  connection's delivery check found. In API mode every event is agent 000
+  at `API-Webhook`, whoever sent it, and a syslog sender's address can be
+  forged, so in those modes nothing is banned and the console says why.
+  It never bans a loopback, private, link-local or shared (CGNAT)
+  address, also in its NAT64 or 6to4 form, an address of this server, its
+  endpoints or relay nodes, the server's or the console's trusted proxies,
+  or a Wazuh manager's. For an address a device or a signed-in NeoDesk
+  Desktop connected from in the last 24 hours (also one a device has left
+  since) it writes a proposal instead, which a person bans by hand.
+- 117902 proposes to revoke the API token; a person revokes it.
+
+A ban ends at its time (60 minutes unless set, at most seven days); the
+server then takes the address off the blocklist. A device that comes back
+to a banned address meanwhile can't reach the server until then, and
+joins again by itself afterwards. An administrator lifts a ban earlier by
+removing the address from the blocklist (`DELETE /api/blocklist/<address>`
+with the permission `blocklist.edit`); the log of automatic responses then
+shows it lifted.
+
 What Wazuh's rules can't express (whose role was raised and whether it was
 raised, whether an account ever started a task, distinct devices of one
 operator) is left to a correlation in NeoDesk, a later part, which will

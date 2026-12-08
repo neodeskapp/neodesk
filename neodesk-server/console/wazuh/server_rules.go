@@ -65,13 +65,25 @@ func (s *Service) serverAlert(ctx context.Context, a ServerAlert) {
 }
 
 // OwnTransport says whether a server alert came through this
-// installation's own transport: its agent and location are those of the
-// heartbeat the connection's last delivery check found. Anyone with a
+// installation's own transport: the connection delivers NeoDesk's events
+// in file mode, and the alert's agent and location are those of the
+// heartbeat the connection's last delivery check found. Only a file read
+// by NeoDesk's own agent says where a line came from (W95): anyone with a
 // shell on a monitored device can write a NeoDesk event to a log its
-// agent reads; that alert has another agent or location. why says, for a
-// false, whether the connection can't tell (no heartbeat found yet) or
-// the alert came another way.
+// agent reads, which has another agent or location; through the
+// manager's API every event is agent 000 at API-Webhook, whoever sent it;
+// a syslog sender's address can be forged. why says, for a false,
+// whether the connection's events aren't in file mode ("mode"), the
+// connection can't tell yet (no heartbeat found: "unknown"), or the
+// alert came another way ("elsewhere").
 func (s *Service) OwnTransport(ctx context.Context, a ServerAlert) (ok bool, why string) {
+	st, err := s.eventSettings(ctx, a.ConnectionID)
+	if err != nil {
+		return false, "unknown"
+	}
+	if !st.Enabled || st.Mode != ModeFile {
+		return false, "mode"
+	}
 	last, err := loadLoopback(ctx, s.o.DB, a.ConnectionID)
 	if err != nil || last == nil || last.State != "found" || last.AgentID == "" || last.Location == "" {
 		return false, "unknown"
@@ -80,4 +92,20 @@ func (s *Service) OwnTransport(ctx context.Context, a ServerAlert) (ok bool, why
 		return false, "elsewhere"
 	}
 	return true, ""
+}
+
+// BanTransport says whether any connection delivers NeoDesk's events in
+// file mode, the only one the ban acts on: the console says so at the
+// ban's switch.
+func (s *Service) BanTransport(ctx context.Context) bool {
+	conns, err := s.Connections(ctx)
+	if err != nil {
+		return false
+	}
+	for _, c := range conns {
+		if st, err := s.eventSettings(ctx, c.ID); err == nil && st.Enabled && st.Mode == ModeFile {
+			return true
+		}
+	}
+	return false
 }

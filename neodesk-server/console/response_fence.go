@@ -131,8 +131,12 @@ func (s *Server) ServerAlert(ctx context.Context, a wazuh.ServerAlert) {
 		}
 		if !trusted {
 			reason := "the alert didn't come through this installation's own transport (agent " + a.AgentID + ", " + a.Location + ")"
-			if why == "unknown" {
+			switch why {
+			case "unknown":
 				reason = "the connection can't tell how this installation's events reach its manager: run its delivery check"
+			case "mode":
+				reason = "the ban acts only when this installation's events reach the manager through the file its agent reads (file mode); " +
+					"through the API or syslog anyone may send such an alert"
 			}
 			s.autoLog(ctx, "address_ban", "wazuh:117900", "Ban after many failed sign-ins", alert, "skipped", reason, "ip:"+ip)
 			return

@@ -27,7 +27,9 @@ func TestServerAlertBansAndProposes(t *testing.T) {
 	w := newWorld(t, setup{db: sdb, trustProxy: "10.9.0.0/16"})
 	ctx := context.Background()
 	const file = "/var/lib/neodesk/wazuh/neodesk.json"
-	if _, err := sdb.Exec(ctx, `INSERT INTO wazuh_connections (id, name, api_url, created_ms, updated_ms) VALUES ('wzc_ban', 'Wazuh', 'https://203.0.113.80:55000', 1, 1)`); err != nil {
+	if _, err := sdb.Exec(ctx, `INSERT INTO wazuh_connections (id, name, api_url, created_ms, updated_ms, event_settings) VALUES
+		('wzc_ban', 'Wazuh', 'https://203.0.113.80:55000', 1, 1, '{"enabled":true,"mode":"file"}'),
+		('wzc_api', 'Wazuh API', 'https://203.0.113.81:55000', 1, 1, '{"enabled":true,"mode":"api"}')`); err != nil {
 		t.Fatal(err)
 	}
 	var bans []AddressBanRequest
@@ -74,6 +76,18 @@ func TestServerAlertBansAndProposes(t *testing.T) {
 	w.s.ServerAlert(ctx, forged)
 	if got := reasons(); len(bans) != 0 || len(got) != 2 || !strings.Contains(got[1], "agent 007, journald") {
 		t.Fatalf("a forged alert: bans %+v, log %v", bans, got)
+	}
+	// Through a connection in API mode every event is agent 000 at
+	// API-Webhook, whoever sent it: no ban, whatever its heartbeat (W95)
+	apiFound, _ := json.Marshal(wazuh.LoopbackResult{State: "found", Stage: "complete", AgentID: "000", Location: "API-Webhook"})
+	if _, err := sdb.Exec(ctx, `UPDATE wazuh_connections SET event_loopback = ? WHERE id = 'wzc_api'`, string(apiFound)); err != nil {
+		t.Fatal(err)
+	}
+	viaAPI := brute
+	viaAPI.ConnectionID, viaAPI.AgentID, viaAPI.Location = "wzc_api", "000", "API-Webhook"
+	w.s.ServerAlert(ctx, viaAPI)
+	if got := reasons(); len(bans) != 0 || len(got) != 3 || !strings.Contains(got[2], "file mode") {
+		t.Fatalf("an alert through the API mode: bans %+v, log %v", bans, got)
 	}
 	w.s.ServerAlert(ctx, brute)
 	if len(bans) != 1 || bans[0].IP != "198.51.100.9" || bans[0].Minutes != 45 {

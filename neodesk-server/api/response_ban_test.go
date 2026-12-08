@@ -71,6 +71,8 @@ func TestBanByRuleSparesProxiesAndAdmins(t *testing.T) {
 		{"169.254.10.10", "not an address"},
 		{"100.64.0.9", "not an address"},
 		{"fd00::1", "not an address"},
+		{"64:ff9b::a01:203", "not an address"},
+		{"2002:a01:203::1", "not an address"},
 		{"203.0.113.50", "this server (neodesk_server)"},
 		{"203.0.113.51", "this server (signal_host)"},
 		{"2001:db8::52", "this server (relay_host)"},
@@ -128,7 +130,38 @@ func TestBanByRuleSparesProxiesAndAdmins(t *testing.T) {
 	for _, e := range logged {
 		counts[e.Outcome]++
 	}
-	if counts[db.ResponseAutoRefused] != 15 || counts[db.ResponseAutoLifted] != 3 || counts[db.ResponseAutoProposed] != 2 {
+	if counts[db.ResponseAutoRefused] != 17 || counts[db.ResponseAutoLifted] != 3 || counts[db.ResponseAutoProposed] != 2 {
 		t.Fatalf("log: %v", counts)
+	}
+}
+
+// An address counts as one a device connected from for a day after the
+// device left it (the probe: a device at an office address an hour ago,
+// at another one now, kept the office address from a ban only while it
+// was there): every such address proposes, not each device's latest. The
+// record is pruned after the day.
+func TestBanByRuleKnowsTheAddressesDevicesLeft(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	bl := security.NewBlocklist()
+	srv.SetBlocklist(bl)
+	if err := database.UpsertPeer(&db.Peer{ID: "DEVMOVE1", UUID: "dXVpZA"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.UpdatePeerStatus("DEVMOVE1", "ONLINE", "198.51.100.60", "signal"); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.UpdatePeerStatus("DEVMOVE1", "ONLINE", "198.51.100.61", "signal"); err != nil {
+		t.Fatal(err)
+	}
+	ban := func(ip string) AutoResult {
+		return srv.BanByRule(AddressBan{IP: ip, Minutes: 30, Source: "wazuh:117900", SourceName: "Ban after many failed sign-ins"})
+	}
+	if res := ban("198.51.100.60"); res.Outcome != db.ResponseAutoProposed || !strings.Contains(res.Reason, "1 devices") || bl.IsIPBlocked("198.51.100.60") {
+		t.Fatalf("the address the device left an hour ago: %+v", res)
+	}
+	// A day later the record is pruned and the address may be banned
+	srv.liftAutoBans(time.Now().Add(25 * time.Hour))
+	if res := ban("198.51.100.60"); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("the address a day after the device left: %+v", res)
 	}
 }
