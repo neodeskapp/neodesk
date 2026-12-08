@@ -1152,7 +1152,8 @@ func (c *v4) UpgradeAgents(ctx context.Context, ids []string, version Version) (
 	q := url.Values{}
 	q.Set("agents_list", strings.Join(ids, ","))
 	q.Set("upgrade_version", version.String())
-	env, err := c.call(ctx, http.MethodPut, "/agents/upgrade", q, nil, true)
+	path := "/agents/upgrade"
+	env, err := c.call(ctx, http.MethodPut, path, q, nil, true)
 	var re *RequestError
 	if err != nil && !(errors.As(err, &re) && re.Kind == KindFailed && len(re.Failed) > 0) {
 		return nil, err
@@ -1203,7 +1204,8 @@ func (c *v4) UpgradeResults(ctx context.Context, ids []string) ([]UpgradeResult,
 	}
 	q := url.Values{}
 	q.Set("agents_list", strings.Join(ids, ","))
-	env, err := c.call(ctx, http.MethodGet, "/agents/upgrade_result", q, nil, true)
+	path := "/agents/upgrade_result"
+	env, err := c.call(ctx, http.MethodGet, path, q, nil, true)
 	var re *RequestError
 	if err != nil && !(errors.As(err, &re) && re.Kind == KindFailed && len(re.Failed) > 0) {
 		return nil, err
