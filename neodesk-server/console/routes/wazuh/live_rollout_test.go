@@ -435,8 +435,7 @@ func (lv *liveRollout) policy(t *testing.T) {
 	if got.Total != len(want) || got.Invalid != 0 || len(results) != len(want) {
 		t.Errorf("the agent lists %+v with %d checks", *got, len(results))
 	}
-	// The listing as Wazuh answers it, for the recorded answers of
-	// testdata/v4 (state_sca_policy_<version>.json)
+	// The listing as Wazuh answers it
 	t.Logf("Wazuh %s lists for the agent: %s", lv.version, raw)
 
 	// Wazuh lists the file with the SHA-256 of its bytes, the job's

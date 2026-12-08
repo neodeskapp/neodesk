@@ -1,0 +1,42 @@
+{
+  "status": 200,
+  "body": {
+    "data": {
+      "affected_items": [
+        {
+          "total_checks": 4,
+          "fail": 0,
+          "invalid": 1,
+          "references": "NULL",
+          "description": "Checks that NeoDesk Headless on this device uses this installation's servers and follows its settings.",
+          "end_scan": "2026-12-08T23:55:00+00:00",
+          "score": 100,
+          "name": "NeoDesk client settings (NeoDesk Headless)",
+          "policy_id": "neodesk_client",
+          "hash_file": "29229211fba1a72864eb1f0715cc856f0934efdb95b1242b84787450551bf2b3",
+          "pass": 3,
+          "start_scan": "2026-12-08T23:55:00+00:00"
+        },
+        {
+          "total_checks": 183,
+          "fail": 45,
+          "invalid": 87,
+          "references": "https://www.cisecurity.org/cis-benchmarks/",
+          "description": "This document provides prescriptive guidance for establishing a secure configuration posture for Amazon Linux 2023 systems running on x86 and x64 platforms. This document was tested against Amazon Linux 2023.",
+          "end_scan": "2026-12-08T23:54:57+00:00",
+          "score": 53,
+          "name": "CIS Benchmark for Amazon Linux 2023 Benchmark v1.0.0.",
+          "policy_id": "cis_amazon_linux_2023",
+          "hash_file": "44135e93c5bafddbbd9e495d87472504fa8c66e8fd7f9ac37bffe20ad0bac2ac",
+          "pass": 51,
+          "start_scan": "2026-12-08T23:54:57+00:00"
+        }
+      ],
+      "total_affected_items": 2,
+      "total_failed_items": 0,
+      "failed_items": []
+    },
+    "message": "All selected SCA information was returned",
+    "error": 0
+  }
+}
