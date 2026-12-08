@@ -52,9 +52,11 @@ import (
 //     when one is set: on Windows the DisplayVersion of the uninstall
 //     entry the installer writes (platform/windows.rs, key named after
 //     the app; Headless installs without one, so it has no version
-//     check), on Linux the package's version as dpkg-query and rpm print
-//     it (packages neodesk and neodesk-headless): the only command in the
-//     policy, with no text of the device or the job in it.
+//     check), on Linux the package's version as the device's own package
+//     manager prints it (dpkg-query or rpm, by the system's name; packages
+//     neodesk and neodesk-headless): the only commands in the policy, with
+//     no text of the device or the job in them. A Linux system whose name
+//     doesn't say its package format gets no version check.
 //
 // The config folders: Windows services keep their config in
 // %ProgramData%\<app name>\config (hbb_common config/service_dir.rs);
@@ -113,6 +115,28 @@ type PolicyTarget struct {
 	// Unattended is the device's access policy: nil for none, else
 	// whether it allows unattended access
 	Unattended *bool
+	// Format is a Linux device's package format, "deb" or "rpm" (from
+	// its system's name, linuxFormat); "" leaves the version check out
+	// there: a rule for the other package manager would read "not
+	// applicable" and hide an old version
+	Format string
+}
+
+// linuxFormat is the package format of a Linux system by its name, ""
+// when the name doesn't say.
+func linuxFormat(osText string) string {
+	l := strings.ToLower(osText)
+	for _, deb := range []string{"ubuntu", "debian", "mint", "raspbian", "pop!_os", "kali", "elementary", "zorin"} {
+		if strings.Contains(l, deb) {
+			return "deb"
+		}
+	}
+	for _, rpm := range []string{"fedora", "centos", "red hat", "rhel", "rocky", "alma", "suse", "oracle linux", "amazon linux"} {
+		if strings.Contains(l, rpm) {
+			return "rpm"
+		}
+	}
+	return ""
 }
 
 // ClientPolicy is a generated policy as the job carries it.
@@ -321,6 +345,9 @@ func GeneratePolicy(servers ClientServers, minVersion string, t PolicyTarget) (*
 				"f:" + f.options + " -> " + opt("approve-mode", "click"),
 				"not f:" + f.secrets + " -> " + `r:^\s*password\s*=\s*` + quoteChars + `[^\x22\x27]`}})
 	}
+	if t.OS == "linux" && t.Format != "deb" && t.Format != "rpm" {
+		f.packages = nil
+	}
 	if m := policyVersion.FindStringSubmatch(strings.TrimSpace(minVersion)); m != nil && (f.uninstall != "" || len(f.packages) > 0) {
 		major, minor, patch := trimZeros(m[1]), trimZeros(m[2]), trimZeros(m[3])
 		var sources []string
@@ -333,12 +360,15 @@ func GeneratePolicy(servers ClientServers, minVersion string, t PolicyTarget) (*
 				src+`n:^`+major+`\.`+minor+`\.(\d+) compare >= `+patch)
 		}
 		for _, p := range f.packages {
-			rules = append(rules, "c:dpkg-query -W "+p+` -> n:^`+q(p)+`\s+(\d+)\. compare > `+major,
-				"c:dpkg-query -W "+p+` -> n:^`+q(p)+`\s+`+major+`\.(\d+)\. compare > `+minor,
-				"c:dpkg-query -W "+p+` -> n:^`+q(p)+`\s+`+major+`\.`+minor+`\.(\d+) compare >= `+patch,
-				"c:rpm -q "+p+` -> n:^`+q(p)+`-(\d+)\. compare > `+major,
-				"c:rpm -q "+p+` -> n:^`+q(p)+`-`+major+`\.(\d+)\. compare > `+minor,
-				"c:rpm -q "+p+` -> n:^`+q(p)+`-`+major+`\.`+minor+`\.(\d+) compare >= `+patch)
+			// The package manager's own line: "<name>\t<version>" from
+			// dpkg-query, "<name>-<version>-<release>.<arch>" from rpm
+			cmd, sep := "c:dpkg-query -W "+p, `\s+`
+			if t.Format == "rpm" {
+				cmd, sep = "c:rpm -q "+p, `-`
+			}
+			rules = append(rules, cmd+` -> n:^`+q(p)+sep+`(\d+)\. compare > `+major,
+				cmd+` -> n:^`+q(p)+sep+major+`\.(\d+)\. compare > `+minor,
+				cmd+` -> n:^`+q(p)+sep+major+`\.`+minor+`\.(\d+) compare >= `+patch)
 		}
 		v := major + "." + minor + "." + patch
 		checks = append(checks, policyCheck{id: checkVersion, title: f.label + " is version " + v + " or newer",
@@ -446,7 +476,8 @@ func (s *Service) devicePolicy(ctx context.Context, c *Connection, deviceID, osT
 	if !c.SCAPolicy {
 		return nil
 	}
-	t := PolicyTarget{OS: osFamily(osText), Product: productOf(s.deviceProduct(deviceID)), Unattended: s.accessPolicyOf(ctx, deviceID)}
+	t := PolicyTarget{OS: osFamily(osText), Product: productOf(s.deviceProduct(deviceID)), Unattended: s.accessPolicyOf(ctx, deviceID),
+		Format: linuxFormat(osText)}
 	p, err := GeneratePolicy(s.clientServers(ctx), c.ClientMinVersion, t)
 	if err != nil {
 		return nil
@@ -480,11 +511,11 @@ func (s *Service) policyWarnings(ctx context.Context, c *Connection) []string {
 // system os and the product: without an access policy, so without the
 // unattended-access check. ErrNoPolicyFor for a kind NeoDesk makes none
 // for, or when nothing of this installation fits a check.
-func (s *Service) HandPolicy(ctx context.Context, c *Connection, os, product string) (*ClientPolicy, error) {
+func (s *Service) HandPolicy(ctx context.Context, c *Connection, os, product, format string) (*ClientPolicy, error) {
 	if os != "windows" && os != "linux" {
 		return nil, ErrNoPolicyFor
 	}
-	return GeneratePolicy(s.clientServers(ctx), c.ClientMinVersion, PolicyTarget{OS: os, Product: product})
+	return GeneratePolicy(s.clientServers(ctx), c.ClientMinVersion, PolicyTarget{OS: os, Product: product, Format: format})
 }
 
 // ReasonPolicy is why a device gets a job while its agent is fine: the
@@ -532,11 +563,11 @@ func (s *Service) policyNames(ctx context.Context, c *Connection, ids, osTexts [
 	servers := s.clientServers(ctx)
 	names := map[string]string{}
 	for i, id := range ids {
-		t := PolicyTarget{OS: osFamily(osTexts[i]), Product: productOf(fleet[id].Product)}
+		t := PolicyTarget{OS: osFamily(osTexts[i]), Product: productOf(fleet[id].Product), Format: linuxFormat(osTexts[i])}
 		if on, ok := access[id]; ok {
 			t.Unattended = &on
 		}
-		key := fmt.Sprintf("%s|%s|%v", t.OS, t.Product, t.Unattended != nil)
+		key := fmt.Sprintf("%s|%s|%s|%v", t.OS, t.Product, t.Format, t.Unattended != nil)
 		if t.Unattended != nil {
 			key += fmt.Sprint(*t.Unattended)
 		}

@@ -30,9 +30,11 @@ func policyVariants() map[string]PolicyTarget {
 		"windows-desktop-unattended-on":  {OS: "windows", Product: ProductDesktop, Unattended: &on},
 		"windows-companion":              {OS: "windows", Product: ProductCompanion, Unattended: &off},
 		"windows-headless":               {OS: "windows", Product: ProductHeadless},
-		"linux-desktop":                  {OS: "linux", Product: ProductDesktop},
-		"linux-desktop-unattended-off":   {OS: "linux", Product: ProductDesktop, Unattended: &off},
-		"linux-headless":                 {OS: "linux", Product: ProductHeadless, Unattended: &off},
+		"linux-desktop":                  {OS: "linux", Product: ProductDesktop, Format: "deb"},
+		"linux-desktop-unattended-off":   {OS: "linux", Product: ProductDesktop, Unattended: &off, Format: "rpm"},
+		"linux-headless":                 {OS: "linux", Product: ProductHeadless, Unattended: &off, Format: "deb"},
+		"linux-headless-rpm":             {OS: "linux", Product: ProductHeadless, Format: "rpm"},
+		"linux-headless-unknown":         {OS: "linux", Product: ProductHeadless},
 	}
 }
 
@@ -279,6 +281,8 @@ func TestThePolicyOfEachSystemAndProduct(t *testing.T) {
 		"linux-desktop":                  {checkIDServer, checkRelay, checkKey, checkVersion},
 		"linux-desktop-unattended-off":   {checkIDServer, checkRelay, checkKey, checkUnattended, checkVersion},
 		"linux-headless":                 {checkIDServer, checkRelay, checkKey, checkVersion},
+		"linux-headless-rpm":             {checkIDServer, checkRelay, checkKey, checkVersion},
+		"linux-headless-unknown":         {checkIDServer, checkRelay, checkKey},
 	}
 	names := map[string]string{}
 	for name, target := range policyVariants() {
@@ -510,6 +514,34 @@ func TestThePolicysNameIsItsHash(t *testing.T) {
 		c, err := changed()
 		if err != nil || c.Name == a.Name {
 			t.Errorf("a change kept the name %s (%v)", a.Name, err)
+		}
+	}
+}
+
+// A Linux version check asks only the device's own package manager, by
+// its system's name: the other one's rule would read "not applicable"
+// and hide an old version under "any".
+func TestTheLinuxVersionCheckAsksTheDevicesPackageManager(t *testing.T) {
+	for os, want := range map[string]string{"Ubuntu 24.04": "deb", "Debian GNU/Linux 12": "deb", "Fedora Linux 41": "rpm",
+		"Rocky Linux 9.4": "rpm", "openSUSE Leap 15.6": "rpm", "Linux 6.1": "", "Arch Linux": ""} {
+		if got := linuxFormat(os); got != want {
+			t.Errorf("%s: %q", os, got)
+		}
+	}
+	for format, cmd := range map[string]string{"deb": "c:dpkg-query -W neodesk-headless", "rpm": "c:rpm -q neodesk-headless"} {
+		p, err := GeneratePolicy(testServers, "1.6.0", PolicyTarget{OS: "linux", Product: ProductHeadless, Format: format})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range readPolicy(t, p.Content).checks {
+			if c.fields["id"] != strconv.Itoa(checkVersion) {
+				continue
+			}
+			for _, r := range c.rules {
+				if !strings.HasPrefix(r, cmd+" -> ") {
+					t.Errorf("%s: rule %q", format, r)
+				}
+			}
 		}
 	}
 }

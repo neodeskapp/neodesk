@@ -75,8 +75,9 @@ func TestTheRolloutPutsTheNeoDeskClientPolicyRight(t *testing.T) {
 		b.s.o.ClientServers = func(context.Context) ClientServers { return testServers }
 		b.ro.products = map[string]string{dev(1): ProductHeadless, dev(2): ProductDesktop}
 		b.exec(`UPDATE wazuh_connections SET sca_policy = 1, client_min_version = '1.6.0' WHERE id = ?`, b.c.ID)
-		headless, _ := GeneratePolicy(testServers, "1.6.0", PolicyTarget{OS: "linux", Product: ProductHeadless})
-		desktop, _ := GeneratePolicy(testServers, "1.6.0", PolicyTarget{OS: "linux", Product: ProductDesktop})
+		// The bench's devices run Ubuntu: deb packages
+		headless, _ := GeneratePolicy(testServers, "1.6.0", PolicyTarget{OS: "linux", Product: ProductHeadless, Format: "deb"})
+		desktop, _ := GeneratePolicy(testServers, "1.6.0", PolicyTarget{OS: "linux", Product: ProductDesktop, Format: "deb"})
 
 		b.on(RolloutInput{})
 		b.run()

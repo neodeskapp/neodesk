@@ -26,7 +26,9 @@ func (h *handlers) scaPolicy(w http.ResponseWriter, r *http.Request) {
 	if product == "" {
 		product = core.ProductDesktop
 	}
-	p, err := s.HandPolicy(r.Context(), c, os, product)
+	// format (deb or rpm) picks the package manager of a Linux version
+	// check; without it a Linux policy has none
+	p, err := s.HandPolicy(r.Context(), c, os, product, r.URL.Query().Get("format"))
 	if errors.Is(err, core.ErrNoPolicyFor) {
 		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_sca_policy_none", nil), "no_policy")
 		return
