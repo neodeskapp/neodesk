@@ -273,15 +273,27 @@ func TestLiveAgents(t *testing.T) {
 	}
 	// The test against the narrowed user: every permission it checks is
 	// there, on the group, and the role is no wider
-	deadline := time.Now().Add(30 * time.Second)
+	// Right after the setup Wazuh can answer with the old permissions, or
+	// not let the new user in, for a moment: ask again until every
+	// permission stage has an answer and none is missing
+	settled := func(res liveResult) bool {
+		states, _ := stageStates(res)
+		for k, v := range states {
+			if strings.HasPrefix(k, "api.permission ") && v != "ok" {
+				return false
+			}
+		}
+		return len(res.Missing) == 0 && states["api.login"] == "ok"
+	}
+	deadline := time.Now().Add(time.Minute)
 	var tested liveResult
 	for {
 		tested = liveResult{}
 		data(t, a.Do("POST", acme+"/test", "{}"), &tested)
-		if len(tested.Missing) == 0 || time.Now().After(deadline) {
+		if settled(tested) || time.Now().After(deadline) {
 			break
 		}
-		time.Sleep(time.Second)
+		time.Sleep(2 * time.Second)
 	}
 	states, _ := stageStates(tested)
 	onGroup := 0
@@ -347,21 +359,30 @@ func TestLiveAgents(t *testing.T) {
 		out, _ := io.ReadAll(res.Body)
 		return res.StatusCode, out
 	}
+	// Wazuh revokes the tokens of a user whose password changed, also one
+	// issued within the same second: sign in again until a token works
 	var token string
-	for deadline := time.Now().Add(30 * time.Second); ; time.Sleep(time.Second) {
-		status, out := as("POST", "/security/user/authenticate", nil, "")
+	var status int
+	var got []byte
+	for deadline := time.Now().Add(30 * time.Second); ; {
+		time.Sleep(2 * time.Second)
+		st, out := as("POST", "/security/user/authenticate", nil, "")
 		var tok struct {
 			Data struct{ Token string } `json:"data"`
 		}
 		_ = json.Unmarshal(out, &tok)
-		if token = tok.Data.Token; status == 200 && token != "" || time.Now().After(deadline) {
+		if token = tok.Data.Token; st == 200 && token != "" {
+			if status, got = as("POST", "/agents", map[string]string{"name": "nd-org-new-01"}, token); status != http.StatusUnauthorized {
+				break
+			}
+		}
+		if time.Now().After(deadline) {
 			break
 		}
 	}
 	if token == "" {
 		t.Fatal("the narrowed user can't sign in")
 	}
-	status, got := as("POST", "/agents", map[string]string{"name": "nd-org-new-01"}, token)
 	var made2 struct {
 		Data struct {
 			ID string `json:"id"`
