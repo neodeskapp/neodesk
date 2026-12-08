@@ -2643,7 +2643,9 @@
     "action_wazuh_sca_read": "Wazuh: อ่านการตรวจสอบการกำหนดค่าอีกครั้ง",
     "action_wazuh_rollout_changed": "Wazuh: เปลี่ยนการติดตั้งเอเจนต์แบบทยอย",
     "action_wazuh_rollout_resumed": "Wazuh: กลับมาติดตั้งเอเจนต์แบบทยอยต่อ",
-    "action_wazuh_rollout_stopped": "Wazuh: หยุดการติดตั้งเอเจนต์แบบทยอยหลังการติดตั้งล้มเหลว"
+    "action_wazuh_rollout_stopped": "Wazuh: หยุดการติดตั้งเอเจนต์แบบทยอยหลังการติดตั้งล้มเหลว",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: ขออัปเกรดเอเจนต์",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: การอัปเกรดเอเจนต์สิ้นสุดแล้ว"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11878,11 @@
     "neopbx_token_not_full": "การโทรผ่าน NeoPBX ต้องใช้เว็บแอปหรือโทเค็น API ที่มีสิทธิ์เข้าถึงเต็มรูปแบบ",
     "wazuh_rollout_not_stopped": "การติดตั้งแบบทยอยไม่ได้หยุดอยู่",
     "wazuh_rollout_sync_off": "การติดตั้งแบบทยอยต้องใช้การซิงก์เอเจนต์ของการเชื่อมต่อ ให้เปิดก่อน",
-    "wazuh_rollout_group_missing": "Wazuh ไม่มีกลุ่มเอเจนต์ชื่อ {group}"
+    "wazuh_rollout_group_missing": "Wazuh ไม่มีกลุ่มเอเจนต์ชื่อ {group}",
+    "wazuh_agent_not_managed_here": "อุปกรณ์นี้ไม่มีเอเจนต์ Wazuh ที่ NeoDesk จัดการอยู่ในการเชื่อมต่อนี้",
+    "wazuh_agent_not_connected": "เอเจนต์ Wazuh ไม่ได้เชื่อมต่ออยู่ Wazuh อัปเกรดได้เฉพาะเอเจนต์ที่เชื่อมต่ออยู่",
+    "wazuh_agent_up_to_date": "เอเจนต์ Wazuh มีเวอร์ชันที่การติดตั้งแบบทยอยต้องการ หรือเวอร์ชันของแมเนเจอร์อยู่แล้ว",
+    "wazuh_agent_upgrade_busy": "Wazuh ยังอัปเกรดเอเจนต์นี้อยู่"
   },
   "wazuh": {
     "title": "Wazuh",

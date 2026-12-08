@@ -2641,7 +2641,9 @@
         "action_wazuh_sca_read": "Wazuh: configuration checks read again",
         "action_wazuh_rollout_changed": "Wazuh: agent rollout changed",
         "action_wazuh_rollout_resumed": "Wazuh: agent rollout resumed",
-        "action_wazuh_rollout_stopped": "Wazuh: agent rollout stopped after failed installs"
+        "action_wazuh_rollout_stopped": "Wazuh: agent rollout stopped after failed installs",
+        "action_wazuh_agent_upgrade_requested": "Wazuh: agent upgrade requested",
+        "action_wazuh_agent_upgrade_finished": "Wazuh: agent upgrade ended"
     },
     "generator": {
         "errors": {
@@ -11870,7 +11872,11 @@
         "neopbx_token_not_full": "Calling through NeoPBX needs the web app or an API token with full access.",
         "wazuh_rollout_not_stopped": "The rollout is not stopped.",
         "wazuh_rollout_sync_off": "A rollout needs the connection's agent sync. Switch it on first.",
-        "wazuh_rollout_group_missing": "Wazuh has no agent group named {group}."
+        "wazuh_rollout_group_missing": "Wazuh has no agent group named {group}.",
+        "wazuh_agent_not_managed_here": "This device has no Wazuh agent that NeoDesk manages on this connection.",
+        "wazuh_agent_not_connected": "The Wazuh agent is not connected. Wazuh upgrades only connected agents.",
+        "wazuh_agent_up_to_date": "The Wazuh agent already has the version the rollout wants, or the manager's.",
+        "wazuh_agent_upgrade_busy": "Wazuh is still upgrading this agent."
     },
     "wazuh": {
         "title": "Wazuh",

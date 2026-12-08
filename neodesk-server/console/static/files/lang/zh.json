@@ -2637,7 +2637,9 @@
     "action_wazuh_sca_read": "Wazuh：已重新读取配置检查",
     "action_wazuh_rollout_changed": "Wazuh：代理部署已更改",
     "action_wazuh_rollout_resumed": "Wazuh：代理部署已恢复",
-    "action_wazuh_rollout_stopped": "Wazuh：安装失败后代理部署已停止"
+    "action_wazuh_rollout_stopped": "Wazuh：安装失败后代理部署已停止",
+    "action_wazuh_agent_upgrade_requested": "Wazuh：已请求升级代理",
+    "action_wazuh_agent_upgrade_finished": "Wazuh：代理升级已结束"
   },
   "generator": {
     "errors": {
@@ -11870,7 +11872,11 @@
     "neopbx_token_not_full": "通过 NeoPBX 拨号需要使用网页应用或具有完全访问权限的 API 令牌。",
     "wazuh_rollout_not_stopped": "部署未停止。",
     "wazuh_rollout_sync_off": "部署需要此连接的代理同步。请先开启。",
-    "wazuh_rollout_group_missing": "Wazuh 中没有名为 {group} 的代理组。"
+    "wazuh_rollout_group_missing": "Wazuh 中没有名为 {group} 的代理组。",
+    "wazuh_agent_not_managed_here": "此设备在这个连接上没有由 NeoDesk 管理的 Wazuh 代理。",
+    "wazuh_agent_not_connected": "Wazuh 代理未连接。Wazuh 只升级已连接的代理。",
+    "wazuh_agent_up_to_date": "Wazuh 代理已是部署指定的版本或管理器的版本。",
+    "wazuh_agent_upgrade_busy": "Wazuh 仍在升级此代理。"
   },
   "wazuh": {
     "title": "Wazuh",

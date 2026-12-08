@@ -2643,7 +2643,9 @@
     "action_wazuh_sca_read": "Wazuh: đã đọc lại kiểm tra cấu hình",
     "action_wazuh_rollout_changed": "Wazuh: đã thay đổi việc triển khai agent",
     "action_wazuh_rollout_resumed": "Wazuh: đã tiếp tục triển khai agent",
-    "action_wazuh_rollout_stopped": "Wazuh: việc triển khai agent đã dừng sau các lần cài đặt thất bại"
+    "action_wazuh_rollout_stopped": "Wazuh: việc triển khai agent đã dừng sau các lần cài đặt thất bại",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: đã yêu cầu nâng cấp agent",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: đã kết thúc nâng cấp agent"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11878,11 @@
     "neopbx_token_not_full": "Gọi qua NeoPBX cần ứng dụng web hoặc mã API có toàn quyền truy cập.",
     "wazuh_rollout_not_stopped": "Việc triển khai không bị dừng.",
     "wazuh_rollout_sync_off": "Việc triển khai cần đồng bộ agent của kết nối. Hãy bật nó trước.",
-    "wazuh_rollout_group_missing": "Wazuh không có nhóm agent nào tên là {group}."
+    "wazuh_rollout_group_missing": "Wazuh không có nhóm agent nào tên là {group}.",
+    "wazuh_agent_not_managed_here": "Thiết bị này không có agent Wazuh nào do NeoDesk quản lý trên kết nối này.",
+    "wazuh_agent_not_connected": "Agent Wazuh chưa kết nối. Wazuh chỉ nâng cấp các agent đang kết nối.",
+    "wazuh_agent_up_to_date": "Agent Wazuh đã có phiên bản mà việc triển khai yêu cầu, hoặc phiên bản của manager.",
+    "wazuh_agent_upgrade_busy": "Wazuh vẫn đang nâng cấp agent này."
   },
   "wazuh": {
     "title": "Wazuh",

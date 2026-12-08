@@ -2639,7 +2639,9 @@
     "action_wazuh_sca_read": "Wazuh: kontroly konfigurace znovu přečteny",
     "action_wazuh_rollout_changed": "Wazuh: zavádění agenta změněno",
     "action_wazuh_rollout_resumed": "Wazuh: zavádění agenta obnoveno",
-    "action_wazuh_rollout_stopped": "Wazuh: zavádění agenta se zastavilo po neúspěšných instalacích"
+    "action_wazuh_rollout_stopped": "Wazuh: zavádění agenta se zastavilo po neúspěšných instalacích",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: vyžádána aktualizace agenta",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: aktualizace agenta skončila"
   },
   "generator": {
     "errors": {
@@ -11935,7 +11937,11 @@
     "neopbx_token_not_full": "Volání přes NeoPBX vyžaduje webovou aplikaci nebo token API s plným přístupem.",
     "wazuh_rollout_not_stopped": "Zavádění není zastavené.",
     "wazuh_rollout_sync_off": "Zavádění potřebuje synchronizaci agentů tohoto připojení. Nejprve ji zapněte.",
-    "wazuh_rollout_group_missing": "Wazuh nemá skupinu agentů s názvem {group}."
+    "wazuh_rollout_group_missing": "Wazuh nemá skupinu agentů s názvem {group}.",
+    "wazuh_agent_not_managed_here": "Toto zařízení nemá v tomto připojení agenta Wazuh, kterého spravuje NeoDesk.",
+    "wazuh_agent_not_connected": "Agent Wazuh není připojený. Wazuh aktualizuje jen připojené agenty.",
+    "wazuh_agent_up_to_date": "Agent Wazuh už má verzi, kterou chce zavádění, nebo verzi manažera.",
+    "wazuh_agent_upgrade_busy": "Wazuh tohoto agenta ještě aktualizuje."
   },
   "wazuh": {
     "title": "Wazuh",

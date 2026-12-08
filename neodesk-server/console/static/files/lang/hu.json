@@ -2643,7 +2643,9 @@
     "action_wazuh_sca_read": "Wazuh: konfiguráció-ellenőrzések újra beolvasva",
     "action_wazuh_rollout_changed": "Wazuh: az ügynök telepítési terve módosult",
     "action_wazuh_rollout_resumed": "Wazuh: az ügynök telepítése folytatódik",
-    "action_wazuh_rollout_stopped": "Wazuh: az ügynök telepítése sikertelen telepítések után leállt"
+    "action_wazuh_rollout_stopped": "Wazuh: az ügynök telepítése sikertelen telepítések után leállt",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: ügynökfrissítés kérve",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: az ügynökfrissítés véget ért"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11878,11 @@
     "neopbx_token_not_full": "A NeoPBX-en át történő híváshoz a webalkalmazás vagy teljes hozzáférésű API-token kell.",
     "wazuh_rollout_not_stopped": "A telepítés nincs leállítva.",
     "wazuh_rollout_sync_off": "A telepítéshez kell a kapcsolat ügynök-szinkronizálása. Előbb kapcsold be.",
-    "wazuh_rollout_group_missing": "A Wazuhban nincs {group} nevű ügynökcsoport."
+    "wazuh_rollout_group_missing": "A Wazuhban nincs {group} nevű ügynökcsoport.",
+    "wazuh_agent_not_managed_here": "Ezen az eszközön nincs olyan Wazuh-ügynök ezen a kapcsolaton, amelyet a NeoDesk kezel.",
+    "wazuh_agent_not_connected": "A Wazuh-ügynök nincs csatlakozva. A Wazuh csak csatlakozott ügynököket frissít.",
+    "wazuh_agent_up_to_date": "A Wazuh-ügynöknek már megvan a telepítés által kért verziója, vagy a kezelőé.",
+    "wazuh_agent_upgrade_busy": "A Wazuh még frissíti ezt az ügynököt."
   },
   "wazuh": {
     "title": "Wazuh",

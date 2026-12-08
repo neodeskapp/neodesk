@@ -2643,7 +2643,9 @@
     "action_wazuh_sca_read": "Wazuh: konfigurationskontroller lästa igen",
     "action_wazuh_rollout_changed": "Wazuh: utrullning av agent ändrad",
     "action_wazuh_rollout_resumed": "Wazuh: utrullning av agent återupptagen",
-    "action_wazuh_rollout_stopped": "Wazuh: utrullning av agent stoppad efter misslyckade installationer"
+    "action_wazuh_rollout_stopped": "Wazuh: utrullning av agent stoppad efter misslyckade installationer",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: uppgradering av agent begärd",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: uppgradering av agent avslutad"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11878,11 @@
     "neopbx_token_not_full": "Att ringa via NeoPBX kräver webbappen eller en API-token med full åtkomst.",
     "wazuh_rollout_not_stopped": "Utrullningen är inte stoppad.",
     "wazuh_rollout_sync_off": "En utrullning behöver anslutningens synkronisering av agenter. Slå på den först.",
-    "wazuh_rollout_group_missing": "Wazuh har ingen agentgrupp som heter {group}."
+    "wazuh_rollout_group_missing": "Wazuh har ingen agentgrupp som heter {group}.",
+    "wazuh_agent_not_managed_here": "Den här enheten har ingen Wazuh-agent som NeoDesk hanterar på den här anslutningen.",
+    "wazuh_agent_not_connected": "Wazuh-agenten är inte ansluten. Wazuh uppgraderar bara anslutna agenter.",
+    "wazuh_agent_up_to_date": "Wazuh-agenten har redan den version som utrullningen vill ha, eller managerns.",
+    "wazuh_agent_upgrade_busy": "Wazuh uppgraderar fortfarande den här agenten."
   },
   "wazuh": {
     "title": "Wazuh",
