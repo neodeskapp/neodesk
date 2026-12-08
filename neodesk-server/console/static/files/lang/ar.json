@@ -12344,7 +12344,10 @@
     "stage_record": "حفظ النتيجة",
     "stage_recover": "التعافي من العملية المتوقفة",
     "stage_waiting": "قيد الانتظار",
-    "stage_waiting_for_you": "بانتظار تدخّلك"
+    "stage_waiting_for_you": "بانتظار تدخّلك",
+    "needs_setup": "استخدم «إنشاء مستخدمي Wazuh» مرة أخرى لهذا الاتصال: يحتاج NeoDesk إلى أذونات في Wazuh لملفات الحزمة الأحدث.",
+    "left_out": "تجاوز Wazuh قواعد الحزمة هذه، لأن قاعدة Wazuh الخاصة التي تعتمد عليها غير موجودة على هذا المدير:",
+    "left_out_rule": "القاعدة {rule} تحتاج إلى قاعدة Wazuh {needs}"
   },
   "wazuh_agents": {
     "security": "الأمان",

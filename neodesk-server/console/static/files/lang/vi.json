@@ -12127,7 +12127,10 @@
     "stage_record": "Đang lưu kết quả",
     "stage_recover": "Đang khôi phục sau thao tác bị gián đoạn",
     "stage_waiting": "Đang chờ",
-    "stage_waiting_for_you": "Đang chờ bạn xử lý"
+    "stage_waiting_for_you": "Đang chờ bạn xử lý",
+    "needs_setup": "Hãy dùng lại “Tạo người dùng Wazuh” cho kết nối này: NeoDesk cần quyền trong Wazuh cho các tệp mới hơn của gói.",
+    "left_out": "Wazuh đã bỏ qua các quy tắc này của gói vì trình quản lý này thiếu một quy tắc của chính Wazuh mà chúng dựa vào:",
+    "left_out_rule": "Quy tắc {rule} cần quy tắc {needs} của Wazuh"
   },
   "wazuh_agents": {
     "security": "Bảo mật",

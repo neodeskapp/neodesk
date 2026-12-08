@@ -12121,7 +12121,10 @@
     "stage_record": "結果を保存しています",
     "stage_recover": "中断された処理から復旧しています",
     "stage_waiting": "待機中",
-    "stage_waiting_for_you": "対応を待っています"
+    "stage_waiting_for_you": "対応を待っています",
+    "needs_setup": "この接続で「Wazuh ユーザーの作成」をもう一度使ってください。パックの新しいファイルのために、NeoDesk には Wazuh での権限が必要です。",
+    "left_out": "このマネージャーには、これらのパックのルールが依存する Wazuh 自身のルールがないため、Wazuh は次のルールを除外しました。",
+    "left_out_rule": "ルール {rule} には Wazuh のルール {needs} が必要です"
   },
   "wazuh_agents": {
     "security": "セキュリティ",

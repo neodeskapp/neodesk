@@ -12127,7 +12127,10 @@
     "stage_record": "Sonuç kaydediliyor",
     "stage_recover": "Kesilen işlem kurtarılıyor",
     "stage_waiting": "Bekliyor",
-    "stage_waiting_for_you": "İşlem yapmanız bekleniyor"
+    "stage_waiting_for_you": "İşlem yapmanız bekleniyor",
+    "needs_setup": "Bu bağlantıda “Wazuh kullanıcıları oluşturun” seçeneğini yeniden kullanın: NeoDesk'in paketin yeni dosyaları için Wazuh'ta izinlere ihtiyacı var.",
+    "left_out": "Wazuh paketteki bu kuralları atladı, çünkü dayandıkları bir Wazuh kuralı bu yöneticide yok:",
+    "left_out_rule": "{rule} kuralı Wazuh'un {needs} kuralına ihtiyaç duyar"
   },
   "wazuh_agents": {
     "security": "Güvenlik",

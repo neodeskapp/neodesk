@@ -12193,7 +12193,10 @@
     "stage_record": "Se salvează rezultatul",
     "stage_recover": "Se recuperează operațiunea întreruptă",
     "stage_waiting": "În așteptare",
-    "stage_waiting_for_you": "Se așteaptă intervenția dumneavoastră"
+    "stage_waiting_for_you": "Se așteaptă intervenția dumneavoastră",
+    "needs_setup": "Folosiți din nou „Creează utilizatori Wazuh” pentru această conexiune: NeoDesk are nevoie de permisiuni în Wazuh pentru fișierele mai noi ale pachetului.",
+    "left_out": "Wazuh a omis aceste reguli ale pachetului, deoarece pe acest manager lipsește o regulă proprie Wazuh de care depind:",
+    "left_out_rule": "Regula {rule} are nevoie de regula Wazuh {needs}"
   },
   "wazuh_agents": {
     "security": "Securitate",

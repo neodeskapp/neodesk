@@ -12121,7 +12121,10 @@
     "stage_record": "결과 저장 중",
     "stage_recover": "중단된 작업 복구 중",
     "stage_waiting": "대기 중",
-    "stage_waiting_for_you": "사용자 조치 대기 중"
+    "stage_waiting_for_you": "사용자 조치 대기 중",
+    "needs_setup": "이 연결에서 'Wazuh 사용자 생성'을(를) 다시 사용하세요. NeoDesk는 팩의 새 파일에 대해 Wazuh의 권한이 필요합니다.",
+    "left_out": "이 매니저에 규칙이 의존하는 Wazuh 자체 규칙이 없어서 Wazuh가 팩의 다음 규칙을 제외했습니다.",
+    "left_out_rule": "규칙 {rule}에는 Wazuh 규칙 {needs}이(가) 필요합니다"
   },
   "wazuh_agents": {
     "security": "보안",

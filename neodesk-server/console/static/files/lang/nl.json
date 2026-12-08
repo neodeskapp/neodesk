@@ -12121,7 +12121,10 @@
     "stage_record": "Resultaat opslaan",
     "stage_recover": "Onderbroken bewerking herstellen",
     "stage_waiting": "In afwachting",
-    "stage_waiting_for_you": "Wacht op uw actie"
+    "stage_waiting_for_you": "Wacht op uw actie",
+    "needs_setup": "Gebruik „Maak Wazuh-gebruikers aan” opnieuw voor deze verbinding: NeoDesk heeft in Wazuh rechten nodig voor de nieuwere bestanden van het pakket.",
+    "left_out": "Wazuh heeft deze regels van het pakket weggelaten, omdat een eigen regel van Wazuh waar ze op steunen op deze manager ontbreekt:",
+    "left_out_rule": "Regel {rule} heeft Wazuh-regel {needs} nodig"
   },
   "wazuh_agents": {
     "security": "Beveiliging",

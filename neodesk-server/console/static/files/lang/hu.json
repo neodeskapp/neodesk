@@ -12127,7 +12127,10 @@
     "stage_record": "Eredmény mentése",
     "stage_recover": "Megszakadt művelet helyreállítása",
     "stage_waiting": "Várakozás",
-    "stage_waiting_for_you": "Az Ön beavatkozására vár"
+    "stage_waiting_for_you": "Az Ön beavatkozására vár",
+    "needs_setup": "Használja újra a(z) „Hozz létre Wazuh-felhasználókat” lehetőséget ennél a kapcsolatnál: a NeoDesknek jogosultságokra van szüksége a Wazuhban a csomag újabb fájljaihoz.",
+    "left_out": "A Wazuh kihagyta a csomag alábbi szabályait, mert ezen a menedzseren hiányzik az a Wazuh-szabály, amelyre épülnek:",
+    "left_out_rule": "A(z) {rule} szabályhoz a Wazuh {needs} szabálya kell"
   },
   "wazuh_agents": {
     "security": "Biztonság",

@@ -12121,7 +12121,10 @@
         "stage_record": "Saving the result",
         "stage_recover": "Recovering the interrupted operation",
         "stage_waiting": "Waiting",
-        "stage_waiting_for_you": "Waiting for you"
+        "stage_waiting_for_you": "Waiting for you",
+        "needs_setup": "Use “Create Wazuh users” on this connection again: NeoDesk needs permissions in Wazuh for the pack's newer files.",
+        "left_out": "Wazuh left out these rules of the pack, because a rule of Wazuh's own they hang on is not on this manager:",
+        "left_out_rule": "Rule {rule} needs Wazuh's rule {needs}"
     },
     "wazuh_agents": {
         "security": "Security",

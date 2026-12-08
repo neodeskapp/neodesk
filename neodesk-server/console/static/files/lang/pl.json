@@ -12252,7 +12252,10 @@
     "stage_record": "Zapisywanie wyniku",
     "stage_recover": "Odzyskiwanie po przerwanej operacji",
     "stage_waiting": "Oczekiwanie",
-    "stage_waiting_for_you": "Oczekiwanie na Twoje działanie"
+    "stage_waiting_for_you": "Oczekiwanie na Twoje działanie",
+    "needs_setup": "Użyj ponownie „Utwórz użytkowników Wazuh” dla tego połączenia: NeoDesk potrzebuje w Wazuh uprawnień do nowszych plików pakietu.",
+    "left_out": "Wazuh pominął te reguły pakietu, ponieważ na tym menedżerze brakuje reguły Wazuh, od której zależą:",
+    "left_out_rule": "Reguła {rule} wymaga reguły Wazuh {needs}"
   },
   "wazuh_agents": {
     "security": "Bezpieczeństwo",

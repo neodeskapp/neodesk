@@ -12127,7 +12127,10 @@
     "stage_record": "Sparar resultatet",
     "stage_recover": "Återställer den avbrutna åtgärden",
     "stage_waiting": "Väntar",
-    "stage_waiting_for_you": "Väntar på att du agerar"
+    "stage_waiting_for_you": "Väntar på att du agerar",
+    "needs_setup": "Använd ”Skapa Wazuh-användare” igen för den här anslutningen: NeoDesk behöver behörigheter i Wazuh för paketets nyare filer.",
+    "left_out": "Wazuh har utelämnat de här reglerna i paketet, eftersom en Wazuh-regel som de bygger på saknas på den här managern:",
+    "left_out_rule": "Regel {rule} behöver Wazuh-regel {needs}"
   },
   "wazuh_agents": {
     "security": "Säkerhet",

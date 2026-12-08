@@ -12127,7 +12127,10 @@
     "stage_record": "Menyimpan hasil",
     "stage_recover": "Memulihkan operasi yang terputus",
     "stage_waiting": "Sedang menunggu",
-    "stage_waiting_for_you": "Menunggu tindakan Anda"
+    "stage_waiting_for_you": "Menunggu tindakan Anda",
+    "needs_setup": "Gunakan lagi “Buat pengguna Wazuh” pada koneksi ini: NeoDesk memerlukan izin di Wazuh untuk berkas paket yang lebih baru.",
+    "left_out": "Wazuh melewatkan aturan paket ini karena aturan milik Wazuh sendiri yang menjadi dasarnya tidak ada di manajer ini:",
+    "left_out_rule": "Aturan {rule} memerlukan aturan Wazuh {needs}"
   },
   "wazuh_agents": {
     "security": "Keamanan",

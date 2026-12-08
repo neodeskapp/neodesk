@@ -12127,7 +12127,10 @@
     "stage_record": "Tallennetaan tulosta",
     "stage_recover": "Palautetaan keskeytynyttä toimintoa",
     "stage_waiting": "Odottaa",
-    "stage_waiting_for_you": "Odotetaan toimiasi"
+    "stage_waiting_for_you": "Odotetaan toimiasi",
+    "needs_setup": "Käytä toimintoa ”Luo Wazuh-käyttäjiä” uudelleen tälle yhteydelle: NeoDesk tarvitsee Wazuhissa oikeudet paketin uudempiin tiedostoihin.",
+    "left_out": "Wazuh jätti nämä paketin säännöt pois, koska Wazuhin oma sääntö, johon ne perustuvat, puuttuu tästä managerista:",
+    "left_out_rule": "Sääntö {rule} tarvitsee Wazuhin säännön {needs}"
   },
   "wazuh_agents": {
     "security": "Tietoturva",

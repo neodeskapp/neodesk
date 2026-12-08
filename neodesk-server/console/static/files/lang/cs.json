@@ -12187,7 +12187,10 @@
     "stage_record": "Ukládání výsledku",
     "stage_recover": "Obnova po přerušené operaci",
     "stage_waiting": "Čeká",
-    "stage_waiting_for_you": "Čeká na váš zásah"
+    "stage_waiting_for_you": "Čeká na váš zásah",
+    "needs_setup": "U tohoto připojení znovu použijte „Vytvořte uživatele Wazuh“: NeoDesk potřebuje ve Wazuhu oprávnění k novějším souborům balíčku.",
+    "left_out": "Wazuh vynechal tato pravidla balíčku, protože na tomto manageru chybí pravidlo Wazuhu, na kterém závisejí:",
+    "left_out_rule": "Pravidlo {rule} potřebuje pravidlo Wazuhu {needs}"
   },
   "wazuh_agents": {
     "security": "Zabezpečení",

@@ -12127,7 +12127,10 @@
     "stage_record": "Gemmer resultatet",
     "stage_recover": "Gendanner den afbrudte handling",
     "stage_waiting": "På vent",
-    "stage_waiting_for_you": "Afventer din handling"
+    "stage_waiting_for_you": "Afventer din handling",
+    "needs_setup": "Brug »Opret Wazuh-brugere« igen for denne forbindelse: NeoDesk skal have tilladelser i Wazuh til pakkens nyere filer.",
+    "left_out": "Wazuh har udeladt disse regler i pakken, fordi en Wazuh-regel, de bygger på, mangler på denne manager:",
+    "left_out_rule": "Regel {rule} kræver Wazuh-regel {needs}"
   },
   "wazuh_agents": {
     "security": "Sikkerhed",

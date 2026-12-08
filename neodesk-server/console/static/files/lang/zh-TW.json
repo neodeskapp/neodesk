@@ -12125,7 +12125,10 @@
     "stage_record": "正在儲存結果",
     "stage_recover": "正在從中斷的作業復原",
     "stage_waiting": "等候中",
-    "stage_waiting_for_you": "正在等待您處理"
+    "stage_waiting_for_you": "正在等待您處理",
+    "needs_setup": "請對此連線再次使用「建立 Wazuh 使用者」：NeoDesk 需要在 Wazuh 中取得規則包較新檔案的權限。",
+    "left_out": "由於此管理器上缺少這些規則所依賴的 Wazuh 自身規則，Wazuh 未載入規則包中的下列規則：",
+    "left_out_rule": "規則 {rule} 需要 Wazuh 規則 {needs}"
   },
   "wazuh_agents": {
     "security": "安全性",
