@@ -101,6 +101,7 @@
 			bind:checked={enabled}
 			{disabled}
 		/>
+		<p class="note">{t('wazuh_policy.rollout_only')}</p>
 		<Field label={t('wazuh_policy.min_version')} hint={t('wazuh_policy.min_version_help')} width="short">
 			{#snippet children(f)}<Input {...f} bind:value={minVersion} placeholder="1.6.0" {disabled} />{/snippet}
 		</Field>

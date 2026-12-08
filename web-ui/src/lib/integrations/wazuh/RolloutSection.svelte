@@ -379,7 +379,12 @@
 					{#if plan.queue.length}
 						<ul>
 							{#each plan.queue.slice(0, 20) as job (job.device_id)}
-								<li>{job.device_name || job.device_id}: {t(`wazuh_rollout.job_${job.action}`)}</li>
+								<li>
+									{job.device_name || job.device_id}: {t(
+										`wazuh_rollout.job_${job.action}`
+									)}{#if job.reason === 'policy'}.
+										{t('wazuh_rollout.code_policy')}{/if}
+								</li>
 							{/each}
 						</ul>
 					{/if}
