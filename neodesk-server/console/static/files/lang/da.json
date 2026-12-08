@@ -11957,6 +11957,13 @@
     "wazuh_agent_managed_already": "NeoDesk administrerer allerede denne Wazuh-agent.",
     "wazuh_agent_none_linked": "Ingen Wazuh-agent fra denne forbindelse er knyttet til enheden. Knyt agenten først.",
     "wazuh_agent_not_reported": "Enheden melder ikke den tilknyttede Wazuh-agent som installeret. Vent på dens næste rapport, og prøv igen.",
+    "wazuh_whole_manager_server_only": "Kun en administrator af hele serveren bestemmer, at en Wazuh kun betjener én organisation.",
+    "wazuh_agent_group_server_only": "En organisations forbindelse læser organisationens egen agentgruppe. Kun en administrator af hele serveren angiver en anden.",
+    "wazuh_manager_shared": "En anden forbindelse læser denne Wazuh-manager. Det, der ændrer den for alle, som indholdspakken, er for en administrator af hele serveren.",
+    "wazuh_pack_server_only": "Flere organisationer kan dele denne Wazuh: en administrator af hele serveren installerer dens indholdspakke.",
+    "wazuh_indexer_server_only": "Indexeren i en Wazuh, som flere organisationer kan dele, kan ikke holde dem adskilt: kun en administrator af hele serveren giver denne forbindelse et indexer-login.",
+    "wazuh_event_mode_server_only": "At sende hændelser via API'et i en Wazuh, som flere organisationer kan dele, er for en administrator af hele serveren. Vælg filtilstand.",
+    "wazuh_pack_elsewhere": "Indholdspakken på denne Wazuh-manager er installeret via en anden forbindelse. Den ændrer manageren for alle forbindelser, så kun den forbindelse installerer, opdaterer eller fjerner den.",
     "wazuh_agents_sync_off": "Installation, overtagelse og opgradering af Wazuh-agenter kræver forbindelsens synkronisering af agenter. Slå den til først.",
     "wazuh_sca_policy_none": "NeoDesk har ingen klientpolitik til dette system og produkt, eller denne installations ID-server og nøgle kendes ikke.",
     "wazuh_agent_registration_pending": "NeoDesk er stadig ved at fjerne sin tidligere registrering af denne enhed i Wazuh. Prøv igen om et minut; bliver det ved, så slet den agent i Wazuh, der er opkaldt efter denne enhed."

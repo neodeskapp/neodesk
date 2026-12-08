@@ -11957,6 +11957,13 @@
     "wazuh_agent_managed_already": "NeoDesk đã quản lý agent Wazuh này.",
     "wazuh_agent_none_linked": "Không có agent Wazuh nào của kết nối này được liên kết với thiết bị. Hãy liên kết agent trước.",
     "wazuh_agent_not_reported": "Thiết bị không báo cáo agent Wazuh đã liên kết là đã cài đặt. Hãy chờ báo cáo tiếp theo, rồi thử lại.",
+    "wazuh_whole_manager_server_only": "Chỉ quản trị viên của toàn bộ máy chủ mới quyết định một Wazuh chỉ phục vụ một tổ chức.",
+    "wazuh_agent_group_server_only": "Kết nối của một tổ chức đọc nhóm tác tử của chính tổ chức đó. Chỉ quản trị viên của toàn bộ máy chủ mới chỉ định nhóm khác.",
+    "wazuh_manager_shared": "Một kết nối khác đang đọc trình quản lý Wazuh này. Những gì thay đổi nó cho mọi người, như gói nội dung, là việc của quản trị viên toàn bộ máy chủ.",
+    "wazuh_pack_server_only": "Nhiều tổ chức có thể dùng chung Wazuh này: gói nội dung do quản trị viên của toàn bộ máy chủ cài đặt.",
+    "wazuh_indexer_server_only": "Bộ lập chỉ mục của một Wazuh mà nhiều tổ chức có thể dùng chung không tách biệt được họ: chỉ quản trị viên của toàn bộ máy chủ mới cấp cho kết nối này thông tin đăng nhập bộ lập chỉ mục.",
+    "wazuh_event_mode_server_only": "Gửi sự kiện qua API của một Wazuh mà nhiều tổ chức có thể dùng chung là việc của quản trị viên toàn bộ máy chủ. Hãy chọn chế độ tệp.",
+    "wazuh_pack_elsewhere": "Gói nội dung trên trình quản lý Wazuh này được cài qua một kết nối khác. Gói thay đổi trình quản lý cho mọi kết nối, nên chỉ kết nối đó cài đặt, cập nhật hoặc gỡ bỏ nó.",
     "wazuh_agents_sync_off": "Việc cài, tiếp quản và nâng cấp agent Wazuh cần đồng bộ agent của kết nối. Hãy bật nó trước.",
     "wazuh_sca_policy_none": "NeoDesk không có chính sách máy khách cho hệ thống và sản phẩm này, hoặc chưa biết máy chủ ID và khóa của bản cài đặt này.",
     "wazuh_agent_registration_pending": "NeoDesk vẫn đang xóa bản đăng ký trước đó của thiết bị này trong Wazuh. Hãy thử lại sau một phút; nếu vẫn vậy, hãy xóa trong Wazuh agent mang tên thiết bị này."

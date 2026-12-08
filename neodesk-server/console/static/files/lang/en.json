@@ -11951,6 +11951,13 @@
         "wazuh_agent_managed_already": "NeoDesk manages this Wazuh agent already.",
         "wazuh_agent_none_linked": "No Wazuh agent of this connection is linked to the device. Link the agent first.",
         "wazuh_agent_not_reported": "The device doesn't report the linked Wazuh agent as installed. Wait for its next report, then try again.",
+        "wazuh_whole_manager_server_only": "Only an administrator of the whole server decides that a Wazuh serves one organization only.",
+        "wazuh_agent_group_server_only": "An organization's connection reads its organization's own agent group. Only an administrator of the whole server names another one.",
+        "wazuh_manager_shared": "Another connection reads this Wazuh manager. What changes it for everyone, like the content pack, is for an administrator of the whole server.",
+        "wazuh_pack_server_only": "Several organizations may share this Wazuh: an administrator of the whole server installs its content pack.",
+        "wazuh_indexer_server_only": "The indexer of a Wazuh that several organizations may share can't keep them apart: only an administrator of the whole server gives this connection an indexer login.",
+        "wazuh_event_mode_server_only": "Sending events through the API of a Wazuh that several organizations may share is for an administrator of the whole server. Choose the file mode.",
+        "wazuh_pack_elsewhere": "The content pack on this Wazuh manager is installed through another connection. It changes the manager for every connection on it, so only that connection installs, updates or removes it.",
         "wazuh_agents_sync_off": "Installing, taking over and upgrading Wazuh agents needs the connection's agent sync. Switch it on first.",
         "wazuh_sca_policy_none": "NeoDesk has no client policy for this system and product, or this installation's ID server and key aren't known.",
         "wazuh_agent_registration_pending": "NeoDesk is still removing its earlier registration of this device in Wazuh. Try again in a minute; if this stays, delete the agent named after this device in Wazuh."

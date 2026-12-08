@@ -11957,6 +11957,13 @@
     "wazuh_agent_managed_already": "NeoDesk bu Wazuh ajanını zaten yönetiyor.",
     "wazuh_agent_none_linked": "Bu bağlantının hiçbir Wazuh ajanı cihaza bağlı değil. Önce ajanı bağlayın.",
     "wazuh_agent_not_reported": "Cihaz, bağlı Wazuh ajanını kurulu olarak bildirmiyor. Bir sonraki raporunu bekleyin, sonra yeniden deneyin.",
+    "wazuh_whole_manager_server_only": "Bir Wazuh'un yalnızca tek bir kuruluşa hizmet ettiğine yalnızca tüm sunucunun yöneticisi karar verir.",
+    "wazuh_agent_group_server_only": "Bir kuruluşun bağlantısı kendi kuruluşunun ajan grubunu okur. Başka bir grubu yalnızca tüm sunucunun yöneticisi belirler.",
+    "wazuh_manager_shared": "Bu Wazuh yöneticisini başka bir bağlantı da okuyor. İçerik paketi gibi onu herkes için değiştiren işler tüm sunucunun yöneticisine aittir.",
+    "wazuh_pack_server_only": "Bu Wazuh'u birden çok kuruluş paylaşabilir: içerik paketini tüm sunucunun yöneticisi kurar.",
+    "wazuh_indexer_server_only": "Birden çok kuruluşun paylaşabildiği bir Wazuh'un dizinleyicisi onları ayıramaz: bu bağlantıya dizinleyici oturumunu yalnızca tüm sunucunun yöneticisi verir.",
+    "wazuh_event_mode_server_only": "Birden çok kuruluşun paylaşabildiği bir Wazuh'un API'si üzerinden olay göndermek tüm sunucunun yöneticisine aittir. Dosya modunu seç.",
+    "wazuh_pack_elsewhere": "Bu Wazuh yöneticisindeki içerik paketi başka bir bağlantıyla kuruldu. Paket yöneticiyi oradaki her bağlantı için değiştirir, bu yüzden onu yalnızca o bağlantı kurar, günceller veya kaldırır.",
     "wazuh_agents_sync_off": "Wazuh ajanlarını kurmak, yönetimini devralmak ve yükseltmek bağlantının ajan eşitlemesini gerektirir. Önce onu açın.",
     "wazuh_sca_policy_none": "NeoDesk'in bu sistem ve ürün için bir istemci ilkesi yok ya da bu kurulumun kimlik sunucusu ve anahtarı bilinmiyor.",
     "wazuh_agent_registration_pending": "NeoDesk bu cihazın Wazuh'taki önceki kaydını hâlâ kaldırıyor. Bir dakika sonra yeniden deneyin; böyle kalırsa Wazuh'ta bu cihazın adını taşıyan ajanı silin."

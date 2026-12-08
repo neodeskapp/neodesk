@@ -11957,6 +11957,13 @@
     "wazuh_agent_managed_already": "A NeoDesk már kezeli ezt a Wazuh-ügynököt.",
     "wazuh_agent_none_linked": "Ehhez az eszközhöz nincs ennek a kapcsolatnak Wazuh-ügynöke társítva. Előbb társítsd az ügynököt.",
     "wazuh_agent_not_reported": "Az eszköz nem jelzi telepítettként a társított Wazuh-ügynököt. Várd meg a következő jelentését, aztán próbáld újra.",
+    "wazuh_whole_manager_server_only": "Csak a teljes szerver rendszergazdája dönthet úgy, hogy egy Wazuh csak egy szervezetet szolgál ki.",
+    "wazuh_agent_group_server_only": "Egy szervezet kapcsolata a saját szervezete ügynökcsoportját olvassa. Másik csoportot csak a teljes szerver rendszergazdája adhat meg.",
+    "wazuh_manager_shared": "Ezt a Wazuh-kezelőt egy másik kapcsolat is olvassa. Ami mindenkinek megváltoztatja, például a tartalomcsomag, a teljes szerver rendszergazdájára tartozik.",
+    "wazuh_pack_server_only": "Ezt a Wazuht több szervezet is használhatja: a tartalomcsomagját a teljes szerver rendszergazdája telepíti.",
+    "wazuh_indexer_server_only": "Egy több szervezet által használt Wazuh indexelője nem tudja őket elválasztani: ennek a kapcsolatnak indexelő-bejelentkezést csak a teljes szerver rendszergazdája adhat.",
+    "wazuh_event_mode_server_only": "Események küldése egy több szervezet által használt Wazuh API-ján keresztül a teljes szerver rendszergazdájára tartozik. Válaszd a fájl módot.",
+    "wazuh_pack_elsewhere": "Ezen a Wazuh-kezelőn a tartalomcsomag egy másik kapcsolaton keresztül van telepítve. Minden kapcsolat számára megváltoztatja a kezelőt, ezért csak az a kapcsolat telepíti, frissíti vagy távolítja el.",
     "wazuh_agents_sync_off": "A Wazuh-ügynökök telepítéséhez, átvételéhez és frissítéséhez kell a kapcsolat ügynök-szinkronizálása. Előbb kapcsold be.",
     "wazuh_sca_policy_none": "A NeoDesknek nincs kliens-szabályzata ehhez a rendszerhez és termékhez, vagy nem ismert ennek a telepítésnek az azonosítószervere és kulcsa.",
     "wazuh_agent_registration_pending": "A NeoDesk még törli az eszköz korábbi regisztrációját a Wazuhban. Próbáld újra egy perc múlva; ha így marad, töröld a Wazuhban az eszközről elnevezett ügynököt."

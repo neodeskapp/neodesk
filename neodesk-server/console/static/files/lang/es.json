@@ -11951,6 +11951,13 @@
     "wazuh_agent_managed_already": "NeoDesk ya administra este agente de Wazuh.",
     "wazuh_agent_none_linked": "Ningún agente de Wazuh de esta conexión está vinculado al dispositivo. Vincula primero el agente.",
     "wazuh_agent_not_reported": "El dispositivo no informa de que el agente de Wazuh vinculado esté instalado. Espera a su próximo informe y vuelve a intentarlo.",
+    "wazuh_whole_manager_server_only": "Solo un administrador de todo el servidor decide que un Wazuh sirve a una sola organización.",
+    "wazuh_agent_group_server_only": "La conexión de una organización lee el grupo de agentes de su propia organización. Solo un administrador de todo el servidor indica otro.",
+    "wazuh_manager_shared": "Otra conexión lee este gestor de Wazuh. Lo que lo cambia para todos, como el paquete de contenido, corresponde a un administrador de todo el servidor.",
+    "wazuh_pack_server_only": "Varias organizaciones pueden compartir este Wazuh: su paquete de contenido lo instala un administrador de todo el servidor.",
+    "wazuh_indexer_server_only": "El indexador de un Wazuh que varias organizaciones pueden compartir no las separa: solo un administrador de todo el servidor da a esta conexión un inicio de sesión del indexador.",
+    "wazuh_event_mode_server_only": "Enviar eventos por la API de un Wazuh que varias organizaciones pueden compartir corresponde a un administrador de todo el servidor. Elige el modo de archivo.",
+    "wazuh_pack_elsewhere": "El paquete de contenido de este gestor de Wazuh está instalado mediante otra conexión. Cambia el gestor para todas sus conexiones, así que solo esa conexión lo instala, actualiza o quita.",
     "wazuh_agents_sync_off": "Instalar, asumir y actualizar agentes de Wazuh necesita la sincronización de agentes de la conexión. Actívala primero.",
     "wazuh_sca_policy_none": "NeoDesk no tiene una política de cliente para este sistema y producto, o no se conocen el servidor de ID y la clave de esta instalación.",
     "wazuh_agent_registration_pending": "NeoDesk todavía está quitando su registro anterior de este dispositivo en Wazuh. Inténtalo de nuevo en un minuto; si sigue así, borra en Wazuh el agente con el nombre de este dispositivo."

@@ -11951,6 +11951,13 @@
     "wazuh_agent_managed_already": "NeoDesk beheert deze Wazuh-agent al.",
     "wazuh_agent_none_linked": "Er is geen Wazuh-agent van deze verbinding aan het apparaat gekoppeld. Koppel eerst de agent.",
     "wazuh_agent_not_reported": "Het apparaat meldt de gekoppelde Wazuh-agent niet als geïnstalleerd. Wacht op de volgende melding en probeer het dan opnieuw.",
+    "wazuh_whole_manager_server_only": "Alleen een beheerder van de hele server bepaalt dat een Wazuh maar één organisatie bedient.",
+    "wazuh_agent_group_server_only": "De verbinding van een organisatie leest de eigen agentgroep van die organisatie. Alleen een beheerder van de hele server geeft een andere op.",
+    "wazuh_manager_shared": "Een andere verbinding leest deze Wazuh-manager. Wat hem voor iedereen verandert, zoals het inhoudspakket, is voor een beheerder van de hele server.",
+    "wazuh_pack_server_only": "Meerdere organisaties kunnen deze Wazuh delen: het inhoudspakket wordt geïnstalleerd door een beheerder van de hele server.",
+    "wazuh_indexer_server_only": "De indexer van een Wazuh die meerdere organisaties kunnen delen, houdt ze niet uit elkaar: alleen een beheerder van de hele server geeft deze verbinding een indexer-login.",
+    "wazuh_event_mode_server_only": "Gebeurtenissen versturen via de API van een Wazuh die meerdere organisaties kunnen delen, is voor een beheerder van de hele server. Kies de bestandsmodus.",
+    "wazuh_pack_elsewhere": "Het inhoudspakket op deze Wazuh-manager is via een andere verbinding geïnstalleerd. Het verandert de manager voor elke verbinding erop, dus alleen die verbinding installeert, werkt het bij of verwijdert het.",
     "wazuh_agents_sync_off": "Wazuh-agents installeren, overnemen en bijwerken heeft de synchronisatie van agents van de verbinding nodig. Zet die eerst aan.",
     "wazuh_sca_policy_none": "NeoDesk heeft geen clientbeleid voor dit systeem en product, of de ID-server en sleutel van deze installatie zijn niet bekend.",
     "wazuh_agent_registration_pending": "NeoDesk is zijn eerdere registratie van dit apparaat in Wazuh nog aan het verwijderen. Probeer het over een minuut opnieuw; blijft dit zo, verwijder dan in Wazuh de agent met de naam van dit apparaat."

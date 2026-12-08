@@ -11955,6 +11955,13 @@
     "wazuh_agent_managed_already": "NeoDesk 已在管理此 Wazuh 代理程式。",
     "wazuh_agent_none_linked": "此連線沒有任何 Wazuh 代理程式連結到該裝置。請先連結代理程式。",
     "wazuh_agent_not_reported": "裝置未回報已連結的 Wazuh 代理程式已安裝。請等候下一次回報後再試。",
+    "wazuh_whole_manager_server_only": "只有整個伺服器的管理員才能決定某個 Wazuh 只服務一個組織。",
+    "wazuh_agent_group_server_only": "組織的連線讀取該組織自己的代理程式群組。只有整個伺服器的管理員才能指定其他群組。",
+    "wazuh_manager_shared": "另一個連線也讀取這個 Wazuh 管理器。會為所有人變更它的事，例如內容套件，由整個伺服器的管理員處理。",
+    "wazuh_pack_server_only": "多個組織可能共用這個 Wazuh：其內容套件由整個伺服器的管理員安裝。",
+    "wazuh_indexer_server_only": "多個組織可能共用的 Wazuh，其索引器無法區分各組織：只有整個伺服器的管理員才能為這個連線提供索引器登入。",
+    "wazuh_event_mode_server_only": "透過多個組織可能共用的 Wazuh 的 API 傳送事件，由整個伺服器的管理員處理。請選擇檔案模式。",
+    "wazuh_pack_elsewhere": "這個 Wazuh 管理器上的內容套件是透過另一個連線安裝的。它會為所有連線變更管理器，因此只有該連線能安裝、更新或移除它。",
     "wazuh_agents_sync_off": "安裝、接管和升級 Wazuh 代理程式需要此連線的代理程式同步。請先開啟。",
     "wazuh_sca_policy_none": "NeoDesk 沒有適用於此系統與產品的用戶端原則，或不知道此安裝的 ID 伺服器與金鑰。",
     "wazuh_agent_registration_pending": "NeoDesk 仍在移除此裝置先前在 Wazuh 中的註冊。請一分鐘後再試；若持續如此，請在 Wazuh 中刪除以此裝置命名的代理程式。"

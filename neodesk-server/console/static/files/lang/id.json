@@ -11957,6 +11957,13 @@
     "wazuh_agent_managed_already": "NeoDesk sudah mengelola agen Wazuh ini.",
     "wazuh_agent_none_linked": "Tidak ada agen Wazuh dari koneksi ini yang ditautkan ke perangkat. Tautkan agen terlebih dahulu.",
     "wazuh_agent_not_reported": "Perangkat tidak melaporkan agen Wazuh yang ditautkan sebagai terpasang. Tunggu laporan berikutnya, lalu coba lagi.",
+    "wazuh_whole_manager_server_only": "Hanya administrator seluruh server yang menentukan bahwa sebuah Wazuh hanya melayani satu organisasi.",
+    "wazuh_agent_group_server_only": "Koneksi organisasi membaca grup agen milik organisasinya sendiri. Hanya administrator seluruh server yang menentukan grup lain.",
+    "wazuh_manager_shared": "Koneksi lain membaca manajer Wazuh ini. Hal yang mengubahnya untuk semua, seperti paket konten, adalah urusan administrator seluruh server.",
+    "wazuh_pack_server_only": "Beberapa organisasi mungkin berbagi Wazuh ini: paket kontennya dipasang oleh administrator seluruh server.",
+    "wazuh_indexer_server_only": "Indexer dari Wazuh yang mungkin dipakai bersama beberapa organisasi tidak bisa memisahkan mereka: hanya administrator seluruh server yang memberi koneksi ini login indexer.",
+    "wazuh_event_mode_server_only": "Mengirim peristiwa lewat API Wazuh yang mungkin dipakai bersama beberapa organisasi adalah urusan administrator seluruh server. Pilih mode berkas.",
+    "wazuh_pack_elsewhere": "Paket konten di manajer Wazuh ini dipasang melalui koneksi lain. Paket itu mengubah manajer untuk setiap koneksinya, jadi hanya koneksi itu yang memasang, memperbarui, atau menghapusnya.",
     "wazuh_agents_sync_off": "Memasang, mengambil alih, dan meningkatkan agen Wazuh memerlukan sinkronisasi agen pada koneksi. Aktifkan terlebih dahulu.",
     "wazuh_sca_policy_none": "NeoDesk tidak punya kebijakan klien untuk sistem dan produk ini, atau server ID dan kunci instalasi ini tidak diketahui.",
     "wazuh_agent_registration_pending": "NeoDesk masih menghapus pendaftaran sebelumnya untuk perangkat ini di Wazuh. Coba lagi dalam satu menit; jika tetap begini, hapus agen bernama perangkat ini di Wazuh."
