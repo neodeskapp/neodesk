@@ -813,7 +813,7 @@ func (h *handlers) keepFields(w http.ResponseWriter, r *http.Request) {
 	if len(in.Release) > 0 {
 		message += "; no longer keeps " + strings.Join(in.Release, ", ") + " and cleared their values"
 	}
-	_ = h.d.LogAction(r, "wazuh_fields_kept", message)
+	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_fields_kept", message)
 	kit.OK(w, r, v)
 }
 
@@ -831,7 +831,7 @@ func (h *handlers) releaseFields(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if n > 0 {
-		_ = h.d.LogAction(r, "wazuh_fields_released", core.Label(c)+": no longer keeps the device fields "+fieldKeys(before)+"; their values were cleared")
+		_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_fields_released", core.Label(c)+": no longer keeps the device fields "+fieldKeys(before)+"; their values were cleared")
 	}
 	v, err := s.Fields(r.Context(), c.ID)
 	if h.refused(w, r, err) {

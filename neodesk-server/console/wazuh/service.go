@@ -16,6 +16,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
@@ -1125,7 +1126,7 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 				if names := c.Owned.Names(); len(names) > 0 {
 					details += "; left in Wazuh: " + strings.Join(names, ", ")
 				}
-				s.o.Audit(ctx, "wazuh_connection_deleted", details)
+				s.o.Audit(auditlog.WithRefs(ctx, "", c.OrgID), "wazuh_connection_deleted", details)
 			}
 		}
 	}

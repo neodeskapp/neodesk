@@ -178,7 +178,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(r, "wazuh_connection_created", core.Label(c))
+	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_connection_created", core.Label(c))
 	kit.OK(w, r, s.ViewOf(r.Context(), c))
 }
 
@@ -336,7 +336,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if len(changes) > 0 {
-		_ = h.d.LogAction(r, "wazuh_connection_changed", core.Label(after)+": "+strings.Join(changes, ", "))
+		_ = h.d.LogAction(withRefs(r, "", after.OrgID), "wazuh_connection_changed", core.Label(after)+": "+strings.Join(changes, ", "))
 	}
 	kit.OK(w, r, s.ViewOf(r.Context(), after))
 }
@@ -364,9 +364,9 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 	}
 	if res.Deleted == "" {
 		// The connection stays: removing its objects from Wazuh failed
-		_ = h.d.LogAction(r, "wazuh_connection_changed", details+"; not deleted: "+res.Error)
+		_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_connection_changed", details+"; not deleted: "+res.Error)
 	} else {
-		_ = h.d.LogAction(r, "wazuh_connection_deleted", details)
+		_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_connection_deleted", details)
 	}
 	kit.OK(w, r, res)
 }
@@ -401,7 +401,7 @@ func (h *handlers) test(w http.ResponseWriter, r *http.Request) {
 	if !res.Stored {
 		outcome += ", not stored: the connection changed meanwhile"
 	}
-	_ = h.d.LogAction(r, "wazuh_connection_tested", core.Label(c)+": "+outcome)
+	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_connection_tested", core.Label(c)+": "+outcome)
 	kit.OK(w, r, res)
 }
 
@@ -438,7 +438,7 @@ func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 	if done := append(doneNames(res.Steps, "created"), doneNames(res.Steps, "updated")...); len(done) > 0 {
 		details += "; made or changed: " + strings.Join(done, ", ")
 	}
-	_ = h.d.LogAction(r, "wazuh_connection_set_up", details)
+	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_connection_set_up", details)
 	kit.OK(w, r, res)
 }
 

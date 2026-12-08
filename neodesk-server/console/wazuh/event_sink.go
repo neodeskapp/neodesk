@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/encode"
 )
 
@@ -74,7 +75,7 @@ func (k *eventSink) Targets(ctx context.Context, ev integrations.Event) ([]strin
 	}
 	var out []string
 	for _, c := range candidates {
-		if c.scope == ScopeOrganization && (integrations.IsAuditType(ev.Type) || s.orgMissing(ctx, &Connection{Scope: c.scope, OrgID: c.org})) {
+		if c.scope == ScopeOrganization && (!OrganizationReceives(ev) || s.orgMissing(ctx, &Connection{Scope: c.scope, OrgID: c.org})) {
 			continue
 		}
 		st, err := readEventSettings(c.raw)
@@ -177,7 +178,7 @@ func (k *eventSink) send(ctx context.Context, c *Connection, st EventSettings, e
 			}
 			break
 		}
-		if c.Scope == ScopeOrganization && (ev.OrganizationID != c.OrgID || integrations.IsAuditType(ev.Type)) {
+		if c.Scope == ScopeOrganization && (ev.OrganizationID != c.OrgID || !OrganizationReceives(ev)) {
 			if len(lines) == 0 {
 				return []integrations.Attempt{{Skipped: true, Err: "the event is outside this connection's scope"}}
 			}
@@ -400,4 +401,37 @@ func (s *Service) eventAPIError(err error) integrations.Attempt {
 		return integrations.Attempt{Status: req.Status, Err: req.Error(), RetryAfter: max(0, req.RetryAt.Sub(s.o.Now()))}
 	}
 	return integrations.Attempt{Err: "NeoDesk could not submit events to Wazuh"}
+}
+
+// OrganizationReceives reports whether an organization's event target may
+// get the event once it names the organization: an audit entry or event
+// whose catalogue row is not server-wide (catalogue.Row.ServerWide).
+// Sign-ins are the accounts', never an organization's.
+func OrganizationReceives(ev integrations.Event) bool {
+	switch {
+	case ev.OrganizationID == "":
+		return false
+	case ev.Type == integrations.AuditEntry:
+		return !catalogue.ServerWideOf(catalogue.AuditAction, auditActionOf(ev))
+	case integrations.IsAuditType(ev.Type):
+		return false
+	}
+	return !catalogue.ServerWideOf(catalogue.Event, string(ev.Type))
+}
+
+// auditActionOf is the action of an audit entry's event, as made or as
+// read back from the queue.
+func auditActionOf(ev integrations.Event) string {
+	switch a := ev.Data["audit"].(type) {
+	case integrations.AuditData:
+		return a.Action
+	case *integrations.AuditData:
+		if a != nil {
+			return a.Action
+		}
+	case map[string]any:
+		action, _ := a["action"].(string)
+		return action
+	}
+	return ""
 }

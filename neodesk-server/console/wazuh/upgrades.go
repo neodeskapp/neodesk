@@ -221,7 +221,7 @@ func (s *Service) upgradeAgents(ctx context.Context, c *Connection, cl Client, v
 			if len(took) < len(batch) {
 				details += fmt.Sprintf("; %d refused", len(batch)-len(took))
 			}
-			s.o.Audit(ctx, "wazuh_agent_upgrade_requested", details)
+			s.o.Audit(auditlog.WithRefs(ctx, "", c.OrgID), "wazuh_agent_upgrade_requested", details)
 		}
 	}
 	return failed, nil

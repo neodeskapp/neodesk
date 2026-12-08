@@ -501,6 +501,14 @@ func TestOrganizationsSeeOnlyTheirOwnWazuh(t *testing.T) {
 					t.Errorf("%s suggests %+v", conn, suggestions.Suggestions)
 				}
 			}
+			// What Acme's admin does on Acme's connection is Acme's in the
+			// audit log
+			data(t, o.adminA.Do("PATCH", base+"/"+o.a, `{"min_level":8}`), nil)
+			var org string
+			if err := o.w.DB.QueryRow(context.Background(), `SELECT COALESCE(r.org_id, '') FROM audit_log l LEFT JOIN audit_refs r ON r.seq = l.chain_seq
+				WHERE l.action = 'wazuh_connection_changed' ORDER BY l.id DESC LIMIT 1`).Scan(&org); err != nil || org != "acme" {
+				t.Errorf("Acme's change is in the audit log for %q (%v)", org, err)
+			}
 			// Globex's admin reads its own, by id
 			for _, path := range []string{base + "/" + o.b, base + "/" + o.b + "/agents/" + agentB, base + "/" + o.b + "/rollout"} {
 				if res := o.adminB.Do("GET", path, ""); res.Status != http.StatusOK {

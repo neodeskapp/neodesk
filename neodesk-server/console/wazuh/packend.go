@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
@@ -196,7 +197,7 @@ func (s *Service) audited(ctx context.Context, run string) bool {
 func (r *packRun) auditAs(action, details string) error {
 	ctx, cancel := context.WithTimeout(r.alive, 30*time.Second)
 	defer cancel()
-	return r.s.o.AuditAs(ctx, r.rec.Actor, action, details)
+	return r.s.o.AuditAs(auditlog.WithRefs(ctx, "", r.c.OrgID), r.rec.Actor, action, details)
 }
 
 // view is the run as its audit entry and the status tell it, with the
