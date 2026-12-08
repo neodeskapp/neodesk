@@ -77,8 +77,10 @@ func DeviceEvents() DeviceFile {
 // as \x{3e} for the rule file's XML) when there is one. The
 // device rows take no line from elsewhere: a local user can put a JSON
 // line in syslog (logger -t neodesk) or in another file an agent reads,
-// but only an administrator can write this file.
-const DeviceAuditLocation = `(?:^|-\x{3e})(?:/var/lib/neodesk-audit/|/Library/Logs/NeoDesk Audit/|[A-Za-z]:\\Program Files\\NeoDesk Audit\\)device-audit\.json\z`
+// but only an administrator can write this file. Windows takes a path in
+// any case and with either separator, so the Windows part does too: an
+// agent configured by hand with c:/program files/... names the same file.
+const DeviceAuditLocation = `(?:^|-\x{3e})(?:(?:/var/lib/neodesk-audit/|/Library/Logs/NeoDesk Audit/)device-audit\.json|(?i:[a-z]:[\\/]program files[\\/]neodesk audit[\\/]device-audit\.json))\z`
 
 // DeviceAuditPath is the file's path on Linux, where the content job's
 // manager reads it.

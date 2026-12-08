@@ -116,14 +116,20 @@ func TestEveryDeviceRowTakesOnlyTheAuditFile(t *testing.T) {
 	}
 	location := regexp.MustCompile(catalogue.DeviceAuditLocation)
 	for _, good := range []string{catalogue.DeviceAuditPath, `C:\Program Files\NeoDesk Audit\device-audit.json`,
-		"/Library/Logs/NeoDesk Audit/device-audit.json", "[001] (pc-01) any->/var/lib/neodesk-audit/device-audit.json"} {
+		"/Library/Logs/NeoDesk Audit/device-audit.json", "[001] (pc-01) any->/var/lib/neodesk-audit/device-audit.json",
+		// Windows paths in any case and with either separator name the same file
+		`c:\program files\neodesk audit\device-audit.json`, "C:/Program Files/NeoDesk Audit/device-audit.json",
+		`d:/PROGRAM FILES\NeoDesk Audit/Device-Audit.JSON`, `[002] (pc-02) any->c:/program files/neodesk audit/device-audit.json`} {
 		if !location.MatchString(good) {
 			t.Errorf("the device rows refuse lines from %s", good)
 		}
 	}
 	for _, bad := range []string{"/var/log/otherapp/app.json", "/var/log/syslog", "journald", "198.51.100.10",
 		"/home/alice/var/lib/neodesk-audit/device-audit.json", "/var/lib/neodesk-audit/device-audit.json.1",
-		"/var/lib/neodesk-audit/device-audit.json/x", `C:\Users\alice\NeoDesk Audit\device-audit.json`} {
+		"/var/lib/neodesk-audit/device-audit.json/x", `C:\Users\alice\NeoDesk Audit\device-audit.json`,
+		`C:\Users\Public\NeoDesk Audit\device-audit.json`, "c:/program files/neodesk audit/device-audit.json.1",
+		"/VAR/LIB/NEODESK-AUDIT/device-audit.json", "/library/logs/neodesk audit/device-audit.json",
+		`c:\program files\neodesk audit\x\device-audit.json`} {
 		if location.MatchString(bad) {
 			t.Errorf("the device rows take lines from %s", bad)
 		}
