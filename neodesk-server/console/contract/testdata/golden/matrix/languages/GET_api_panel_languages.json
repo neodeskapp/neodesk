@@ -4,7 +4,7 @@
   "method": "GET",
   "path": "/api/panel/languages"
  },
- "recordings": 2,
+ "recordings": 1,
  "answers": [
   {
    "roles": [
