@@ -1023,3 +1023,31 @@ func (s *Service) Relink(ctx context.Context, connID string) (*SyncResult, error
 	res := &SyncResult{ConnectionID: connID}
 	return res, s.relink(ctx, c, nil, s.o.Now().UnixMilli(), res)
 }
+
+// OrgOfDevice is a device's organization as the console reads it (the
+// first of org_devices), "" for a device of no organization or a console
+// without organizations.
+func (s *Service) OrgOfDevice(ctx context.Context, id string) string {
+	var org string
+	if s.o.DB.QueryRow(ctx, `SELECT COALESCE(MIN(org_id), '') FROM org_devices WHERE device_id = ?`, id).Scan(&org) != nil {
+		return ""
+	}
+	return org
+}
+
+// OrgsOfDevices is OrgOfDevice of every device that has an organization.
+func (s *Service) OrgsOfDevices(ctx context.Context) map[string]string {
+	out := map[string]string{}
+	rows, err := s.o.DB.Query(ctx, `SELECT device_id, MIN(org_id) FROM org_devices GROUP BY device_id`)
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, org string
+		if rows.Scan(&id, &org) == nil {
+			out[id] = org
+		}
+	}
+	return out
+}

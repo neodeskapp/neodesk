@@ -1,0 +1,520 @@
+package wazuh_test
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
+)
+
+// The organizations of the proof and their devices: each has one, and
+// one device is in no organization.
+const (
+	acmeDevice   = "111111111"
+	globexDevice = "222222222"
+	looseDevice  = "333333333"
+)
+
+// fakeAgent is an agent of a fake manager.
+type fakeAgent struct {
+	ID, Name, Group string
+}
+
+// fakeManager is a Wazuh API that answers the recorded answers of
+// testdata/v4 and lists its own agents, by group when asked.
+func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
+	t.Helper()
+	recorded := map[string]string{
+		"POST /security/user/authenticate": "authenticate",
+		"GET /":                            "root",
+		"GET /cluster/status":              "cluster_status",
+		"GET /security/users/me/policies":  "me_policies",
+	}
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodGet && r.URL.Path == "/agents" {
+			group := r.URL.Query().Get("group")
+			items := []map[string]any{}
+			for _, a := range agents {
+				if group != "" && a.Group != group {
+					continue
+				}
+				item := map[string]any{"id": a.ID, "name": a.Name, "status": "active", "version": "Wazuh v4.14.11", "ip": "10.0.0." + a.ID[2:],
+					"registerIP": "any", "node_name": "node01", "dateAdd": "2026-12-06T05:49:44+00:00", "lastKeepAlive": "2026-12-08T05:56:27+00:00",
+					"group_config_status": "synced", "os": map[string]string{"name": "Ubuntu", "platform": "ubuntu", "version": "24.04", "arch": "x86_64"}}
+				if a.Group != "" {
+					item["group"] = []string{a.Group}
+				}
+				items = append(items, item)
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"affected_items": items, "total_affected_items": len(items),
+				"total_failed_items": 0, "failed_items": []any{}}, "message": "ok", "error": 0})
+			return
+		}
+		if r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/config/agent/labels") {
+			_, _ = w.Write([]byte(`{"data":{"labels":[]},"error":0}`))
+			return
+		}
+		name := recorded[r.Method+" "+r.URL.Path]
+		raw, err := os.ReadFile(filepath.Join("..", "..", "wazuh", "testdata", "v4", name+".json"))
+		if name == "" || err != nil {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		var rec struct {
+			Status int             `json:"status"`
+			Body   json.RawMessage `json:"body"`
+		}
+		_ = json.Unmarshal(raw, &rec)
+		w.WriteHeader(rec.Status)
+		var text string
+		if json.Unmarshal(rec.Body, &text) == nil {
+			_, _ = w.Write([]byte(text))
+			return
+		}
+		_, _ = w.Write(rec.Body)
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// orgWorld is the proof's console: two organizations, a connection of
+// each, a device of each linked to its agent, and the stored rows of
+// every kind this build keeps. Acme's admin is e2e_operator, Globex's
+// e2e_viewer; both roles get every permission a Wazuh route asks for.
+type orgWorld struct {
+	w          *routetest.World
+	a, b       string // the connections of Acme and Globex
+	server     string // a connection of the server
+	deliveryB  string
+	shared     bool
+	adminA     *routetest.Agent
+	adminB     *routetest.Agent
+	superAdmin *routetest.Agent
+}
+
+// orgPermissions are the permissions the organizations' admins get.
+var orgPermissions = map[string]bool{auth.PermServerConfig: true, auth.PermDeviceSecurityView: true, auth.PermOrgManageDevices: true}
+
+func newOrgWorld(t *testing.T, shared bool) *orgWorld {
+	t.Helper()
+	api := routetest.NewAPI()
+	hosts := map[string]string{acmeDevice: "acme-pc", globexDevice: "globex-pc", looseDevice: "loose-pc"}
+	api.Fallback = func(c routetest.Call) routetest.Reply {
+		if c.Target == "/api/peers" || strings.HasPrefix(c.Target, "/api/peers?") {
+			var peers []string
+			for _, id := range []string{acmeDevice, globexDevice, looseDevice} {
+				peers = append(peers, `{"id":"`+id+`","hostname":"`+hosts[id]+`"}`)
+			}
+			return routetest.Reply{Status: 200, Body: `{"peers":[` + strings.Join(peers, ",") + `]}`}
+		}
+		if id, ok := strings.CutPrefix(c.Target, "/api/peers/"); ok {
+			if host, known := hosts[id]; known {
+				return routetest.Reply{Status: 200, Body: `{"id":"` + id + `","hostname":"` + host + `"}`}
+			}
+		}
+		return routetest.Reply{Status: 404, Body: `{"error":"not found"}`}
+	}
+	db := storetest.Prepare(t, storetest.SQLite(t), storetest.GoServerFirst)
+	roles := routetest.Overrides{"operator": orgPermissions, "viewer": orgPermissions}
+	w := routetest.New(t, routetest.Options{DB: db, API: api, Roles: roles})
+	w.Server.Deps().Integrations.UseGuard(&integrations.Guard{AllowLoopback: true})
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if _, err := db.Exec(context.Background(), q, args...); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	exec(`INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme'), ('globex', 'Globex', 'globex')`)
+	for id, host := range hosts {
+		exec(`INSERT INTO peers (id, hostname, ip, uuid) VALUES (?, ?, '', ?)`, id, host, "uuid-"+id)
+	}
+	exec(`INSERT INTO org_devices (org_id, device_id) VALUES ('acme', ?), ('globex', ?)`, acmeDevice, globexDevice)
+	exec(`INSERT INTO org_users (id, org_id, username, password_hash, role, server_user_id) VALUES
+		('u1', 'acme', 'e2e_operator', 'x', 'admin', 5), ('u2', 'globex', 'e2e_viewer', 'x', 'admin', 6)`)
+
+	o := &orgWorld{w: w, shared: shared, adminA: w.As("operator"), adminB: w.As("viewer"), superAdmin: w.As("super_admin")}
+	make := func(srv *httptest.Server, body map[string]any) string {
+		t.Helper()
+		body["api_url"], body["ca_certs"], body["api_user"], body["api_password"] = srv.URL, caOf(srv), "neodesk", "Api-Passw0rd."
+		body["sync"] = map[string]bool{"agents": true}
+		raw, _ := json.Marshal(body)
+		var made view
+		data(t, o.superAdmin.Do("POST", base, string(raw)), &made)
+		return made.ID
+	}
+	if shared {
+		// One manager for both, a group per organization, and an agent in
+		// neither group
+		srv := fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", "neodesk-acme"},
+			{"002", "globex-pc", "neodesk-globex"}, {"003", "loose-pc", "default"}})
+		o.a = make(srv, map[string]any{"name": "Acme Wazuh", "scope": "organization", "org_id": "acme", "agent_group": "neodesk-acme"})
+		o.b = make(srv, map[string]any{"name": "Globex Wazuh", "scope": "organization", "org_id": "globex", "agent_group": "neodesk-globex"})
+	} else {
+		// Two managers whose agent ids are the same
+		o.a = make(fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", ""}}),
+			map[string]any{"name": "Acme Wazuh", "scope": "organization", "org_id": "acme"})
+		o.b = make(fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "globex-pc", ""}}),
+			map[string]any{"name": "Globex Wazuh", "scope": "organization", "org_id": "globex"})
+	}
+	o.server = make(fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"005", "loose-pc", ""}}), map[string]any{"name": "Server Wazuh"})
+
+	link := func(conn, agent, device string) {
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/sync", "{}"), nil)
+		data(t, o.superAdmin.Do("PUT", base+"/"+conn+"/agents/"+agent+"/link", `{"device_id":"`+device+`"}`), nil)
+	}
+	agentB := "001"
+	if shared {
+		agentB = "002"
+	}
+	link(o.a, "001", acmeDevice)
+	link(o.b, agentB, globexDevice)
+	link(o.server, "005", looseDevice)
+
+	// Imported alerts: one on each linked device and one unlinked each
+	now := time.Now().Add(-time.Hour).UnixMilli()
+	for i, row := range []struct{ conn, agent, device string }{
+		{o.a, "001", acmeDevice}, {o.a, "001", ""}, {o.b, agentB, globexDevice}, {o.b, agentB, ""}, {o.server, "005", looseDevice},
+	} {
+		exec(`INSERT INTO wazuh_alerts (connection_id, manager, alert_id, time_ms, first_ms, last_ms, imported_ms, agent_id, device_id,
+			level, rule_id, alert_count, description) VALUES (?, 'wazuh-manager', ?, ?, ?, ?, ?, ?, ?, 12, '5710', 1, ?)`,
+			row.conn, fmt.Sprintf("1765000000.%d", i), now, now, now, now, row.agent, row.device, "alert of "+row.conn)
+	}
+	// Vulnerability counts of every linked agent
+	exec(`INSERT INTO wazuh_device_state (connection_id, agent_id, kind, row_key, device_id, device_key, org_id, inventory_gen,
+		attempt_ms, observed_ms, payload, critical_count, high_count)
+		SELECT a.connection_id, a.agent_id, 'vulnerabilities', a.row_key, a.device_id,
+			COALESCE(p.uuid, '') || '|' || COALESCE(CAST(p.created_at AS TEXT), ''), a.org_id, c.inventory_gen, 1, 1, '{}', 3, 1
+		FROM wazuh_agents a JOIN wazuh_connections c ON c.id = a.connection_id JOIN peers p ON p.id = a.device_id
+		WHERE a.device_id <> '' AND a.gone_ms = 0`)
+	exec(`UPDATE wazuh_connections SET sync_vulnerabilities = 1`)
+	// A rollout of each connection and a delivery of Globex's event target
+	for _, conn := range []string{o.a, o.b} {
+		data(t, o.superAdmin.Do("PATCH", base+"/"+conn+"/rollout", `{"version":"4.14.11"}`), nil)
+	}
+	exec(`UPDATE wazuh_rollouts SET state = 'running'`)
+	exec(`INSERT INTO wazuh_rollout_devices (connection_id, device_id, org_id, state) VALUES (?, ?, 'acme', 'missing'), (?, ?, 'globex', 'failed')`,
+		o.a, acmeDevice, o.b, globexDevice)
+	o.deliveryB = "dlv_globex"
+	exec(`INSERT INTO integration_deliveries (id, sink, target_id, event_id, event_type, status, created_ms, updated_ms)
+		VALUES (?, ?, ?, 'evt_globex', 'session.started', 'delivered', 1, 1)`, o.deliveryB, core.EventSinkName, o.b)
+	return o
+}
+
+// wazuhRoutes reads the console's Wazuh routes from the ownership
+// inventory, so a new route without a case here fails the proof.
+func wazuhRoutes(t *testing.T) []string {
+	t.Helper()
+	f, err := os.Open(filepath.Join("..", "..", "..", "internal", "ownershipinventory", "surfaces.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	var out []string
+	scan := bufio.NewScanner(f)
+	for scan.Scan() {
+		cols := strings.Split(scan.Text(), "\t")
+		if len(cols) == 4 && cols[0] == "console-http" && strings.Contains(cols[1], "/wazuh") {
+			out = append(out, cols[1])
+		}
+	}
+	if len(out) < 40 {
+		t.Fatalf("the inventory names %d Wazuh routes", len(out))
+	}
+	return out
+}
+
+// fill puts the ids of the world into a route of the inventory: conn
+// for {id} of a connection's route, device for {id} of a device's.
+func fill(route, conn, device, agent, delivery string) (method, path string) {
+	method, path, _ = strings.Cut(route, " ")
+	id := conn
+	if strings.HasPrefix(path, "/api/devices/") {
+		id = device
+	}
+	path = strings.NewReplacer("{id}", id, "{agent}", agent, "{deliveryId}", delivery, "{kind}", "packages", "{policy}", "cis").Replace(path)
+	return method, path
+}
+
+// bodyOf is what a write of the proof sends: enough to get past the
+// route's own checks of the body.
+func bodyOf(method, path, conn string) string {
+	switch {
+	case method == http.MethodGet || method == http.MethodDelete:
+		return ""
+	case strings.HasPrefix(path, "/api/devices/"):
+		return `{"connection_id":"` + conn + `"}`
+	case strings.HasSuffix(path, "/link"):
+		return `{"device_id":"` + acmeDevice + `"}`
+	case strings.HasSuffix(path, "/confirm"), strings.HasSuffix(path, "/reject"):
+		return `{"pairs":[{"agent_id":"001","device_id":"` + globexDevice + `"}]}`
+	case strings.HasSuffix(path, "/fields"):
+		return `{"keys":["wazuh_agent"]}`
+	case strings.HasSuffix(path, "/rollout"):
+		return `{"version":"4.10.5"}`
+	case strings.HasSuffix(path, "/alert-import"):
+		return `{"min_level":9}`
+	case strings.HasSuffix(path, "/events"):
+		return `{"enabled":false}`
+	}
+	return "{}"
+}
+
+// globalRoutes are the routes of no connection and no device; the proof
+// checks what they list.
+var globalRoutes = []string{
+	"GET /api/integrations/wazuh/connections", "POST /api/integrations/wazuh/connections",
+	"GET /api/integrations/wazuh/alerts", "GET /api/integrations/wazuh/alert-levels",
+	"GET /api/integrations/wazuh/most-vulnerable", "GET /api/integrations/wazuh/roles",
+}
+
+// The phase's proof: two organizations, each with its own Wazuh (and,
+// in the shared variant, one manager with a group each), see only their
+// own in every Wazuh route of the inventory. Acme's admin gets nothing of
+// Globex's connection, agents, alerts, state, rollout, logs or
+// deliveries, by list or by id, and changes nothing of it; the server
+// admin sees both.
+func TestOrganizationsSeeOnlyTheirOwnWazuh(t *testing.T) {
+	for _, shared := range []bool{false, true} {
+		t.Run(map[bool]string{false: "two managers", true: "one shared manager"}[shared], func(t *testing.T) {
+			o := newOrgWorld(t, shared)
+			agentB := "001"
+			if shared {
+				agentB = "002"
+			}
+			revisionB := o.revision(t, o.b)
+			routes := wazuhRoutes(t)
+			// Reads go first and deleting the connection last, so every
+			// route meets Globex's rows as they were made, even when a
+			// write before it got through
+			const deletion = "DELETE /api/integrations/wazuh/connections/{id}"
+			slices.SortStableFunc(routes, func(x, y string) int {
+				rank := func(r string) int {
+					switch {
+					case r == deletion:
+						return 2
+					case strings.HasPrefix(r, "GET "):
+						return 0
+					}
+					return 1
+				}
+				return rank(x) - rank(y)
+			})
+			for _, route := range routes {
+				if slices.Contains(globalRoutes, route) {
+					continue
+				}
+				method, path := fill(route, o.b, globexDevice, agentB, o.deliveryB)
+				res := o.adminA.Do(method, path, bodyOf(method, path, o.b))
+				if strings.HasPrefix(path, "/api/devices/") {
+					o.checkForeignDevice(t, route, res)
+					continue
+				}
+				if res.Status != http.StatusNotFound {
+					t.Errorf("%s: Acme's admin on Globex's connection: %d %s", route, res.Status, res.Body)
+				}
+				if strings.Contains(res.Body, "Globex") || strings.Contains(res.Body, o.b) {
+					t.Errorf("%s: the refusal names Globex's connection: %s", route, res.Body)
+				}
+			}
+			if got := o.revision(t, o.b); got != revisionB {
+				t.Errorf("Acme's admin changed Globex's connection: revision %d, was %d", got, revisionB)
+			}
+			o.checkLists(t)
+
+			// The server admin reads both connections and Globex's rows
+			for _, path := range []string{base + "/" + o.b, base + "/" + o.b + "/agents/" + agentB, base + "/" + o.b + "/rollout",
+				base + "/" + o.b + "/events/deliveries/" + o.deliveryB, "/api/devices/" + globexDevice + "/wazuh"} {
+				if res := o.superAdmin.Do("GET", path, ""); res.Status != http.StatusOK {
+					t.Errorf("the server admin reads %s: %d %s", path, res.Status, res.Body)
+				}
+			}
+			// Globex's admin reads its own, by id
+			for _, path := range []string{base + "/" + o.b, base + "/" + o.b + "/agents/" + agentB, base + "/" + o.b + "/rollout"} {
+				if res := o.adminB.Do("GET", path, ""); res.Status != http.StatusOK {
+					t.Errorf("Globex's admin reads %s: %d %s", path, res.Status, res.Body)
+				}
+			}
+		})
+	}
+}
+
+// revision reads a connection's revision, which every change raises.
+func (o *orgWorld) revision(t *testing.T, id string) int64 {
+	t.Helper()
+	var rev int64
+	if err := o.w.DB.QueryRow(context.Background(), `SELECT revision FROM wazuh_connections WHERE id = ?`, id).Scan(&rev); err != nil {
+		t.Errorf("the connection %s: %v", id, err)
+	}
+	return rev
+}
+
+// checkForeignDevice checks Acme's admin's answer on Globex's device:
+// reads hold no row of Globex's connection, writes through it are
+// refused as for a connection that isn't there.
+func (o *orgWorld) checkForeignDevice(t *testing.T, route string, res routetest.Answer) {
+	t.Helper()
+	if strings.Contains(res.Body, o.b) || strings.Contains(res.Body, "Globex") || strings.Contains(res.Body, "alert of") {
+		t.Errorf("%s: Acme's admin reads Globex's rows: %s", route, res.Body)
+	}
+	method, _, _ := strings.Cut(route, " ")
+	if method != http.MethodGet && res.Status != http.StatusNotFound {
+		t.Errorf("%s: Acme's admin acts through Globex's connection: %d %s", route, res.Status, res.Body)
+	}
+	if method == http.MethodGet && res.Status != http.StatusOK {
+		t.Errorf("%s: %d %s", route, res.Status, res.Body)
+	}
+}
+
+// checkLists checks the routes of no connection: each lists the
+// account's own only.
+func (o *orgWorld) checkLists(t *testing.T) {
+	t.Helper()
+	var listed struct {
+		Connections   []view `json:"connections"`
+		Organizations []struct {
+			ID string `json:"id"`
+		} `json:"organizations"`
+	}
+	data(t, o.adminA.Do("GET", base, ""), &listed)
+	if len(listed.Connections) != 1 || listed.Connections[0].ID != o.a || len(listed.Organizations) != 1 || listed.Organizations[0].ID != "acme" {
+		t.Errorf("Acme's admin lists: %+v", listed)
+	}
+	data(t, o.superAdmin.Do("GET", base, ""), &listed)
+	if len(listed.Connections) != 3 || len(listed.Organizations) != 2 {
+		t.Errorf("the server admin lists: %+v", listed)
+	}
+
+	// Making a connection: only of its own organization
+	made := `{"name":"x","api_url":"https://wazuh.example:55000","api_user":"u","api_password":"p"`
+	if res := o.adminA.Do("POST", base, made+`}`); res.Status != http.StatusForbidden {
+		t.Errorf("Acme's admin makes a connection of the server: %d %s", res.Status, res.Body)
+	}
+	if res := o.adminA.Do("POST", base, made+`,"scope":"organization","org_id":"globex"}`); res.Status != http.StatusBadRequest ||
+		!strings.Contains(res.Body, "invalid_org_id") {
+		t.Errorf("Acme's admin makes a connection of Globex: %d %s", res.Status, res.Body)
+	}
+	if res := o.adminA.Do("POST", base, made+`,"scope":"organization","org_id":"acme"}`); res.Status != http.StatusOK {
+		t.Errorf("Acme's admin makes a connection of Acme: %d %s", res.Status, res.Body)
+	}
+
+	var alerts core.AlertList
+	data(t, o.adminA.Do("GET", "/api/integrations/wazuh/alerts", ""), &alerts)
+	if alerts.Total != 2 {
+		t.Errorf("Acme's admin lists %d imported alerts, want Acme's 2: %+v", alerts.Total, alerts.Alerts)
+	}
+	for _, a := range alerts.Alerts {
+		if a.ConnectionID != o.a {
+			t.Errorf("Acme's admin lists an alert of %s", a.ConnectionID)
+		}
+	}
+	data(t, o.adminA.Do("GET", "/api/integrations/wazuh/alerts?connection_id="+o.b, ""), &alerts)
+	if alerts.Total != 0 {
+		t.Errorf("Acme's admin lists Globex's alerts by its connection: %d", alerts.Total)
+	}
+	data(t, o.superAdmin.Do("GET", "/api/integrations/wazuh/alerts", ""), &alerts)
+	if alerts.Total != 5 {
+		t.Errorf("the server admin lists %d imported alerts, want 5", alerts.Total)
+	}
+
+	var levels core.AlertLevels
+	data(t, o.adminA.Do("GET", "/api/integrations/wazuh/alert-levels", ""), &levels)
+	if levels.LastDay.High != 1 {
+		t.Errorf("Acme's admin counts %+v, want Acme's one linked alert", levels.LastDay)
+	}
+	data(t, o.superAdmin.Do("GET", "/api/integrations/wazuh/alert-levels", ""), &levels)
+	if levels.LastDay.High != 3 {
+		t.Errorf("the server admin counts %+v, want the three linked alerts", levels.LastDay)
+	}
+
+	var vulnerable struct {
+		Devices []core.VulnerableDevice `json:"devices"`
+	}
+	data(t, o.adminA.Do("GET", "/api/integrations/wazuh/most-vulnerable", ""), &vulnerable)
+	if len(vulnerable.Devices) != 1 || vulnerable.Devices[0].DeviceID != acmeDevice || vulnerable.Devices[0].ConnectionID != o.a {
+		t.Errorf("Acme's admin's most vulnerable devices: %+v", vulnerable.Devices)
+	}
+	data(t, o.superAdmin.Do("GET", "/api/integrations/wazuh/most-vulnerable", ""), &vulnerable)
+	if len(vulnerable.Devices) != 3 {
+		t.Errorf("the server admin's most vulnerable devices: %+v", vulnerable.Devices)
+	}
+
+	// The devices list shows a device's rollout state only on the
+	// account's own devices
+	var devices struct {
+		Devices []map[string]any `json:"devices"`
+	}
+	data(t, o.adminA.Do("GET", "/api/devices", ""), &devices)
+	states := map[string]any{}
+	for _, d := range devices.Devices {
+		states[fmt.Sprint(d["id"])] = d["wazuh_rollout_state"]
+	}
+	if states[acmeDevice] != "missing" || states[globexDevice] != nil {
+		t.Errorf("Acme's admin's devices list shows rollout states %v", states)
+	}
+
+	if res := o.adminA.Do("GET", "/api/integrations/wazuh/roles", ""); res.Status != http.StatusOK {
+		t.Errorf("Acme's admin reads the roles: %d", res.Status)
+	}
+
+	// Acme's own device: its rows, named
+	var device struct {
+		Agents []struct {
+			ConnectionName string `json:"connection_name"`
+		} `json:"agents"`
+	}
+	data(t, o.adminA.Do("GET", "/api/devices/"+acmeDevice+"/wazuh", ""), &device)
+	if len(device.Agents) != 1 || device.Agents[0].ConnectionName != "Acme Wazuh" {
+		t.Errorf("Acme's admin on Acme's device: %+v", device.Agents)
+	}
+	// The server's connection: the device of no organization is no
+	// organization admin's
+	data(t, o.adminA.Do("GET", "/api/devices/"+looseDevice+"/wazuh", ""), &device)
+	if len(device.Agents) != 0 {
+		t.Errorf("Acme's admin reads the server connection's agent of a device of no organization: %+v", device.Agents)
+	}
+	if res := o.adminA.Do("GET", base+"/"+o.server, ""); res.Status != http.StatusNotFound {
+		t.Errorf("Acme's admin reads the server's connection: %d", res.Status)
+	}
+
+	// A real API token of Acme's admin is held the same way
+	token := func(username string, id int64) string {
+		value, _, err := o.w.Server.Deps().AdminTokens.Create(context.Background(),
+			admintoken.Creator{ID: id, Username: username, Holds: func(p string) bool { return orgPermissions[p] }},
+			admintoken.Input{Name: "script", Full: true, ExpiresAt: time.Now().Add(time.Hour)}, auth.AllPermissions)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
+	acme := token("e2e_operator", routetest.RoleIDs["operator"])
+	if res := withToken(o.w, acme, "GET", base+"/"+o.a, ""); res.Status != http.StatusOK {
+		t.Errorf("Acme's token on Acme's connection: %d %s", res.Status, res.Body)
+	}
+	for _, path := range []string{base + "/" + o.b, base + "/" + o.b + "/agents", base + "/" + o.server} {
+		if res := withToken(o.w, acme, "GET", path, ""); res.Status != http.StatusNotFound {
+			t.Errorf("Acme's token on %s: %d %s", path, res.Status, res.Body)
+		}
+	}
+	data(t, withToken(o.w, acme, "GET", base, ""), &listed)
+	for _, c := range listed.Connections {
+		if c.ID == o.b || c.ID == o.server {
+			t.Errorf("Acme's token lists %s", c.Name)
+		}
+	}
+}

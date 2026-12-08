@@ -98,7 +98,19 @@ func TestAlertCountsByLevelFollowTheDeviceScope(t *testing.T) {
 
 	// Recorded, so the schema test covers the device answer with imported
 	// alerts and the counts route
-	recordAnswer(t, "device-wazuh-alerts", "GET", "/api/devices/PC3/wazuh", viewer.Do("GET", "/api/devices/PC3/wazuh", "").Body)
+	recordAnswer(t, "device-wazuh-alerts", "GET", "/api/devices/PC3/wazuh", admin.Do("GET", "/api/devices/PC3/wazuh", "").Body)
+	// The viewer reads the agent of its organization's device, but the
+	// connection is the server's: it isn't named to the viewer
+	var named struct {
+		Agents []struct {
+			ConnectionName string `json:"connection_name"`
+			DashboardURL   string `json:"dashboard_url"`
+		} `json:"agents"`
+	}
+	data(t, viewer.Do("GET", "/api/devices/PC3/wazuh", ""), &named)
+	if len(named.Agents) != 1 || named.Agents[0].ConnectionName != "" || named.Agents[0].DashboardURL != "" {
+		t.Errorf("the server's connection named to an organization's account: %+v", named.Agents)
+	}
 	recordAnswer(t, "alert-levels", "GET", "/api/integrations/wazuh/alert-levels", viewer.Do("GET", "/api/integrations/wazuh/alert-levels", "").Body)
 
 	var levels core.AlertLevels

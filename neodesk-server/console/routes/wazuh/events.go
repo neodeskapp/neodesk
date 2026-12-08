@@ -11,11 +11,11 @@ import (
 )
 
 func (h *handlers) eventTarget(w http.ResponseWriter, r *http.Request) {
-	s, ok := h.svc(w, r)
+	s, c, ok := h.connection(w, r)
 	if !ok {
 		return
 	}
-	target, err := s.EventTarget(r.Context(), r.PathValue("id"))
+	target, err := s.EventTarget(r.Context(), c.ID)
 	if !h.refused(w, r, err) {
 		kit.OK(w, r, target)
 	}

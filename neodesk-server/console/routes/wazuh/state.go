@@ -1,6 +1,7 @@
 package wazuh
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -72,6 +73,17 @@ func (h *handlers) deviceStateList(listKind string) http.HandlerFunc {
 			h.badQuery(w, r, field)
 			return
 		}
+		// A device that isn't the account's is read only through a
+		// connection the account may use and names
+		if !ReachOf(h.d, r).Device(r.Context(), r.PathValue("id"), SecurityViewPermission) {
+			if connID == "" {
+				kit.OK(w, r, core.StateList{State: "not_linked", Offset: offset, Limit: limit, Items: json.RawMessage("[]")})
+				return
+			}
+			if _, _, ok := h.connectionWith(w, r, connID, SecurityViewPermission); !ok {
+				return
+			}
+		}
 		page, err := s.DeviceStateList(r.Context(), r.PathValue("id"), connID, req)
 		if !h.stateDeviceAllowed(w, r) {
 			return
@@ -100,9 +112,24 @@ func (h *handlers) mostVulnerable(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	devices, err := s.MostVulnerable(ctx, limit, scope.Has)
+	ids, limited := h.reachedDevices(r, scope, SecurityViewPermission)
+	allowed := scope.Has
+	if limited {
+		set := make(map[string]bool, len(ids))
+		for _, id := range ids {
+			set[id] = true
+		}
+		allowed = func(id string) bool { return set[id] }
+	}
+	devices, err := s.MostVulnerable(ctx, limit, allowed)
 	if h.refused(w, r, err) {
 		return
+	}
+	x := ReachOf(h.d, r)
+	for i := range devices {
+		if c, err := s.Connection(ctx, devices[i].ConnectionID); err != nil || !x.Connection(ctx, c, SecurityViewPermission) {
+			devices[i].ConnectionID = ""
+		}
 	}
 	kit.OK(w, r, map[string]any{"devices": devices})
 }

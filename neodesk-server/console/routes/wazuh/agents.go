@@ -455,6 +455,26 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
+	rows := h.deviceRows(r, id, SecurityViewPermission)
+	keptAgents := agents[:0]
+	for _, a := range agents {
+		if named, ok := rows(a.ConnectionID); ok {
+			if !named {
+				a.ConnectionName, a.ConnectionURL = "", ""
+			}
+			keptAgents = append(keptAgents, a)
+		}
+	}
+	keptStates := states[:0]
+	for _, st := range states {
+		if named, ok := rows(st.ConnectionID); ok {
+			if !named {
+				st.ConnectionName = ""
+			}
+			keptStates = append(keptStates, st)
+		}
+	}
+	agents, states = keptAgents, keptStates
 	kit.OK(w, r, map[string]any{"device_id": id, "agent_sync_enabled": syncEnabled, "agents": agents, "agent_states": states})
 }
 
@@ -492,8 +512,8 @@ func (h *handlers) installAgent(w http.ResponseWriter, r *http.Request) {
 	if h.d.Mail != nil {
 		req.PublicURL = h.d.Mail.GetPanelBaseURL()
 	}
-	c, err := s.Connection(ctx, req.ConnectionID)
-	if h.refused(w, r, err) {
+	_, c, ok := h.connectionWith(w, r, req.ConnectionID, InstallPermission)
+	if !ok {
 		return
 	}
 	view, err := s.InstallAgent(ctx, req)
@@ -503,6 +523,29 @@ func (h *handlers) installAgent(w http.ResponseWriter, r *http.Request) {
 	_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_install_requested",
 		fmt.Sprintf("%s: device %s, agent %s, task %d", core.Label(c), id, view.AgentID, view.TaskID))
 	kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
+}
+
+// deviceRows tells which rows of a device the account reads: a row that
+// came through a connection the account may use, named; and on a device
+// that is the account's (Reach.Device), a row of any connection whose
+// link holds, without the connection's name. ok is false for a row the
+// account doesn't read.
+func (h *handlers) deviceRows(r *http.Request, deviceID, permission string) func(connID string) (named, ok bool) {
+	ctx := r.Context()
+	x := ReachOf(h.d, r)
+	theirs := x.Device(ctx, deviceID, permission)
+	seen := map[string][2]bool{}
+	return func(connID string) (bool, bool) {
+		if got, done := seen[connID]; done {
+			return got[0], got[1]
+		}
+		named := false
+		if c, err := h.d.Wazuh.Connection(ctx, connID); err == nil {
+			named = x.Connection(ctx, c, permission)
+		}
+		seen[connID] = [2]bool{named, named || theirs}
+		return named, named || theirs
+	}
 }
 
 // deviceFor reads the device of the route and checks the account may see
@@ -542,8 +585,8 @@ func (h *handlers) upgradeAgent(w http.ResponseWriter, r *http.Request) {
 	if !h.body(w, r, &in) {
 		return
 	}
-	c, err := s.Connection(r.Context(), strings.TrimSpace(in.ConnectionID))
-	if h.refused(w, r, err) {
+	_, c, ok := h.connectionWith(w, r, strings.TrimSpace(in.ConnectionID), InstallPermission)
+	if !ok {
 		return
 	}
 	view, err := s.UpgradeAgent(r.Context(), core.UpgradeRequest{ConnectionID: c.ID, DeviceID: id, Account: by(r)})
@@ -576,10 +619,11 @@ func (h *handlers) agentAction(action string) http.HandlerFunc {
 		if !h.body(w, r, &in) {
 			return
 		}
-		c, err := s.Connection(r.Context(), strings.TrimSpace(in.ConnectionID))
-		if h.refused(w, r, err) {
+		_, c, ok := h.connectionWith(w, r, strings.TrimSpace(in.ConnectionID), InstallPermission)
+		if !ok {
 			return
 		}
+		var err error
 		req := core.ActionRequest{ConnectionID: c.ID, DeviceID: id, Account: by(r)}
 		if h.d.Mail != nil {
 			req.PublicURL = h.d.Mail.GetPanelBaseURL()

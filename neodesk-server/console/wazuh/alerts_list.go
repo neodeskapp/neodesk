@@ -285,7 +285,10 @@ type AlertFilter struct {
 	AboutNeoDesk string
 	// Linked is "yes" for alerts of agents linked to a device, "no" for
 	// the others, "" for both.
-	Linked        string
+	Linked string
+	// Connections, when not nil, are the only connections whose rows are
+	// listed: the ones the account may see. Empty lists nothing.
+	Connections   []string
 	Offset, Limit int
 }
 
@@ -373,6 +376,16 @@ func (s *Service) Alerts(ctx context.Context, f AlertFilter) (*AlertList, error)
 	}
 	if f.ConnectionID != "" {
 		add(`a.connection_id = ?`, f.ConnectionID)
+	}
+	if f.Connections != nil {
+		if len(f.Connections) == 0 {
+			return &AlertList{Alerts: []AlertView{}, Offset: f.Offset, Limit: f.Limit}, nil
+		}
+		ids := make([]any, len(f.Connections))
+		for i, id := range f.Connections {
+			ids[i] = id
+		}
+		add(`a.connection_id IN (?`+strings.Repeat(", ?", len(ids)-1)+`)`, ids...)
 	}
 	if f.DeviceID != "" {
 		add(`a.device_id = ?`, f.DeviceID)
