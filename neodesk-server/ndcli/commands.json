@@ -14519,6 +14519,14 @@
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
+   "route": "GET /api/nd/response",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "PUT /api/nd/response/fence",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
    "route": "GET /api/nd/rules/{id}",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
