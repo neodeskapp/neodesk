@@ -62,7 +62,7 @@ func TestTheUnattendedCheckFollowsTheServersDecision(t *testing.T) {
 		if hasCheck() {
 			t.Error("no mode, no row: a check")
 		}
-		b.exec(`INSERT INTO access_policies (peer_id, unattended_enabled) VALUES (?, 1)`, dev(1))
+		b.exec(`INSERT INTO access_policies (peer_id, unattended_enabled) VALUES (?, ?)`, dev(1), true)
 		if hasCheck() {
 			t.Error("row on: a check")
 		}
