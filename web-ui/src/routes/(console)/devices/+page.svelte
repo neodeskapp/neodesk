@@ -84,6 +84,7 @@
 		PREF_SHOW_DELETED,
 		searchText,
 		stateLabelKey,
+		responseMarks,
 		stateTone,
 		tagSummary,
 		typeLabel,
@@ -894,7 +895,8 @@
 		{ value: 'online' as const, label: t('devices.filter_online') },
 		{ value: 'offline' as const, label: t('devices.filter_offline') },
 		{ value: 'mesh_agent' as const, label: t('mesh.filter_mesh') },
-		{ value: 'banned' as const, label: t('devices.filter_banned') }
+		{ value: 'banned' as const, label: t('devices.filter_banned') },
+		{ value: 'isolated' as const, label: t('devices.filter_isolated') }
 	]);
 </script>
 
@@ -930,7 +932,9 @@
 		tone={stateTone(s)}
 		label={t(stateLabelKey(s))}
 		title={s === 'no_signal' ? t('devices.no_signal_tooltip') : undefined}
-	/>{/snippet}
+	/>{#each responseMarks(d) as m (m.key)}<span class="row-note"
+			><Status tone={m.tone} label={t(m.key)} /></span
+		>{/each}{/snippet}
 
 {#snippet tagsCell(d: Device)}{#if long}{@const s = tagSummary(d.tags)}<span class="tags-cell tags-short"
 			>{#if s}<Tag label={s.first} />{#if s.more.length}<Tag

@@ -186,7 +186,10 @@ export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
 		F('source', 'Source path or address', '', true),
 		F('destination', 'Destination path', '', true)
 	],
-	action_message: [{ ...F('message', 'Message'), required: true }, CHANNELS('channels.flow.message_hint')],
+	action_message: [
+		{ ...F('message', 'Message'), required: true, hint: 'fleet.node_message_devices_hint' },
+		CHANNELS('channels.flow.message_hint')
+	],
 	// The old channel (console, email, webhook) and recipient of a saved step are ignored
 	result_alert: [
 		{ ...F('message', 'Message'), hint: 'channels.flow.alert_message_hint' },

@@ -80,8 +80,9 @@ var sameInLanguage = map[string]map[string]bool{
 		obsidian pause person policy program region send signal slug standard team test transport`),
 	"pl": wordSet(`status system folder operator alert transport format administrator monitoring start auto
 		link agent gradient program region separator tag test`),
+	// cs: the Wazuh texts say "Wazuh manager" as Wazuh's own documentation does
 	"cs": wordSet(`text server role monitoring interval agent bearer disk docker-compose export heartbeat
-		import program test workflow yml`),
+		import program test workflow yml manager`),
 	"ro": wordSet(`status folder text system operator general transport format administrator agent audio
 		client cluster computer container desktop direct experimental generic gradient indigo link local
 		manual normal obsidian prefix program protocol separator standard test valid violet`),
@@ -98,6 +99,8 @@ var sameInLanguage = map[string]map[string]bool{
 	"ar": wordSet(`shell`),
 	"fi": wordSet(`indigo media`),
 	"hi": wordSet(`shell`),
+	// The Wazuh texts say "Wazuh manager" as Wazuh's own documentation does
+	"vi": wordSet(`manager`),
 	"pt": wordSet(`app bronze companions debounce desktop experimental gateway link local manual normal`),
 }
 

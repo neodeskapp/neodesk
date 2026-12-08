@@ -11,7 +11,7 @@ neodeskapp/neodesk; the client side in neodeskapp/hbb_common (the nudge
 message) and neodeskapp/neodesk-client. This file is the whole contract: a
 client built from it alone must work with the server.
 
-Version 4, 2026-12-07.
+Version 7, 2026-12-07.
 
 Words: "device" is the NeoDesk client on one
 computer (Desktop, Companion with `companion=Y`, Headless). "Sealed answer"
@@ -50,7 +50,13 @@ A device lists a capability only where it can carry it out with the rights
 it runs with: isolation and screen lock need the privileged process
 (the Windows service as SYSTEM, root on Linux and macOS). A build that lists
 `response_isolate_v1` must implement every rule of 5.2, including the
-roll-back.
+roll-back. Desktops on Linux and macOS don't list
+`response_block_sessions_v1`: the signed-in person owns what would enforce
+it, so the server blocks on its side alone there (5.1). On Linux a system
+without nftables doesn't list `response_isolate_v1` (5.2). Not built yet
+(#977): isolation and screen lock on macOS, the message window on Linux
+and macOS, and isolation on a Linux desktop; those builds don't list the
+capability.
 
 What the server does for a device that lacks one:
 
@@ -146,7 +152,9 @@ when nobody is signed in.
 Shows a window to the signed-in user with a title, a text and one button
 ("OK" in the device's language). The window stays on top until the user
 presses the button, has no close button that would dismiss it without the
-press, and names the sender as "your IT" with `it_name` (3).
+press, and names the sender as "your IT" with `it_name` (3). On Windows it
+is the system's message box, shown from the service; its close button
+counts as the press.
 
 Own `args`:
 
@@ -349,9 +357,10 @@ tools that browse or read files (the console's and the API's own route),
 the console's remote relay (the viewer and agent sockets), CDAP (terminal,
 desktop, files, video, audio) and Mesh (desktop, terminal, files, sharing,
 TCP and UDP tunnels). A check that can't read the block refuses: the
-signal server as blocked, the routes and sockets with a server error. It does not cover fleet tasks, scripts, `exec`, service control,
-ending a process and the response actions themselves: a blocked device must
-stay repairable. Direct connections inside the device's own network don't
+signal server as blocked, the routes and sockets with a server error. It
+does not cover fleet tasks, scripts, `exec`, service control, ending a
+process and the response actions themselves: a blocked device must stay
+repairable. Direct connections inside the device's own network don't
 pass the server; only the device's own block (this section) stops them.
 Remote targets (RDP, VNC and SSH by address) have no link to a device and
 are not covered.
@@ -376,8 +385,16 @@ except the allow list (5.3) and these, which don't depend on the server:
 
 Means: the platform's own (Windows Filtering Platform or Windows Firewall
 rules in a group of NeoDesk's own, macOS `pf` with an anchor of NeoDesk's
-own, Linux `nftables` with a table of NeoDesk's own, else `iptables` with
-chains of its own). Removing isolation removes exactly what NeoDesk added.
+own, Linux `nftables` with a table of NeoDesk's own; a Linux system
+without nftables doesn't offer isolation). On Windows the isolation counts
+only when its rules are in force in the active policy store, cover every
+protocol, and cut the connections that were open before it; where firewall
+rules can't do that, the device uses Windows Filtering Platform filters
+that can. On Linux a unit ordered before `network-pre.target` loads the
+saved rules at boot, so there is no open window before the service starts.
+Removing isolation removes exactly what NeoDesk added. Traffic of virtual machines on a plain bridge
+and of macvlan or ipvlan containers on the device doesn't pass the
+device's own filter and isn't covered.
 The rules survive a restart (5, "survives a restart"). While isolated the
 device shows a persistent note "Isolated by your IT" with `it_name` and the
 end time when there is one, and NeoDesk connects through the relay only
@@ -393,8 +410,10 @@ is never done.
 itself when the time left has passed: left = `until` minus `server_time`
 of the newest answer, counted from when that answer arrived on the
 device's monotonic clock. A newer answer resets the count. So the device's
-wall clock never decides, and a device that never hears from the server
-again still releases on time. Report `released_by: until`.
+wall clock doesn't decide while it runs, and a device that never hears
+from the server again still releases on time. Across a restart the count
+goes on on the wall clock from the saved end (the arrival plus the time
+left, kept on disk with the state). Report `released_by: until`.
 
 **Roll back unless confirmed.** After applying a revision that isolates,
 the device needs one sealed answer from the NeoDesk server whose
@@ -406,7 +425,9 @@ within the 10 minutes, the device removes the isolation and reports
 `released_by: server_unreachable`; it does not apply that revision again,
 only a higher one (a person isolates again). A restart inside the window
 starts the 10 minutes anew; a confirmed isolation stays confirmed across
-restarts.
+restarts. A new revision that keeps the isolation in force (a block added
+or lifted, a new allow list) keeps it confirmed, also when the list
+changes.
 
 Why: a wrong allow list that cuts the device off from the server never
 gets confirmed, so it undoes itself within 10 minutes. A server that is
@@ -492,7 +513,8 @@ An administrator of the device (root on Linux and macOS, an elevated
 administrator on Windows) can release a block and an isolation locally
 with a command of the client (the client worker names the exact form).
 The device asks no server for it, removes what NeoDesk added, records the
-release in its state and in its audit file, and reports
+release in its state and in the device audit file (an event of its own),
+and reports
 `released_by: local_admin` when it reaches the server again. The same goes
 for a change of its servers by such an administrator (5). Uninstalling the
 client removes the rules as well. Nobody without those rights can release:

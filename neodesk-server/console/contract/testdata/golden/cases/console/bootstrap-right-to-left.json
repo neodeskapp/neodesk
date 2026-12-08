@@ -679,220 +679,215 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=be25ac4d8179cc29"
+      "stringsUrl": "/api/console/strings/ar?v=bca1ee79ec077daa"
      },
      "nav": [
       {
-       "entries": [
+       "icon": "devices",
+       "id": "devices",
+       "pages": [
         {
+         "core": true,
          "countId": null,
+         "external": false,
+         "group": "",
          "href": "/",
-         "id": "home",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/",
-           "keywords": "home overview dashboard start",
-           "page": "dashboard",
-           "text": "الرئيسية"
-          }
-         ],
-         "text": "الرئيسية"
+         "keywords": "home dashboard start",
+         "page": "dashboard",
+         "text": "لوحة القيادة"
         },
         {
+         "core": true,
          "countId": null,
+         "external": false,
+         "group": "",
          "href": "/devices",
-         "id": "devices",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices",
-           "keywords": "all devices computers peers machines connect",
-           "page": "devices",
-           "text": "جميع الأجهزة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/address-books",
-           "keywords": "address books shared contacts computers app members",
-           "page": "address-books",
-           "text": "دفاتر العناوين"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/sites",
-           "keywords": "sites offices locations relay nodes networks",
-           "page": "sites",
-           "text": "المواقع"
-          }
-         ],
-         "text": "الأجهزة"
+         "keywords": "computers peers machines connect",
+         "page": "devices",
+         "text": "جميع الأجهزة"
         },
         {
+         "core": true,
          "countId": null,
-         "href": "/help-requests",
-         "id": "requests",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/help-requests",
-           "keywords": "help requests support requests",
-           "page": "help-requests",
-           "text": "طلبات المساعدة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/tickets",
-           "keywords": "tickets issues",
-           "page": "tickets",
-           "text": "التذاكر"
-          }
-         ],
-         "text": "الطلبات"
+         "external": false,
+         "group": "",
+         "href": "/devices/add",
+         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
+         "page": "devices-add",
+         "text": "إضافة أجهزة كمبيوتر"
         },
         {
-         "countId": "chat-unread",
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/inventory",
+         "keywords": "hardware software",
+         "page": "inventory",
+         "text": "الجرد"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/network",
+         "keywords": "ping monitor latency targets",
+         "page": "network",
+         "text": "مراقبة الشبكة"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/sites",
+         "keywords": "sites offices locations relay nodes networks",
+         "page": "sites",
+         "text": "المواقع"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/address-books",
+         "keywords": "address books shared contacts computers app members",
+         "page": "address-books",
+         "text": "دفاتر العناوين"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/cdap",
+         "keywords": "cdap iot scada sensors gateway",
+         "page": "cdap",
+         "text": "أجهزة إنترنت الأشياء"
+        }
+       ],
+       "text": "الأجهزة"
+      },
+      {
+       "icon": "support_agent",
+       "id": "support",
+       "pages": [
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/help-requests",
+         "keywords": "help support requests",
+         "page": "help-requests",
+         "text": "طلبات المساعدة"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/tickets",
+         "keywords": "issues",
+         "page": "tickets",
+         "text": "التذاكر"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
          "href": "/chat",
-         "id": "chat",
-         "tabs": [
-          {
-           "countId": "chat-unread",
-           "external": false,
-           "href": "/chat",
-           "keywords": "chat messages support team",
-           "page": "chat",
-           "text": "الدردشة"
-          }
-         ],
+         "keywords": "messages",
+         "page": "chat",
          "text": "الدردشة"
         }
        ],
-       "icon": "support_agent",
-       "id": "support",
        "text": "الدعم"
       },
       {
-       "entries": [
+       "icon": "history",
+       "id": "activity",
+       "pages": [
         {
+         "core": true,
          "countId": null,
-         "href": "/devices/add?tab=manual",
-         "id": "install",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices/add?tab=manual",
-           "keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
-           "page": "devices-add:manual",
-           "text": "الإعداد اليدوي"
-          }
-         ],
-         "text": "التثبيت"
+         "external": false,
+         "group": "",
+         "href": "/security-audit",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
+         "page": "security-audit",
+         "text": "سجل التدقيق"
         },
         {
+         "core": true,
          "countId": null,
-         "href": "/inventory",
-         "id": "monitoring",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/inventory",
-           "keywords": "inventory hardware software",
-           "page": "inventory",
-           "text": "الجرد"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/network",
-           "keywords": "network network monitoring ping monitor latency targets",
-           "page": "network",
-           "text": "الشبكة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/security-checks",
-           "keywords": "security checks hardening vulnerabilities",
-           "page": "security-checks",
-           "text": "فحوصات الأمان"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/activity",
-           "keywords": "app usage activity monitoring",
-           "page": "activity",
-           "text": "مراقبة النشاط"
-          }
-         ],
-         "text": "المراقبة"
+         "external": false,
+         "group": "",
+         "href": "/security-checks",
+         "keywords": "security checks hardening vulnerabilities",
+         "page": "security-checks",
+         "text": "فحوصات الأمان"
         },
         {
+         "core": false,
          "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/activity",
+         "keywords": "app usage activity monitoring",
+         "page": "activity",
+         "text": "مراقبة النشاط"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
          "href": "/reports",
-         "id": "reports",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/reports",
-           "keywords": "reports export trends",
-           "page": "reports",
-           "text": "التقارير"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/security-audit",
-           "keywords": "audit log security audit who banned",
-           "page": "security-audit:audit",
-           "text": "سجل التدقيق"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/security-audit?tab=events",
-           "keywords": "server events audit log events",
-           "page": "security-audit:events",
-           "text": "أحداث الخادم"
-          }
-         ],
-         "text": "التقارير والسجل"
+         "keywords": "reports export trends",
+         "page": "reports",
+         "text": "التقارير"
         }
        ],
-       "icon": "tune",
-       "id": "manage",
-       "text": "الإدارة"
+       "text": "النشاط"
       },
       {
-       "entries": [
-        {
-         "countId": null,
-         "href": "/cdap",
-         "id": "device-options",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/cdap",
-           "keywords": "iot devices cdap iot scada sensors gateway",
-           "page": "cdap",
-           "text": "أجهزة إنترنت الأشياء"
-          }
-         ],
-         "text": "خيارات الأجهزة"
-        }
-       ],
        "icon": "settings",
        "id": "settings",
+       "pages": [
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings",
+         "keywords": "settings relay address public endpoints connection strategy",
+         "page": "settings:general",
+         "text": "عام"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=branding",
+         "keywords": "appearance theme colours colors fonts dark mode",
+         "page": "settings:branding",
+         "text": "المظهر"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=brand",
+         "keywords": "branding brand logo name sign-in page download page client app white label",
+         "page": "settings:brand",
+         "text": "العلامة التجارية"
+        }
+       ],
        "text": "إعدادات"
       }
      ],
@@ -1650,692 +1645,576 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=be25ac4d8179cc29"
+      "stringsUrl": "/api/console/strings/ar?v=bca1ee79ec077daa"
      },
      "nav": [
       {
-       "entries": [
+       "icon": "devices",
+       "id": "devices",
+       "pages": [
         {
+         "core": true,
          "countId": null,
+         "external": false,
+         "group": "",
          "href": "/",
-         "id": "home",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/",
-           "keywords": "home overview dashboard start",
-           "page": "dashboard",
-           "text": "الرئيسية"
-          }
-         ],
-         "text": "الرئيسية"
+         "keywords": "home dashboard start",
+         "page": "dashboard",
+         "text": "لوحة القيادة"
         },
         {
-         "countId": "reg-sidebar-badge",
-         "href": "/devices",
-         "id": "devices",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices",
-           "keywords": "all devices computers peers machines connect",
-           "page": "devices",
-           "text": "جميع الأجهزة"
-          },
-          {
-           "countId": "reg-sidebar-badge",
-           "external": false,
-           "href": "/registrations",
-           "keywords": "waiting to join join requests enrollment approve new device registration pending",
-           "page": "registrations",
-           "text": "بانتظار الانضمام"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/address-books",
-           "keywords": "address books shared contacts computers app members",
-           "page": "address-books",
-           "text": "دفاتر العناوين"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/sites",
-           "keywords": "sites offices locations relay nodes networks",
-           "page": "sites",
-           "text": "المواقع"
-          }
-         ],
-         "text": "الأجهزة"
-        },
-        {
+         "core": true,
          "countId": null,
-         "href": "/help-requests",
-         "id": "requests",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/help-requests",
-           "keywords": "help requests support requests",
-           "page": "help-requests",
-           "text": "طلبات المساعدة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/tickets",
-           "keywords": "tickets issues",
-           "page": "tickets",
-           "text": "التذاكر"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/help-requests/feedback",
-           "keywords": "feedback quick support rating stars answers survey",
-           "page": "quick-support-feedback",
-           "text": "الملاحظات"
-          }
-         ],
-         "text": "الطلبات"
+         "external": false,
+         "group": "",
+         "href": "/devices",
+         "keywords": "computers peers machines connect",
+         "page": "devices",
+         "text": "جميع الأجهزة"
         },
         {
-         "countId": "chat-unread",
+         "core": true,
+         "countId": "reg-sidebar-badge",
+         "external": false,
+         "group": "",
+         "href": "/registrations",
+         "keywords": "enrollment approve new device registration pending",
+         "page": "registrations",
+         "text": "طلبات الانضمام"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/devices/add",
+         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
+         "page": "devices-add",
+         "text": "إضافة أجهزة كمبيوتر"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/remote/sessions",
+         "keywords": "web client browser remote control sessions",
+         "page": "remote",
+         "text": "الجلسات عن بُعد"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/inventory",
+         "keywords": "hardware software",
+         "page": "inventory",
+         "text": "الجرد"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/network",
+         "keywords": "ping monitor latency targets",
+         "page": "network",
+         "text": "مراقبة الشبكة"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/sites",
+         "keywords": "sites offices locations relay nodes networks",
+         "page": "sites",
+         "text": "المواقع"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/address-books",
+         "keywords": "address books shared contacts computers app members",
+         "page": "address-books",
+         "text": "دفاتر العناوين"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/fleet",
+         "keywords": "fleet bulk tasks workflows compliance",
+         "page": "fleet",
+         "text": "مهام الأسطول"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/cdap",
+         "keywords": "cdap iot scada sensors gateway",
+         "page": "cdap",
+         "text": "أجهزة إنترنت الأشياء"
+        }
+       ],
+       "text": "الأجهزة"
+      },
+      {
+       "icon": "support_agent",
+       "id": "support",
+       "pages": [
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/help-requests",
+         "keywords": "help support requests",
+         "page": "help-requests",
+         "text": "طلبات المساعدة"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/help-requests/feedback",
+         "keywords": "feedback quick support rating stars answers survey",
+         "page": "quick-support-feedback",
+         "text": "الملاحظات"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/tickets",
+         "keywords": "issues",
+         "page": "tickets",
+         "text": "التذاكر"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
          "href": "/chat",
-         "id": "chat",
-         "tabs": [
-          {
-           "countId": "chat-unread",
-           "external": false,
-           "href": "/chat",
-           "keywords": "chat messages support team",
-           "page": "chat",
-           "text": "الدردشة"
-          }
-         ],
+         "keywords": "messages",
+         "page": "chat",
          "text": "الدردشة"
         },
         {
+         "core": false,
          "countId": null,
-         "href": "/remote/sessions",
-         "id": "sessions",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/remote/sessions",
-           "keywords": "open now remote sessions web client browser remote control sessions",
-           "page": "remote",
-           "text": "مفتوحة الآن"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/recordings",
-           "keywords": "recordings session recording video playback replay audit",
-           "page": "recordings",
-           "text": "التسجيلات"
-          }
-         ],
-         "text": "الجلسات"
+         "external": false,
+         "group": "",
+         "href": "/toolkit",
+         "keywords": "toolkit ping dns port ssl diagnostics",
+         "page": "toolkit",
+         "text": "أدوات الشبكة"
         }
        ],
-       "icon": "support_agent",
-       "id": "support",
        "text": "الدعم"
       },
       {
-       "entries": [
+       "icon": "group",
+       "id": "people",
+       "pages": [
         {
+         "core": true,
          "countId": null,
-         "href": "/devices/add?tab=invites",
-         "id": "install",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices/add?tab=invites",
-           "keywords": "install install links invites add computers join",
-           "page": "devices-add:invites",
-           "text": "روابط التثبيت"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices/add?tab=tokens",
-           "keywords": "device tokens tokens enrollment mode install add computers",
-           "page": "devices-add:tokens",
-           "text": "رموز الجهاز"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices/add?tab=pairing",
-           "keywords": "pairing codes pairing code install add computers",
-           "page": "devices-add:pairing",
-           "text": "رموز الإقران"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices/add?tab=companion",
-           "keywords": "companion neodesk companion agents installers generator install add computers",
-           "page": "devices-add:companion",
-           "text": "Companion"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices/add?tab=silent-install",
-           "keywords": "silent install receiver unattended msi deploy install",
-           "page": "devices-add:silent-install",
-           "text": "تثبيت صامت"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices/add?tab=server",
-           "keywords": "server headless linux cli install",
-           "page": "devices-add:server",
-           "text": "خادم"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/devices/add?tab=manual",
-           "keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
-           "page": "devices-add:manual",
-           "text": "الإعداد اليدوي"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=joining",
-           "keywords": "joining rules join joining enrollment approval visibility availability history",
-           "page": "settings:joining",
-           "text": "قواعد الانضمام"
-          }
-         ],
-         "text": "التثبيت"
-        },
-        {
-         "countId": null,
+         "external": false,
+         "group": "",
          "href": "/users",
-         "id": "people",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/users",
-           "keywords": "people users accounts operators",
-           "page": "users",
-           "text": "الأشخاص"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/organizations",
-           "keywords": "organizations tenants customers",
-           "page": "organizations",
-           "text": "المنظمات"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/permissions",
-           "keywords": "roles roles and permissions rights access",
-           "page": "permissions",
-           "text": "الأدوار"
-          }
-         ],
-         "text": "الأشخاص"
+         "keywords": "accounts people operators",
+         "page": "users",
+         "text": "المستخدمون"
         },
         {
+         "core": false,
          "countId": null,
-         "href": "/policies",
-         "id": "rules",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/policies",
-           "keywords": "policies rules",
-           "page": "policies",
-           "text": "السياسات"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/automation",
-           "keywords": "alerts and automation automation alerts commands rules maintenance",
-           "page": "automation",
-           "text": "التنبيهات والأتمتة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/resource-control",
-           "keywords": "usb and drives usb and drive access resource control drives disks",
-           "page": "resource-control",
-           "text": "منافذ USB ومحركات الأقراص"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/dataguard",
-           "keywords": "data protection data loss prevention dataguard dlp data loss",
-           "page": "dataguard",
-           "text": "حماية البيانات"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/attestation",
-           "keywords": "device verification device identity attestation fingerprint hardware identity",
-           "page": "attestation",
-           "text": "التحقق من الأجهزة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/fleet",
-           "keywords": "scheduled tasks fleet tasks bulk tasks workflows compliance",
-           "page": "fleet",
-           "text": "المهام المجدولة"
-          }
-         ],
-         "text": "القواعد"
+         "external": false,
+         "group": "",
+         "href": "/organizations",
+         "keywords": "tenants customers",
+         "page": "organizations",
+         "text": "المنظمات"
         },
         {
+         "core": false,
          "countId": null,
-         "href": "/inventory",
-         "id": "monitoring",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/inventory",
-           "keywords": "inventory hardware software",
-           "page": "inventory",
-           "text": "الجرد"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/network",
-           "keywords": "network network monitoring ping monitor latency targets",
-           "page": "network",
-           "text": "الشبكة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/toolkit",
-           "keywords": "network tools toolkit ping dns port ssl diagnostics",
-           "page": "toolkit",
-           "text": "أدوات الشبكة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/security-checks",
-           "keywords": "security checks hardening vulnerabilities",
-           "page": "security-checks",
-           "text": "فحوصات الأمان"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/activity",
-           "keywords": "app usage activity monitoring",
-           "page": "activity",
-           "text": "مراقبة النشاط"
-          }
-         ],
-         "text": "المراقبة"
+         "external": false,
+         "group": "",
+         "href": "/permissions",
+         "keywords": "roles rights access",
+         "page": "permissions",
+         "text": "الأدوار والصلاحيات"
+        }
+       ],
+       "text": "الأشخاص"
+      },
+      {
+       "icon": "history",
+       "id": "activity",
+       "pages": [
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/security-audit",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
+         "page": "security-audit",
+         "text": "سجل التدقيق"
         },
         {
+         "core": true,
          "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/security-checks",
+         "keywords": "security checks hardening vulnerabilities",
+         "page": "security-checks",
+         "text": "فحوصات الأمان"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/activity",
+         "keywords": "app usage activity monitoring",
+         "page": "activity",
+         "text": "مراقبة النشاط"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "التسجيلات"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
          "href": "/reports",
-         "id": "reports",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/reports",
-           "keywords": "reports export trends",
-           "page": "reports",
-           "text": "التقارير"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/security-audit",
-           "keywords": "audit log security audit who banned",
-           "page": "security-audit:audit",
-           "text": "سجل التدقيق"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/security-audit?tab=events",
-           "keywords": "server events audit log events",
-           "page": "security-audit:events",
-           "text": "أحداث الخادم"
-          }
-         ],
-         "text": "التقارير والسجل"
+         "keywords": "reports export trends",
+         "page": "reports",
+         "text": "التقارير"
         },
         {
+         "core": false,
          "countId": null,
-         "href": "/billing?tab=packages",
-         "id": "billing",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/billing?tab=packages",
-           "keywords": "billing packages contracts commercialization",
-           "page": "billing:packages",
-           "text": "الباقات"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/billing?tab=sessions",
-           "keywords": "billing sessions minutes work commercialization",
-           "page": "billing:sessions",
-           "text": "الجلسات"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/billing?tab=reports",
-           "keywords": "billing reports work reports commercialization",
-           "page": "billing:reports",
-           "text": "التقارير"
-          }
-         ],
+         "external": false,
+         "group": "",
+         "href": "/billing",
+         "keywords": "billing commercialization packages contracts sessions minutes work reports",
+         "page": "billing",
          "text": "الفوترة"
         }
        ],
-       "icon": "tune",
-       "id": "manage",
-       "text": "الإدارة"
+       "text": "النشاط"
       },
       {
-       "entries": [
+       "icon": "shield",
+       "id": "rules",
+       "pages": [
         {
+         "core": true,
          "countId": null,
-         "href": "/settings",
-         "id": "server",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings",
-           "keywords": "general settings relay address public endpoints connection strategy prometheus metrics",
-           "page": "settings:general",
-           "text": "عام"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=time",
-           "keywords": "time time zone timezone ntp clock",
-           "page": "settings:time",
-           "text": "الوقت"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/server-management",
-           "keywords": "status server status server management health cpu memory uptime files services systemd",
-           "page": "server-management:overview",
-           "text": "الحالة"
-          }
-         ],
-         "text": "الخادم"
+         "external": false,
+         "group": "",
+         "href": "/policies",
+         "keywords": "policies rules",
+         "page": "policies",
+         "text": "السياسات"
         },
         {
+         "core": true,
          "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/automation",
+         "keywords": "automation alerts commands rules",
+         "page": "automation",
+         "text": "التنبيهات والأتمتة"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/resource-control",
+         "keywords": "resource control usb drives disks",
+         "page": "resource-control",
+         "text": "الوصول إلى USB والأقراص"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/dataguard",
+         "keywords": "dataguard dlp data loss",
+         "page": "dataguard",
+         "text": "منع فقدان البيانات"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/attestation",
+         "keywords": "attestation fingerprint hardware identity",
+         "page": "attestation",
+         "text": "هوية الجهاز"
+        }
+       ],
+       "text": "القواعد"
+      },
+      {
+       "icon": "dns",
+       "id": "server",
+       "pages": [
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/server-management",
+         "keywords": "server management status health cpu memory uptime files services systemd",
+         "page": "server-management:overview",
+         "text": "حالة الخادم"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
          "href": "/scaling",
-         "id": "relays",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/scaling",
-           "keywords": "relay servers scaling relays",
-           "page": "scaling",
-           "text": "خوادم الترحيل"
-          }
-         ],
+         "keywords": "scaling relays relay servers",
+         "page": "scaling",
          "text": "خوادم الترحيل"
         },
         {
+         "core": true,
          "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/server/backups",
+         "keywords": "backup backups restore schedule",
+         "page": "server-backups",
+         "text": "النسخ الاحتياطية"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/server/updates",
+         "keywords": "updates version upgrade channel",
+         "page": "server-updates",
+         "text": "التحديثات"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/server/config-files",
+         "keywords": "advanced configuration config files env restart",
+         "page": "server-config-files",
+         "text": "ملفات الإعداد"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/server-attestation",
+         "keywords": "server attestation capacity benchmark load test badge",
+         "page": "server-attestation",
+         "text": "اختبار السعة"
+        }
+       ],
+       "text": "الخادم"
+      },
+      {
+       "icon": "settings",
+       "id": "settings",
+       "pages": [
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings",
+         "keywords": "settings relay address public endpoints connection strategy",
+         "page": "settings:general",
+         "text": "عام"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
          "href": "/settings?tab=auth",
-         "id": "signin",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=auth",
-           "keywords": "sign-in authentication 2fa two-factor require client sessions",
-           "page": "settings:auth",
-           "text": "تسجيل الدخول"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=ldap",
-           "keywords": "directory ldap active directory sign-in",
-           "page": "settings:ldap",
-           "text": "الدليل"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=sso",
-           "keywords": "single sign-on sso oidc oauth openid saml",
-           "page": "settings:sso",
-           "text": "تسجيل الدخول الموحد"
-          }
-         ],
+         "keywords": "sign-in authentication 2fa two-factor require client sessions",
+         "page": "settings:auth",
          "text": "تسجيل الدخول"
         },
         {
+         "core": false,
          "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=ldap",
+         "keywords": "ldap active directory directory sign-in",
+         "page": "settings:ldap",
+         "text": "الدليل (LDAP)"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=sso",
+         "keywords": "sso oidc oauth openid single sign-on",
+         "page": "settings:sso",
+         "text": "تسجيل الدخول الموحد"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=joining",
+         "keywords": "join joining enrollment approval visibility availability history",
+         "page": "settings:joining",
+         "text": "الانضمام"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=branding",
+         "keywords": "appearance theme colours colors fonts dark mode",
+         "page": "settings:branding",
+         "text": "المظهر"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
          "href": "/settings?tab=brand",
-         "id": "brand",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=brand",
-           "keywords": "branding brand logo name sign-in page download page client app white label",
-           "page": "settings:brand",
-           "text": "العلامة التجارية"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=branding",
-           "keywords": "appearance theme colours colors fonts dark mode",
-           "page": "settings:branding",
-           "text": "المظهر"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/languages",
-           "keywords": "translations languages i18n",
-           "page": "languages",
-           "text": "الترجمات"
-          }
-         ],
-         "text": "المظهر والعلامة التجارية"
+         "keywords": "branding brand logo name sign-in page download page client app white label",
+         "page": "settings:brand",
+         "text": "العلامة التجارية"
         },
         {
+         "core": false,
          "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
          "href": "/settings?tab=email",
-         "id": "mail",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=email",
-           "keywords": "email smtp mail",
-           "page": "settings:email",
-           "text": "البريد الإلكتروني"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=integrations",
-           "keywords": "notification channels integrations webhooks slack teams discord ntfy gotify pushover events neopbx",
-           "page": "settings:integrations",
-           "text": "قنوات الإشعارات"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=quicksupport",
-           "keywords": "quick support form quick support feedback form questions survey",
-           "page": "settings:quicksupport",
-           "text": "نموذج الدعم السريع"
-          }
-         ],
-         "text": "البريد والإشعارات"
+         "keywords": "email smtp mail",
+         "page": "settings:email",
+         "text": "البريد الإلكتروني"
         },
         {
+         "core": false,
          "countId": null,
-         "href": "/settings?tab=device-fields",
-         "id": "device-options",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=device-fields",
-           "keywords": "device fields custom fields customer contract warranty asset inventory tags",
-           "page": "settings:device-fields",
-           "text": "حقول الأجهزة"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/cdap",
-           "keywords": "iot devices cdap iot scada sensors gateway",
-           "page": "cdap",
-           "text": "أجهزة إنترنت الأشياء"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/cdap-studio",
-           "keywords": "flow builder sdk studio flows widgets",
-           "page": "cdap-studio",
-           "text": "محرر التدفقات"
-          }
-         ],
-         "text": "خيارات الأجهزة"
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=time",
+         "keywords": "time zone timezone ntp clock",
+         "page": "settings:time",
+         "text": "الوقت"
         },
         {
+         "core": false,
          "countId": null,
-         "href": "/settings?tab=recordings",
-         "id": "recording",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=recordings",
-           "keywords": "recording recordings storage s3 retention encryption rules",
-           "page": "settings:recordings",
-           "text": "التسجيل"
-          }
-         ],
-         "text": "التسجيل"
-        },
-        {
-         "countId": null,
-         "href": "/server/backups",
-         "id": "backup",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/server/backups",
-           "keywords": "backups backup restore schedule",
-           "page": "server-backups",
-           "text": "النسخ الاحتياطية"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/server/updates",
-           "keywords": "updates version upgrade channel",
-           "page": "server-updates",
-           "text": "التحديثات"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/server/config-files",
-           "keywords": "configuration files advanced configuration config files env restart",
-           "page": "server-config-files",
-           "text": "ملفات الإعداد"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/server-attestation",
-           "keywords": "capacity test server attestation benchmark load test badge",
-           "page": "server-attestation",
-           "text": "اختبار السعة"
-          }
-         ],
-         "text": "النسخ الاحتياطي والتحديثات"
-        },
-        {
-         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
          "href": "/settings?tab=meshcentral",
-         "id": "integrations",
-         "tabs": [
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings?tab=meshcentral",
-           "keywords": "meshcentral mesh meshagent",
-           "page": "settings:meshcentral",
-           "text": "MeshCentral"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/settings/wazuh",
-           "keywords": "wazuh agents alerts security siem",
-           "page": "settings:wazuh",
-           "text": "Wazuh"
-          },
-          {
-           "countId": null,
-           "external": false,
-           "href": "/security-audit?tab=forwarding",
-           "keywords": "log forwarding forwarding siem syslog retention hash chain verify",
-           "page": "security-audit:forwarding",
-           "text": "إعادة توجيه السجل"
-          }
-         ],
+         "keywords": "meshcentral mesh meshagent",
+         "page": "settings:meshcentral",
+         "text": "MeshCentral"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=quicksupport",
+         "keywords": "quick support feedback form questions survey",
+         "page": "settings:quicksupport",
+         "text": "الدعم السريع"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "التسجيلات"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=integrations",
+         "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
+         "page": "settings:integrations",
          "text": "التكاملات"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "حقول الأجهزة"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/languages",
+         "keywords": "languages translations i18n",
+         "page": "languages",
+         "text": "الترجمات"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "أدوات المطورين",
+         "href": "/cdap-studio",
+         "keywords": "sdk studio flows widgets",
+         "page": "cdap-studio",
+         "text": "محرر التدفقات"
         }
        ],
-       "icon": "settings",
-       "id": "settings",
        "text": "إعدادات"
       }
      ],
