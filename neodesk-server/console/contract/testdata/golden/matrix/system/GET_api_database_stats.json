@@ -903,6 +903,10 @@
       {
        "count": 0,
        "name": "wazuh_syncs"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_upgrades"
       }
      ],
      "type": "SQLite"
