@@ -1545,12 +1545,16 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 			return fail(TargetAPI, "admin sign-in", err)
 		}
 		// The role depends on the version (manager:restart only from
-		// 4.13): a setup before any test reads it itself
+		// 4.13): a setup before any test takes the one it reads. Nothing
+		// is made on a version NeoDesk doesn't support (Wazuh 5)
+		v, _, verr := api.apiVersion(ctx)
+		if verr != nil {
+			return fail(TargetAPI, "version", verr)
+		}
+		if why := chooseClient(v, c).Supported(v); why != "" {
+			return fail(TargetAPI, "version", errors.New(why))
+		}
 		if plan.Version.IsZero() {
-			v, _, err := api.apiVersion(ctx)
-			if err != nil {
-				return fail(TargetAPI, "version", err)
-			}
 			plan.Version = v
 			roles = v4Roles(plan.Suffix, v)
 		}

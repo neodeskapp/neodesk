@@ -15,18 +15,33 @@ import (
 	"testing"
 )
 
-// No file but v4.go and the chooser makes a v4: a caller that made its
-// own would walk around the choice by version.
+// baseHolders are the files besides the chooser and the v4 client's own
+// that hold a connection's 4.x client directly, and why that can't walk
+// around the choice by version. A new one must be named here.
+var baseHolders = map[string]string{
+	"service.go":     "makes the base through newV4 and hands it to the chooser (Client) or to the callers below",
+	"check.go":       "the connection test picks its client with clientByAnswer from the version the server answers",
+	"setup.go":       "setupRefusal reads the version and refuses Wazuh 5 before the setup, which then goes through chooseClient",
+	"packrun.go":     "readInfo refuses Wazuh 5 after the API's root, before a pack run asks or writes anything else (TestPackRunsNeverWriteToWazuh5)",
+	"packrecover.go": "the recovery's run starts with readInfo too (TestPackRecoveryNeverWritesToWazuh5)",
+	"packstatus.go":  "reads only: whether the manager loaded the pack's files since its last write",
+	"event_sink.go":  "refuses through eventAPIReason (Supported) before POST /events (TestEventWriterNeverPostsToWazuh5)",
+	"v5.go":          "v5 makes its sign-in and its read of the API's root through the base",
+}
+
+// No file but v4.go and the chooser makes a v4, and no other file holds
+// one except those baseHolders names: a caller that made or kept its own
+// would walk around the choice by version.
 func TestOnlyTheChooserMakesV4(t *testing.T) {
-	allowed := map[string]bool{"v4.go": true, "choose.go": true}
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
 	fset := token.NewFileSet()
-	checked := 0
+	checked, held := 0, map[string]bool{}
+	accessors := map[string]bool{"client": true, "clientOf": true, "privateClient": true, "storedClient": true}
 	for _, name := range files {
-		if strings.HasSuffix(name, "_test.go") || allowed[name] {
+		if strings.HasSuffix(name, "_test.go") || name == "v4.go" || name == "choose.go" || strings.HasPrefix(name, "v4_") {
 			continue
 		}
 		src, err := os.ReadFile(name)
@@ -52,12 +67,30 @@ func TestOnlyTheChooserMakesV4(t *testing.T) {
 				if fn, ok := x.Fun.(*ast.Ident); ok && fn.Name == "new" && len(x.Args) == 1 && isV4(x.Args[0]) {
 					t.Errorf("%s makes a v4: use chooseClient (choose.go)", fset.Position(x.Pos()))
 				}
+			case *ast.StarExpr:
+				if isV4(x.X) {
+					held[name] = true
+				}
+			case *ast.SelectorExpr:
+				if accessors[x.Sel.Name] {
+					held[name] = true
+				}
 			}
 			return true
 		})
 	}
 	if checked < 10 {
 		t.Fatalf("checked %d files: the test reads the wrong folder", checked)
+	}
+	for name := range held {
+		if baseHolders[name] == "" {
+			t.Errorf("%s holds a connection's v4 directly: go through chooseClient, or name it in baseHolders with the reason it can't reach Wazuh 5", name)
+		}
+	}
+	for name := range baseHolders {
+		if !held[name] {
+			t.Errorf("baseHolders names %s, which holds no v4 any more", name)
+		}
 	}
 }
 

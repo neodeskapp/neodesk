@@ -130,8 +130,17 @@ func (r *packRun) failLog(id, subject, msg string, err error) {
 	st.Message += " The reason is in the manager's log (/var/ossec/logs/ossec.log)."
 }
 
-// readInfo reads the version and whether Wazuh runs as a cluster.
+// readInfo reads the version and whether Wazuh runs as a cluster. A
+// version NeoDesk doesn't support (Wazuh 5) ends the run here, after the
+// API's root and before anything else is asked or written.
 func (r *packRun) readInfo() bool {
+	if v, _, err := r.cl.apiVersion(r.ctx); err == nil {
+		if why := chooseClient(v, r.cl).Supported(v); why != "" {
+			r.add(PackStage{ID: PackStageVersion, State: StateFailed, Message: why})
+			r.rec.Error = why
+			return false
+		}
+	}
 	info, err := r.cl.Info(r.ctx)
 	if err != nil {
 		r.fail(PackStageVersion, "", "NeoDesk could not read Wazuh's version", err)
