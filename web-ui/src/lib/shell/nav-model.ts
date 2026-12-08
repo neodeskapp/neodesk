@@ -72,7 +72,7 @@ export function isDetailPath(path: string): boolean {
 	const [first, second, third] = parts;
 	if (first === 'users' || first === 'organizations' || first === 'authorize-device' || first === 'policies')
 		return true;
-	if (first === 'cdap' && second === 'devices') return true;
+	if (first === 'cdap' && second === 'devices' && third) return true;
 	if (first === 'remote' && second === 'session') return true;
 	if (first === 'settings' && second === 'wazuh' && third === 'alerts') return true;
 	return false;

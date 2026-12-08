@@ -140,6 +140,8 @@ describe('isDetailPath', () => {
 		expect(isDetailPath('/settings/wazuh')).toBe(false);
 		expect(isDetailPath('/users')).toBe(false);
 		expect(isDetailPath('/policies')).toBe(false);
+		// The device list's other address is the list, not a device
+		expect(isDetailPath('/cdap/devices')).toBe(false);
 	});
 });
 
