@@ -579,7 +579,7 @@ What they catch and don't:
   already counted (the failures of 117900, the removals of 117902) aren't
   compared.
 
-NeoDesk can act on two of them itself (Automation, Responses):
+NeoDesk can act on two of them itself (Rules, Alerts and automation, Responses):
 
 - 117900 bans the address on the server's blocklist for a time, when the
   ban after many failed sign-ins is switched on (it needs
