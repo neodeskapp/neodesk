@@ -2,6 +2,7 @@ package wazuh_test
 
 import (
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -40,6 +41,26 @@ func TestClientPolicyRoutes(t *testing.T) {
 		if res := admin.Do("GET", conn+"/sca-policy"+q, ""); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, `"no_policy"`) {
 			t.Errorf("%s: %d %s", q, res.Status, res.Body)
 		}
+	}
+	// The audit entry names the minimum version's old and new value
+	data(t, admin.Do("PATCH", conn, `{"client_min_version":"1.6.5"}`), nil)
+	if got := auditActions(w, "wazuh_connection_changed"); len(got) == 0 || !strings.Contains(got[len(got)-1], `client_min_version "1.6.0" to "1.6.5"`) {
+		t.Errorf("audit %q", got)
+	}
+	// With this installation's ID server set, the policy is a file: YAML,
+	// named by its hash, not kept by anything on the way
+	if res := admin.Do("PUT", "/api/settings/public-endpoints", `{"public_server_id":"desk.example.org"}`); res.Status != http.StatusOK {
+		t.Fatalf("public endpoints: %d %s", res.Status, res.Body)
+	}
+	res := admin.Do("GET", conn+"/sca-policy?os=linux&product=neodesk-headless&format=deb", "")
+	name := regexp.MustCompile(`^attachment; filename="(neodesk-client-[0-9a-f]{8}\.yml)"$`).FindStringSubmatch(res.Header.Get("Content-Disposition"))
+	if res.Status != http.StatusOK || name == nil || res.Header.Get("Content-Type") != "application/yaml; charset=utf-8" ||
+		res.Header.Get("Cache-Control") != "no-store" || res.Header.Get("X-Content-Type-Options") != "nosniff" {
+		t.Fatalf("download: %d %v", res.Status, res.Header)
+	}
+	if !strings.Contains(res.Body, "  file: '"+name[1]+"'\n") || !strings.Contains(res.Body, `desk\.example\.org`) ||
+		!strings.Contains(res.Body, "c:dpkg-query -W neodesk-headless") || strings.Contains(res.Body, "950004") {
+		t.Errorf("the file:\n%s", res.Body)
 	}
 }
 

@@ -154,8 +154,11 @@ type FleetFacts struct {
 	Capabilities []string
 	Restriction  string
 	Key          []byte
-	// Product is the client's product SKU, "" when unknown
-	Product string
+	// Product is the client's product SKU, "" when unknown; Companion:
+	// the installed Companion (companion=Y, from the MSI's install-time
+	// file)
+	Product   string
+	Companion bool
 }
 
 // SetAgentFleet names the fleet; nil: no agent can be installed.
@@ -745,7 +748,7 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	if d.OrgID != "" {
 		job.Labels["neodesk.org"] = labelValue(d.OrgID)
 	}
-	job.SCAPolicy = s.devicePolicy(ctx, c, d.ID, osText)
+	job.SCAPolicy = s.devicePolicy(ctx, c, d.ID, d.OrgID, osText)
 	raw, err := json.Marshal(job)
 	if err != nil {
 		return fail("queue_failed", err)

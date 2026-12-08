@@ -1,6 +1,7 @@
 package wazuh
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -152,17 +153,26 @@ func TestManageAdoptsAnAgentSomeoneElseInstalled(t *testing.T) {
 		b.reportAt(dev(1), "077", fp, b.now)
 		b.exec(`UPDATE device_telemetry_snapshots SET payload = `+b.db.Pick("?", "CAST(? AS JSONB)")+` WHERE device_id = ?`,
 			`{"installed":true,"managed":false,"agent_id":"077","key_fp":"`+fp+`"}`, dev(1))
+		// With the client policy switched on, manage carries it as it is now
+		b.s.o.ClientServers = func(context.Context) ClientServers { return testServers }
+		b.ro.products = map[string]string{dev(1): ProductDesktop}
+		b.exec(`UPDATE wazuh_connections SET sca_policy = 1 WHERE id = ?`, b.c.ID)
 		view, err := b.s.ManageAgent(ctx, req)
 		if err != nil || view.State != AgentInstalling {
 			t.Fatalf("manage: %+v %v", view, err)
 		}
 		job := lastJob(t, b.ro)
+		if want, _ := GeneratePolicy(testServers, "", PolicyTarget{OS: "linux", Product: ProductDesktop, Format: "deb"}); job.SCAPolicy == nil ||
+			*job.SCAPolicy != *want {
+			t.Errorf("manage carries the policy %+v", job.SCAPolicy)
+		}
 		if job.Do != ActionManage || job.AgentID != "077" || job.Manager == nil || job.Manager.Address != "wazuh.example.org" ||
 			job.Labels["neodesk.device_id"] != dev(1) || job.Labels["neodesk.url"] != "https://desk.example.com/devices?open="+dev(1) ||
 			job.AuditFile == nil || !*job.AuditFile || len(job.Packages) != 0 {
 			t.Errorf("job %+v", job)
 		}
-		if strings.Contains(string(b.ro.jobs[len(b.ro.jobs)-1]), "key") {
+		if raw := string(b.ro.jobs[len(b.ro.jobs)-1]); strings.Contains(raw, `"key"`) || strings.Contains(raw, "enrolment") ||
+			strings.Contains(raw, testKeyOf("077")) {
 			t.Errorf("the manage job names a key: %s", b.ro.jobs[len(b.ro.jobs)-1])
 		}
 		// An answer that names another agent adopts nothing

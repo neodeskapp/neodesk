@@ -28,7 +28,7 @@ func policyVariants() map[string]PolicyTarget {
 		"windows-desktop":                {OS: "windows", Product: ProductDesktop},
 		"windows-desktop-unattended-off": {OS: "windows", Product: ProductDesktop, Unattended: &off},
 		"windows-desktop-unattended-on":  {OS: "windows", Product: ProductDesktop, Unattended: &on},
-		"windows-companion":              {OS: "windows", Product: ProductCompanion, Unattended: &off},
+		"windows-companion":              {OS: "windows", Product: ProductCompanion, Unattended: &off, InstallFile: true},
 		"windows-headless":               {OS: "windows", Product: ProductHeadless},
 		"linux-desktop":                  {OS: "linux", Product: ProductDesktop, Format: "deb"},
 		"linux-desktop-unattended-off":   {OS: "linux", Product: ProductDesktop, Unattended: &off, Format: "rpm"},
@@ -273,10 +273,10 @@ func checkIDs(p parsedPolicy) []int {
 // Windows Headless).
 func TestThePolicyOfEachSystemAndProduct(t *testing.T) {
 	want := map[string][]int{
-		"windows-desktop":                {checkIDServer, checkRelay, checkKey, checkVersion},
-		"windows-desktop-unattended-off": {checkIDServer, checkRelay, checkKey, checkUnattended, checkVersion},
-		"windows-desktop-unattended-on":  {checkIDServer, checkRelay, checkKey, checkVersion},
-		"windows-companion":              {checkIDServer, checkRelay, checkKey, checkVersion},
+		"windows-desktop":                {checkIDServer, checkRelay, checkKey},
+		"windows-desktop-unattended-off": {checkIDServer, checkRelay, checkKey, checkUnattended},
+		"windows-desktop-unattended-on":  {checkIDServer, checkRelay, checkKey},
+		"windows-companion":              {checkIDServer, checkRelay, checkKey},
 		"windows-headless":               {checkIDServer, checkRelay, checkKey},
 		"linux-desktop":                  {checkIDServer, checkRelay, checkKey, checkVersion},
 		"linux-desktop-unattended-off":   {checkIDServer, checkRelay, checkKey, checkUnattended, checkVersion},
@@ -328,8 +328,10 @@ func TestThePolicyOfEachSystemAndProduct(t *testing.T) {
 		}
 		seen[name] = variant
 	}
-	// macOS, the Companion on Linux and other products get none
+	// macOS, the Companion on Linux, a Companion without its install-time
+	// file (built by the console's generator) and other products get none
 	for _, target := range []PolicyTarget{{OS: "macos", Product: ProductDesktop}, {OS: "linux", Product: ProductCompanion},
+		{OS: "windows", Product: ProductCompanion},
 		{OS: "windows", Product: "neodesk-support-app"}, {OS: "", Product: ProductDesktop}} {
 		if _, err := GeneratePolicy(testServers, "", target); !errors.Is(err, ErrNoPolicyFor) {
 			t.Errorf("%+v: %v", target, err)
@@ -385,7 +387,10 @@ func TestThePolicysChecksMatchTheClientsLines(t *testing.T) {
 		{checkIDServer, `custom-rendezvous-server = 'desk.example.com.evil.net'`, false},
 		{checkIDServer, `custom-rendezvous-server = 'deskxexample.com'`, false},
 		{checkIDServer, `# custom-rendezvous-server = 'desk.example.com'`, false},
+		{checkIDServer, `custom-rendezvous-server = 'Desk.Example.COM'`, true},
 		{checkRelay, `relay-server = 'other.example.net'`, true},
+		{checkRelay, `relay-server = 'relay.example.com.evil.net'`, true},
+		{checkRelay, `relay-server = 'RELAY.example.com'`, false},
 		{checkRelay, `relay-server = 'relay.example.com:21117'`, false},
 		{checkRelay, `relay-server = ''`, false},
 		{checkKey, `key = 'OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw='`, true},
@@ -405,28 +410,44 @@ func TestThePolicysChecksMatchTheClientsLines(t *testing.T) {
 		!strings.HasPrefix(u[2], "not ") || !matches(u[2], `password = '00abc'`) || matches(u[2], `password = ''`) {
 		t.Errorf("unattended rules %q", u)
 	}
-	// The version: 1.6.0 and anything newer passes one of the rules,
-	// anything older passes none
-	version := func(v string) bool {
-		for _, rule := range rules[checkVersion] {
-			o := strings.Split(rule, " -> ")
-			n := regexp.MustCompile(`^n:(\S+) compare (\S+) (\d+)$`).FindStringSubmatch(o[len(o)-1])
-			m := regexp.MustCompile(n[1]).FindStringSubmatch(v)
-			if m == nil {
-				continue
-			}
-			got, _ := strconv.Atoi(m[1])
-			limit, _ := strconv.Atoi(n[3])
-			if (n[2] == ">" && got > limit) || (n[2] == ">=" && got >= limit) {
-				return true
+	// The version, as dpkg-query and rpm print it, against a minimum
+	// whose patch isn't 0: the minimum and anything newer passes one of
+	// the rules, anything older passes none
+	for format, line := range map[string]func(v string) string{
+		"deb": func(v string) string { return "neodesk-headless\t" + v },
+		"rpm": func(v string) string { return "neodesk-headless-" + v + "-1.x86_64" },
+	} {
+		p, err := GeneratePolicy(testServers, "1.6.5", PolicyTarget{OS: "linux", Product: ProductHeadless, Format: format})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var rules []string
+		for _, c := range readPolicy(t, p.Content).checks {
+			if c.fields["id"] == strconv.Itoa(checkVersion) {
+				rules = c.rules
 			}
 		}
-		return false
-	}
-	for v, want := range map[string]bool{"1.6.0": true, "1.6.3": true, "1.7.0": true, "1.10.0": true, "2.0.0": true, "1.5.9": false,
-		"0.9.9": false, "1.5.10": false} {
-		if version(v) != want {
-			t.Errorf("version %s: %v", v, !want)
+		version := func(v string) bool {
+			for _, rule := range rules {
+				o := strings.Split(rule, " -> ")
+				n := regexp.MustCompile(`^n:(\S+) compare (\S+) (\d+)$`).FindStringSubmatch(o[len(o)-1])
+				m := regexp.MustCompile(n[1]).FindStringSubmatch(line(v))
+				if m == nil {
+					continue
+				}
+				got, _ := strconv.Atoi(m[1])
+				limit, _ := strconv.Atoi(n[3])
+				if (n[2] == ">" && got > limit) || (n[2] == ">=" && got >= limit) {
+					return true
+				}
+			}
+			return false
+		}
+		for v, want := range map[string]bool{"1.6.5": true, "1.6.10": true, "1.7.0": true, "1.10.0": true, "2.0.0": true, "1.6.4": false,
+			"1.6.0": false, "1.5.9": false, "0.9.9": false} {
+			if version(v) != want {
+				t.Errorf("%s, version %s: %v", format, v, !want)
+			}
 		}
 	}
 }
@@ -490,7 +511,7 @@ func TestThePolicyTakesNoValueOutsideItsPattern(t *testing.T) {
 // The name carries a short hash of the text: the same settings give the
 // same name, any change another one, and the file line names it.
 func TestThePolicysNameIsItsHash(t *testing.T) {
-	target := PolicyTarget{OS: "windows", Product: ProductDesktop}
+	target := PolicyTarget{OS: "linux", Product: ProductHeadless, Format: "deb"}
 	a, _ := GeneratePolicy(testServers, "1.6.0", target)
 	b, _ := GeneratePolicy(testServers, "1.6.0", target)
 	if a.Name != b.Name || a.Content != b.Content {
@@ -508,7 +529,7 @@ func TestThePolicysNameIsItsHash(t *testing.T) {
 		func() (*ClientPolicy, error) { return GeneratePolicy(testServers, "", target) },
 		func() (*ClientPolicy, error) { return GeneratePolicy(other, "1.6.0", target) },
 		func() (*ClientPolicy, error) {
-			return GeneratePolicy(testServers, "1.6.0", PolicyTarget{OS: "windows", Product: ProductCompanion})
+			return GeneratePolicy(testServers, "1.6.0", PolicyTarget{OS: "windows", Product: ProductCompanion, InstallFile: true})
 		},
 	} {
 		c, err := changed()

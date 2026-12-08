@@ -115,8 +115,10 @@ type WazuhFleetFact struct {
 	Restriction  string
 	Key          []byte
 	// Product is the product SKU of the device's verified identity, ""
-	// when it named none
-	Product string
+	// when it named none; Companion is its "companion": the installed
+	// Companion (companion=Y from the MSI's install-time file)
+	Product   string
+	Companion bool
 }
 
 // WazuhFleetFacts reads the facts of many devices with a few reads of
@@ -153,11 +155,11 @@ func (s *Server) WazuhFleetFacts(deviceIDs []string) (map[string]WazuhFleetFact,
 	out := make(map[string]WazuhFleetFact, len(deviceIDs))
 	for _, id := range deviceIDs {
 		identity := identities[id]
-		product := identity.ProductSKU
-		if identity.Companion != nil && *identity.Companion {
+		product, companion := identity.ProductSKU, identity.Companion != nil && *identity.Companion
+		if companion {
 			product = companionSKU
 		}
-		f := WazuhFleetFact{Capabilities: identity.Capabilities, Product: product,
+		f := WazuhFleetFact{Capabilities: identity.Capabilities, Product: product, Companion: companion,
 			Restriction: restrictionOf(identity, func() *db.TelemetrySnapshot { return reported[id] })}
 		if p := peers[id]; p != nil && len(p.PK) > 0 {
 			f.Key = append([]byte(nil), p.PK...)

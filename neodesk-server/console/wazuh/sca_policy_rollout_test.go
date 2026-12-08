@@ -156,7 +156,7 @@ func TestADifferingPolicyNeedsEnsureOrManage(t *testing.T) {
 	other, wanted := "neodesk-client-0badc0de.yml", "neodesk-client-12345678.yml"
 	agent := &AgentRow{AgentID: "007", Status: "active", VersionNum: versionNum(Version{4, 14, 11}), RegisteredDeviceID: "200000001"}
 	base := func() rolloutFacts {
-		return rolloutFacts{device: device{ID: "200000001"}, Online: true, Agent: agent, WantPolicy: wanted,
+		return rolloutFacts{device: device{ID: "200000001"}, Online: true, Agent: agent, WantPolicy: wanted, PolicyKnown: true,
 			Report: &deviceReport{Installed: true, Managed: true, AgentID: "007", Policy: &other}, ReportMS: now - 1000,
 			Job: &jobRow{State: AgentInstalled, AgentID: "007", UpdatedMS: now - 5000}}
 	}
@@ -177,8 +177,10 @@ func TestADifferingPolicyNeedsEnsureOrManage(t *testing.T) {
 	stale.ReportMS = stale.Job.UpdatedMS - 1
 	unmanaged := base()
 	unmanaged.Report.Managed = false
+	unknown := base()
+	unknown.PolicyKnown = false
 	for name, f := range map[string]rolloutFacts{"the right name": same, "no word on it": silent, "older than the job": stale,
-		"not managed": unmanaged} {
+		"not managed": unmanaged, "servers unreadable this run": unknown} {
 		if v := judgeDevice(f, want, now, 0); v.Need != "" {
 			t.Errorf("%s: %+v", name, v)
 		}

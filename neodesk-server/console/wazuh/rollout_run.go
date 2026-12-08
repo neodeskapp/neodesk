@@ -63,8 +63,11 @@ type rolloutFacts struct {
 	// Adopted: NeoDesk manages the linked agent as an adoption
 	Adopted bool
 	// WantPolicy is the name of the NeoDesk client's policy the device
-	// should have, "" for none (sca_policy.go)
-	WantPolicy string
+	// should have, "" for none (sca_policy.go); PolicyKnown is false in a
+	// run that can't read this installation's servers, which judges no
+	// policy
+	WantPolicy  string
+	PolicyKnown bool
 }
 
 // verdict is a device's state in the rollout and what the run does.
@@ -919,10 +922,14 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 	if err != nil {
 		return nil, err
 	}
-	policies := s.policyNames(ctx, c, ids, osTexts, fleet)
+	orgIDs := make([]string, len(facts))
+	for i := range facts {
+		orgIDs[i] = facts[i].OrgID
+	}
+	policies, policyKnown := s.policyNames(ctx, c, ids, orgIDs, osTexts, fleet)
 	for i := range facts {
 		f, ff := &facts[i], fleet[facts[i].ID]
-		f.WantPolicy = policies[f.ID]
+		f.WantPolicy, f.PolicyKnown = policies[f.ID], policyKnown
 		switch {
 		case osFamily(osTexts[i]) == "":
 			f.NotInScope = ReasonNoPackage

@@ -3,13 +3,19 @@ package wazuh
 import (
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/netip"
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/policy/unattended"
 )
 
 // The configuration-check (SCA) policy for the NeoDesk client (plan part
@@ -37,26 +43,38 @@ import (
 //     %ProgramData%\NeoDesk Headless\neodesk-install.txt
 //     (headless/windows.rs), Linux Headless /etc/neodesk/neodesk-install.txt
 //     (headless.rs INSTALL_FILE), the Companion neodesk-install.txt in its
-//     program folder (platform/windows.rs companion_install_file_text).
+//     program folder (platform/windows.rs companion_install_file_text; the
+//     MSI's default folder, which INSTALLFOLDER can move). Only the MSI
+//     with SERVER= writes that file and makes the installed Companion
+//     (companion=Y, the identity's "companion"): a Companion without it,
+//     built by the console's generator, keeps its server in the signed
+//     config, which no check can read, and gets no policy (W93).
 //   - No relay of someone else's: the options file names no relay-server
 //     but this installation's (an empty one means the ID server's host).
-//   - Unattended access as the device's access policy says, for NeoDesk
-//     Desktop only: with unattended access off, nobody gets in by the
-//     permanent password without the person's Allow
-//     (verification-method use-temporary-password, or approve-mode
-//     click, or no permanent password in <app>.toml). With it on, or
-//     without an access policy, there is no check. The Companion has no
+//   - Unattended access as the server decides it for the device
+//     (policy/unattended Evaluate: the organization's connection mode,
+//     then the device's access policy), for NeoDesk Desktop only: when
+//     that is off, nobody gets in by the permanent password without the
+//     person's Allow (verification-method use-temporary-password, or
+//     approve-mode click, or no permanent password in <app>.toml). When
+//     it is on, or neither a mode nor an access policy says anything,
+//     there is no check. Desktop itself applies the server's decision
+//     only to callers the server vouches for; its permanent password
+//     follows its own options, which is what the check looks at. The Companion has no
 //     password login (its unattended access is NeoDesk's own rule, held
 //     in memory), and Headless has nobody to ask.
 //   - The client's version is not below the connection's minimum, only
-//     when one is set: on Windows the DisplayVersion of the uninstall
-//     entry the installer writes (platform/windows.rs, key named after
-//     the app; Headless installs without one, so it has no version
-//     check), on Linux the package's version as the device's own package
+//     when one is set, on Linux only: on Windows the exe installer keeps
+//     the version under the app's name and the MSI under its product
+//     code, so no one key holds it (Headless has neither); on Linux the package's version as the device's own package
 //     manager prints it (dpkg-query or rpm, by the system's name; packages
 //     neodesk and neodesk-headless): the only commands in the policy, with
 //     no text of the device or the job in them. A Linux system whose name
-//     doesn't say its package format gets no version check.
+//     doesn't say its package format gets no version check, and Headless
+//     from the tar.gz has no package and fails it.
+//
+// A check that can't apply to a kind of install is left out of that
+// kind's text, never shown as "not applicable" or failed (W93).
 //
 // The config folders: Windows services keep their config in
 // %ProgramData%\<app name>\config (hbb_common config/service_dir.rs);
@@ -120,6 +138,12 @@ type PolicyTarget struct {
 	// there: a rule for the other package manager would read "not
 	// applicable" and hide an old version
 	Format string
+	// InstallFile: a Companion that has its install-time file, which the
+	// MSI writes with SERVER= and which makes it the installed Companion
+	// (companion=Y, the identity's "companion"). One built by the
+	// console's generator has none: its server is in the signed config,
+	// which no check can read, so it gets no policy
+	InstallFile bool
 }
 
 // linuxFormat is the package format of a Linux system by its name, ""
@@ -177,7 +201,6 @@ type productFiles struct {
 }
 
 func filesFor(t PolicyTarget) (productFiles, error) {
-	const uninstall = `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\`
 	winConfig := func(app string) (string, string) {
 		dir := `C:\ProgramData\` + app + `\config\`
 		return dir + app + "2.toml", dir + app + ".toml"
@@ -185,12 +208,18 @@ func filesFor(t PolicyTarget) (productFiles, error) {
 	const linuxDir = "/root/.config/neodeskdesktop/"
 	switch t.OS + "/" + t.Product {
 	case "windows/" + ProductDesktop:
+		// No version check: the MSI keeps the version under its product
+		// code, only the exe installer under the app's name
 		o, s := winConfig("NeoDesk Desktop")
-		return productFiles{options: o, secrets: s, uninstall: uninstall + "NeoDesk Desktop", unattended: true, label: "NeoDesk Desktop"}, nil
+		return productFiles{options: o, secrets: s, unattended: true, label: "NeoDesk Desktop"}, nil
 	case "windows/" + ProductCompanion:
+		// Only the MSI's Companion has the install-time file, and the MSI
+		// keeps the version under its product code: no version check
+		if !t.InstallFile {
+			return productFiles{}, ErrNoPolicyFor
+		}
 		o, s := winConfig("NeoDesk Companion")
-		return productFiles{options: o, secrets: s, install: `C:\Program Files\NeoDesk Companion\neodesk-install.txt`,
-			uninstall: uninstall + "NeoDesk Companion", label: "NeoDesk Companion"}, nil
+		return productFiles{options: o, secrets: s, install: `C:\Program Files\NeoDesk Companion\neodesk-install.txt`, label: "NeoDesk Companion"}, nil
 	case "windows/" + ProductHeadless:
 		o, s := winConfig("NeoDesk Headless")
 		return productFiles{options: o, secrets: s, install: `C:\ProgramData\NeoDesk Headless\neodesk-install.txt`, label: "NeoDesk Headless"}, nil
@@ -294,7 +323,7 @@ func GeneratePolicy(servers ClientServers, minVersion string, t PolicyTarget) (*
 	}
 	install := func(name, value string) string { return `r:^\s*` + q(name) + `\s*=\s*` + value + `\s*$` }
 	if host := policyHostOf(servers.IDServer); host != "" {
-		value := q(host) + `(:\d{1,5})?`
+		value := `(?i:` + q(host) + `)(:\d{1,5})?`
 		rule := "f:" + f.options + " -> " + opt("custom-rendezvous-server", value)
 		where := "the options file " + f.options
 		if f.install != "" {
@@ -318,7 +347,7 @@ func GeneratePolicy(servers ClientServers, minVersion string, t PolicyTarget) (*
 				remediation: "Clear the relay server in the client's network settings, or set it to " + host + ".",
 				condition:   "none",
 				rules: []string{"f:" + f.options + " -> " + `r:^\s*relay-server\s*=\s*` + quoteChars + `[^\x22\x27\s]` + " && " +
-					`!r:^\s*relay-server\s*=\s*` + quoteChars + q(host) + `(:\d{1,5})?` + quoteChars + `\s*$`}})
+					`!r:^\s*relay-server\s*=\s*` + quoteChars + `(?i:` + q(host) + `)(:\d{1,5})?` + quoteChars + `\s*$`}})
 		}
 	}
 	if k := strings.TrimSpace(servers.Key); policyKey.MatchString(k) {
@@ -445,6 +474,38 @@ func (s *Service) clientServers(ctx context.Context) ClientServers {
 	return s.o.ClientServers(ctx)
 }
 
+// viewServers are clientServers for a connection's view, read once a
+// minute at most: the key may come from the Go server, and a view must
+// not ask it on every read. Jobs and rollout runs read them fresh.
+func (s *Service) viewServers(ctx context.Context) ClientServers {
+	if s.o.ClientServers == nil {
+		return ClientServers{}
+	}
+	now := s.o.Now()
+	s.servers.mu.Lock()
+	defer s.servers.mu.Unlock()
+	if !s.servers.at.IsZero() && now.Sub(s.servers.at) < time.Minute && !now.Before(s.servers.at) {
+		return s.servers.v
+	}
+	s.servers.v, s.servers.at = s.o.ClientServers(ctx), now
+	return s.servers.v
+}
+
+// serversCache keeps the last read of this installation's servers.
+type serversCache struct {
+	mu sync.Mutex
+	at time.Time
+	v  ClientServers
+}
+
+// serversKnown reports whether the values the policy names can be read
+// now: a moment without the ID server or the key judges no device by
+// its policy, so a value that comes back changes no name (W93). A value
+// that is there and fails its pattern counts as known.
+func serversKnown(servers ClientServers) bool {
+	return strings.TrimSpace(servers.IDServer) != "" && strings.TrimSpace(servers.Key) != ""
+}
+
 // productOf is the policy's product for a client's product SKU, "" for
 // one it has none for. The Companion's earlier SKU was neodesk-support
 // (api/fleet_targets.go isCompanionSKU).
@@ -458,10 +519,63 @@ func productOf(sku string) string {
 	return ""
 }
 
-// accessPolicyOf is the device's access policy as the policy reads it:
-// nil without one (or without the table), else whether it allows
-// unattended access.
-func (s *Service) accessPolicyOf(ctx context.Context, deviceID string) *bool {
+// unattendedOf is whether the server lets callers in unattended on the
+// device, as policy/unattended.Evaluate decides it: the organization's
+// connection mode first (ask_always: off; unattended: on), then the
+// device's access policy row. nil when neither says anything (no mode,
+// no row): the policy then has no unattended check. An organization
+// policy that can't be read is off, as the server refuses then.
+func unattendedOf(mode string, modeKnown bool, row *bool) *bool {
+	off, on := false, true
+	if !modeKnown {
+		return &off
+	}
+	switch strings.TrimSpace(mode) {
+	case unattended.ModeAskAlways:
+		return &off
+	case unattended.ModeUnattended:
+		return &on
+	case "":
+		return row
+	}
+	if row == nil {
+		return &off
+	}
+	return row
+}
+
+// orgMode is an organization's connection mode as the unattended rule
+// reads it; known is false when its policy can't be read. "" (known) for
+// a device without an organization or a server without the table.
+func (s *Service) orgMode(ctx context.Context, orgID string) (mode string, known bool) {
+	if orgID == "" {
+		return "", true
+	}
+	var raw string
+	err := s.o.DB.QueryRow(ctx, `SELECT value FROM org_settings WHERE org_id = ? AND key = 'policy_connection'`, orgID).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) || (err != nil && noTable(err)) || (err == nil && raw == "") {
+		return "", true
+	}
+	if err != nil {
+		return "", false
+	}
+	var parsed any
+	if json.Unmarshal([]byte(raw), &parsed) != nil {
+		return "", false
+	}
+	mode, _, err = unattended.OrgInputs(map[string]any{"connection": parsed})
+	return mode, err == nil
+}
+
+// noTable reports a database without the table (a console without the
+// API server's tables, as in some tests).
+func noTable(err error) bool {
+	return strings.Contains(err.Error(), "no such table") || strings.Contains(err.Error(), "does not exist")
+}
+
+// accessRow is the device's access policy row's unattended_enabled, nil
+// without a row (or without the table).
+func (s *Service) accessRow(ctx context.Context, deviceID string) *bool {
 	var on bool
 	if err := s.o.DB.QueryRow(ctx, `SELECT unattended_enabled FROM access_policies WHERE peer_id = ?`, deviceID).Scan(&on); err != nil {
 		return nil
@@ -471,13 +585,16 @@ func (s *Service) accessPolicyOf(ctx context.Context, deviceID string) *bool {
 
 // devicePolicy is the policy the connection's jobs carry for a device:
 // nil when the connection's switch is off, the device's system or
-// product has none, or nothing of this installation fits a check.
-func (s *Service) devicePolicy(ctx context.Context, c *Connection, deviceID, osText string) *ClientPolicy {
+// product has none, or nothing of this installation fits a check. A
+// single device's job carries the policy as it is at that moment.
+func (s *Service) devicePolicy(ctx context.Context, c *Connection, deviceID, orgID, osText string) *ClientPolicy {
 	if !c.SCAPolicy {
 		return nil
 	}
-	t := PolicyTarget{OS: osFamily(osText), Product: productOf(s.deviceProduct(deviceID)), Unattended: s.accessPolicyOf(ctx, deviceID),
-		Format: linuxFormat(osText)}
+	f := s.deviceFacts(deviceID)
+	mode, known := s.orgMode(ctx, orgID)
+	t := PolicyTarget{OS: osFamily(osText), Product: productOf(f.Product), Unattended: unattendedOf(mode, known, s.accessRow(ctx, deviceID)),
+		Format: linuxFormat(osText), InstallFile: f.Companion}
 	p, err := GeneratePolicy(s.clientServers(ctx), c.ClientMinVersion, t)
 	if err != nil {
 		return nil
@@ -485,17 +602,17 @@ func (s *Service) devicePolicy(ctx context.Context, c *Connection, deviceID, osT
 	return p
 }
 
-// deviceProduct is the product SKU of the device's verified identity, ""
-// when it can't be read.
-func (s *Service) deviceProduct(deviceID string) string {
+// deviceFacts are the fleet's facts of the device (its product and
+// whether it is the installed Companion); empty when they can't be read.
+func (s *Service) deviceFacts(deviceID string) FleetFacts {
 	if s.fleet == nil {
-		return ""
+		return FleetFacts{}
 	}
 	facts, err := s.fleet.Facts([]string{deviceID})
 	if err != nil {
-		return ""
+		return FleetFacts{}
 	}
-	return facts[deviceID].Product
+	return facts[deviceID]
 }
 
 // policyWarnings are the connection's policy warnings while its switch is
@@ -504,7 +621,7 @@ func (s *Service) policyWarnings(ctx context.Context, c *Connection) []string {
 	if !c.SCAPolicy {
 		return []string{}
 	}
-	return PolicyWarnings(s.clientServers(ctx), c.ClientMinVersion)
+	return PolicyWarnings(s.viewServers(ctx), c.ClientMinVersion)
 }
 
 // HandPolicy is the policy for an agent NeoDesk doesn't manage, for the
@@ -515,7 +632,10 @@ func (s *Service) HandPolicy(ctx context.Context, c *Connection, os, product, fo
 	if os != "windows" && os != "linux" {
 		return nil, ErrNoPolicyFor
 	}
-	return GeneratePolicy(s.clientServers(ctx), c.ClientMinVersion, PolicyTarget{OS: os, Product: product, Format: format})
+	// A hand install of the Companion is the MSI's, with its install-time
+	// file: the only kind the policy has checks for
+	return GeneratePolicy(s.clientServers(ctx), c.ClientMinVersion, PolicyTarget{OS: os, Product: product, Format: format,
+		InstallFile: product == ProductCompanion})
 }
 
 // ReasonPolicy is why a device gets a job while its agent is fine: the
@@ -529,7 +649,7 @@ const ReasonPolicy = "policy"
 // right one already.
 func policyDiffers(f rolloutFacts) bool {
 	r := f.Report
-	if r == nil || r.Policy == nil || !r.Managed || *r.Policy == f.WantPolicy {
+	if !f.PolicyKnown || r == nil || r.Policy == nil || !r.Managed || *r.Policy == f.WantPolicy {
 		return false
 	}
 	return f.Job == nil || f.ReportMS > f.Job.UpdatedMS
@@ -537,11 +657,17 @@ func policyDiffers(f rolloutFacts) bool {
 
 // policyNames are the names of the policies the devices should have,
 // by device: none while the connection's switch is off. One policy is
-// generated per kind of device.
-func (s *Service) policyNames(ctx context.Context, c *Connection, ids, osTexts []string, fleet map[string]FleetFacts) map[string]string {
+// generated per kind of device. known is false when the switch is on but
+// this installation's ID server or key can't be read now: then no
+// device is judged by its policy this run (W93).
+func (s *Service) policyNames(ctx context.Context, c *Connection, ids, orgIDs, osTexts []string, fleet map[string]FleetFacts) (map[string]string, bool) {
 	out := map[string]string{}
 	if !c.SCAPolicy || len(ids) == 0 {
-		return out
+		return out, true
+	}
+	servers := s.clientServers(ctx)
+	if !serversKnown(servers) {
+		return out, false
 	}
 	access := map[string]bool{}
 	_ = inSets(ids, func(marks string, args []any) error {
@@ -560,14 +686,25 @@ func (s *Service) policyNames(ctx context.Context, c *Connection, ids, osTexts [
 		}
 		return nil
 	})
-	servers := s.clientServers(ctx)
+	type mode struct {
+		mode  string
+		known bool
+	}
+	modes := map[string]mode{}
 	names := map[string]string{}
 	for i, id := range ids {
-		t := PolicyTarget{OS: osFamily(osTexts[i]), Product: productOf(fleet[id].Product), Format: linuxFormat(osTexts[i])}
-		if on, ok := access[id]; ok {
-			t.Unattended = &on
+		m, ok := modes[orgIDs[i]]
+		if !ok {
+			m.mode, m.known = s.orgMode(ctx, orgIDs[i])
+			modes[orgIDs[i]] = m
 		}
-		key := fmt.Sprintf("%s|%s|%s|%v", t.OS, t.Product, t.Format, t.Unattended != nil)
+		var row *bool
+		if on, ok := access[id]; ok {
+			row = &on
+		}
+		t := PolicyTarget{OS: osFamily(osTexts[i]), Product: productOf(fleet[id].Product), Format: linuxFormat(osTexts[i]),
+			Unattended: unattendedOf(m.mode, m.known, row), InstallFile: fleet[id].Companion}
+		key := fmt.Sprintf("%s|%s|%s|%v|%v", t.OS, t.Product, t.Format, t.InstallFile, t.Unattended != nil)
 		if t.Unattended != nil {
 			key += fmt.Sprint(*t.Unattended)
 		}
@@ -580,5 +717,5 @@ func (s *Service) policyNames(ctx context.Context, c *Connection, ids, osTexts [
 		}
 		out[id] = name
 	}
-	return out
+	return out, true
 }

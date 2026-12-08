@@ -110,6 +110,8 @@ type Service struct {
 	stateCache        stateListCache
 	// raiser decides on imported alerts (SetAlertRaiser)
 	raiser AlertRaiser
+	// servers are this installation's servers as last read (sca_policy.go)
+	servers serversCache
 	// packages are the agent packages read of each version
 	// (agent_packages.go); fetchPackageFile replaces the download of
 	// Wazuh's files in tests, packageSize the read of a package's size.

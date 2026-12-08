@@ -341,10 +341,10 @@ func (s *Service) packageSizeOf(ctx context.Context, rawURL string) int64 {
 			return 0
 		}
 		n, err := s.packageSize(ctx, rawURL)
-		if err != nil || n <= 0 {
+		if err != nil {
 			return 0
 		}
-		return n
+		return sizeWithinLimit(n)
 	}
 	if u, err := url.Parse(rawURL); err != nil || packagesHop(u) != nil {
 		return 0
@@ -366,7 +366,19 @@ func (s *Service) packageSizeOf(ctx context.Context, rawURL string) int64 {
 	if res.StatusCode != http.StatusOK || res.Request.URL.Scheme != "https" || res.Request.URL.Hostname() != packagesHost || res.ContentLength <= 0 {
 		return 0
 	}
-	return res.ContentLength
+	return sizeWithinLimit(res.ContentLength)
+}
+
+// maxPackageSize is the largest package the client downloads (200 MiB):
+// it refuses a job that names a larger size, so a larger one Wazuh
+// answers is left out and the client keeps its own limit.
+const maxPackageSize = 200 << 20
+
+func sizeWithinLimit(n int64) int64 {
+	if n <= 0 || n > maxPackageSize {
+		return 0
+	}
+	return n
 }
 
 // readChecksum reads "<sha512>  <file>" of Wazuh's checksum file.

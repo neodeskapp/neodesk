@@ -33,6 +33,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -210,9 +211,17 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 	if !h.body(w, r, &in) {
 		return
 	}
+	before := c.ClientMinVersion
 	after, changes, err := s.Update(r.Context(), c.ID, in)
 	if h.refused(w, r, err) {
 		return
+	}
+	// The minimum client version names its old and new value: it decides
+	// which devices fail a check
+	for i, field := range changes {
+		if field == "client_min_version" {
+			changes[i] = fmt.Sprintf("client_min_version %q to %q", before, after.ClientMinVersion)
+		}
 	}
 	if len(changes) > 0 {
 		_ = h.d.LogAction(r, "wazuh_connection_changed", core.Label(after)+": "+strings.Join(changes, ", "))
