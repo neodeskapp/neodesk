@@ -12246,7 +12246,9 @@
     "count_linked_many": "{count} perangkat tertaut",
     "batch_confirm_one": "{count} tautan dikonfirmasi",
     "batch_reject_one": "{count} saran ditolak",
-    "field_serial_number": "Nomor seri"
+    "field_serial_number": "Nomor seri",
+    "no_connection": "Belum ada koneksi Wazuh yang disiapkan.",
+    "set_up_connection": "Siapkan koneksi Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "Kerentanan",

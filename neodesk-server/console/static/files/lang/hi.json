@@ -12246,7 +12246,9 @@
     "count_linked_many": "{count} लिंक किए गए डिवाइस",
     "batch_confirm_one": "{count} लिंक की पुष्टि हुई",
     "batch_reject_one": "{count} सुझाव अस्वीकार किया गया",
-    "field_serial_number": "सीरियल नंबर"
+    "field_serial_number": "सीरियल नंबर",
+    "no_connection": "कोई Wazuh कनेक्शन सेट अप नहीं है।",
+    "set_up_connection": "Wazuh कनेक्शन सेट अप करें"
   },
   "wazuh_state": {
     "vulnerabilities": "सुरक्षा कमियाँ",

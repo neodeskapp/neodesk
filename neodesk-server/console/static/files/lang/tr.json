@@ -12246,7 +12246,9 @@
     "count_linked_many": "{count} bağlantılı cihaz",
     "batch_confirm_one": "{count} bağlantı onaylandı",
     "batch_reject_one": "{count} öneri reddedildi",
-    "field_serial_number": "Seri numarası"
+    "field_serial_number": "Seri numarası",
+    "no_connection": "Kurulu bir Wazuh bağlantısı yok.",
+    "set_up_connection": "Wazuh bağlantısını kur"
   },
   "wazuh_state": {
     "vulnerabilities": "Güvenlik açıkları",

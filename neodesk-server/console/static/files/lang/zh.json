@@ -12240,7 +12240,9 @@
     "count_linked_many": "{count} 台已链接设备",
     "batch_confirm_one": "已确认 {count} 项关联",
     "batch_reject_one": "已拒绝 {count} 条建议",
-    "field_serial_number": "序列号"
+    "field_serial_number": "序列号",
+    "no_connection": "尚未设置 Wazuh 连接。",
+    "set_up_connection": "设置 Wazuh 连接"
   },
   "wazuh_state": {
     "vulnerabilities": "漏洞",

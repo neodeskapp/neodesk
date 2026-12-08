@@ -12246,7 +12246,9 @@
     "count_linked_many": "อุปกรณ์ที่เชื่อมโยง {count} เครื่อง",
     "batch_confirm_one": "ยืนยันการเชื่อมโยง {count} รายการแล้ว",
     "batch_reject_one": "ปฏิเสธคำแนะนำ {count} รายการแล้ว",
-    "field_serial_number": "หมายเลขซีเรียล"
+    "field_serial_number": "หมายเลขซีเรียล",
+    "no_connection": "ยังไม่ได้ตั้งค่าการเชื่อมต่อ Wazuh",
+    "set_up_connection": "ตั้งค่าการเชื่อมต่อ Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "ช่องโหว่",

@@ -12,6 +12,7 @@
 	import { link } from '#lib/nav.ts';
 	import { setPageTitle } from '#lib/shell/page.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import States from '#lib/ui/States.svelte';
@@ -79,7 +80,16 @@
 		</header>
 		{#if error}<States kind="error" message={error} onretry={() => (reload += 1)} />
 		{:else if !connections}<States kind="loading" />
-		{:else if !connection}<States message={t('wazuh_agents.connection_unavailable')} />
+		{:else if !connection}
+			<!-- The connection is set up in the Wazuh section of Mail and notifications, Notification channels -->
+			<div class="wazuh-empty">
+				<p>
+					{t(connections.length ? 'wazuh_agents.connection_unavailable' : 'wazuh_agents.no_connection')}
+				</p>
+				<Button href={link('/settings?tab=integrations#wazuh-section')}
+					>{t('wazuh_agents.set_up_connection')}</Button
+				>
+			</div>
 		{:else}
 			<Field label={t('wazuh_agents.connection')} width="medium">
 				{#snippet children(f)}<Select
@@ -126,6 +136,12 @@
 	h2,
 	p {
 		margin: 0;
+	}
+	.wazuh-empty {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-3);
+		padding-block: var(--space-4);
 	}
 	nav {
 		display: flex;

@@ -12240,7 +12240,9 @@
     "count_linked_many": "{count} dispositivos associados",
     "batch_confirm_one": "{count} associação confirmada",
     "batch_reject_one": "{count} sugestão rejeitada",
-    "field_serial_number": "Número de série"
+    "field_serial_number": "Número de série",
+    "no_connection": "Não há nenhuma ligação ao Wazuh configurada.",
+    "set_up_connection": "Configurar a ligação ao Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "Vulnerabilidades",

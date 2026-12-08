@@ -12240,7 +12240,9 @@
     "count_linked_many": "연결된 장치 {count}대",
     "batch_confirm_one": "연결 {count}건 확인",
     "batch_reject_one": "제안 {count}건 거부",
-    "field_serial_number": "일련번호"
+    "field_serial_number": "일련번호",
+    "no_connection": "설정된 Wazuh 연결이 없습니다.",
+    "set_up_connection": "Wazuh 연결 설정"
   },
   "wazuh_state": {
     "vulnerabilities": "취약점",

@@ -12320,7 +12320,9 @@
     "count_never_connected_many#few": "{count} agenți care nu s-au conectat niciodată",
     "batch_confirm#few": "{count} asocieri confirmate",
     "batch_reject#few": "{count} sugestii respinse",
-    "field_serial_number": "Număr de serie"
+    "field_serial_number": "Număr de serie",
+    "no_connection": "Nu este configurată nicio conexiune la Wazuh.",
+    "set_up_connection": "Configurează conexiunea la Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "Vulnerabilități",

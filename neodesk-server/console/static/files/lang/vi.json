@@ -12246,7 +12246,9 @@
     "count_linked_many": "{count} thiết bị được liên kết",
     "batch_confirm_one": "{count} liên kết đã xác nhận",
     "batch_reject_one": "{count} đề xuất đã từ chối",
-    "field_serial_number": "Số sê-ri"
+    "field_serial_number": "Số sê-ri",
+    "no_connection": "Chưa thiết lập kết nối Wazuh nào.",
+    "set_up_connection": "Thiết lập kết nối Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "Lỗ hổng",

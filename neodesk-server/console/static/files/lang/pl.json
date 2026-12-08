@@ -12379,7 +12379,9 @@
     "count_never_connected_many#few": "{count} agenci, którzy nigdy się nie połączyli",
     "batch_confirm#few": "{count} potwierdzone powiązania",
     "batch_reject#few": "{count} odrzucone sugestie",
-    "field_serial_number": "Numer seryjny"
+    "field_serial_number": "Numer seryjny",
+    "no_connection": "Nie skonfigurowano połączenia z Wazuh.",
+    "set_up_connection": "Skonfiguruj połączenie z Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "Podatności",

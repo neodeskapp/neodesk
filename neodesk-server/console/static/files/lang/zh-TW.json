@@ -12244,7 +12244,9 @@
     "count_linked_many": "{count} 台已連結裝置",
     "batch_confirm_one": "已確認 {count} 個連結",
     "batch_reject_one": "已拒絕 {count} 項建議",
-    "field_serial_number": "序號"
+    "field_serial_number": "序號",
+    "no_connection": "尚未設定 Wazuh 連線。",
+    "set_up_connection": "設定 Wazuh 連線"
   },
   "wazuh_state": {
     "vulnerabilities": "漏洞",

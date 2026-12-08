@@ -12240,7 +12240,9 @@
         "count_linked_many": "{count} linked devices",
         "batch_confirm_one": "{count} link confirmed",
         "batch_reject_one": "{count} suggestion rejected",
-        "field_serial_number": "Serial number"
+        "field_serial_number": "Serial number",
+        "no_connection": "No Wazuh connection is set up.",
+        "set_up_connection": "Set up the Wazuh connection"
     },
     "wazuh_state": {
         "vulnerabilities": "Vulnerabilities",

@@ -12246,7 +12246,9 @@
     "count_linked_many": "{count} kapcsolt eszköz",
     "batch_confirm_one": "{count} összekapcsolás megerősítve",
     "batch_reject_one": "{count} javaslat elutasítva",
-    "field_serial_number": "Sorozatszám"
+    "field_serial_number": "Sorozatszám",
+    "no_connection": "Nincs beállítva Wazuh-kapcsolat.",
+    "set_up_connection": "Wazuh-kapcsolat beállítása"
   },
   "wazuh_state": {
     "vulnerabilities": "Sérülékenységek",

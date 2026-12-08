@@ -12314,7 +12314,9 @@
     "count_never_connected_many#few": "{count} agenti, kteří se nikdy nepřipojili",
     "batch_confirm#few": "{count} potvrzená propojení",
     "batch_reject#few": "{count} zamítnuté návrhy",
-    "field_serial_number": "Sériové číslo"
+    "field_serial_number": "Sériové číslo",
+    "no_connection": "Není nastavené žádné připojení k Wazuh.",
+    "set_up_connection": "Nastavit připojení k Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "Zranitelnosti",

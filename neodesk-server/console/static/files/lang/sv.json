@@ -12246,7 +12246,9 @@
     "count_linked_many": "{count} länkade enheter",
     "batch_confirm_one": "{count} koppling bekräftad",
     "batch_reject_one": "{count} förslag avvisat",
-    "field_serial_number": "Serienummer"
+    "field_serial_number": "Serienummer",
+    "no_connection": "Ingen anslutning till Wazuh är konfigurerad.",
+    "set_up_connection": "Konfigurera anslutningen till Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "Sårbarheter",

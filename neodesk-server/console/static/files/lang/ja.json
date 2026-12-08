@@ -12240,7 +12240,9 @@
     "count_linked_many": "リンクされたデバイス {count} 台",
     "batch_confirm_one": "{count} 件のリンクを確認しました",
     "batch_reject_one": "{count} 件の提案を却下しました",
-    "field_serial_number": "シリアル番号"
+    "field_serial_number": "シリアル番号",
+    "no_connection": "Wazuh への接続が設定されていません。",
+    "set_up_connection": "Wazuh への接続を設定"
   },
   "wazuh_state": {
     "vulnerabilities": "脆弱性",

@@ -12413,7 +12413,9 @@
     "count_never_connected_many#few": "{count} агенти, які жодного разу не підключалися",
     "batch_confirm#few": "{count} підтверджені прив’язки",
     "batch_reject#few": "{count} відхилені пропозиції",
-    "field_serial_number": "Серійний номер"
+    "field_serial_number": "Серійний номер",
+    "no_connection": "Підключення до Wazuh не налаштовано.",
+    "set_up_connection": "Налаштувати підключення до Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "Вразливості",

@@ -12487,7 +12487,9 @@
     "batch_confirm#zero": "{count} روابط مؤكَّدة",
     "batch_reject#two": "اقتراحان مرفوضان ({count})",
     "batch_reject#zero": "{count} اقتراحات مرفوضة",
-    "field_serial_number": "الرقم التسلسلي"
+    "field_serial_number": "الرقم التسلسلي",
+    "no_connection": "لم يتم إعداد أي اتصال بـ Wazuh.",
+    "set_up_connection": "إعداد الاتصال بـ Wazuh"
   },
   "wazuh_state": {
     "vulnerabilities": "الثغرات الأمنية",

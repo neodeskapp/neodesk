@@ -12246,7 +12246,9 @@
     "count_linked_many": "{count} linkitettyä laitetta",
     "batch_confirm_one": "{count} linkitys vahvistettu",
     "batch_reject_one": "{count} ehdotus hylätty",
-    "field_serial_number": "Sarjanumero"
+    "field_serial_number": "Sarjanumero",
+    "no_connection": "Wazuh-yhteyttä ei ole määritetty.",
+    "set_up_connection": "Määritä Wazuh-yhteys"
   },
   "wazuh_state": {
     "vulnerabilities": "Haavoittuvuudet",

@@ -12240,7 +12240,9 @@
     "count_linked_many": "{count} gekoppelde apparaten",
     "batch_confirm_one": "{count} koppeling bevestigd",
     "batch_reject_one": "{count} voorstel afgewezen",
-    "field_serial_number": "Serienummer"
+    "field_serial_number": "Serienummer",
+    "no_connection": "Er is geen verbinding met Wazuh ingesteld.",
+    "set_up_connection": "Verbinding met Wazuh instellen"
   },
   "wazuh_state": {
     "vulnerabilities": "Kwetsbaarheden",
