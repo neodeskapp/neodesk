@@ -157,7 +157,7 @@ func TestNetworkTargetCheckIsAToolkitRoute(t *testing.T) {
 		body   string
 	}{
 		"global_admin": {notFound, missing},
-		"admin": {notFound, missing}, "super_admin": {notFound, missing},
+		"admin":        {notFound, missing}, "super_admin": {notFound, missing},
 		"viewer": {403, toolkit}, "guest_issuer": {403, toolkit}, "server_admin": {403, toolkit},
 	} {
 		a := w.agent().signIn(role)
