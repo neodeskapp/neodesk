@@ -11895,7 +11895,8 @@
     "wazuh_agent_none_linked": "Ingen Wazuh-agent från den här anslutningen är kopplad till enheten. Koppla agenten först.",
     "wazuh_agent_not_reported": "Enheten rapporterar inte den kopplade Wazuh-agenten som installerad. Vänta på nästa rapport och försök sedan igen.",
     "wazuh_agents_sync_off": "Att installera, ta över och uppgradera Wazuh-agenter behöver anslutningens synkronisering av agenter. Slå på den först.",
-    "wazuh_sca_policy_none": "NeoDesk har ingen klientpolicy för det här systemet och produkten, eller så är installationens ID-server och nyckel inte kända."
+    "wazuh_sca_policy_none": "NeoDesk har ingen klientpolicy för det här systemet och produkten, eller så är installationens ID-server och nyckel inte kända.",
+    "wazuh_agent_registration_pending": "NeoDesk håller fortfarande på att ta bort sin tidigare registrering av den här enheten i Wazuh. Försök igen om en minut; om det kvarstår, ta bort agenten i Wazuh som har den här enhetens namn."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12838,7 +12839,8 @@
     "needs_agents_sync": "Att installera, ta över och uppgradera agenten behöver anslutningens synkronisering av agenter.",
     "agents_sync_link": "Slå på synkronisering av agenter",
     "code_policy": "Enheten har en annan policy för NeoDesk-klienten än den ska ha.",
-    "job_manage": "uppdatera NeoDesks del av agentens konfiguration"
+    "job_manage": "uppdatera NeoDesks del av agentens konfiguration",
+    "code_registration_pending": "NeoDesk höll fortfarande på att ta bort sin tidigare registrering av enheten i Wazuh; nästa körning försöker igen."
   },
   "wazuh_policy": {
     "title": "Kontroll av NeoDesk-klienten",

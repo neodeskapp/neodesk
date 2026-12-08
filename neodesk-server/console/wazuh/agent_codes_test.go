@@ -74,4 +74,9 @@ func TestEveryCodeOfTheClientHasWords(t *testing.T) {
 	if strings.TrimSpace(en.Errors["wazuh_"+CodeAgentsSyncOff]) == "" || strings.TrimSpace(en.Rollout["error_"+CodeAgentsSyncOff]) == "" {
 		t.Errorf("the console has no words for %s", CodeAgentsSyncOff)
 	}
+	// And a registration NeoDesk is still removing, on the API and in the
+	// rollout's list
+	if strings.TrimSpace(en.Errors["wazuh_agent_"+CodeRegistrationPending]) == "" || strings.TrimSpace(en.Rollout["code_"+CodeRegistrationPending]) == "" {
+		t.Errorf("the console has no words for %s", CodeRegistrationPending)
+	}
 }

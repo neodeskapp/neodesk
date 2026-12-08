@@ -11895,7 +11895,8 @@
     "wazuh_agent_none_linked": "Laitteeseen ei ole liitetty tämän yhteyden Wazuh-agenttia. Liitä agentti ensin.",
     "wazuh_agent_not_reported": "Laite ei ilmoita liitettyä Wazuh-agenttia asennetuksi. Odota sen seuraavaa raporttia ja yritä sitten uudelleen.",
     "wazuh_agents_sync_off": "Wazuh-agenttien asentaminen, haltuunotto ja päivittäminen tarvitsee yhteyden agenttien synkronoinnin. Ota se ensin käyttöön.",
-    "wazuh_sca_policy_none": "NeoDeskillä ei ole asiakasohjelman käytäntöä tälle järjestelmälle ja tuotteelle, tai tämän asennuksen ID-palvelinta ja avainta ei tunneta."
+    "wazuh_sca_policy_none": "NeoDeskillä ei ole asiakasohjelman käytäntöä tälle järjestelmälle ja tuotteelle, tai tämän asennuksen ID-palvelinta ja avainta ei tunneta.",
+    "wazuh_agent_registration_pending": "NeoDesk poistaa vielä tämän laitteen aiempaa rekisteröintiään Wazuhista. Yritä uudelleen minuutin kuluttua; jos tilanne jatkuu, poista Wazuhista agentti, joka on nimetty tämän laitteen mukaan."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12838,7 +12839,8 @@
     "needs_agents_sync": "Agentin asentaminen, haltuunotto ja päivittäminen tarvitsee yhteyden agenttien synkronoinnin.",
     "agents_sync_link": "Ota agenttien synkronointi käyttöön",
     "code_policy": "Laitteella on eri NeoDesk-asiakasohjelman käytäntö kuin sillä pitäisi olla.",
-    "job_manage": "päivitä NeoDeskin osa agentin määrityksistä"
+    "job_manage": "päivitä NeoDeskin osa agentin määrityksistä",
+    "code_registration_pending": "NeoDesk poisti vielä laitteen aiempaa rekisteröintiään Wazuhista; seuraava ajo yrittää uudelleen."
   },
   "wazuh_policy": {
     "title": "NeoDesk-asiakasohjelman tarkistus",

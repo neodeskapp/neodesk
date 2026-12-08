@@ -11895,7 +11895,8 @@
     "wazuh_agent_none_linked": "Bu bağlantının hiçbir Wazuh ajanı cihaza bağlı değil. Önce ajanı bağlayın.",
     "wazuh_agent_not_reported": "Cihaz, bağlı Wazuh ajanını kurulu olarak bildirmiyor. Bir sonraki raporunu bekleyin, sonra yeniden deneyin.",
     "wazuh_agents_sync_off": "Wazuh ajanlarını kurmak, yönetimini devralmak ve yükseltmek bağlantının ajan eşitlemesini gerektirir. Önce onu açın.",
-    "wazuh_sca_policy_none": "NeoDesk'in bu sistem ve ürün için bir istemci ilkesi yok ya da bu kurulumun kimlik sunucusu ve anahtarı bilinmiyor."
+    "wazuh_sca_policy_none": "NeoDesk'in bu sistem ve ürün için bir istemci ilkesi yok ya da bu kurulumun kimlik sunucusu ve anahtarı bilinmiyor.",
+    "wazuh_agent_registration_pending": "NeoDesk bu cihazın Wazuh'taki önceki kaydını hâlâ kaldırıyor. Bir dakika sonra yeniden deneyin; böyle kalırsa Wazuh'ta bu cihazın adını taşıyan ajanı silin."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12838,7 +12839,8 @@
     "needs_agents_sync": "Ajanı kurmak, yönetimini devralmak ve yükseltmek bağlantının ajan eşitlemesini gerektirir.",
     "agents_sync_link": "Ajan eşitlemesini aç",
     "code_policy": "Cihazda olması gerekenden farklı bir NeoDesk istemci ilkesi var.",
-    "job_manage": "ajanın yapılandırmasındaki NeoDesk bölümünü güncelle"
+    "job_manage": "ajanın yapılandırmasındaki NeoDesk bölümünü güncelle",
+    "code_registration_pending": "NeoDesk cihazın Wazuh'taki önceki kaydını hâlâ kaldırıyordu; sonraki çalışma yeniden dener."
   },
   "wazuh_policy": {
     "title": "NeoDesk istemcisi denetimi",

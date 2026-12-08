@@ -11893,7 +11893,8 @@
     "wazuh_agent_none_linked": "此連線沒有任何 Wazuh 代理程式連結到該裝置。請先連結代理程式。",
     "wazuh_agent_not_reported": "裝置未回報已連結的 Wazuh 代理程式已安裝。請等候下一次回報後再試。",
     "wazuh_agents_sync_off": "安裝、接管和升級 Wazuh 代理程式需要此連線的代理程式同步。請先開啟。",
-    "wazuh_sca_policy_none": "NeoDesk 沒有適用於此系統與產品的用戶端原則，或不知道此安裝的 ID 伺服器與金鑰。"
+    "wazuh_sca_policy_none": "NeoDesk 沒有適用於此系統與產品的用戶端原則，或不知道此安裝的 ID 伺服器與金鑰。",
+    "wazuh_agent_registration_pending": "NeoDesk 仍在移除此裝置先前在 Wazuh 中的註冊。請一分鐘後再試；若持續如此，請在 Wazuh 中刪除以此裝置命名的代理程式。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12836,7 +12837,8 @@
     "needs_agents_sync": "安裝、接管和升級代理程式需要此連線的代理程式同步。",
     "agents_sync_link": "開啟代理程式同步",
     "code_policy": "裝置上的 NeoDesk 用戶端原則與應有的不同。",
-    "job_manage": "更新代理程式組態中屬於 NeoDesk 的部分"
+    "job_manage": "更新代理程式組態中屬於 NeoDesk 的部分",
+    "code_registration_pending": "NeoDesk 仍在移除此裝置先前在 Wazuh 中的註冊；下一次執行會再試。"
   },
   "wazuh_policy": {
     "title": "NeoDesk 用戶端檢查",

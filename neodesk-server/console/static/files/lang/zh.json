@@ -11889,7 +11889,8 @@
     "wazuh_agent_none_linked": "此连接没有任何 Wazuh 代理关联到该设备。请先关联代理。",
     "wazuh_agent_not_reported": "设备未报告已关联的 Wazuh 代理已安装。请等待下一次报告后再试。",
     "wazuh_agents_sync_off": "安装、接管和升级 Wazuh 代理需要此连接的代理同步。请先开启。",
-    "wazuh_sca_policy_none": "NeoDesk 没有适用于此系统和产品的客户端策略，或不知道此安装的 ID 服务器和密钥。"
+    "wazuh_sca_policy_none": "NeoDesk 没有适用于此系统和产品的客户端策略，或不知道此安装的 ID 服务器和密钥。",
+    "wazuh_agent_registration_pending": "NeoDesk 仍在移除此设备之前在 Wazuh 中的注册。请一分钟后再试；如果仍然如此，请在 Wazuh 中删除以此设备命名的代理。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12832,7 +12833,8 @@
     "needs_agents_sync": "安装、接管和升级代理需要此连接的代理同步。",
     "agents_sync_link": "开启代理同步",
     "code_policy": "设备上的 NeoDesk 客户端策略与应有的不同。",
-    "job_manage": "更新代理配置中属于 NeoDesk 的部分"
+    "job_manage": "更新代理配置中属于 NeoDesk 的部分",
+    "code_registration_pending": "NeoDesk 仍在移除此设备之前在 Wazuh 中的注册；下次运行会再试。"
   },
   "wazuh_policy": {
     "title": "NeoDesk 客户端检查",

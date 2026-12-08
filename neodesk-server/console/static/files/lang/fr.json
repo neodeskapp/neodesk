@@ -11893,7 +11893,8 @@
     "wazuh_agent_none_linked": "Aucun agent Wazuh de cette connexion n'est lié à l'appareil. Liez d'abord l'agent.",
     "wazuh_agent_not_reported": "L'appareil ne signale pas l'agent Wazuh lié comme installé. Attendez son prochain rapport, puis réessayez.",
     "wazuh_agents_sync_off": "L'installation, la reprise et la mise à jour des agents Wazuh ont besoin de la synchronisation des agents de la connexion. Activez-la d'abord.",
-    "wazuh_sca_policy_none": "NeoDesk n'a pas de politique client pour ce système et ce produit, ou le serveur d'ID et la clé de cette installation ne sont pas connus."
+    "wazuh_sca_policy_none": "NeoDesk n'a pas de politique client pour ce système et ce produit, ou le serveur d'ID et la clé de cette installation ne sont pas connus.",
+    "wazuh_agent_registration_pending": "NeoDesk retire encore son enregistrement précédent de cet appareil dans Wazuh. Réessayez dans une minute ; si cela persiste, supprimez dans Wazuh l'agent qui porte le nom de cet appareil."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12836,7 +12837,8 @@
     "needs_agents_sync": "L'installation, la reprise et la mise à jour de l'agent ont besoin de la synchronisation des agents de la connexion.",
     "agents_sync_link": "Activer la synchronisation des agents",
     "code_policy": "L'appareil a une autre politique du client NeoDesk que celle qu'il devrait avoir.",
-    "job_manage": "mettre à jour la partie NeoDesk de la configuration de l'agent"
+    "job_manage": "mettre à jour la partie NeoDesk de la configuration de l'agent",
+    "code_registration_pending": "NeoDesk retirait encore son enregistrement précédent de l'appareil dans Wazuh ; la prochaine exécution réessaie."
   },
   "wazuh_policy": {
     "title": "Contrôle du client NeoDesk",
