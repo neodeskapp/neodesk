@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
@@ -240,7 +241,7 @@ func (r *packRun) load(before map[string]int) (ok, restart bool) {
 		r.failLog(PackStageLoad, "", "analysisd could not reload the rules", err)
 		return false, false
 	}
-	if added := newWarnings(before, rl.Warnings); len(added) > 0 {
+	if added := newWarnings(before, rl.Warnings, r.rec.Base); len(added) > 0 {
 		r.add(PackStage{ID: PackStageLoad, State: StateFailed, Warnings: added,
 			Message: "analysisd reloaded and drops or skips rules it didn't before: " + warningSentences(added)})
 		return false, false
@@ -428,6 +429,9 @@ func (r *packRun) createLists(p *pack.Pack) (created bool, ok bool) {
 		switch {
 		case failedWith(err, v4FileExists):
 			r.add(PackStage{ID: PackStageUpload, Subject: f.Name, State: StateSkipped, Message: "The manager has a list of this name: it is the admin's, and NeoDesk leaves it as it is."})
+			if ListName(f.Name) == catalogue.ListServers {
+				r.checkServers(f.Name)
+			}
 		case err != nil:
 			r.failLog(PackStageUpload, f.Name, "Wazuh refused the list", err)
 			return created, false
@@ -490,6 +494,9 @@ func (r *packRun) install() {
 	r.add(PackStage{ID: PackStageVersion, State: StateOK, Message: fmt.Sprintf("Wazuh %s takes pack version %d; it %s.", v, p.Version, how)})
 
 	r.at(PackStageRead)
+	if !r.filesAllowed(p) {
+		return
+	}
 	targets, ok := r.installTargets(p)
 	if !ok {
 		r.refuse("")
@@ -756,7 +763,7 @@ func (r *packRun) uninstall() {
 		r.failed("Wazuh's ruleset doesn't load without the pack.", PackRefused)
 		return
 	}
-	if added := newWarnings(before, warnings); len(added) > 0 {
+	if added := newWarnings(before, warnings, r.rec.Base); len(added) > 0 {
 		r.add(PackStage{ID: PackStageWarnings, State: StateFailed, Warnings: added,
 			Message: "Without the pack Wazuh drops rules of the site that hang on the pack's: " + warningSentences(added)})
 		r.failed("Rules of the site hang on the pack's rules: change or remove them first.", PackRefused)

@@ -41,6 +41,10 @@ def batches(pack):
     by_type = {v["name"]: v for v in vectors}
     sequences = {}
     for seq in json_lines(pack / "neodesk_sequences.jsonl"):
+        # Only the correlation rules of the files read above: the endpoint
+        # rules' sequences are agents' events (a Windows event, a log line)
+        if str(base + seq["rule"]) not in rules or seq.get("queue"):
+            continue
         if seq["fires"] and not any(step.get("clocks") for step in seq["steps"]):
             sequences.setdefault(seq["rule"], seq["steps"])
 

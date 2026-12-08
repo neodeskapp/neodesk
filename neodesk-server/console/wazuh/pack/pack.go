@@ -32,13 +32,22 @@ import (
 // they hang on: a site that wants none of them leaves the file out with
 // <rule_exclude> in ossec.conf. The lists keep the names the rules look
 // them up by (etc/lists/neodesk-*).
+//
+// The device decoder file is 0005, before Wazuh's own JSON decoder
+// (0006-json_decoders.xml): Wazuh gives a line to the first top-level
+// decoder that matches, so the device decoder takes the lines of a device
+// audit file before the stock JSON decoder does. The endpoint rules are
+// 1000, after every rule file of Wazuh 4.x (the last is 0999): they hang
+// on Wazuh's own rules, and if_sid only finds what loaded earlier.
 const (
-	DecodersFile    = "0011-neodesk_decoders.xml"
-	RulesFile       = "0011-neodesk_rules.xml"
-	CorrelationFile = "0012-neodesk_correlation.xml"
-	VectorsFile     = "neodesk_vectors.jsonl"
-	SequencesFile   = "neodesk_sequences.jsonl"
-	ManifestFile    = "manifest.json"
+	DeviceDecodersFile = "0005-neodesk_device_decoders.xml"
+	DecodersFile       = "0011-neodesk_decoders.xml"
+	RulesFile          = "0011-neodesk_rules.xml"
+	CorrelationFile    = "0012-neodesk_correlation.xml"
+	EndpointFile       = "1000-neodesk_endpoint.xml"
+	VectorsFile        = "neodesk_vectors.jsonl"
+	SequencesFile      = "neodesk_sequences.jsonl"
+	ManifestFile       = "manifest.json"
 )
 
 // Marker is the first line of every XML file of the pack, for people
@@ -56,7 +65,7 @@ const ManifestName = "neodesk-wazuh-content-pack"
 // pack whose number is higher than its own, with a message that names the
 // install.sh to use; the installer of generation 1 (pack versions 3 to 8)
 // refuses this manifest's new keys.
-const Installer = 2
+const Installer = 3
 
 // MinWazuh is the oldest Wazuh version the pack is proven on: CI runs
 // every vector on the versions in .github/test-wazuh/versions.txt.
@@ -105,8 +114,9 @@ type Pack struct {
 	// stands for, in hex.
 	SHA256 string
 	Base   int
-	// Files are the decoders, the rules, the correlation rules, the lists,
-	// the vectors, the sequences and the manifest, in that order.
+	// Files are the device decoders, the decoders, the rules, the
+	// correlation rules, the endpoint rules, the lists, the vectors, the
+	// sequences and the manifest, in that order.
 	Files []File
 }
 
@@ -218,7 +228,7 @@ const DefaultBase = catalogue.DefaultBase
 
 // bodies are the pack's files without their header lines.
 type bodies struct {
-	decoders, rules, correlation, vectors, sequences []byte
+	deviceDecoders, decoders, rules, correlation, endpoint, vectors, sequences []byte
 	// lists are the entries of each list (catalogue.Lists order), none
 	// as shipped.
 	lists [][]byte
@@ -232,7 +242,8 @@ func contentHash(b bodies) string {
 		name string
 		data []byte
 	}{{DecodersFile, b.decoders}, {RulesFile, b.rules}, {VectorsFile, b.vectors},
-		{CorrelationFile, b.correlation}, {SequencesFile, b.sequences}}
+		{CorrelationFile, b.correlation}, {SequencesFile, b.sequences},
+		{DeviceDecodersFile, b.deviceDecoders}, {EndpointFile, b.endpoint}}
 	for i, l := range catalogue.Lists() {
 		parts = append(parts, struct {
 			name string
@@ -334,12 +345,16 @@ const EventSchema = 1
 
 func assemble(b bodies, base, version int, sum string, src *source) (*Pack, error) {
 	files := []File{
+		{Name: DeviceDecodersFile, Kind: Decoders, Dir: "etc/decoders",
+			Data: append([]byte(header("the decoder for the lines of the NeoDesk app's device audit file", version, base)), b.deviceDecoders...)},
 		{Name: DecodersFile, Kind: Decoders, Dir: "etc/decoders",
 			Data: append([]byte(header("the decoder for syslog lines of the program neodesk", version, base)), b.decoders...)},
 		{Name: RulesFile, Kind: Rules, Dir: "etc/rules",
 			Data: append([]byte(header("rules for the events NeoDesk sends to Wazuh", version, base)), b.rules...)},
 		{Name: CorrelationFile, Kind: Correlation, Dir: "etc/rules",
 			Data: append([]byte(header("correlation rules over several NeoDesk events and the lists NeoDesk keeps", version, base)), b.correlation...)},
+		{Name: EndpointFile, Kind: Correlation, Dir: "etc/rules",
+			Data: append([]byte(header("endpoint rules on the device audit file and on Wazuh's own rules", version, base)), b.endpoint...)},
 	}
 	for i, l := range catalogue.Lists() {
 		files = append(files, File{Name: l.Name, Kind: List, Dir: "etc/lists", Data: b.lists[i]})
@@ -373,19 +388,16 @@ func assemble(b bodies, base, version int, sum string, src *source) (*Pack, erro
 		}
 		m.Lists = append(m.Lists, ml)
 	}
-	needs := map[Kind][]string{}
+	needs := map[string][]string{}
 	for _, l := range catalogue.Lists() {
 		for _, r := range src.rules {
 			used := false
 			for _, c := range r.lists {
 				used = used || c.List == l.Name
 			}
-			kind := Rules
-			if r.correlation {
-				kind = Correlation
-			}
-			if used && (len(needs[kind]) == 0 || needs[kind][len(needs[kind])-1] != l.Name) {
-				needs[kind] = append(needs[kind], l.Name)
+			file := r.file()
+			if used && (len(needs[file]) == 0 || needs[file][len(needs[file])-1] != l.Name) {
+				needs[file] = append(needs[file], l.Name)
 			}
 		}
 	}
@@ -393,7 +405,7 @@ func assemble(b bodies, base, version int, sum string, src *source) (*Pack, erro
 		s := sha256.Sum256(f.Data)
 		mf := manifestFile{Name: f.Name, Kind: f.Kind, Dir: f.Dir, SHA256: hex.EncodeToString(s[:]), Size: len(f.Data)}
 		if f.Kind == Rules || f.Kind == Correlation {
-			mf.NeedsLists = needs[f.Kind]
+			mf.NeedsLists = needs[f.Name]
 		}
 		m.Files = append(m.Files, mf)
 	}

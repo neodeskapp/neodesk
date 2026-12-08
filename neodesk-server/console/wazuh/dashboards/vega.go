@@ -102,7 +102,11 @@ func latestHit(fields ...string) properties {
 // that a resent event takes one row and two events processed in the same
 // millisecond take two.
 func (f fields) recentTable(p panel, filters []properties) (properties, error) {
-	event, err := f.require(eventID, "keyword")
+	key := eventID
+	if p.rowKey != "" {
+		key = p.rowKey
+	}
+	event, err := f.require(key, "keyword")
 	if err != nil {
 		return nil, err
 	}

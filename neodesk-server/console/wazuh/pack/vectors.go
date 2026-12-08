@@ -59,6 +59,11 @@ type Vector struct {
 	// Location is where the line comes from when sent as JSON, when not
 	// NeoDesk's own event file: the device audit file for a line of it.
 	Location string `json:"location,omitempty"`
+	// Decoder is the decoder that takes the line sent as JSON when it is
+	// not Wazuh's JSON decoder: neodesk-device for a line of a device
+	// audit file. In a syslog frame the pack's decoder neodesk takes
+	// every line.
+	Decoder string `json:"decoder,omitempty"`
 	// Event is the line to send, JSON without the newline.
 	Event string `json:"event"`
 }
@@ -269,10 +274,13 @@ func buildVectors(rules []rule) ([]Vector, error) {
 		return nil, err
 	}
 	// A line of the device audit file is read from the file only: as
-	// JSON, from the file's path
+	// JSON, from the file's path; the device decoder takes it
 	for i := range out {
 		if out[i].Location == "" && len(out[i].Modes) == 0 && deviceLine(out[i].Event) {
 			out[i].Location, out[i].Modes = catalogue.DeviceAuditPath, []string{ModeJSON}
+		}
+		if d := jsonDecoder(out[i].Event); d != "json" {
+			out[i].Decoder = d
 		}
 	}
 	return out, nil

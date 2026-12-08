@@ -71,12 +71,15 @@
    },
    "rules:delete": {
     "rule:file:0011-neodesk_rules.xml": "allow",
-    "rule:file:0012-neodesk_correlation.xml": "allow"
+    "rule:file:0012-neodesk_correlation.xml": "allow",
+    "rule:file:1000-neodesk_endpoint.xml": "allow"
    },
    "decoders:read": {
+    "decoder:file:0005-neodesk_device_decoders.xml": "allow",
     "decoder:file:0011-neodesk_decoders.xml": "allow"
    },
    "decoders:delete": {
+    "decoder:file:0005-neodesk_device_decoders.xml": "allow",
     "decoder:file:0011-neodesk_decoders.xml": "allow"
    },
    "cluster:read": {

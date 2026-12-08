@@ -1,7 +1,7 @@
 {
   "name": "neodesk-wazuh-content-pack",
-  "version": 25,
-  "sha256": "8c3935f1d7f0787f43c7ecb40b873a5b0db054688a7948dd6fdcce055dd61af9",
+  "version": 26,
+  "sha256": "9c1b5ef849c62f157d49da36df5775c3d5c4da32f80493b219eda2b22e32b50e",
   "event_schema": 1,
   "wazuh": {
     "min": "4.10.0",
@@ -16,28 +16,45 @@
   "vectors": 2077,
   "files": [
     {
+      "name": "0005-neodesk_device_decoders.xml",
+      "kind": "decoders",
+      "dir": "etc/decoders",
+      "sha256": "03a7fca398f9af2537107cabf9a7c80a6abbedee926badd3f99e1c050f0fc436",
+      "size": 1300
+    },
+    {
       "name": "0011-neodesk_decoders.xml",
       "kind": "decoders",
       "dir": "etc/decoders",
-      "sha256": "296bbdb4fb20eb439cf107ea51b748d1bbc0a30a49990f12f7a0089b98434fd1",
+      "sha256": "5ff870fdc7a7b4d550038c76fb1e622770101efe56c8c266222e910861cb8a78",
       "size": 754
     },
     {
       "name": "0011-neodesk_rules.xml",
       "kind": "rules",
       "dir": "etc/rules",
-      "sha256": "7272f56ca32e5a0aa429d2d5be34bf3cc52abfd3b5f3bc102c60db0ecf1cade2",
-      "size": 161426
+      "sha256": "301bb7b8f69c521493b56f0e24004c7836c73d060281ef1071b5b8c0bac8b329",
+      "size": 161449
     },
     {
       "name": "0012-neodesk_correlation.xml",
       "kind": "correlation",
       "dir": "etc/rules",
-      "sha256": "811b27fe8e3549da97e1303fb19919fde0a5bcd9c780362e21a12acc21f54b61",
+      "sha256": "dead42b3b41d0ec9f1759a1ba723c1461afd5ed498fd087caea4fb823fb932d8",
       "size": 4238,
       "needs_lists": [
         "neodesk-critical-devices",
         "neodesk-work-hours"
+      ]
+    },
+    {
+      "name": "1000-neodesk_endpoint.xml",
+      "kind": "correlation",
+      "dir": "etc/rules",
+      "sha256": "d2d4e6f09a79f417ba85d278bed23b2fd5117831d391523319e99b6fe6c0d1d9",
+      "size": 5667,
+      "needs_lists": [
+        "neodesk-servers"
       ]
     },
     {
@@ -78,18 +95,18 @@
     {
       "name": "neodesk_vectors.jsonl",
       "kind": "vectors",
-      "sha256": "e31d1286c25a7bb5ce3376661624046204a6f3fedb636b8993b77f2b00b13143",
-      "size": 2246633
+      "sha256": "a6252fa569cc94bc352b4b0264401117feb227f6d7a6c4f839e5f1d68aaee0d2",
+      "size": 2248602
     },
     {
       "name": "neodesk_sequences.jsonl",
       "kind": "sequences",
-      "sha256": "bb3d0f028eb7726e4f7eed1cd0aaeafc7848f77114c12112614baf05080dd263",
-      "size": 138922
+      "sha256": "be4b45e68b3b0d0ec3e2fa323b5601ba01a2efb0ff9df1c23e3b665cdc557a2c",
+      "size": 232621
     }
   ],
-  "correlation_rules": 7,
-  "sequences": 26,
+  "correlation_rules": 17,
+  "sequences": 71,
   "lists": [
     {
       "name": "neodesk-servers",
@@ -98,9 +115,13 @@
       "key_pattern": "^(?:[a-z0-9][a-z0-9.-]{0,252}|[0-9.]{7,15}|\"[0-9a-f:]{2,39}\")$",
       "value": "server or relay",
       "value_pattern": "^(?:server|relay)$",
-      "maintained": false,
+      "maintained": true,
       "description": "The NeoDesk servers and relays of this installation, for the endpoint rules of the device audit file.",
-      "used_by": [],
+      "used_by": [
+        117908,
+        117909,
+        117917
+      ],
       "placeholder": "_neodesk_none:no entries yet"
     },
     {
@@ -157,5 +178,5 @@
       "placeholder": "_neodesk_none:no entries yet"
     }
   ],
-  "installer": 2
+  "installer": 3
 }

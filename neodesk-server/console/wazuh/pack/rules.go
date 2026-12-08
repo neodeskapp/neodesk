@@ -37,7 +37,11 @@ type rule struct {
 	matchedSID   int
 	matchedGroup string
 	// onGroup replaces the if_sid list with if_group
-	onGroup    string
+	onGroup string
+	// stock replaces parents with rules of Wazuh's own ruleset, by id;
+	// endpoint puts the rule into EndpointFile
+	stock      []int
+	endpoint   bool
 	same, diff []string
 	patterns   []catalogue.FieldPattern
 	lists      []catalogue.ListCheck
@@ -61,8 +65,11 @@ func correlationRules() []rule {
 		r := rule{offset: c.Offset, parent: catalogue.NoParent, level: c.Level, description: "NeoDesk: " + c.Description,
 			groups: c.Groups, compliance: c.Compliance, mitre: c.MITRE, correlation: true, parents: parents,
 			frequency: c.Frequency, timeframe: c.Timeframe, matchedSID: catalogue.NoParent, same: c.Same, diff: c.Different,
-			patterns: c.Patterns, lists: c.Lists, time: c.Time, weekday: c.Weekday, onGroup: c.OnGroup}
+			patterns: c.Patterns, lists: c.Lists, time: c.Time, weekday: c.Weekday, onGroup: c.OnGroup,
+			stock: c.Stock, endpoint: c.Endpoint}
 		switch {
+		case c.FollowsGroup != "":
+			r.matchedGroup = c.FollowsGroup
 		case c.After != catalogue.NoParent:
 			r.matchedSID = c.After
 		case c.CountGroup != "":
@@ -98,6 +105,17 @@ func catalogueRules() []rule {
 	return out
 }
 
+// file is the name of the file a rule goes into.
+func (r rule) file() string {
+	switch {
+	case r.endpoint:
+		return EndpointFile
+	case r.correlation:
+		return CorrelationFile
+	}
+	return RulesFile
+}
+
 // source is everything the pack is built from.
 type source struct {
 	rules     []rule // in offset order
@@ -126,7 +144,7 @@ func sources() (*source, error) {
 }
 
 var (
-	fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$`)
+	fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*(\.[A-Za-z0-9_]+)*$`) // Wazuh's own fields have capitals: win.system.eventID
 	groupName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
 	mitreID   = regexp.MustCompile(`^T[0-9]{4}(\.[0-9]{3})?$`)
 )
@@ -220,8 +238,16 @@ var (
 // of the pack loaded before it, names and patterns must stay out of the
 // XML's way.
 func checkCorrelation(r rule, byOffset map[int]rule) error {
-	if r.parent != catalogue.NoParent || len(r.parents) == 0 {
-		return fmt.Errorf("a correlation rule hangs on no rules")
+	if r.parent != catalogue.NoParent || (len(r.parents) == 0) == (len(r.stock) == 0) {
+		return fmt.Errorf("a correlation rule hangs on no rules, or on the pack's and Wazuh's at once")
+	}
+	for _, id := range r.stock {
+		if id < 1 || id >= CustomFirst {
+			return fmt.Errorf("hangs on %d, which is no id of Wazuh's own ruleset", id)
+		}
+	}
+	if len(r.stock) > 0 && !r.endpoint {
+		return fmt.Errorf("hangs on Wazuh's rules outside the endpoint file, which loads after them")
 	}
 	if !catalogue.CorrelationBlock().Contains(r.offset) {
 		return fmt.Errorf("outside the block of correlation rules")
@@ -339,14 +365,22 @@ func pcreLiteral(s string) string {
 // else. \z, not $, which would also take the value with a newline after it.
 func anchored(value string) string { return "^" + pcreLiteral(value) + `\z` }
 
-// rulesXML writes the rules file without its header: the catalogue's
-// rules, or with correlation the correlation rules.
-func rulesXML(all []rule, base int, correlation bool) []byte {
+// rulesXML writes a rules file without its header: the rules that go
+// into file (RulesFile, CorrelationFile or EndpointFile).
+func rulesXML(all []rule, base int, file string) []byte {
 	var rules []rule
 	for _, r := range all {
-		if r.correlation == correlation {
+		if r.file() == file {
 			rules = append(rules, r)
 		}
+	}
+	if file == EndpointFile {
+		// Wazuh keeps the alerts of a group for if_matched_group only from
+		// the rules loaded before the rule that asks (measured on
+		// 4.14.11: 117916 written after 117910 never started it), so the
+		// rules that follow a session come after the rules that answer for
+		// one, whatever their ids
+		sort.SliceStable(rules, func(i, j int) bool { return rules[i].matchedGroup == "" && rules[j].matchedGroup != "" })
 	}
 	var b strings.Builder
 	b.WriteString("<group name=\"neodesk,\">\n")
@@ -409,9 +443,16 @@ func writeCorrelation(b *strings.Builder, r rule, base int) {
 		attrs += fmt.Sprintf(" timeframe=\"%d\"", r.timeframe)
 	}
 	fmt.Fprintf(b, "  <rule id=\"%d\" level=\"%d\"%s>\n", base+r.offset, r.level, attrs)
-	if r.onGroup != "" {
+	switch {
+	case r.onGroup != "":
 		fmt.Fprintf(b, "    <if_group>%s</if_group>\n", r.onGroup)
-	} else {
+	case len(r.stock) > 0:
+		ids := make([]string, len(r.stock))
+		for i, id := range r.stock {
+			ids[i] = strconv.Itoa(id)
+		}
+		fmt.Fprintf(b, "    <if_sid>%s</if_sid>\n", strings.Join(ids, ", "))
+	default:
 		ids := make([]string, len(r.parents))
 		for i, p := range r.parents {
 			ids[i] = strconv.Itoa(base + p)
@@ -469,6 +510,68 @@ func decodersXML() []byte {
 `)
 }
 
+// DeviceDecoder is the name of the decoder that takes the lines of a
+// device audit file; alerts name it in decoder.name.
+const DeviceDecoder = "neodesk-device"
+
+// devicePrematch is what makes a line one of a device audit file: a
+// NeoDesk event line, as the app writes it (integration first), whose
+// event object has origin device. The event object holds no other
+// object, so [^{}]* stays inside it: an origin elsewhere in a line (a
+// server's ticket event says ticket.origin device) doesn't count. A
+// value can't fake the unescaped quotes of the members, and the server's
+// own events carry "origin":"server".
+const devicePrematch = `^\{"integration":"neodesk",.*"event":\{[^{}]*"origin":"device"`
+
+var devicePrematchRE = regexp.MustCompile(devicePrematch)
+
+// jsonDecoder is the decoder that takes an event line sent as JSON (read
+// from a file or through the API): the device decoder for a line of a
+// device audit file, Wazuh's JSON decoder for every other.
+func jsonDecoder(event string) string {
+	if devicePrematchRE.MatchString(event) {
+		return DeviceDecoder
+	}
+	return "json"
+}
+
+// deviceDecodersXML writes the device decoder file without its header.
+//
+// The parent neodesk-device takes a device audit line by its first bytes
+// (devicePrematch). Its file loads before Wazuh's JSON decoder, and
+// Wazuh hands a line to the first top-level decoder that matches. Once a
+// decoder has children Wazuh runs only them, so the JSON plugin sits in a
+// child, and two siblings of the same name add the session's ID server
+// and relay without scheme, port, brackets or a trailing dot
+// (catalogue.DecodedFields), so a CDB list of host names
+// (neodesk-servers) finds them. The app writes host names in lower case;
+// Wazuh's decoders can't change case, so the list holds them in lower
+// case too. A sibling whose
+// pattern doesn't match leaves the others' fields. (?| ) numbers both
+// alternatives as one group. Measured on 4.14.11: a child of Wazuh's
+// own json decoder instead would stop the JSON decoding of every other
+// JSON line that it doesn't match.
+func deviceDecodersXML() []byte {
+	host := func(key, field string) string {
+		return fmt.Sprintf(`<decoder name="neodesk-device-json">
+  <parent>neodesk-device</parent>
+  <regex type="pcre2">"%s":"(?:[a-z][a-z0-9+.-]*://)?(?|\[([0-9a-f:]+)\]|([^":/\[]+?))\.?(?=[:"/])</regex>
+  <order>%s</order>
+</decoder>
+`, key, field)
+	}
+	return []byte(`<decoder name="` + DeviceDecoder + `">
+  <prematch type="pcre2">` + devicePrematch + `</prematch>
+</decoder>
+
+<decoder name="neodesk-device-json">
+  <parent>neodesk-device</parent>
+  <plugin_decoder offset="after_parent">JSON_Decoder</plugin_decoder>
+</decoder>
+
+` + host("rendezvous_server", catalogue.DecodedFields[0]) + "\n" + host("relay_server", catalogue.DecodedFields[1]))
+}
+
 // build writes the files for a base and the hash of what it wrote.
 func (s *source) build(base int) (bodies, string, error) {
 	vectors, err := vectorsJSONL(s.vectors)
@@ -479,7 +582,8 @@ func (s *source) build(base int) (bodies, string, error) {
 	if err != nil {
 		return bodies{}, "", err
 	}
-	b := bodies{decoders: decodersXML(), rules: rulesXML(s.rules, base, false), correlation: rulesXML(s.rules, base, true),
+	b := bodies{deviceDecoders: deviceDecodersXML(), decoders: decodersXML(), rules: rulesXML(s.rules, base, RulesFile),
+		correlation: rulesXML(s.rules, base, CorrelationFile), endpoint: rulesXML(s.rules, base, EndpointFile),
 		vectors: vectors, sequences: sequences, lists: listBodies()}
 	return b, contentHash(b), nil
 }

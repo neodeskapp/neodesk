@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
 # Install, update or remove the NeoDesk content pack on a Wazuh 4.x
-# manager: rules, correlation rules, a decoder and lists for the events
-# NeoDesk sends to Wazuh.
+# manager: rules, correlation rules, decoders and lists for the events
+# NeoDesk sends to Wazuh and for the device audit file NeoDesk apps write.
 #
 #   sudo bash install.sh [--pack DIR] [--yes] [--no-reload] [--restart]
 #   sudo bash install.sh --uninstall [--yes] [--no-reload] [--restart]
 #
 # It checks the pack against its manifest, installs
-# 0011-neodesk_decoders.xml, 0011-neodesk_rules.xml and
-# 0012-neodesk_correlation.xml into /var/ossec/etc/decoders and
+# 0005-neodesk_device_decoders.xml and 0011-neodesk_decoders.xml into
+# /var/ossec/etc/decoders, 0011-neodesk_rules.xml,
+# 0012-neodesk_correlation.xml and 1000-neodesk_endpoint.xml into
 # /var/ossec/etc/rules, the lists neodesk-* into /var/ossec/etc/lists
 # where none are yet (a list with entries is kept), and declares the
 # lists in ossec.conf between two marked lines inside the ruleset section.
+# An endpoint rule whose Wazuh rule it hangs on isn't on the manager
+# (117911 on Wazuh 4.10) is left out and named; a neodesk-servers entry
+# that can never match (upper case, an uncompressed IPv6 address) is
+# named with a warning.
 # It checks the configuration with wazuh-analysisd -t, sends every vector
 # and the sequences of the correlation rules that need no list entries
 # through logtest, and then has the manager load the rules: a reload on

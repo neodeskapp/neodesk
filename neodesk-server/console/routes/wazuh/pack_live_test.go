@@ -65,22 +65,23 @@ func livePack(edit func([]byte) []byte) func(int) (*pack.Pack, error) {
 
 // liveRun is a run of the installer as the status shows it.
 type liveRun struct {
-	ID             string           `json:"id"`
-	Operation      string           `json:"operation"`
-	State          string           `json:"state"`
-	Result         string           `json:"result"`
-	Version        int              `json:"version"`
-	Stages         []core.PackStage `json:"stages"`
-	RestartNeeded  bool             `json:"restart_needed"`
-	RestartCommand string           `json:"restart_command"`
-	Restored       bool             `json:"restored"`
-	Recovered      bool             `json:"recovered"`
-	ToRestore      []string         `json:"to_restore"`
-	Error          string           `json:"error"`
-	Requests       int              `json:"request_count"`
-	Seconds        float64          `json:"duration_seconds"`
-	AuditWritten   bool             `json:"audit_written"`
-	AuditError     string           `json:"audit_error"`
+	ID             string             `json:"id"`
+	Operation      string             `json:"operation"`
+	State          string             `json:"state"`
+	Result         string             `json:"result"`
+	Version        int                `json:"version"`
+	Stages         []core.PackStage   `json:"stages"`
+	RestartNeeded  bool               `json:"restart_needed"`
+	RestartCommand string             `json:"restart_command"`
+	Restored       bool               `json:"restored"`
+	Recovered      bool               `json:"recovered"`
+	ToRestore      []string           `json:"to_restore"`
+	Error          string             `json:"error"`
+	Requests       int                `json:"request_count"`
+	Seconds        float64            `json:"duration_seconds"`
+	AuditWritten   bool               `json:"audit_written"`
+	AuditError     string             `json:"audit_error"`
+	LeftOut        []core.PackLeftOut `json:"left_out"`
 }
 
 type liveStatus struct {
@@ -307,7 +308,7 @@ func waitForAPI(t *testing.T, env map[string]string, adm *admin) {
 // TestLiveConnection) install the pack with install.sh.
 func reset(t *testing.T, env map[string]string, adm *admin) {
 	t.Helper()
-	manager(t, env, `cd /var/ossec/etc && rm -f rules/0011-neodesk_rules.xml rules/0012-neodesk_*.xml rules/zz_neodesk_live_site.xml decoders/0011-neodesk_decoders.xml lists/neodesk-* && sed -i '/etc\/lists\/neodesk-/d' ossec.conf`)
+	manager(t, env, `cd /var/ossec/etc && rm -f rules/0011-neodesk_rules.xml rules/0012-neodesk_*.xml rules/1000-neodesk_*.xml rules/zz_neodesk_live_site.xml decoders/0011-neodesk_decoders.xml decoders/0005-neodesk_*.xml lists/neodesk-* && sed -i '/etc\/lists\/neodesk-/d' ossec.conf`)
 	restartByAdmin(t, env, adm)
 }
 
@@ -430,6 +431,17 @@ func TestLivePack(t *testing.T) {
 		t.Fatalf("WAZUH_VERSION %q", env["WAZUH_VERSION"])
 	}
 	reload := v.AtLeast(core.V(4, 13, 0))
+	// Wazuh before 4.14 has no rule 2946: it leaves out the endpoint rule
+	// 117911 that hangs on it, and the run names it
+	var leftOut []core.PackLeftOut
+	if !v.AtLeast(core.V(4, 14, 0)) {
+		leftOut = []core.PackLeftOut{{RuleID: 117911, NeedsID: 2946}}
+	}
+	endpoint := func(want map[string]string) {
+		if len(leftOut) > 0 {
+			want["warnings 117911"] = core.StateWarning
+		}
+	}
 	lay := layoutOf(t)
 	adm := newAdmin(t, env)
 	reset(t, env, adm)
@@ -615,7 +627,12 @@ func TestLivePack(t *testing.T) {
 	set(want, "read", "ok", lay.all)
 	set(want, "upload", "skipped", lay.plain, lay.lists)
 	set(want, "upload", "ok", lay.needy)
-	expect(t, "the install after the declaration", run("install"), load(want, "installed"), want, false)
+	endpoint(want)
+	completing := run("install")
+	expect(t, "the install after the declaration", completing, load(want, "installed"), want, false)
+	if !slices.Equal(completing.LeftOut, leftOut) {
+		t.Errorf("the install after the declaration left out %v, want %v", completing.LeftOut, leftOut)
+	}
 	restarted("the completing install")
 	for _, f := range lay.needy {
 		if !adm.present("rules", f) {
@@ -676,6 +693,7 @@ func TestLivePack(t *testing.T) {
 			want["upload "+f] = "skipped"
 		}
 	}
+	endpoint(want)
 	expect(t, "the broken pack", broken, "failed", want, true)
 	if !broken.Restored || !strings.Contains(broken.lines(), "rule 117063 level 9") || !bytes.Equal(adm.read("rules", pack.RulesFile), before) {
 		t.Errorf("broken pack: restored %v\n%s", broken.Restored, broken.lines())

@@ -158,8 +158,12 @@ func spotChecks(p *pack.Pack) ([]packCheck, error) {
 // decoders: anything else is "another rule" or "another decoder".
 func judge(ch packCheck, out *LogtestResult, base int) (problem string, site int) {
 	want := "json"
-	if ch.mode == pack.ModeSyslog {
+	switch {
+	case ch.mode == pack.ModeSyslog:
 		want = "neodesk"
+	case ch.v.Decoder != "":
+		// a line of a device audit file: the pack's device decoder
+		want = ch.v.Decoder
 	}
 	ours := func(id int) bool { return id >= base && id < base+catalogue.Size }
 	got := describeAnswer(out, want, ours, ch.v.Groups)
@@ -239,12 +243,17 @@ func warnCounts(ws []Warning) map[string]int {
 }
 
 // newWarnings are the blocking warnings beyond those there were before,
-// by number, ids and count.
-func newWarnings(before map[string]int, after []Warning) []Warning {
+// by number, ids and count. A pack rule whose stock parent this manager
+// lacks is left out, not a reason to stop (stockParentGone).
+func newWarnings(before map[string]int, after []Warning, base int) []Warning {
+	gone := stockParentGone(after, base)
 	seen := map[string]int{}
 	var out []Warning
 	for _, w := range after {
 		if !blocking[w.Code] {
+			continue
+		}
+		if (w.Code == 7617 && len(w.IDs) == 2 || w.Code == 7619 && len(w.IDs) == 1) && gone[w.IDs[len(w.IDs)-1]] != 0 {
 			continue
 		}
 		seen[w.Key()]++
@@ -391,13 +400,14 @@ func (r *packRun) check(checks []packCheck, base int, before map[string]int) boo
 					Message: "Wazuh's ruleset doesn't load with the change. The reason is in the manager's log (/var/ossec/logs/ossec.log)."})
 				return false
 			}
-			if added := newWarnings(before, out.Warnings); len(added) > 0 {
+			if added := newWarnings(before, out.Warnings, base); len(added) > 0 {
 				r.add(PackStage{ID: PackStageWarnings, State: StateFailed, Warnings: added,
 					Message: "With the change Wazuh drops or skips rules it didn't before: " + warningSentences(added)})
 				return false
 			}
 			if i == 0 {
 				r.add(PackStage{ID: PackStageWarnings, State: StateOK, Message: "No new warning that Wazuh drops or skips a rule."})
+				r.leftOut(out.Warnings, base)
 			}
 		}
 		problem, site := judge(ch, out, base)

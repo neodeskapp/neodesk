@@ -65,7 +65,8 @@ var/neodesk-pack/ossec.conf.backup, inside the same rollback.
 install checks the pack folder's manifest and files (exact shape, sizes
 and hashes), copies them into the state folder and installs those copies.
 It runs wazuh-analysisd -t before and after writing (a new warning 7617,
-a rule whose parent is missing, 7612, an id twice, 7616, a list that
+a rule whose parent is missing, except a pack rule whose parent is a rule
+of Wazuh's own the manager lacks, which Wazuh leaves out, 7612, an id twice, 7616, a list that
 can't be loaded, 1103, a declared file that can't be opened, or 1104, a
 value Wazuh cuts, fails the install), sends every vector and the sequences that need no list entries
 through logtest, saves the record, then reloads analysisd (4.13 and
@@ -126,26 +127,34 @@ MANIFEST = "manifest.json"
 VECTORS = "neodesk_vectors.jsonl"
 SEQUENCES = "neodesk_sequences.jsonl"
 CORRELATION = "0012-neodesk_correlation.xml"
+ENDPOINT = "1000-neodesk_endpoint.xml"
+DEVICE_DECODERS = "0005-neodesk_device_decoders.xml"
 # The pack's rule and decoder files and the folders under the Wazuh folder
 # they go to
 TARGETS = {
+    DEVICE_DECODERS: ("etc", "decoders"),
     "0011-neodesk_decoders.xml": ("etc", "decoders"),
     "0011-neodesk_rules.xml": ("etc", "rules"),
     CORRELATION: ("etc", "rules"),
+    ENDPOINT: ("etc", "rules"),
 }
 # The pack's lists, in etc/lists
 LISTS = ("neodesk-servers", "neodesk-critical-devices", "neodesk-operators", "neodesk-device-agents", "neodesk-work-hours")
-KINDS = {"0011-neodesk_decoders.xml": ("decoders", "etc/decoders"),
+KINDS = {"0011-neodesk_decoders.xml": ("decoders", "etc/decoders"), DEVICE_DECODERS: ("decoders", "etc/decoders"),
          "0011-neodesk_rules.xml": ("rules", "etc/rules"), CORRELATION: ("correlation", "etc/rules"),
+         ENDPOINT: ("correlation", "etc/rules"),
          VECTORS: ("vectors", None), SEQUENCES: ("sequences", None)}
 KINDS.update({name: ("list", "etc/lists") for name in LISTS})
 RECORD = "installed.json"
 BACKUP = "ossec.conf.backup"
-RECORD_SCHEMA = 2
+RECORD_SCHEMA = 3
 # The generation of installer this is: a pack names the one it needs
-INSTALLER = 2
+INSTALLER = 3
 # The files of a record of schema 1 (pack versions 3 and 4)
 SCHEMA1_FILES = ("0011-neodesk_decoders.xml", "0011-neodesk_rules.xml")
+# The files a record of schema 2 names (pack versions up to 22): without
+# the device decoders and the endpoint rules
+SCHEMA2_FILES = SCHEMA1_FILES + (CORRELATION,)
 CONF_BEGIN = "<!-- neodesk-content-pack lists: begin. install.sh adds and removes the lines up to the end mark; don't edit them -->"
 CONF_END = "<!-- neodesk-content-pack lists: end -->"
 CONF_INDENT = "    "
@@ -358,10 +367,12 @@ def check_manifest(m):
 
 
 def check_record(r):
-    """Refuse a record of an install that isn't exactly what this program
-    or the one of pack versions 3 and 4 (schema 1) writes, and return it
-    in schema 2: a schema 1 record names two files, no lists and no lines
-    in ossec.conf."""
+    """Refuse a record of an install that isn't exactly what this program,
+    the one of pack versions 5 to 22 (schema 2) or the one of pack
+    versions 3 and 4 (schema 1) writes, and return it in schema 3: a
+    schema 1 record names two files, no lists and no lines in ossec.conf;
+    a schema 2 record names three files. A file a record doesn't name
+    was not installed."""
     what = "the record of the last install (var/neodesk-pack/%s)" % RECORD
     if not isinstance(r, dict) or "schema" not in r:
         raise Refused("%s has no schema" % what)
@@ -372,9 +383,9 @@ def check_record(r):
     if r["schema"] == 1:
         shape(r, ("schema", "version", "base", "sha256", "files", "installed"), what)
         names = SCHEMA1_FILES
-    elif r["schema"] == RECORD_SCHEMA:
+    elif r["schema"] in (2, RECORD_SCHEMA):
         shape(r, ("schema", "version", "base", "sha256", "files", "lists", "ossec_conf", "installed"), what)
-        names = tuple(TARGETS)
+        names = SCHEMA2_FILES if r["schema"] == 2 else tuple(TARGETS)
     else:
         raise Refused("%s has schema %d, which this install.sh doesn't know" % (what, r["schema"]))
     if not is_int(r["version"]) or r["version"] < 1:
@@ -403,6 +414,11 @@ def check_record(r):
         shape(r["ossec_conf"], ("block_sha256",), what + ": ossec_conf")
         if not isinstance(r["ossec_conf"]["block_sha256"], str) or not HEX64.match(r["ossec_conf"]["block_sha256"]):
             raise Refused("%s: ossec_conf is malformed" % what)
+    if r["schema"] == 2:
+        out = dict(r)
+        out["files"] = dict(r["files"])
+        out["schema"] = RECORD_SCHEMA
+        return out
     return r
 
 
@@ -676,6 +692,57 @@ def unit_executables(execstart, environment):
 # ---------------------------------------------------------------- Wazuh
 
 WARNING = re.compile(r"\((7617|7612|7616|1103|1104)\): (.*)$")
+MISSING_PARENT = re.compile(r"^\(7617\): \D*'(\d+)'\D*'(\d+)'")
+
+
+SERVERS_LIST = "neodesk-servers"
+
+
+def never_matching(text):
+    """The keys of a neodesk-servers list that can never match a session's
+    host, with how to write them: the device decoder hands the rules the
+    host as the app writes it, in lower case and an IPv6 address in its
+    short form, and a CDB lookup compares exactly."""
+    import ipaddress
+    out = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith('"'):
+            key = line[1:].split('"', 1)[0]
+        else:
+            key = line.split(":", 1)[0]
+        if key == "neodesk":
+            continue
+        try:
+            short = ipaddress.IPv6Address(key).compressed
+        except ValueError:
+            short = None
+        if short is not None and short != key:
+            out.append((key, short))
+        elif short is None and key != key.lower():
+            out.append((key, key.lower()))
+    return out
+
+
+def stock_parent_gone(warnings, base):
+    """The pack's rules whose if_sid names a rule of Wazuh's own this
+    manager doesn't have (7617), as {rule: [those rules]}: an endpoint rule
+    on a Wazuh version or ruleset without a stock parent. Wazuh drops such
+    a rule once no parent is left and keeps it on the others; nothing of
+    the site hangs on the pack's endpoint rules, so the warning doesn't
+    stop the install. Base 0 (a removal) has none."""
+    out = {}
+    if not base:
+        return out
+    for w in sorted(warnings):
+        m = MISSING_PARENT.match(w)
+        if m:
+            parent, rule = int(m.group(1)), int(m.group(2))
+            if base <= rule < base + SIZE and not base <= parent < base + SIZE:
+                out.setdefault(rule, []).append(parent)
+    return out
 
 
 class Wazuh:
@@ -1090,12 +1157,14 @@ def check_answer(v, out, base, decoder, site):
     return "want %s; Wazuh answered %s" % (expected(v, base, decoder), describe(rule, got_decoder)), None
 
 
-def send(session, event, mode, program=None, location=None):
+def send(session, event, mode, program=None, decoder=None, location=None):
     """One event through a logtest session; (answer, decoder expected).
-    location is the file a JSON line comes from when not NeoDesk's own
-    (a vector's location: the device audit file for a line of it)."""
+    decoder is the one that takes the line as JSON when it isn't Wazuh's
+    JSON decoder (a vector's decoder: neodesk-device for a line of a
+    device audit file); location is the file a JSON line comes from when
+    not NeoDesk's own (a vector's location: the device audit file)."""
     if mode == "json":
-        return session.process(event, "json", location or "/var/lib/neodesk/wazuh/neodesk.json"), "json"
+        return session.process(event, "json", location or "/var/lib/neodesk/wazuh/neodesk.json"), decoder or "json"
     line = SYSLOG_HEADER + (program or "neodesk") + ": " + event
     return session.process(line, "syslog", "198.51.100.10"), "neodesk"
 
@@ -1120,7 +1189,7 @@ def run_logtest(wazuh, vectors_data, base, modes, quiet, max_failures):
                 if v.get("modes") and m not in v["modes"]:
                     continue
                 total += 1
-                out, decoder = send(session, v["event"], m, v.get("program"), v.get("location"))
+                out, decoder = send(session, v["event"], m, v.get("program"), v.get("decoder"), v.get("location"))
                 problem, override = check_answer(v, out, base, decoder, site)
                 if override:
                     overrides.append((m, v["name"], override, base + v["offset"]))
@@ -1207,7 +1276,7 @@ def run_sequence(wazuh, seq, mode, base, site):
                 time.sleep(61)
             now = time.localtime()
             want = step_expectation(step, now)
-            out, decoder = send(session, step["event"], mode)
+            out, decoder = send(session, step["event"], mode, decoder=step.get("decoder"), location=step.get("location"))
             v = dict(want, event=step["event"], name=step["name"])
             problem, override = check_answer(v, out, base, decoder, site)
             if override:
@@ -1234,9 +1303,13 @@ def run_sequences(wazuh, data, base, modes, quiet, max_failures, set_lists=False
         site = site_rules(rules_fd, set(TARGETS))
     finally:
         os.close(rules_fd)
-    runnable, skipped = [], []
+    runnable, skipped, queued = [], [], []
     for s in seqs:
-        if s.get("lists") is not None and not set_lists:
+        if s.get("queue"):
+            # Windows events can't go through logtest: endpoint.py sends
+            # these through the manager's queue as agents' events
+            queued.append(s["name"])
+        elif s.get("lists") is not None and not set_lists:
             skipped.append(s["name"])
         else:
             runnable.append(s)
@@ -1263,7 +1336,7 @@ def run_sequences(wazuh, data, base, modes, quiet, max_failures, set_lists=False
                     else:
                         data_l = originals[name][0] if originals[name] else None
                     put_list(lists_fd, name, data_l)
-            tasks = [(s, m) for s in groups[key] for m in modes]
+            tasks = [(s, m) for s in groups[key] for m in modes if not s.get("modes") or m in s["modes"]]
             with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, threads)) as pool:
                 results = list(pool.map(lambda sm: run_sequence(wazuh, sm[0], sm[1], base, site), tasks))
             for (s, m), (problems, overrides) in zip(tasks, results):
@@ -1289,6 +1362,8 @@ def run_sequences(wazuh, data, base, modes, quiet, max_failures, set_lists=False
         print("FAIL and %d more sequences" % (failed - max_failures))
     if skipped:
         print("sequences: %d need list entries and are not checked here (contrib/wazuh/check.sh checks them)" % len(skipped))
+    if queued:
+        print("sequences: %d of the endpoint rules go through the manager's queue, not logtest (contrib/wazuh/check.sh checks them)" % len(queued))
     print("sequences: %d of %d passed (%d sequences, %d overridden by your rules) in %.1fs"
           % (total - failed, total, len(seqs), overridden, time.monotonic() - start), flush=True)
     return failed
@@ -1362,7 +1437,11 @@ def transaction(args, wazuh, version, state, targets, writes, record_raw, old_re
         for t, data in writes:
             t.write(data)
         ok, lines, after = wazuh.test_config()
-        new = sorted(after - before)
+        gone = stock_parent_gone(after - before, 0 if args.uninstall else args.base)
+        new = sorted(w for w in after - before if not (MISSING_PARENT.match(w) and int(MISSING_PARENT.match(w).group(2)) in gone))
+        for rule, parents in sorted(gone.items()):
+            say("Wazuh's rule %s, which rule %d hangs on, isn't on this manager: Wazuh leaves rule %d out if it has no other"
+                % (" and ".join(map(str, sorted(parents))), rule, rule))
         if not ok:
             for l in lines:
                 warn("  " + l)
@@ -1507,6 +1586,11 @@ def install(args):
         say("installing pack version %d (rule ids %d to %d)" % (m["version"], m["base"], m["base"] + SIZE - 1))
         for name in kept:
             say("keeping etc/lists/%s as it is: it holds entries (NeoDesk's or yours)" % name)
+        for t in lists:
+            if t.name == SERVERS_LIST and t.name in kept:
+                for key, fix in never_matching(t.old.decode("utf-8", "replace")):
+                    warn("etc/lists/%s: the entry %s will never match a session's server: write it as %s"
+                         % (SERVERS_LIST, key, fix))
 
         def check():
             say("sending the pack's vectors and sequences through logtest")
@@ -1555,7 +1639,7 @@ def selftest():
 
     good = {"name": MANIFEST_NAME, "version": 5, "sha256": "a" * 64, "event_schema": 1,
             "wazuh": {"min": "4.10.0", "below": "5.0.0"}, "base": 117000, "rule_ids": {"first": 117000, "last": 117999},
-            "rules": 444, "vectors": 1799, "correlation_rules": 7, "sequences": 27, "installer": 2,
+            "rules": 444, "vectors": 1799, "correlation_rules": 7, "sequences": 27, "installer": 3,
             "files": [{"name": n, "kind": KINDS[n][0], "sha256": "b" * 64, "size": 1} for n in sorted(KINDS)],
             "lists": [{"name": n, "path": "etc/lists/" + n, "key": "k", "key_pattern": "^k$", "value": "v",
                        "value_pattern": "^v$", "maintained": False, "description": "d", "used_by": [117906],
@@ -1575,7 +1659,7 @@ def selftest():
     expect_refused("a manifest with an unknown key", variant(lambda m: m.update(extra=1)))
     expect_refused("a manifest without a name", variant(lambda m: m.pop("name")))
     expect_refused("a manifest of version 4 (no lists)", variant(lambda m: [m.pop(k) for k in ("lists", "sequences", "correlation_rules", "installer")]))
-    for need, words in ((3, "needs a newer install.sh"), (None, "for the install.sh that came with it")):
+    for need, words in ((4, "needs a newer install.sh"), (None, "for the install.sh that came with it")):
         m = json.loads(json.dumps(good))
         if need is None:
             m.pop("installer")
@@ -1608,19 +1692,21 @@ def selftest():
     rec1 = {"schema": 1, "version": 4, "base": 117000, "sha256": "a" * 64, "installed": "2026-12-06T00:00:00Z",
             "files": {n: "b" * 64 for n in SCHEMA1_FILES}}
     rec2 = {"schema": 2, "version": 5, "base": 117000, "sha256": "a" * 64, "installed": "2026-12-06T00:00:00Z",
-            "files": {n: "b" * 64 for n in TARGETS}, "ossec_conf": {"block_sha256": "c" * 64},
+            "files": {n: "b" * 64 for n in SCHEMA2_FILES}, "ossec_conf": {"block_sha256": "c" * 64},
             "lists": {n: {"created": True, "sha256": "d" * 64} for n in LISTS}}
-    for name, rec in (("1", rec1), ("2", rec2)):
+    rec3 = dict(json.loads(json.dumps(rec2)), schema=3, files={n: "b" * 64 for n in TARGETS})
+    for name, rec in (("1", rec1), ("2", rec2), ("3", rec3)):
         try:
             got = check_record(json.loads(json.dumps(rec)))
             if set(got) != set(rec2) or set(got["lists"]) != set(LISTS):
                 problems.append("a record of schema %s reads as %r" % (name, got))
         except Refused as e:
             problems.append("a good record of schema %s was refused: %s" % (name, e))
-    for what, base, change in (("a record of a newer schema", rec2, lambda r: r.update(schema=3)),
-                               ("a record without a schema", rec2, lambda r: r.pop("schema")),
-                               ("a record with an unknown key", rec2, lambda r: r.update(extra=1)),
-                               ("a record without a file", rec2, lambda r: r["files"].pop(CORRELATION)),
+    for what, base, change in (("a record of a newer schema", rec3, lambda r: r.update(schema=4)),
+                               ("a record without a schema", rec3, lambda r: r.pop("schema")),
+                               ("a record with an unknown key", rec3, lambda r: r.update(extra=1)),
+                               ("a record without a file", rec3, lambda r: r["files"].pop(CORRELATION)),
+                               ("a record of schema 2 with the endpoint file", rec2, lambda r: r["files"].update({ENDPOINT: "b" * 64})),
                                ("a record of schema 1 with the correlation file", rec1, lambda r: r["files"].update({CORRELATION: "b" * 64})),
                                ("a record with a bad hash", rec2, lambda r: r["files"].update({"0011-neodesk_rules.xml": "x"})),
                                ("a record with a list created without a hash", rec2, lambda r: r["lists"]["neodesk-servers"].update(sha256=None)),
@@ -1672,6 +1758,19 @@ def selftest():
     m = WARNING.search(line)
     if not m or m.group(1) != "7617":
         problems.append("warning 7617 not recognised")
+    gone = ["(7617): Signature ID '2946' was not found and will be ignored in the 'if_sid' option of rule '117911'.",
+            "(7617): Signature ID '117575' was not found and will be ignored in the 'if_sid' option of rule '100100'.",
+            "(7617): Signature ID '117094' was not found and will be ignored in the 'if_sid' option of rule '117908'."]
+    gone.append("(7617): Signature ID '63103' was not found and will be ignored in the 'if_sid' option of rule '117912'.")
+    if stock_parent_gone(gone, 117000) != {117911: [2946], 117912: [63103]}:
+        problems.append("a pack rule without its stock parent: %r" % stock_parent_gone(gone, 117000))
+    servers = 'neodesk:maintained\ndesk.example.com:server\nMixed.Example.org:server\n"2001:db8::7":relay\n' \
+        '"2001:0db8:0:0:0:0:0:7":relay\n"2001:DB8::8":relay\n10.0.0.1:relay\n'
+    want = [("Mixed.Example.org", "mixed.example.org"), ("2001:0db8:0:0:0:0:0:7", "2001:db8::7"), ("2001:DB8::8", "2001:db8::8")]
+    if never_matching(servers) != want:
+        problems.append("never matching entries: %r" % never_matching(servers))
+    if stock_parent_gone(gone, 0):
+        problems.append("a removal leaves rules out")
     for p in problems:
         print("FAIL selftest: " + p)
     print("selftest: %s" % ("%d problems" % len(problems) if problems else "passed"))

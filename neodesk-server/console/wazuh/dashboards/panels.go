@@ -16,6 +16,8 @@ const (
 
 	eventType    = "neodesk.event.type"
 	eventID      = "neodesk.event.id"
+	alertID      = "id"
+	agentName    = "agent.name"
 	reason       = "neodesk.event.reason"
 	summary      = "neodesk.event.summary"
 	address      = "neodesk.actor.ip"
@@ -35,9 +37,13 @@ type panel struct {
 	latest                 column
 	filters                []condition
 	columns                []column
-	pageSize               int
-	colors                 map[string]string
-	hours, wide            bool
+	// rowKey is the field a table of columns has one row per: the
+	// NeoDesk event id unless set (alertID for tables of alerts that
+	// don't all carry a NeoDesk event)
+	rowKey      string
+	pageSize    int
+	colors      map[string]string
+	hours, wide bool
 }
 
 type board struct {
@@ -110,6 +116,9 @@ func auditActions(prefixes ...string) condition {
 var chartPalette = [...]string{
 	"#2f7b72", "#426fa8", "#a05591", "#b65865", "#8b6828",
 	"#805ca6", "#4e793f", "#a66142", "#537381", "#787545",
+	// more series than ten: the correlation chart with the endpoint rules
+	"#1f6f8b", "#9c4a2f", "#5a6b1e", "#7a3e6c", "#2e5e4e",
+	"#8a5a00", "#3c4f8f", "#a1384f", "#4b6f5a", "#6b4f2a",
 }
 
 var categoryColors = map[string]string{
@@ -124,13 +133,23 @@ var categoryColors = map[string]string{
 // rules that keep the group can have descriptions of their own.
 func correlationSeries(category catalogue.Category) (bucket, condition) {
 	labels := map[string]string{
-		"signin.failures_from_one_address": "Repeated failures",
-		"signin.success_after_failures":    "Sign-in after failures",
-		"device.mass_removal":              "Mass removals",
-		"session.outside_work_hours":       "After-hours session",
-		"session.on_weekend":               "Weekend session",
-		"session.critical_device":          "Critical device",
-		"audit.sequence_reused":            "Audit seq. reused",
+		"signin.failures_from_one_address":    "Repeated failures",
+		"signin.success_after_failures":       "Sign-in after failures",
+		"device.mass_removal":                 "Mass removals",
+		"session.outside_work_hours":          "After-hours session",
+		"session.on_weekend":                  "Weekend session",
+		"session.critical_device":             "Critical device",
+		"audit.sequence_reused":               "Audit seq. reused",
+		"session.direct":                      "Direct session",
+		"session.direct_past_the_servers":     "Direct, past servers",
+		"session.unknown_id_server":           "Unknown ID server",
+		"session.unknown_relay":               "Unknown relay",
+		"device.admin_after_session":          "Admin after session",
+		"device.sudo_after_session":           "sudo after session",
+		"device.log_cleared_after_session":    "Log cleared",
+		"device.protection_off_after_session": "Defender off",
+		"device.firewall_off_after_session":   "Firewall off",
+		"device.gpasswd_after_session":        "gpasswd after session",
 	}
 	var series []seriesLabel
 	var descriptions []string
@@ -173,9 +192,16 @@ func boards() []board {
 		{field: actor, label: "Account", width: 92},
 	}
 	console := column{field: link, label: "Console", width: 132}
-	latestCorrelations := append(slices.Clone(correlationColumns),
+	// The endpoint alerts add the agent's column: Rule and Device keep
+	// about the share of the table they had without it
+	latestCorrelations := append([]column{
+		{field: ruleDescription, label: "Rule", width: 620},
+		{field: device, label: "Device", width: 150},
+		{field: actor, label: "Account", width: 92},
+	},
 		column{field: address, label: "Address", width: 100},
 		column{field: "neodesk.session.from_ip", label: "Session IP", width: 100},
+		column{field: agentName, label: "Agent", width: 100},
 		console)
 	latestBruteForce := append(correlationColumns, col(address, "Address"), console)
 
@@ -190,7 +216,8 @@ func boards() []board {
 	return []board{
 		{"overview", "NeoDesk overview", "Event volume, correlation alerts and recent activity across NeoDesk.", []panel{
 			{id: "correlation-alerts", wide: true, title: "Correlation alerts", description: "Correlation alert counts by rule and Wazuh alert time.", buckets: []bucket{overTime(), correlationBuckets}, filters: []condition{correlations}},
-			{id: "latest-correlation-alerts", title: "Latest correlation alerts", columns: latestCorrelations, pageSize: 5, filters: []condition{correlations}},
+			{id: "latest-correlation-alerts", title: "Latest correlation alerts", columns: latestCorrelations, pageSize: 5, filters: []condition{correlations},
+				rowKey: alertID, description: "Most recent correlation and endpoint alerts, ordered by Wazuh alert time; the endpoint rules on Windows and Linux events carry no NeoDesk event."},
 			{id: "events-over-time", wide: true, title: "Events over time", count: "Events", description: "Counts NeoDesk events by category and Wazuh alert time.", buckets: []bucket{overTime(), terms(category, "Category", 15)}},
 			{id: "alert-levels", title: "Alerts by level", buckets: []bucket{terms(ruleLevel, "Level", 16)}, pageSize: 7},
 			{id: "alerts-by-installation", title: "Alerts by installation", description: "The installation ID NeoDesk sends with each event. Filter by ID to narrow the overview.", buckets: []bucket{terms(installation, "Installation ID", 20)}, pageSize: 2},

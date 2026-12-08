@@ -3,12 +3,19 @@ package wazuh
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/netip"
 	"runtime"
+	"slices"
+	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
 // packTiming are the clocks of a run, in one place.
@@ -172,6 +179,162 @@ func (r *packRun) reloadAllowed() bool {
 	r.add(PackStage{ID: PackStageVersion, State: StateFailed, Message: msg})
 	r.refuse(msg)
 	return false
+}
+
+// filesAllowed checks that the connection's user has the permissions the
+// pack's files need (the role names each file), and ends the run refused
+// with NeedsSetup when it hasn't: a connection set up before the pack had
+// a file. Permissions that can't be read leave it to the reads.
+func (r *packRun) filesAllowed(p *pack.Pack) bool {
+	files := map[FileKind][]string{}
+	for _, f := range p.Files {
+		if k, ok := fileKindOfDir(f.Dir); ok {
+			files[k] = append(files[k], f.Name)
+		}
+	}
+	grants, err := r.cl.OwnPermissions(r.ctx)
+	if err != nil {
+		return true
+	}
+	var missing []string
+	for _, need := range buildV4Permissions(files, false) {
+		if !strings.Contains(need.Resource, ":file:") || strings.HasSuffix(need.Resource, ":*") {
+			continue
+		}
+		if ok, _ := grants.Check(need); !ok {
+			missing = append(missing, need.String())
+		}
+	}
+	if len(missing) == 0 {
+		return true
+	}
+	msg := "The connection's Wazuh user lacks " + strings.Join(missing, ", ") +
+		", which the pack's files need. Run the connection's setup again: it adds the permissions."
+	r.add(PackStage{ID: PackStageRead, State: StateFailed, Message: msg})
+	r.rec.NeedsSetup = true
+	r.refuse(msg)
+	return false
+}
+
+// stockParentGone are the pack's rules that name a rule of Wazuh's own
+// this manager doesn't have in their if_sid (7617, "Signature ID '2946'
+// was not found ... of rule '117911'"), with that rule: an endpoint rule
+// on a Wazuh version or ruleset without its stock parent. Wazuh drops
+// such a rule when no parent is left (7619), and nothing of the site
+// hangs on the pack's endpoint rules, so neither warning stops a change.
+// Base 0 (a removal) has none.
+func stockParentGone(ws []Warning, base int) map[int]int {
+	out := map[int]int{}
+	if base == 0 {
+		return out
+	}
+	ours := func(id int) bool { return id >= base && id < base+catalogue.Size }
+	for _, w := range ws {
+		if w.Code == 7617 && len(w.IDs) == 2 && !ours(w.IDs[0]) && ours(w.IDs[1]) {
+			out[w.IDs[1]] = w.IDs[0]
+		}
+	}
+	return out
+}
+
+// leftOut records the pack's rules a logtest session's warnings say lack
+// a rule of Wazuh's own they hang on, once per rule and missing rule: an
+// if_sid parent gone (7617; with 7619 Wazuh drops the rule, without it
+// the rule still answers its other parents) or an if_matched_sid one
+// (7620, the rule is dropped). One stage per rule names them.
+func (r *packRun) leftOut(ws []Warning, base int) {
+	gone := stockParentGone(ws, base)
+	ours := func(id int) bool { return id >= base && id < base+catalogue.Size }
+	dropped := map[int]bool{}
+	needs := map[int][]string{}
+	var order []int
+	for _, w := range ws {
+		var rule, parent int
+		switch {
+		case w.Code == 7619 && len(w.IDs) == 1 && gone[w.IDs[0]] != 0:
+			dropped[w.IDs[0]] = true
+			continue
+		case w.Code == 7617 && len(w.IDs) == 2 && gone[w.IDs[1]] != 0 && !ours(w.IDs[0]):
+			rule, parent = w.IDs[1], w.IDs[0]
+		case w.Code == 7620:
+			for _, id := range w.IDs {
+				if ours(id) {
+					rule = id
+				} else {
+					parent = id
+				}
+			}
+			dropped[rule] = true
+		}
+		l := PackLeftOut{RuleID: rule, NeedsID: parent}
+		if rule == 0 || slices.Contains(r.rec.LeftOut, l) {
+			continue
+		}
+		r.rec.LeftOut = append(r.rec.LeftOut, l)
+		if needs[rule] == nil {
+			order = append(order, rule)
+		}
+		needs[rule] = append(needs[rule], strconv.Itoa(parent))
+	}
+	for _, rule := range order {
+		list := strings.Join(needs[rule], " and ")
+		msg := fmt.Sprintf("Wazuh leaves out rule %d: it hangs on Wazuh's rule %s, which this manager doesn't have.", rule, list)
+		if !dropped[rule] {
+			msg = fmt.Sprintf("Rule %d answers without Wazuh's rule %s, which this manager doesn't have; it still hangs on its other rules.", rule, list)
+		}
+		r.add(PackStage{ID: PackStageWarnings, Subject: strconv.Itoa(rule), State: StateWarning, Message: msg})
+	}
+}
+
+// checkServers reads the manager's neodesk-servers and names the entries
+// that can never match a session's server: the device decoder hands the
+// rules the host as the app writes it (lower case, an IPv6 address in its
+// short form) and a CDB lookup compares exactly. It only warns; a list it
+// can't read is left unchecked.
+func (r *packRun) checkServers(name string) {
+	data, found, err := r.cl.ReadFile(r.ctx, FileLists, name)
+	if err != nil || !found {
+		return
+	}
+	for _, e := range neverMatching(string(data)) {
+		e.List = ListName(name)
+		r.rec.ListWarnings = append(r.rec.ListWarnings, e)
+		r.add(PackStage{ID: PackStageUpload, Subject: e.List + " " + e.Entry, State: StateWarning,
+			Message: fmt.Sprintf("The entry %s in %s never matches a session's server: write it as %s.", e.Entry, e.List, e.Write)})
+	}
+}
+
+// neverMatching are the keys of a CDB list's text that differ from how
+// the app writes a host: with an upper-case letter, or an IPv6 address
+// not in its short lower-case form. The line neodesk:maintained is the
+// list's mark, not a host.
+func neverMatching(text string) []PackListEntry {
+	var out []PackListEntry
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		var key string
+		if rest, ok := strings.CutPrefix(line, `"`); ok {
+			key, _, _ = strings.Cut(rest, `"`)
+		} else {
+			key, _, _ = strings.Cut(line, ":")
+		}
+		if key == "neodesk" {
+			continue
+		}
+		if a, err := netip.ParseAddr(key); err == nil && a.Is6() {
+			if short := a.String(); short != key {
+				out = append(out, PackListEntry{Entry: key, Write: short})
+			}
+			continue
+		}
+		if lower := strings.ToLower(key); lower != key {
+			out = append(out, PackListEntry{Entry: key, Write: lower})
+		}
+	}
+	return out
 }
 
 func (r *packRun) confirm(at time.Time) {

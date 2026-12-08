@@ -3,10 +3,10 @@ package dashboards
 import (
 	"bytes"
 	"encoding/json"
-	"strings"
 	"flag"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 )
 

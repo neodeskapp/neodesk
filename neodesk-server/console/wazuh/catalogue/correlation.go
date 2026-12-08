@@ -96,9 +96,31 @@ type CorrelationRow struct {
 	// rows here unless they have it already.
 	Counts     []Ref
 	CountGroup string
-	// After is the offset of the correlation rule that must have fired
-	// within Timeframe before (if_matched_sid); NoParent when none.
+	// After is the offset of the rule of the pack that must have fired
+	// within Timeframe before (if_matched_sid): a correlation rule, or the
+	// row Follows names; NoParent when none.
 	After int
+	// FollowsGroup, when set, is a group one of whose rules must have
+	// raised an alert on the same Wazuh agent within Timeframe before
+	// (if_matched_group): SessionLetInGroup for the rules that follow a
+	// session a device let in, whichever of its rules answered (the
+	// session's own, an unknown server, a direct session). Wazuh 4.x looks
+	// only at earlier events of the same agent (measured on 4.14.11 with
+	// two agents).
+	FollowsGroup string
+	// Stock are rules of Wazuh's own ruleset the rule hangs on (if_sid),
+	// by their ids: what the Wazuh agent reports itself, such as a
+	// Windows event or a syslog line. Wazuh drops the rule with a
+	// warning when a site's ruleset lacks them.
+	Stock []int
+	// MinWazuh, when set, is the first Wazuh version that has the rules
+	// of Stock: an older one drops the rule with a warning (7620).
+	MinWazuh string
+	// Endpoint puts the rule into the endpoint file, which Wazuh loads
+	// after its own rule files: an endpoint rule hangs on Wazuh's rules or
+	// reads what the device decoder adds to a line of a device audit
+	// file (DecodedFields).
+	Endpoint bool
 	// Timeframe is the window in seconds of Frequency, CountGroup or
 	// After.
 	Timeframe int
@@ -119,6 +141,10 @@ type CorrelationRow struct {
 	// Sequences are its test cases: events in order with the rule each
 	// must raise.
 	Sequences []Sequence
+	// Queue marks a rule whose sequences go through the manager's event
+	// queue as agents' events (contrib/wazuh/endpoint.py), not logtest:
+	// logtest can't decode Windows events.
+	Queue bool
 	// Pending lists the rows of On and Counts that have no rule yet. A
 	// pending rule is in the ledger but not in the pack.
 	Pending []Ref
@@ -138,6 +164,9 @@ type Sequence struct {
 	// Fires says whether the sequence ends in the correlation rule; a
 	// sequence that must not fire ends in a row's own rule.
 	Fires bool
+	// JSONOnly marks a sequence whose events only arrive as JSON lines
+	// (a device audit file), not in a syslog frame.
+	JSONOnly bool
 	// Lists sets lists for the sequence: nil leaves them as they are
 	// (the sequence doesn't depend on them); each named list gets exactly
 	// these lines "key:value" (Placeholder alone: the list as shipped).
@@ -147,7 +176,16 @@ type Sequence struct {
 
 // Step is one event of a sequence and the rule it must raise.
 type Step struct {
+	// Event is a NeoDesk event line, unless Stock is set.
 	Event []byte
+	// Stock, when set, is an event the Wazuh agent reports itself, sent
+	// instead of Event; it raises Wazuh's own rule StockRule when Offset
+	// is NoParent.
+	Stock     *StockEvent
+	StockRule int
+	// Agent names the Wazuh agent the step comes from within its
+	// sequence ("a", "b"); steps of one agent share it.
+	Agent string
 	// Offset is the rule the event must raise, unless one of Clocks
 	// holds.
 	Offset int
@@ -155,6 +193,20 @@ type Step struct {
 	// first that holds names the rule instead of Offset.
 	Clocks []ClockCase
 }
+
+// StockEvent is an event as a Wazuh agent sends it to the manager: the
+// queue it is sent on ("f" for a Windows event channel, "1" for a line
+// of a file), the location (the file, or EventChannel) and the message.
+type StockEvent struct {
+	Queue, Location, Message string
+}
+
+// DecodedFields are the fields the pack's device decoder adds to a line
+// of a device audit file: the host of the session's ID server and relay
+// without their port and brackets, so a CDB list of host names finds
+// them. They are Wazuh's, not part of the line, and only lines read from
+// a file or sent through the API (log_format json) have them.
+var DecodedFields = []string{"neodesk_hosts.rendezvous", "neodesk_hosts.relay"}
 
 // ClockCase is a condition of the manager's clock as Wazuh writes it
 // ("time !07:00 - 19:00", "weekday weekends") and the rule that holds
@@ -176,7 +228,18 @@ const (
 	workHours            = "!07:00 - 19:00"
 	weekend              = "weekends"
 	auditReuseWindow     = 21600
+	afterSessionWindow   = 1800
+	adminGroups          = `^(?:sudo|wheel|admin)\z`
 )
+
+// SessionLetInGroup is the group of the rules a session a device let in
+// raises (its own row, an unknown server, a direct session): the rules
+// that follow a session look for any of them on the same agent.
+const SessionLetInGroup = "neodesk_session_let_in"
+
+// EndpointGroup is the group of the endpoint rules: detections on a
+// device, which can raise NeoDesk alerts like any Wazuh alert (W84).
+const EndpointGroup = "neodesk_endpoint"
 
 // The lists the pack ships. NeoDesk fills them through Wazuh's API later;
 // the pack ships each with a header and no entries.
@@ -238,7 +301,7 @@ const APIListLine = `^(?:"[\w\-: ]+?"|[^:"\s]+):(?:"[\w\-: ]*?"|[^:"]*)$`
 
 var lists = []List{
 	{Name: ListServers, Key: "host name or address of a NeoDesk server or relay (IPv6 in double quotes)", Value: "server or relay",
-		KeyPattern: hostPattern, ValuePattern: `^(?:server|relay)$`,
+		KeyPattern: hostPattern, ValuePattern: `^(?:server|relay)$`, Maintained: true,
 		Description: "The NeoDesk servers and relays of this installation, for the endpoint rules of the device audit file."},
 	{Name: ListCriticalDevices, Key: "NeoDesk device id", Value: "device name, for people reading the list",
 		KeyPattern: idPattern, ValuePattern: namePattern,
@@ -261,6 +324,7 @@ func Lists() []List { return append([]List(nil), lists...) }
 // listed devices are no NeoDesk device ids, so an install's check can't
 // meet them in a site's own lists.
 const (
+	seqServer    = "desk.example.com"
 	seqCritical  = "vector-critical-device"
 	seqWorkHours = "vector-work-hours-device"
 	seqOther     = "vector-unlisted-device"
@@ -383,6 +447,123 @@ var correlationRows = []CorrelationRow{
 		Catches: "An audit log of one NeoDesk server that went backwards: an entry under a number Wazuh already got with other contents. It is an integrity anomaly to look at, not proof of tampering: a restore from a backup followed by new entries produces it too.",
 		Misses:  "Wazuh can't compare numbers, so a log that only lost entries at its end, or went back further than six hours, isn't seen. The same entry delivered twice has the same hash and doesn't count. Entries another correlation rule already counted (the failed sign-ins of rule 900, the removals of rule 902) aren't compared: Wazuh hides an event from rules at or below the level of the rule that counted it.",
 	},
+	{
+		// T1219, not its sub-technique T1219.002 (remote desktop software):
+		// Wazuh 4.14.11's ATT&CK database lacks the sub-technique and
+		// leaves the id out of the alert (measured).
+		Offset: 908, Key: "session.unknown_id_server", Category: Session, Level: 12, Endpoint: true, Groups: []string{SessionLetInGroup},
+		Description: "A device let in a session that came through an ID server not in neodesk-servers", MITRE: []string{"T1219"}, Compliance: tDetect,
+		On: []Ref{ev("client.session.started")},
+		Lists: []ListCheck{
+			{Field: "integration", List: ListServers, Lookup: MatchKey},
+			{Field: "neodesk_hosts.rendezvous", List: ListServers, Lookup: NotMatchKey},
+		},
+		After:   NoParent,
+		Catches: "A NeoDesk or RustDesk-family client that reached the device through an ID server of someone else: the device's own audit file names the ID server that brought the session, and it isn't one of the hosts in neodesk-servers. The device decoder takes the host without its port.",
+		Misses:  "Nothing while neodesk-servers lacks the line neodesk:maintained: an empty list would make every session unknown, so the rule stays quiet until someone keeps the list. Direct sessions to the device's own port name no server: rules 916 and 917 show them. A line from syslog or another file than the device audit file raises no device rule, so none of these.",
+	},
+	{
+		Offset: 909, Key: "session.unknown_relay", Category: Session, Level: 12, Endpoint: true, Groups: []string{SessionLetInGroup},
+		Description: "A device let in a session that came through a relay not in neodesk-servers", MITRE: []string{"T1219"}, Compliance: tDetect,
+		On: []Ref{ev("client.session.started")},
+		Lists: []ListCheck{
+			{Field: "integration", List: ListServers, Lookup: MatchKey},
+			{Field: "neodesk_hosts.relay", List: ListServers, Lookup: NotMatchKey},
+		},
+		After:   NoParent,
+		Catches: "A relayed session whose relay isn't one of the hosts in neodesk-servers, also when the ID server is: someone else's relay sees the session's traffic. When the ID server is unknown too, rule 908 answers.",
+		Misses:  "Nothing while neodesk-servers lacks the line neodesk:maintained. Peer-to-peer and direct sessions use no relay.",
+	},
+	{
+		Offset: 910, Key: "device.admin_after_session", Category: Device, Level: 13, Endpoint: true,
+		Description: "A member added to the Administrators group of a Windows device soon after a session let in there", MITRE: []string{"T1098"}, Compliance: tPrivilege,
+		Stock: []int{60154}, FollowsGroup: SessionLetInGroup, Timeframe: afterSessionWindow, After: NoParent, Queue: true,
+		// 60154 also answers a member removed (4733): only an addition
+		Patterns: []FieldPattern{{Field: "win.system.eventID", Pattern: `^4732\z`}},
+		Constants: []Constant{
+			{"time frame", fmt.Sprint(afterSessionWindow, " s"), "what someone does right after getting in; a change late in a long session is not tied to it"},
+		},
+		Catches: "Wazuh's rule 60154 for event 4732 (a member added to the local Administrators group, S-1-5-32-544; 60154 also answers a removal, 4733, which this rule leaves out) on an agent whose device let in a session within the 30 minutes before. It needs the agent to read the Security channel with audit of security group management on (Windows does by default on servers, not always on desktops).",
+		Misses:  "A new administrator made more than 30 minutes after the session started, or on another agent. Wazuh looks only at the same agent's earlier events. When a site's ruleset lacks rule 60154 (rule_exclude), Wazuh drops this rule with a warning.",
+	},
+	{
+		Offset: 911, Key: "device.sudo_after_session", Category: Device, Level: 13, Endpoint: true,
+		Description: "A user added to an admin group with usermod on a Linux device soon after a session let in there", MITRE: []string{"T1098"}, Compliance: tPrivilege,
+		Stock: []int{2946}, MinWazuh: "4.14.0", FollowsGroup: SessionLetInGroup, Timeframe: afterSessionWindow, After: NoParent, Queue: true,
+		Patterns: []FieldPattern{{Field: "group", Pattern: adminGroups}},
+		Constants: []Constant{
+			{"time frame", fmt.Sprint(afterSessionWindow, " s"), "what someone does right after getting in; a change late in a long session is not tied to it"},
+			{"groups", "sudo, wheel, admin", "the groups whose members may become root on Debian, Ubuntu, Red Hat and their kin"},
+		},
+		Catches: "Wazuh's rule 2946 (usermod added a user to a group) for the sudo, wheel or admin group on an agent whose device let in a session within the 30 minutes before. The agent must read the authentication log (auth.log or secure).",
+		Misses:  "Wazuh 4.10 has no rule 2946 and drops this rule with a warning; rule 915 covers gpasswd there. A user made root another way (an edited sudoers file, a new user with uid 0), or the change more than 30 minutes after the session started. macOS has no stock rule for this.",
+	},
+
+	{
+		Offset: 912, Key: "device.log_cleared_after_session", Category: Device, Level: 13, Endpoint: true,
+		Description: "A Windows event log cleared on a device soon after a session let in there", MITRE: []string{"T1070.001"}, Compliance: tAuditCheck,
+		Stock: []int{63103, 63104}, FollowsGroup: SessionLetInGroup, Timeframe: afterSessionWindow, After: NoParent, Queue: true,
+		Constants: []Constant{
+			{"time frame", fmt.Sprint(afterSessionWindow, " s"), "what someone does right after getting in; a change late in a long session is not tied to it"},
+		},
+		Catches: "Wazuh's rules 63103 (the Security log cleared, event 1102) and 63104 (another log cleared, event 104) on an agent whose device let in a session within the 30 minutes before.",
+		Misses:  "Linux and macOS: Wazuh has no stock rule for a cleared log there. A log cleared more than 30 minutes after the session started.",
+	},
+	{
+		Offset: 913, Key: "device.protection_off_after_session", Category: Device, Level: 13, Endpoint: true,
+		Description: "Defender protection switched off on a Windows device soon after a session let in there", MITRE: []string{"T1562.001"}, Compliance: tDetect,
+		Stock: []int{62152, 62157, 62159}, FollowsGroup: SessionLetInGroup, Timeframe: afterSessionWindow, After: NoParent, Queue: true,
+		Constants: []Constant{
+			{"time frame", fmt.Sprint(afterSessionWindow, " s"), "what someone does right after getting in; a change late in a long session is not tied to it"},
+		},
+		Catches: "Wazuh's rules 62152, 62157 and 62159 (Defender's real-time protection or scanning switched off, events 5001, 5010, 5012) on an agent whose device let in a session within the 30 minutes before. The agent must read Defender's channel.",
+		Misses:  "Other antivirus products, Linux and macOS (no stock rules), and protection switched off more than 30 minutes after the session started.",
+	},
+	{
+		Offset: 914, Key: "device.firewall_off_after_session", Category: Device, Level: 13, Endpoint: true,
+		Description: "The Windows firewall switched off on a device soon after a session let in there", MITRE: []string{"T1562.004"}, Compliance: tDetect,
+		Stock: []int{67005}, FollowsGroup: SessionLetInGroup, Timeframe: afterSessionWindow, After: NoParent, Queue: true,
+		Constants: []Constant{
+			{"time frame", fmt.Sprint(afterSessionWindow, " s"), "what someone does right after getting in; a change late in a long session is not tied to it"},
+		},
+		Catches: "Wazuh's rule 67005 (the Windows firewall switched off, event 2003) on an agent whose device let in a session within the 30 minutes before. The agent must read the firewall's channel.",
+		Misses:  "Other firewalls, Linux and macOS, and a firewall switched off more than 30 minutes after the session started.",
+	}, {
+		Offset: 915, Key: "device.gpasswd_after_session", Category: Device, Level: 13, Endpoint: true,
+		Description: "A user added to an admin group with gpasswd on a Linux device soon after a session let in there", MITRE: []string{"T1098"}, Compliance: tPrivilege,
+		Stock: []int{2960}, FollowsGroup: SessionLetInGroup, Timeframe: afterSessionWindow, After: NoParent, Queue: true,
+		Patterns: []FieldPattern{{Field: "group", Pattern: adminGroups}},
+		Constants: []Constant{
+			{"time frame", fmt.Sprint(afterSessionWindow, " s"), "what someone does right after getting in; a change late in a long session is not tied to it"},
+			{"groups", "sudo, wheel, admin", "the groups whose members may become root on Debian, Ubuntu, Red Hat and their kin"},
+		},
+		Catches: "Wazuh's rule 2960 (gpasswd added a user to a group) for the sudo, wheel or admin group on an agent whose device let in a session within the 30 minutes before. The agent must read the authentication log.",
+		Misses:  "A user made root another way, or the change more than 30 minutes after the session started. macOS has no stock rule for this.",
+	}, {
+		Offset: 916, Key: "session.direct", Category: Session, Level: 5, Endpoint: true, Groups: []string{SessionLetInGroup},
+		Description: "A device let in a direct session to its own port, through no ID server or relay", Compliance: tSession,
+		On:       []Ref{ev("client.session.started")},
+		Patterns: []FieldPattern{{Field: "neodesk.session.route", Pattern: `^direct\z`}},
+		After:    NoParent,
+		Constants: []Constant{
+			{"route", "direct", "the device's own word for a session that reached its port without any server"},
+		},
+		Catches: "A session that reached the device's own port without an ID server or relay: no server saw it, so only the device's audit file tells of it.",
+		Misses:  "Nothing on its own; rule 917 answers instead once neodesk-servers is kept.",
+	},
+	{
+		Offset: 917, Key: "session.direct_past_the_servers", Category: Session, Level: 10, Endpoint: true, Groups: []string{SessionLetInGroup},
+		Description: "A device let in a direct session that bypassed the servers in neodesk-servers", MITRE: []string{"T1219"}, Compliance: tDetect,
+		On:       []Ref{ev("client.session.started")},
+		Patterns: []FieldPattern{{Field: "neodesk.session.route", Pattern: `^direct\z`}},
+		Lists:    []ListCheck{{Field: "integration", List: ListServers, Lookup: MatchKey}},
+		After:    NoParent,
+		Constants: []Constant{
+			{"route", "direct", "the device's own word for a session that reached its port without any server"},
+		},
+		Catches: "A direct session on a device whose administrators vouch for their servers by keeping neodesk-servers: the session came past every server they named.",
+		Misses:  "Nothing while neodesk-servers lacks the line neodesk:maintained (rule 916 answers at level 5 then).",
+	},
 }
 
 // instance is the field that scopes the counting rules to one NeoDesk
@@ -446,6 +627,7 @@ func (c CorrelationRow) clone() CorrelationRow {
 	c.Lists = append([]ListCheck(nil), c.Lists...)
 	c.Constants = append([]Constant(nil), c.Constants...)
 	c.Pending = append([]Ref(nil), c.Pending...)
+	c.Stock = append([]int(nil), c.Stock...)
 	seqs := make([]Sequence, len(c.Sequences))
 	for i, s := range c.Sequences {
 		steps := make([]Step, len(s.Steps))
@@ -488,6 +670,9 @@ func buildCorrelations() []CorrelationRow {
 		_, m1 := Resolve(c.On)
 		_, m2 := Resolve(c.Counts)
 		c.Pending = append(m1, m2...)
+		if c.Endpoint {
+			c.Groups = append(c.Groups, EndpointGroup)
+		}
 		if c.Active() {
 			c.Sequences = sequencesOf(c)
 		}
@@ -688,6 +873,140 @@ func sequencesOf(c CorrelationRow) []Sequence {
 			{Name: "a session to a device not in the list", Lists: map[string][]string{ListCriticalDevices: {seqCritical + ":Domain controller"}},
 				Steps: []Step{session(seqOther, none)}},
 			{Name: "a session while the list holds only its placeholder", Lists: map[string][]string{ListCriticalDevices: {Placeholder}}, Steps: []Step{session(seqCritical, none)}},
+		}
+	case 908, 909:
+		session := func(set map[string]any, offset int) Step {
+			return step(Event, "client.session.started", set, offset)
+		}
+		via := func(rendezvous, relay string) map[string]any {
+			return map[string]any{"neodesk.session.rendezvous_server": rendezvous, "neodesk.session.relay_server": relay}
+		}
+		kept := map[string][]string{ListServers: {ListMaintained, seqServer + ":server", `"2001:db8::7":relay`}}
+		unkept := map[string][]string{ListServers: {seqServer + ":server", `"2001:db8::7":relay`}}
+		shipped := map[string][]string{ListServers: {Placeholder}}
+		own := NoParent
+		if c.Offset == 908 {
+			return []Sequence{
+				{Name: "a session through an ID server not in the list", Fires: true, JSONOnly: true, Lists: kept,
+					Steps: []Step{session(via("other.example.net:21116", seqServer+":21117"), c.Offset)}},
+				{Name: "a session through a listed ID server and relay", JSONOnly: true, Lists: kept,
+					Steps: []Step{session(via(seqServer+":21116", seqServer+":21117"), own)}},
+				{Name: "a session through a listed ID server written with a trailing dot", JSONOnly: true, Lists: kept,
+					Steps: []Step{session(via(seqServer+".:21116", seqServer+".:21117"), own)}},
+				{Name: "a session through a listed ID server written with a scheme", JSONOnly: true, Lists: kept,
+					Steps: []Step{session(via("wss://"+seqServer+":21116", "wss://"+seqServer), own)}},
+				{Name: "a session through an unknown ID server while the list holds only its placeholder", JSONOnly: true, Lists: shipped,
+					Steps: []Step{session(via("other.example.net:21116", seqServer+":21117"), own)}},
+				{Name: "a session through an unknown ID server while the list has hosts but not neodesk:maintained", JSONOnly: true, Lists: unkept,
+					Steps: []Step{session(via("other.example.net:21116", seqServer+":21117"), own)}},
+				// rule 917 answers a direct session while the list is kept
+				{Name: "a direct session to the device's own port", JSONOnly: true, Lists: kept,
+					Steps: []Step{session(map[string]any{"neodesk.session.route": "direct", "neodesk.session.rendezvous_server": nil,
+						"neodesk.session.relay_server": nil}, 917)}},
+			}
+		}
+		return []Sequence{
+			{Name: "a session through a listed ID server and a relay not in the list", Fires: true, JSONOnly: true, Lists: kept,
+				Steps: []Step{session(via(seqServer+":21116", "relay.example.net:21117"), c.Offset)}},
+			{Name: "a session through a listed IPv6 relay", JSONOnly: true, Lists: kept,
+				Steps: []Step{session(via(seqServer+":21116", "[2001:db8::7]:21117"), own)}},
+			{Name: "a peer-to-peer session without a relay", JSONOnly: true, Lists: kept,
+				Steps: []Step{session(map[string]any{"neodesk.session.route": "p2p", "neodesk.session.rendezvous_server": seqServer + ":21116",
+					"neodesk.session.relay_server": nil}, own)}},
+			{Name: "a session through an unknown relay while the list holds only its placeholder", JSONOnly: true, Lists: shipped,
+				Steps: []Step{session(via(seqServer+":21116", "relay.example.net:21117"), own)}},
+		}
+	case 910, 911, 912, 913, 914, 915:
+		session := func(agent string) Step {
+			st := step(Event, "client.session.started", nil, none)
+			st.Agent = agent
+			return st
+		}
+		// stock is an event the agent reports itself: it raises the rule
+		// when fires, otherwise Wazuh's own rule
+		stock := func(agent string, ev StockEvent, own int, fires bool) Step {
+			st := Step{Stock: &ev, Agent: agent, Offset: none, StockRule: own}
+			if fires {
+				st.Offset, st.StockRule = c.Offset, 0
+			}
+			return st
+		}
+		var hit, miss StockEvent
+		var hitRule, missRule, aloneRule int
+		var more []Sequence
+		switch c.Offset {
+		case 910:
+			hit, hitRule = windowsGroupAdd("S-1-5-32-544", "Administrators"), 60154
+			miss, missRule = windowsGroupAdd("S-1-5-32-545", "Users"), 60170
+			aloneRule = 60154
+			direct := step(Event, "client.session.started", map[string]any{"neodesk.session.route": "direct",
+				"neodesk.session.rendezvous_server": nil, "neodesk.session.relay_server": nil}, 916)
+			direct.Agent = "a"
+			unknown := step(Event, "client.session.started", map[string]any{"neodesk.session.rendezvous_server": "other.example.net:21116"}, 908)
+			unknown.Agent = "a"
+			more = append(more,
+				Sequence{Name: "a session, then a member removed from the Administrators group",
+					Steps: []Step{session("a"), stock("a", windowsGroupRemove("S-1-5-32-544", "Administrators"), 60154, false)}},
+				Sequence{Name: "a direct session, then the change", Fires: true,
+					Lists: map[string][]string{ListServers: {Placeholder}},
+					Steps: []Step{direct, stock("a", hit, hitRule, true)}},
+				Sequence{Name: "a session through an unknown ID server, then the change", Fires: true,
+					Lists: map[string][]string{ListServers: {ListMaintained, seqServer + ":server"}},
+					Steps: []Step{unknown, stock("a", hit, hitRule, true)}})
+		case 911:
+			hit, hitRule = linuxLine("usermod[4242]: add 'vector-user' to group 'sudo'"), 2947
+			miss, missRule = linuxLine("useradd[4241]: new user: name=vector-user, UID=1001, GID=1001, home=/home/vector-user, shell=/bin/bash"), 5902
+			aloneRule = 2947
+		case 915:
+			// 2960 itself is level 2 and writes no alert; 2961 is its
+			// child for the group sudo
+			hit, hitRule = linuxLine("gpasswd[4243]: user vector-user added by root to group sudo"), 2961
+			miss, missRule = linuxLine("useradd[4241]: new user: name=vector-user, UID=1001, GID=1001, home=/home/vector-user, shell=/bin/bash"), 5902
+			aloneRule = 2961
+			more = append(more, Sequence{Name: "gpasswd adds a user to wheel after a session", Fires: true,
+				Steps: []Step{session("a"), stock("a", linuxLine("gpasswd[4244]: user vector-user added by root to group wheel"), 2960, true)}})
+		case 912:
+			hit, hitRule = windowsEvent("Microsoft-Windows-Eventlog", 1102, "Security", "0x4020000000000000", 4, [][2]string{{"SubjectUserName", "vector-user"}}), 63103
+			miss, missRule = firewallRuleAdded(), 67006
+			aloneRule = 63103
+			more = append(more, Sequence{Name: "another log cleared after a session", Fires: true,
+				Steps: []Step{session("a"), stock("a", windowsEvent("Microsoft-Windows-Eventlog", 104, "System", "0x8000000000000000", 4,
+					[][2]string{{"SubjectUserName", "vector-user"}, {"Channel", "Application"}}), 63104, true)}})
+		case 913:
+			hit, hitRule = defenderOff(), 62152
+			miss, missRule = firewallRuleAdded(), 67006
+			aloneRule = 62152
+		case 914:
+			hit, hitRule = windowsEvent("Microsoft-Windows-Windows Firewall With Advanced Security", 2003,
+				"Microsoft-Windows-Windows Firewall With Advanced Security/Firewall", "0x8000020000000000", 4,
+				[][2]string{{"SettingType", "1"}, {"SettingValueString", "No"}, {"SettingValue", "0"}}), 67005
+			miss, missRule = firewallRuleAdded(), 67006
+			aloneRule = 67005
+		}
+		return append([]Sequence{
+			{Name: "a session, then the change on the same agent", Fires: true, Steps: []Step{session("a"), stock("a", hit, hitRule, true)}},
+			{Name: "the change without a session before it", Steps: []Step{stock("a", hit, aloneRule, false)}},
+			{Name: "a session on one agent, the change on another", Steps: []Step{session("a"), stock("b", hit, aloneRule, false)}},
+			{Name: "a session, then another change on the same agent", Steps: []Step{session("a"), stock("a", miss, missRule, false)}},
+		}, more...)
+	case 916, 917:
+		direct := func(offset int) Step {
+			return step(Event, "client.session.started", map[string]any{"neodesk.session.route": "direct",
+				"neodesk.session.rendezvous_server": nil, "neodesk.session.relay_server": nil}, offset)
+		}
+		relayed := step(Event, "client.session.started", nil, NoParent)
+		kept := map[string][]string{ListServers: {ListMaintained, seqServer + ":server", seqServer + ":relay"}}
+		shipped := map[string][]string{ListServers: {Placeholder}}
+		if c.Offset == 916 {
+			return []Sequence{
+				{Name: "a direct session while the list is not kept", Fires: true, JSONOnly: true, Lists: shipped, Steps: []Step{direct(916)}},
+				{Name: "a relayed session through the listed servers", JSONOnly: true, Lists: kept, Steps: []Step{relayed}},
+			}
+		}
+		return []Sequence{
+			{Name: "a direct session while the list is kept", Fires: true, JSONOnly: true, Lists: kept, Steps: []Step{direct(917)}},
+			{Name: "a direct session while the list is not kept", JSONOnly: true, Lists: shipped, Steps: []Step{direct(916)}},
+			{Name: "a relayed session through the listed servers", JSONOnly: true, Lists: kept, Steps: []Step{relayed}},
 		}
 	case 907:
 		entry := func(seq int, hash, server string, offset int) Step {

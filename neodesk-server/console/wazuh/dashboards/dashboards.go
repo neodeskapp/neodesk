@@ -118,7 +118,8 @@ func alwaysWritten() map[string]bool {
 
 func panelFields() fields {
 	f := fields{
-		metadata:  map[string]string{timestamp: "date", ruleGroup: "keyword", ruleID: "keyword", ruleDescription: "keyword", ruleLevel: "number"},
+		metadata: map[string]string{timestamp: "date", ruleGroup: "keyword", ruleID: "keyword", ruleDescription: "keyword", ruleLevel: "number",
+			alertID: "keyword", agentName: "keyword"},
 		catalogue: make(map[string]catalogue.Field),
 		values:    map[string]map[string]bool{eventType: {}, category: {}, action: {}},
 		mapped:    make(map[string]bool),
@@ -410,6 +411,8 @@ func (f fields) savedPanel(p panel) (object, error) {
 		}
 	}
 	switch {
+	case len(p.columns) != 0 && p.rowKey == alertID:
+		description += " One row per Wazuh alert."
 	case len(p.columns) != 0:
 		description += " One row per NeoDesk event ID."
 	case p.hours || p.buckets[0].kind == "date_histogram":

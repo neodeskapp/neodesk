@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
@@ -295,7 +296,8 @@ func TestFilesCompareAsTheAPIGivesThemBack(t *testing.T) {
 // also when a run fails and puts the files of before back, and on
 // removal. The removal names the lists and their <list> lines.
 func TestListsAreTheAdmins(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
+	f, m, s, c := packWorld(t, "4.14.11")
+	grantListPack(t, f)
 	s.setPackSource(listPack(t, nil))
 	m.mu.Lock()
 	m.declared[""] = append(m.declared[""], "neodesk-test-list")
@@ -347,7 +349,8 @@ func TestListsAreTheAdmins(t *testing.T) {
 // one the manager has already stays as it is: the run ends partial and
 // names the <list> lines. Declarations are compared without ".cdb".
 func TestPartialWhileListsAreNotDeclared(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
+	f, m, s, c := packWorld(t, "4.14.11")
+	grantListPack(t, f)
 	s.setPackSource(listPack(t, nil))
 	run := install(t, s, c.ID)
 	st := stage(run, PackStageDeclare, "")
@@ -830,11 +833,32 @@ func TestDiagnosticsNameOnlyThePack(t *testing.T) {
 func TestWarningsCompareByCount(t *testing.T) {
 	missing := Warning{Code: 1103, IDs: []int{}}
 	before := warnCounts([]Warning{missing})
-	if got := newWarnings(before, []Warning{missing, missing}); len(got) != 1 {
+	if got := newWarnings(before, []Warning{missing, missing}, 117000); len(got) != 1 {
 		t.Errorf("new: %+v", got)
 	}
-	if got := newWarnings(before, []Warning{missing}); len(got) != 0 {
+	if got := newWarnings(before, []Warning{missing}, 117000); len(got) != 0 {
 		t.Errorf("same: %+v", got)
+	}
+}
+
+// A pack rule whose stock parent is gone is left out; a site rule whose
+// parent is a pack rule, or a pack rule whose parent is one of the pack's,
+// still stops the change, and so does anything in a removal (base 0).
+func TestOnlyAPackRuleWithoutItsStockParentIsLeftOut(t *testing.T) {
+	gone := []Warning{{Code: 7617, IDs: []int{2946, 117911}}, {Code: 7619, IDs: []int{117911}}}
+	if got := newWarnings(nil, gone, 117000); len(got) != 0 {
+		t.Errorf("stock parent: %+v", got)
+	}
+	if got := newWarnings(nil, gone, 0); len(got) != 2 {
+		t.Errorf("in a removal: %+v", got)
+	}
+	site := []Warning{{Code: 7617, IDs: []int{117575, 100100}}, {Code: 7619, IDs: []int{100100}}}
+	if got := newWarnings(nil, site, 117000); len(got) != 2 {
+		t.Errorf("site rule: %+v", got)
+	}
+	ours := []Warning{{Code: 7617, IDs: []int{117094, 117908}}, {Code: 7619, IDs: []int{117908}}}
+	if got := newWarnings(nil, ours, 117000); len(got) != 2 {
+		t.Errorf("pack parent: %+v", got)
 	}
 }
 
@@ -902,7 +926,11 @@ func TestTheRoleIsNarrowedToThePacksFiles(t *testing.T) {
 			lists = append(lists, f.Name)
 		}
 	}
-	want = append(want, "decoders:read on decoder:file:0011-neodesk_decoders.xml", "decoders:delete on decoder:file:0011-neodesk_decoders.xml")
+	for _, f := range shipped(t).Files {
+		if f.Dir == "etc/decoders" {
+			want = append(want, "decoders:read on decoder:file:"+f.Name, "decoders:delete on decoder:file:"+f.Name)
+		}
+	}
 	for _, l := range lists {
 		want = append(want, "lists:read on list:file:"+l)
 	}
@@ -1110,6 +1138,81 @@ func TestAnInstallNamesAMissingReloadPermission(t *testing.T) {
 	}
 	if _, writes := m.counts(); writes != 0 {
 		t.Errorf("wrote %v", m.wrote())
+	}
+}
+
+// grantListPack has the connection's user hold the permissions of the
+// files listPack adds, as a setup for that pack would grant them.
+func grantListPack(t *testing.T, f *fake) {
+	t.Helper()
+	var answer map[string]any
+	_ = json.Unmarshal(load(t, "me_policies").Body, &answer)
+	data := answer["data"].(map[string]any)
+	data["rules:delete"].(map[string]any)["rule:file:0013-neodesk_test.xml"] = "allow"
+	data["lists:read"].(map[string]any)["list:file:neodesk-test-list"] = "allow"
+	wide, _ := json.Marshal(answer)
+	inner := f.handle
+	f.handle = func(w http.ResponseWriter, r *http.Request, body []byte) bool {
+		if r.URL.Path == "/security/users/me/policies" {
+			f.reply(w, recorded{Status: 200, Body: wide})
+			return true
+		}
+		return inner(w, r, body)
+	}
+}
+
+// An install whose user lacks the permissions of files a newer pack has
+// (a connection set up before them) is refused before it reads anything,
+// names the permissions and says to run the setup again (NeedsSetup).
+func TestAnInstallAsksForTheSetupWhenTheRoleLacksAFile(t *testing.T) {
+	f, m, s, c := packWorld(t, "4.14.11")
+	var answer map[string]any
+	_ = json.Unmarshal(load(t, "me_policies").Body, &answer)
+	data := answer["data"].(map[string]any)
+	for _, action := range []string{"decoders:read", "decoders:delete"} {
+		delete(data[action].(map[string]any), "decoder:file:"+pack.DeviceDecodersFile)
+	}
+	delete(data["rules:delete"].(map[string]any), "rule:file:"+pack.EndpointFile)
+	narrow, _ := json.Marshal(answer)
+	inner := f.handle
+	f.handle = func(w http.ResponseWriter, r *http.Request, body []byte) bool {
+		if r.URL.Path == "/security/users/me/policies" {
+			f.reply(w, recorded{Status: 200, Body: narrow})
+			return true
+		}
+		return inner(w, r, body)
+	}
+	run := install(t, s, c.ID)
+	if run.Result != PackRefused || !run.NeedsSetup || !strings.Contains(run.Error, "setup again") ||
+		!strings.Contains(run.Error, "decoders:read on decoder:file:"+pack.DeviceDecodersFile) ||
+		!strings.Contains(run.Error, "rules:delete on rule:file:"+pack.EndpointFile) {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if _, writes := m.counts(); writes != 0 {
+		t.Errorf("wrote %v", m.wrote())
+	}
+}
+
+// A rule Wazuh leaves out because a rule of its own it hangs on is
+// missing (an endpoint rule on 4.10.5, which has no 2946: warnings 7617
+// and 7619, as 4.10.5 prints them) doesn't stop the install; the run
+// lists it with the rule it needs. So does a rule that lost only one of
+// its stock parents (7617 alone): it still answers the others.
+func TestAnInstallNamesTheRulesWazuhLeftOut(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.missingStock = []string{"(7617): Signature ID '2946' was not found and will be ignored in the 'if_sid' option of rule '117911'.",
+		"(7619): Empty 'if_sid' value. Rule '117911' will be ignored.",
+		"(7617): Signature ID '63103' was not found and will be ignored in the 'if_sid' option of rule '117912'."}
+	run := install(t, s, c.ID)
+	want := []PackLeftOut{{RuleID: 117911, NeedsID: 2946}, {RuleID: 117912, NeedsID: 63103}}
+	if run.Result != PackInstalled || !slices.Equal(run.LeftOut, want) {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if st := stage(run, PackStageWarnings, "117911"); st == nil || st.State != StateWarning || !strings.Contains(st.Message, "leaves out rule 117911") || !strings.Contains(st.Message, "2946") {
+		t.Errorf("stage %+v", st)
+	}
+	if st := stage(run, PackStageWarnings, "117912"); st == nil || st.State != StateWarning || !strings.Contains(st.Message, "answers without") || !strings.Contains(st.Message, "63103") {
+		t.Errorf("stage %+v", st)
 	}
 }
 
@@ -1455,5 +1558,31 @@ func TestAReloadWithoutAnAnswerFails(t *testing.T) {
 	run := install(t, s, c.ID)
 	if run.Result != PackFailed || !run.Restored || !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) {
 		t.Fatalf("run:%s", dump(run))
+	}
+}
+
+// An entry of the manager's neodesk-servers that can never match a
+// session's server (upper case, an IPv6 address not in its short form) is
+// named with the form that matches; the install goes on and the list
+// stays as the admin wrote it.
+func TestAnInstallWarnsOnServerEntriesThatNeverMatch(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	mine := []byte("neodesk:maintained\ndesk.example.com:server\nMixed.Example.org:server\n\"2001:db8::7\":relay\n" +
+		"\"2001:0db8:0:0:0:0:0:7\":relay\n10.0.0.1:relay\n")
+	m.mu.Lock()
+	m.declared[""] = append(m.declared[""], catalogue.ListServers)
+	m.mu.Unlock()
+	m.set("lists", catalogue.ListServers, mine)
+	run := install(t, s, c.ID)
+	want := []PackListEntry{{List: catalogue.ListServers, Entry: "Mixed.Example.org", Write: "mixed.example.org"},
+		{List: catalogue.ListServers, Entry: "2001:0db8:0:0:0:0:0:7", Write: "2001:db8::7"}}
+	if run.Result != PackInstalled || !slices.Equal(run.ListWarnings, want) {
+		t.Fatalf("warnings %v run:%s", run.ListWarnings, dump(run))
+	}
+	if st := stage(run, PackStageUpload, catalogue.ListServers+" Mixed.Example.org"); st == nil || st.State != StateWarning || !strings.Contains(st.Message, "mixed.example.org") {
+		t.Errorf("stage %+v", st)
+	}
+	if !bytes.Equal(m.file("lists", catalogue.ListServers), mine) {
+		t.Error("the run changed the admin's list")
 	}
 }

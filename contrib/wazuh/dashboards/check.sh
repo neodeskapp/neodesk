@@ -38,13 +38,16 @@ lists=/var/ossec/etc/lists
 for file in 0011-neodesk_rules.xml 0012-neodesk_correlation.xml; do
     docker cp "$pack/$file" "$manager:$rules/$file"
 done
+# The device rows take lines only from the device audit file, through
+# the device decoder
+docker cp "$pack/0005-neodesk_device_decoders.xml" "$manager:/var/ossec/etc/decoders/0005-neodesk_device_decoders.xml"
 for file in neodesk-work-hours neodesk-critical-devices; do
     docker cp "$pack/$file" "$manager:$lists/$file"
 done
 docker exec -i "$manager" bash -s <<'MANAGER'
 set -euo pipefail
-chown wazuh:wazuh /var/ossec/etc/rules/00*-neodesk_*.xml /var/ossec/etc/lists/neodesk-*
-chmod 0660 /var/ossec/etc/rules/00*-neodesk_*.xml /var/ossec/etc/lists/neodesk-*
+chown wazuh:wazuh /var/ossec/etc/rules/00*-neodesk_*.xml /var/ossec/etc/decoders/00*-neodesk_*.xml /var/ossec/etc/lists/neodesk-*
+chmod 0660 /var/ossec/etc/rules/00*-neodesk_*.xml /var/ossec/etc/decoders/00*-neodesk_*.xml /var/ossec/etc/lists/neodesk-*
 sed -i '/<rule_dir>etc\/rules<\/rule_dir>/a\    <list>etc/lists/neodesk-work-hours</list>\n    <list>etc/lists/neodesk-critical-devices</list>' /var/ossec/etc/ossec.conf
 echo 'vector-critical-device:Domain controller' >> /var/ossec/etc/lists/neodesk-critical-devices
 mkdir -p /var/lib/neodesk
