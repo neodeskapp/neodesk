@@ -2650,6 +2650,8 @@
     "action_device_response_capped": "Isolasi otomatis dihentikan oleh batasnya",
     "action_response_fence_changed": "Isolasi otomatis diaktifkan atau dinonaktifkan, atau batasnya diubah",
     "action_wazuh_active_response_requested": "Wazuh: respons aktif diminta di agen perangkat",
+    "action_address_banned_by_rule": "Alamat diblokir oleh aturan banyak login gagal",
+    "action_token_revoke_proposed": "Pencabutan token API diusulkan setelah banyak perangkat dihapus atau diblokir",
     "action_wazuh_rollout_changed": "Wazuh: peluncuran agen diubah",
     "action_wazuh_rollout_resumed": "Wazuh: peluncuran agen dilanjutkan",
     "action_wazuh_rollout_stopped": "Wazuh: peluncuran agen berhenti setelah pemasangan gagal",

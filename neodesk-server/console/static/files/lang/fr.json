@@ -2648,6 +2648,8 @@
     "action_device_response_capped": "Isolement automatique arrêté par sa limite",
     "action_response_fence_changed": "Isolement automatique activé ou désactivé, ou ses limites modifiées",
     "action_wazuh_active_response_requested": "Wazuh : réponse active demandée sur l'agent d'un appareil",
+    "action_address_banned_by_rule": "Adresse bannie par la règle des nombreuses connexions échouées",
+    "action_token_revoke_proposed": "Révocation d'un jeton d'API proposée après de nombreux appareils supprimés ou bannis",
     "action_wazuh_rollout_changed": "Wazuh : déploiement de l'agent modifié",
     "action_wazuh_rollout_resumed": "Wazuh : déploiement de l'agent repris",
     "action_wazuh_rollout_stopped": "Wazuh : déploiement de l'agent arrêté après des installations en échec",

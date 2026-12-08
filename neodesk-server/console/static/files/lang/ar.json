@@ -2657,6 +2657,8 @@
     "action_device_response_capped": "تم إيقاف العزل التلقائي عند الحد الأقصى",
     "action_response_fence_changed": "تم تشغيل العزل التلقائي أو إيقافه أو تغيير حدوده",
     "action_wazuh_active_response_requested": "Wazuh: طُلب تشغيل استجابة نشطة على وكيل جهاز",
+    "action_address_banned_by_rule": "حُظر عنوان بقاعدة محاولات تسجيل الدخول الفاشلة الكثيرة",
+    "action_token_revoke_proposed": "اقتُرح إلغاء رمز API بعد حذف أو حظر أجهزة كثيرة",
     "action_wazuh_rollout_changed": "Wazuh: تم تغيير نشر الوكيل",
     "action_wazuh_rollout_resumed": "Wazuh: تم استئناف نشر الوكيل",
     "action_wazuh_rollout_stopped": "Wazuh: توقف نشر الوكيل بعد فشل عمليات تثبيت",

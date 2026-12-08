@@ -2648,6 +2648,8 @@
     "action_device_response_capped": "Automatyczna izolacja zatrzymana przez limit",
     "action_response_fence_changed": "Włączono lub wyłączono automatyczną izolację albo zmieniono jej limity",
     "action_wazuh_active_response_requested": "Wazuh: zlecono aktywną odpowiedź na agencie urządzenia",
+    "action_address_banned_by_rule": "Adres zablokowany przez regułę wielu nieudanych logowań",
+    "action_token_revoke_proposed": "Zaproponowano odwołanie tokena API po wielu usuniętych lub zablokowanych urządzeniach",
     "action_wazuh_rollout_changed": "Wazuh: zmieniono wdrażanie agenta",
     "action_wazuh_rollout_resumed": "Wazuh: wznowiono wdrażanie agenta",
     "action_wazuh_rollout_stopped": "Wazuh: wdrażanie agenta zatrzymane po nieudanych instalacjach",

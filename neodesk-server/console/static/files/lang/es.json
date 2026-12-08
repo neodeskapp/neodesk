@@ -2644,6 +2644,8 @@
     "action_device_response_capped": "Aislamiento automático detenido por su límite",
     "action_response_fence_changed": "Aislamiento automático activado o desactivado, o sus límites cambiados",
     "action_wazuh_active_response_requested": "Wazuh: respuesta activa solicitada en el agente de un dispositivo",
+    "action_address_banned_by_rule": "Dirección bloqueada por la regla de muchos inicios de sesión fallidos",
+    "action_token_revoke_proposed": "Propuesta de revocar un token de API tras muchos dispositivos eliminados o bloqueados",
     "action_wazuh_rollout_changed": "Wazuh: despliegue del agente cambiado",
     "action_wazuh_rollout_resumed": "Wazuh: despliegue del agente reanudado",
     "action_wazuh_rollout_stopped": "Wazuh: despliegue del agente detenido tras instalaciones fallidas",

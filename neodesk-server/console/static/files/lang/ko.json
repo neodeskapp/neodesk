@@ -2644,6 +2644,8 @@
     "action_device_response_capped": "자동 격리가 한도에 도달해 중지됨",
     "action_response_fence_changed": "자동 격리를 켜거나 끄거나 한도를 변경함",
     "action_wazuh_active_response_requested": "Wazuh: 기기의 에이전트에서 액티브 리스폰스 요청",
+    "action_address_banned_by_rule": "많은 로그인 실패 규칙으로 주소 차단됨",
+    "action_token_revoke_proposed": "많은 기기 삭제 또는 차단 후 API 토큰 취소 제안",
     "action_wazuh_rollout_changed": "Wazuh: 에이전트 배포 변경",
     "action_wazuh_rollout_resumed": "Wazuh: 에이전트 배포 재개",
     "action_wazuh_rollout_stopped": "Wazuh: 설치 실패로 에이전트 배포 중지",

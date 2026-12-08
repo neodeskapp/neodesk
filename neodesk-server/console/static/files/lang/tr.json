@@ -2650,6 +2650,8 @@
     "action_device_response_capped": "Otomatik yalıtım sınırı nedeniyle durduruldu",
     "action_response_fence_changed": "Otomatik yalıtım açıldı veya kapatıldı ya da sınırları değiştirildi",
     "action_wazuh_active_response_requested": "Wazuh: bir cihazın ajanında aktif yanıt istendi",
+    "action_address_banned_by_rule": "Çok sayıda başarısız oturum açma kuralıyla adres yasaklandı",
+    "action_token_revoke_proposed": "Çok sayıda cihaz silindikten veya yasaklandıktan sonra bir API belirtecinin iptali önerildi",
     "action_wazuh_rollout_changed": "Wazuh: ajan dağıtımı değiştirildi",
     "action_wazuh_rollout_resumed": "Wazuh: ajan dağıtımı sürdürüldü",
     "action_wazuh_rollout_stopped": "Wazuh: başarısız kurulumlardan sonra ajan dağıtımı durdu",

@@ -2648,6 +2648,8 @@
         "action_device_response_capped": "Automatic isolation stopped by its cap",
         "action_response_fence_changed": "Automatic isolation switched on or off, or its caps changed",
         "action_wazuh_active_response_requested": "Wazuh: active response requested on a device's agent",
+        "action_address_banned_by_rule": "Address banned by the rule on many failed sign-ins",
+        "action_token_revoke_proposed": "Revoking an API token proposed after many deleted or banned devices",
         "action_wazuh_rollout_changed": "Wazuh: agent rollout changed",
         "action_wazuh_rollout_resumed": "Wazuh: agent rollout resumed",
         "action_wazuh_rollout_stopped": "Wazuh: agent rollout stopped after failed installs",

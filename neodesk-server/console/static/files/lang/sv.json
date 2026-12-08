@@ -2650,6 +2650,8 @@
     "action_device_response_capped": "Automatisk isolering stoppad av sin gräns",
     "action_response_fence_changed": "Automatisk isolering på- eller avslagen, eller gränserna ändrade",
     "action_wazuh_active_response_requested": "Wazuh: aktiv respons på en enhets agent begärd",
+    "action_address_banned_by_rule": "Adress spärrad av regeln om många misslyckade inloggningar",
+    "action_token_revoke_proposed": "Återkallelse av en API-token föreslagen efter många borttagna eller spärrade enheter",
     "action_wazuh_rollout_changed": "Wazuh: utrullning av agent ändrad",
     "action_wazuh_rollout_resumed": "Wazuh: utrullning av agent återupptagen",
     "action_wazuh_rollout_stopped": "Wazuh: utrullning av agent stoppad efter misslyckade installationer",

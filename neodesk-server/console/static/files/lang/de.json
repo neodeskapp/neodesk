@@ -2644,6 +2644,8 @@
     "action_device_response_capped": "Automatische Isolierung durch ihre Obergrenze gestoppt",
     "action_response_fence_changed": "Automatische Isolierung ein- oder ausgeschaltet oder ihre Obergrenzen geändert",
     "action_wazuh_active_response_requested": "Wazuh: aktive Reaktion auf dem Agenten eines Geräts angefordert",
+    "action_address_banned_by_rule": "Adresse durch die Regel zu vielen fehlgeschlagenen Anmeldungen gesperrt",
+    "action_token_revoke_proposed": "Widerruf eines API-Tokens nach vielen gelöschten oder gesperrten Geräten vorgeschlagen",
     "action_wazuh_rollout_changed": "Wazuh: Verteilung des Agenten geändert",
     "action_wazuh_rollout_resumed": "Wazuh: Verteilung des Agenten fortgesetzt",
     "action_wazuh_rollout_stopped": "Wazuh: Verteilung des Agenten nach fehlgeschlagenen Installationen angehalten",

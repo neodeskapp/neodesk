@@ -2646,6 +2646,8 @@
     "action_device_response_capped": "Automatická izolace zastavena limitem",
     "action_response_fence_changed": "Automatická izolace zapnuta či vypnuta nebo změněny její limity",
     "action_wazuh_active_response_requested": "Wazuh: vyžádána aktivní reakce na agentovi zařízení",
+    "action_address_banned_by_rule": "Adresa zablokována pravidlem pro mnoho neúspěšných přihlášení",
+    "action_token_revoke_proposed": "Navrženo odvolání tokenu API po mnoha smazaných nebo zablokovaných zařízeních",
     "action_wazuh_rollout_changed": "Wazuh: zavádění agenta změněno",
     "action_wazuh_rollout_resumed": "Wazuh: zavádění agenta obnoveno",
     "action_wazuh_rollout_stopped": "Wazuh: zavádění agenta se zastavilo po neúspěšných instalacích",

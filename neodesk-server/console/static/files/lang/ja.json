@@ -2644,6 +2644,8 @@
     "action_device_response_capped": "自動隔離が上限で停止",
     "action_response_fence_changed": "自動隔離のオン・オフ、または上限を変更",
     "action_wazuh_active_response_requested": "Wazuh: デバイスのエージェントでアクティブレスポンスを要求",
+    "action_address_banned_by_rule": "多数のサインイン失敗のルールでアドレスを禁止",
+    "action_token_revoke_proposed": "多数のデバイスの削除・禁止の後で API トークンの取り消しを提案",
     "action_wazuh_rollout_changed": "Wazuh: エージェントの展開を変更",
     "action_wazuh_rollout_resumed": "Wazuh: エージェントの展開を再開",
     "action_wazuh_rollout_stopped": "Wazuh: インストールの失敗によりエージェントの展開を停止",

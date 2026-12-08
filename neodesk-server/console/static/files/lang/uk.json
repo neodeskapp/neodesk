@@ -2656,6 +2656,8 @@
     "action_device_response_capped": "Автоматичну ізоляцію зупинено лімітом",
     "action_response_fence_changed": "Автоматичну ізоляцію ввімкнено чи вимкнено або змінено її ліміти",
     "action_wazuh_active_response_requested": "Wazuh: запитано активну відповідь на агенті пристрою",
+    "action_address_banned_by_rule": "Адресу заблоковано правилом багатьох невдалих входів",
+    "action_token_revoke_proposed": "Запропоновано відкликати токен API після багатьох видалених або заблокованих пристроїв",
     "action_wazuh_rollout_changed": "Wazuh: розгортання агента змінено",
     "action_wazuh_rollout_resumed": "Wazuh: розгортання агента відновлено",
     "action_wazuh_rollout_stopped": "Wazuh: розгортання агента зупинено після невдалих встановлень",
