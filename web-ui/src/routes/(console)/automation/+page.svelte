@@ -1,5 +1,5 @@
 <!--
-  Alerts and automation (/automation, ?tab=alerts|commands|maintenance).
+  Alerts and automation (/automation, ?tab=alerts|commands|maintenance|responses).
   Four tabs: alert rules (create, edit, enable or disable, delete), the
   alerts they raised (filter by severity, show the ones a maintenance
   window held, acknowledge), remote commands (send, read the result) and
@@ -97,6 +97,7 @@
 	import Status from '#lib/ui/Status.svelte';
 	import Table from '#lib/ui/Table.svelte';
 	import Tabs from '#lib/ui/Tabs.svelte';
+	import ResponsesTab from './ResponsesTab.svelte';
 	import Tag from '#lib/ui/Tag.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
@@ -151,6 +152,8 @@
 		if (which === 'rules') void loadRules();
 		else if (which === 'alerts') void loadAlerts();
 		else if (which === 'maintenance') void loadWindows();
+		else if (which === 'responses')
+			return; // the tab loads what it shows
 		else void loadCommands();
 	}
 
@@ -670,7 +673,8 @@
 		{ id: 'rules', label: t('automation.rules') },
 		{ id: 'alerts', label: t('automation.alerts') },
 		...(canCommand ? [{ id: 'commands', label: t('automation.commands') }] : []),
-		...(canMaintenance ? [{ id: 'maintenance', label: t('maintenance.tab') }] : [])
+		...(canMaintenance ? [{ id: 'maintenance', label: t('maintenance.tab') }] : []),
+		{ id: 'responses', label: t('auto_response.tab') }
 	]);
 </script>
 
@@ -938,6 +942,8 @@
 									: t('automation.no_alerts_hint')}
 						/>
 					</div>
+				{:else if id === 'responses'}
+					<ResponsesTab {canEdit} />
 				{:else if id === 'maintenance'}
 					<div class="panel">
 						<div class="panel-head">

@@ -25,12 +25,12 @@ function wf(...types: string[]): { doc: Workflow; ids: Ids } {
 }
 
 describe('step types', () => {
-	test('the 17 steps of the old builder and the Wazuh alert trigger, in five groups', () => {
-		expect(Object.keys(STEP_DEFS)).toHaveLength(18);
+	test('the 17 steps of the old builder, the Wazuh alert trigger and the six response steps, in five groups', () => {
+		expect(Object.keys(STEP_DEFS)).toHaveLength(24);
 		expect(STEP_GROUPS.map((g) => [g.cat, g.types.length])).toEqual([
 			['trigger', 4],
 			['condition', 3],
-			['action', 5],
+			['action', 11],
 			['result', 3],
 			['transform', 3]
 		]);
@@ -56,6 +56,19 @@ describe('step types', () => {
 			'per_hour_all'
 		]);
 		expect(JSON.stringify(STEP_FIELDS)).not.toMatch(/disk_full|cpu_high|user_login|service_down/);
+		// The response steps: an isolation has an end, a dry run, and the
+		// Wazuh step offers the stock commands the server runs
+		expect(STEP_FIELDS.action_isolate?.map((f) => f.key)).toEqual(['devices', 'until_hours', 'dry_run']);
+		expect(STEP_FIELDS.action_lock?.map((f) => f.key)).toEqual(['devices', 'dry_run']);
+		expect(STEP_FIELDS.action_wazuh_ar?.find((f) => f.key === 'command')?.options).toEqual([
+			'firewall-drop',
+			'host-deny',
+			'route-null',
+			'win_route-null',
+			'netsh',
+			'disable-account',
+			'restart-wazuh'
+		]);
 		expect(STEP_FIELDS.cond_threshold?.map((f) => [f.key, f.kind])).toEqual([
 			['metric', 'select'],
 			['operator', 'select'],

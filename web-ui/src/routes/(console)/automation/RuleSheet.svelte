@@ -447,6 +447,7 @@
 					error={wazuhError}
 					importing={wazuhImporting}
 					cooldownSeconds={rule?.cooldown_seconds || DEFAULT_COOLDOWN_SECONDS}
+					actionsBy={rule?.wazuh?.actions_by ?? ''}
 				/>
 			{/if}
 			<ShowWhen id={limitId} when={!custom && !wazuhRule}>

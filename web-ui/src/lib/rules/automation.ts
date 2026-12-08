@@ -19,7 +19,7 @@ import {
 } from '#lib/integrations/wazuh/alerts.ts';
 import type { Tone } from '#lib/util/display.ts';
 
-export const TABS = ['rules', 'alerts', 'commands', 'maintenance'] as const;
+export const TABS = ['rules', 'alerts', 'commands', 'maintenance', 'responses'] as const;
 export type AutomationTab = (typeof TABS)[number];
 
 /**

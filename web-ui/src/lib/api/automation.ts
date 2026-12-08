@@ -87,7 +87,18 @@ export const AlertRule = v.looseObject({
 				unlinked: v.optional(v.boolean()),
 				neodesk_events: v.optional(v.boolean()),
 				open_ticket: v.optional(v.boolean()),
-				brake_per_hour_count: v.optional(v.number())
+				brake_per_hour_count: v.optional(v.number()),
+				/** The response actions it takes, and the account they run as */
+				actions: v.optional(
+					v.array(
+						v.looseObject({
+							action: v.picklist(['end_sessions', 'block_sessions', 'lock_screen', 'isolate']),
+							dry_run: v.optional(v.boolean()),
+							until_hours: v.optional(v.number())
+						})
+					)
+				),
+				actions_by: v.optional(v.string())
 			})
 		)
 	)
@@ -313,4 +324,65 @@ export interface CommandBody {
 
 export async function sendCommand(body: CommandBody): Promise<void> {
 	await request('/api/automation/commands', { method: 'POST', body });
+}
+
+/* ── Automatic responses (routes/automation/response.go) ── */
+
+/** The fence of automatic isolation, and the rule on the server itself that bans an address */
+export const ResponseFence = v.looseObject({
+	auto_isolate: Bool,
+	per_hour_count: v.number(),
+	per_source_hour_count: v.number(),
+	ban_failed_signins: Bool,
+	ban_minutes: v.number()
+});
+export type ResponseFence = v.InferOutput<typeof ResponseFence>;
+
+/** A line of the log: what a rule or workflow did, would have done in a dry run, or was kept from doing */
+export const AutoResponseEntry = v.looseObject({
+	id: Id,
+	created_at: Str,
+	device_id: Str,
+	action: Str,
+	source: Str,
+	source_name: Str,
+	account: Str,
+	alert: Str,
+	/** issued, dry_run, refused, skipped, capped; lifted for a ban that ended, proposed for a token */
+	outcome: Str,
+	reason: Str,
+	action_id: Str,
+	until: NullableText
+});
+export type AutoResponseEntry = v.InferOutput<typeof AutoResponseEntry>;
+
+const ResponseAnswer = v.looseObject({ fence: ResponseFence, entries: v.array(AutoResponseEntry) });
+
+export async function getAutoResponses(
+	query: { source?: string; outcome?: string; limit?: number } = {},
+	signal?: AbortSignal
+): Promise<v.InferOutput<typeof ResponseAnswer>> {
+	const q: Record<string, string> = {};
+	if (query.source) q.source = query.source;
+	if (query.outcome) q.outcome = query.outcome;
+	if (query.limit) q.limit = String(query.limit);
+	return api(ResponseAnswer, '/api/automation/response', { query: q, signal });
+}
+
+export interface FenceBody {
+	auto_isolate?: boolean;
+	per_hour_count?: number;
+	per_source_hour_count?: number;
+	ban_failed_signins?: boolean;
+	ban_minutes?: number;
+	/** Needed to switch automatic isolation on */
+	confirm?: boolean;
+}
+
+export async function setResponseFence(body: FenceBody): Promise<ResponseFence> {
+	const out = await api(v.looseObject({ fence: ResponseFence }), '/api/automation/response/fence', {
+		method: 'PUT',
+		body
+	});
+	return out.fence;
 }

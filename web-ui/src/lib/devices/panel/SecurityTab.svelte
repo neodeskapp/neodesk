@@ -15,6 +15,8 @@
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Facts from '#lib/ui/Facts.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import ActiveResponseDialog from '#lib/integrations/wazuh/ActiveResponseDialog.svelte';
 
 	let {
 		id,
@@ -37,6 +39,9 @@
 	let source = $state.raw<Agent>();
 	let summary = $state<HTMLElement>();
 	const admin = $derived(canWrite('server.config'));
+	/** Wazuh's active response needs device.isolate (routes/wazuh/active_response.go) */
+	const canRespond = $derived(canWrite('device.isolate'));
+	let responding = $state.raw<Agent>();
 	const connections = $derived(
 		agents.map((agent) => ({ value: agent.connection_id, label: agent.connection_name }))
 	);
@@ -90,6 +95,14 @@
 			void closeList();
 			onreload();
 		}}
+	/>
+{/if}
+{#if responding}
+	<ActiveResponseDialog
+		device={id}
+		connection={responding.connection_id}
+		agentName={responding.name || responding.agent_id}
+		onclose={() => (responding = undefined)}
 	/>
 {/if}
 <div class="summary" hidden={!!list || !!alertList} tabindex="-1" bind:this={summary}>
@@ -158,6 +171,9 @@
 				{#if dashboard}<a href={dashboard} target="_blank" rel="noopener noreferrer"
 						>{t('wazuh_agents.open_dashboard')}</a
 					>{/if}
+				{#if canRespond}
+					<div><Button onclick={() => (responding = agent)}>{t('auto_response.ar_open')}</Button></div>
+				{/if}
 				{#if agent.alerts}
 					<AgentAlerts
 						alerts={agent.alerts}

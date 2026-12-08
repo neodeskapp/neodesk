@@ -687,3 +687,42 @@ export async function downloadClientPolicy(
 	const match = (res.headers.get('Content-Disposition') ?? '').match(/filename="?([^";]+)"?/i);
 	return { blob, filename: match?.[1] || 'neodesk-client.yml' };
 }
+
+/* ── Wazuh's active response on a device's agent (routes/wazuh/active_response.go) ── */
+
+const ARField = v.looseObject({ name: v.string(), kind: v.string() });
+export const ActiveResponseOffer = v.looseObject({
+	/** available, or why not: not_linked, connection_required, manager_agent, awaiting_sync, unavailable, no_commands */
+	state: v.string(),
+	reason: v.optional(v.string(), ''),
+	connection_id: v.optional(v.string(), ''),
+	agent_id: v.optional(v.string(), ''),
+	commands: v.array(v.looseObject({ name: v.string(), fields: v.array(ARField) }))
+});
+export type ActiveResponseOffer = v.InferOutput<typeof ActiveResponseOffer>;
+
+export async function getActiveResponse(device: string, connection: string, signal?: AbortSignal) {
+	return api(
+		wrapped(ActiveResponseOffer),
+		`/api/devices/${encodeURIComponent(device)}/wazuh/active-response`,
+		{
+			query: connection ? { connection_id: connection } : {},
+			signal
+		}
+	);
+}
+
+/** Runs a stock command the agent offers; confirm is the person's yes */
+export async function runActiveResponse(
+	device: string,
+	body: { command: string; fields: Record<string, string>; connection_id: string; confirm: true }
+): Promise<void> {
+	await api(
+		v.looseObject({ run: v.looseObject({ command: v.string() }) }),
+		`/api/devices/${encodeURIComponent(device)}/wazuh/active-response`,
+		{
+			method: 'POST',
+			body
+		}
+	);
+}

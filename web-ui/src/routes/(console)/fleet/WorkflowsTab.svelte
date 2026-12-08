@@ -487,8 +487,9 @@
 											{...f}
 											options={(field.options ?? []).map((o) => ({
 												value: o,
-												label:
-													o === '' && field.emptyLabel
+												label: field.optionKeys?.[o]
+													? t(field.optionKeys[o])
+													: o === '' && field.emptyLabel
 														? t(field.emptyLabel)
 														: field.optionLabels
 															? labelFor(t, field.optionLabels, o)
