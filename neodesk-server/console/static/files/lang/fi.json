@@ -2649,6 +2649,7 @@
     "action_device_response_dry_run": "Automaattinen vastatoimi kirjattu kuivaharjoituksena",
     "action_device_response_capped": "Automaattinen eristäminen pysäytetty rajaan",
     "action_response_fence_changed": "Automaattinen eristäminen otettu käyttöön tai pois tai sen rajoja muutettu",
+    "action_wazuh_active_response_requested": "Wazuh: aktiivista vastetta pyydetty laitteen agentille",
     "action_wazuh_rollout_changed": "Wazuh: agentin käyttöönottoa muutettu",
     "action_wazuh_rollout_resumed": "Wazuh: agentin käyttöönottoa jatkettu",
     "action_wazuh_rollout_stopped": "Wazuh: agentin käyttöönotto pysähtyi epäonnistuneiden asennusten jälkeen",

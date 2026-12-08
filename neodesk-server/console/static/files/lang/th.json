@@ -2649,6 +2649,7 @@
     "action_device_response_dry_run": "บันทึกการดำเนินการตอบสนองอัตโนมัติเป็นการทดลองรัน",
     "action_device_response_capped": "การแยกอุปกรณ์อัตโนมัติหยุดเพราะถึงขีดจำกัด",
     "action_response_fence_changed": "เปิดหรือปิดการแยกอุปกรณ์อัตโนมัติ หรือเปลี่ยนขีดจำกัด",
+    "action_wazuh_active_response_requested": "Wazuh: ขอการตอบสนองเชิงรุกบนเอเจนต์ของอุปกรณ์",
     "action_wazuh_rollout_changed": "Wazuh: เปลี่ยนการติดตั้งเอเจนต์แบบทยอย",
     "action_wazuh_rollout_resumed": "Wazuh: กลับมาติดตั้งเอเจนต์แบบทยอยต่อ",
     "action_wazuh_rollout_stopped": "Wazuh: หยุดการติดตั้งเอเจนต์แบบทยอยหลังการติดตั้งล้มเหลว",

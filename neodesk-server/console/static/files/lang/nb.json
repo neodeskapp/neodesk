@@ -2649,6 +2649,7 @@
     "action_device_response_dry_run": "Automatisk mottiltak registrert som prøvekjøring",
     "action_device_response_capped": "Automatisk isolering stoppet av grensen",
     "action_response_fence_changed": "Automatisk isolering slått på eller av, eller grensene endret",
+    "action_wazuh_active_response_requested": "Wazuh: aktiv respons på en enhets agent bedt om",
     "action_wazuh_rollout_changed": "Wazuh: utrulling av agent endret",
     "action_wazuh_rollout_resumed": "Wazuh: utrulling av agent gjenopptatt",
     "action_wazuh_rollout_stopped": "Wazuh: utrulling av agent stoppet etter mislykkede installasjoner",

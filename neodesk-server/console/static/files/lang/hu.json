@@ -2649,6 +2649,7 @@
     "action_device_response_dry_run": "Automatikus elhárító intézkedés próbafuttatásként rögzítve",
     "action_device_response_capped": "Automatikus elkülönítés leállítva a korlát miatt",
     "action_response_fence_changed": "Automatikus elkülönítés be- vagy kikapcsolva, vagy korlátai módosítva",
+    "action_wazuh_active_response_requested": "Wazuh: aktív válasz kérve egy eszköz ügynökén",
     "action_wazuh_rollout_changed": "Wazuh: az ügynök telepítési terve módosult",
     "action_wazuh_rollout_resumed": "Wazuh: az ügynök telepítése folytatódik",
     "action_wazuh_rollout_stopped": "Wazuh: az ügynök telepítése sikertelen telepítések után leállt",

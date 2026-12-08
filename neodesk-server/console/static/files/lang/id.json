@@ -2649,6 +2649,7 @@
     "action_device_response_dry_run": "Tindakan respons otomatis dicatat sebagai uji coba",
     "action_device_response_capped": "Isolasi otomatis dihentikan oleh batasnya",
     "action_response_fence_changed": "Isolasi otomatis diaktifkan atau dinonaktifkan, atau batasnya diubah",
+    "action_wazuh_active_response_requested": "Wazuh: respons aktif diminta di agen perangkat",
     "action_wazuh_rollout_changed": "Wazuh: peluncuran agen diubah",
     "action_wazuh_rollout_resumed": "Wazuh: peluncuran agen dilanjutkan",
     "action_wazuh_rollout_stopped": "Wazuh: peluncuran agen berhenti setelah pemasangan gagal",

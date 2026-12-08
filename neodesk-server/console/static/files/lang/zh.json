@@ -2643,6 +2643,7 @@
     "action_device_response_dry_run": "自动响应操作已记录为试运行",
     "action_device_response_capped": "自动隔离因达到上限而停止",
     "action_response_fence_changed": "已开启或关闭自动隔离，或已更改其上限",
+    "action_wazuh_active_response_requested": "Wazuh：已请求在设备的代理上执行主动响应",
     "action_wazuh_rollout_changed": "Wazuh：代理部署已更改",
     "action_wazuh_rollout_resumed": "Wazuh：代理部署已恢复",
     "action_wazuh_rollout_stopped": "Wazuh：安装失败后代理部署已停止",

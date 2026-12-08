@@ -2649,6 +2649,7 @@
     "action_device_response_dry_run": "Đã ghi hành động phản ứng tự động dưới dạng chạy thử",
     "action_device_response_capped": "Cách ly tự động bị dừng do giới hạn",
     "action_response_fence_changed": "Đã bật hoặc tắt cách ly tự động, hoặc đổi giới hạn",
+    "action_wazuh_active_response_requested": "Wazuh: đã yêu cầu phản hồi chủ động trên agent của thiết bị",
     "action_wazuh_rollout_changed": "Wazuh: đã thay đổi việc triển khai agent",
     "action_wazuh_rollout_resumed": "Wazuh: đã tiếp tục triển khai agent",
     "action_wazuh_rollout_stopped": "Wazuh: việc triển khai agent đã dừng sau các lần cài đặt thất bại",

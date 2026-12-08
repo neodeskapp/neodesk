@@ -2643,6 +2643,7 @@
     "action_device_response_dry_run": "Ação de resposta automática registada como simulação",
     "action_device_response_capped": "Isolamento automático parado pelo seu limite",
     "action_response_fence_changed": "Isolamento automático ativado ou desativado, ou os seus limites alterados",
+    "action_wazuh_active_response_requested": "Wazuh: resposta ativa pedida no agente de um dispositivo",
     "action_wazuh_rollout_changed": "Wazuh: implementação do agente alterada",
     "action_wazuh_rollout_resumed": "Wazuh: implementação do agente retomada",
     "action_wazuh_rollout_stopped": "Wazuh: implementação do agente parada após instalações falhadas",
