@@ -12438,7 +12438,11 @@
     "read_now": "立即讀取",
     "read_done": "已立即讀取的代理程式：{count}。等候中：{waiting}。NeoDesk 會依讀取器的步調，在連線的請求預算內由最舊的開始讀取。",
     "read_failed": "Wazuh 回應錯誤：{error}",
-    "read_busy": "NeoDesk 正在讀取此連線的組態檢查，接著會讀取這些代理程式。"
+    "read_busy": "NeoDesk 正在讀取此連線的組態檢查，接著會讀取這些代理程式。",
+    "client_policy_waiting": "NeoDesk 用戶端檢查的原則已在裝置上。Wazuh 會在代理程式下次掃描後顯示結果 (若未變更則每 12 小時一次)。",
+    "client_policy_earlier": "此原則先前版本的結果",
+    "client_policy_earlier_label": "{name} (先前版本的結果)",
+    "score_without_earlier": "分數不計入 NeoDesk 用戶端檢查原則先前版本的結果。"
   },
   "neopbx": {
     "title": "NeoPBX",

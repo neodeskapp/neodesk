@@ -12573,7 +12573,11 @@
     "read_now": "Odczytaj teraz",
     "read_done": "Odczytani teraz agenci: {count}. Oczekujący: {waiting}. NeoDesk odczytuje ich od najstarszych w tempie czytnika, w ramach budżetu żądań połączenia.",
     "read_failed": "Wazuh odpowiedział błędem: {error}",
-    "read_busy": "NeoDesk odczytuje teraz kontrole konfiguracji tego połączenia i odczyta tych agentów jako następnych."
+    "read_busy": "NeoDesk odczytuje teraz kontrole konfiguracji tego połączenia i odczyta tych agentów jako następnych.",
+    "client_policy_waiting": "Zasady kontroli klienta NeoDesk są na urządzeniu. Wazuh pokaże ich wyniki po następnym skanowaniu agenta (co 12 godzin, o ile tego nie zmieniono).",
+    "client_policy_earlier": "Wyniki wcześniejszej wersji tych zasad",
+    "client_policy_earlier_label": "{name}, wyniki wcześniejszej wersji",
+    "score_without_earlier": "Wynik pomija rezultaty wcześniejszej wersji zasad kontroli klienta NeoDesk."
   },
   "neopbx": {
     "title": "NeoPBX",

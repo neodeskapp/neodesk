@@ -12434,7 +12434,11 @@
     "read_now": "立即读取",
     "read_done": "已立即读取的代理：{count}。等待中：{waiting}。NeoDesk 会按读取器的节奏，在连接的请求预算内从最旧的开始读取。",
     "read_failed": "Wazuh 返回了错误：{error}",
-    "read_busy": "NeoDesk 正在读取此连接的配置检查，接着会读取这些代理。"
+    "read_busy": "NeoDesk 正在读取此连接的配置检查，接着会读取这些代理。",
+    "client_policy_waiting": "NeoDesk 客户端检查的策略已在设备上。Wazuh 会在代理下次扫描后显示结果 (如未更改则每 12 小时一次)。",
+    "client_policy_earlier": "此策略先前版本的结果",
+    "client_policy_earlier_label": "{name} (先前版本的结果)",
+    "score_without_earlier": "分数不计入 NeoDesk 客户端检查策略先前版本的结果。"
   },
   "neopbx": {
     "title": "NeoPBX",

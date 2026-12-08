@@ -12440,7 +12440,11 @@
     "read_now": "Olvasás most",
     "read_done": "Most beolvasott ügynökök: {count}. Várakozik: {waiting}. A NeoDesk a legrégebbitől kezdve, az olvasó tempójában, a kapcsolat kéréskeretén belül olvassa be őket.",
     "read_failed": "A Wazuh hibával válaszolt: {error}",
-    "read_busy": "A NeoDesk éppen ennek a kapcsolatnak a konfiguráció-ellenőrzéseit olvassa be, és ezeket az ügynököket olvassa be következőként."
+    "read_busy": "A NeoDesk éppen ennek a kapcsolatnak a konfiguráció-ellenőrzéseit olvassa be, és ezeket az ügynököket olvassa be következőként.",
+    "client_policy_waiting": "A NeoDesk kliens ellenőrzésének szabályzata az eszközön van. A Wazuh az ügynök következő vizsgálata után mutatja az eredményeit (12 óránként, ha nem módosították).",
+    "client_policy_earlier": "A szabályzat egy korábbi verziójának eredményei",
+    "client_policy_earlier_label": "{name}, egy korábbi verzió eredményei",
+    "score_without_earlier": "A pontszám nem számolja a NeoDesk kliens ellenőrzése szabályzatának egy korábbi verziójából származó eredményeket."
   },
   "neopbx": {
     "title": "NeoPBX",

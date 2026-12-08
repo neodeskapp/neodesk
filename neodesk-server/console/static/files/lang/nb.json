@@ -12440,7 +12440,11 @@
     "read_now": "Les nå",
     "read_done": "Agenter lest nå: {count}. Venter: {waiting}. NeoDesk leser dem, de eldste først, i leserens tempo innenfor tilkoblingens forespørselsbudsjett.",
     "read_failed": "Wazuh svarte med en feil: {error}",
-    "read_busy": "NeoDesk leser akkurat nå konfigurasjonskontrollene til denne tilkoblingen og leser disse agentene som de neste."
+    "read_busy": "NeoDesk leser akkurat nå konfigurasjonskontrollene til denne tilkoblingen og leser disse agentene som de neste.",
+    "client_policy_waiting": "Policyen for kontroll av NeoDesk-klienten ligger på enheten. Wazuh viser resultatene etter agentens neste skanning (hver 12. time hvis ikke endret).",
+    "client_policy_earlier": "Resultater av en tidligere versjon av denne policyen",
+    "client_policy_earlier_label": "{name}, resultater av en tidligere versjon",
+    "score_without_earlier": "Poengsummen utelater resultatene av en tidligere versjon av policyen for kontroll av NeoDesk-klienten."
   },
   "neopbx": {
     "title": "NeoPBX",

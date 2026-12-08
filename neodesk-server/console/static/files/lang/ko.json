@@ -12434,7 +12434,11 @@
     "read_now": "지금 읽기",
     "read_done": "지금 읽은 에이전트: {count}. 대기 중: {waiting}. NeoDesk가 오래된 것부터 읽기 속도에 맞춰 연결의 요청 한도 안에서 읽습니다.",
     "read_failed": "Wazuh가 오류로 응답했습니다: {error}",
-    "read_busy": "NeoDesk가 지금 이 연결의 구성 검사를 읽고 있으며 다음에 이 에이전트들을 읽습니다."
+    "read_busy": "NeoDesk가 지금 이 연결의 구성 검사를 읽고 있으며 다음에 이 에이전트들을 읽습니다.",
+    "client_policy_waiting": "NeoDesk 클라이언트 검사 정책이 장치에 있습니다. Wazuh는 에이전트의 다음 검사 후에 결과를 표시합니다(변경하지 않았다면 12시간마다).",
+    "client_policy_earlier": "이 정책의 이전 버전 결과",
+    "client_policy_earlier_label": "{name}, 이전 버전 결과",
+    "score_without_earlier": "점수에는 NeoDesk 클라이언트 검사 정책의 이전 버전 결과가 포함되지 않습니다."
   },
   "neopbx": {
     "title": "NeoPBX",

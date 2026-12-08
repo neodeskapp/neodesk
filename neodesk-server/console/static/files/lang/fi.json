@@ -12440,7 +12440,11 @@
     "read_now": "Lue nyt",
     "read_done": "Nyt luetut agentit: {count}. Odottamassa: {waiting}. NeoDesk lukee ne vanhimmasta alkaen lukijan tahdissa yhteyden pyyntöbudjetin rajoissa.",
     "read_failed": "Wazuh vastasi virheellä: {error}",
-    "read_busy": "NeoDesk lukee juuri tämän yhteyden määritystarkistuksia ja lukee nämä agentit seuraavaksi."
+    "read_busy": "NeoDesk lukee juuri tämän yhteyden määritystarkistuksia ja lukee nämä agentit seuraavaksi.",
+    "client_policy_waiting": "NeoDesk-asiakasohjelman tarkistuksen käytäntö on laitteella. Wazuh näyttää sen tulokset agentin seuraavan tarkistuksen jälkeen (12 tunnin välein, ellei sitä ole muutettu).",
+    "client_policy_earlier": "Tämän käytännön aiemman version tulokset",
+    "client_policy_earlier_label": "{name}, aiemman version tulokset",
+    "score_without_earlier": "Pistemäärä jättää pois NeoDesk-asiakasohjelman tarkistuksen käytännön aiemman version tulokset."
   },
   "neopbx": {
     "title": "NeoPBX",

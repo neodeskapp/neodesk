@@ -12440,7 +12440,11 @@
     "read_now": "Şimdi oku",
     "read_done": "Şimdi okunan ajanlar: {count}. Bekleyen: {waiting}. NeoDesk bunları en eskiden başlayarak okuyucunun hızında, bağlantının istek bütçesi içinde okur.",
     "read_failed": "Wazuh bir hatayla yanıt verdi: {error}",
-    "read_busy": "NeoDesk şu anda bu bağlantının yapılandırma kontrollerini okuyor ve sıradaki olarak bu ajanları okuyacak."
+    "read_busy": "NeoDesk şu anda bu bağlantının yapılandırma kontrollerini okuyor ve sıradaki olarak bu ajanları okuyacak.",
+    "client_policy_waiting": "NeoDesk istemcisi denetiminin ilkesi cihazda. Wazuh sonuçlarını ajanın bir sonraki taramasından sonra gösterir (değiştirilmediyse 12 saatte bir).",
+    "client_policy_earlier": "Bu ilkenin önceki bir sürümünün sonuçları",
+    "client_policy_earlier_label": "{name}, önceki bir sürümün sonuçları",
+    "score_without_earlier": "Puan, NeoDesk istemcisi denetimi ilkesinin önceki bir sürümünün sonuçlarını saymaz."
   },
   "neopbx": {
     "title": "NeoPBX",
