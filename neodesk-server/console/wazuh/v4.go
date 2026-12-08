@@ -789,17 +789,29 @@ func (c *v4) apiVersion(ctx context.Context) (Version, string, error) {
 }
 
 func (c *v4) Info(ctx context.Context) (Info, error) {
-	var info Info
 	v, host, err := c.apiVersion(ctx)
 	if err != nil {
-		return info, err
+		return Info{}, err
 	}
-	info.Version = v
+	return c.infoAfterRoot(ctx, v, host)
+}
+
+// rootInfo is what the API's root says: the version, and the host name
+// when it is one Wazuh allows.
+func rootInfo(v Version, host string) Info {
+	info := Info{Version: v}
 	if hostName.MatchString(host) {
 		info.Hostname = host
 	} else if host != "" {
 		info.Hidden = append(info.Hidden, "hostname")
 	}
+	return info
+}
+
+// infoAfterRoot is Info once the API's root answered version v and the
+// host name host: the cluster comes on top.
+func (c *v4) infoAfterRoot(ctx context.Context, v Version, host string) (Info, error) {
+	info := rootInfo(v, host)
 	// The cluster: without cluster:status it stays unknown, which the
 	// permission stage of the test names
 	if env, err := c.call(ctx, http.MethodGet, "/cluster/status", nil, nil, false); err == nil {
@@ -1545,12 +1557,16 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 			return fail(TargetAPI, "admin sign-in", err)
 		}
 		// The role depends on the version (manager:restart only from
-		// 4.13): a setup before any test reads it itself
+		// 4.13): a setup before any test takes the one it reads. Nothing
+		// is made on a version NeoDesk doesn't support (Wazuh 5)
+		v, _, verr := api.apiVersion(ctx)
+		if verr != nil {
+			return fail(TargetAPI, "version", verr)
+		}
+		if why := chooseClient(v, c).Supported(v); why != "" {
+			return fail(TargetAPI, "version", errors.New(why))
+		}
 		if plan.Version.IsZero() {
-			v, _, err := api.apiVersion(ctx)
-			if err != nil {
-				return fail(TargetAPI, "version", err)
-			}
 			plan.Version = v
 			roles = v4Roles(plan.Suffix, v)
 		}

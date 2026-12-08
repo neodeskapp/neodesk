@@ -222,18 +222,19 @@ func (s *Service) seal(c *Connection, field, value string) (string, error) {
 }
 
 // Client is the connection's client, signed in with its users. Its API
-// token is kept between calls, by address, user and password. Only Wazuh
-// 4.x has a client so far; the version the last test found picks it once
-// there are more.
-func (s *Service) Client(c *Connection) (Client, error) { return s.client(c, s.tokens) }
+// token is kept between calls, by address, user and password. The version
+// the last test found picks it (choose.go).
+func (s *Service) Client(c *Connection) (Client, error) {
+	base, err := s.client(c, s.tokens)
+	if err != nil {
+		return nil, err
+	}
+	return chooseClient(storedVersion(c), base), nil
+}
 
 // Roles is what NeoDesk's users need on Wazuh, from the client of the
 // newest version NeoDesk knows: the setup makes it, the test checks it.
 func (s *Service) Roles() Roles { return newestClient().Roles(v4ReloadSince) }
-
-// newestClient is a client of no connection, for what doesn't depend on
-// one.
-func newestClient() Client { return &v4{} }
 
 // privateClient signs in afresh and keeps its token to itself: the test
 // sees the role as it is now, and the setup's admin login is never mixed
@@ -275,10 +276,10 @@ func (s *Service) clientOf(c *Connection, tokens *tokenCache) (*v4, error) {
 	if err != nil {
 		return nil, invalid("api_url", err.Error())
 	}
-	cl := &v4{api: api, tokens: tokens, creds: credentials{
+	cl := newV4(api, tokens, credentials{
 		apiUser: c.APIUser, apiPassword: apiPassword, indexerUser: c.IndexerUser, indexerPassword: indexerPassword,
 		rev: credentialRev(c.APIPasswordSealed, c.IndexerPasswordSealed),
-	}}
+	})
 	if c.IndexerURL != "" {
 		if cl.indexer, err = newEndpoint(TargetIndexer, c.ID, c.IndexerURL, guard, roots, b, s.metrics); err != nil {
 			return nil, invalid("indexer_url", err.Error())

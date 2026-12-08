@@ -147,7 +147,11 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 		res.add(Stage{ID: StageAPILogin, State: StateOK, Message: "Signed in as " + c.APIUser + "."})
 	}
 	if apiUp {
-		info, err := client.Info(ctx)
+		// The client for the version the server answers now, whatever the
+		// last test found
+		var info Info
+		var err error
+		client, info, err = clientAndInfo(ctx, client)
 		switch {
 		case err != nil:
 			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: err.Error()})
@@ -238,7 +242,14 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 	up := s.reach(ctx, res, guard, roots, c.IndexerURL, StageIndexerReachable, StageIndexerTLS)
 	if !up {
 		res.add(Stage{ID: StageIndexerLogin, State: StateSkipped, Message: "Wazuh's indexer can't be reached."})
-	} else if _, err := client.IndexerLogin(ctx); err != nil {
+	} else if _, err := client.IndexerLogin(ctx); errors.Is(err, ErrNotInWazuh5) {
+		// The version stage said why; nothing more of the indexer is
+		// tried on a version NeoDesk doesn't support
+		for _, id := range []string{StageIndexerLogin, StageIndexerHealth} {
+			res.add(Stage{ID: id, State: StateSkipped, Message: "NeoDesk doesn't support this version of Wazuh."})
+		}
+		return res
+	} else if err != nil {
 		res.add(Stage{ID: StageIndexerLogin, State: StateFailed, Message: loginMessage(err, c.IndexerUser)})
 		up = false
 	} else {

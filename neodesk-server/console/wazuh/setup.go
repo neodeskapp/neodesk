@@ -108,6 +108,9 @@ func (s *Service) SetUp(ctx context.Context, id string, admin AdminLogin) (*Setu
 			return nil, err
 		}
 	}
+	if why := s.setupRefusal(work, c, admin); why != "" {
+		return &SetupResult{Steps: []SetupStep{{Target: TargetAPI, What: "version", Error: why}}, Error: why}, nil
+	}
 	// A pending password a stopped setup left: a sign-in tells whether
 	// Wazuh took it
 	if err := s.settlePending(work, c); err != nil {
@@ -144,12 +147,12 @@ func (s *Service) SetUp(ctx context.Context, id string, admin AdminLogin) (*Setu
 				return nil, err
 			}
 		}
-		cl, err := s.privateClient(c)
+		base, err := s.privateClient(c)
 		if err != nil {
 			return nil, err
 		}
 		plan.Suffix, plan.Owned = c.SetupSuffix, c.Owned
-		steps, serr := cl.SetUp(work, admin, plan, record)
+		steps, serr := chooseClient(plan.Version, base).SetUp(work, admin, plan, record)
 		res = &SetupResult{OK: serr == nil, Steps: steps}
 		if res.Steps == nil {
 			res.Steps = []SetupStep{}
@@ -165,6 +168,29 @@ func (s *Service) SetUp(ctx context.Context, id string, admin AdminLogin) (*Setu
 		}
 	}
 	return res, nil
+}
+
+// setupRefusal says why a setup that leaves the API alone can't run: it
+// reads the version with the connection's own API user (or takes the one
+// the last test stored) and refuses a version NeoDesk doesn't support
+// (Wazuh 5), or one it can't tell. Only the sign-in and the API's root
+// reach Wazuh. A setup with the API's admin login reads the version with
+// that login itself (v4.SetUp), so the admin signs in once.
+func (s *Service) setupRefusal(ctx context.Context, c *Connection, admin AdminLogin) string {
+	if admin.APIUser != "" {
+		return ""
+	}
+	base, err := s.privateClient(c)
+	if err != nil {
+		return err.Error()
+	}
+	v, _, err := base.apiVersion(ctx)
+	if err != nil {
+		if v = storedVersion(c); v.IsZero() {
+			return "NeoDesk could not read Wazuh's version: give the admin login of Wazuh's API too, or test the connection first."
+		}
+	}
+	return chooseClient(v, base).Supported(v)
 }
 
 // settlePending decides a pending password a stopped setup left: when
