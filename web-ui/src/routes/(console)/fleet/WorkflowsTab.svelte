@@ -47,7 +47,7 @@
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { labelFor } from '#lib/rules/automation.ts';
 	import { listRules, type AlertRule } from '#lib/api/automation.ts';
-	import { canWrite } from '#lib/state/session.svelte.ts';
+	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormStatus from '#lib/ui/FormStatus.svelte';
@@ -280,8 +280,11 @@
 	let rules = $state.raw<AlertRule[] | null>(null);
 	let rulesError = $state('');
 	let rulesAsked = false;
+	/** The rule list needs server.config: without it the trigger takes the rule's ID as typed */
+	const seesRules = $derived(can('server.config'));
 	$effect(() => {
 		if (!selected || !(STEP_FIELDS[selected.type] ?? []).some((f) => f.kind === 'alert_rule')) return;
+		if (!seesRules) return;
 		if (rulesAsked) return;
 		rulesAsked = true;
 		listRules().then(
@@ -454,15 +457,25 @@
 							<Field
 								id="step-{field.key}"
 								label={tf(`fleet.prop_${field.key}`, field.label)}
-								hint={field.kind === 'alert_rule' && rulesError
-									? rulesError
-									: field.hint
-										? t(field.hint)
-										: undefined}
+								hint={field.kind === 'alert_rule' && !seesRules
+									? t('fleet.prop_rules_need_config')
+									: field.kind === 'alert_rule' && rulesError
+										? rulesError
+										: field.hint
+											? t(field.hint)
+											: undefined}
 								required={field.required}
 							>
 								{#snippet children(f)}
-									{#if field.kind === 'alert_rule'}
+									{#if field.kind === 'alert_rule' && !seesRules}
+										<Input
+											{...f}
+											class="mono"
+											inputmode="numeric"
+											value={selected.config[field.key] ?? ''}
+											onchange={(e) => setConfig(selected, field.key, e.currentTarget.value.trim())}
+										/>
+									{:else if field.kind === 'alert_rule'}
 										<Select
 											{...f}
 											options={ruleOptions(selected.config[field.key] ?? '')}

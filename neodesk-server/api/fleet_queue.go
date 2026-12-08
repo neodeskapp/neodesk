@@ -53,7 +53,9 @@ const (
 type fleetState struct {
 	// permission answers an account's permissions (SetFleetPermission)
 	permission atomic.Pointer[FleetPermission]
-	mu         sync.Mutex // one change of runs at a time
+	// limitedPruned is when the rows of limited event runs were last pruned
+	limitedPruned atomic.Int64
+	mu            sync.Mutex // one change of runs at a time
 	// synced is when a heartbeat last checked a device's resources
 	syncMu sync.Mutex
 	synced map[string]time.Time

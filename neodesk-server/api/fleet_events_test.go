@@ -4,7 +4,9 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -176,5 +178,72 @@ func TestEventTriggerWaitsForItsAlert(t *testing.T) {
 		if status != http.StatusBadRequest {
 			t.Fatalf("save with %s: %d %s", config, status, body)
 		}
+	}
+}
+
+// The limit across devices: a trigger starts at most per_hour_all runs an
+// hour whatever device the alerts are about.
+func TestEventRunsAreLimitedAcrossDevices(t *testing.T) {
+	srv, _ := fleetServer(t)
+	saveEventWorkflow(t, srv, "", `"type":"trigger_event","config":{"min_severity":"info","per_hour_all":"2"}`)
+	started := 0
+	for i, device := range []string{"PEERAAA1", "PEERBBB2", "PEERCCC3"} {
+		res, err := srv.StartEventWorkflows(WorkflowEvent{ID: "evt_" + strconv.Itoa(i), Severity: "critical", DeviceID: device})
+		if err != nil {
+			t.Fatal(err)
+		}
+		started += res.Started
+		if i == 2 && res.Limited != 1 {
+			t.Fatalf("the third device: %+v", res)
+		}
+	}
+	if started != 2 {
+		t.Fatalf("%d runs across devices, want the limit of 2", started)
+	}
+}
+
+// Deliveries at once never pass the limit together: the run is claimed
+// first and counted after.
+func TestEventRunLimitHoldsUnderParallelDeliveries(t *testing.T) {
+	srv, database := fleetServer(t)
+	saveEventWorkflow(t, srv, "", `"type":"trigger_event","config":{"min_severity":"info","per_hour":"2"}`)
+	var wg sync.WaitGroup
+	for i := 0; i < 12; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			_, _ = srv.StartEventWorkflows(WorkflowEvent{ID: "evt_p" + strconv.Itoa(i), Severity: "critical", DeviceID: "PEERAAA1"})
+		}(i)
+	}
+	wg.Wait()
+	if n := scriptsOn(t, database, "PEERAAA1"); n != 2 {
+		t.Fatalf("%d runs from 12 deliveries at once, want the limit of 2", n)
+	}
+}
+
+// The rows of events over a limit are kept a day, then pruned.
+func TestLimitedRunsArePruned(t *testing.T) {
+	srv, database := fleetServer(t)
+	id := saveEventWorkflow(t, srv, "", `"type":"trigger_event","config":{"min_severity":"info","per_hour":"1"}`)
+	for i := 0; i < 3; i++ {
+		_, _ = srv.StartEventWorkflows(WorkflowEvent{ID: "evt_l" + strconv.Itoa(i), Severity: "critical", DeviceID: "PEERAAA1"})
+	}
+	count := func() (limited int) {
+		runs, _ := database.Fleet().ListFleetWorkflowRuns(id, 50)
+		for _, r := range runs {
+			if r.Status == "limited" {
+				limited++
+			}
+		}
+		return limited
+	}
+	if n := count(); n != 2 {
+		t.Fatalf("%d limited rows, want 2", n)
+	}
+	srv.fleet.limitedPruned.Store(0)
+	srv.SetClock(func() time.Time { return time.Now().Add(25 * time.Hour) })
+	_, _ = srv.StartEventWorkflows(WorkflowEvent{ID: "evt_later", Severity: "critical", DeviceID: "PEERBBB2"})
+	if n := count(); n != 0 {
+		t.Fatalf("%d limited rows a day later, want none", n)
 	}
 }

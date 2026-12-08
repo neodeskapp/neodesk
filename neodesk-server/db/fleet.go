@@ -296,9 +296,15 @@ type FleetStore interface {
 	ClaimFleetEventRun(r *FleetWorkflowRun) error
 	// FinishFleetEventRun stores a claimed run's status, output and tasks.
 	FinishFleetEventRun(r *FleetWorkflowRun) error
-	// CountFleetEventRuns counts the runs of a workflow's trigger for a
-	// device since a time, those of the status "limited" left out.
-	CountFleetEventRuns(workflowID int64, triggerID, deviceID string, since time.Time) (int, error)
+	// CountFleetEventRuns counts the runs of a workflow's trigger since a
+	// time, for one device ("" for every device), up to and with the run
+	// upTo (0 for all), those of the status "limited" left out. A run
+	// claimed first and counted after counts every run claimed before it,
+	// in every process: the limit holds under parallel deliveries.
+	CountFleetEventRuns(workflowID int64, triggerID, deviceID string, since time.Time, upTo int64) (int, error)
+	// DeleteLimitedFleetRuns deletes the "limited" rows of event runs made
+	// before a time, and answers how many.
+	DeleteLimitedFleetRuns(before time.Time) (int64, error)
 
 	GetFleetCompliance(deviceID string) (*FleetCompliance, error)
 	ListFleetCompliance(deviceIDs []string) (map[string]*FleetCompliance, error)
@@ -1185,12 +1191,26 @@ func (f *fleetStore) FinishFleetEventRun(r *FleetWorkflowRun) error {
 	return err
 }
 
-func (f *fleetStore) CountFleetEventRuns(workflowID int64, triggerID, deviceID string, since time.Time) (int, error) {
+func (f *fleetStore) CountFleetEventRuns(workflowID int64, triggerID, deviceID string, since time.Time, upTo int64) (int, error) {
+	q := `SELECT COUNT(*) FROM fleet_workflow_runs WHERE workflow_id = ? AND trigger_id = ? AND event_id <> ''
+		AND status <> 'limited' AND created_at >= ?`
+	args := []any{workflowID, triggerID, since.UTC().Format(time.RFC3339)}
+	if deviceID != "" {
+		q += ` AND device_id = ?`
+		args = append(args, deviceID)
+	}
+	if upTo > 0 {
+		q += ` AND id <= ?`
+		args = append(args, upTo)
+	}
 	n := 0
-	err := f.b.each(`SELECT COUNT(*) FROM fleet_workflow_runs WHERE workflow_id = ? AND trigger_id = ? AND device_id = ?
-		AND status <> 'limited' AND created_at >= ?`, []any{workflowID, triggerID, deviceID, since.UTC().Format(time.RFC3339)},
-		func(scan func(dest ...any) error) error { return scan(&n) })
+	err := f.b.each(q, args, func(scan func(dest ...any) error) error { return scan(&n) })
 	return n, err
+}
+
+func (f *fleetStore) DeleteLimitedFleetRuns(before time.Time) (int64, error) {
+	return f.b.exec(`DELETE FROM fleet_workflow_runs WHERE status = 'limited' AND event_id <> '' AND created_at < ?`,
+		before.UTC().Format(time.RFC3339))
 }
 
 func (f *fleetStore) ListFleetWorkflowRuns(workflowID int64, limit int) ([]*FleetWorkflowRun, error) {

@@ -46,12 +46,14 @@ describe('step types', () => {
 		expect(STEP_FIELDS.trigger_event?.map((f) => [f.key, f.kind])).toEqual([
 			['rule_id', 'alert_rule'],
 			['min_severity', 'select'],
-			['per_hour', 'text']
+			['per_hour', 'text'],
+			['per_hour_all', 'text']
 		]);
 		expect(STEP_FIELDS.trigger_wazuh_alert?.map((f) => f.key)).toEqual([
 			'min_level',
 			'wazuh_rule_ids',
-			'per_hour'
+			'per_hour',
+			'per_hour_all'
 		]);
 		expect(JSON.stringify(STEP_FIELDS)).not.toMatch(/disk_full|cpu_high|user_login|service_down/);
 		expect(STEP_FIELDS.cond_threshold?.map((f) => [f.key, f.kind])).toEqual([

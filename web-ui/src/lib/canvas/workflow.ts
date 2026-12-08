@@ -159,6 +159,11 @@ const CHANNELS = (hint: string): StepField => ({
 /** The devices a workflow runs on, entered as for a task */
 const TARGETS = F('targets', 'Devices', 'ID, group, org:<id>, tag:<tag>', true);
 /** How often an event trigger starts per device: 1 to 20 an hour, 3 when empty */
+/** How often an event trigger starts across all devices: 1 to 500 an hour, 30 when empty */
+const PER_HOUR_ALL: StepField = {
+	...F('per_hour_all', 'Runs an hour, all devices', '30'),
+	hint: 'fleet.prop_per_hour_all_hint'
+};
 const PER_HOUR: StepField = {
 	...F('per_hour', 'Runs per device and hour', '3'),
 	hint: 'fleet.prop_per_hour_hint'
@@ -176,12 +181,14 @@ export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
 			optionLabels: 'severity',
 			emptyLabel: 'fleet.prop_severity_unset'
 		},
-		PER_HOUR
+		PER_HOUR,
+		PER_HOUR_ALL
 	],
 	trigger_wazuh_alert: [
-		{ ...F('min_level', 'Lowest Wazuh level', '10'), hint: 'fleet.node_wazuh_alert_hint' },
+		{ ...F('min_level', 'Lowest Wazuh level', '0'), hint: 'fleet.node_wazuh_alert_hint' },
 		F('wazuh_rule_ids', 'Wazuh rule numbers', '5712, 5763', true),
-		PER_HOUR
+		PER_HOUR,
+		PER_HOUR_ALL
 	],
 	cond_os: [S('os', 'Operating system', ['windows', 'linux', 'macos', 'any'])],
 	cond_threshold: [

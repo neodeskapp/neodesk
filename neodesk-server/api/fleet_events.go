@@ -83,6 +83,12 @@ var workflowNoticeKinds = map[string]bool{
 const (
 	eventRunsPerHourDefault = 3
 	eventRunsPerHourMax     = 20
+	// A trigger starts at most this many runs an hour across all devices,
+	// unless it says otherwise (per_hour_all), at most the max
+	eventRunsAllPerHourDefault = 30
+	eventRunsAllPerHourMax     = 500
+	// The rows of events over a limit are kept a day
+	limitedRunsKept = 24 * time.Hour
 )
 
 var severityRank = map[string]int{"info": 1, "warning": 2, "critical": 3}
@@ -93,6 +99,11 @@ func eventTriggerProblem(n *wfNode) string {
 	if v := n.Config["per_hour"]; v != "" {
 		if k, err := strconv.Atoi(v); err != nil || k < 1 || k > eventRunsPerHourMax {
 			return fmt.Sprintf("runs per device and hour are 1 to %d", eventRunsPerHourMax)
+		}
+	}
+	if v := n.Config["per_hour_all"]; v != "" {
+		if k, err := strconv.Atoi(v); err != nil || k < 1 || k > eventRunsAllPerHourMax {
+			return fmt.Sprintf("runs an hour for all devices are 1 to %d", eventRunsAllPerHourMax)
 		}
 	}
 	switch n.Type {
@@ -130,6 +141,14 @@ func eventRunsPerHour(n *wfNode) int {
 		return k
 	}
 	return eventRunsPerHourDefault
+}
+
+// eventRunsAllPerHour is a trigger's limit of runs an hour across devices.
+func eventRunsAllPerHour(n *wfNode) int {
+	if k, err := strconv.Atoi(n.Config["per_hour_all"]); err == nil && k >= 1 && k <= eventRunsAllPerHourMax {
+		return k
+	}
+	return eventRunsAllPerHourDefault
 }
 
 // eventMatches reports whether the trigger wants the event.
@@ -191,6 +210,7 @@ func (s *Server) StartEventWorkflows(ev WorkflowEvent) (WorkflowEventResult, err
 	if s.fleetSchedulesWait() {
 		return res, errors.New("the console has not started yet")
 	}
+	s.pruneLimitedRuns()
 	list, err := s.db.Fleet().ListFleetWorkflows("")
 	if err != nil {
 		return res, err
@@ -230,30 +250,42 @@ func (s *Server) StartEventWorkflows(ev WorkflowEvent) (WorkflowEventResult, err
 	return res, failed
 }
 
-// startEventRun claims and runs one trigger for one event.
+// startEventRun claims and runs one trigger for one event. The run is
+// claimed first and counted after, against the runs claimed before it in
+// the database: two deliveries at once, in one process or two, never pass
+// a limit together.
 func (s *Server) startEventRun(wf *db.FleetWorkflow, g *wfGraph, n *wfNode, ev WorkflowEvent) (started, limited bool, err error) {
 	fleet := s.db.Fleet()
 	actor := fleetSchedulePrefix + fleetAccount(wf.CreatedBy, wf.UpdatedBy)
-	since := s.now().Add(-time.Hour)
-	count, err := fleet.CountFleetEventRuns(wf.ID, n.ID, ev.DeviceID, since)
-	if err != nil {
-		return false, false, err
-	}
 	run := &db.FleetWorkflowRun{WorkflowID: wf.ID, StartedBy: actor, TriggerID: n.ID, DeviceID: ev.DeviceID, EventID: ev.ID}
-	if limit := eventRunsPerHour(n); count >= limit {
-		run.Status = "limited"
-		run.Output = fmt.Sprintf("%s: %s. Not started: this trigger started %d runs for %s in the last hour, its limit.",
-			stepName(n), eventWhat(ev), count, ev.DeviceID)
-		if err := fleet.ClaimFleetEventRun(run); err != nil && !errors.Is(err, db.ErrFleetRunExists) {
-			return false, false, err
-		}
-		return false, true, nil
-	}
 	if err := fleet.ClaimFleetEventRun(run); err != nil {
 		if errors.Is(err, db.ErrFleetRunExists) {
 			return false, false, nil
 		}
 		return false, false, err
+	}
+	since := s.now().Add(-time.Hour)
+	device, err := fleet.CountFleetEventRuns(wf.ID, n.ID, ev.DeviceID, since, run.ID)
+	if err != nil {
+		return false, false, err
+	}
+	all, err := fleet.CountFleetEventRuns(wf.ID, n.ID, "", since, run.ID)
+	if err != nil {
+		return false, false, err
+	}
+	why := ""
+	switch {
+	case device > eventRunsPerHour(n):
+		why = fmt.Sprintf("this trigger started %d runs for %s in the last hour, its limit", device-1, ev.DeviceID)
+	case all > eventRunsAllPerHour(n):
+		why = fmt.Sprintf("this trigger started %d runs in the last hour, its limit for all devices", all-1)
+	}
+	if why != "" {
+		run.Status, run.Output = "limited", fmt.Sprintf("%s: %s. Not started: %s.", stepName(n), eventWhat(ev), why)
+		if err := fleet.FinishFleetEventRun(run); err != nil {
+			return false, false, err
+		}
+		return false, true, nil
 	}
 	e := ev
 	output, ids, problems := s.runWorkflowFor(nil, actor, wf, g, n.ID, false, &e)
@@ -286,4 +318,20 @@ func eventWhat(ev WorkflowEvent) string {
 		what += fmt.Sprintf(" from Wazuh rule %s, level %d", ev.WazuhRuleID, ev.WazuhLevel)
 	}
 	return what + " on " + ev.DeviceID
+}
+
+// pruneLimitedRuns deletes the rows of events over a limit that are older
+// than a day, at most once an hour.
+func (s *Server) pruneLimitedRuns() {
+	now := s.now()
+	last := s.fleet.limitedPruned.Load()
+	if last != 0 && now.Sub(time.Unix(0, last)) < time.Hour {
+		return
+	}
+	if !s.fleet.limitedPruned.CompareAndSwap(last, now.UnixNano()) {
+		return
+	}
+	if _, err := s.db.Fleet().DeleteLimitedFleetRuns(now.Add(-limitedRunsKept)); err != nil {
+		log.Printf("[fleet] pruning the rows of limited event runs: %v", err)
+	}
 }
