@@ -1,0 +1,97 @@
+package wazuh_test
+
+import (
+	"context"
+	"encoding/json"
+	"slices"
+	"testing"
+	"time"
+
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
+)
+
+// groupDevice is the device of the organization step, in liveDevices.
+const groupDevice = "990000016"
+
+// organization installs through an organization's one-group connection
+// (W100): NeoDesk registers through the narrowed role, a real agent
+// connects with that key, and the agents sync then puts it into the
+// organization's group and lists it. The server's connection leaves the
+// manager first: an organization's connection doesn't share one with it.
+func (lv *liveRollout) organization(t *testing.T) {
+	ctx := context.Background()
+	data(t, lv.a.Do("DELETE", base+"/"+lv.conn, "{}"), nil)
+	for _, q := range []string{`INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme')`,
+		`INSERT INTO org_devices (org_id, device_id) VALUES ('acme', '` + groupDevice + `')`} {
+		if _, err := lv.db.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	lv.wz.api("POST", "/groups", map[string]string{"group_id": "neodesk-acme"})
+	body, _ := json.Marshal(map[string]any{"name": "Acme " + lv.version.String(), "scope": "organization", "org_id": "acme",
+		"api_url": lv.env["WAZUH_API_URL"], "ca_certs": lv.env["CA"], "sync": map[string]bool{"agents": true}})
+	var made struct {
+		ID         string `json:"id"`
+		AgentGroup string `json:"agent_group"`
+	}
+	data(t, lv.a.Do("POST", base, string(body)), &made)
+	if made.AgentGroup != "neodesk-acme" {
+		t.Fatalf("Acme's connection reads %q", made.AgentGroup)
+	}
+	login, _ := json.Marshal(map[string]string{"api_user": lv.env["WAZUH_API_ADMIN_USER"], "api_password": lv.env["WAZUH_API_ADMIN_PASSWORD"]})
+	var setup core.SetupResult
+	data(t, lv.a.Do("POST", base+"/"+made.ID+"/setup", string(login)), &setup)
+	if !setup.OK {
+		t.Fatalf("Acme's setup: %s", setup.Error)
+	}
+	org := *lv
+	org.t, org.conn = t, made.ID
+	agent := org.install(groupDevice, liveDevices[groupDevice], "group-01", lv.version)
+
+	groups := func() []string {
+		var got struct {
+			Data struct {
+				Items []struct {
+					Group []string `json:"group"`
+				} `json:"affected_items"`
+			} `json:"data"`
+		}
+		_ = json.Unmarshal(lv.wz.api("GET", "/agents?agents_list="+agent+"&select=group", nil), &got)
+		if len(got.Data.Items) != 1 {
+			return nil
+		}
+		return got.Data.Items[0].Group
+	}
+	listed := func() bool {
+		var list struct {
+			Agents []core.AgentView `json:"agents"`
+		}
+		data(t, lv.a.Do("GET", base+"/"+made.ID+"/agents", ""), &list)
+		for _, a := range list.Agents {
+			if a.AgentID == agent {
+				return true
+			}
+		}
+		return false
+	}
+	if st := org.state(groupDevice); st.Code != core.CodeGroupPending && !slices.Contains(groups(), "neodesk-acme") {
+		t.Errorf("the device before the move: %+v", st)
+	}
+	// The agent connects with its key (the container took it); the syncs
+	// move it once Wazuh has it in default, the next one lists it
+	moved := false
+	for deadline := time.Now().Add(3 * time.Minute); time.Now().Before(deadline); time.Sleep(5 * time.Second) {
+		org.sync()
+		if slices.Contains(groups(), "neodesk-acme") && listed() {
+			moved = true
+			break
+		}
+	}
+	t.Logf("Wazuh %s: the new agent's groups after the syncs: %v", lv.version, groups())
+	if !moved {
+		t.Fatalf("the agent never joined Acme's group and Acme's list: groups %v, listed %v", groups(), listed())
+	}
+	if st := org.state(groupDevice); st.Code == core.CodeGroupPending {
+		t.Errorf("the device still waits after the move: %+v", st)
+	}
+}

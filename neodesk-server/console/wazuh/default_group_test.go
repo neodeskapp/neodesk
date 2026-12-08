@@ -12,11 +12,14 @@ import (
 )
 
 // The one-group role may move an agent out of Wazuh's default group
-// (W97). The only code that puts an agent into a group is the install's
-// own registration: registerFor, on the agent it registered a moment
-// before. No route or job (a link, a confirmed suggestion, "manage", the
-// rollout) can have NeoDesk move another agent out of default.
-func TestOnlyTheInstallsRegistrationAssignsAGroup(t *testing.T) {
+// (W97, W100). The only code that puts an agent into a group is the
+// install's own registration (registerFor, on the agent it registered a
+// moment before, for a connection with the full role) and the agents
+// sync's step for the registrations NeoDesk noted as waiting for their
+// group (moveWaitingRegistrations, on a waiting registration's id). No
+// route or job (a link, a confirmed suggestion, "manage", the rollout)
+// can have NeoDesk move another agent out of default.
+func TestOnlyTheWaitingRegistrationsLeaveTheDefaultGroup(t *testing.T) {
 	files, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)
@@ -53,22 +56,32 @@ func TestOnlyTheInstallsRegistrationAssignsAGroup(t *testing.T) {
 					return true
 				}
 				sel, ok := call.Fun.(*ast.SelectorExpr)
-				if !ok || sel.Sel.Name != "AssignAgentGroup" || fn.Recv != nil && strings.Contains(types(fn), "v4") {
+				if !ok || (sel.Sel.Name != "AssignAgentGroup" && sel.Sel.Name != "RemoveAgentGroup") || types(fn) == "v4" || types(fn) == "v5" {
 					return true
 				}
 				where := fset.Position(call.Pos()).String()
 				arg, _ := call.Args[1].(*ast.SelectorExpr)
-				base, _ := ast.Unparen(arg.X).(*ast.Ident)
-				if fn.Name.Name != "registerFor" || arg == nil || base == nil || !registered[base.Name] || arg.Sel.Name != "ID" {
-					t.Errorf("%s: %s puts an agent into a group other than the one it just registered", where, fn.Name.Name)
+				var base *ast.Ident
+				if arg != nil {
+					base, _ = ast.Unparen(arg.X).(*ast.Ident)
+				}
+				own := sel.Sel.Name == "AssignAgentGroup" && fn.Name.Name == "registerFor" && base != nil && registered[base.Name] && arg.Sel.Name == "ID"
+				waiting := fn.Name.Name == "moveWaitingRegistrations" && base != nil && base.Name == "w" && arg.Sel.Name == "agentID"
+				if !own && !waiting {
+					t.Errorf("%s: %s moves an agent that is neither the one it just registered nor a waiting registration", where, fn.Name.Name)
 				}
 				calls = append(calls, where)
 				return true
 			})
 		}
 	}
-	if len(calls) != 1 {
-		t.Errorf("AssignAgentGroup is called %d times, want once, in registerFor: %v", len(calls), calls)
+	if len(calls) != 3 {
+		t.Errorf("the group is changed %d times, want three times (registerFor, and moveWaitingRegistrations's move and undo): %v", len(calls), calls)
+	}
+	// and a waiting registration is one NeoDesk noted as waiting
+	src, err := os.ReadFile("group_wait.go")
+	if err != nil || !strings.Contains(string(src), "WHERE connection_id = ? AND group_pending = 1 AND conn_gen = ?") {
+		t.Error("waitingRegistrations reads more than the connection's waiting registrations")
 	}
 }
 

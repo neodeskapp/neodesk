@@ -448,17 +448,18 @@ func narrowPermissions(perms []Permission, group string) []Permission {
 		}
 		out = append(out, p)
 	}
-	// An agent NeoDesk registers starts in Wazuh's default group: moving
-	// it into the organization's group needs the action on the default
-	// group's agents too (Wazuh refuses it otherwise, 4.14.11 and 4.10.5)
+	// An agent NeoDesk registers is in no group until its first
+	// connection, then in Wazuh's default group: moving it into the
+	// organization's group needs the action on the default group's agents
+	// (the agents sync does it then, group_wait.go)
 	return append(out, Permission{Action: "agent:modify_group", Resource: "agent:group:default",
-		Purpose: "Put an agent NeoDesk registered, which starts in the default group, into the organization's group",
+		Purpose: "Put an agent NeoDesk registered into the organization's group once it has connected and sits in the default group",
 		Note:    defaultGroupNote})
 }
 
 // defaultGroupNote is said next to the one-group role's action on the
 // default group: what it allows on a Wazuh several organizations share.
-const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group. NeoDesk does that only in the same step as it registers an agent for a device, never for an agent it didn't register."
+const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group. NeoDesk does it only for an agent it registered for a device, once that agent has connected, and checks afterwards that it moved that agent. Until its first connection a new agent sits in the default group, where the provider's own Wazuh users can see it."
 
 // createAgentNote and createGroupNote are said next to the two actions of
 // the one-group role that Wazuh can't narrow to a group.
@@ -1179,6 +1180,17 @@ func (c *v4) AssignAgentGroup(ctx context.Context, id, group string) error {
 	}
 	path := "/agents/" + id + "/group/" + group
 	_, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
+	return err
+}
+
+// RemoveAgentGroup is DELETE /agents/{id}/group/{group}: the one-group
+// role may do it for its own group (agent:modify_group and
+// group:modify_assignments on it).
+func (c *v4) RemoveAgentGroup(ctx context.Context, id, group string) error {
+	if !agentIDPattern.MatchString(id) || !wazuhName.MatchString(group) {
+		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent or group is not one Wazuh allows"}
+	}
+	_, err := c.call(ctx, http.MethodDelete, "/agents/"+id+"/group/"+group, nil, nil, false)
 	return err
 }
 

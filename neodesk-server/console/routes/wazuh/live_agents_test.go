@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -318,10 +317,12 @@ func TestLiveAgents(t *testing.T) {
 		t.Errorf("Acme's agents: %+v", list.Agents)
 	}
 
-	// What an install through Acme's connection does with the narrowed
-	// role: register an agent (it lands in default) and put it into
-	// Acme's group. Done as the setup's user, whose password the test
-	// sets for this last step.
+	// What Wazuh answers the narrowed role right after it registered an
+	// agent (W100): the agent is in no group yet, the role can't read it,
+	// and moving it into Acme's group is refused until its first
+	// connection (TestLiveAgentInstall's organization step does the rest).
+	// Done as the setup's user, whose password the test sets for this
+	// last step.
 	var users struct {
 		Data struct {
 			Items []item `json:"affected_items"`
@@ -393,22 +394,7 @@ func TestLiveAgents(t *testing.T) {
 	if status != 200 || made2.Data.ID == "" {
 		t.Fatalf("the narrowed role registers an agent: status %d", status)
 	}
-	status, got = as("PUT", "/agents/"+made2.Data.ID+"/group/neodesk-acme", nil, token)
-	var answer struct {
-		Error  int    `json:"error"`
-		Title  string `json:"title"`
-		Detail string `json:"detail"`
-		Data   struct {
-			Failed int `json:"total_failed_items"`
-		} `json:"data"`
-	}
-	_ = json.Unmarshal(got, &answer)
-	t.Logf("Wazuh %s: the narrowed role puts a new agent (in default) into its group: status %d, error %d, failed items %d, %s %s",
-		version, status, answer.Error, answer.Data.Failed, answer.Title, answer.Detail)
-	if status != 200 || answer.Error != 0 || answer.Data.Failed != 0 {
-		t.Errorf("the narrowed role can't put a new agent into its group: status %d, error %d, failed %d", status, answer.Error, answer.Data.Failed)
-	}
-	// The agent is in the organization's group now, not only in default
+	// In no group, and not the role's to read
 	var groups struct {
 		Data struct {
 			Items []struct {
@@ -417,7 +403,30 @@ func TestLiveAgents(t *testing.T) {
 		} `json:"data"`
 	}
 	_ = json.Unmarshal(wz.api("GET", "/agents?agents_list="+made2.Data.ID+"&select=group", nil), &groups)
-	if len(groups.Data.Items) != 1 || !slices.Contains(groups.Data.Items[0].Group, "neodesk-acme") {
-		t.Errorf("the new agent's groups: %+v", groups.Data.Items)
+	if len(groups.Data.Items) != 1 || len(groups.Data.Items[0].Group) != 0 {
+		t.Errorf("the new agent's groups right after POST /agents: %+v", groups.Data.Items)
 	}
+	readStatus, read := as("GET", "/agents?agents_list="+made2.Data.ID, nil, token)
+	var readBack struct {
+		Data struct {
+			Total int `json:"total_affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(read, &readBack)
+	t.Logf("Wazuh %s: the narrowed role reads the new agent back: status %d, %d agents", version, readStatus, readBack.Data.Total)
+	if readBack.Data.Total != 0 {
+		t.Errorf("the narrowed role reads an agent that is in no group: status %d", readStatus)
+	}
+	status, got = as("PUT", "/agents/"+made2.Data.ID+"/group/neodesk-acme", nil, token)
+	var answer struct {
+		Error  int    `json:"error"`
+		Title  string `json:"title"`
+		Detail string `json:"detail"`
+	}
+	_ = json.Unmarshal(got, &answer)
+	t.Logf("Wazuh %s: the narrowed role puts the new agent into its group: status %d, error %d, %s %s", version, status, answer.Error, answer.Title, answer.Detail)
+	if status != http.StatusForbidden || answer.Error != 4000 || !strings.Contains(answer.Detail, "agent:id") {
+		t.Errorf("Wazuh's answer to moving an agent of no group changed: status %d, error %d, %s", status, answer.Error, answer.Detail)
+	}
+	wz.api("DELETE", "/agents?agents_list="+made2.Data.ID+"&status=all&older_than=0s", nil)
 }

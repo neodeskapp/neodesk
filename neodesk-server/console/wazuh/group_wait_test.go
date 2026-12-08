@@ -1,0 +1,198 @@
+package wazuh
+
+import (
+	"context"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+)
+
+// groupWorld is an install through Acme's one-group connection on a
+// manager that refuses the group before the agent's first connection, as
+// Wazuh does for the narrowed role.
+func groupWorld(t *testing.T, db *store.DB) (*fleet, *Connection, *fakeAgents, *fakeRollout) {
+	t.Helper()
+	fl, _, _, ro := rolloutFleet(t, db)
+	c, f := fl.connection(ScopeOrganization, "acme")
+	c, _, err := fl.s.Update(t.Context(), c.ID, Input{AgentGroup: ptr("neodesk-acme")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if RoleGroup(c) != "neodesk-acme" {
+		t.Fatalf("the connection's role is narrowed to %q", RoleGroup(c))
+	}
+	f.reg.beforeConnect = true
+	fl.sync(c)
+	return fl, c, f, ro
+}
+
+// waiting is whether the device's registration on the connection still
+// waits for its group, and Wazuh's registration time it holds.
+func (fl *fleet) waiting(c *Connection, agentID string) (bool, int64) {
+	var pending int
+	var at int64
+	if err := fl.db.QueryRow(context.Background(), `SELECT group_pending, registered_ms FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ?`,
+		c.ID, agentID).Scan(&pending, &at); err != nil {
+		return false, -1
+	}
+	return pending == 1, at
+}
+
+// An agent registered through a one-group connection is in no group
+// until its first connection, and the narrowed role can't move it before
+// (W100): the install registers without the group step, the device shows
+// "installing" with its own code, the syncs before the agent's first
+// connection try the move and hear "not yet", the first sync after it
+// moves the agent and reads it back as the registration NeoDesk noted,
+// and the next sync lists it.
+func TestAnOrganizationsAgentJoinsItsGroupAfterItsFirstConnection(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, ro := groupWorld(t, db)
+		ctx := t.Context()
+		view, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001", Account: "admin"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		agent := view.AgentID
+		if len(f.reg.groups) != 0 {
+			t.Errorf("the install put the agent into a group: %v", f.reg.groups)
+		}
+		if w, _ := fl.waiting(c, agent); !w {
+			t.Fatal("the registration isn't noted as waiting for its group")
+		}
+		fl.s.RunAnswered(ctx, "100000001", view.RunID, "success", success(agent, testKeys[1]))
+		states, _ := fl.s.DeviceAgentStates(ctx, "100000001")
+		var st AgentJobView
+		for _, s := range states {
+			if s.ConnectionID == c.ID {
+				st = s
+			}
+		}
+		if st.State != AgentInstalling || st.Code != CodeGroupPending {
+			t.Errorf("the device before the agent's first connection: %+v", st)
+		}
+		// Not connected yet: Wazuh refuses, which is no failure
+		fl.next()
+		res := fl.sync(c)
+		if res.Error != "" || len(f.reg.groups) != 0 {
+			t.Errorf("a sync before the first connection: %q, moved %v", res.Error, f.reg.groups)
+		}
+		if w, _ := fl.waiting(c, agent); !w {
+			t.Fatal("a refusal before the first connection dropped the registration")
+		}
+		// Connected (now in default): moved, read back, kept
+		f.set(Agent{ID: agent, Name: "PC-01-100000001", Status: "active", Version: "Wazuh v4.14.11", Groups: []string{"default"},
+			DateAdd: fl.now.Add(-AgentSyncEvery).UTC().Format(time.RFC3339)})
+		fl.next()
+		fl.sync(c)
+		if len(f.reg.groups) != 1 || f.reg.groups[0] != agent+":neodesk-acme" || len(f.reg.ungrouped) != 0 {
+			t.Fatalf("moved %v, taken out %v", f.reg.groups, f.reg.ungrouped)
+		}
+		if w, at := fl.waiting(c, agent); w || at == 0 {
+			t.Errorf("after the move the registration waits %v with time %d", w, at)
+		}
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, agent); a.AgentID != agent || a.DeviceID != "100000001" {
+			t.Errorf("Acme's connection doesn't list its agent after the move: %+v", a)
+		}
+		states, _ = fl.s.DeviceAgentStates(ctx, "100000001")
+		for _, s := range states {
+			if s.ConnectionID == c.ID && s.Code == CodeGroupPending {
+				t.Errorf("still waiting after the move: %+v", s)
+			}
+		}
+		_ = ro
+	})
+}
+
+// After a move that worked NeoDesk reads the agent: when its name or
+// registration time aren't the registration's (Wazuh gave the id to
+// another agent meanwhile), it is taken out of the group again at once,
+// the note goes, an audit entry and a sync note say so, and the agent is
+// never listed (W100).
+func TestAnotherAgentUnderTheIDIsTakenOutOfTheGroupAgain(t *testing.T) {
+	for name, other := range map[string]func(fl *fleet, id string) Agent{
+		"another name": func(fl *fleet, id string) Agent {
+			return Agent{ID: id, Name: "someone-else", Status: "active", Groups: []string{"default"}, DateAdd: fl.now.UTC().Format(time.RFC3339)}
+		},
+		"registered later": func(fl *fleet, id string) Agent {
+			return Agent{ID: id, Name: "PC-01-100000001", Status: "active", Groups: []string{"default"},
+				DateAdd: fl.now.Add(time.Hour).UTC().Format(time.RFC3339)}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+				fl, c, f, _ := groupWorld(t, db)
+				ctx := t.Context()
+				audits := []string{}
+				fl.s.o.Audit = func(_ context.Context, action, details string) { audits = append(audits, action+" "+details) }
+				view, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001", Account: "admin"})
+				if err != nil {
+					t.Fatal(err)
+				}
+				agent := view.AgentID
+				f.set(other(fl, agent))
+				fl.next()
+				res := fl.sync(c)
+				if len(f.reg.ungrouped) != 1 || f.reg.ungrouped[0] != agent+":neodesk-acme" {
+					t.Fatalf("moved %v, taken out %v", f.reg.groups, f.reg.ungrouped)
+				}
+				if w, at := fl.waiting(c, agent); w || at != -1 {
+					t.Errorf("the note stayed: waiting %v, time %d", w, at)
+				}
+				if !strings.Contains(strings.Join(res.Notes, " "), "wasn't the agent NeoDesk registered") {
+					t.Errorf("the sync notes %q", res.Notes)
+				}
+				found := false
+				for _, a := range audits {
+					found = found || strings.HasPrefix(a, "wazuh_agent_install_finished") && strings.HasSuffix(a, "group_undone")
+				}
+				if !found {
+					t.Errorf("audit %q", audits)
+				}
+				fl.next()
+				fl.sync(c)
+				var listed int
+				_ = fl.db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`, c.ID, agent).Scan(&listed)
+				if listed != 0 {
+					t.Error("the other agent is listed")
+				}
+			})
+		})
+	}
+}
+
+// A registration whose install ended without the device taking it isn't
+// waited for any more: the note goes and the registration is listed for
+// removal; the bound is a week after the registration.
+func TestAWaitingRegistrationIsGivenUp(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, _ := groupWorld(t, db)
+		ctx := t.Context()
+		view, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001", Account: "admin"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		fl.next()
+		fl.sync(c)
+		if w, _ := fl.waiting(c, view.AgentID); !w {
+			t.Fatal("given up while the install still runs")
+		}
+		fl.now = fl.now.Add(groupWaitBound + time.Hour)
+		fl.sync(c)
+		if w, at := fl.waiting(c, view.AgentID); w || at != -1 {
+			t.Errorf("still waited for after a week: %v", w)
+		}
+		var listed int
+		_ = fl.db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_removals WHERE connection_id = ? AND agent_id = ?`, c.ID, view.AgentID).Scan(&listed)
+		if listed != 1 {
+			t.Errorf("the registration given up is listed for removal %d times", listed)
+		}
+		if len(f.reg.groups) != 0 {
+			t.Errorf("moved %v", f.reg.groups)
+		}
+	})
+}
