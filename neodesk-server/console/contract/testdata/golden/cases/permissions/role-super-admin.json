@@ -117,7 +117,8 @@
        "user.impersonate",
        "user.personal_data",
        "user.security",
-       "user.view"
+       "user.view",
+       "wazuh.manage"
       ],
       "role": "super_admin"
      },
