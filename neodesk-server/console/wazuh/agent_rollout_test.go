@@ -205,6 +205,13 @@ type fakeRegistry struct {
 	groups    []string
 	removed   []string
 	failIDs   bool
+	// failGroups fails that many group assignments, failRemove every
+	// delete (as Wazuh does right after the setup, with the old
+	// permissions)
+	failGroups int
+	failRemove bool
+	// failIDReads fails that many reads of single agents
+	failIDReads int
 	// known are the agent groups Wazuh has, made those NeoDesk made
 	known []string
 	made  []string
@@ -250,6 +257,10 @@ func (f *fakeAgents) AgentKey(ctx context.Context, id, name string) (*Registrati
 func (f *fakeAgents) AssignAgentGroup(ctx context.Context, id, group string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.reg.failGroups > 0 {
+		f.reg.failGroups--
+		return &RequestError{Target: TargetAPI, Kind: KindFailed, Status: 403, Message: "permission denied"}
+	}
 	f.reg.groups = append(f.reg.groups, id+":"+group)
 	return nil
 }
@@ -257,6 +268,9 @@ func (f *fakeAgents) AssignAgentGroup(ctx context.Context, id, group string) err
 func (f *fakeAgents) RemoveAgent(ctx context.Context, id string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.reg.failRemove {
+		return &RequestError{Target: TargetAPI, Kind: KindFailed, Status: 403, Message: "permission denied"}
+	}
 	f.reg.removed = append(f.reg.removed, id)
 	for i, a := range f.agents {
 		if a.ID == id {
@@ -673,8 +687,8 @@ func TestInstallAgentRefusesBeforeRegistering(t *testing.T) {
 		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); !errors.Is(err, ErrAgentOSUnsupported) {
 			t.Errorf("FreeBSD: %v", err)
 		}
-		// Windows and macOS have packages: their clients don't announce
-		// the job yet (W70), and the capability is what refuses them
+		// A Windows or macOS device whose client doesn't announce the job
+		// is refused by the capability
 		ro.capable = false
 		for _, os := range []string{"macOS 15", "Windows 11"} {
 			fl.exec(`UPDATE peers SET os = ? WHERE id = '100000002'`, os)
@@ -941,8 +955,12 @@ func TestAnInstallEndsWithWhatEndsIt(t *testing.T) {
 		if a := fl.agent(c, v1.AgentID); a.RegisteredDeviceID != "" {
 			t.Errorf("a registration waiting for its removal still proves: %+v", a)
 		}
-		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); !errors.Is(err, ErrAgentNameTaken) {
-			t.Errorf("a registration waiting for its removal was reused: %v", err)
+		// The next install doesn't reuse it: NeoDesk deletes its own
+		// registration (read back as its own just before) and registers
+		// anew
+		again, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"})
+		if err != nil || again.AgentID == v1.AgentID || !slices.Contains(f.removed(), v1.AgentID) {
+			t.Errorf("a registration waiting for its removal was reused: %+v %v, removed %v", again, err, f.removed())
 		}
 
 		fl.next()

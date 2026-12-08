@@ -110,6 +110,12 @@ type Service struct {
 	stateCache        stateListCache
 	// raiser decides on imported alerts (SetAlertRaiser)
 	raiser AlertRaiser
+	// readBackWait replaces the wait between reads of a new registration
+	// (tests)
+	readBackWait func(time.Duration)
+	// beforeAgentInsert runs in storeAgentRow just before its insert:
+	// tests store the row there as a sync would
+	beforeAgentInsert func(ctx context.Context, q store.Querier, a *AgentRow)
 	// servers are this installation's servers as last read (sca_policy.go)
 	servers serversCache
 	// packages are the agent packages read of each version

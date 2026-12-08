@@ -64,13 +64,9 @@ func (lv *liveRollout) install(device, host, container string, version core.Vers
 	if _, err := lv.db.Exec(ctx, `INSERT INTO peers (id, hostname, ip, os) VALUES (?, ?, '', 'Linux')`, device, host); err != nil {
 		t.Fatal(err)
 	}
-	var res routetest.Answer
-	for deadline := time.Now().Add(time.Minute); ; time.Sleep(3 * time.Second) {
-		res = lv.a.Do("POST", "/api/devices/"+device+"/wazuh/agent", `{"connection_id":"`+lv.conn+`"}`)
-		if res.Status != http.StatusBadGateway || time.Now().After(deadline) {
-			break
-		}
-	}
+	res := installRetrying(t, func() routetest.Answer {
+		return lv.a.Do("POST", "/api/devices/"+device+"/wazuh/agent", `{"connection_id":"`+lv.conn+`"}`)
+	})
 	var out struct {
 		AgentState core.AgentJobView `json:"agent_state"`
 	}
@@ -95,6 +91,24 @@ func (lv *liveRollout) install(device, host, container string, version core.Vers
 		t.Fatal(err)
 	}
 	return agent
+}
+
+// installRetrying asks for an install until it is no answer an admin
+// would try again after: Wazuh failing for a moment (502), or NeoDesk
+// still removing its own earlier registration of the device
+// (registration_pending), for at most a minute. Every answer it tries
+// again after is logged, so a run shows what failed.
+func installRetrying(t *testing.T, do func() routetest.Answer) routetest.Answer {
+	t.Helper()
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(3 * time.Second) {
+		res := do()
+		again := res.Status == http.StatusBadGateway ||
+			(res.Status == http.StatusConflict && strings.Contains(res.Body, `"code":"`+core.CodeRegistrationPending+`"`))
+		if !again || time.Now().After(deadline) {
+			return res
+		}
+		t.Logf("install answered %d, trying again: %s", res.Status, res.Body)
+	}
 }
 
 // sync runs the connection's agent sync, waiting for one in work.

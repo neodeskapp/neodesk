@@ -731,7 +731,14 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	}
 	reg, err := s.registerFor(ctx, c, cl, d, ref, req.Groups)
 	if err != nil {
-		return fail("wazuh_failed", err)
+		code := "wazuh_failed"
+		switch {
+		case errors.Is(err, ErrRegistrationPending):
+			code = CodeRegistrationPending
+		case errors.Is(err, ErrAgentNameTaken):
+			code = "agent_name_taken"
+		}
+		return fail(code, err)
 	}
 	// 3. The key, sealed, then the task
 	sealed, err := s.o.Box.Seal(sealKind, c.ID+"/"+d.ID, "enrolment_key", reg.Key)
@@ -903,10 +910,32 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 		reg.RegisteredMS = a.RegisteredMS
 		return reg, s.noteRegistration(ctx, c, d, ref, reg, false)
 	}
-	reg, err := cl.RegisterAgent(ctx, AgentNameFor(d.Host, d.ID))
+	name := AgentNameFor(d.Host, d.ID)
+	reg, err := cl.RegisterAgent(ctx, name)
+	if errors.Is(err, ErrAgentNameTaken) {
+		// The name may be NeoDesk's own earlier registration for this
+		// device that waits for its removal (a registration whose group
+		// or read-back failed): removed now when it can be proven
+		// NeoDesk's, then registered once more; never reported as an
+		// agent NeoDesk didn't register
+		var own bool
+		if own, err = s.removeOwnEarlier(ctx, c, cl, name); err != nil {
+			return nil, err
+		}
+		if !own {
+			return nil, ErrAgentNameTaken
+		}
+		reg, err = cl.RegisterAgent(ctx, name)
+		if errors.Is(err, ErrAgentNameTaken) {
+			return nil, ErrRegistrationPending
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
+	// The registration's id, name and time are read back before anything
+	// else can fail: a removal noted with them can be carried out (W74),
+	// one without them only listed for the admin
 	readBack := int64(0)
 	fresh := func(cause error) (*Registration, error) {
 		reg.Key = ""
@@ -914,6 +943,27 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 			"registration_unreadable")
 		return nil, cause
 	}
+	// Read back a few times within seconds: a removal noted without the
+	// time is only listed for the admin, and the device's next install
+	// would wait for that
+	var a *AgentRow
+	for try, wait := range []time.Duration{0, 500 * time.Millisecond, time.Second, 2 * time.Second} {
+		if try > 0 {
+			if s.readBackWait != nil {
+				s.readBackWait(wait)
+			} else if sleepCtx(ctx, wait) != nil {
+				break
+			}
+		}
+		if a, err = readRegistration(ctx, cl, reg.ID); err == nil && a != nil && a.RegisteredMS != 0 && a.Name == reg.Name {
+			break
+		}
+	}
+	if err != nil || a == nil || a.RegisteredMS == 0 || a.Name != reg.Name {
+		return fresh(errRegistrationUnreadable)
+	}
+	readBack = a.RegisteredMS
+	reg.RegisteredMS = a.RegisteredMS
 	for _, g := range append([]string{c.AgentGroup}, groups...) {
 		if g == "" {
 			continue
@@ -922,16 +972,104 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 			return fresh(err)
 		}
 	}
-	a, err := readRegistration(ctx, cl, reg.ID)
-	if err != nil || a == nil || a.RegisteredMS == 0 || a.Name != reg.Name {
-		return fresh(errRegistrationUnreadable)
-	}
-	readBack = a.RegisteredMS
-	reg.RegisteredMS = a.RegisteredMS
 	if err := s.storeAgentRow(ctx, c, a); err != nil {
 		return fresh(err)
 	}
 	return reg, s.noteRegistration(ctx, c, d, ref, reg, true)
+}
+
+// sleepCtx waits d or until ctx ends.
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// ErrRegistrationPending is an install whose name Wazuh still has for
+// NeoDesk's own earlier registration of the device, which NeoDesk can't
+// remove yet (Wazuh can't be read or refuses the delete) or may not
+// remove (no registration time was read, or it is listed for the admin).
+var ErrRegistrationPending = errors.New("wazuh: NeoDesk is still removing its earlier registration of this device")
+
+// CodeRegistrationPending is ErrRegistrationPending's code on the API and
+// in the rollout.
+const CodeRegistrationPending = "registration_pending"
+
+// removeOwnEarlier carries out, now, the noted removals of registrations
+// NeoDesk made on this connection under name: own is false when there is
+// none, or none of them is in Wazuh any more (the name is someone
+// else's). A removal is carried out as the
+// removal worker does (W74): on the same manager and generation, with a
+// recorded registration time, read back just before the delete with the
+// same id, name and time. ErrRegistrationPending when one is there but
+// can't be carried out now.
+func (s *Service) removeOwnEarlier(ctx context.Context, c *Connection, cl Client, name string) (own bool, err error) {
+	rows, err := s.o.DB.Query(ctx, `SELECT agent_id, registered_ms, conn_gen, manager FROM wazuh_removals WHERE connection_id = ? AND agent_name = ?`,
+		c.ID, name)
+	if err != nil {
+		return false, err
+	}
+	type noted struct {
+		agent, manager string
+		at, gen        int64
+	}
+	var list []noted
+	for rows.Next() {
+		var r noted
+		if err := rows.Scan(&r.agent, &r.at, &r.gen, &r.manager); err != nil {
+			rows.Close()
+			return false, err
+		}
+		list = append(list, r)
+	}
+	rows.Close()
+	if len(list) == 0 {
+		return false, nil
+	}
+	pending, removed := false, false
+	for _, r := range list {
+		which := []any{c.ID, r.agent, r.at, name, r.gen, r.manager}
+		const where = `connection_id = ? AND agent_id = ? AND registered_ms = ? AND agent_name = ? AND conn_gen = ? AND manager = ?`
+		done := func() {
+			_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_removals WHERE `+where, which...)
+			_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ? AND registered_ms = ? AND agent_name = ?`,
+				c.ID, r.agent, r.at, name)
+		}
+		if r.gen != c.InventoryGen || r.manager != c.ClusterName || r.at == 0 {
+			// Not provably NeoDesk's on this manager: the admin removes it
+			pending = true
+			continue
+		}
+		a, err := readRegistration(ctx, cl, r.agent)
+		switch {
+		case err != nil:
+			pending = true
+			continue
+		case a == nil || a.RegisteredMS != r.at || a.Name != name:
+			// Gone, or the id belongs to another registration now
+			done()
+			continue
+		}
+		// Read back just now as NeoDesk's own: deleted, also when the
+		// worker listed it for the admin after a delete that failed
+		if err := cl.RemoveAgent(ctx, r.agent); err != nil {
+			pending = true
+			continue
+		}
+		done()
+		removed = true
+	}
+	if pending {
+		return true, ErrRegistrationPending
+	}
+	// Every noted registration was gone already: the name is someone
+	// else's
+	return removed, nil
 }
 
 // readRegistration reads an agent's id, name and registration time from
@@ -956,8 +1094,21 @@ func readRegistration(ctx context.Context, cl Client, id string) (*AgentRow, err
 
 // storeAgentRow writes the agent NeoDesk just registered into the
 // connection's agents, as a sync would (a new registration under an old
-// id starts afresh).
+// id starts afresh). A sync that runs at the same moment can store the
+// same agent first: the insert then meets its row (PostgreSQL: a unique
+// violation; SQLite: that, or a snapshot that can't write any more), and
+// a second look finds it the same registration, which is all this needs.
+// Seen in CI on Wazuh 4.10.5: the install failed after Wazuh registered
+// the name, and its next try met that name.
 func (s *Service) storeAgentRow(ctx context.Context, c *Connection, a *AgentRow) error {
+	err := s.storeAgentRowOnce(ctx, c, a)
+	if err != nil && !errors.Is(err, errSuperseded) && ctx.Err() == nil {
+		err = s.storeAgentRowOnce(ctx, c, a)
+	}
+	return err
+}
+
+func (s *Service) storeAgentRowOnce(ctx context.Context, c *Connection, a *AgentRow) error {
 	nowMS := s.o.Now().UnixMilli()
 	return s.o.DB.InTx(ctx, func(tx *store.Tx) error {
 		if err := guardGen(ctx, tx, c.ID, c.InventoryGen); err != nil {
@@ -979,6 +1130,9 @@ func (s *Service) storeAgentRow(ctx context.Context, c *Connection, a *AgentRow)
 		row.ConnectionID, row.FirstSeenMS, row.LastSeenMS = c.ID, nowMS, nowMS
 		if c.Scope == ScopeOrganization {
 			row.OrgID = c.OrgID
+		}
+		if hook := s.beforeAgentInsert; hook != nil {
+			hook(ctx, tx, &row)
 		}
 		return insertAgent(ctx, tx, &row)
 	})

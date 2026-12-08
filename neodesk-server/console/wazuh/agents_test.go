@@ -66,6 +66,10 @@ func (f *fakeAgents) Agents(ctx context.Context, q AgentQuery) (*AgentPage, erro
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.groups = append(f.groups, q.Group)
+	if len(q.IDs) > 0 && f.reg.failIDReads > 0 {
+		f.reg.failIDReads--
+		return nil, &RequestError{Target: TargetAPI, Kind: KindFailed, Status: 429, Message: "Wazuh's request limit."}
+	}
 	if len(q.IDs) > 0 && f.reg.failIDs {
 		return nil, &RequestError{Target: TargetAPI, Kind: KindFailed, Status: 500, Message: "Wazuh failed with an internal error."}
 	}
@@ -154,6 +158,7 @@ func newFleet(t *testing.T, db *store.DB) *fleet {
 	t.Helper()
 	fl := &fleet{t: t, db: db, s: testService(t, db), now: time.UnixMilli(1_800_000_000_000), fakes: map[string]*fakeAgents{}}
 	fl.s.o.Now = func() time.Time { return fl.now }
+	fl.s.readBackWait = func(time.Duration) {}
 	fl.s.o.Audit = func(ctx context.Context, action, details string) {
 		fl.audit = append(fl.audit, action+"|"+details)
 	}

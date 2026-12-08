@@ -655,6 +655,8 @@ func (h *handlers) installRefused(w http.ResponseWriter, r *http.Request, err er
 		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_manager_address_invalid", nil), "invalid_manager_address")
 	case errors.Is(err, core.ErrManagerVersionUnset):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_manager_version_unknown", nil), "manager_version_unknown")
+	case errors.Is(err, core.ErrRegistrationPending):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_registration_pending", nil), core.CodeRegistrationPending)
 	case errors.Is(err, core.ErrAgentNameTaken):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_name_taken", nil), "agent_name_taken")
 	case errors.Is(err, core.ErrNoAgentPackage):

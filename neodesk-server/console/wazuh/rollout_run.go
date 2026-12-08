@@ -102,8 +102,14 @@ var lifecycleCodes = map[string]bool{"left_scope": true, "device_deleted": true,
 // held the device (on the device or still open here), and the next run
 // tries again (W93)
 func backoffCounts(code string) bool {
-	return !lifecycleCodes[code] && !unmanagedCodes[code] && code != "busy"
+	return !lifecycleCodes[code] && !unmanagedCodes[code] && !retryNextRun[code]
 }
+
+// retryNextRun are ends that are no failure of the device: another job
+// held it (busy), or NeoDesk's own earlier registration still waits for
+// its removal in Wazuh (registration_pending). The next run tries again;
+// neither backs off nor counts for the stop (W93).
+var retryNextRun = map[string]bool{"busy": true, CodeRegistrationPending: true}
 
 // failureCounts reports whether an install that ended with code is a
 // failure for the rollout's stop: not a lifecycle end, not an agent
@@ -636,7 +642,7 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 				PublicURL: s.publicURL(), policy: v.Action == ActionManage}, action)
 			if code := refusalCode(err); code != "" {
 				job.Code = code
-				if code != "busy" {
+				if !retryNextRun[code] {
 					v.Track.Attempts++
 					v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
 				}
@@ -662,7 +668,7 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 			code := s.queueRolloutJob(ctx, c, r, v, &info, want, groups)
 			if code != "" {
 				job.Code = code
-				if code != "busy" {
+				if !retryNextRun[code] {
 					v.Track.Attempts++
 					v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
 				}
@@ -791,6 +797,8 @@ func refusalCode(err error) string {
 		return "busy"
 	case errors.Is(err, ErrManagerAddress):
 		return "invalid_manager_address"
+	case errors.Is(err, ErrRegistrationPending):
+		return CodeRegistrationPending
 	case errors.Is(err, ErrAgentNameTaken):
 		return "agent_name_taken"
 	case errors.As(err, &restricted):
