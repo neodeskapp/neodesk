@@ -110,8 +110,10 @@ func fillViewer(ctx context.Context, d *kit.Deps, v *devicefields.Viewer, user *
 		return
 	}
 	admin := access.IsAdminRole(user.Role) && trusted
+	// Defining fields widens what an account defines, not whose values it
+	// sees: every organization's fields for the admin roles only
 	v.ManageServer = v.Edit && (admin || has(auth.PermServerConfig))
-	v.AllOrgs = admin || v.ManageServer
+	v.AllOrgs = admin
 	v.Orgs, _ = devicefields.Memberships(ctx, d.Store, user.ID, user.Username)
 }
 

@@ -198,10 +198,6 @@
      "integer": true
     },
     {
-     "path": "data.server.hostname",
-     "format": "aaaa-aaaaaa9"
-    },
-    {
      "path": "data.server.uptimeSeconds",
      "integer": true
     },
@@ -262,7 +258,7 @@
       "server": {
        "arch": "x64",
        "heapUsedBytes": 0,
-       "hostname": "<volatile>",
+       "hostname": "<hostname>",
        "platform": "linux",
        "uptimeSeconds": 0
       },
