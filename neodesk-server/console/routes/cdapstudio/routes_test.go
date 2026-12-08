@@ -21,14 +21,20 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
-// The accounts of the tests, as in the recording testdata/flows.json.
+// The accounts of the tests, as in the recording testdata/flows.json. The
+// Flow builder asked the role operator there and asks cdap.command now,
+// which technicians lost (console menus M9): the recording's flow owners
+// alice and bob, operators there, are global admins here, who hold it
+// without being super admins, and gabi, the global admin the old role
+// check refused, is a server admin, an admin role without it.
 var accounts = map[string]session.User{
-	"alice": {ID: 2, Username: "alice", Role: "operator"},
-	"bob":   {ID: 3, Username: "bob", Role: "operator"},
+	"alice": {ID: 2, Username: "alice", Role: "global_admin"},
+	"bob":   {ID: 3, Username: "bob", Role: "global_admin"},
 	"vera":  {ID: 4, Username: "vera", Role: "viewer"},
+	"otto":  {ID: 7, Username: "otto", Role: "operator"},
 	"root":  {ID: 1, Username: "root", Role: "super_admin"},
 	"adm":   {ID: 5, Username: "adm", Role: "admin"},
-	"gabi":  {ID: 6, Username: "gabi", Role: "global_admin"},
+	"gabi":  {ID: 6, Username: "gabi", Role: "server_admin"},
 }
 
 // counter gives the ids of new flows in a fixed order: a0a1a2a3a4a50000,
@@ -143,6 +149,8 @@ var (
 // differently on purpose, with what Go answers now. A step that saved a
 // flow in Node and is refused now leaves its name unsaved, so the steps
 // after it ask for a flow that does not exist.
+const deniedCommand = `{"success":false,"error":"Permission denied: cdap.command"}`
+
 var stepDifferences = map[string]struct {
 	status int
 	text   string
@@ -167,6 +175,19 @@ var stepDifferences = map[string]struct {
 	"test: wires as an object with an odd length": {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
 	"test: wires as an object without length":     {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
 	"test: wires with a null length":              {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
+	// Technician role (console menus M9): every route asks cdap.command,
+	// reading too, which viewers and server admins don't hold
+	"templates":            {403, deniedCommand},
+	"viewer creates":       {403, deniedCommand},
+	"global admin creates": {403, deniedCommand},
+	"update by a viewer":   {403, deniedCommand},
+	"list by vera":         {403, deniedCommand},
+	"list by gabi":         {403, deniedCommand},
+	"get by a viewer":      {403, deniedCommand},
+	"test by a viewer":     {403, deniedCommand},
+	"deploy by a viewer":   {403, deniedCommand},
+	"delete by a viewer":   {403, deniedCommand},
+	"import by a viewer":   {403, deniedCommand},
 	// ST1: a flow nested deeper than 200 levels is not JSON
 	"flow text nested 1000 deep": {400, `{"success":false,"error":"Invalid flow JSON"}`},
 	"export nested 1000 deep":    {404, `{"success":false,"error":"Flow not found"}`},
@@ -300,9 +321,10 @@ func TestRoutesInTheOrderOfTheOldFile(t *testing.T) {
 	}
 }
 
-// Reading needs a session; writing, the dry run included, needs the role
-// operator or a super admin role. The role is checked before the flow is
-// looked up, so a viewer learns nothing about an id.
+// Reading and writing, the dry run included, need cdap.command: the admin
+// roles but server admins hold it, technicians and viewers don't. The
+// permission is checked before the flow is looked up, so a viewer learns
+// nothing about an id.
 func TestGuards(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := newWorld(t, db)
@@ -310,7 +332,7 @@ func TestGuards(t *testing.T) {
 		const (
 			id        = "a0a1a2a3a4a50000"
 			signedOut = `{"success":false,"error":"Unauthorized. Please log in.","code":"session_required"}`
-			forbidden = `{"success":false,"error":"Forbidden"}`
+			forbidden = `{"success":false,"error":"Permission denied: cdap.command"}`
 		)
 		reads := [][2]string{
 			{"GET", "/api/cdap-studio/flows"},
@@ -335,18 +357,18 @@ func TestGuards(t *testing.T) {
 			}
 			expect(t, c[0]+" "+c[1]+" signed out", w.do("", c[0], c[1], body, ""), 401, signedOut)
 		}
-		for _, c := range writes {
+		for _, c := range append(reads, writes...) {
 			body := ""
-			if c[0] != "DELETE" {
+			if c[0] != "GET" && c[0] != "DELETE" {
 				body = `{"name":"x","flow":{}}`
 			}
-			for _, as := range []string{"vera", "gabi"} {
+			for _, as := range []string{"vera", "otto", "gabi"} {
 				expect(t, c[0]+" "+c[1]+" as "+as, w.do(as, c[0], c[1], body, ""), 403, forbidden)
 			}
 		}
 		for _, c := range reads {
-			if rec := w.do("vera", c[0], c[1], "", ""); rec.Code == 401 || rec.Code == 403 {
-				t.Errorf("%s %s as a viewer: %d %s", c[0], c[1], rec.Code, rec.Body.String())
+			if rec := w.do("bob", c[0], c[1], "", ""); rec.Code == 401 || rec.Code == 403 {
+				t.Errorf("%s %s as a global admin: %d %s", c[0], c[1], rec.Code, rec.Body.String())
 			}
 		}
 		// Nothing was written or removed by the refused requests
@@ -587,4 +609,37 @@ func TestFlowWhoseExportIsTooLargeIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	expect(t, "the export of a stored one", w.do("alice", "GET", "/api/cdap-studio/flows/a0a1a2a3a4a50000/export", "", ""), 400, tooLarge)
+}
+
+// The templates answer as Node's recording has them, for an account the
+// Flow builder lets in (the recording asked as a viewer, who is refused
+// now: stepDifferences).
+func TestTemplatesAsNodeAnswered(t *testing.T) {
+	file, err := os.Open("testdata/flows.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	lines := bufio.NewScanner(file)
+	lines.Buffer(make([]byte, 1<<20), 1<<26)
+	var want *step
+	for lines.Scan() {
+		var s step
+		if err := json.Unmarshal(lines.Bytes(), &s); err != nil {
+			t.Fatal(err)
+		}
+		if s.Name == "templates" {
+			want = &s
+			break
+		}
+	}
+	if want == nil || want.Text == nil || want.Status != http.StatusOK {
+		t.Fatal("no templates step with an answer in testdata/flows.json")
+	}
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		rec := newWorld(t, db).do("alice", "GET", "/api/cdap-studio/templates", "", "")
+		if rec.Code != http.StatusOK || rec.Body.String() != *want.Text {
+			t.Errorf("templates: %d %s", rec.Code, rec.Body.String())
+		}
+	})
 }

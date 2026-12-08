@@ -2,6 +2,7 @@ package commercialization_test
 
 import (
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -27,6 +28,9 @@ import (
 // which each wait for the call to give up.
 
 func TestVectorsAnswered(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	replay(t, func(v proxytest.Vector) bool { return v.API == nil || !v.API.Hang })
 }
 
@@ -38,6 +42,9 @@ func TestVectorsUnanswered(t *testing.T) {
 // every route for every role (the first 147), every query that cannot be
 // written, and every fifteenth of the others. Mutation runs use it.
 func TestVectorsQuick(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	i := -1
 	replay(t, func(v proxytest.Vector) bool {
 		i++

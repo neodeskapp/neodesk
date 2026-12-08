@@ -44,7 +44,8 @@
   {
    "roles": [
     "guest_issuer",
-    "viewer"
+    "viewer",
+    "operator"
    ],
    "status": 403,
    "headers": {
@@ -77,7 +78,6 @@
   },
   {
    "roles": [
-    "operator",
     "global_admin",
     "server_admin",
     "super_admin",
@@ -174,8 +174,8 @@
          "source": "role"
         },
         "cdap": {
-         "access": "read",
-         "role_ceiling": "read",
+         "access": "none",
+         "role_ceiling": "none",
          "source": "role"
         },
         "chat": {

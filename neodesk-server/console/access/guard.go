@@ -105,8 +105,10 @@ var RouteRules = []Rule{
 	{Prefix: "/api/nd/api/panel/fleet", Section: "fleet"},
 	{Prefix: "/api/nd/api/panel/scaling", Section: "scaling"},
 	{Prefix: "/api/nd/api/panel/resource-control", Section: "resource-control"},
-	// What the shell and the Settings page read for every account; the
-	// branding writes ask branding.edit themselves.
+	// What Settings › General, Appearance and Branding read, outside the
+	// settings section (server.config): the routes ask server.config or
+	// an admin role, or branding.edit, themselves; the restart notice is
+	// for every account.
 	{Prefix: "/api/settings/info"},
 	{Prefix: "/api/settings/server-info"},
 	{Prefix: "/api/settings/appearance"},
@@ -151,9 +153,10 @@ var RouteRules = []Rule{
 	// step 9 of L494) belong to the sections of their old addresses.
 	{Prefix: "/security-checks", Section: "security-audit"},
 	{Prefix: "/billing", Section: "commercialization"},
-	// Devices › Add computers (plan step 8) is below /devices but for every
-	// account: Manual setup needs a session only, the other tabs and their
-	// calls ask their own permissions.
+	// Devices › Add computers (plan step 8) is below /devices but not part
+	// of the devices section: the page asks enrollment.approve or
+	// enrollment.manage (NavSections), its tabs and their calls ask their
+	// own permissions.
 	{Prefix: "/devices/add"},
 	// Where each server setting's value comes from, for the settings
 	// pages (GET /api/panel/settings/sources).

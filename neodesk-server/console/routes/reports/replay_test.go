@@ -3,6 +3,7 @@ package reports_test
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -747,6 +748,9 @@ func signedOutWrites() map[string]replay.Fix {
 // answer the same behind its whole pipeline, byte for byte, but for the
 // steps the bug fixes change (reportFixes and answerFixes).
 func TestNodeAnswers(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := replay.NewWorld(t, db, nil)
 		rec := replay.Load(t, db, "node")

@@ -5,10 +5,10 @@
   "path": "/api/cdap-studio/flows",
   "body": {
    "flow_json": "{ \"nodes\": [ { \"id\": \"n1\", \"type\": \"log\" } ], \"wires\": [] }",
-   "name": "Operator's flow"
+   "name": "Global admin's flow"
   },
   "notes": [
-   "sent as operator in every role's turn"
+   "sent as global_admin in every role's turn"
   ]
  },
  "recordings": 2,

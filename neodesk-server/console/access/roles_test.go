@@ -101,7 +101,7 @@ func TestDBRoleSourceOverrides(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Built-in order first, names the server does not know after them.
-	want := []string{"device.view", "remote_target.view", "server.config", "metrics.view", "cdap.view", "chat.support", "chat.team", "made.up"}
+	want := []string{"device.view", "remote_target.view", "server.config", "metrics.view", "chat.support", "chat.team", "made.up"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("viewer with overrides:\n got  %v\n want %v", got, want)
 	}

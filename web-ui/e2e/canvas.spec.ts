@@ -1,6 +1,6 @@
 /**
- * Canvas tools, once per role: the flow builder (/cdap-studio, operator,
- * admin and super_admin only, DECISIONS R5) and Fleet tasks (/fleet,
+ * Canvas tools, once per role: the flow builder (/cdap-studio,
+ * cdap.command: admin, super_admin and global_admin) and Fleet tasks (/fleet,
  * org.manage_devices). Each page opens for exactly the roles the server
  * lets through, a hidden page's writes fail on the server too, the main
  * tasks work, and axe finds nothing in the page, its menus, sheets and
@@ -11,7 +11,7 @@ import { test, expect, expectNoAxeViolations } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
-const STUDIO_ROLES: Role[] = ['admin', 'super_admin', 'operator'];
+const STUDIO_ROLES: Role[] = ['admin', 'super_admin', 'global_admin'];
 
 async function boot(page: Page): Promise<{ permissions: string[]; superAdmin: boolean; csrf: string }> {
 	return page.evaluate(async () => {
@@ -56,7 +56,7 @@ for (const role of ROLES) {
 			]
 		});
 
-		test('flow builder: open for operator, admin and super admin; template, test run, save, delete', async ({
+		test('flow builder: open for admin, super admin and global admin; template, test run, save, delete', async ({
 			page
 		}) => {
 			await page.goto(`${UI}/cdap-studio`);

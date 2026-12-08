@@ -42,7 +42,8 @@
   },
   {
    "roles": [
-    "viewer"
+    "viewer",
+    "operator"
    ],
    "status": 403,
    "headers": {
@@ -68,14 +69,13 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Forbidden",
+     "error": "Permission denied: cdap.command",
      "success": false
     }
    }
   },
   {
    "roles": [
-    "operator",
     "admin"
    ],
    "status": 404,

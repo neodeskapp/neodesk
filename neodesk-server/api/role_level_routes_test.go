@@ -24,8 +24,6 @@ func TestRoleLevelRoutesAskAPermission(t *testing.T) {
 			{http.MethodPost, "/api/peers/PEERAAA1/wol", `{}`},
 			{http.MethodPost, "/api/peers/PEERAAA1/telemetry/command", `{"command":"collect.metrics"}`},
 			{http.MethodPost, "/api/peers/PEERAAA1/session-grant", `{}`},
-			{http.MethodGet, "/api/cdap/devices/PEERAAA1/video", ""},
-			{http.MethodGet, "/api/cdap/devices/PEERAAA1/audio", ""},
 			{http.MethodPost, "/api/mesh/devices/PEERAAA1/share", `{}`},
 		}},
 		// The management channel hands the agent any message (L388)

@@ -18,9 +18,10 @@
 //	PUT    /api/devices/{id}/fields        set and clear a device's values
 //
 // Reading needs device.view, setting values device.fields_edit. Defining
-// fields of the whole server needs a server-level role with
-// device.fields_edit; an organization's fields can also be defined by its
-// owners and admins with device.fields_edit. Restricted fields are left
+// fields, the server's and every organization's, needs device.fields_edit
+// together with an admin role or server.config, as Settings › Device
+// fields asks; organization owners outside that define none. Restricted
+// fields are left
 // out for accounts without device.fields_restricted, and an
 // organization's fields for accounts outside it, everywhere: a filter by
 // such a field is refused like one by a key that doesn't exist.
@@ -33,6 +34,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -107,10 +109,12 @@ func fillViewer(ctx context.Context, d *kit.Deps, v *devicefields.Viewer, user *
 	if user == nil {
 		return
 	}
-	if access.IsAdminRole(user.Role) && trusted {
-		v.AllOrgs, v.ManageServer = true, true
-	}
-	v.Orgs, v.ManagedOrgs = devicefields.Memberships(ctx, d.Store, user.ID, user.Username)
+	admin := access.IsAdminRole(user.Role) && trusted
+	// Defining fields widens what an account defines, not whose values it
+	// sees: every organization's fields for the admin roles only
+	v.ManageServer = v.Edit && (admin || has(auth.PermServerConfig))
+	v.AllOrgs = admin
+	v.Orgs, _ = devicefields.Memberships(ctx, d.Store, user.ID, user.Username)
 }
 
 // refuse answers an error (Refuse).
@@ -157,11 +161,10 @@ type fieldAnswer struct {
 
 type listAnswer struct {
 	Fields []fieldAnswer `json:"fields"`
-	// CanEdit sets values; CanManageServer defines the server's fields;
-	// ManagedOrgs are the organizations whose fields the account defines.
+	// CanEdit sets values; CanManageServer defines the server's fields and
+	// every organization's.
 	CanEdit         bool     `json:"can_edit"`
 	CanManageServer bool     `json:"can_manage_server"`
-	ManagedOrgs     []string `json:"managed_orgs"`
 	SeesRestricted  bool     `json:"sees_restricted"`
 	Limits          limits   `json:"limits"`
 	Types           []string `json:"types"`
@@ -202,18 +205,13 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	}
 	devicefields.SortFields(all)
 	out := listAnswer{
-		Fields: []fieldAnswer{}, CanEdit: v.Edit, CanManageServer: v.Manages(""), ManagedOrgs: []string{},
+		Fields: []fieldAnswer{}, CanEdit: v.Edit, CanManageServer: v.Manages(""),
 		SeesRestricted: v.Restricted, Types: devicefields.Types,
 		Limits: limits{devicefields.MaxFields, devicefields.MaxKey, devicefields.MaxLabel, devicefields.MaxHelp,
 			devicefields.MaxText, devicefields.MaxValue, devicefields.MaxChoices, devicefields.MaxConditions},
 	}
 	for _, f := range shown(all, v) {
 		out.Fields = append(out.Fields, fieldAnswer{Field: f, CanManage: v.Manages(f.OrgID)})
-	}
-	if v.Edit && !v.ManageServer {
-		for org := range v.ManagedOrgs {
-			out.ManagedOrgs = append(out.ManagedOrgs, org)
-		}
 	}
 	kit.OK(w, r, out)
 }

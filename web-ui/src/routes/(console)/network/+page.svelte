@@ -1,5 +1,6 @@
 <!--
-  Network monitoring (/network): hosts and ports the server checks. The
+  Network monitoring (/network, metrics.view): hosts and ports the server
+  checks. The
   table lists the targets; a click anywhere on a row opens its check
   history. Check now (device.connect) runs one check; adding, editing and
   deleting (server.config) happen in a side sheet and a confirmation.
@@ -47,6 +48,7 @@
 	} from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { reloadWhileShown } from '#lib/state/live.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -74,6 +76,7 @@
 	import HistorySheet from './HistorySheet.svelte';
 	import TargetSheet from './TargetSheet.svelte';
 
+	const allowed = can('metrics.view');
 	const canManage = can('server.config');
 	const canCheck = can('device.connect');
 
@@ -142,6 +145,7 @@
 	}
 
 	$effect(() => {
+		if (!allowed) return;
 		untrack(() => {
 			void loadTargets();
 			void loadMonitor();
@@ -151,11 +155,12 @@
 		};
 	});
 	const refresh = () => {
+		if (!allowed) return;
 		void loadTargets();
 		void loadMonitor();
 	};
 	// Others add and change targets: the list loads again every 30 s while on screen
-	$effect(() => reloadWhileShown(refresh));
+	$effect(() => (allowed ? reloadWhileShown(refresh) : undefined));
 
 	/* ── Search ── */
 
@@ -367,149 +372,153 @@
 		{/if}
 	</MenuButton>{/snippet}
 
-<div class="page page-wide network-page">
-	<div class="page-head">
-		<h1>{t('nav.network')}</h1>
-		<p class="page-description">{t('network.page_description')}</p>
-		{#if canManage}
-			<div class="page-actions">
-				<Button variant="primary" icon={ICONS.add} onclick={() => (sheet = { target: null })}
-					>{t('network.add_target')}</Button
-				>
-			</div>
-		{/if}
-	</div>
-	<ReadOnlyHint writes={['server.config']} />
-
-	<div class="page-cols">
-		<section class="section page-main" aria-label={t('network.targets')}>
-			{#if showToolbar}
-				<Toolbar>
-					{#snippet search()}<SearchField
-							label={t('network.search_label')}
-							bind:value={searchInput}
-						/>{/snippet}
-					<!-- Next to the search, not alone at the far end of the line -->
-					<Button icon={ICONS.refresh} busy={loading && loaded} onclick={refresh}
-						>{t('actions.refresh')}</Button
+{#if !allowed}
+	<NoAccess />
+{:else}
+	<div class="page page-wide network-page">
+		<div class="page-head">
+			<h1>{t('nav.network')}</h1>
+			<p class="page-description">{t('network.page_description')}</p>
+			{#if canManage}
+				<div class="page-actions">
+					<Button variant="primary" icon={ICONS.add} onclick={() => (sheet = { target: null })}
+						>{t('network.add_target')}</Button
 					>
-				</Toolbar>
-			{/if}
-			<div class="count" aria-live="polite">
-				{#if counted && counted.text}<CountLine text={counted.text} values={counted.values} />{/if}
-			</div>
-
-			<div class="network-table">
-				<Table
-					rows={shown}
-					{columns}
-					key={(x) => x.id}
-					label={t('network.targets')}
-					onrowclick={(x) => (historyFor = x)}
-					loading={!loaded}
-					loadingText={t('network.loading')}
-					error={loadError !== null ? `${t('network.load_failed')} ${loadError}` : null}
-					onretry={() => void loadTargets()}
-					emptyText={targets.length
-						? t('network.no_match')
-						: canManage
-							? t('network.empty_manage')
-							: t('network.empty')}
-				/>
-			</div>
-			{#if canCheck}
-				<p class="tools-note">{noteBefore}<a href={link('/toolkit')}>{t('nav.toolkit')}</a>{noteAfter}</p>
-			{/if}
-		</section>
-
-		<aside class="page-side" aria-label={t('network.side_label')}>
-			<!-- Whether the server checks on its own -->
-			<section class="section" aria-labelledby="monitor-title">
-				<h2 id="monitor-title">{t('network.monitor_title')}</h2>
-				<div class="monitor-bar">
-					{#if monitorError !== null}
-						<Status tone="danger" label={t('network.monitor_unknown', { reason: monitorError })} />
-					{:else if running === null}
-						<Status tone="waiting" label={t('network.monitor_loading')} />
-					{:else}
-						<Status
-							tone={running ? 'good' : 'neutral'}
-							label={running ? t('network.monitor_on') : t('network.monitor_off')}
-						/>
-						{#if canManage}
-							<Button
-								size="sm"
-								icon={running ? ICONS.stop : ICONS.start}
-								busy={toggling}
-								onclick={() => void toggleMonitor()}
-								>{running ? t('network.monitor_stop') : t('network.monitor_start')}</Button
-							>
-						{/if}
-					{/if}
-					<FormStatus message={monitorMessage} tone={monitorTone} />
 				</div>
+			{/if}
+		</div>
+		<ReadOnlyHint writes={['server.config']} />
+
+		<div class="page-cols">
+			<section class="section page-main" aria-label={t('network.targets')}>
+				{#if showToolbar}
+					<Toolbar>
+						{#snippet search()}<SearchField
+								label={t('network.search_label')}
+								bind:value={searchInput}
+							/>{/snippet}
+						<!-- Next to the search, not alone at the far end of the line -->
+						<Button icon={ICONS.refresh} busy={loading && loaded} onclick={refresh}
+							>{t('actions.refresh')}</Button
+						>
+					</Toolbar>
+				{/if}
+				<div class="count" aria-live="polite">
+					{#if counted && counted.text}<CountLine text={counted.text} values={counted.values} />{/if}
+				</div>
+
+				<div class="network-table">
+					<Table
+						rows={shown}
+						{columns}
+						key={(x) => x.id}
+						label={t('network.targets')}
+						onrowclick={(x) => (historyFor = x)}
+						loading={!loaded}
+						loadingText={t('network.loading')}
+						error={loadError !== null ? `${t('network.load_failed')} ${loadError}` : null}
+						onretry={() => void loadTargets()}
+						emptyText={targets.length
+							? t('network.no_match')
+							: canManage
+								? t('network.empty_manage')
+								: t('network.empty')}
+					/>
+				</div>
+				{#if canCheck}
+					<p class="tools-note">{noteBefore}<a href={link('/toolkit')}>{t('nav.toolkit')}</a>{noteAfter}</p>
+				{/if}
 			</section>
 
-			{#if loaded && loadError === null && targets.length}
-				<!-- Response times of one target from its check history -->
-				<section class="section" aria-labelledby="rtt-title">
-					<h2 id="rtt-title">{t('network.rtt_title')}</h2>
-					<Field label={t('network.rtt_target')}>
-						{#snippet children(f)}
-							<Select
-								{...f}
-								options={targets.map((x) => ({ value: x.id, label: x.name }))}
-								bind:value={
-									() => rttId ?? '',
-									(v) => {
-										rttId = v;
-										rtt = null;
-										void loadRtt();
-									}
-								}
+			<aside class="page-side" aria-label={t('network.side_label')}>
+				<!-- Whether the server checks on its own -->
+				<section class="section" aria-labelledby="monitor-title">
+					<h2 id="monitor-title">{t('network.monitor_title')}</h2>
+					<div class="monitor-bar">
+						{#if monitorError !== null}
+							<Status tone="danger" label={t('network.monitor_unknown', { reason: monitorError })} />
+						{:else if running === null}
+							<Status tone="waiting" label={t('network.monitor_loading')} />
+						{:else}
+							<Status
+								tone={running ? 'good' : 'neutral'}
+								label={running ? t('network.monitor_on') : t('network.monitor_off')}
 							/>
-						{/snippet}
-					</Field>
-					{#if rttState === 'error'}
-						<States
-							kind="error"
-							message={`${t('network.history_failed')} ${rttError}`}
-							onretry={() => void loadRtt()}
-						/>
-					{:else if rttState === 'loading' || !rttId}
-						<States kind="loading" message={t('network.loading_history')} />
-					{:else if !rtt}
-						<States message={t('network.no_history_yet')} />
-					{:else if rtt.min === null}
-						<!-- Nothing to draw: say so instead of an empty plot -->
-						<States
-							message={t(checksKey('network.rtt_summary_none', rtt.values.length), {
-								count: formatNumber(rtt.values.length),
-								since: rttSince
-							})}
-						/>
-					{:else}
-						<Chart
-							kind="line"
-							label={t('network.rtt_label', { name: rttTarget?.name ?? '' })}
-							summary={t(checksKey('network.rtt_summary', rtt.values.length), {
-								count: formatNumber(rtt.values.length),
-								since: rttSince,
-								down: formatNumber(rtt.down),
-								min: formatNumber(rtt.min),
-								max: formatNumber(rtt.max ?? rtt.min)
-							})}
-							labels={rtt.dates.map((d) => timeLabel(d, rtt?.withDay ?? false))}
-							series={[{ name: t('network.col_response'), values: rtt.values }]}
-							format={(n: number) => formatMilliseconds(n)}
-							xHeading={t('network.history_time')}
-						/>
-					{/if}
+							{#if canManage}
+								<Button
+									size="sm"
+									icon={running ? ICONS.stop : ICONS.start}
+									busy={toggling}
+									onclick={() => void toggleMonitor()}
+									>{running ? t('network.monitor_stop') : t('network.monitor_start')}</Button
+								>
+							{/if}
+						{/if}
+						<FormStatus message={monitorMessage} tone={monitorTone} />
+					</div>
 				</section>
-			{/if}
-		</aside>
+
+				{#if loaded && loadError === null && targets.length}
+					<!-- Response times of one target from its check history -->
+					<section class="section" aria-labelledby="rtt-title">
+						<h2 id="rtt-title">{t('network.rtt_title')}</h2>
+						<Field label={t('network.rtt_target')}>
+							{#snippet children(f)}
+								<Select
+									{...f}
+									options={targets.map((x) => ({ value: x.id, label: x.name }))}
+									bind:value={
+										() => rttId ?? '',
+										(v) => {
+											rttId = v;
+											rtt = null;
+											void loadRtt();
+										}
+									}
+								/>
+							{/snippet}
+						</Field>
+						{#if rttState === 'error'}
+							<States
+								kind="error"
+								message={`${t('network.history_failed')} ${rttError}`}
+								onretry={() => void loadRtt()}
+							/>
+						{:else if rttState === 'loading' || !rttId}
+							<States kind="loading" message={t('network.loading_history')} />
+						{:else if !rtt}
+							<States message={t('network.no_history_yet')} />
+						{:else if rtt.min === null}
+							<!-- Nothing to draw: say so instead of an empty plot -->
+							<States
+								message={t(checksKey('network.rtt_summary_none', rtt.values.length), {
+									count: formatNumber(rtt.values.length),
+									since: rttSince
+								})}
+							/>
+						{:else}
+							<Chart
+								kind="line"
+								label={t('network.rtt_label', { name: rttTarget?.name ?? '' })}
+								summary={t(checksKey('network.rtt_summary', rtt.values.length), {
+									count: formatNumber(rtt.values.length),
+									since: rttSince,
+									down: formatNumber(rtt.down),
+									min: formatNumber(rtt.min),
+									max: formatNumber(rtt.max ?? rtt.min)
+								})}
+								labels={rtt.dates.map((d) => timeLabel(d, rtt?.withDay ?? false))}
+								series={[{ name: t('network.col_response'), values: rtt.values }]}
+								format={(n: number) => formatMilliseconds(n)}
+								xHeading={t('network.history_time')}
+							/>
+						{/if}
+					</section>
+				{/if}
+			</aside>
+		</div>
 	</div>
-</div>
+{/if}
 
 {#if sheet}
 	<TargetSheet

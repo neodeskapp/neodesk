@@ -11,6 +11,7 @@ import {
 	hashTab,
 	parseTab,
 	tabAllowed,
+	anyTabAllowed,
 	tabDescKey,
 	placeHref,
 	placeOfId,
@@ -40,14 +41,40 @@ describe('settings tabs in the URL', () => {
 			'sso',
 			'time'
 		]);
-		for (const tab of TABS) expect(tabAllowed(tab, true)).toBe(true);
-		expect(tabAllowed('general', false)).toBe(true);
-		expect(tabAllowed('branding', false)).toBe(true);
-		expect(tabAllowed('brand', false)).toBe(true);
-		expect(tabAllowed('auth', false)).toBe(false);
-		expect(tabAllowed('email', false)).toBe(false);
-		expect(tabAllowed('time', false)).toBe(false);
-		expect(tabAllowed('integrations', false)).toBe(false);
+		const only =
+			(...permissions: string[]) =>
+			(p: string) =>
+				permissions.includes(p);
+		for (const tab of TABS) expect(tabAllowed(tab, { can: () => true, admin: true })).toBe(true);
+		for (const tab of TABS.filter((x) => x !== 'device-fields'))
+			expect(tabAllowed(tab, { can: only('server.config') })).toBe(true);
+		// The default technician and viewer get no tab, the guest issuer neither
+		const technician = only(
+			'device.view',
+			'device.connect',
+			'device.edit',
+			'device.fields_edit',
+			'billing.reports'
+		);
+		const viewer = only('device.view', 'audit.view', 'metrics.view', 'chat.support', 'chat.team');
+		for (const can of [technician, viewer, only('device.view', 'guest.create')]) {
+			for (const tab of TABS) expect(tabAllowed(tab, { can })).toBe(false);
+			expect(anyTabAllowed({ can })).toBe(false);
+		}
+		// General shows the server information to the admin roles
+		expect(tabAllowed('general', { can: only(), admin: true })).toBe(true);
+		expect(tabAllowed('auth', { can: only(), admin: true })).toBe(false);
+		// Appearance and Branding with branding.edit, Recordings with recording.manage
+		for (const tab of ['branding', 'brand'] as const)
+			expect(tabAllowed(tab, { can: only('branding.edit') })).toBe(true);
+		expect(tabAllowed('recordings', { can: only('recording.manage') })).toBe(true);
+		expect(tabAllowed('general', { can: only('branding.edit', 'recording.manage') })).toBe(false);
+		// Defining device fields: device.fields_edit with an admin role or server.config
+		expect(tabAllowed('device-fields', { can: only('device.fields_edit'), admin: true })).toBe(true);
+		expect(tabAllowed('device-fields', { can: only('device.fields_edit', 'server.config') })).toBe(true);
+		expect(tabAllowed('device-fields', { can: only('device.fields_edit') })).toBe(false);
+		expect(tabAllowed('device-fields', { can: only('server.config'), admin: true })).toBe(false);
+		expect(anyTabAllowed({ can: only(), admin: true })).toBe(true);
 	});
 
 	test('General has no ?tab=, the others keep the old names', () => {
@@ -182,9 +209,11 @@ describe('settings search', () => {
 	});
 
 	test('people without server.config do not find what they cannot see', () => {
-		expect(searchSettings('server', { t, can: viewer, current: 'general' }, ROWS).map((h) => h.id)).toEqual([
-			'go-server-version'
-		]);
+		// An admin role reads the server information on General, a viewer no tab at all
+		expect(
+			searchSettings('server', { t, can: viewer, admin: true, current: 'general' }, ROWS).map((h) => h.id)
+		).toEqual(['go-server-version']);
+		expect(searchSettings('server', { t, can: viewer, current: 'general' }, ROWS)).toEqual([]);
 		expect(visibleRows(viewer, ROWS).some((r) => r[5] !== '')).toBe(false);
 	});
 

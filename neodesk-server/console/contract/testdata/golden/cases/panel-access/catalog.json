@@ -44,7 +44,8 @@
   {
    "roles": [
     "guest_issuer",
-    "viewer"
+    "viewer",
+    "operator"
    ],
    "status": 403,
    "headers": {
@@ -77,7 +78,6 @@
   },
   {
    "roles": [
-    "operator",
     "global_admin",
     "server_admin",
     "super_admin",
@@ -317,7 +317,7 @@
         "group": "operations",
         "key": "network",
         "label": "Network",
-        "readPermission": "device.view",
+        "readPermission": "metrics.view",
         "writePermission": "server.config"
        },
        {

@@ -137,7 +137,10 @@ func TestStartRefusesAWiderPanelAccess(t *testing.T) {
 // the users section at write, A274.)
 func TestStartRefusesAWiderDeviceScope(t *testing.T) {
 	w, _ := newWorld(t, options{
-		roles: routetest.Overrides{"operator": {"user.impersonate": true, "user.edit": true}},
+		// The viewer's audit.view and metrics.view too: the technician role
+		// lacks them since it got the support pages only, and the operator
+		// here stands for an admin limited to some devices
+		roles: routetest.Overrides{"operator": {"user.impersonate": true, "user.edit": true, "audit.view": true, "metrics.view": true}},
 		env:   map[string]string{"DEVICE_SCOPE_DEFAULT": "restricted"},
 	})
 	exec(t, w, `INSERT INTO user_peer_grants (user_id, peer_id) VALUES (?, '100100100')`, idOperator)

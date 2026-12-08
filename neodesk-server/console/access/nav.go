@@ -11,11 +11,13 @@ import "strings"
 type navRule int
 
 const (
-	navAlways      navRule = iota // every signed-in account
-	navPermission                 // one of the page's permissions
-	navAdminRole                  // the four admin roles
-	navRoleOrSuper                // the page's role, or a super admin
-	navSuperAdmin                 // super admins
+	navAlways                  navRule = iota // every signed-in account
+	navPermission                             // one of the page's permissions
+	navAdminRole                              // the four admin roles
+	navRoleOrSuper                            // the page's role, or a super admin
+	navSuperAdmin                             // super admins
+	navPermissionOrAdmin                      // one of the page's permissions, or an admin role
+	navAdminOrConfigPermission                // an admin role or server.config, with one of the page's permissions
 )
 
 // NavPage is one page of the navigation.
@@ -56,6 +58,18 @@ func withRule(rule navRule) func(*NavPage) {
 	return func(p *NavPage) { p.rule = rule }
 }
 
+// withPermissionOrAdminRole lets the four admin roles in besides the
+// accounts with one of the permissions.
+func withPermissionOrAdminRole(permissions ...string) func(*NavPage) {
+	return func(p *NavPage) { p.rule, p.permissions = navPermissionOrAdmin, permissions }
+}
+
+// withAdminOrConfigAndPermission lets in the accounts that have one of the
+// permissions and an admin role or server.config.
+func withAdminOrConfigAndPermission(permissions ...string) func(*NavPage) {
+	return func(p *NavPage) { p.rule, p.permissions = navAdminOrConfigPermission, permissions }
+}
+
 func withRole(role string) func(*NavPage) {
 	return func(p *NavPage) { p.rule, p.role = navRoleOrSuper, role }
 }
@@ -85,13 +99,16 @@ var NavSections = []NavSection{
 		navPage("dashboard", "home dashboard start", "/", "nav.dashboard", withRule(navAlways), core),
 		navPage("devices", "computers peers machines connect", "/devices", "folders.all_devices", withPermission("device.view"), core),
 		navPage("registrations", "enrollment approve new device registration pending", "/registrations", "nav.registrations", withPermission("enrollment.approve"), core, countID("reg-sidebar-badge")),
-		// Every way a computer gets in, as tabs; the tabs ask their own
-		// permissions, so the page is for every account (Manual setup is)
-		navPage("devices-add", "add computers install join invite install links client setup keys device tokens pairing codes support agents", "/devices/add", "nav.devices_add", withRule(navAlways), core,
+		// Every way a computer gets in, as tabs, for the accounts that let
+		// computers join: each tab asks its own permission, Manual setup
+		// either of the two
+		navPage("devices-add", "add computers install join invite install links client setup keys device tokens pairing codes support agents", "/devices/add", "nav.devices_add", withPermission("enrollment.approve", "enrollment.manage"), core,
 			func(p *NavPage) { p.AlsoActiveFor = []string{"keys", "tokens", "pairing", "agents", "generator"} }),
 		navPage("remote", "web client browser remote control sessions", "/remote/sessions", "nav.remote", withPermission("device.connect"), core),
-		navPage("inventory", "hardware software", "/inventory", "nav.inventory", withPermission("device.view")),
-		navPage("network", "ping monitor latency targets", "/network", "nav.network", withPermission("device.view")),
+		// Monitoring: the inventory list and the network targets ask
+		// metrics.view (routes/inventory, routes/network)
+		navPage("inventory", "hardware software", "/inventory", "nav.inventory", withPermission("metrics.view")),
+		navPage("network", "ping monitor latency targets", "/network", "nav.network", withPermission("metrics.view")),
 		// Sites are per organization, so every account that sees devices
 		// reads its organizations' sites (routes/sites)
 		navPage("sites", "sites offices locations relay nodes networks", "/sites", "nav.sites", withPermission("device.view")),
@@ -142,22 +159,27 @@ var NavSections = []NavSection{
 		navPage("server-attestation", "server attestation capacity benchmark load test badge", "/server-attestation", "nav.server_attestation", withPermission("server.attestation")),
 	}},
 	{ID: "settings", Label: "nav.settings", Icon: "settings", Pages: []NavPage{
-		navPage("settings:general", "settings relay address public endpoints connection strategy", "/settings", "settings.tab_general", withRule(navAlways), core, inGroup(groupConsole)),
+		// General shows the server information to the admin roles and the
+		// settings to server.config; Appearance and Branding are read-only
+		// without branding.edit (web-ui lib/settings/tabs.ts, tabAllowed)
+		navPage("settings:general", "settings relay address public endpoints connection strategy", "/settings", "settings.tab_general", withPermissionOrAdminRole("server.config"), core, inGroup(groupConsole)),
 		navPage("settings:auth", "sign-in authentication 2fa two-factor require client sessions", "/settings?tab=auth", "settings.tab_auth", withPermission("server.config"), core, inGroup(groupConsole)),
 		navPage("settings:ldap", "ldap active directory directory sign-in", "/settings?tab=ldap", "settings.ldap_title", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:sso", "sso oidc oauth openid single sign-on", "/settings?tab=sso", "settings.oidc_title", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:joining", "join joining enrollment approval visibility availability history", "/settings?tab=joining", "settings.enrollment_title", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:branding", "appearance theme colours colors fonts dark mode", "/settings?tab=branding", "settings.tab_branding", withRule(navAlways), inGroup(groupConsole)),
-		navPage("settings:brand", "branding brand logo name sign-in page download page client app white label", "/settings?tab=brand", "settings.tab_brand", withRule(navAlways), inGroup(groupConsole)),
+		navPage("settings:branding", "appearance theme colours colors fonts dark mode", "/settings?tab=branding", "settings.tab_branding", withPermission("server.config", "branding.edit"), inGroup(groupConsole)),
+		navPage("settings:brand", "branding brand logo name sign-in page download page client app white label", "/settings?tab=brand", "settings.tab_brand", withPermission("server.config", "branding.edit"), inGroup(groupConsole)),
 		navPage("settings:email", "email smtp mail", "/settings?tab=email", "settings.tab_email", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:time", "time zone timezone ntp clock", "/settings?tab=time", "settings.tab_time", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:meshcentral", "meshcentral mesh meshagent", "/settings?tab=meshcentral", "nav.meshcentral", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:quicksupport", "quick support feedback form questions survey", "/settings?tab=quicksupport", "settings.tab_quicksupport", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:recordings", "recordings recording storage s3 retention encryption rules", "/settings?tab=recordings", "recordings.title", withPermission("server.config", "recording.manage"), inGroup(groupConsole)),
 		navPage("settings:integrations", "integrations webhooks notification channels slack teams discord ntfy gotify pushover events", "/settings?tab=integrations", "integrations.title", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:device-fields", "device fields custom fields customer contract warranty asset inventory tags", "/settings?tab=device-fields", "customfields.tab_title", withPermission("device.fields_edit"), inGroup(groupConsole)),
+		// Defining fields needs device.fields_edit with an admin role or
+		// server.config (routes/devicefields, fillViewer)
+		navPage("settings:device-fields", "device fields custom fields customer contract warranty asset inventory tags", "/settings?tab=device-fields", "customfields.tab_title", withAdminOrConfigAndPermission("device.fields_edit"), inGroup(groupConsole)),
 		navPage("languages", "languages translations i18n", "/languages", "nav.languages", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("cdap-studio", "sdk studio flows widgets", "/cdap-studio", "nav.sdk_studio", withRole("operator"), inGroup(groupDeveloper)),
+		navPage("cdap-studio", "sdk studio flows widgets", "/cdap-studio", "nav.sdk_studio", withPermission("cdap.command"), inGroup(groupDeveloper)),
 	}},
 }
 
@@ -210,18 +232,26 @@ func (p NavPage) visible(in NavInput) bool {
 	case navAlways:
 		return true
 	case navPermission:
-		for _, permission := range p.permissions {
-			if in.Can != nil && in.Can(permission) {
-				return true
-			}
-		}
-		return false
+		return p.anyPermission(in)
+	case navPermissionOrAdmin:
+		return IsAdminRole(in.Role) || p.anyPermission(in)
+	case navAdminOrConfigPermission:
+		return (IsAdminRole(in.Role) || in.Can != nil && in.Can("server.config")) && p.anyPermission(in)
 	case navAdminRole:
 		return IsAdminRole(in.Role)
 	case navRoleOrSuper:
 		return in.Role == p.role || IsSuperAdminRole(in.Role)
 	case navSuperAdmin:
 		return in.IsSuperAdmin
+	}
+	return false
+}
+
+func (p NavPage) anyPermission(in NavInput) bool {
+	for _, permission := range p.permissions {
+		if in.Can != nil && in.Can(permission) {
+			return true
+		}
 	}
 	return false
 }

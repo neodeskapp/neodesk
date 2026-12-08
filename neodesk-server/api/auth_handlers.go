@@ -320,6 +320,33 @@ func (s *Server) requireOrgMembership(paramName string, handler http.HandlerFunc
 // address book (DECISIONS A169), not the members, invitations, devices,
 // settings, stored passwords or policies, whatever organization role it
 // has stored. Server accounts pass on to handler.
+// orgSignInOr lets an organization sign-in through to the handler (which
+// keeps it to its own organization) and asks any other caller the
+// permission, as the console's route for the same data does.
+func (s *Server) orgSignInOr(perm string, handler http.HandlerFunc) http.HandlerFunc {
+	checked := s.requirePermission(perm, handler)
+	return func(w http.ResponseWriter, r *http.Request) {
+		if getRoleFromCtx(r) == orgTokenRole {
+			handler(w, r)
+			return
+		}
+		checked(w, r)
+	}
+}
+
+// requireAdminRole lets the four admin roles through, as the console's
+// RequireAdmin does: super admins, administrators, server admins and
+// global admins.
+func (s *Server) requireAdminRole(handler http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !auth.IsServerLevel(getRoleFromCtx(r)) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "Insufficient permissions"})
+			return
+		}
+		handler(w, r)
+	}
+}
+
 func refuseOrgSignIn(handler http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if getRoleFromCtx(r) == orgTokenRole {

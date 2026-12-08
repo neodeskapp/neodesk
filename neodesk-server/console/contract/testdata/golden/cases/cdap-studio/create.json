@@ -204,7 +204,7 @@
    "roles": [
     "guest_issuer",
     "viewer",
-    "global_admin",
+    "operator",
     "server_admin"
    ],
    "status": 403,
@@ -231,14 +231,14 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Forbidden",
+     "error": "Permission denied: cdap.command",
      "success": false
     }
    }
   },
   {
    "roles": [
-    "operator",
+    "global_admin",
     "super_admin",
     "admin"
    ],

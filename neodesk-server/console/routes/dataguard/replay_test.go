@@ -2,6 +2,7 @@ package dataguard_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"strings"
 	"testing"
 
@@ -25,6 +26,9 @@ import (
 // refuses now (DG6) are listed in policyFixes (fixed_test.go) with the
 // steps the other bug fixes change.
 func TestNodeAnswers(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := replay.NewWorld(t, db, nil)
 		guarded := 0

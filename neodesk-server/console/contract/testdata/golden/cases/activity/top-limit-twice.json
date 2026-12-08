@@ -49,7 +49,8 @@
   },
   {
    "roles": [
-    "guest_issuer"
+    "guest_issuer",
+    "operator"
    ],
    "status": 403,
    "headers": {
@@ -89,7 +90,6 @@
   {
    "roles": [
     "viewer",
-    "operator",
     "global_admin",
     "server_admin",
     "super_admin",

@@ -3,6 +3,7 @@ package panelaccess_test
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"strings"
 	"testing"
 
@@ -91,6 +92,9 @@ func eachDB(t *testing.T, fn func(t *testing.T, w *routetest.World)) {
 }
 
 func TestCatalogAndEffective(t *testing.T) {
+	// The operator here stands for an account that reads Users, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view")
 	eachDB(t, func(t *testing.T, w *routetest.World) {
 		catalog, err := json.Marshal(access.GetCatalog())
 		if err != nil {

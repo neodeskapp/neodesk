@@ -62,10 +62,14 @@ func TestNodeAnswers(t *testing.T) {
 		if err := os.WriteFile(keyFile, []byte(testPublicKey+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		w := replay.NewWorld(t, db, func(cfg *config.Config) {
+		// The old toml generator was for every signed-in account in Node; it
+		// is Manual setup's now, for enrollment.approve or
+		// enrollment.manage. The recording's viewer is given
+		// enrollment.approve, so that its steps still reach the generator
+		w := replay.NewWorldWithRoles(t, db, func(cfg *config.Config) {
 			cfg.APIURL = "http://desk.example.test:21114/api"
 			cfg.PubKeyPath = keyFile
-		})
+		}, replay.RoleOverrides{"viewer": {"enrollment.approve": true}})
 		deps := w.Server.Deps()
 		for _, row := range [][2]string{{"agentBgType", "color"}, {"agentBgColor", "#102030"}, {"agentShowPoweredBy", "false"}, {"appName", "Panel Name"}} {
 			if _, err := db.Exec(context.Background(), "INSERT INTO branding_config (key, value) VALUES (?, ?)", row[0], row[1]); err != nil {
@@ -100,6 +104,12 @@ func TestNodeAnswers(t *testing.T) {
 		}
 		if steps < 40 {
 			t.Errorf("only %d steps replayed", steps)
+		}
+		// Without one of the two, the generator answers nothing
+		for _, r := range []replay.Request{{Role: "operator", Method: "GET", Path: "/api/generator/config"}, {Role: "operator", Method: "POST", Path: "/api/generator/generate-config", Body: replay.Text(`{}`)}} {
+			if got := w.Do(r); got.Status != 403 {
+				t.Errorf("%s %s as a technician: %d %s, want 403", r.Method, r.Path, got.Status, got.Body)
+			}
 		}
 		if failed > 25 {
 			t.Errorf("%d more steps differ", failed-25)

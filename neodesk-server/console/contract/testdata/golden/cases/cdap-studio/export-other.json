@@ -45,10 +45,10 @@
    "roles": [
     "guest_issuer",
     "viewer",
-    "global_admin",
+    "operator",
     "server_admin"
    ],
-   "status": 404,
+   "status": 403,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
@@ -75,19 +75,19 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Flow not found",
+     "error": "Permission denied: cdap.command",
      "success": false
     }
    }
   },
   {
    "roles": [
-    "operator"
+    "global_admin"
    ],
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"Operator_s_flow.bdflow\"",
+    "content-disposition": "attachment; filename=\"Global_admin_s_flow.bdflow\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -120,7 +120,7 @@
     "json": {
      "description": "seen by another account",
      "exportedAt": "<volatile>",
-     "exportedBy": "e2e_operator",
+     "exportedBy": "e2e_global_admin",
      "flow": {
       "nodes": [
        {
@@ -131,7 +131,7 @@
       "wires": []
      },
      "format": "bdflow",
-     "name": "Operator's flow",
+     "name": "Global admin's flow",
      "version": "1.0"
     }
    }
@@ -143,7 +143,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"Operator_s_flow.bdflow\"",
+    "content-disposition": "attachment; filename=\"Global_admin_s_flow.bdflow\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -187,7 +187,7 @@
       "wires": []
      },
      "format": "bdflow",
-     "name": "Operator's flow",
+     "name": "Global admin's flow",
      "version": "1.0"
     }
    }
@@ -199,7 +199,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"Operator_s_flow.bdflow\"",
+    "content-disposition": "attachment; filename=\"Global_admin_s_flow.bdflow\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -243,7 +243,7 @@
       "wires": []
      },
      "format": "bdflow",
-     "name": "Operator's flow",
+     "name": "Global admin's flow",
      "version": "1.0"
     }
    }

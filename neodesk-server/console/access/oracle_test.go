@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"io"
 	"os"
 	"path/filepath"
@@ -186,6 +187,12 @@ func TestOracleRoleHasPermission(t *testing.T) {
 		}
 		for i, permission := range v.Permissions {
 			want := v.Rows[role][i] == '1'
+			if noderoles.IsRemoved(role, permission) {
+				if !want {
+					t.Errorf("noderoles removes %s from %s, which Node's role did not have", permission, role)
+				}
+				want = false
+			}
 			// Node's chat.access is Support chat and Team chat since A242
 			for _, now := range auth.ExpandLegacy(permission) {
 				if got := RoleHasPermission(role, now); got != want {
@@ -391,6 +398,7 @@ func TestOracleGuard(t *testing.T) {
 }
 
 func TestOracleRequestHasPermission(t *testing.T) {
+	noderoles.Use(t)
 	var v struct {
 		Roles           []*string `json:"roles"`
 		Sections        []*string `json:"sections"`
@@ -974,6 +982,7 @@ func catalogKeys() []string {
 }
 
 func TestOracleBootstrap(t *testing.T) {
+	noderoles.Use(t)
 	var v struct {
 		Cases []struct {
 			Role      string           `json:"role"`

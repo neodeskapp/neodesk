@@ -223,7 +223,7 @@ describe('overview per permission', () => {
 	// The Companion and the server key moved under Devices, Add computers
 	// (?tab=companion, ?tab=manual); each link shows to those who get its tab
 	test('links to the Companion and the server key lead to their Add computers tabs, for those who get the tab', async () => {
-		as([], ['dashboard', 'devices-add']);
+		as(['enrollment.approve'], ['dashboard', 'devices-add']);
 		session.user = { id: 1, username: 'ada', role: 'admin' } as typeof session.user;
 		render(Page, early());
 		await settle();
@@ -237,11 +237,12 @@ describe('overview per permission', () => {
 		);
 		cleanup();
 
-		// The Companion tab is for the admin roles, manual setup for every account
+		// Without enrollment permissions (and not an admin), neither Add computers link shows
+		as(['device.view', 'device.connect'], ['dashboard']);
 		session.user = { id: 2, username: 'otto', role: 'operator' } as typeof session.user;
 		render(Page, early());
 		await settle();
-		expect(screen.getByRole('link', { name: 'dashboard.open_keys' })).toBeInTheDocument();
+		expect(screen.queryByRole('link', { name: 'dashboard.open_keys' })).toBeNull();
 		expect(screen.queryByRole('link', { name: /dashboard\.open_companion/ })).toBeNull();
 	});
 });

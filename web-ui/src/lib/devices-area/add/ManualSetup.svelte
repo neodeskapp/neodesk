@@ -33,6 +33,7 @@
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
+	import { isAdminRole } from '#lib/rules/access.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import ConnectionDiagram from '#lib/ui/ConnectionDiagram.svelte';
@@ -145,6 +146,10 @@
 	let fullKey = $state<string | null>(null);
 	let showingKey = $state(false);
 	const canSeeKey = $derived(session.isSuperAdmin);
+	// The shortened key, as GET /api/keys/server-info gives it: server.config or an admin role
+	const canSeeScripts = $derived(
+		can('server.config') || isAdminRole(session.user?.role) || session.isSuperAdmin
+	);
 
 	async function loadApiKey(): Promise<void> {
 		apiKeyLoaded = true;
@@ -231,33 +236,40 @@
 					</dl>
 
 					<!-- Only scripts that call the server API use it -->
-					<Disclosure title={t('keys.scripts_title')} level={3} class="keys-scripts" bind:open={scriptsOpen}>
-						<dl class="facts keys-facts">
-							<dt>{t('keys.server_api_key')}</dt>
-							<dd>
-								{#if fullKey !== null}
-									<ValueField value={fullKey} label={t('keys.server_api_key')} />
-								{:else}
-									<span class="mono api-key">{apiKey || '…'}</span>
-								{/if}
-								{#if canSeeKey && apiKey && apiKey !== NO_API_KEY}
-									<Button size="sm" class="show-api-key" busy={showingKey} onclick={toggleFullKey}
+					{#if canSeeScripts}
+						<Disclosure
+							title={t('keys.scripts_title')}
+							level={3}
+							class="keys-scripts"
+							bind:open={scriptsOpen}
+						>
+							<dl class="facts keys-facts">
+								<dt>{t('keys.server_api_key')}</dt>
+								<dd>
+									{#if fullKey !== null}
+										<ValueField value={fullKey} label={t('keys.server_api_key')} />
+									{:else}
+										<span class="mono api-key">{apiKey || '…'}</span>
+									{/if}
+									{#if canSeeKey && apiKey && apiKey !== NO_API_KEY}
+										<Button size="sm" class="show-api-key" busy={showingKey} onclick={toggleFullKey}
+											>{fullKey !== null
+												? tf('keys.hide_api_key', 'Hide key')
+												: tf('keys.show_api_key', 'Show whole key')}</Button
+										>
+									{/if}
+									<span class="fact-hint"
 										>{fullKey !== null
-											? tf('keys.hide_api_key', 'Hide key')
-											: tf('keys.show_api_key', 'Show whole key')}</Button
+											? tf(
+													'keys.server_api_key_full_hint',
+													"The whole key. Anyone who has it can manage this server through its API, so keep it in your scripts' secret store."
+												)
+											: t('keys.server_api_key_hint')}</span
 									>
-								{/if}
-								<span class="fact-hint"
-									>{fullKey !== null
-										? tf(
-												'keys.server_api_key_full_hint',
-												"The whole key. Anyone who has it can manage this server through its API, so keep it in your scripts' secret store."
-											)
-										: t('keys.server_api_key_hint')}</span
-								>
-							</dd>
-						</dl>
-					</Disclosure>
+								</dd>
+							</dl>
+						</Disclosure>
+					{/if}
 				</section>
 
 				<section class="section" aria-labelledby="keys-diagram-title">

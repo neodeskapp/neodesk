@@ -33,9 +33,9 @@ export const TABS = [
 export type TabId = (typeof TABS)[number];
 
 /**
- * Tabs only people with server.config may open. Sign-in holds only what
- * applies to everyone since your own password and two-factor sign-in moved
- * to Your account.
+ * Tabs only people with server.config may open (tabAllowed has the
+ * others). Sign-in holds only what applies to everyone since your own
+ * password and two-factor sign-in moved to Your account.
  */
 export const ADMIN_TABS: readonly TabId[] = [
 	'auth',
@@ -146,26 +146,55 @@ export function parseTab(raw: string | null | undefined): TabId {
 	return isTab(name) ? name : 'general';
 }
 
-export function tabAllowed(tab: TabId, canServerConfig: boolean): boolean {
-	return canServerConfig || !ADMIN_TABS.includes(tab);
+/** The account a tab or place is checked for: its permissions and whether its role is one of the four admin roles */
+export interface TabWho {
+	can: (permission: string) => boolean;
+	admin?: boolean;
+	superAdmin?: boolean;
 }
 
 /**
- * Whether a person may open a place: the pages of the Server section need
- * server.config, Policies an admin role, Roles and permissions a super
- * admin, Your account nothing
+ * Whether a person may open a tab, as the server's navigation shows it
+ * (console/access/nav.go): every tab needs server.config, but General,
+ * which shows the server information to the admin roles; Appearance and
+ * Branding, which branding.edit reads and changes; Recordings, which
+ * recording.manage changes; and Device fields, which device.fields_edit
+ * defines together with an admin role or server.config. Technicians and viewers get no tab.
  */
-export function placeAllowed(
-	place: PlaceId,
-	canServerConfig: boolean,
-	who: { admin?: boolean; superAdmin?: boolean } = {}
-): boolean {
-	if (!isPage(place)) return tabAllowed(place, canServerConfig);
+export function tabAllowed(tab: TabId, who: TabWho): boolean {
+	const admin = !!who.admin || !!who.superAdmin;
+	const config = who.can('server.config');
+	switch (tab) {
+		case 'general':
+			return config || admin;
+		case 'branding':
+		case 'brand':
+			return config || who.can('branding.edit');
+		case 'recordings':
+			return config || who.can('recording.manage');
+		case 'device-fields':
+			return (admin || config) && who.can('device.fields_edit');
+	}
+	return config;
+}
+
+/** Whether a person may open any tab of Settings */
+export function anyTabAllowed(who: TabWho): boolean {
+	return TABS.some((tab) => tabAllowed(tab, who));
+}
+
+/**
+ * Whether a person may open a place: the tabs as tabAllowed says, the
+ * pages of the Server section need server.config, Policies an admin role,
+ * Roles and permissions a super admin, Your account nothing
+ */
+export function placeAllowed(place: PlaceId, who: TabWho): boolean {
+	if (!isPage(place)) return tabAllowed(place, who);
 	const need: string = PAGES[place].need;
 	if (need === '') return true;
 	if (need === 'admin') return !!who.admin || !!who.superAdmin;
 	if (need === 'super_admin') return !!who.superAdmin;
-	return canServerConfig;
+	return who.can('server.config');
 }
 
 /** The place's name: the tab title or the page title */

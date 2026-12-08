@@ -437,7 +437,11 @@ func TestWorkflowMessagePermissionCantBeWalkedAround(t *testing.T) {
 		{"id":"n1","type":"trigger_manual","config":{"targets":"` + d.id + `"}},
 		{"id":"n2","type":"action_message","label":"Tell users","config":{"message":"Please save your work."}}
 		],"connections":[{"from":"n1","to":"n2"}]}`
-	// An operator's API key may run workflows, not message devices
+	// An operator's API key may run workflows (org.manage_devices, given to
+	// the role here), not message devices
+	if err := d.srv.db.SetRolePermission(auth.RoleOperator, auth.PermOrgManageDevices, true); err != nil {
+		t.Fatal(err)
+	}
 	status, out := callAs(t, d.srv, Identity{Username: "apikey:ops", Role: auth.RoleOperator}, http.MethodPost,
 		"/api/fleet/workflows/draft/execute", body)
 	if status != http.StatusOK || !strings.Contains(out, "may not message devices") {

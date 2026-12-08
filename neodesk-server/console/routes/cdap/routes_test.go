@@ -3,6 +3,7 @@ package cdap_test
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -52,6 +53,9 @@ func describe(text *string) string {
 // answered, asked the API server and wrote into the restart transaction
 // file (testdata/vectors.json, see testdata/README.md).
 func TestVectors(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	raw, err := os.ReadFile(filepath.Join("testdata", "vectors.json"))
 	if err != nil {
 		t.Fatal(err)

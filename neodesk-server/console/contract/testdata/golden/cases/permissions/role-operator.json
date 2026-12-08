@@ -50,7 +50,8 @@
   {
    "roles": [
     "guest_issuer",
-    "viewer"
+    "viewer",
+    "operator"
    ],
    "status": 403,
    "headers": {
@@ -92,7 +93,6 @@
   },
   {
    "roles": [
-    "operator",
     "global_admin",
     "server_admin",
     "super_admin",
@@ -133,11 +133,7 @@
     "json": {
      "data": {
       "permissions": [
-       "audit.view",
        "billing.reports",
-       "billing.view",
-       "cdap.command",
-       "cdap.view",
        "chat.assign",
        "chat.support",
        "chat.team",
@@ -148,12 +144,9 @@
        "device.view",
        "guest.create",
        "mesh.power",
-       "metrics.view",
-       "org.manage_devices",
        "remote_target.connect",
        "remote_target.test",
-       "remote_target.view",
-       "user.view"
+       "remote_target.view"
       ],
       "role": "operator"
      },

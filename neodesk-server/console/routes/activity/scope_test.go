@@ -2,6 +2,7 @@ package activity_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"net/http"
 	"strings"
 	"testing"
@@ -16,6 +17,9 @@ import (
 // apps of a device outside its scope; the viewer, whose scope has C, and
 // the admin read them (BUGS RV61).
 func TestReadRoutesKeepToTheScope(t *testing.T) {
+	// The operator here stands for an account that reads app usage, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "audit.view")
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI()
 		api.Fallback = func(c routetest.Call) routetest.Reply {

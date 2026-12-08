@@ -26,13 +26,19 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
-// The accounts of the tests, as in the recordings (testdata/README.md).
+// The accounts of the tests, as in the recordings (testdata/README.md),
+// but olga: the recordings' operator, who read and checked the targets
+// with device.view and device.connect. Reading them asks metrics.view
+// since technicians lost Network monitoring (console menus M8), so olga
+// is a global admin here, who holds both and no server.config; otto is
+// an operator as the role is now.
 var accounts = map[string]session.User{
 	"root": {ID: 1, Username: "root", Role: "super_admin"},
 	"adm":  {ID: 2, Username: "adm", Role: "admin"},
 	"sara": {ID: 3, Username: "sara", Role: "server_admin"},
 	"gabi": {ID: 4, Username: "gabi", Role: "global_admin"},
-	"olga": {ID: 5, Username: "olga", Role: "operator"},
+	"olga": {ID: 5, Username: "olga", Role: "global_admin"},
+	"otto": {ID: 9, Username: "otto", Role: "operator"},
 	"vera": {ID: 6, Username: "vera", Role: "viewer"},
 	"gus":  {ID: 7, Username: "gus", Role: "guest_issuer"},
 	"paul": {ID: 8, Username: "paul", Role: "pro"},
@@ -339,14 +345,32 @@ func TestOrderSameNames(t *testing.T) {
 // stepDifferences are the steps the Go routes answer otherwise than the
 // Node console on purpose, with the row of BUGS.md that says why. A step
 // with sameAs answers what Node answered that step.
+const deniedMetrics = `{"success":false,"error":"Permission denied: metrics.view"}`
+
 var stepDifferences = map[string]struct {
 	status       int
 	text, sameAs string
 }{
 	// #596: the quick tools reach private networks only for an account
-	// with server.config. The recording's olga is an operator, so the
+	// with server.config. The recording's olga has none, so the
 	// guard refuses her the private names and addresses; the same steps
 	// as an administrator answer what Node did (TestQuickToolsPrivateTargets)
+	// Technician role (console menus M8): the targets, their history, the
+	// stats and the monitor are read with metrics.view, and only an
+	// account that reads the targets checks one; guest issuers and pro
+	// accounts have no metrics.view
+	"gus lists":              {status: 403, text: deniedMetrics},
+	"gus reads one":          {status: 403, text: deniedMetrics},
+	"gus reads history":      {status: 403, text: deniedMetrics},
+	"gus reads stats":        {status: 403, text: deniedMetrics},
+	"gus reads the monitor":  {status: 403, text: deniedMetrics},
+	"gus checks":             {status: 403, text: deniedMetrics},
+	"paul lists":             {status: 403, text: deniedMetrics},
+	"paul reads one":         {status: 403, text: deniedMetrics},
+	"paul reads history":     {status: 403, text: deniedMetrics},
+	"paul reads stats":       {status: 403, text: deniedMetrics},
+	"paul reads the monitor": {status: 403, text: deniedMetrics},
+	"paul checks":            {status: 403, text: deniedMetrics},
 	"ping: a private name":   {status: 200, text: `{"host":"internal.corp","success":false,"rtt_ms":null,"error":"Hostname internal.corp resolves to blocked address 10.1.2.3"}`},
 	"resolve: 10.255.255.1":  {status: 500, text: `{"error":"Blocked IP address: 10.255.255.1"}`},
 	"resolve: FD00::1":       {status: 500, text: `{"error":"Blocked IP address: fd00::1"}`},
@@ -981,8 +1005,8 @@ func TestToolsAndTargetsBoundTheTimeout(t *testing.T) {
 
 // TestQuickToolsPrivateTargets: ping, TCP, HTTP and resolve need only
 // device.connect, and reach private networks only for an account that may
-// also change the server's settings (#596). An operator or a global admin
-// is refused a private address or a name that has one before anything
+// also change the server's settings (#596). An operator (otto) or a
+// global admin (olga) is refused a private address or a name that has one before anything
 // leaves the server; an administrator gets what Node answered; loopback
 // stays refused for everyone.
 func TestQuickToolsPrivateTargets(t *testing.T) {
@@ -997,7 +1021,7 @@ func TestQuickToolsPrivateTargets(t *testing.T) {
 		{"/api/network/http", `{"url":"http://internal.corp:8080/"}`, `{"url":"http://internal.corp:8080/","success":false,"rtt_ms":null,"status_code":null,"error":"Hostname internal.corp resolves to blocked address 10.1.2.3"}`},
 		{"/api/network/resolve", `{"host":"internal.corp"}`, `{"error":"Hostname internal.corp resolves to blocked address 10.1.2.3"}`},
 	}
-	for _, as := range []string{"olga", "gabi"} {
+	for _, as := range []string{"otto", "olga", "gabi"} {
 		for _, c := range private {
 			w.pinged, dialer.dialed = nil, nil
 			rec := w.do(as, "POST", c.path, &c.body, "")

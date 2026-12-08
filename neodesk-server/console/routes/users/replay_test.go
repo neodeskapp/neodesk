@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"net/url"
 	"os"
@@ -84,6 +85,9 @@ var variants = []struct {
 // byte after times and random guids, on a database of the same shape,
 // except for the steps of fixes (fixes_test.go).
 func TestNodeAnswers(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	for _, v := range variants {
 		t.Run(v.name, func(t *testing.T) {
 			var db *store.DB

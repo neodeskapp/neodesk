@@ -42,8 +42,13 @@ describe('the tabs of Add computers', () => {
 			'silent-install',
 			'manual'
 		]);
-		// Manual setup needs a session only
-		expect(addTabs({ can: can([]), role: 'viewer' })).toEqual(['manual']);
+		// Manual setup is for the accounts that let computers join; the
+		// default technician, viewer and guest issuer get no tab
+		expect(addTabs({ can: can([]), role: 'viewer' })).toEqual([]);
+		expect(
+			addTabs({ can: can(['device.view', 'device.connect', 'guest.create']), role: 'operator' })
+		).toEqual([]);
+		expect(addTabs({ can: can(['device.view', 'guest.create']), role: 'guest_issuer' })).toEqual([]);
 	});
 
 	test('?tab= opens a tab the account has; anything else opens the first one', () => {

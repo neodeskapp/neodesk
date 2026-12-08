@@ -10,7 +10,7 @@
    "roles": [
     "operator"
    ],
-   "status": 200,
+   "status": 403,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
@@ -34,58 +34,11 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
-   "volatile": [
-    {
-     "path": "packages[*].created_at",
-     "format": "9999-99-99A99:99:99.999A"
-    },
-    {
-     "path": "packages[*].id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "packages[*].updated_at",
-     "format": "9999-99-99A99:99:99.999A"
-    }
-   ],
    "body": {
     "kind": "json",
     "json": {
-     "packages": [
-      {
-       "created_at": "<volatile>",
-       "currency": "EUR",
-       "description": "5 hours a month, billed in 15 minute steps",
-       "id": "<volatile>",
-       "included_minutes": 300,
-       "name": "Demo Basic Support",
-       "overage_rate_minor": 6000,
-       "rounding_minutes": 15,
-       "updated_at": "<volatile>"
-      },
-      {
-       "created_at": "<volatile>",
-       "currency": "EUR",
-       "description": "20 hours of remote support a month for small offices",
-       "id": "<volatile>",
-       "included_minutes": 1200,
-       "name": "Demo Business Care",
-       "overage_rate_minor": 4800,
-       "rounding_minutes": 10,
-       "updated_at": "<volatile>"
-      },
-      {
-       "created_at": "<volatile>",
-       "currency": "EUR",
-       "description": "No included time, every session is billed",
-       "id": "<volatile>",
-       "included_minutes": 0,
-       "name": "Demo Pay As You Go",
-       "overage_rate_minor": 7500,
-       "rounding_minutes": 5,
-       "updated_at": "<volatile>"
-      }
-     ]
+     "error": "Permission denied: billing.view",
+     "success": false
     }
    }
   },

@@ -39,14 +39,15 @@ var consoleRoleMap = map[string][]string{
 		"device.security_view",
 		"device.respond", "device.isolate",
 	},
+	// The technician: the support pages only (console menus M8, M9)
 	"operator": {
 		"device.view", "device.connect", "device.edit", "device.connection_mode",
-		"remote_target.view", "remote_target.connect", "remote_target.test", "guest.create", "user.view",
-		"audit.view", "metrics.view", "cdap.view", "cdap.command", "mesh.power", "chat.support", "chat.team", "chat.assign",
-		"org.manage_devices", "billing.view", "billing.reports",
+		"remote_target.view", "remote_target.connect", "remote_target.test", "guest.create",
+		"mesh.power", "chat.support", "chat.team", "chat.assign",
+		"billing.reports",
 		"device.fields_edit",
 	},
-	"viewer":       {"device.view", "remote_target.view", "audit.view", "metrics.view", "cdap.view", "chat.support", "chat.team"},
+	"viewer":       {"device.view", "remote_target.view", "audit.view", "metrics.view", "chat.support", "chat.team"},
 	"guest_issuer": {"device.view", "guest.create"},
 	"pro":          {},
 }

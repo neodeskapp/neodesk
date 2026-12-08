@@ -2,6 +2,7 @@ package dashboard_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"net/http"
 	"strings"
 	"testing"
@@ -17,6 +18,9 @@ import (
 // something that is no device (a setting), stay. The
 // viewer, whose scope has every device, gets all of them (BUGS RV64).
 func TestFeedAndCountsKeepToTheScope(t *testing.T) {
+	// The operator here stands for an account that reads the activity feed, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "audit.view")
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI()
 		api.Fallback = func(c routetest.Call) routetest.Reply {

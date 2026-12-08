@@ -1,0 +1,125 @@
+package access
+
+import (
+	"context"
+	"strings"
+	"testing"
+)
+
+// roleNavPages lists the pages a built-in role with its default
+// permissions gets in its navigation, in order: BuildNav with the role's
+// checks and its resolved policy, as the bootstrap builds it.
+func roleNavPages(t *testing.T, role string) string {
+	t.Helper()
+	c := roleContext(t, role)
+	nav := BuildNav(NavInput{
+		Can:          c.HasPermission,
+		IsSuperAdmin: IsSuperAdminRole(role),
+		Role:         role,
+		Allows:       PageAllowed(c.Policy),
+	})
+	var pages []string
+	for _, section := range nav.Sections {
+		for _, page := range section.Pages {
+			pages = append(pages, page.Page)
+		}
+	}
+	return strings.Join(pages, " ")
+}
+
+// The default technician (operator) gets the daily support pages and
+// nothing else (console menus M8, M9); the default viewer keeps its
+// read-only pages without IoT devices and without any Settings tab. Every
+// other built-in role is listed so that a change of a page's check shows
+// here for each of them.
+func TestBuiltInRoleNav(t *testing.T) {
+	everything := "dashboard devices registrations devices-add remote inventory network sites address-books fleet cdap " +
+		"help-requests quick-support-feedback tickets chat toolkit users organizations permissions " +
+		"security-audit security-checks activity recordings reports billing " +
+		"policies automation resource-control dataguard attestation " +
+		"server-management:overview scaling server-backups server-updates server-config-files server-attestation " +
+		"settings:general settings:auth settings:ldap settings:sso settings:joining settings:branding settings:brand " +
+		"settings:email settings:time settings:meshcentral settings:quicksupport settings:recordings settings:integrations " +
+		"settings:device-fields languages cdap-studio"
+	for role, want := range map[string]string{
+		"super_admin": everything,
+		"admin":       everything,
+		"server_admin": "dashboard devices devices-add inventory network sites address-books help-requests tickets users " +
+			"security-audit security-checks activity reports policies automation resource-control dataguard attestation " +
+			"server-management:overview scaling server-backups server-updates server-config-files server-attestation " +
+			"settings:general settings:auth settings:ldap settings:sso settings:joining settings:branding settings:brand " +
+			"settings:email settings:time settings:meshcentral settings:quicksupport settings:recordings settings:integrations languages",
+		// The Flow builder asks cdap.command now, which global admins hold
+		"global_admin": "dashboard devices registrations devices-add remote inventory network sites address-books fleet cdap " +
+			"help-requests quick-support-feedback tickets chat toolkit users organizations " +
+			"security-audit security-checks activity recordings reports billing policies attestation " +
+			"settings:general settings:branding settings:brand settings:recordings settings:device-fields cdap-studio",
+		"operator": "dashboard devices remote sites address-books help-requests quick-support-feedback tickets chat toolkit",
+		"viewer": "dashboard devices inventory network sites address-books help-requests tickets chat " +
+			"security-audit security-checks activity reports",
+		"guest_issuer": "dashboard devices sites address-books help-requests tickets",
+		"pro":          "",
+	} {
+		if got := roleNavPages(t, role); got != want {
+			t.Errorf("%s:\n got  %s\n want %s", role, got, want)
+		}
+	}
+}
+
+// Settings › General shows the server information to the admin roles and
+// the settings to server.config; defining device fields needs
+// device.fields_edit with an admin role or server.config; Inventory needs
+// metrics.view on a page of the devices section (device.view), Network
+// monitoring metrics.view. The menu is built as the bootstrap builds it:
+// the role's checks and its resolved policy.
+func TestNavSettingsRulesWithRoles(t *testing.T) {
+	sees := func(role string, permissions ...string) map[string]bool {
+		s := fakeService(&fakeData{}, &fakeRoles{permissions: map[string][]string{role: permissions}})
+		policy, err := s.ResolveForUser(context.Background(), PolicyUser{ID: 7, Role: role})
+		if err != nil {
+			t.Fatalf("policy of %s: %v", role, err)
+		}
+		c := &Context{UserID: 7, HasUser: true, Role: role, Loaded: true, Permissions: newPermissionSet(permissions), Policy: policy}
+		out := map[string]bool{}
+		for _, section := range BuildNav(NavInput{Can: c.HasPermission, Role: role, Allows: PageAllowed(c.Policy)}).Sections {
+			for _, page := range section.Pages {
+				out[page.Page] = true
+			}
+		}
+		return out
+	}
+	for _, c := range []struct {
+		role        string
+		permissions []string
+		page        string
+		want        bool
+	}{
+		{"global_admin", nil, "settings:general", true},
+		{"server_admin", nil, "settings:general", true},
+		{"custom_helpdesk", []string{"server.config"}, "settings:general", true},
+		{"operator", []string{"device.view", "device.fields_edit", "branding.edit"}, "settings:general", false},
+		{"viewer", []string{"device.view"}, "settings:general", false},
+		{"global_admin", []string{"device.fields_edit"}, "settings:device-fields", true},
+		{"global_admin", nil, "settings:device-fields", false},
+		{"operator", []string{"device.fields_edit"}, "settings:device-fields", false},
+		{"custom_helpdesk", []string{"device.fields_edit", "server.config"}, "settings:device-fields", true},
+		{"custom_helpdesk", []string{"server.config"}, "settings:device-fields", false},
+		{"operator", []string{"branding.edit"}, "settings:brand", true},
+		{"operator", []string{"branding.edit"}, "settings:branding", true},
+		{"global_admin", nil, "settings:brand", false},
+		{"operator", []string{"cdap.command"}, "cdap-studio", true},
+		{"operator", []string{"cdap.view"}, "cdap-studio", false},
+		{"viewer", []string{"enrollment.manage"}, "devices-add", true},
+		{"global_admin", []string{"device.view"}, "devices-add", false},
+		{"viewer", []string{"device.view", "metrics.view"}, "inventory", true},
+		{"viewer", []string{"metrics.view"}, "inventory", false},
+		{"viewer", []string{"device.view"}, "inventory", false},
+		{"operator", []string{"device.view"}, "inventory", false},
+		{"viewer", []string{"metrics.view"}, "network", true},
+		{"operator", []string{"device.view", "device.connect"}, "network", false},
+	} {
+		if got := sees(c.role, c.permissions...)[c.page]; got != c.want {
+			t.Errorf("%s with %v sees %s: %v, want %v", c.role, c.permissions, c.page, got, c.want)
+		}
+	}
+}
