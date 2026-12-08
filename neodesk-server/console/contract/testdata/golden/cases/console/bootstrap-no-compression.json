@@ -711,7 +711,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8766bac80807fccd"
+      "stringsUrl": "/api/console/strings/en?v=987ab7816e44c7ed"
      },
      "nav": [
       {
@@ -1680,7 +1680,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8766bac80807fccd"
+      "stringsUrl": "/api/console/strings/en?v=987ab7816e44c7ed"
      },
      "nav": [
       {
@@ -1829,7 +1829,7 @@
            "countId": null,
            "external": false,
            "href": "/devices/add?tab=invites",
-           "keywords": "install install links invites add computers join",
+           "keywords": "install links invites and install links add computers join",
            "page": "devices-add:invites",
            "text": "Install links"
           },

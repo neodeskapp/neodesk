@@ -2244,7 +2244,6 @@
       "attach_file": "Datei anhängen",
       "attachments": "Zu sendende Dateien",
       "back_to_list": "Zurück zu den Unterhaltungen",
-      "button_unread": "Chat, {count} ungelesen",
       "cancel_reply": "Abbrechen",
       "canned_add": "Textbaustein hinzufügen",
       "canned_body": "Text",
@@ -6081,12 +6080,8 @@
       "native_name": "Deutsch"
      },
      "mobile_nav": {
-      "chat": "Chat",
-      "devices": "Geräte",
-      "home": "Start",
       "label": "Hauptnavigation",
-      "more": "Mehr",
-      "remote": "Remote"
+      "more": "Mehr"
      },
      "nav": {
       "account_2fa": "Zwei-Faktor-Anmeldung",
@@ -12183,6 +12178,7 @@
       "manager": "Wazuh-Manager",
       "name": "Name",
       "next": "Nächste Seite",
+      "no_connection": "Es ist keine Verbindung zu Wazuh eingerichtet.",
       "no_link": "Dieses Gerät verfügt über keinen verknüpften Wazuh-Agenten.",
       "not_older": "Gleiche oder neuere Version oder Version unbekannt",
       "older": "Version älter als die des Wazuh-Managers",
@@ -12231,6 +12227,7 @@
       "select_pair": "Vorgeschlagene Verknüpfung von {agent} mit {device} auswählen",
       "selection_conflict": "Wähle für jeden Agenten und jedes Gerät nur eine Zuordnung aus, um die Auswahl zu bestätigen.",
       "selection_conflict_row": "Widersprüchliche Auswahl",
+      "set_up_connection": "Verbindung zu Wazuh einrichten",
       "state": "Agentenstatus",
       "state_active": "Verbunden",
       "state_disconnected": "Getrennt",

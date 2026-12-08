@@ -2239,7 +2239,6 @@
        "attach_file": "附加文件",
        "attachments": "待傳送的檔案",
        "back_to_list": "返回對話列表",
-       "button_unread": "聊天，{count} 則未讀",
        "cancel_reply": "取消",
        "canned_add": "新增回覆",
        "canned_body": "內容",
@@ -6080,12 +6079,8 @@
        "version": "1.0.0"
       },
       "mobile_nav": {
-       "chat": "聊天",
-       "devices": "裝置",
-       "home": "首頁",
        "label": "主導覽",
-       "more": "更多",
-       "remote": "遠端"
+       "more": "更多"
       },
       "nav": {
        "account_2fa": "兩步驟登入",
@@ -12182,6 +12177,7 @@
        "manager": "Wazuh 管理員服務",
        "name": "名稱",
        "next": "下一頁",
+       "no_connection": "尚未設定 Wazuh 連線。",
        "no_link": "該裝置沒有連結的 Wazuh 代理。",
        "not_older": "相同或更新的版本，或版本未知",
        "older": "版本早於 Wazuh 管理員",
@@ -12230,6 +12226,7 @@
        "select_pair": "選擇 {agent} 與 {device} 的建議連結",
        "selection_conflict": "若要確認選取，請為每個代理程式和每部裝置只保留一個配對。",
        "selection_conflict_row": "選取的項目互相衝突",
+       "set_up_connection": "設定 Wazuh 連線",
        "state": "代理狀態",
        "state_active": "已連線",
        "state_disconnected": "已斷開",
@@ -14933,7 +14930,6 @@
        "attach_file": "附加文件",
        "attachments": "待傳送的檔案",
        "back_to_list": "返回對話列表",
-       "button_unread": "聊天，{count} 則未讀",
        "cancel_reply": "取消",
        "canned_add": "新增回覆",
        "canned_body": "內容",
@@ -18774,12 +18770,8 @@
        "version": "1.0.0"
       },
       "mobile_nav": {
-       "chat": "聊天",
-       "devices": "裝置",
-       "home": "首頁",
        "label": "主導覽",
-       "more": "更多",
-       "remote": "遠端"
+       "more": "更多"
       },
       "nav": {
        "account_2fa": "兩步驟登入",
@@ -24876,6 +24868,7 @@
        "manager": "Wazuh 管理員服務",
        "name": "名稱",
        "next": "下一頁",
+       "no_connection": "尚未設定 Wazuh 連線。",
        "no_link": "該裝置沒有連結的 Wazuh 代理。",
        "not_older": "相同或更新的版本，或版本未知",
        "older": "版本早於 Wazuh 管理員",
@@ -24924,6 +24917,7 @@
        "select_pair": "選擇 {agent} 與 {device} 的建議連結",
        "selection_conflict": "若要確認選取，請為每個代理程式和每部裝置只保留一個配對。",
        "selection_conflict_row": "選取的項目互相衝突",
+       "set_up_connection": "設定 Wazuh 連線",
        "state": "代理狀態",
        "state_active": "已連線",
        "state_disconnected": "已斷開",

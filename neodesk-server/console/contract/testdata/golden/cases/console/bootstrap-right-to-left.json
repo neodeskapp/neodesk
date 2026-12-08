@@ -679,7 +679,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=f08f9084324f3525"
+      "stringsUrl": "/api/console/strings/ar?v=bbe29aba5547f5ed"
      },
      "nav": [
       {
@@ -1650,7 +1650,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=f08f9084324f3525"
+      "stringsUrl": "/api/console/strings/ar?v=bbe29aba5547f5ed"
      },
      "nav": [
       {
@@ -1799,7 +1799,7 @@
            "countId": null,
            "external": false,
            "href": "/devices/add?tab=invites",
-           "keywords": "install install links invites add computers join",
+           "keywords": "install links invites and install links add computers join",
            "page": "devices-add:invites",
            "text": "روابط التثبيت"
           },
