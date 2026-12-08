@@ -353,6 +353,25 @@ func TestWazuhAlertAboutNeoDeskRaisesOnlyWhenAsked(t *testing.T) {
 	})
 }
 
+// An endpoint rule's alert (an unknown server, a change soon after a
+// session) is no echo of NeoDesk's own events: the default rule raises it
+// like any Wazuh alert of its level, and what it raises carries the
+// source wazuh, which the Wazuh target never sends back.
+func TestWazuhEndpointDetectionRaisesThroughTheDefaultRule(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		if _, err := EnsureDefaultWazuhRule(context.Background(), w.db); err != nil {
+			t.Fatal(err)
+		}
+		a := wazuhAlert("3.1", "", 12, "neodesk", "neodesk_session", "neodesk_correlation", "neodesk_endpoint")
+		a.RuleID, a.AgentID = "117908", "000"
+		w.raise(a)
+		evs := w.events()
+		if len(w.history()) != 1 || len(evs) != 1 || evs[0].Source != integrations.SourceWazuh {
+			t.Fatalf("history %v, events %+v", w.history(), evs)
+		}
+	})
+}
+
 // The gate decides as for every alert: a pause or a mute drops the
 // alert, a maintenance window holds it (written, marked, sent nowhere),
 // quiet hours record it for the summary. The cooldown runs per rule and

@@ -141,6 +141,14 @@ type PackRun struct {
 	Restored  bool     `json:"restored"`
 	Recovered bool     `json:"recovered"`
 	ToRestore []string `json:"to_restore"`
+	// NeedsSetup: the connection's Wazuh user lacks permissions on files
+	// of this pack (a connection set up before the pack had them); its
+	// setup, run again, adds them.
+	NeedsSetup bool `json:"needs_setup"`
+	// LeftOut are the pack's rules Wazuh dropped because a rule of its own
+	// they hang on is missing on the manager (warning 7620): an endpoint
+	// rule on a Wazuh version or ruleset without its stock parent.
+	LeftOut []PackLeftOut `json:"left_out"`
 	// RestoreSince is when NeoDesk first could not put the files of
 	// before back; 0 when it never failed to.
 	RestoreSince httpx.MilliTime `json:"restore_pending_since"`
@@ -176,6 +184,8 @@ type runInWork struct {
 	Requests     int             `json:"request_count"`
 	Actor        RunActor        `json:"actor"`
 	Lease        string          `json:"lease"`
+	NeedsSetup   bool            `json:"needs_setup,omitempty"`
+	LeftOut      []PackLeftOut   `json:"left_out,omitempty"`
 }
 
 // runEnd is how a run ended: only in the terminal write.
@@ -200,9 +210,12 @@ type runRecord struct {
 func (r *runRecord) view(audited bool) PackRun {
 	v := PackRun{ID: r.ID, Operation: r.Operation, State: RunRunning, Stage: r.Stage, Version: r.Version, Base: r.Base, By: r.By,
 		StartedAt: r.StartedAt, Stages: r.Stages, Recovered: r.Recovered, ToRestore: r.ToRestore, RestoreSince: r.RestoreSince,
-		Error: r.Error, Requests: r.Requests, AuditWritten: audited}
+		Error: r.Error, Requests: r.Requests, AuditWritten: audited, NeedsSetup: r.NeedsSetup, LeftOut: r.LeftOut}
 	if v.Stages == nil {
 		v.Stages = []PackStage{}
+	}
+	if v.LeftOut == nil {
+		v.LeftOut = []PackLeftOut{}
 	}
 	if v.ToRestore == nil {
 		v.ToRestore = []string{}
@@ -253,6 +266,13 @@ const StateWaiting = "waiting"
 // PackStage is one step of a run, in NeoDesk's words. Code is Wazuh's
 // error number of a failure; Wazuh's own text is never kept, and of the
 // names a manager gives only those of NeoDesk's pack are.
+// PackLeftOut is a rule of the pack Wazuh left out, and the rule of its
+// own it needs.
+type PackLeftOut struct {
+	RuleID  int `json:"rule_id"`
+	NeedsID int `json:"needs_rule_id"`
+}
+
 type PackStage struct {
 	ID       string    `json:"id"`
 	Subject  string    `json:"subject,omitempty"`

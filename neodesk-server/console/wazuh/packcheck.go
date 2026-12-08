@@ -402,6 +402,7 @@ func (r *packRun) check(checks []packCheck, base int, before map[string]int) boo
 			}
 			if i == 0 {
 				r.add(PackStage{ID: PackStageWarnings, State: StateOK, Message: "No new warning that Wazuh drops or skips a rule."})
+				r.leftOut(out.Warnings, base)
 			}
 		}
 		problem, site := judge(ch, out, base)

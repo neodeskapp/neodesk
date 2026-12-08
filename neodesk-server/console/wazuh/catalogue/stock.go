@@ -55,3 +55,11 @@ func firewallRuleAdded() StockEvent {
 		"Microsoft-Windows-Windows Firewall With Advanced Security/Firewall", "0x8000020000000000", 4,
 		[][2]string{{"RuleId", "vector-rule"}, {"RuleName", "vector rule"}})
 }
+
+// windowsGroupRemove is event 4733: a member removed from a local group,
+// by the group's SID. Wazuh's rule 60154 answers it as well as 4732.
+func windowsGroupRemove(sid, group string) StockEvent {
+	return windowsEvent("Microsoft-Windows-Security-Auditing", 4733, "Security", "0x8020000000000000", 0, [][2]string{
+		{"MemberSid", "S-1-5-21-1-2-3-1001"}, {"TargetUserName", group}, {"TargetDomainName", "Builtin"},
+		{"TargetSid", sid}, {"SubjectUserName", "vector-user"}})
+}

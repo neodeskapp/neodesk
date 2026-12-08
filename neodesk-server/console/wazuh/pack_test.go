@@ -1117,6 +1117,53 @@ func TestAnInstallNamesAMissingReloadPermission(t *testing.T) {
 	}
 }
 
+// An install whose user lacks the permissions of files a newer pack has
+// (a connection set up before them) is refused before it reads anything,
+// names the permissions and says to run the setup again (NeedsSetup).
+func TestAnInstallAsksForTheSetupWhenTheRoleLacksAFile(t *testing.T) {
+	f, m, s, c := packWorld(t, "4.14.11")
+	var answer map[string]any
+	_ = json.Unmarshal(load(t, "me_policies").Body, &answer)
+	data := answer["data"].(map[string]any)
+	for _, action := range []string{"decoders:read", "decoders:delete"} {
+		delete(data[action].(map[string]any), "decoder:file:"+pack.DeviceDecodersFile)
+	}
+	delete(data["rules:delete"].(map[string]any), "rule:file:"+pack.EndpointFile)
+	narrow, _ := json.Marshal(answer)
+	inner := f.handle
+	f.handle = func(w http.ResponseWriter, r *http.Request, body []byte) bool {
+		if r.URL.Path == "/security/users/me/policies" {
+			f.reply(w, recorded{Status: 200, Body: narrow})
+			return true
+		}
+		return inner(w, r, body)
+	}
+	run := install(t, s, c.ID)
+	if run.Result != PackRefused || !run.NeedsSetup || !strings.Contains(run.Error, "setup again") ||
+		!strings.Contains(run.Error, "decoders:read on decoder:file:"+pack.DeviceDecodersFile) ||
+		!strings.Contains(run.Error, "rules:delete on rule:file:"+pack.EndpointFile) {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if _, writes := m.counts(); writes != 0 {
+		t.Errorf("wrote %v", m.wrote())
+	}
+}
+
+// A rule Wazuh leaves out because a rule of its own it hangs on is
+// missing (warning 7620: an endpoint rule on 4.10, which has no 2946)
+// doesn't stop the install; the run lists it with the rule it needs.
+func TestAnInstallNamesTheRulesWazuhLeftOut(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.missingStock = []string{"(7620): Signature ID '2946' was not found. Invalid 'if_matched_sid'.Rule '117911' will be ignored."}
+	run := install(t, s, c.ID)
+	if run.Result != PackInstalled || len(run.LeftOut) != 1 || run.LeftOut[0] != (PackLeftOut{RuleID: 117911, NeedsID: 2946}) {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if st := stage(run, PackStageWarnings, "117911"); st == nil || st.State != StateWarning || !strings.Contains(st.Message, "2946") {
+		t.Errorf("stage %+v", st)
+	}
+}
+
 // Putting files back leaves a file that now stands under a snapshotted
 // name without the pack's header: the snapshot stays, and the run names
 // the file and what to do.

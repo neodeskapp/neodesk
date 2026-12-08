@@ -39,6 +39,9 @@ type manager struct {
 	loaded map[string][]byte
 	// siteRules are rules of the site: id -> the id they hang on
 	siteRules map[int]int
+	// missingStock are the warnings of a ruleset that lacks rules of
+	// Wazuh's own the endpoint file hangs on, while that file is there
+	missingStock []string
 	// vectors by event line, from the shipped pack
 	vectors  map[string]pack.Vector
 	base     int
@@ -455,6 +458,9 @@ func (m *manager) warningsOf(files map[string][]byte) []string {
 		if _, ok := files["lists/"+name]; !ok && strings.HasPrefix(name, "neodesk") {
 			out = append(out, fmt.Sprintf("(1103): Could not open file 'etc/lists/%s' due to [(2)-(No such file or directory)].", name))
 		}
+	}
+	if _, ok := files["rules/"+pack.EndpointFile]; ok {
+		out = append(out, m.missingStock...)
 	}
 	for id, parent := range m.siteRules {
 		if _, ok := lv[parent]; !ok {

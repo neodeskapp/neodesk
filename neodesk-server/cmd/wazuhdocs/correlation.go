@@ -93,4 +93,16 @@ var correlationNotes = map[string]correlationNote{
 		wording{"Other firewalls, Linux and macOS, and a firewall switched off after the time frame.",
 			"Andere Firewalls, Linux und macOS, und eine Firewall, die nach dem Zeitfenster abgeschaltet wird."},
 	},
+	"session.direct": {
+		wording{"A session that reached the device's own port without an ID server or relay, which only the device's audit file tells of.",
+			"Eine Sitzung, die den Port des Geräts ohne ID-Server oder Relay erreicht hat und von der nur die Audit-Datei des Geräts erzählt."},
+		wording{"Nothing on its own; the next rule answers instead once `neodesk-servers` is kept.",
+			"Nichts für sich; sobald `neodesk-servers` gepflegt ist, antwortet die nächste Regel."},
+	},
+	"session.direct_past_the_servers": {
+		wording{"A direct session on a device while `neodesk-servers` holds the line `neodesk:maintained`: the session came past every server the list names.",
+			"Eine direkte Sitzung auf einem Gerät, während `neodesk-servers` die Zeile `neodesk:maintained` enthält: Die Sitzung kam an allen Servern der Liste vorbei."},
+		wording{"Nothing while the list is not kept; the previous rule answers at level 5 then.",
+			"Nichts, solange die Liste nicht gepflegt ist; dann antwortet die vorige Regel mit Stufe 5."},
+	},
 }

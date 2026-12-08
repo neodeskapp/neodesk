@@ -3,12 +3,18 @@ package wazuh
 import (
 	"context"
 	"errors"
+	"fmt"
 	"runtime"
+	"slices"
+	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
 // packTiming are the clocks of a run, in one place.
@@ -172,6 +178,65 @@ func (r *packRun) reloadAllowed() bool {
 	r.add(PackStage{ID: PackStageVersion, State: StateFailed, Message: msg})
 	r.refuse(msg)
 	return false
+}
+
+// filesAllowed checks that the connection's user has the permissions the
+// pack's files need (the role names each file), and ends the run refused
+// with NeedsSetup when it hasn't: a connection set up before the pack had
+// a file. Permissions that can't be read leave it to the reads.
+func (r *packRun) filesAllowed(p *pack.Pack) bool {
+	files := map[FileKind][]string{}
+	for _, f := range p.Files {
+		if k, ok := fileKindOfDir(f.Dir); ok {
+			files[k] = append(files[k], f.Name)
+		}
+	}
+	grants, err := r.cl.OwnPermissions(r.ctx)
+	if err != nil {
+		return true
+	}
+	var missing []string
+	for _, need := range buildV4Permissions(files, false) {
+		if !strings.Contains(need.Resource, ":file:") || strings.HasSuffix(need.Resource, ":*") {
+			continue
+		}
+		if ok, _ := grants.Check(need); !ok {
+			missing = append(missing, need.String())
+		}
+	}
+	if len(missing) == 0 {
+		return true
+	}
+	msg := "The connection's Wazuh user lacks " + strings.Join(missing, ", ") +
+		", which the pack's files need. Run the connection's setup again: it adds the permissions."
+	r.add(PackStage{ID: PackStageRead, State: StateFailed, Message: msg})
+	r.rec.NeedsSetup = true
+	r.refuse(msg)
+	return false
+}
+
+// leftOut records the pack's rules a logtest session's warnings say Wazuh
+// dropped for a missing rule of its own (7620), once each.
+func (r *packRun) leftOut(ws []Warning, base int) {
+	for _, w := range ws {
+		if w.Code != 7620 {
+			continue
+		}
+		var ours, needs int
+		for _, id := range w.IDs {
+			if id >= base && id < base+catalogue.Size {
+				ours = id
+			} else {
+				needs = id
+			}
+		}
+		if ours == 0 || slices.ContainsFunc(r.rec.LeftOut, func(l PackLeftOut) bool { return l.RuleID == ours }) {
+			continue
+		}
+		r.rec.LeftOut = append(r.rec.LeftOut, PackLeftOut{RuleID: ours, NeedsID: needs})
+		r.add(PackStage{ID: PackStageWarnings, Subject: strconv.Itoa(ours), State: StateWarning,
+			Message: fmt.Sprintf("Wazuh leaves out rule %d: it hangs on Wazuh's rule %d, which this manager doesn't have.", ours, needs)})
+	}
 }
 
 func (r *packRun) confirm(at time.Time) {

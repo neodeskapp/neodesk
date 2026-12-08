@@ -1056,6 +1056,31 @@ func TestAlertAboutADeviceAuditLineIsNotOwn(t *testing.T) {
 	})
 }
 
+// An endpoint rule's alert is a detection on a device: the import keeps
+// it out of "about NeoDesk", so ordinary Wazuh alert rules and the
+// default rule take it; the session row it follows stays about NeoDesk.
+func TestEndpointAlertsAreNotAboutNeoDesk(t *testing.T) {
+	for _, c := range []struct {
+		rule        string
+		integration string
+		groups      []string
+		about       bool
+	}{
+		{"117094", "neodesk", []string{"neodesk", "neodesk_session", catalogue.SessionLetInGroup}, true},
+		{"117908", "neodesk", []string{"neodesk", "neodesk_session", catalogue.CorrelationGroup, catalogue.SessionLetInGroup, catalogue.EndpointGroup}, false},
+		{"117910", "", []string{"neodesk", "neodesk_device", catalogue.CorrelationGroup, catalogue.EndpointGroup}, false},
+	} {
+		doc := alertDoc(time.Unix(1_765_000_000, 0), "master", "17.1", "001", 12, c.rule, c.groups...)
+		if c.integration != "" {
+			doc.Integration, doc.Origin = raw(c.integration), raw("device")
+		}
+		a, ok := cleanAlert(doc, "own-installation")
+		if !ok || a.AboutNeoDesk != c.about || a.OwnEvent {
+			t.Errorf("rule %s: about NeoDesk %v (want %v), own %v", c.rule, a.AboutNeoDesk, c.about, a.OwnEvent)
+		}
+	}
+}
+
 // An organization's connection imports only its own agents' alerts: an
 // agent it doesn't have is skipped and counted, and the import can't be
 // switched on without the agents sync. An alert carries the device its

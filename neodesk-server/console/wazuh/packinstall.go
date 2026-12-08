@@ -490,6 +490,9 @@ func (r *packRun) install() {
 	r.add(PackStage{ID: PackStageVersion, State: StateOK, Message: fmt.Sprintf("Wazuh %s takes pack version %d; it %s.", v, p.Version, how)})
 
 	r.at(PackStageRead)
+	if !r.filesAllowed(p) {
+		return
+	}
 	targets, ok := r.installTargets(p)
 	if !ok {
 		r.refuse("")

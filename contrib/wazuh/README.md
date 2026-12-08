@@ -680,13 +680,21 @@ unattended access and to the servers. Each line raises its own rule
 
 The location is `C:\Program Files\NeoDesk Audit\device-audit.json` on
 Windows and `/Library/Logs/NeoDesk Audit/device-audit.json` on macOS. The
-device decoder (`neodesk-device`, in alerts as `decoder.name`) takes these
-lines before Wazuh's JSON decoder, by their first bytes and
-`"origin":"device"`; the server's own events still go to Wazuh's JSON
+rules 117094 to 117107 take a line only from these paths: a JSON line
+someone puts in syslog (`logger -t neodesk`) or in another file an agent
+reads raises no device rule. Who administers the device can still write
+the file itself.
+
+The device decoder (`neodesk-device`, in alerts as `decoder.name`) takes
+these lines before Wazuh's JSON decoder: lines that start like the app
+writes them and whose event object has `"origin":"device"`. Every other
+line, the server's own events included, still goes to Wazuh's JSON
 decoder. It decodes the line as JSON and adds the host of the session's ID
-server and relay without port or brackets, as `neodesk_hosts.rendezvous`
-and `neodesk_hosts.relay`, so the rules below can look them up in
-`neodesk-servers`. Lines in a syslog frame don't get these two fields.
+server and relay without scheme, port, brackets or a trailing dot, as
+`neodesk_hosts.rendezvous` and `neodesk_hosts.relay`, so the rules below
+can look them up in `neodesk-servers`. The app writes host names in lower
+case, and Wazuh's decoders can't change case, so the list holds them in
+lower case too.
 
 The rules in `1000-neodesk_endpoint.xml`:
 
@@ -694,14 +702,24 @@ The rules in `1000-neodesk_endpoint.xml`:
 |---|---|---|---|---|
 | 117908 | 12 | A device lets in a session that came through an ID server whose host isn't in `neodesk-servers` | none | T1219 |
 | 117909 | 12 | A device lets in a relayed session whose relay isn't in `neodesk-servers` | none | T1219 |
-| 117910 | 13 | Wazuh's rule 60154 (a member added to a Windows device's local Administrators group) within 1800 s after the device let in a session, on the same agent | 1800 s | T1098 |
+| 117910 | 13 | Wazuh's rule 60154 for event 4732 (a member added to a Windows device's local Administrators group; a removal, 4733, doesn't count) within 1800 s after the device let in a session, on the same agent | 1800 s | T1098 |
 | 117911 | 13 | Wazuh's rule 2946 (usermod added a user to a group) for sudo, wheel or admin within 1800 s after the device let in a session, on the same agent; Wazuh 4.14 and later | 1800 s; sudo, wheel, admin | T1098 |
 | 117912 | 13 | Wazuh's rule 63103 (Security log cleared) or 63104 (another log cleared) within 1800 s after the device let in a session, on the same agent | 1800 s | T1070.001 |
 | 117913 | 13 | Wazuh's rule 62152, 62157 or 62159 (Defender switched off) within 1800 s after the device let in a session, on the same agent | 1800 s | T1562.001 |
 | 117914 | 13 | Wazuh's rule 67005 (Windows firewall switched off) within 1800 s after the device let in a session, on the same agent | 1800 s | T1562.004 |
 | 117915 | 13 | Wazuh's rule 2960 (gpasswd added a user to a group) for sudo, wheel or admin within 1800 s after the device let in a session, on the same agent | 1800 s; sudo, wheel, admin | T1098 |
+| 117916 | 5 | A device lets in a direct session to its own port, through no ID server or relay | route direct | |
+| 117917 | 10 | A device lets in a direct session while `neodesk-servers` is kept: the session came past every server the list names | route direct | T1219 |
 
-117908 and 117909 stay quiet until `neodesk-servers` holds the line
+"After a session" means after any rule of the group
+`neodesk_session_let_in` on the same agent: 117094 itself, or 117908,
+117909, 117916 or 117917, which answer for it. All the endpoint rules
+are in the group `neodesk_endpoint`; NeoDesk's alert import takes their
+alerts as detections on a device, so NeoDesk's own "Wazuh alert" rules
+(the server-made level 12 rule too) raise them, while the device's plain
+session lines (117094 to 117107) count as NeoDesk events.
+
+117908, 117909 and 117917 stay quiet until `neodesk-servers` holds the line
 `neodesk:maintained` next to your hosts. While the list holds only its
 placeholder (or hosts without that line) every session would look like
 one through an unknown server, so the rules wait for someone to keep the
@@ -732,7 +750,9 @@ site's ruleset leaves out one of these stock rules (`rule_exclude`),
 Wazuh drops the endpoint rule that hangs on it with a warning (7620), and
 the other rules load as before. Wazuh drops a rule when any one of its
 parents is missing, so each endpoint rule hangs on rules of one of
-Wazuh's files only. Wazuh has no stock rules for a cleared log or
+Wazuh's files only. NeoDesk's installer lists the rules Wazuh left out
+this way after an install, each with the Wazuh rule it needs; with
+`install.sh` the warning is in the manager's log. Wazuh has no stock rules for a cleared log or
 switched-off protection on Linux and macOS, nor for a new administrator
 on macOS, so these rules don't cover them. Thirty minutes is what someone
 does right after getting in; a change late in a long session is not tied

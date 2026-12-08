@@ -133623,6 +133623,31 @@
        "type": "string"
       }
      },
+     "needs_setup": {
+      "type": "boolean",
+      "description": "The connection's Wazuh user lacks permissions on files of this pack (a connection set up before the pack had them); running the connection's setup again adds them"
+     },
+     "left_out": {
+      "type": "array",
+      "description": "The pack's rules Wazuh left out because a rule of Wazuh's own they hang on is missing on the manager (warning 7620)",
+      "items": {
+       "type": "object",
+       "properties": {
+        "rule_id": {
+         "type": "integer",
+         "description": "The rule of the pack Wazuh left out"
+        },
+        "needs_rule_id": {
+         "type": "integer",
+         "description": "The rule of Wazuh's own it hangs on, missing on the manager"
+        }
+       },
+       "required": [
+        "rule_id",
+        "needs_rule_id"
+       ]
+      }
+     },
      "restore_pending_since": {
       "type": "string",
       "format": "date-time",
@@ -133666,6 +133691,8 @@
      "restored",
      "recovered",
      "to_restore",
+     "needs_setup",
+     "left_out",
      "restore_pending_since",
      "error",
      "request_count",

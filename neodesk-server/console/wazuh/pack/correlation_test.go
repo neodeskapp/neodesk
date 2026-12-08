@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -111,6 +112,10 @@ func TestCorrelationRulesFollowTheCatalogue(t *testing.T) {
 				t.Errorf("%s: if_sid %q level %d frequency %d timeframe %d", what, r.IfSID, r.Level, r.Frequency, r.Timeframe)
 			}
 			switch {
+			case c.FollowsGroup != "":
+				if r.MatchedGroup != c.FollowsGroup || r.MatchedSID != "" {
+					t.Errorf("%s: follows %q %q", what, r.MatchedSID, r.MatchedGroup)
+				}
 			case c.After != catalogue.NoParent:
 				if r.MatchedSID != strconv.Itoa(base+c.After) || r.MatchedGroup != "" {
 					t.Errorf("%s: follows %q %q", what, r.MatchedSID, r.MatchedGroup)
@@ -353,6 +358,27 @@ func TestReadmeNamesTheCorrelationRules(t *testing.T) {
 	for _, l := range catalogue.Lists() {
 		if !strings.Contains(readme, "`"+l.Name+"`") {
 			t.Errorf("README: no word on the list %s", l.Name)
+		}
+	}
+}
+
+// In the endpoint file a rule that follows a group comes after every rule
+// of the file in that group: Wazuh keeps a group's alerts for
+// if_matched_group only from the rules loaded before the rule that asks.
+func TestEndpointRulesFollowGroupsLoadedBefore(t *testing.T) {
+	p := generate(t, DefaultBase)
+	var parsed xmlCorrelation
+	if err := xml.Unmarshal(file(t, p, EndpointFile), &parsed); err != nil {
+		t.Fatal(err)
+	}
+	for i, r := range parsed.Rules {
+		if r.MatchedGroup == "" {
+			continue
+		}
+		for _, later := range parsed.Rules[i+1:] {
+			if slices.Contains(strings.Split(later.Group, ","), r.MatchedGroup) {
+				t.Errorf("rule %d follows %s, but rule %d of that group loads after it", r.ID, r.MatchedGroup, later.ID)
+			}
 		}
 	}
 }

@@ -68,6 +68,8 @@ func correlationRules() []rule {
 			patterns: c.Patterns, lists: c.Lists, time: c.Time, weekday: c.Weekday, onGroup: c.OnGroup,
 			stock: c.Stock, endpoint: c.Endpoint}
 		switch {
+		case c.FollowsGroup != "":
+			r.matchedGroup = c.FollowsGroup
 		case c.After != catalogue.NoParent:
 			r.matchedSID = c.After
 		case c.CountGroup != "":
@@ -142,7 +144,7 @@ func sources() (*source, error) {
 }
 
 var (
-	fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$`)
+	fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*(\.[A-Za-z0-9_]+)*$`) // Wazuh's own fields have capitals: win.system.eventID
 	groupName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
 	mitreID   = regexp.MustCompile(`^T[0-9]{4}(\.[0-9]{3})?$`)
 )
@@ -372,6 +374,14 @@ func rulesXML(all []rule, base int, file string) []byte {
 			rules = append(rules, r)
 		}
 	}
+	if file == EndpointFile {
+		// Wazuh keeps the alerts of a group for if_matched_group only from
+		// the rules loaded before the rule that asks (measured on
+		// 4.14.11: 117916 written after 117910 never started it), so the
+		// rules that follow a session come after the rules that answer for
+		// one, whatever their ids
+		sort.SliceStable(rules, func(i, j int) bool { return rules[i].matchedGroup == "" && rules[j].matchedGroup != "" })
+	}
 	var b strings.Builder
 	b.WriteString("<group name=\"neodesk,\">\n")
 	for i, r := range rules {
@@ -505,11 +515,13 @@ func decodersXML() []byte {
 const DeviceDecoder = "neodesk-device"
 
 // devicePrematch is what makes a line one of a device audit file: a
-// NeoDesk event line, as the app writes it (integration first), with
-// origin device. A value can't fake the unescaped quotes of the
-// "origin":"device" member, and the server's own events carry
-// "origin":"server".
-const devicePrematch = `^\{"integration":"neodesk",.*"origin":"device"`
+// NeoDesk event line, as the app writes it (integration first), whose
+// event object has origin device. The event object holds no other
+// object, so [^{}]* stays inside it: an origin elsewhere in a line (a
+// server's ticket event says ticket.origin device) doesn't count. A
+// value can't fake the unescaped quotes of the members, and the server's
+// own events carry "origin":"server".
+const devicePrematch = `^\{"integration":"neodesk",.*"event":\{[^{}]*"origin":"device"`
 
 var devicePrematchRE = regexp.MustCompile(devicePrematch)
 
@@ -530,8 +542,11 @@ func jsonDecoder(event string) string {
 // Wazuh hands a line to the first top-level decoder that matches. Once a
 // decoder has children Wazuh runs only them, so the JSON plugin sits in a
 // child, and two siblings of the same name add the session's ID server
-// and relay without port or brackets (catalogue.DecodedFields), so a CDB
-// list of host names (neodesk-servers) finds them. A sibling whose
+// and relay without scheme, port, brackets or a trailing dot
+// (catalogue.DecodedFields), so a CDB list of host names
+// (neodesk-servers) finds them. The app writes host names in lower case;
+// Wazuh's decoders can't change case, so the list holds them in lower
+// case too. A sibling whose
 // pattern doesn't match leaves the others' fields. (?| ) numbers both
 // alternatives as one group. Measured on 4.14.11: a child of Wazuh's
 // own json decoder instead would stop the JSON decoding of every other
@@ -540,7 +555,7 @@ func deviceDecodersXML() []byte {
 	host := func(key, field string) string {
 		return fmt.Sprintf(`<decoder name="neodesk-device-json">
   <parent>neodesk-device</parent>
-  <regex type="pcre2">"%s":"(?|\[([0-9a-f:]+)\]|([^":\[]+))</regex>
+  <regex type="pcre2">"%s":"(?:[a-z][a-z0-9+.-]*://)?(?|\[([0-9a-f:]+)\]|([^":/\[]+?))\.?(?=[:"/])</regex>
   <order>%s</order>
 </decoder>
 `, key, field)

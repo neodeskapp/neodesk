@@ -104,7 +104,10 @@ func deviceSample(typ string) []byte {
 // The level of each is set by what the line proves: the device itself
 // wrote it, but a caller's id and name are what the caller claimed.
 var deviceRows = []def{
-	row(94, "client.session.started", Session, 3, tSession, "Device audit file: incoming session started").device(),
+	// The rules that follow a session look for any rule of
+	// SessionLetInGroup on the agent: this one, or one of the endpoint
+	// rules that answer for it (an unknown server, a direct session)
+	row(94, "client.session.started", Session, 3, tSession, "Device audit file: incoming session started").device().alsoIn(SessionLetInGroup),
 	row(95, "client.session.ended", Session, 3, tSession, "Device audit file: incoming session ended").device(),
 	row(96, "client.session.refused", Session, 5, tDetect, "Device audit file: incoming session refused").device(),
 	row(97, "client.file_transfer", Session, 3, tData, "Device audit file: files transferred in a session").device(),

@@ -90,7 +90,7 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 		if len(c.On) == 0 && len(c.Stock) == 0 || len(c.On) > 0 && len(c.Stock) > 0 {
 			t.Errorf("%s: hangs on nothing, or on rows and Wazuh's rules at once", what)
 		}
-		if len(c.Stock) > 0 && (!c.Endpoint || c.Follows == nil) {
+		if len(c.Stock) > 0 && (!c.Endpoint || c.FollowsGroup == "") {
 			t.Errorf("%s: hangs on Wazuh's rules without following a row in the endpoint file", what)
 		}
 		for _, id := range c.Stock {
@@ -107,7 +107,7 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 				t.Errorf("%s: hangs on group %s, which is not on exactly the rows of On", what, c.OnGroup)
 			}
 		}
-		counts := c.Frequency > 0 || c.CountGroup != "" || len(c.Counts) > 0 || c.After != NoParent
+		counts := c.Frequency > 0 || c.CountGroup != "" || len(c.Counts) > 0 || c.After != NoParent || c.FollowsGroup != ""
 		switch {
 		case c.Frequency == 1 || c.Frequency < 0:
 			t.Errorf("%s: frequency %d", what, c.Frequency)
@@ -120,9 +120,16 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 		case !counts && (c.Timeframe != 0 || len(c.Same) > 0 || len(c.Different) > 0):
 			t.Errorf("%s: a time frame or same and different fields without counting", what)
 		}
-		if c.Follows != nil {
-			if r, ok := Lookup(c.Follows.Kind, c.Follows.Key); !ok || r.Offset != c.After || r.Parent == NoParent {
-				t.Errorf("%s: follows %v, not the rule at %d", what, c.Follows, c.After)
+		if c.FollowsGroup != "" {
+			// the group is on rows with a rule and on no rule that counts
+			carried := 0
+			for _, r := range Rows() {
+				if contains(r.Groups, c.FollowsGroup) && r.Parent != NoParent {
+					carried++
+				}
+			}
+			if carried == 0 || c.After != NoParent || len(c.Counts) > 0 || c.Frequency > 0 {
+				t.Errorf("%s: follows group %s, which %d rows carry", what, c.FollowsGroup, carried)
 			}
 		} else if c.After != NoParent && (c.After >= c.Offset || !offsets[c.After]) {
 			t.Errorf("%s: follows %d, which is no earlier correlation rule", what, c.After)

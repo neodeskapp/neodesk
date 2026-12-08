@@ -18,6 +18,10 @@ than its "a". After each step the script waits for that agent's next
 alert in alerts.json and checks it: the pack's rule by id, level, groups
 and MITRE ids, or Wazuh's own rule by its id.
 
+A sequence that names lists (the unknown-server rules) runs with exactly
+those lists: the script writes them, has analysisd load them (a reload
+from 4.13, a restart before) and puts the lists back at the end.
+
 With --absent it checks a manager whose ruleset leaves out the Wazuh
 rules some endpoint rules hang on: those rules must never answer, and
 every other sequence still passes. A rule whose sequences name a
@@ -29,6 +33,7 @@ Exit status 0 when every check passed, 1 otherwise.
 
 import argparse
 import json
+import os
 import re
 import socket
 import subprocess
@@ -37,6 +42,39 @@ import time
 
 ALERTS = "/var/ossec/logs/alerts/alerts.json"
 QUEUE = "/var/ossec/queue/sockets/queue"
+LISTS = "/var/ossec/etc/lists"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_lists():
+    """Have analysisd read the lists again: a reload from 4.13, else a
+    restart; then wait until its event socket takes messages."""
+    reload = subprocess.run([sys.executable, os.path.join(HERE, "neodesk_pack.py"), "reload"],
+                            capture_output=True, text=True, timeout=300)
+    if reload.returncode != 0:
+        subprocess.run(["/var/ossec/bin/wazuh-control", "restart"], capture_output=True, timeout=600)
+    end = time.monotonic() + 300
+    while time.monotonic() < end:
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+            s.connect(QUEUE)
+            s.close()
+            time.sleep(5)
+            return
+        except OSError:
+            time.sleep(2)
+    raise SystemExit("endpoint: analysisd didn't come back after loading the lists")
+
+
+def write_lists(lists):
+    """Write each named list with exactly its lines and drop its .cdb."""
+    for name, lines in lists.items():
+        with open(os.path.join(LISTS, name), "w") as f:
+            f.write("".join(line + "\n" for line in lines))
+        try:
+            os.remove(os.path.join(LISTS, name + ".cdb"))
+        except FileNotFoundError:
+            pass
 
 
 def new_alerts(pos):
@@ -137,11 +175,27 @@ def main():
     if not seqs:
         print("endpoint: no sequences go through the queue")
         return 1
-    sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-    sock.connect(QUEUE)
+    # Sequences without lists first, then each set of lists in turn
+    seqs.sort(key=lambda s: json.dumps(s.get("lists"), sort_keys=True) if s.get("lists") is not None else "")
+    originals = {}
+    current = None
+    sock = None
     failed, began = 0, time.monotonic()
     pos = alerts_end()
     for n, seq in enumerate(seqs):
+        want = seq.get("lists")
+        if want is not None and want != current:
+            for name in want:
+                if name not in originals:
+                    originals[name] = open(os.path.join(LISTS, name)).read()
+            write_lists(want)
+            load_lists()
+            current = want
+            sock = None
+            pos = alerts_end()
+        if sock is None:
+            sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+            sock.connect(QUEUE)
         agents = {"a": "%03d" % (200 + 2 * n), "b": "%03d" % (201 + 2 * n)}
         problem = None
         for i, step in enumerate(seq["steps"]):
@@ -165,6 +219,9 @@ def main():
             print("FAIL %s, %s" % (seq["name"], problem))
         else:
             print("ok   %s" % seq["name"])
+    if originals:
+        write_lists({name: text.splitlines() for name, text in originals.items()})
+        load_lists()
     print("endpoint: %d of %d sequences passed through the manager's queue in %.1fs"
           % (len(seqs) - failed, len(seqs), time.monotonic() - began), flush=True)
     return 1 if failed else 0

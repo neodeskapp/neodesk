@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 )
 
 // What an alert's members must look like before they are kept. An
@@ -115,10 +117,15 @@ func cleanAlert(doc AlertDoc, ownInstance string) (a cleanedAlert, ok bool) {
 	// a device's own audit file (origin device) is about NeoDesk too, and
 	// never this installation's own event: the server never sends it, so
 	// it can't come back through the event target, and an installation
-	// id written into such a line on the device must not silence it
+	// id written into such a line on the device must not silence it.
+	// An endpoint rule's alert (catalogue.EndpointGroup: an unknown
+	// server, a direct session, a change on the device soon after a
+	// session) is a detection on the device, not an echo of an event
+	// NeoDesk wrote, so it reaches the alert rules like any Wazuh alert
+	// (W84); what it raises carries the source wazuh and never goes back
 	integration, _ := jsonText(doc.Integration)
 	origin, _ := jsonText(doc.Origin)
-	a.AboutNeoDesk = integration == "neodesk" || contains(a.Groups, "neodesk")
+	a.AboutNeoDesk = (integration == "neodesk" || contains(a.Groups, "neodesk")) && !contains(a.Groups, catalogue.EndpointGroup)
 	if instance, ok := jsonText(doc.Instance); ok && a.AboutNeoDesk && ownInstance != "" && instance == ownInstance && origin != "device" {
 		a.OwnEvent = true
 	}
