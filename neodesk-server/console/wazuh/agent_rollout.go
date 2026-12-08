@@ -148,12 +148,14 @@ type AgentFleet interface {
 
 // FleetFacts is what the rollout reads of a device's client: whether it
 // takes the job (Capable) and which capabilities it announced, why it
-// takes no fleet task, and its signing key.
+// takes no fleet task, its signing key and its product.
 type FleetFacts struct {
 	Capable      bool
 	Capabilities []string
 	Restriction  string
 	Key          []byte
+	// Product is the client's product SKU, "" when unknown
+	Product string
 }
 
 // SetAgentFleet names the fleet; nil: no agent can be installed.
@@ -474,6 +476,9 @@ type agentJobJSON struct {
 	Packages   []AgentPackage    `json:"packages"`
 	Labels     map[string]string `json:"labels"`
 	AuditFile  bool              `json:"audit_file"`
+	// SCAPolicy is the NeoDesk client's policy the device places, nil for
+	// none: a device that has one then removes it
+	SCAPolicy *ClientPolicy `json:"sca_policy,omitempty"`
 }
 
 type agentManager struct {
@@ -740,6 +745,7 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	if d.OrgID != "" {
 		job.Labels["neodesk.org"] = labelValue(d.OrgID)
 	}
+	job.SCAPolicy = s.devicePolicy(ctx, c, d.ID, osText)
 	raw, err := json.Marshal(job)
 	if err != nil {
 		return fail("queue_failed", err)

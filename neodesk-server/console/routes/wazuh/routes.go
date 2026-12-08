@@ -18,6 +18,7 @@
 //	GET    /api/integrations/wazuh/connections/{id}/pack           the content pack: shipped, installed, the run in work or the last one; ?live=true reads the files on the manager
 //	POST   /api/integrations/wazuh/connections/{id}/pack/install   start an install or update of the pack: 202 with the run
 //	POST   /api/integrations/wazuh/connections/{id}/pack/uninstall start the removal of the pack's rule and decoder files: 202 with the run
+//	GET    /api/integrations/wazuh/connections/{id}/sca-policy     the NeoDesk client's configuration-check policy as YAML, ?os=windows|linux&product=neodesk-desktop|neodesk-companion|neodesk-headless
 //
 // A run works in the server: its POST answers at once with the run's id,
 // and the pack's status shows its stage and, once it ended, its result.
@@ -72,6 +73,7 @@ func Register(d *kit.Deps) {
 	r.Get(base+"/{id}/pack", h.packStatus, d.RequireAuth, perm)
 	r.Post(base+"/{id}/pack/install", h.packInstall, d.RequireAuth, perm)
 	r.Post(base+"/{id}/pack/uninstall", h.packUninstall, d.RequireAuth, perm)
+	r.Get(base+"/{id}/sca-policy", h.scaPolicy, d.RequireAuth, perm)
 	registerAgents(d, h)
 	registerState(d, h)
 	registerAlerts(d, h)

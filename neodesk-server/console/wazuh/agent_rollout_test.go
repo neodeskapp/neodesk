@@ -125,6 +125,8 @@ type fakeRollout struct {
 	outside map[string]bool
 	// factReads counts the reads of Facts
 	factReads int
+	// products are the devices' product SKUs, "" for none
+	products map[string]string
 }
 
 func (f *fakeRollout) Capable(id string) bool {
@@ -167,7 +169,10 @@ func (f *fakeRollout) Queue(account, orgID, deviceID, name string, job json.RawM
 func (f *fakeRollout) Facts(ids []string) (map[string]FleetFacts, error) {
 	out := map[string]FleetFacts{}
 	for _, id := range ids {
-		out[id] = FleetFacts{Capable: f.Capable(id), Restriction: f.Restriction(id), Key: f.DeviceKey(id)}
+		f.mu.Lock()
+		product := f.products[id]
+		f.mu.Unlock()
+		out[id] = FleetFacts{Capable: f.Capable(id), Restriction: f.Restriction(id), Key: f.DeviceKey(id), Product: product}
 	}
 	f.mu.Lock()
 	f.factReads++

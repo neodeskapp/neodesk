@@ -35,6 +35,9 @@ type deviceReport struct {
 	KeyFP     string `json:"key_fp"`
 	// State is the agent's own state file: connected, pending, ...
 	State string `json:"state"`
+	// Policy is the name of the policy file NeoDesk placed ("" none);
+	// nil when the report doesn't say, as before the client named it
+	Policy *string `json:"policy"`
 }
 
 // ReportFresh is how old a device's report may be and still count: the
