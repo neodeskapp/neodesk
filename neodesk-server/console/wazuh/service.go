@@ -783,6 +783,14 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 				return fmt.Errorf("wazuh: the kept device fields can't be cleared: %w", err)
 			}
 		}
+		// The client policy switched on or off, or another minimum version:
+		// every device may need a job, so a running rollout's stop judges
+		// anew from now, like a change of its version (W86, W93)
+		if contains(changed, "sca_policy") || contains(changed, "client_min_version") {
+			if _, err := tx.Exec(ctx, `UPDATE wazuh_rollouts SET started_ms = ? WHERE connection_id = ? AND state = ?`, now, c.ID, RolloutRunning); err != nil {
+				return err
+			}
+		}
 		var reset []string
 		for _, kind := range []string{SyncVulnerabilities, SyncSCA, SyncInventory} {
 			if repoint || off || (contains(changed, "sync."+kind) && !stateEnabled(c, kind)) {
