@@ -124,13 +124,21 @@ var categoryColors = map[string]string{
 // rules that keep the group can have descriptions of their own.
 func correlationSeries(category catalogue.Category) (bucket, condition) {
 	labels := map[string]string{
-		"signin.failures_from_one_address": "Repeated failures",
-		"signin.success_after_failures":    "Sign-in after failures",
-		"device.mass_removal":              "Mass removals",
-		"session.outside_work_hours":       "After-hours session",
-		"session.on_weekend":               "Weekend session",
-		"session.critical_device":          "Critical device",
-		"audit.sequence_reused":            "Audit seq. reused",
+		"signin.failures_from_one_address":    "Repeated failures",
+		"signin.success_after_failures":       "Sign-in after failures",
+		"device.mass_removal":                 "Mass removals",
+		"session.outside_work_hours":          "After-hours session",
+		"session.on_weekend":                  "Weekend session",
+		"session.critical_device":             "Critical device",
+		"audit.sequence_reused":               "Audit seq. reused",
+		"session.unknown_id_server":           "Unknown ID server",
+		"session.unknown_relay":               "Unknown relay",
+		"device.admin_after_session":          "Admin after session",
+		"device.sudo_after_session":           "sudo after session",
+		"device.log_cleared_after_session":    "Log cleared",
+		"device.protection_off_after_session": "Defender off",
+		"device.firewall_off_after_session":   "Firewall off",
+		"device.gpasswd_after_session":        "gpasswd after session",
 	}
 	var series []seriesLabel
 	var descriptions []string
