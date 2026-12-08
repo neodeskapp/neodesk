@@ -136,7 +136,7 @@ func (s *Server) ServerAlert(ctx context.Context, a wazuh.ServerAlert) {
 		_ = s.serverAudit(ctx, "token_revoke_proposed", "Proposed to revoke API token "+id+" ("+name+"): "+alert)
 		if in := s.deps.Integrations; in != nil {
 			in.Emit(ctx, integrations.Event{Type: integrations.AlertRaised, Subject: "Revoke API token " + name + "?",
-				Link: "/settings/api-tokens", Data: map[string]any{"severity": "critical", "metric": "token_revoke_proposed",
+				Link: "/automation?tab=responses", Data: map[string]any{"severity": "critical", "metric": "token_revoke_proposed",
 					"message": "API token " + name + " deleted or banned many devices. Revoke it if that wasn't meant.", "token_id": id}})
 		}
 	}
