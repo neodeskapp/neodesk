@@ -302,7 +302,8 @@ func (s *Server) issueResponseCommand(action *db.ResponseAction, req ResponseReq
 		own = map[string]any{"title": title, "text": text, "wait_seconds": waitSeconds}
 		wait = responseMessageWait
 	}
-	expires := now.Add(wait)
+	// Whole seconds, as the queue stores the command's expiry
+	expires := now.Add(wait).Truncate(time.Second)
 	action.ExpiresAt = expires.Format(time.RFC3339Nano)
 	ownJSON, _ := json.Marshal(own)
 	action.Args = string(ownJSON)
@@ -504,6 +505,10 @@ func (s *Server) responseCommands(deviceID string, commands []queuedTelemetryCom
 			continue
 		}
 		c.Args = raw
+		// The outer expiry in the sealed args' form, so the two never differ
+		if expires, ok := args["expires_at"].(string); ok && expires != "" {
+			c.Expires = expires
+		}
 		out = append(out, c)
 	}
 	return out
@@ -1064,6 +1069,16 @@ type ResponseEndpoints struct {
 	APISetByAdmin bool
 }
 
+// localOnlyHost reports whether host is "localhost", a loopback or the
+// unspecified address.
+func localOnlyHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && (ip.IsLoopback() || ip.IsUnspecified())
+}
+
 // knownServerHost reports whether host can be a public endpoint of the
 // server in an allow list: never loopback, the unspecified address or
 // "localhost", and a name without a dot only when an administrator set it.
@@ -1121,7 +1136,9 @@ func (s *Server) responseAllowList(deviceID string) ([]allowEntry, string, error
 	seen := map[string]bool{}
 	add := func(role, host string, ports ...allowPort) bool {
 		host = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "["), "]")
-		if !validAllowHost(host) || len(entries) >= responseAllowMax {
+		// A loopback or unspecified address names no server the device
+		// can reach (a relay default of 127.0.0.1): it stays out
+		if !validAllowHost(host) || localOnlyHost(host) || len(entries) >= responseAllowMax {
 			return false
 		}
 		var keep []allowPort

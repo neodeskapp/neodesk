@@ -1,9 +1,11 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -146,5 +148,76 @@ func TestBlockRefusesTheAPIsFileTelemetry(t *testing.T) {
 		if code, out := callAs(t, d.srv, admin, http.MethodPost, path, body); code != http.StatusAccepted {
 			t.Errorf("%s, a repair command, to a blocked device: %d %s", body, code, out)
 		}
+	}
+}
+
+// A response command's outer expires_at is the sealed args' value, in the
+// same form, whatever the queue stored.
+func TestResponseCommandsOuterExpiryIsTheSealedOne(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen}); err != nil {
+		t.Fatal(err)
+	}
+	queued, err := d.srv.db.GetPendingTelemetryCommands(d.id, 10)
+	if err != nil || len(queued) != 1 {
+		t.Fatalf("queued %v (%v)", queued, err)
+	}
+	peer, _ := d.srv.db.GetPeer(d.id)
+	// An outer expiry in another form than the sealed one
+	in := []queuedTelemetryCommand{{ID: queued[0].ID, Command: queued[0].Command, Args: json.RawMessage(queued[0].Args),
+		Expires: "2026-12-07 20:00:00 +0000 UTC"}}
+	out := d.srv.responseCommands(d.id, in, peer.PK)
+	if len(out) != 1 {
+		t.Fatalf("commands %v", out)
+	}
+	var args map[string]any
+	_ = json.Unmarshal(out[0].Args, &args)
+	if out[0].Expires != args["expires_at"] {
+		t.Fatalf("outer expires_at %q, sealed %v", out[0].Expires, args["expires_at"])
+	}
+}
+
+// A one-shot action expires on a whole second, as the queue stores it, so
+// the stored and the sealed expiry are the same time.
+func TestResponseCommandExpiresOnAWholeSecond(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	a, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen})
+	if err != nil {
+		t.Fatal(err)
+	}
+	expires, err := time.Parse(time.RFC3339Nano, a.ExpiresAt)
+	if err != nil || expires.Nanosecond() != 0 {
+		t.Fatalf("action expires at %q", a.ExpiresAt)
+	}
+	cmds := commandsOf(d.beat(t, nil), "response.lock_screen")
+	if len(cmds) != 1 {
+		t.Fatalf("commands %v", cmds)
+	}
+	args, _ := cmds[0]["args"].(map[string]any)
+	if sealed, _ := args["expires_at"].(string); !strings.HasSuffix(sealed, ".000Z") {
+		t.Fatalf("sealed expires_at %v", args["expires_at"])
+	}
+}
+
+// Loopback and unspecified relay addresses stay out of the allow list.
+func TestAllowListLeavesOutLoopbackRelays(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	d.srv.SetResponseEndpoints(func() (ResponseEndpoints, bool) {
+		return ResponseEndpoints{API: "https://desk.example.com", IDServer: "id.example.com", Relay: "127.0.0.1:21117",
+			SetByAdmin: true, APISetByAdmin: true}, true
+	})
+	d.srv.cfg.RelayServers = "relay2.example.com:21117,[::1]:21117,0.0.0.0:21117,localhost:21117"
+	entries, _, err := d.srv.responseAllowList(d.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	relays := []string{}
+	for _, e := range entries {
+		if e.Role == "relay" {
+			relays = append(relays, e.Host)
+		}
+	}
+	if len(relays) != 1 || relays[0] != "relay2.example.com" {
+		t.Fatalf("relay entries %v", relays)
 	}
 }

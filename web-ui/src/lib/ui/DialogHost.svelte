@@ -30,6 +30,12 @@
 {#each dialogRequests.items as d (d.id)}
 	{#if d.kind === 'confirm'}
 		<Dialog title={d.options.title} message={d.options.message} size="small" onclose={() => cancel(d)}>
+			{#if d.options.items?.length}
+				<ul class="confirm-items">
+					{#each d.options.items as item, i (i)}<li>{item}</li>{/each}
+				</ul>
+			{/if}
+			{#if d.options.after}<p class="confirm-after">{d.options.after}</p>{/if}
 			{#if d.options.check}
 				<Checkbox
 					label={d.options.check.label}
@@ -42,6 +48,7 @@
 				<Button
 					variant={d.options.danger ? 'danger' : 'primary'}
 					icon={d.options.confirmIcon}
+					disabled={d.options.check?.required && !d.box.checked}
 					onclick={() => d.settle(true)}>{d.options.confirmLabel ?? confirmText()}</Button
 				>
 			{/snippet}
@@ -79,3 +86,15 @@
 		</Dialog>
 	{/if}
 {/each}
+
+<style>
+	.confirm-items {
+		margin: 0 0 var(--space-3);
+		padding-inline-start: var(--space-5);
+		overflow-wrap: anywhere;
+	}
+	.confirm-after {
+		margin: 0 0 var(--space-3);
+		white-space: pre-line;
+	}
+</style>

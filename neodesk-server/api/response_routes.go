@@ -157,6 +157,14 @@ func (s *Server) responseCapabilities(deviceID string) map[string]any {
 		"nudge": has(CapHeartbeatNudge)}
 }
 
+// reportedBefore reports whether a report that came in at reportAt is
+// older than since (both stored times); true when either can't be read.
+func reportedBefore(reportAt, since string) bool {
+	at, err := time.Parse(time.RFC3339Nano, reportAt)
+	from, ferr := time.Parse(time.RFC3339Nano, since)
+	return err != nil || ferr != nil || at.Before(from)
+}
+
 // isolationView is how the console shows an isolation: "isolated" once
 // the device confirmed it, "pending" before, "may_have_rolled_back" when
 // the device never confirmed it and hasn't been heard of for the roll-back
@@ -168,6 +176,12 @@ func isolationView(st *db.ResponseState, now time.Time) string {
 	var rep responseReport
 	_ = json.Unmarshal([]byte(st.Report), &rep)
 	if rep.Revision >= st.Revision && rep.Isolated {
+		return "isolated"
+	}
+	// A confirmed isolation stays confirmed: a report after the isolation
+	// was set that says it is in force and confirmed counts, also while a
+	// newer revision (a block, a new list) is on its way to the device
+	if rep.Isolated && rep.Confirmed && !reportedBefore(st.ReportAt, st.IsolatedSince) {
 		return "isolated"
 	}
 	// An isolation taken from the device's report sits one revision above
@@ -258,12 +272,13 @@ func responseActionView(a *db.ResponseAction, orgID string) map[string]any {
 		"finished_at": timeOrNull(a.FinishedAt), "override": a.Override}
 }
 
-// timeOrNull is a stored time for an answer: null when there is none.
+// timeOrNull is a stored time for an answer, in the API's form
+// (milliseconds, UTC): null when there is none.
 func timeOrNull(at string) any {
 	if at == "" {
 		return nil
 	}
-	return at
+	return wireStoredTime(at)
 }
 
 // handleGetPeerResponse answers what the device can do, its state, what
@@ -289,12 +304,29 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, err, "ListResponseActions")
 		return
 	}
-	state := map[string]any{"revision": int64(0), "blocked": false, "blocked_since": "", "blocked_by": "",
-		"isolated": false, "isolated_since": "", "isolated_until": "", "isolated_by": "",
+	// Every action that can still be withdrawn is in the view, also one
+	// older than the newest twenty: the console reads its kind here to
+	// know which permission withdrawing it needs
+	open, err := store.ListOpenResponseActions(id)
+	if err != nil {
+		writeInternalError(w, err, "ListOpenResponseActions")
+		return
+	}
+	listed := make(map[string]bool, len(actions))
+	for _, a := range actions {
+		listed[a.ActionID] = true
+	}
+	for i := len(open) - 1; i >= 0; i-- {
+		if !listed[open[i].ActionID] {
+			actions = append(actions, open[i])
+		}
+	}
+	state := map[string]any{"revision": int64(0), "blocked": false, "blocked_since": nil, "blocked_by": "",
+		"isolated": false, "isolated_since": nil, "isolated_until": nil, "isolated_by": "",
 		"isolation": isolationView(st, time.Now()), "report": nil, "report_at": nil}
 	if st != nil {
-		state["revision"], state["blocked"], state["blocked_since"], state["blocked_by"] = st.Revision, st.Blocked, st.BlockedSince, st.BlockedBy
-		state["isolated"], state["isolated_since"], state["isolated_until"], state["isolated_by"] = st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy
+		state["revision"], state["blocked"], state["blocked_since"], state["blocked_by"] = st.Revision, st.Blocked, timeOrNull(st.BlockedSince), st.BlockedBy
+		state["isolated"], state["isolated_since"], state["isolated_until"], state["isolated_by"] = st.Isolated, timeOrNull(st.IsolatedSince), timeOrNull(st.IsolatedUntil), st.IsolatedBy
 		if json.Valid([]byte(st.Report)) && st.Report != "" {
 			state["report"] = json.RawMessage(st.Report)
 		}
@@ -312,16 +344,16 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 	}
 	// What an isolation leaves open, for the confirmation: the list the
 	// device would get, as this request reached the server
-	allow, _, err := s.responseAllowList(id)
+	allow, allowVersion, err := s.responseAllowList(id)
 	if allow == nil || err != nil {
-		allow = []allowEntry{}
+		allow, allowVersion = []allowEntry{}, ""
 	}
 	protected := s.protectedReasons(r.Context(), peer)
 	if protected == nil {
 		protected = []string{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"device_id": id, "capabilities": s.responseCapabilities(id),
-		"state": state, "allow": allow, "protected": protected, "actions": list,
+		"state": state, "allow": allow, "allow_version": allowVersion, "protected": protected, "actions": list,
 		"rollback_minutes": int(ResponseRollbackWindow / time.Minute)})
 }
 

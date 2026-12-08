@@ -391,7 +391,7 @@
        "activity": "read",
        "agents": "read",
        "automation": "none",
-       "cdap": "none",
+       "cdap": "read",
        "chat": "write",
        "commercialization": "none",
        "cross-platform": "read",
@@ -711,7 +711,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b0ad6590ca2db488"
+      "stringsUrl": "/api/console/strings/en?v=4a43f226669cbf75"
      },
      "nav": [
       {
@@ -737,6 +737,16 @@
          "keywords": "computers peers machines connect",
          "page": "devices",
          "text": "All devices"
+        },
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/devices/add",
+         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
+         "page": "devices-add",
+         "text": "Add computers"
         },
         {
          "core": false,
@@ -777,6 +787,16 @@
          "keywords": "address books shared contacts computers app members",
          "page": "address-books",
          "text": "Address books"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/cdap",
+         "keywords": "cdap iot scada sensors gateway",
+         "page": "cdap",
+         "text": "IoT devices"
         }
        ],
        "text": "Devices"
@@ -864,6 +884,43 @@
         }
        ],
        "text": "Activity"
+      },
+      {
+       "icon": "settings",
+       "id": "settings",
+       "pages": [
+        {
+         "core": true,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings",
+         "keywords": "settings relay address public endpoints connection strategy",
+         "page": "settings:general",
+         "text": "General"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings?tab=branding",
+         "keywords": "appearance theme colours colors fonts dark mode",
+         "page": "settings:branding",
+         "text": "Appearance"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings?tab=brand",
+         "keywords": "branding brand logo name sign-in page download page client app white label",
+         "page": "settings:brand",
+         "text": "Branding"
+        }
+       ],
+       "text": "Settings"
       }
      ],
      "palettes": {
@@ -924,7 +981,8 @@
       "metrics.view",
       "remote_target.view",
       "chat.support",
-      "chat.team"
+      "chat.team",
+      "cdap.view"
      ],
      "server_time_zone": "UTC",
      "sessionPolicy": {
@@ -1617,7 +1675,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b0ad6590ca2db488"
+      "stringsUrl": "/api/console/strings/en?v=4a43f226669cbf75"
      },
      "nav": [
       {

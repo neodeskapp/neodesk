@@ -7,6 +7,7 @@ import {
 	isFiltered,
 	lastSeenValue,
 	NO_FILTERS,
+	responseMarks,
 	searchText,
 	stateLabelKey,
 	stateTone,
@@ -110,6 +111,28 @@ describe('filters', () => {
 		expect(ids(filterDevices(list, f({ status: 'offline' }), groups))).toEqual(['100002', '100006']);
 		expect(ids(filterDevices(list, f({ status: 'banned' }), groups))).toEqual(['100004']);
 		expect(ids(filterDevices(list, f({ status: 'mesh_agent' }), groups))).toEqual(['100006']);
+	});
+
+	test('response marks: the isolation by its state, then the block', () => {
+		const keys = (d: object) => responseMarks(d as never).map((m) => m.key);
+		expect(keys({ response_isolation: 'isolated', response_blocked: true })).toEqual([
+			'devices.mark_isolated',
+			'devices.mark_blocked'
+		]);
+		expect(keys({ response_isolation: 'pending' })).toEqual(['devices.mark_isolation_pending']);
+		expect(keys({ response_isolation: 'may_have_rolled_back' })).toEqual(['devices.mark_rolled_back']);
+		expect(keys({})).toEqual([]);
+		expect(keys({ response_state_unreadable: true })).toEqual(['devices.mark_response_unknown']);
+	});
+
+	test('status: isolated takes devices with an isolation in any state', () => {
+		const devices = [
+			{ id: 'ISO1', response_isolation: 'isolated' },
+			{ id: 'ISO2', response_isolation: 'may_have_rolled_back' },
+			{ id: 'BLOCK1', response_blocked: true },
+			{ id: 'PLAIN1' }
+		];
+		expect(ids(filterDevices(devices, f({ status: 'isolated' }), groups))).toEqual(['ISO1', 'ISO2']);
 	});
 
 	test('folders: one folder, or the devices in none', () => {

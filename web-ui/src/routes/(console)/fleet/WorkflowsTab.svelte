@@ -21,6 +21,7 @@
 		saveWorkflow,
 		type WorkflowSummary
 	} from '#lib/api/fleet.ts';
+	import { ApiError } from '#lib/api/client.ts';
 	import { listChannels, type ChannelName } from '#lib/api/channels.ts';
 	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
 	import { joinIds, splitIds } from '#lib/channels/model.ts';
@@ -151,7 +152,10 @@
 			await loadList();
 			if (editor.id) choice = editor.id;
 		} catch (err) {
-			editor.say(t('fleet.save_failed', { error: message(err) }), 'error');
+			// A step this account may not take (Send message needs device.respond)
+			if (err instanceof ApiError && err.code === 'step_permission')
+				editor.say(t('fleet.step_permission'), 'error');
+			else editor.say(t('fleet.save_failed', { error: message(err) }), 'error');
 		}
 	}
 
