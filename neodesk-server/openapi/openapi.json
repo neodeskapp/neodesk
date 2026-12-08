@@ -2555,7 +2555,7 @@
            "actions": {
             "type": "array",
             "maxItems": 4,
-            "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host, and ends after until_hours (4 when not given, at most 24)",
+            "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host. Every action counts under the caps of automatic actions; an isolation or a block ends after until_hours (4 when not given, at most 24), and the server lifts a block then. The account's device scope applies at each raise",
             "items": {
              "type": "object",
              "properties": {
@@ -2576,7 +2576,7 @@
                "type": "integer",
                "minimum": 1,
                "maximum": 24,
-               "description": "When an isolation ends, in hours; isolate only"
+               "description": "When an isolation or a block ends, in hours; isolate and block_sessions only"
               }
              },
              "required": [
@@ -2920,7 +2920,7 @@
            "actions": {
             "type": "array",
             "maxItems": 4,
-            "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host, and ends after until_hours (4 when not given, at most 24)",
+            "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host. Every action counts under the caps of automatic actions; an isolation or a block ends after until_hours (4 when not given, at most 24), and the server lifts a block then. The account's device scope applies at each raise",
             "items": {
              "type": "object",
              "properties": {
@@ -2941,7 +2941,7 @@
                "type": "integer",
                "minimum": 1,
                "maximum": 24,
-               "description": "When an isolation ends, in hours; isolate only"
+               "description": "When an isolation or a block ends, in hours; isolate and block_sessions only"
               }
              },
              "required": [
@@ -117134,7 +117134,7 @@
        "actions": {
         "type": "array",
         "maxItems": 4,
-        "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host, and ends after until_hours (4 when not given, at most 24)",
+        "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host. Every action counts under the caps of automatic actions; an isolation or a block ends after until_hours (4 when not given, at most 24), and the server lifts a block then. The account's device scope applies at each raise",
         "items": {
          "type": "object",
          "properties": {
@@ -117155,7 +117155,7 @@
            "type": "integer",
            "minimum": 1,
            "maximum": 24,
-           "description": "When an isolation ends, in hours; isolate only"
+           "description": "When an isolation or a block ends, in hours; isolate and block_sessions only"
           }
          },
          "required": [

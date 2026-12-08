@@ -57,6 +57,11 @@ func TestRuleActionsNeedTheirPermission(t *testing.T) {
 		if got := do("admin", "DELETE", "/api/automation/rules/1/pause", ""); got.Status != 200 {
 			t.Fatalf("an admin resumes it: %d %s", got.Status, got.Body)
 		}
+		// A block carries an end like an isolation
+		if got := do("admin", "POST", "/api/automation/rules",
+			`{"name":"Block","condition_type":"wazuh_alert","wazuh":{"actions":[{"action":"block_sessions","until_hours":6}]}}`); got.Status != 201 {
+			t.Fatalf("a block with an end: %d %s", got.Status, got.Body)
+		}
 		for _, body := range []string{
 			`{"name":"R","condition_type":"wazuh_alert","wazuh":{"actions":[{"action":"reboot"}]}}`,
 			`{"name":"R","condition_type":"wazuh_alert","wazuh":{"actions":[{"action":"isolate","until_hours":48}]}}`,

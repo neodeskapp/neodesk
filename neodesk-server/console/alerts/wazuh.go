@@ -97,7 +97,7 @@ type RuleAction struct {
 	Action string `json:"action"`
 	// DryRun records what the action would do and sends nothing
 	DryRun bool `json:"dry_run,omitempty"`
-	// UntilHours ends an isolation (1 to 24, 4 when 0)
+	// UntilHours ends an isolation or a block (1 to 24, 4 when 0)
 	UntilHours int `json:"until_hours,omitempty"`
 }
 
@@ -168,8 +168,8 @@ func CheckWazuhRule(r WazuhRule) string {
 			return "Invalid wazuh.actions: " + a.Action + " twice"
 		}
 		seen[a.Action] = true
-		if a.UntilHours != 0 && (a.Action != "isolate" || a.UntilHours < 1 || a.UntilHours > 24) {
-			return "Invalid wazuh.actions: until_hours is 1 to 24, for isolate only"
+		if a.UntilHours != 0 && ((a.Action != "isolate" && a.Action != "block_sessions") || a.UntilHours < 1 || a.UntilHours > 24) {
+			return "Invalid wazuh.actions: until_hours is 1 to 24, for isolate and block_sessions only"
 		}
 	}
 	return ""

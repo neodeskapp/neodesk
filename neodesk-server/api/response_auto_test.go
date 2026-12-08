@@ -497,3 +497,28 @@ func TestIsolationDryRunWhileTheFenceIsOff(t *testing.T) {
 		t.Fatalf("dry run with the fence off: %+v", res)
 	}
 }
+
+// A workflow's block step carries its end like an isolation: the run
+// says it, and the log holds it for the server to lift the block then.
+func TestWorkflowBlockStepEnds(t *testing.T) {
+	d := newResponseDevice(t, CapResponseBlockSessions)
+	mayIsolate(d.srv)
+	nodes := `[{"id":"t1","type":"trigger_event","config":{"min_severity":"warning"}},
+		{"id":"s1","type":"action_block_sessions","label":"Block","config":{"until_hours":"2"}}]`
+	as := Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: "alice"}
+	status, out := callAs(t, d.srv, as, http.MethodPost, "/api/fleet/workflows", `{"name":"Block","nodes":`+nodes+`,"connections":[{"from":"t1","to":"s1"}]}`)
+	if status != http.StatusCreated {
+		t.Fatalf("save: %d %s", status, out)
+	}
+	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "evt_1", Severity: "critical", DeviceID: d.id}); err != nil {
+		t.Fatal(err)
+	}
+	logged, _ := d.srv.db.Response().ListResponseAuto("", db.ResponseAutoIssued, 5)
+	if len(logged) != 1 {
+		t.Fatalf("log %+v", logged)
+	}
+	until, err := time.Parse(time.RFC3339, logged[0].Until)
+	if err != nil || until.After(time.Now().Add(2*time.Hour+time.Minute)) || until.Before(time.Now().Add(2*time.Hour-time.Minute)) {
+		t.Fatalf("until %q, want 2 hours from now", logged[0].Until)
+	}
+}

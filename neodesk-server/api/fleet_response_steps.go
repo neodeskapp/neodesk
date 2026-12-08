@@ -41,11 +41,11 @@ func responseStepProblem(n *wfNode) string {
 		return "dry run is true or false"
 	}
 	if v := n.Config["until_hours"]; v != "" {
-		if n.Type != "action_isolate" {
-			return "only an isolation has an end"
+		if n.Type != "action_isolate" && n.Type != "action_block_sessions" {
+			return "only an isolation or a block has an end"
 		}
 		if h, err := strconv.Atoi(v); err != nil || h < 1 || h > AutoIsolateHoursMax {
-			return fmt.Sprintf("an isolation ends after 1 to %d hours", AutoIsolateHoursMax)
+			return fmt.Sprintf("an isolation or a block ends after 1 to %d hours", AutoIsolateHoursMax)
 		}
 	}
 	return ""
@@ -77,7 +77,7 @@ func (p *wfPlan) responseStep(n *wfNode, kind string, devices []string, delay, d
 		return devices, delay, false
 	}
 	hours := 0
-	if kind == db.ResponseIsolate {
+	if kind == db.ResponseIsolate || kind == db.ResponseBlockSessions {
 		hours = AutoIsolateHoursDefault
 		if h, err := strconv.Atoi(n.Config["until_hours"]); err == nil {
 			hours = h
@@ -86,7 +86,7 @@ func (p *wfPlan) responseStep(n *wfNode, kind string, devices []string, delay, d
 	r := wfResponse{step: label, kind: kind, devices: on, dryRun: strings.EqualFold(n.Config["dry_run"], "true"), hours: hours}
 	p.responses = append(p.responses, r)
 	what := map[string]string{
-		db.ResponseEndSessions: "ends the sessions", db.ResponseBlockSessions: "blocks new sessions",
+		db.ResponseEndSessions: "ends the sessions", db.ResponseBlockSessions: fmt.Sprintf("blocks new sessions for %d hours", hours),
 		db.ResponseLockScreen: "locks the screen", db.ResponseRelease: "releases the isolation",
 		db.ResponseIsolate: fmt.Sprintf("isolates for %d hours", hours),
 	}[kind]
