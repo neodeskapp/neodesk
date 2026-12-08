@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "Bu kural en son {time} tarihinde otomatik eylem sınırına ulaştı.",
     "ar_executable": "Ajanda {executable} çalıştırır.",
     "ar_lasting": "Wazuh bu komutu sonlandırmaz: biri cihazda geri alana kadar kalır.",
-    "ar_confirm_target": "{agent} üzerinde {target} için {command} şimdi çalıştır"
+    "ar_confirm_target": "{agent} üzerinde {target} için {command} şimdi çalıştır",
+    "ban_needs_file_mode": "Yasak yalnızca NeoDesk'in dosya olarak ilettiği olaylara uygulanır: bir Wazuh bağlantısının {events} bölümünde {delivery} ayarını {file} yapın. API veya syslog üzerinden herkes böyle bir uyarı gönderebilir."
   },
   "wazuh_rollout": {
     "alert_rule": "Wazuh ajan dağıtımı durdu",

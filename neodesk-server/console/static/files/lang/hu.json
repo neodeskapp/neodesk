@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "Ez a szabály legutóbb {time}-kor érte el az automatikus műveletek korlátját.",
     "ar_executable": "A(z) {executable} programot futtatja az ügynökön.",
     "ar_lasting": "A Wazuh nem fejezi be ezt a parancsot: megmarad, amíg valaki vissza nem vonja az eszközön.",
-    "ar_confirm_target": "{command} futtatása most {target} címre/fiókra a(z) {agent} ügynökön"
+    "ar_confirm_target": "{command} futtatása most {target} címre/fiókra a(z) {agent} ügynökön",
+    "ban_needs_file_mode": "A tiltás csak azokra az eseményekre hat, amelyeket a NeoDesk fájlként küld: egy Wazuh-kapcsolat {events} részében állítsa a(z) {delivery} beállítást erre: {file}. API-n vagy syslogon keresztül bárki küldhetne ilyen riasztást."
   },
   "wazuh_rollout": {
     "alert_rule": "A Wazuh-ügynök telepítése leállt",

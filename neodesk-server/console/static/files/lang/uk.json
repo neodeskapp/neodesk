@@ -12987,7 +12987,8 @@
     "rule_cap_hit": "Це правило востаннє досягло межі автоматичних дій {time}.",
     "ar_executable": "Запускає {executable} на агенті.",
     "ar_lasting": "Wazuh не завершує цю команду: вона лишається, доки хтось не скасує її на пристрої.",
-    "ar_confirm_target": "Запустити {command} для {target} на {agent} зараз"
+    "ar_confirm_target": "Запустити {command} для {target} на {agent} зараз",
+    "ban_needs_file_mode": "Блокування діє лише на події, які NeoDesk доставляє файлом: у розділі {events} з'єднання Wazuh установіть {delivery} на {file}. Через API чи syslog таке сповіщення міг би надіслати будь-хто."
   },
   "wazuh_rollout": {
     "alert_rule": "Розгортання агента Wazuh зупинено",

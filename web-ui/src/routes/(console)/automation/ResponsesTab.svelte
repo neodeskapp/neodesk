@@ -265,9 +265,16 @@
 				label={t('auto_response.ban_on')}
 				hint={t('auto_response.ban_hint')}
 				checked={fence.ban_failed_signins}
-				disabled={!canEdit || saving || (!fence.ban_failed_signins && !canIsolate)}
+				disabled={!canEdit || saving || (!fence.ban_failed_signins && (!canIsolate || !fence.ban_file_mode))}
 				onchange={(e) => void toggleBan(e.currentTarget)}
 			/>
+			{#if !fence.ban_file_mode}<p class="hint">
+					{t('auto_response.ban_needs_file_mode', {
+						events: t('wazuh.events_title'),
+						delivery: t('wazuh.delivery_mode'),
+						file: t('wazuh.mode_file')
+					})}
+				</p>{/if}
 			<Field label={t('auto_response.ban_minutes')} width="short">
 				{#snippet children(f)}<Input
 						{...f}

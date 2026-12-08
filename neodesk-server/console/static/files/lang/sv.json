@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "Den här regeln nådde senast en gräns för automatiska åtgärder {time}.",
     "ar_executable": "Kör {executable} på agenten.",
     "ar_lasting": "Wazuh avslutar inte det här kommandot: det ligger kvar tills någon ångrar det på enheten.",
-    "ar_confirm_target": "Kör {command} för {target} på {agent} nu"
+    "ar_confirm_target": "Kör {command} för {target} på {agent} nu",
+    "ban_needs_file_mode": "Spärren gäller bara händelser som NeoDesk levererar som en fil: i en Wazuh-anslutnings {events} ställer du {delivery} på {file}. Via API:t eller syslog skulle vem som helst kunna skicka ett sådant larm."
   },
   "wazuh_rollout": {
     "alert_rule": "Utrullning av Wazuh-agent stoppad",

@@ -12812,7 +12812,8 @@
     "rule_cap_hit": "Diese Regel hat zuletzt am {time} eine Obergrenze automatischer Aktionen erreicht.",
     "ar_executable": "Führt {executable} auf dem Agenten aus.",
     "ar_lasting": "Wazuh beendet diesen Befehl nicht: Er bleibt, bis jemand ihn auf dem Gerät rückgängig macht.",
-    "ar_confirm_target": "{command} für {target} jetzt auf {agent} ausführen"
+    "ar_confirm_target": "{command} für {target} jetzt auf {agent} ausführen",
+    "ban_needs_file_mode": "Die Sperre greift nur bei Ereignissen, die NeoDesk als Datei liefert: Stell in einer Wazuh-Verbindung unter {events} die {delivery} auf {file}. Über die API oder Syslog könnte jeder einen solchen Alarm senden."
   },
   "wazuh_rollout": {
     "alert_rule": "Verteilung des Wazuh-Agenten angehalten",

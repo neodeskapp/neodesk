@@ -12951,7 +12951,8 @@
     "rule_cap_hit": "Ta reguła ostatnio osiągnęła limit akcji automatycznych {time}.",
     "ar_executable": "Uruchamia {executable} na agencie.",
     "ar_lasting": "Wazuh nie kończy tego polecenia: pozostaje, dopóki ktoś nie cofnie go na urządzeniu.",
-    "ar_confirm_target": "Uruchom teraz {command} dla {target} na {agent}"
+    "ar_confirm_target": "Uruchom teraz {command} dla {target} na {agent}",
+    "ban_needs_file_mode": "Blokada działa tylko na zdarzenia, które NeoDesk dostarcza jako plik: w sekcji {events} połączenia Wazuh ustaw {delivery} na {file}. Przez API lub syslog każdy mógłby wysłać taki alert."
   },
   "wazuh_rollout": {
     "alert_rule": "Wdrażanie agenta Wazuh zatrzymane",

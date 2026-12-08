@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "กฎนี้ถึงขีดจำกัดของการดำเนินการอัตโนมัติครั้งล่าสุดเมื่อ {time}",
     "ar_executable": "รัน {executable} บนเอเจนต์",
     "ar_lasting": "Wazuh ไม่ยุติคำสั่งนี้ คำสั่งจะคงอยู่จนกว่าจะมีคนยกเลิกบนอุปกรณ์",
-    "ar_confirm_target": "รัน {command} สำหรับ {target} บน {agent} เดี๋ยวนี้"
+    "ar_confirm_target": "รัน {command} สำหรับ {target} บน {agent} เดี๋ยวนี้",
+    "ban_needs_file_mode": "การแบนมีผลเฉพาะกับเหตุการณ์ที่ NeoDesk ส่งเป็นไฟล์ ใน {events} ของการเชื่อมต่อ Wazuh ให้ตั้ง {delivery} เป็น {file} ผ่าน API หรือ syslog ใครก็ส่งการแจ้งเตือนแบบนั้นได้"
   },
   "wazuh_rollout": {
     "alert_rule": "การติดตั้งเอเจนต์ Wazuh แบบทยอยหยุดแล้ว",

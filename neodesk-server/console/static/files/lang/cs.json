@@ -12886,7 +12886,8 @@
     "rule_cap_hit": "Toto pravidlo naposledy dosáhlo limitu automatických akcí {time}.",
     "ar_executable": "Na agentovi spustí {executable}.",
     "ar_lasting": "Wazuh tento příkaz neukončí: zůstane, dokud ho někdo na zařízení nevrátí.",
-    "ar_confirm_target": "Spustit nyní {command} pro {target} na {agent}"
+    "ar_confirm_target": "Spustit nyní {command} pro {target} na {agent}",
+    "ban_needs_file_mode": "Blokování působí jen na události, které NeoDesk doručuje jako soubor: v části {events} připojení Wazuh nastavte {delivery} na {file}. Přes API nebo syslog by takové upozornění mohl poslat kdokoli."
   },
   "wazuh_rollout": {
     "alert_rule": "Zavádění agenta Wazuh se zastavilo",

@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "यह नियम पिछली बार {time} को स्वचालित कार्रवाइयों की सीमा तक पहुँचा।",
     "ar_executable": "एजेंट पर {executable} चलाता है।",
     "ar_lasting": "Wazuh इस कमांड को समाप्त नहीं करता: यह तब तक रहता है जब तक कोई इसे उपकरण पर पूर्ववत न करे।",
-    "ar_confirm_target": "{agent} पर {target} के लिए {command} अभी चलाएँ"
+    "ar_confirm_target": "{agent} पर {target} के लिए {command} अभी चलाएँ",
+    "ban_needs_file_mode": "प्रतिबंध केवल उन घटनाओं पर लागू होता है जिन्हें NeoDesk फ़ाइल के रूप में भेजता है: किसी Wazuh कनेक्शन के {events} में {delivery} को {file} पर सेट करें। API या syslog के ज़रिए कोई भी ऐसा अलर्ट भेज सकता है।"
   },
   "wazuh_rollout": {
     "alert_rule": "Wazuh एजेंट रोलआउट रुका",

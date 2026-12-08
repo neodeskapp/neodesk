@@ -12812,7 +12812,8 @@
     "rule_cap_hit": "이 규칙은 마지막으로 {time}에 자동 작업 한도에 도달했습니다.",
     "ar_executable": "에이전트에서 {executable}을(를) 실행합니다.",
     "ar_lasting": "Wazuh는 이 명령을 끝내지 않습니다. 누군가 장치에서 되돌릴 때까지 유지됩니다.",
-    "ar_confirm_target": "지금 {agent}에서 {target}에 대해 {command} 실행"
+    "ar_confirm_target": "지금 {agent}에서 {target}에 대해 {command} 실행",
+    "ban_needs_file_mode": "차단은 NeoDesk가 파일로 전달하는 이벤트에만 적용됩니다. Wazuh 연결의 {events}에서 {delivery}을(를) {file}(으)로 설정하세요. API나 syslog로는 누구나 그런 알림을 보낼 수 있습니다."
   },
   "wazuh_rollout": {
     "alert_rule": "Wazuh 에이전트 배포 중지됨",

@@ -12816,7 +12816,8 @@
     "rule_cap_hit": "此規則上次在 {time} 達到自動動作上限。",
     "ar_executable": "在代理程式上執行 {executable}。",
     "ar_lasting": "Wazuh 不會結束此命令：它會一直存在，直到有人在裝置上復原它。",
-    "ar_confirm_target": "立即在 {agent} 上對 {target} 執行 {command}"
+    "ar_confirm_target": "立即在 {agent} 上對 {target} 執行 {command}",
+    "ban_needs_file_mode": "封鎖只作用於 NeoDesk 以檔案傳送的事件：請在 Wazuh 連線的{events}中將{delivery}設為{file}。透過 API 或 syslog，任何人都能送出這樣的警示。"
   },
   "wazuh_rollout": {
     "alert_rule": "Wazuh 代理程式部署已停止",

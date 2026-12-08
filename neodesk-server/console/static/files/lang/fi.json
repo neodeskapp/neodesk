@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "Tämä sääntö saavutti viimeksi automaattisten toimien rajan {time}.",
     "ar_executable": "Suorittaa agentilla ohjelman {executable}.",
     "ar_lasting": "Wazuh ei lopeta tätä komentoa: se pysyy, kunnes joku kumoaa sen laitteella.",
-    "ar_confirm_target": "Suorita {command} kohteelle {target} agentilla {agent} nyt"
+    "ar_confirm_target": "Suorita {command} kohteelle {target} agentilla {agent} nyt",
+    "ban_needs_file_mode": "Esto koskee vain tapahtumia, jotka NeoDesk toimittaa tiedostona: aseta Wazuh-yhteyden kohdassa {events} {delivery} arvoon {file}. API:n tai syslogin kautta kuka tahansa voisi lähettää tällaisen hälytyksen."
   },
   "wazuh_rollout": {
     "alert_rule": "Wazuh-agentin käyttöönotto pysähtyi",

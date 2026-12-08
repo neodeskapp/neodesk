@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "Quy tắc này chạm giới hạn hành động tự động lần gần nhất vào {time}.",
     "ar_executable": "Chạy {executable} trên tác nhân.",
     "ar_lasting": "Wazuh không kết thúc lệnh này: nó vẫn còn cho đến khi có người hoàn tác trên thiết bị.",
-    "ar_confirm_target": "Chạy {command} cho {target} trên {agent} ngay"
+    "ar_confirm_target": "Chạy {command} cho {target} trên {agent} ngay",
+    "ban_needs_file_mode": "Lệnh chặn chỉ áp dụng cho sự kiện NeoDesk gửi dưới dạng tệp: trong {events} của một kết nối Wazuh, đặt {delivery} thành {file}. Qua API hoặc syslog, ai cũng có thể gửi cảnh báo như vậy."
   },
   "wazuh_rollout": {
     "alert_rule": "Việc triển khai agent Wazuh đã dừng",

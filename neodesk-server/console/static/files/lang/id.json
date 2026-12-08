@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "Aturan ini terakhir mencapai batas tindakan otomatis pada {time}.",
     "ar_executable": "Menjalankan {executable} di agen.",
     "ar_lasting": "Wazuh tidak mengakhiri perintah ini: perintah tetap berlaku sampai seseorang membatalkannya di perangkat.",
-    "ar_confirm_target": "Jalankan {command} untuk {target} di {agent} sekarang"
+    "ar_confirm_target": "Jalankan {command} untuk {target} di {agent} sekarang",
+    "ban_needs_file_mode": "Pemblokiran hanya berlaku untuk peristiwa yang dikirim NeoDesk sebagai berkas: di {events} sebuah koneksi Wazuh, setel {delivery} ke {file}. Lewat API atau syslog siapa pun bisa mengirim peringatan seperti itu."
   },
   "wazuh_rollout": {
     "alert_rule": "Peluncuran agen Wazuh berhenti",

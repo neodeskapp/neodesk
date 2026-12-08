@@ -12818,7 +12818,8 @@
     "rule_cap_hit": "Denne regelen nådde sist en grense for automatiske handlinger {time}.",
     "ar_executable": "Kjører {executable} på agenten.",
     "ar_lasting": "Wazuh avslutter ikke denne kommandoen: den blir værende til noen angrer den på enheten.",
-    "ar_confirm_target": "Kjør {command} for {target} på {agent} nå"
+    "ar_confirm_target": "Kjør {command} for {target} på {agent} nå",
+    "ban_needs_file_mode": "Sperringen virker bare på hendelser NeoDesk leverer som en fil: i en Wazuh-tilkoblings {events} setter du {delivery} til {file}. Via API-et eller syslog kunne hvem som helst sende et slikt varsel."
   },
   "wazuh_rollout": {
     "alert_rule": "Utrulling av Wazuh-agent stoppet",

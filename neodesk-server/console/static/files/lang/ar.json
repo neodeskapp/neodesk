@@ -13062,7 +13062,8 @@
     "rule_cap_hit": "بلغت هذه القاعدة آخر مرة حدًا للإجراءات التلقائية في {time}.",
     "ar_executable": "يشغّل {executable} على الوكيل.",
     "ar_lasting": "لا ينهي Wazuh هذا الأمر: يبقى حتى يتراجع عنه شخص ما على الجهاز.",
-    "ar_confirm_target": "تشغيل {command} لـ {target} على {agent} الآن"
+    "ar_confirm_target": "تشغيل {command} لـ {target} على {agent} الآن",
+    "ban_needs_file_mode": "لا يعمل الحظر إلا على الأحداث التي يسلّمها NeoDesk كملف: في {events} لاتصال Wazuh، اضبط {delivery} على {file}. عبر API أو syslog يمكن لأي أحد إرسال تنبيه كهذا."
   },
   "wazuh_rollout": {
     "alert_rule": "توقف نشر وكيل Wazuh",

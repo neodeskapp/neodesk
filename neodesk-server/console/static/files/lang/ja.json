@@ -12812,7 +12812,8 @@
     "rule_cap_hit": "このルールが最後に自動アクションの上限に達したのは {time} です。",
     "ar_executable": "エージェントで {executable} を実行します。",
     "ar_lasting": "Wazuh はこのコマンドを終了しません。誰かがデバイス上で元に戻すまで残ります。",
-    "ar_confirm_target": "{agent} で {target} に対して {command} を今すぐ実行"
+    "ar_confirm_target": "{agent} で {target} に対して {command} を今すぐ実行",
+    "ban_needs_file_mode": "ブロックが働くのは NeoDesk がファイルとして届けるイベントだけです。Wazuh 接続の{events}で{delivery}を{file}にしてください。API や syslog 経由では誰でもそのようなアラートを送れます。"
   },
   "wazuh_rollout": {
     "alert_rule": "Wazuh エージェントの展開を停止",

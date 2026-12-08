@@ -12812,7 +12812,8 @@
     "rule_cap_hit": "Deze regel bereikte op {time} voor het laatst een limiet voor automatische acties.",
     "ar_executable": "Voert {executable} uit op de agent.",
     "ar_lasting": "Wazuh beëindigt deze opdracht niet: hij blijft tot iemand hem op het apparaat ongedaan maakt.",
-    "ar_confirm_target": "{command} nu uitvoeren voor {target} op {agent}"
+    "ar_confirm_target": "{command} nu uitvoeren voor {target} op {agent}",
+    "ban_needs_file_mode": "De blokkade werkt alleen op gebeurtenissen die NeoDesk als bestand levert: zet in {events} van een Wazuh-verbinding {delivery} op {file}. Via de API of syslog kan iedereen zo'n waarschuwing sturen."
   },
   "wazuh_rollout": {
     "alert_rule": "Uitrol van de Wazuh-agent gestopt",

@@ -12893,7 +12893,8 @@
     "rule_cap_hit": "Această regulă a atins ultima dată o limită de acțiuni automate la {time}.",
     "ar_executable": "Rulează {executable} pe agent.",
     "ar_lasting": "Wazuh nu încheie această comandă: rămâne până când cineva o anulează pe dispozitiv.",
-    "ar_confirm_target": "Rulați acum {command} pentru {target} pe {agent}"
+    "ar_confirm_target": "Rulați acum {command} pentru {target} pe {agent}",
+    "ban_needs_file_mode": "Blocarea acționează doar asupra evenimentelor pe care NeoDesk le livrează ca fișier: în {events} al unei conexiuni Wazuh, setați {delivery} la {file}. Prin API sau syslog oricine ar putea trimite o astfel de alertă."
   },
   "wazuh_rollout": {
     "alert_rule": "Implementarea agentului Wazuh s-a oprit",

@@ -336,7 +336,9 @@ export const ResponseFence = v.looseObject({
 	actions_per_hour_count: v.number(),
 	actions_per_source_hour_count: v.number(),
 	ban_failed_signins: Bool,
-	ban_minutes: v.number()
+	ban_minutes: v.number(),
+	/** Whether a connection delivers NeoDesk's events in file mode, the only one the ban acts on */
+	ban_file_mode: v.optional(Bool, false)
 });
 export type ResponseFence = v.InferOutput<typeof ResponseFence>;
 

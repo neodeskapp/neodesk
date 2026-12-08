@@ -12812,7 +12812,8 @@
         "rule_cap_hit": "This rule last hit a cap of automatic actions on {time}.",
         "ar_executable": "Runs {executable} on the agent.",
         "ar_lasting": "Wazuh doesn't end this command: it stays until someone undoes it on the device.",
-        "ar_confirm_target": "Run {command} for {target} on {agent} now"
+        "ar_confirm_target": "Run {command} for {target} on {agent} now",
+        "ban_needs_file_mode": "The ban acts only on events NeoDesk delivers as a file: in a Wazuh connection's {events}, set {delivery} to {file}. Through the API or syslog anyone could send such an alert."
     },
     "wazuh_rollout": {
         "alert_rule": "Wazuh agent rollout stopped",

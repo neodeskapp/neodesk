@@ -12812,7 +12812,8 @@
     "rule_cap_hit": "Esta regra atingiu pela última vez um limite de ações automáticas em {time}.",
     "ar_executable": "Executa {executable} no agente.",
     "ar_lasting": "O Wazuh não termina este comando: fica até alguém o desfazer no dispositivo.",
-    "ar_confirm_target": "Executar agora {command} para {target} em {agent}"
+    "ar_confirm_target": "Executar agora {command} para {target} em {agent}",
+    "ban_needs_file_mode": "O bloqueio só atua sobre eventos que o NeoDesk entrega como ficheiro: em {events} de uma ligação Wazuh, defina {delivery} como {file}. Pela API ou syslog qualquer pessoa poderia enviar um alerta assim."
   },
   "wazuh_rollout": {
     "alert_rule": "Implementação do agente Wazuh parada",
