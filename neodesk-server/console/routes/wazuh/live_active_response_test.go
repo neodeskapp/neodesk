@@ -73,8 +73,18 @@ func liveActiveResponse(t *testing.T, w *routetest.World, device string, version
 			t.Errorf("Wazuh %s: restart-wazuh offered as lasting", version)
 		}
 	}
-	if got := a.Do("POST", path, run); got.Status != http.StatusAccepted {
-		t.Fatalf("Wazuh %s: run: %d %s", version, got.Status, got.Body)
+	// Right after the agent is linked the manager can refuse the command
+	// (an internal error while the agent connects): ask again for a minute
+	sendBy := time.Now().Add(60 * time.Second)
+	for {
+		got := a.Do("POST", path, run)
+		if got.Status == http.StatusAccepted {
+			break
+		}
+		if got.Status != http.StatusBadGateway || !strings.Contains(got.Body, `"code":"wazuh_refused"`) || time.Now().After(sendBy) {
+			t.Fatalf("Wazuh %s: run: %d %s", version, got.Status, got.Body)
+		}
+		time.Sleep(5 * time.Second)
 	}
 	deadline := time.Now().Add(90 * time.Second)
 	for {

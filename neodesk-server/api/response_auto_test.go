@@ -621,7 +621,7 @@ func TestWorkflowWazuhActiveResponseStep(t *testing.T) {
 	})
 	step := func(command, dry string) string {
 		return `[{"id":"t1","type":"trigger_event","config":{"min_severity":"info","per_hour":"20"}},
-			{"id":"s1","type":"action_wazuh_ar","label":"Restart","config":{"command":"` + command + `","srcip":"192.0.2.7","dry_run":"` + dry + `"}}]`
+			{"id":"s1","type":"action_wazuh_ar","label":"Restart","config":{"command":"` + command + `","dry_run":"` + dry + `"}}]`
 	}
 	conns := `[{"from":"t1","to":"s1"}]`
 	as := func(account string) Identity {
@@ -635,6 +635,18 @@ func TestWorkflowWazuhActiveResponseStep(t *testing.T) {
 	}
 	if status, out := save("alice", step("firewall-drop", "false")); status != http.StatusBadRequest || !strings.Contains(out, "Wazuh doesn't end firewall-drop") {
 		t.Fatalf("a command that doesn't end: %d %s", status, out)
+	}
+	// restart-wazuh reads no address: one in the step would be refused
+	// at every run, so the save refuses it
+	withAddress := strings.Replace(step("restart-wazuh", "false"), `"command":"restart-wazuh"`, `"command":"restart-wazuh","srcip":"192.0.2.7"`, 1)
+	if status, out := save("alice", withAddress); status != http.StatusBadRequest || !strings.Contains(out, "reads no address") {
+		t.Fatalf("a step with an address restart-wazuh doesn't read: %d %s", status, out)
+	}
+	// The run refuses a command that doesn't end by itself even when the
+	// save and the plan were passed by
+	if res := d.srv.RunAutoWazuhAR(AutoResponse{DeviceID: d.id, Account: "alice", Source: "workflow:9"}, "firewall-drop",
+		map[string]string{"srcip": "192.0.2.7"}); res.Outcome != db.ResponseAutoRefused || !strings.Contains(res.Reason, "doesn't end firewall-drop") {
+		t.Fatalf("firewall-drop run by itself: %+v", res)
 	}
 	status, out := save("alice", step("restart-wazuh", "false"))
 	if status != http.StatusCreated {

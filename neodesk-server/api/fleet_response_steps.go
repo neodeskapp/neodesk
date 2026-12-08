@@ -59,6 +59,11 @@ func responseStepProblem(n *wfNode) string {
 		if !wazuhAROneShot[cmd] {
 			return "Wazuh doesn't end " + cmd + " when NeoDesk sends it: a workflow runs only commands that leave nothing to end (restart-wazuh)"
 		}
+		// The commands a workflow may run read no field: one it carries
+		// would be refused at every run
+		if n.Config["srcip"] != "" || n.Config["dstuser"] != "" {
+			return cmd + " reads no address or account: leave them empty"
+		}
 	}
 	if v := n.Config["until_hours"]; v != "" {
 		if n.Type != "action_isolate" && n.Type != "action_block_sessions" {
