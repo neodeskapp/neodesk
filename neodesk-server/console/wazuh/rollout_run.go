@@ -74,6 +74,8 @@ type verdict struct {
 	Wait   string
 	Track  rolloutTrack
 	saved  *savedDevice
+	// retry: the device's last job failed in a way the stop counts
+	retry bool
 }
 
 // unmanagedCodes are the ends of an install that found an agent NeoDesk
@@ -97,6 +99,16 @@ func failureCounts(code string) bool {
 	return backoffCounts(code) && code != "not_picked_up" && code != "cancelled"
 }
 
+// notQueueable are the refusals of a device the install can't serve at
+// all (its client, its system, its fleet tasks, its open job): no result
+// of the install.
+var notQueueable = map[string]bool{"client_cant_install": true, "no_package": true, "fleet_restricted": true, "busy": true}
+
+// queueFailureCounts reports whether a failure while queueing a device's
+// job is a result for the stop (W86): Wazuh refused the registration, the
+// fleet refused the task, the manager address is wrong.
+func queueFailureCounts(code string) bool { return failureCounts(code) && !notQueueable[code] }
+
 // judgeDevice is a device's verdict: its state from the facts, and the job it
 // needs when it differs from what the rollout wants. want is the agent
 // version the rollout wants (versionNum), now the run's time, since when
@@ -107,6 +119,7 @@ func judgeDevice(f rolloutFacts, want, now, since int64) verdict {
 	// A device whose last job failed in a way the stop counts is retried:
 	// the retry never counts again
 	retry := v.Track.Attempts > 0 && failureCounts(v.Track.LastCode)
+	v.retry = retry
 	// A failed install not counted yet starts the device's backoff; one
 	// from before the rollout was resumed doesn't
 	if j != nil && j.State == AgentFailed && j.UpdatedMS > v.Track.SeenMS && j.UpdatedMS >= since {
@@ -500,6 +513,18 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 				v.Track.Attempts++
 				v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
 				v.Track.LastCode = code
+				// The failed job the install left is counted here: the next
+				// run's judgement doesn't count it a second time
+				end := s.o.Now().UnixMilli()
+				if j, _ := loadJob(ctx, s.o.DB, c.ID, v.DeviceID); j != nil && j.State == AgentFailed {
+					end = max(end, j.UpdatedMS)
+				}
+				v.Track.SeenMS = max(v.Track.SeenMS, end)
+				// A failure while queueing is the device's first result
+				// (W86)
+				if queueFailureCounts(code) && !v.retry && v.Track.FirstMS < int64(r.StartedAt) {
+					v.Track.FirstMS, v.Track.FirstFailed, v.Track.FirstCode = end, true, code
+				}
 				if unmanagedCodes[code] {
 					v.State = AgentUnmanaged
 				} else {

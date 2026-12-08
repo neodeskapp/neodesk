@@ -37,6 +37,8 @@ type rolloutBench struct {
 	c  *Connection
 	f  *fakeAgents
 	ro *fakeRollout
+	// n is how many devices the bench made
+	n int
 }
 
 func newRolloutBench(t *testing.T, db *store.DB, n int) *rolloutBench {
@@ -54,7 +56,7 @@ func newRolloutBench(t *testing.T, db *store.DB, n int) *rolloutBench {
 	fl.s.fetchPackageFile = fakePackageFiles(nil)
 	fl.s.syncAfterAnswer = func(string) {}
 	fl.s.removeAfterEnd = func(connID string) { fl.s.processRemovals(t.Context(), connID) }
-	return &rolloutBench{fleet: fl, c: c, f: f, ro: ro}
+	return &rolloutBench{fleet: fl, c: c, f: f, ro: ro, n: n}
 }
 
 func dev(i int) string { return fmt.Sprintf("2%08d", i) }
@@ -426,6 +428,102 @@ func TestRolloutTakesAReportForTwentySixHours(t *testing.T) {
 			t.Errorf("a report of 27 hours ago still proves the agent: %s", st)
 		}
 	})
+}
+
+// A rollout whose every install fails while it is queued stops: the
+// failure is the device's first result (W86), so Wazuh isn't asked for
+// registration after registration (the re-check's probe: 30 devices, the
+// fleet refuses every task after Wazuh registered the agent). Each failure
+// counts once in the device's backoff.
+func TestRolloutStopsWhenEveryQueueingFails(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 30)
+		b.ro.queueErr = errors.New("the fleet refuses the task")
+		b.on(RolloutInput{})
+		if plan := b.run(); len(plan.Queue) != 30 || plan.Stopped != nil {
+			t.Fatalf("first run: %d queued, stop %+v", len(plan.Queue), plan.Stopped)
+		}
+		var attempts int
+		_ = db.QueryRow(t.Context(), `SELECT attempts FROM wazuh_rollout_devices WHERE device_id = ?`, dev(1)).Scan(&attempts)
+		if attempts != 1 {
+			t.Errorf("attempts after one failure: %d", attempts)
+		}
+		registered := len(b.f.reg.registers)
+		plan := b.run()
+		if plan.Stopped == nil || plan.Stopped.Failed != 30 || plan.Stopped.Finished != 30 || plan.Stopped.Code != "queue_failed" {
+			t.Fatalf("second run: stop %+v", plan.Stopped)
+		}
+		_ = db.QueryRow(t.Context(), `SELECT attempts FROM wazuh_rollout_devices WHERE device_id = ?`, dev(1)).Scan(&attempts)
+		if attempts != 1 || len(b.f.reg.registers) != registered {
+			t.Errorf("after the stop: attempts %d, %d more registrations", attempts, len(b.f.reg.registers)-registered)
+		}
+	})
+}
+
+// installThenLose has the rollout install every device, Wazuh list them
+// connected, then lose them, so that each device needs a repair an hour
+// later.
+func (b *rolloutBench) installThenLose() {
+	b.t.Helper()
+	b.run()
+	for i := 1; i <= b.n; i++ {
+		b.succeed(dev(i))
+	}
+	b.connectAll()
+	b.run()
+	b.f.set()
+	b.now = b.now.Add(2 * time.Hour)
+	b.next()
+	b.sync(b.c)
+	b.next()
+	b.sync(b.c)
+}
+
+// A device whose install succeeded is judged by that first result: a
+// later repair that fails doesn't count again, so a fleet that installed
+// fine and loses agents doesn't stop the rollout. A change of what the
+// rollout does to devices starts a new judgement (W86), and then such
+// failures count.
+func TestRolloutJudgesARepairOnlyAfterAChange(t *testing.T) {
+	for _, change := range []bool{false, true} {
+		t.Run(fmt.Sprint("change=", change), func(t *testing.T) {
+			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+				b := newRolloutBench(t, db, 11)
+				b.on(RolloutInput{})
+				b.installThenLose()
+				started := mustRollout(t, b).StartedAt
+				// A change that gives no device new work keeps the judgement
+				if _, err := b.s.UpdateRollout(t.Context(), b.c.ID, RolloutInput{ManagerPort: ptr(1515)}, "admin"); err != nil {
+					t.Fatal(err)
+				}
+				if got := mustRollout(t, b).StartedAt; got != started {
+					t.Fatalf("a port change restarted the judgement: %v → %v", started, got)
+				}
+				if change {
+					if _, err := b.s.UpdateRollout(t.Context(), b.c.ID, RolloutInput{OrgGroups: ptr(true)}, "admin"); err != nil {
+						t.Fatal(err)
+					}
+					if got := mustRollout(t, b).StartedAt; got == started {
+						t.Fatal("a change of the groups kept the judgement")
+					}
+				}
+				plan := b.run()
+				if len(plan.Queue) != 11 {
+					t.Fatalf("repairs queued: %v", queuedIDs(plan))
+				}
+				for i := 1; i <= 11; i++ {
+					b.failJob(dev(i), "install_failed")
+				}
+				plan = b.run()
+				if change && plan.Stopped == nil {
+					t.Error("failed repairs after a change didn't stop it")
+				}
+				if !change && plan.Stopped != nil {
+					t.Errorf("failed repairs after good installs stopped it: %+v", plan.Stopped)
+				}
+			})
+		})
+	}
 }
 
 // The stop's threshold is a tenth: one failure of ten doesn't stop a

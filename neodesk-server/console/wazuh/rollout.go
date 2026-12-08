@@ -30,9 +30,10 @@ import (
 //
 // The jobs a rollout queued carry its run's number (wave). The stop
 // counts each device once, by the first of its jobs that ended since the
-// rollout was switched on or resumed; the retries of a device that was
-// failing already never count, so a few devices that fail for good don't
-// stop a rollout. When more than a tenth of the last rolloutWindow
+// rollout was switched on or resumed, or since a change of its devices,
+// version or groups (W86); a failure while queueing the job counts as
+// that result. The retries of a device that was failing already never
+// count, so a few devices that fail for good don't stop a rollout. When more than a tenth of the last rolloutWindow
 // devices counted failed, once rolloutMinFinished have a result (or every
 // device in scope, when there are fewer), the rollout stops: it says how
 // many and the commonest reason, writes an audit entry, raises a NeoDesk
@@ -418,7 +419,7 @@ func (s *Service) UpdateRollout(ctx context.Context, connID string, in RolloutIn
 		if err != nil {
 			return err
 		}
-		before := rolloutSettings(r)
+		before, work := rolloutSettings(r), rolloutWork(r)
 		if err := s.applyRolloutInput(ctx, tx, c, r, in); err != nil {
 			return err
 		}
@@ -439,6 +440,11 @@ func (s *Service) UpdateRollout(ctx context.Context, connID string, in RolloutIn
 		// Whoever changes the rollout is the account it runs as from now
 		if r.State != state || rolloutSettings(r) != before {
 			r.RunAs = by
+		}
+		// A change that gives devices new work starts a new judgement
+		// for the stop, like a resume (W86)
+		if state == RolloutRunning && r.State == RolloutRunning && rolloutWork(r) != work {
+			r.StartedAt = httpx.MilliTime(now)
 		}
 		r.UpdatedBy, r.UpdatedAt = by, httpx.MilliTime(now)
 		if err := saveRollout(ctx, tx, c, r); err != nil {
@@ -470,6 +476,12 @@ func (s *Service) saveRetrying(ctx context.Context, f func(tx *store.Tx) error) 
 func rolloutSettings(r *Rollout) string {
 	return fmt.Sprintf("%s|%s|%d|%s|%t|%q|%t|%s|%d", r.Scope, r.ScopeOrgID, r.ScopeGroupID, r.Version, r.OrgGroups, r.Groups,
 		r.RemoveOnDelete, r.ManagerAddress, r.ManagerPort)
+}
+
+// rolloutWork is what decides the devices' work: which devices, the
+// version, the groups.
+func rolloutWork(r *Rollout) string {
+	return fmt.Sprintf("%s|%s|%d|%s|%t|%q", r.Scope, r.ScopeOrgID, r.ScopeGroupID, r.Version, r.OrgGroups, r.Groups)
 }
 
 // checkGroups asks Wazuh for each group of groups that known doesn't

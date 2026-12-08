@@ -130700,7 +130700,7 @@
        "null"
       ],
       "format": "date-time",
-      "description": "When it was switched on or last resumed (RFC 3339); null before"
+      "description": "When it was switched on or last resumed, or its devices, version or groups last changed while it ran (RFC 3339): the stop judges the devices' results since then; null before"
      },
      "last_run_at": {
       "type": [
