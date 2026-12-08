@@ -2141,6 +2141,14 @@
            "actions_per_source_hour_count": {
             "type": "integer",
             "description": "Other automatic actions of one rule or workflow within an hour, at most actions_per_hour_count, 20 by default"
+           },
+           "ban_failed_signins": {
+            "type": "boolean",
+            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events) bans the address through the blocklist for ban_minutes; off until switched on. Never an address of the server's trusted proxies or of a signed-in administrator's session"
+           },
+           "ban_minutes": {
+            "type": "integer",
+            "description": "How long such a ban lasts, 5 to 10080 minutes, 60 by default; the server lifts it then"
            }
           },
           "required": [
@@ -2148,7 +2156,9 @@
            "per_hour_count",
            "per_source_hour_count",
            "actions_per_hour_count",
-           "actions_per_source_hour_count"
+           "actions_per_source_hour_count",
+           "ban_failed_signins",
+           "ban_minutes"
           ]
          },
           "entries": {
@@ -2302,6 +2312,14 @@
           "minimum": 1,
           "maximum": 1000
          },
+         "ban_failed_signins": {
+          "type": "boolean"
+         },
+         "ban_minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 10080
+         },
          "confirm": {
           "type": "boolean",
           "description": "Needed to switch automatic isolation on"
@@ -2346,6 +2364,14 @@
            "actions_per_source_hour_count": {
             "type": "integer",
             "description": "Other automatic actions of one rule or workflow within an hour, at most actions_per_hour_count, 20 by default"
+           },
+           "ban_failed_signins": {
+            "type": "boolean",
+            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events) bans the address through the blocklist for ban_minutes; off until switched on. Never an address of the server's trusted proxies or of a signed-in administrator's session"
+           },
+           "ban_minutes": {
+            "type": "integer",
+            "description": "How long such a ban lasts, 5 to 10080 minutes, 60 by default; the server lifts it then"
            }
           },
           "required": [
@@ -2353,7 +2379,9 @@
            "per_hour_count",
            "per_source_hour_count",
            "actions_per_hour_count",
-           "actions_per_source_hour_count"
+           "actions_per_source_hour_count",
+           "ban_failed_signins",
+           "ban_minutes"
           ]
          }
          },

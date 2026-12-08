@@ -638,3 +638,5 @@
 743	audit_action	device_response_capped
 744	audit_action	response_fence_changed
 745	audit_action	wazuh_active_response_requested
+746	audit_action	address_banned_by_rule
+747	audit_action	token_revoke_proposed

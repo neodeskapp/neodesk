@@ -2,6 +2,7 @@ package wazuh
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"math"
 	"strconv"
@@ -196,6 +197,10 @@ type AlertPollResult struct {
 	Stalled    string `json:"stalled"`
 	DurationMS int64  `json:"duration_ms"`
 	Error      string `json:"error"`
+	// server are the new live alerts about this installation's own
+	// events a rule on the server itself may act on, handed over after
+	// the page is stored
+	server []ServerAlert
 }
 
 // alertImportOn reports whether a connection's alerts are read.
@@ -802,6 +807,9 @@ func (w *alertWalk) store(ctx context.Context, docs []AlertDoc, late bool, unrea
 	w.res.Foreign += page.Foreign
 	w.res.Hidden += page.Hidden
 	w.added += int64(page.New)
+	for _, sa := range page.server {
+		s.serverAlert(ctx, sa)
+	}
 	return nil
 }
 
@@ -886,6 +894,10 @@ func (w *alertWalk) storeOne(ctx context.Context, tx *store.Tx, doc AlertDoc, la
 		page.New++
 		if late {
 			page.Late++
+		}
+		if live && a.OwnEvent && ServerRules[a.RuleID] {
+			page.server = append(page.server, ServerAlert{ConnectionID: c.ID, RowID: rowID, RuleID: a.RuleID,
+				Description: a.Description, Data: json.RawMessage(a.Data)})
 		}
 		if a.AboutNeoDesk {
 			page.NeoDesk++

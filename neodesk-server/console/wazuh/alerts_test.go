@@ -1358,3 +1358,36 @@ func TestAlertRetention(t *testing.T) {
 		}
 	})
 }
+
+// A live alert of a correlation rule about this installation's own events
+// that the server acts on (117900) is handed to the server's responder
+// once, with its data; another installation's alert, and the same alert
+// read again, are not.
+func TestOwnCorrelationAlertReachesTheServerResponder(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		own, err := af.s.installationID(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []ServerAlert
+		af.s.SetServerResponder(func(_ context.Context, a ServerAlert) { got = append(got, a) })
+		af.switchOn(0)
+		af.poll()
+		t0 := af.now
+		mine := alertDoc(t0.Add(time.Second), "master", "15.1", "000", 10, "117900", "neodesk", "neodesk_correlation")
+		mine.Integration, mine.Instance = raw("neodesk"), raw(own)
+		mine.Data = raw(map[string]any{"neodesk": map[string]any{"actor": map[string]any{"ip": "198.51.100.9"}}})
+		other := alertDoc(t0.Add(2*time.Second), "master", "15.2", "001", 10, "117900", "neodesk", "neodesk_correlation")
+		other.Integration, other.Instance = raw("neodesk"), raw("another-installation")
+		af.idx.add(mine, other)
+		af.poll()
+		af.poll()
+		if len(got) != 1 || got[0].RuleID != "117900" {
+			t.Fatalf("handed %+v", got)
+		}
+		if _, _, _, ip := got[0].Actor(); ip != "198.51.100.9" {
+			t.Fatalf("the alert's address: %q", ip)
+		}
+	})
+}

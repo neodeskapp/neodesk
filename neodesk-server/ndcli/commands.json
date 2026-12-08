@@ -12576,6 +12576,20 @@
      "field": "actions_per_source_hour_count"
     },
     {
+     "name": "ban-failed-signins",
+     "in": "body",
+     "type": "bool",
+     "help": "ban an address after Wazuh's alert of many failed sign-ins from it",
+     "field": "ban_failed_signins"
+    },
+    {
+     "name": "ban-minutes",
+     "in": "body",
+     "type": "int",
+     "help": "how long such a ban lasts, 5 to 10080 minutes",
+     "field": "ban_minutes"
+    },
+    {
      "name": "confirm",
      "in": "body",
      "type": "bool",

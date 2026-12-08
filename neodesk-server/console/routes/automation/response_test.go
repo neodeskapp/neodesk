@@ -91,7 +91,7 @@ func TestResponseFenceRoute(t *testing.T) {
 			return w.Do(req)
 		}
 		if got := do("admin", "GET", "/api/automation/response", ""); got.Status != 200 ||
-			!strings.Contains(got.Body, `"fence":{"auto_isolate":false,"per_hour_count":10,"per_source_hour_count":5,"actions_per_hour_count":60,"actions_per_source_hour_count":20},"entries":[]`) {
+			!strings.Contains(got.Body, `"fence":{"auto_isolate":false,"per_hour_count":10,"per_source_hour_count":5,"actions_per_hour_count":60,"actions_per_source_hour_count":20,"ban_failed_signins":false,"ban_minutes":60},"entries":[]`) {
 			t.Fatalf("default: %d %s", got.Status, got.Body)
 		}
 		if got := do("admin", "PUT", "/api/automation/response/fence", `{"auto_isolate":true}`); got.Status != 400 || !strings.Contains(got.Body, "confirm") {
@@ -109,6 +109,27 @@ func TestResponseFenceRoute(t *testing.T) {
 		}
 		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"per_hour_count":8}`); got.Status != 403 {
 			t.Fatalf("a server admin raises the cap: %d %s", got.Status, got.Body)
+		}
+		// The ban after many failed sign-ins: off by default, 5 to 10080 minutes
+		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_minutes":2}`); got.Status != 400 {
+			t.Fatalf("a ban of 2 minutes: %d %s", got.Status, got.Body)
+		}
+		// Switching it on needs device.isolate and confirm, which says what a
+		// ban cuts
+		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"confirm":true}`); got.Status != 403 ||
+			!strings.Contains(got.Body, "device.isolate") {
+			t.Fatalf("the ban on by a server admin: %d %s", got.Status, got.Body)
+		}
+		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"ban_minutes":30}`); got.Status != 400 ||
+			!strings.Contains(got.Body, "desktop clients") {
+			t.Fatalf("the ban on without confirm: %d %s", got.Status, got.Body)
+		}
+		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"ban_minutes":30,"confirm":true}`); got.Status != 200 ||
+			!strings.Contains(got.Body, `"ban_failed_signins":true,"ban_minutes":30`) {
+			t.Fatalf("the ban on: %d %s", got.Status, got.Body)
+		}
+		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"ban_minutes":60}`); got.Status != 403 {
+			t.Fatalf("a server admin changes the ban's length: %d %s", got.Status, got.Body)
 		}
 		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"auto_isolate":false}`); got.Status != 200 {
 			t.Fatalf("off by a server admin: %d %s", got.Status, got.Body)

@@ -22,6 +22,8 @@ const (
 	fenceActionsPerHourDefault       = 60
 	fenceActionsPerSourceHourDefault = 20
 	fencePerHourMax                  = 1000
+	banMinutesDefault                = 60
+	banMinutesMax                    = 7 * 24 * 60
 )
 
 type fenceView struct {
@@ -30,10 +32,17 @@ type fenceView struct {
 	PerSourceHourCount        int  `json:"per_source_hour_count"`
 	ActionsPerHourCount       int  `json:"actions_per_hour_count"`
 	ActionsPerSourceHourCount int  `json:"actions_per_source_hour_count"`
+	// The rule on the server itself: ban an address after many failed
+	// sign-ins (Wazuh correlation rule 117900), for ban_minutes
+	BanFailedSignins bool `json:"ban_failed_signins"`
+	BanMinutes       int  `json:"ban_minutes"`
 }
 
 func viewOf(f alerts.ResponseFence) fenceView {
-	v := fenceView{AutoIsolate: f.AutoIsolate}
+	v := fenceView{AutoIsolate: f.AutoIsolate, BanFailedSignins: f.BanFailedSignins, BanMinutes: f.BanMinutes}
+	if v.BanMinutes < 1 {
+		v.BanMinutes = banMinutesDefault
+	}
 	v.PerHourCount, v.PerSourceHourCount = capPair(f.PerHour, f.PerSourceHour, fencePerHourDefault, fencePerSourceHourDefault)
 	v.ActionsPerHourCount, v.ActionsPerSourceHourCount = capPair(f.ActionsPerHour, f.ActionsPerSourceHour,
 		fenceActionsPerHourDefault, fenceActionsPerSourceHourDefault)
@@ -150,13 +159,15 @@ func (h *handlers) setFence(w http.ResponseWriter, r *http.Request) {
 		PerSourceHourCount        *int  `json:"per_source_hour_count"`
 		ActionsPerHourCount       *int  `json:"actions_per_hour_count"`
 		ActionsPerSourceHourCount *int  `json:"actions_per_source_hour_count"`
+		BanFailedSignins          *bool `json:"ban_failed_signins"`
+		BanMinutes                *int  `json:"ban_minutes"`
 		// Confirm says the caller read what switching it on means
 		Confirm bool `json:"confirm"`
 	}
 	invalid := kit.T(r, "api_errors.response_fence_body", nil)
 	in := kit.Body(r)
 	known := map[string]bool{"auto_isolate": true, "per_hour_count": true, "per_source_hour_count": true,
-		"actions_per_hour_count": true, "actions_per_source_hour_count": true, "confirm": true}
+		"actions_per_hour_count": true, "actions_per_source_hour_count": true, "confirm": true, "ban_failed_signins": true, "ban_minutes": true}
 	raw := map[string]json.RawMessage{}
 	for _, key := range in.Keys() {
 		if !known[key] {
@@ -193,6 +204,26 @@ func (h *handlers) setFence(w http.ResponseWriter, r *http.Request) {
 		}
 		*c.dst = *c.in
 	}
+	if body.BanFailedSignins != nil {
+		f.BanFailedSignins = *body.BanFailedSignins
+	}
+	if body.BanMinutes != nil {
+		if *body.BanMinutes < 5 || *body.BanMinutes > banMinutesMax {
+			fail(w, r, http.StatusBadRequest, "Invalid ban_minutes: 5 to 10080 minutes")
+			return
+		}
+		f.BanMinutes = *body.BanMinutes
+	}
+	if body.BanFailedSignins != nil {
+		f.BanFailedSignins = *body.BanFailedSignins
+	}
+	if body.BanMinutes != nil {
+		if *body.BanMinutes < 5 || *body.BanMinutes > banMinutesMax {
+			fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.response_ban_minutes_invalid", kit.Vars("max", banMinutesMax)))
+			return
+		}
+		f.BanMinutes = *body.BanMinutes
+	}
 	after := viewOf(f)
 	// A source cap over its installation's cap is refused, not cut down
 	orDefault := func(v, d int) int {
@@ -217,13 +248,21 @@ func (h *handlers) setFence(w http.ResponseWriter, r *http.Request) {
 	capsChange := after.PerHourCount != before.PerHourCount || after.PerSourceHourCount != before.PerSourceHourCount ||
 		after.ActionsPerHourCount != before.ActionsPerHourCount || after.ActionsPerSourceHourCount != before.ActionsPerSourceHourCount
 	switchesOn := after.AutoIsolate && !before.AutoIsolate
-	if (switchesOn || capsChange) && !kit.HasPermission(r, "device.isolate") {
+	// The ban cuts every device and desktop client behind an address off
+	// the server, as strong as an isolation
+	banOn := after.BanFailedSignins && !before.BanFailedSignins
+	banChange := after.BanMinutes != before.BanMinutes
+	if (switchesOn || capsChange || banOn || banChange) && !kit.HasPermission(r, "device.isolate") {
 		fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.response_fence_isolate_needed", nil))
 		return
 	}
 	if switchesOn && !body.Confirm {
 		fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.response_fence_confirm", kit.Vars("per_hour", after.PerHourCount,
 			"per_source", after.PerSourceHourCount)))
+		return
+	}
+	if banOn && !body.Confirm {
+		fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.response_ban_confirm", kit.Vars("minutes", after.BanMinutes)))
 		return
 	}
 	if err := alerts.WriteResponseFence(r.Context(), h.db, f); err != nil {
@@ -233,7 +272,8 @@ func (h *handlers) setFence(w http.ResponseWriter, r *http.Request) {
 	_ = h.d.LogAction(r, "response_fence_changed", "Automatic isolation "+map[bool]string{true: "on", false: "off"}[after.AutoIsolate]+
 		", at most "+strconv.Itoa(after.PerHourCount)+" an hour, "+strconv.Itoa(after.PerSourceHourCount)+" per rule or workflow; "+
 		"other automatic actions at most "+strconv.Itoa(after.ActionsPerHourCount)+" an hour, "+
-		strconv.Itoa(after.ActionsPerSourceHourCount)+" per rule or workflow")
+		strconv.Itoa(after.ActionsPerSourceHourCount)+" per rule or workflow; ban after many failed sign-ins "+
+		map[bool]string{true: "on", false: "off"}[after.BanFailedSignins]+", "+strconv.Itoa(after.BanMinutes)+" minutes")
 	kit.JSON(w, r, http.StatusOK, struct {
 		Success bool      `json:"success"`
 		Fence   fenceView `json:"fence"`
