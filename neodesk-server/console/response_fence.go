@@ -39,23 +39,31 @@ func (s *Server) ResponseFence() alerts.ResponseFence {
 	return alerts.ReadResponseFence(context.Background(), s.deps.Store)
 }
 
-// ResponseCapHit raises the alert of a cap of automatic isolation that
-// was hit: an alert.raised about the device, which no workflow trigger
-// takes (its kind is response_cap), and an audit entry is written by the
-// API server with the refusal.
-func (s *Server) ResponseCapHit(sourceName, source, deviceID, scope string, limit int) {
+// ResponseCapHit raises the alert of a cap of automatic actions that was
+// hit (group isolation or actions): an alert.raised about the device,
+// which no workflow trigger takes (its kind is response_cap), and an
+// audit entry is written by the API server with the refusal.
+func (s *Server) ResponseCapHit(sourceName, source, deviceID, scope, group string, limit int) {
 	in := s.deps.Integrations
 	if in == nil {
 		return
 	}
+	n := strconv.Itoa(limit)
 	subject := "Automatic isolation stopped"
-	message := sourceName + " reached its cap of " + strconv.Itoa(limit) + " automatic isolations an hour; NeoDesk isolates no more devices for it within the hour."
+	message := sourceName + " reached its cap of " + n + " automatic isolations an hour; NeoDesk isolates no more devices for it within the hour."
 	if scope == "installation" {
-		message = "The installation reached its cap of " + strconv.Itoa(limit) + " automatic isolations an hour; NeoDesk isolates no more devices by rule or workflow within the hour."
+		message = "The installation reached its cap of " + n + " automatic isolations an hour; NeoDesk isolates no more devices by rule or workflow within the hour."
+	}
+	if group == "actions" {
+		subject = "Automatic actions stopped"
+		message = sourceName + " reached its cap of " + n + " automatic actions an hour (end sessions, block, lock, message); NeoDesk takes no more of them for it within the hour."
+		if scope == "installation" {
+			message = "The installation reached its cap of " + n + " automatic actions an hour (end sessions, block, lock, message); NeoDesk takes no more of them by rule or workflow within the hour."
+		}
 	}
 	ev := integrations.Event{Type: integrations.AlertRaised, Subject: subject, Link: integrations.AlertsLink(),
 		Data: map[string]any{"severity": "critical", "message": message, "metric": "response_cap", "source": source,
-			"source_name": sourceName, "scope": scope, "limit": limit}}
+			"source_name": sourceName, "scope": scope, "limit": limit, "group": group}}
 	if deviceID != "" {
 		ev.Device = &integrations.Device{ID: deviceID}
 	}

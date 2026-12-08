@@ -196,7 +196,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 			ActionsPerHour: f.ActionsPerHour, ActionsPerSourceHour: f.ActionsPerSourceHour}
 	})
 	apiSrv.SetResponseCapAlert(func(a api.ResponseCapAlert) {
-		srv.ResponseCapHit(a.SourceName, a.Source, a.DeviceID, a.Scope, a.Limit)
+		srv.ResponseCapHit(a.SourceName, a.Source, a.DeviceID, a.Scope, a.Group, a.Limit)
 	})
 	srv.SetRuleResponder(func(_ context.Context, r alerts.RuleResponse) {
 		apiSrv.RunAutoResponse(api.AutoResponse{DeviceID: r.DeviceID, Kind: r.Action, Account: r.Account,
