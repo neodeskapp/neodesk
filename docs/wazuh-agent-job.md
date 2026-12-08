@@ -180,15 +180,20 @@ reinstalling it or enrolling it again.
    that NeoDesk's state doesn't name is `block_changed`, nothing changed.
    The rights of `ossec.conf` and `client.keys` are put right without
    changing their content (on Linux `root:wazuh` 0660 and 0640, on
-   Windows SYSTEM and Administrators only).
+   Windows SYSTEM and Administrators only, with a protected list that
+   inherits nothing from the folder, as after an install).
 3. Restarts the service and waits for `connected` as `ensure` does
    (`not_connected` otherwise, and the earlier `ossec.conf` is put back).
 4. Writes NeoDesk's state: `connection`, the job's `manager.address` and
    `manager.port`, `agent_id`, the fingerprint of the key in `client.keys`,
    the block's digest, `installed: true`, and in `servers` the managers
-   the agent's own `ossec.conf` names (at most 4, in the file's order):
-   an isolation keeps those reachable, not the job's. `client.keys`'s
-   content is never written.
+   the agent's own `ossec.conf` names (the first 4, in the file's order; a
+   name without a trailing dot; the answer says when the file names
+   more): an isolation keeps those reachable, not the job's. They are
+   read once, at the adoption: a later `manage` for the same connection,
+   agent and key keeps the recorded ones, because Wazuh's own account can
+   write `ossec.conf` and an isolation in force must not widen through
+   it. `client.keys`'s content is never written.
 5. Answers `ok`, `changes: ["config", "service"]`, with the report:
    `managed: true`, `agent_id`, `key_fp`.
 
@@ -255,7 +260,7 @@ rename):
 | `block` | The digest of NeoDesk's block as written: SHA-256, in lower-case hex, of the block's text from the first byte of its begin line to the end of its end line with that line's break. |
 | `installed` | `true`: the install finished. |
 | `policy` | Optional: the name of the policy file NeoDesk placed. A job that names another policy or none removes it once it finished. |
-| `servers` | The managers an isolation keeps reachable, 1 to 4, each `address` (checked as `manager.address`), `port` and `protocol` (`tcp` or `udp`): after `ensure` the job's manager, after `manage` those of the agent's own configuration. |
+| `servers` | The managers an isolation keeps reachable, 1 to 4, each `address` (checked as `manager.address`), `port` and `protocol` (`tcp` or `udp`): after `ensure` the job's manager, after `manage` those of the agent's own configuration, read at the adoption and kept by later ones. |
 
 The client writes it only when an `ensure` or a `manage` finished: the
 agent is connected with this job's block and with the key the record
@@ -470,6 +475,12 @@ rollout's stop.
   finished job whose policy has another name than NeoDesk's state, or
   that has none, removes the earlier file. `remove` takes it with the
   agent's folder.
+- Wazuh can take until the agent's next scan (12 hours by default) to
+  show a new or changed policy, and until then show none or the earlier
+  policy's results: the agent evaluates it right after the job's
+  restart, but in the first seconds after a start the agent's event
+  buffer is often full and drops the policy's results. A later restart
+  meets the same full buffer.
 - Its text is in no log line, result or report. Its name is in the
   report's `policy` (below): the server's rollout compares it with the
   name the device should have and sends `ensure` (`manage` for an
