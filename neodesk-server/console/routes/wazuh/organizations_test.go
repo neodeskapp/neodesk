@@ -304,6 +304,7 @@ var routeCases = map[string]string{
 	"GET /api/integrations/wazuh/connections/{id}/pack":                           "connection",
 	"GET /api/integrations/wazuh/connections/{id}/rollout":                        "connection",
 	"GET /api/integrations/wazuh/connections/{id}/rollout/devices":                "connection",
+	"GET /api/integrations/wazuh/connections/{id}/sca-policy":                     "connection",
 	"GET /api/integrations/wazuh/connections/{id}/suggestions":                    "connection",
 	"GET /api/integrations/wazuh/most-vulnerable":                                 "list",
 	"GET /api/integrations/wazuh/roles":                                           "list",
@@ -396,8 +397,18 @@ func TestOrganizationsSeeOnlyTheirOwnWazuh(t *testing.T) {
 					t.Errorf("%s: the refusal names Globex's connection: %s", route, res.Body)
 				}
 			}
+			// The client policy's switch and minimum version are settings of
+			// the connection like the others
+			if res := o.adminA.Do("PATCH", base+"/"+o.b, `{"sca_policy":true,"client_min_version":"1.6.0"}`); res.Status != http.StatusNotFound {
+				t.Errorf("Acme's admin switches Globex's client policy: %d %s", res.Status, res.Body)
+			}
 			if got := o.revision(t, o.b); got != revisionB {
 				t.Errorf("Acme's admin changed Globex's connection: revision %d, was %d", got, revisionB)
+			}
+			// and Acme's admin gets past the connection check on its own
+			// (this world knows no ID server, so no policy is made: 400)
+			if res := o.adminA.Do("GET", base+"/"+o.a+"/sca-policy", ""); res.Status == http.StatusNotFound || !strings.Contains(res.Body, "no_policy") {
+				t.Errorf("Acme's admin reads its own client policy: %d %s", res.Status, res.Body)
 			}
 			o.checkLists(t)
 
