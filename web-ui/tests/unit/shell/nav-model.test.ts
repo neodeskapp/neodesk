@@ -15,6 +15,21 @@ import {
 
 const admin = adminNav as NavArea[];
 const viewer = viewerNav as NavArea[];
+/** An account that manages joining and approves nothing: Install with Device tokens, Silent install and Manual setup */
+const joinManager: NavArea[] = admin
+	.filter((a) => a.id === 'manage')
+	.map((a) => ({
+		...a,
+		entries: a.entries
+			.filter((e) => e.id === 'install')
+			.map((e) => ({
+				...e,
+				href: '/devices/add?tab=tokens',
+				tabs: e.tabs.filter((t) =>
+					['devices-add:tokens', 'devices-add:silent-install', 'devices-add:manual'].includes(t.page)
+				)
+			}))
+	}));
 
 describe('pageKey (all current routes and redirecting old addresses)', () => {
 	test.each([
@@ -165,20 +180,20 @@ describe('buildNavModel', () => {
 		expect(adminModel.activeEntry?.id).toBe('install');
 		expect(adminModel.activeTab?.page).toBe('devices-add:invites');
 
-		const viewerModel = buildNavModel(viewer, pageKey('/devices/add'));
-		expect(viewerModel.activeArea?.id).toBe('manage');
-		expect(viewerModel.activeEntry?.id).toBe('install');
-		expect(viewerModel.activeTab?.page).toBe('devices-add:manual');
+		const managerModel = buildNavModel(joinManager, pageKey('/devices/add'));
+		expect(managerModel.activeArea?.id).toBe('manage');
+		expect(managerModel.activeEntry?.id).toBe('install');
+		expect(managerModel.activeTab?.page).toBe('devices-add:tokens');
 	});
 
 	test('an Install tab the account lacks marks its first tab, as the page opens it', () => {
-		const m = buildNavModel(viewer, pageKey('/devices/add', '?tab=tokens'));
+		const m = buildNavModel(joinManager, pageKey('/devices/add', '?tab=invites'));
 		expect(m.activeEntry?.id).toBe('install');
-		expect(m.activeTab?.page).toBe('devices-add:manual');
+		expect(m.activeTab?.page).toBe('devices-add:tokens');
 		expect(m.showEntryHead).toBe(true);
 		// An admin has the tab: it stays the open one
-		expect(buildNavModel(admin, pageKey('/devices/add', '?tab=tokens')).activeTab?.page).toBe(
-			'devices-add:tokens'
+		expect(buildNavModel(admin, pageKey('/devices/add', '?tab=invites')).activeTab?.page).toBe(
+			'devices-add:invites'
 		);
 	});
 
