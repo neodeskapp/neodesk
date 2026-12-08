@@ -384,9 +384,10 @@ changed name. The policy's id is `neodesk_client`; its checks have
 NeoDesk's ids 950000 to 950099. The text holds this installation's ID
 server, relay and key, and the connection's minimum client version, each
 only after it matched a strict pattern; the only commands in it are the
-package managers' version queries (`dpkg-query -W <package>`,
-`rpm -q <package>`, Linux, only with a minimum version), with nothing of
-the device's or the job's text in them.
+package manager's version query (`dpkg-query -W <package>` or
+`rpm -q <package>`, Linux only, only with a minimum version, the one the
+device's system name says it uses), with nothing of the device's or the
+job's text in them.
 
 - `name` is `neodesk`, then up to 56 of `[a-z0-9_-]`, then `.yml`: no
   file of Wazuh's has such a name. `content` is the policy's text, 1 byte
