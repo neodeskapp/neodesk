@@ -139,8 +139,10 @@
 			if (!tab) return;
 			const box = strip.getBoundingClientRect();
 			const own = tab.getBoundingClientRect();
-			if (own.left < box.left) strip.scrollLeft -= box.left - own.left;
-			else if (own.right > box.right) strip.scrollLeft += own.right - box.right;
+			// Whole pixels: browsers drop a fraction of scrollLeft, which left
+			// the tab a quarter of a pixel past the edge in Firefox
+			if (own.left < box.left) strip.scrollLeft -= Math.ceil(box.left - own.left);
+			else if (own.right > box.right) strip.scrollLeft += Math.ceil(own.right - box.right);
 		});
 	});
 
