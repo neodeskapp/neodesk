@@ -444,8 +444,13 @@ func narrowPermissions(perms []Permission, group string) []Permission {
 	// it into the organization's group needs the action on the default
 	// group's agents too (Wazuh refuses it otherwise, 4.14.11 and 4.10.5)
 	return append(out, Permission{Action: "agent:modify_group", Resource: "agent:group:default",
-		Purpose: "Put an agent NeoDesk registered, which starts in the default group, into the organization's group"})
+		Purpose: "Put an agent NeoDesk registered, which starts in the default group, into the organization's group",
+		Note: defaultGroupNote})
 }
+
+// defaultGroupNote is said next to the one-group role's action on the
+// default group: what it allows on a Wazuh several organizations share.
+const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group. NeoDesk does that only in the same step as it registers an agent for a device, never for an agent it didn't register."
 
 // managesManager reports whether an action changes the manager for every
 // connection on it.

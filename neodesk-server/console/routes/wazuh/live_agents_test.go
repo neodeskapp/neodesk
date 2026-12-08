@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -406,5 +407,17 @@ func TestLiveAgents(t *testing.T) {
 		version, status, answer.Error, answer.Data.Failed, answer.Title, answer.Detail)
 	if status != 200 || answer.Error != 0 || answer.Data.Failed != 0 {
 		t.Errorf("the narrowed role can't put a new agent into its group: status %d, error %d, failed %d", status, answer.Error, answer.Data.Failed)
+	}
+	// The agent is in the organization's group now, not only in default
+	var groups struct {
+		Data struct {
+			Items []struct {
+				Group []string `json:"group"`
+			} `json:"affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(wz.api("GET", "/agents?agents_list="+made2.Data.ID+"&select=group", nil), &groups)
+	if len(groups.Data.Items) != 1 || !slices.Contains(groups.Data.Items[0].Group, "neodesk-acme") {
+		t.Errorf("the new agent's groups: %+v", groups.Data.Items)
 	}
 }
