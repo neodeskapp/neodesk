@@ -149,8 +149,9 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 	if apiUp {
 		// The client for the version the server answers now, whatever the
 		// last test found
-		client = clientByAnswer(ctx, client)
-		info, err := client.Info(ctx)
+		var info Info
+		var err error
+		client, info, err = clientAndInfo(ctx, client)
 		switch {
 		case err != nil:
 			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: err.Error()})

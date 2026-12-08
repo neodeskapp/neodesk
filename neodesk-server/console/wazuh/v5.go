@@ -37,37 +37,16 @@ func notInWazuh5(target string) error {
 		Message: fmt.Sprintf("NeoDesk doesn't work with Wazuh 5 yet, only with Wazuh %d.x from %s on", v4Min.Major, v4Min)}}
 }
 
-// v5Missing says, for each capability of v4Capabilities, why NeoDesk
-// can't offer it on Wazuh 5: what 5.0 removed, or that NeoDesk doesn't
-// read 5.0's new place for it yet.
-var v5Missing = map[string]string{
-	"events_api":         "Wazuh 5 has no event API.",
-	"vulnerabilities":    "NeoDesk doesn't read the vulnerabilities of Wazuh 5 yet.",
-	"active_response":    "Wazuh 5 has no active response API.",
-	"sca":                "Wazuh 5's API has no configuration check (SCA) results.",
-	"content":            "Wazuh 5 has no rule, decoder or list files: its rules are Sigma rules in the indexer.",
-	"hot_reload":         "Wazuh 5 has no rule files to reload.",
-	"inventory":          "Wazuh 5's API has no inventory, and NeoDesk doesn't read Wazuh 5's inventory indices yet.",
-	"inventory_extended": "NeoDesk doesn't read the inventory of Wazuh 5 yet.",
-}
-
 func (c *v5) Login(ctx context.Context) error { return c.base.Login(ctx) }
 
 // Info reads the version and the host name from the API's root; whether
 // Wazuh runs as a cluster stays unknown.
 func (c *v5) Info(ctx context.Context) (Info, error) {
-	var info Info
 	v, host, err := c.base.apiVersion(ctx)
 	if err != nil {
-		return info, err
+		return Info{}, err
 	}
-	info.Version = v
-	if hostName.MatchString(host) {
-		info.Hostname = host
-	} else if host != "" {
-		info.Hidden = append(info.Hidden, "hostname")
-	}
-	return info, nil
+	return rootInfo(v, host), nil
 }
 
 func (c *v5) Supported(v Version) string {
@@ -76,10 +55,12 @@ func (c *v5) Supported(v Version) string {
 
 func (c *v5) Untested(Version) string { return "" }
 
-func (c *v5) Capabilities(Version) []Capability {
+// Capabilities are all unavailable, for the one reason: what Wazuh 5
+// still offers of each is for the 5.x work to find out.
+func (c *v5) Capabilities(v Version) []Capability {
 	out := make([]Capability, 0, len(v4Capabilities))
 	for _, k := range v4Capabilities {
-		out = append(out, Capability{ID: k.id, Name: k.name, Since: k.since.String(), Reason: v5Missing[k.id]})
+		out = append(out, Capability{ID: k.id, Name: k.name, Since: k.since.String(), Reason: c.Supported(v)})
 	}
 	return out
 }
@@ -103,8 +84,10 @@ func (c *v5) AgentLabels(context.Context, string) (map[string]string, error) {
 	return nil, notInWazuh5(TargetAPI)
 }
 
-// ManagerAgent is none: Wazuh 5 installs no agent with the manager.
-func (c *v5) ManagerAgent() string { return "" }
+// ManagerAgent is the id of 4.x's manager agent: Wazuh 5 installs none
+// with the manager, so this keeps only the row an earlier 4.x sync left
+// from being suggested or linked to a device.
+func (c *v5) ManagerAgent() string { return v4ManagerAgent }
 
 func (c *v5) RegisterAgent(context.Context, string) (*Registration, error) {
 	return nil, notInWazuh5(TargetAPI)

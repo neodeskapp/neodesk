@@ -274,6 +274,16 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 		res.Error = err.Error()
 		return res
 	}
+	// The version the manager answers now: a manager that moved to
+	// Wazuh 5 gets the Wazuh 5 client from here on, without a test
+	if chosen, v, ok := answeredClient(wazuhCtx, cl); ok {
+		cl = chosen
+		if v.String() != c.Version {
+			if _, err := s.o.DB.Exec(dbCtx, `UPDATE wazuh_connections SET version = ? WHERE id = ?`, v.String(), c.ID); err == nil {
+				c.Version = v.String()
+			}
+		}
+	}
 	if c.IndexerURL != "" && (c.Sync.Vulnerabilities || c.Sync.Inventory || c.Sync.Alerts) {
 		if err := s.refreshStateManager(wazuhCtx, dbCtx, cl, c, run); err != nil {
 			res.Error = stateError(err)
@@ -283,6 +293,11 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 	seen, complete, err := listAgents(wazuhCtx, cl, c.AgentGroup, res)
 	if err != nil {
 		res.Error = err.Error()
+	}
+	// On a version NeoDesk doesn't support, what is stored stays as it is:
+	// nothing is marked gone, relinked or suggested
+	if errors.Is(err, ErrNotInWazuh5) {
+		return res
 	}
 	res.Complete = complete && err == nil
 	if s.afterAgentList != nil {

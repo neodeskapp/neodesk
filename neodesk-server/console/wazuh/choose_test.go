@@ -8,88 +8,160 @@ import (
 	"go/parser"
 	"go/token"
 	"net/http"
-	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 )
 
-// baseHolders are the files besides the chooser and the v4 client's own
-// that hold a connection's 4.x client directly, and why that can't walk
-// around the choice by version. A new one must be named here.
-var baseHolders = map[string]string{
-	"service.go":     "makes the base through newV4 and hands it to the chooser (Client) or to the callers below",
-	"check.go":       "the connection test picks its client with clientByAnswer from the version the server answers",
-	"setup.go":       "setupRefusal reads the version and refuses Wazuh 5 before the setup, which then goes through chooseClient",
-	"packrun.go":     "readInfo refuses Wazuh 5 after the API's root, before a pack run asks or writes anything else (TestPackRunsNeverWriteToWazuh5)",
-	"packrecover.go": "the recovery's run starts with readInfo too (TestPackRecoveryNeverWritesToWazuh5)",
-	"packstatus.go":  "reads only: whether the manager loaded the pack's files since its last write",
-	"event_sink.go":  "refuses through eventAPIReason (Supported) before POST /events (TestEventWriterNeverPostsToWazuh5)",
-	"v5.go":          "v5 makes its sign-in and its read of the API's root through the base",
+// v4Makers are the functions that may make a v4, and why.
+var v4Makers = map[string]string{
+	"choose.go newV4":            "the base of every connection's client, which the chooser then wraps or keeps",
+	"choose.go newestClient":     "a client of no connection, for what depends on no server",
+	"choose.go clientForVersion": "a client of no connection, handed to the chooser",
+	"v4.go v4.adminAPI":          "the setup's admin client on the same API, which reads the version before it writes",
+	"v4.go v4.adminIndexer":      "the setup's admin client on the same indexer, after the API side refused Wazuh 5",
+	"v4.go eventAPIReason":       "a client of no connection for its Supported only",
 }
 
-// No file but v4.go and the chooser makes a v4, and no other file holds
-// one except those baseHolders names: a caller that made or kept its own
-// would walk around the choice by version.
+// v4Holders are the functions outside the chooser and the v4 client's own
+// files that take a connection's 4.x client directly (a *v4, or one of the
+// accessors that answer one), and why that can't reach Wazuh 5 past the
+// choice by version.
+var v4Holders = map[string]string{
+	"service.go Service.Client":           "hands the base to chooseClient",
+	"service.go Service.privateClient":    "an accessor: its callers are named here",
+	"service.go Service.storedClient":     "an accessor: its callers are named here",
+	"service.go Service.client":           "an accessor: its callers are named here",
+	"service.go Service.clientOf":         "makes the base through newV4",
+	"service.go Service.Delete":           "the teardown removes only what a setup made, and a setup never ran on Wazuh 5",
+	"check.go Service.Test":               "the connection test picks its client with clientAndInfo from what the server answers",
+	"setup.go Service.SetUp":              "setupRefusal or v4.SetUp read the version and refuse Wazuh 5 before anything is made (TestSetupNeverRunsOnWazuh5)",
+	"setup.go Service.settlePending":      "signs in only, to see whether a pending password took",
+	"setup.go Service.setupRefusal":       "reads the API's root only",
+	"packrun.go packRun":                  "the run's client; readInfo refuses Wazuh 5 after the API's root (TestPackRunsNeverWriteToWazuh5)",
+	"packrun.go Service.startPack":        "hands the client to newRun, whose readInfo refuses Wazuh 5",
+	"packrun.go Service.newRun":           "same",
+	"packrecover.go Service.recoverRun":   "the recovery's run starts with readInfo too (TestPackRecoveryNeverWritesToWazuh5)",
+	"packstatus.go Service.PackStatus":    "reads only: whether the manager loaded the pack's files since its last write",
+	"event_sink.go Service.writeEventAPI": "refuses through eventAPIReason (Supported) before POST /events (TestEventWriterNeverPostsToWazuh5)",
+	"v5.go v5":                            "v5 signs in and reads the API's root through the base",
+}
+
+// declName names a top-level declaration: "Recv.Name" for a method, the
+// name for a function or a type.
+func declName(d ast.Decl) string {
+	switch x := d.(type) {
+	case *ast.FuncDecl:
+		if x.Recv != nil && len(x.Recv.List) == 1 {
+			t := x.Recv.List[0].Type
+			if st, ok := t.(*ast.StarExpr); ok {
+				t = st.X
+			}
+			if id, ok := t.(*ast.Ident); ok {
+				return id.Name + "." + x.Name.Name
+			}
+		}
+		return x.Name.Name
+	case *ast.GenDecl:
+		for _, sp := range x.Specs {
+			switch sp := sp.(type) {
+			case *ast.TypeSpec:
+				return sp.Name.Name
+			case *ast.ValueSpec:
+				return sp.Names[0].Name
+			}
+		}
+	}
+	return ""
+}
+
+// No function but the ones v4Makers names makes a v4 (a literal, new, a
+// zero value, an alias), and none outside the chooser and the v4 client's
+// own files holds one except those v4Holders names: a caller that made
+// or kept its own would walk around the choice by version.
 func TestOnlyTheChooserMakesV4(t *testing.T) {
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
 	fset := token.NewFileSet()
-	checked, held := 0, map[string]bool{}
+	made, held := map[string]bool{}, map[string]bool{}
 	accessors := map[string]bool{"client": true, "clientOf": true, "privateClient": true, "storedClient": true}
+	isV4 := func(e ast.Expr) bool {
+		id, ok := e.(*ast.Ident)
+		return ok && id.Name == "v4"
+	}
+	checked := 0
 	for _, name := range files {
-		if strings.HasSuffix(name, "_test.go") || name == "v4.go" || name == "choose.go" || strings.HasPrefix(name, "v4_") {
+		if strings.HasSuffix(name, "_test.go") {
 			continue
 		}
-		src, err := os.ReadFile(name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		f, err := parser.ParseFile(fset, name, src, 0)
+		f, err := parser.ParseFile(fset, name, nil, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
 		checked++
-		isV4 := func(e ast.Expr) bool {
-			id, ok := e.(*ast.Ident)
-			return ok && id.Name == "v4"
-		}
-		ast.Inspect(f, func(n ast.Node) bool {
-			switch x := n.(type) {
-			case *ast.CompositeLit:
-				if isV4(x.Type) {
-					t.Errorf("%s makes a v4: use chooseClient (choose.go)", fset.Position(x.Pos()))
-				}
-			case *ast.CallExpr:
-				if fn, ok := x.Fun.(*ast.Ident); ok && fn.Name == "new" && len(x.Args) == 1 && isV4(x.Args[0]) {
-					t.Errorf("%s makes a v4: use chooseClient (choose.go)", fset.Position(x.Pos()))
-				}
-			case *ast.StarExpr:
-				if isV4(x.X) {
-					held[name] = true
-				}
-			case *ast.SelectorExpr:
-				if accessors[x.Sel.Name] {
-					held[name] = true
+		own := name == "v4.go" || name == "choose.go" || strings.HasPrefix(name, "v4_")
+		for _, d := range f.Decls {
+			key := name + " " + declName(d)
+			if fd, ok := d.(*ast.FuncDecl); ok && fd.Recv != nil {
+				// a method's receiver is not a holder
+				fd = &ast.FuncDecl{Name: fd.Name, Type: fd.Type, Body: fd.Body}
+				d = fd
+			}
+			mark := func(pos token.Pos) {
+				made[key] = true
+				if v4Makers[key] == "" {
+					t.Errorf("%s (%s) makes a v4: use chooseClient (choose.go), or name it in v4Makers with the reason", fset.Position(pos), key)
 				}
 			}
-			return true
-		})
+			ast.Inspect(d, func(n ast.Node) bool {
+				switch x := n.(type) {
+				case *ast.CompositeLit:
+					if isV4(x.Type) {
+						mark(x.Pos())
+					}
+				case *ast.CallExpr:
+					if fn, ok := x.Fun.(*ast.Ident); ok && fn.Name == "new" && len(x.Args) == 1 && isV4(x.Args[0]) {
+						mark(x.Pos())
+					}
+					if sel, ok := x.Fun.(*ast.SelectorExpr); ok && accessors[sel.Sel.Name] && !own {
+						held[key] = true
+					}
+				case *ast.ValueSpec:
+					if isV4(x.Type) {
+						mark(x.Pos())
+					}
+				case *ast.TypeSpec:
+					if isV4(x.Type) {
+						mark(x.Pos())
+					}
+				case *ast.StarExpr:
+					if isV4(x.X) && !own {
+						held[key] = true
+					}
+				}
+				return true
+			})
+		}
 	}
 	if checked < 10 {
 		t.Fatalf("checked %d files: the test reads the wrong folder", checked)
 	}
-	for name := range held {
-		if baseHolders[name] == "" {
-			t.Errorf("%s holds a connection's v4 directly: go through chooseClient, or name it in baseHolders with the reason it can't reach Wazuh 5", name)
+	for key := range held {
+		if v4Holders[key] == "" {
+			t.Errorf("%s holds a connection's v4 directly: go through chooseClient, or name it in v4Holders with the reason it can't reach Wazuh 5", key)
 		}
 	}
-	for name := range baseHolders {
-		if !held[name] {
-			t.Errorf("baseHolders names %s, which holds no v4 any more", name)
+	for key := range v4Holders {
+		if !held[key] {
+			t.Errorf("v4Holders names %s, which holds no v4 any more", key)
+		}
+	}
+	for key := range v4Makers {
+		if !made[key] {
+			t.Errorf("v4Makers names %s, which makes no v4 any more", key)
 		}
 	}
 }
@@ -176,8 +248,12 @@ func TestV5AnswersOnlyWhatIsSafeToSay(t *testing.T) {
 	if got, want := cl.Supported(v), "Wazuh 5.0.0 is not supported yet: NeoDesk works with Wazuh 4.x from 4.8.0 on."; got != want {
 		t.Errorf("supported: %q, want %q", got, want)
 	}
-	if cl.Untested(v) != "" || cl.ManagerAgent() != "" || cl.CanReload(v) || cl.DeviceStateAvailable(v, SyncVulnerabilities) {
+	if cl.Untested(v) != "" || cl.CanReload(v) || cl.DeviceStateAvailable(v, SyncVulnerabilities) {
 		t.Error("v5 claims something of 4.x")
+	}
+	// The 4.x manager agent's row from before stays out of links
+	if cl.ManagerAgent() != v4ManagerAgent {
+		t.Errorf("manager agent %q", cl.ManagerAgent())
 	}
 	if ok, why := cl.PatternAvailable(IndexPattern{Pattern: "wazuh-alerts-*"}, v); ok || !strings.Contains(why, "Wazuh 5") {
 		t.Errorf("pattern: %v %q", ok, why)

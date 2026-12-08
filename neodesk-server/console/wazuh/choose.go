@@ -17,20 +17,48 @@ func chooseClient(v Version, base *v4) Client {
 	return base
 }
 
-// clientByAnswer reads the manager's version and answers the client for
-// it: cl itself when it is no client of this package, or while the
-// version can't be read (its next call then says why). The connection
-// test asks for it before it trusts what the last test stored.
-func clientByAnswer(ctx context.Context, cl Client) Client {
+// clientAndInfo reads the API's root once and answers the client for the
+// version it names, with what the server says: a 4.x client reads the
+// cluster on top, the Wazuh 5 one nothing more. A client of no connection
+// of this package (a test's) reads its Info itself. The connection test
+// uses it before it trusts what the last test stored.
+func clientAndInfo(ctx context.Context, cl Client) (Client, Info, error) {
 	base, ok := cl.(*v4)
 	if !ok {
-		return cl
+		info, err := cl.Info(ctx)
+		return cl, info, err
+	}
+	v, host, err := base.apiVersion(ctx)
+	if err != nil {
+		return cl, Info{}, err
+	}
+	chosen := chooseClient(v, base)
+	if chosen != Client(base) {
+		return chosen, rootInfo(v, host), nil
+	}
+	info, err := base.infoAfterRoot(ctx, v, host)
+	return chosen, info, err
+}
+
+// answeredClient reads the version the manager answers now with cl's
+// base and answers it with the client for it; ok is false for a client of
+// no base (a test's), or when the root can't be read.
+func answeredClient(ctx context.Context, cl Client) (Client, Version, bool) {
+	var base *v4
+	switch x := cl.(type) {
+	case *v4:
+		base = x
+	case *v5:
+		base = x.base
+	}
+	if base == nil {
+		return cl, Version{}, false
 	}
 	v, _, err := base.apiVersion(ctx)
 	if err != nil {
-		return cl
+		return cl, Version{}, false
 	}
-	return chooseClient(v, base)
+	return chooseClient(v, base), v, true
 }
 
 // storedVersion is the version the connection's last test found; zero
@@ -50,3 +78,7 @@ func newV4(api *endpoint, tokens *tokenCache, creds credentials) *v4 {
 // newestClient is a client of no connection, for what doesn't depend on
 // one: the newest version NeoDesk supports.
 func newestClient() Client { return &v4{} }
+
+// clientForVersion is a client of no connection for version v, for what
+// depends only on the version.
+func clientForVersion(v Version) Client { return chooseClient(v, &v4{}) }

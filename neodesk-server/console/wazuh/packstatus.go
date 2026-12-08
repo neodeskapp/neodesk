@@ -141,7 +141,7 @@ func (s *Service) PackStatus(ctx context.Context, id string, live bool) (*PackSt
 	}
 	if v, ok := ParseVersion(c.Version); ok {
 		st.Reload = "restart"
-		if newestClient().CanReload(v) {
+		if clientForVersion(v).CanReload(v) {
 			st.Reload = "reload"
 		}
 	}

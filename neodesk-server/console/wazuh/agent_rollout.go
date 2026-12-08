@@ -1325,6 +1325,11 @@ func (s *Service) processRemovals(ctx context.Context, connID string) {
 		if err != nil {
 			continue
 		}
+		// Nothing is removed on a version NeoDesk doesn't support: the
+		// note waits
+		if info, err := cl.Info(ctx); err != nil || cl.Supported(info.Version) != "" {
+			continue
+		}
 		a, err := readRegistration(ctx, cl, r.agent)
 		switch {
 		case err != nil:
