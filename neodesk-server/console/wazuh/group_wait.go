@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"slices"
 	"time"
-
-	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 )
 
 // An agent registered through the API is in no group until it first
@@ -150,7 +148,7 @@ func (s *Service) moveWaitingRegistrations(wazuhCtx, dbCtx context.Context, cl C
 			outcome = "group_undo_failed"
 		}
 		if s.o.Audit != nil {
-			s.o.Audit(auditlog.WithRefs(dbCtx, w.deviceID, c.OrgID), "wazuh_agent_install_finished",
+			s.o.Audit(ConnectionRefs(dbCtx, c, w.deviceID), "wazuh_agent_install_finished",
 				fmt.Sprintf("%s: device %s, agent %s: %s", Label(c), w.deviceID, w.agentID, outcome))
 		}
 		msg := "Agent " + w.agentID + " wasn't the agent NeoDesk registered for the device: taken out of the group " + group + " again."

@@ -64,7 +64,7 @@ func (h *handlers) updateRollout(w http.ResponseWriter, r *http.Request) {
 	if h.rolloutRefused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_rollout_changed", core.Label(c)+": "+rolloutChanges(before, v))
+	_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_rollout_changed", core.Label(c)+": "+rolloutChanges(before, v))
 	kit.OK(w, r, v)
 }
 
@@ -138,7 +138,7 @@ func (h *handlers) resumeRollout(w http.ResponseWriter, r *http.Request) {
 	if h.rolloutRefused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_rollout_resumed", core.Label(c)+": resumed")
+	_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_rollout_resumed", core.Label(c)+": resumed")
 	kit.OK(w, r, v)
 }
 

@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -221,7 +220,7 @@ func (s *Service) upgradeAgents(ctx context.Context, c *Connection, cl Client, v
 			if len(took) < len(batch) {
 				details += fmt.Sprintf("; %d refused", len(batch)-len(took))
 			}
-			s.o.Audit(auditlog.WithRefs(ctx, "", c.OrgID), "wazuh_agent_upgrade_requested", details)
+			s.o.Audit(ConnectionRefs(ctx, c, ""), "wazuh_agent_upgrade_requested", details)
 		}
 	}
 	return failed, nil
@@ -457,7 +456,7 @@ func (s *Service) auditUpgrade(ctx context.Context, c *Connection, u *upgradeRow
 	if u.Code != "" {
 		outcome += " (" + u.Code + ")"
 	}
-	s.o.Audit(auditlog.WithRefs(ctx, u.DeviceID, s.deviceOrgOf(ctx, c, u.DeviceID)), "wazuh_agent_upgrade_finished",
+	s.o.Audit(ConnectionRefs(ctx, c, u.DeviceID), "wazuh_agent_upgrade_finished",
 		fmt.Sprintf("%s: agent %s of device %s, upgrade to %s: %s", Label(c), u.AgentID, u.DeviceID, u.ToVersion, outcome))
 }
 

@@ -27,9 +27,9 @@ func orgCarrier(e ast.Expr, refsVars map[string]bool) bool {
 	case *ast.CallExpr:
 		switch f := x.Fun.(type) {
 		case *ast.Ident:
-			return f.Name == "withRefs"
+			return f.Name == "withConnRefs" || f.Name == "ConnectionRefs"
 		case *ast.SelectorExpr:
-			return f.Sel.Name == "WithRefs"
+			return f.Sel.Name == "WithRefs" || f.Sel.Name == "ConnectionRefs"
 		}
 	case *ast.Ident:
 		return refsVars[x.Name]

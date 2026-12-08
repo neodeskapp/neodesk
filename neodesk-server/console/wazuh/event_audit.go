@@ -3,6 +3,7 @@ package wazuh
 import (
 	"context"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 )
 
@@ -31,4 +32,17 @@ func (k *eventSink) AuditTypes(ctx context.Context) ([]integrations.Type, error)
 		out = append(out, st.Events...)
 	}
 	return out, rows.Err()
+}
+
+// ConnectionRefs is ctx with the references of an audit entry about a
+// connection and, when set, a device: an organization's connection's entry
+// is its organization's (and the device's); a connection of the server's
+// is server-wide, with no device either, so that an organization's audit
+// view and event target never get the server connection's name or host
+// through one of its devices (W94).
+func ConnectionRefs(ctx context.Context, c *Connection, deviceID string) context.Context {
+	if c == nil || c.Scope != ScopeOrganization {
+		return auditlog.WithRefs(ctx, "", "")
+	}
+	return auditlog.WithRefs(ctx, deviceID, c.OrgID)
 }

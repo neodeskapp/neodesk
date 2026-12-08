@@ -405,11 +405,13 @@ func TestDeviceWazuhRouteFollowsTheDeviceRouteAndTheOrganization(t *testing.T) {
 	if len(got.Agents) != 0 {
 		t.Errorf("Globex sees Acme's agent after the move: %+v", got)
 	}
-	// The link's audit entry names the device and its organization
-	var refs string
-	if err := w.DB.QueryRow(context.Background(), `SELECT r.device_id || '|' || r.org_id FROM audit_refs r JOIN audit_log l ON l.chain_seq = r.seq
-		WHERE l.action = 'wazuh_agent_linked'`).Scan(&refs); err != nil || refs != "123456789|acme" {
-		t.Errorf("refs of the link entry: %q %v", refs, err)
+	// The link's audit entry is server-wide: the connection is the
+	// server's, so neither the device's organization nor its event target
+	// gets the server connection's name (W94)
+	var refs int
+	if err := w.DB.QueryRow(context.Background(), `SELECT COUNT(*) FROM audit_refs r JOIN audit_log l ON l.chain_seq = r.seq
+		WHERE l.action = 'wazuh_agent_linked'`).Scan(&refs); err != nil || refs != 0 {
+		t.Errorf("references of the server connection's link entry: %d %v", refs, err)
 	}
 }
 

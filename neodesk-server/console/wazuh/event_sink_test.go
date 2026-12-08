@@ -363,6 +363,8 @@ func TestEventOrganizationAndFields(t *testing.T) {
 		}
 		q.Emit(ctx, audit("acme", "wazuh_connection_changed", 1))
 		q.Emit(ctx, audit("acme", "user_updated", 2))
+		// A sign-in with Acme's reference is the account's, never Acme's
+		q.Emit(ctx, audit("acme", "api_login_success", 5))
 		q.Emit(ctx, audit("other", "wazuh_connection_changed", 3))
 		q.Emit(ctx, audit("", "wazuh_connection_changed", 4))
 		q.Emit(ctx, integrations.Event{Type: integrations.AuditEntry, OrganizationID: "acme"})
