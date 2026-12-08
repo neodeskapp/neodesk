@@ -938,6 +938,8 @@ console-http	POST /api/devices/{id}/terminal/execute	console/routes/devices/rout
 console-http	POST /api/devices/{id}/unban	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/unblock	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/wazuh/agent	console/routes/wazuh/agents.go	device
+console-http	POST /api/devices/{id}/wazuh/agent/manage	console/routes/wazuh/agents.go	device
+console-http	POST /api/devices/{id}/wazuh/agent/remove	console/routes/wazuh/agents.go	device
 console-http	POST /api/devices/{id}/wazuh/agent/upgrade	console/routes/wazuh/agents.go	device
 console-http	POST /api/enrollment/approve/{id}	console/routes/registration/routes.go	credential
 console-http	POST /api/enrollment/clear-rejection/{id}	console/routes/registration/routes.go	credential
@@ -2153,6 +2155,7 @@ table	tenant_role_assignments	db/tenant_schema	identity
 table	tenant_role_permissions	db/tenant_schema	identity
 table	tenant_roles	db/tenant_schema	identity
 table	tenant_history_owners	db/tenant_schema	history
+table	wazuh_adoptions	console/wazuh/agent_actions	tenant-resource
 table	wazuh_agents	console/wazuh/agents_store	tenant-resource
 table	wazuh_agent_jobs	console/wazuh/agent_rollout	tenant-resource
 table	wazuh_alert_keys	console/wazuh/alerts_store	tenant-resource

@@ -60,6 +60,8 @@ type rolloutFacts struct {
 	Saved *savedDevice
 	// Upgrade is the last upgrade of the linked agent, nil for none
 	Upgrade *upgradeRow
+	// Adopted: NeoDesk manages the linked agent as an adoption
+	Adopted bool
 }
 
 // verdict is a device's state in the rollout and what the run does.
@@ -149,6 +151,15 @@ func judgeDevice(f rolloutFacts, want Version, now, since int64) verdict {
 		v.State, v.Reason = AgentNotInScope, f.NotInScope
 		return v
 	}
+	// A person removed the agent: the rollout leaves the device alone
+	// until someone installs it again by hand
+	if j != nil && j.Action == ActionRemove && (j.open() || j.State == AgentRemoved) {
+		v.State, v.Reason = AgentNotInScope, "removed"
+		if j.open() {
+			v.State, v.Reason = AgentRemoving, ""
+		}
+		return v
+	}
 	if j != nil && j.open() {
 		v.State = AgentInstalling
 		return v
@@ -170,7 +181,7 @@ func judgeDevice(f rolloutFacts, want Version, now, since int64) verdict {
 		a = nil
 	}
 	if a != nil {
-		managed := a.RegisteredDeviceID == f.ID || a.ReportedDeviceID == f.ID ||
+		managed := a.RegisteredDeviceID == f.ID || a.ReportedDeviceID == f.ID || f.Adopted ||
 			(j != nil && j.State == AgentInstalled && j.AgentID == a.AgentID)
 		if !managed {
 			v.State = AgentUnmanaged
@@ -196,6 +207,11 @@ func judgeDevice(f rolloutFacts, want Version, now, since int64) verdict {
 					// later
 					v.Reason = u.Code
 					needs("upgrade")
+				case mine && f.Adopted && a.RegisteredDeviceID != f.ID:
+					// The job installs the package over an adopted agent,
+					// keeping its key: NeoDesk has no registration of it
+					v.Reason = u.Code
+					needs(jobUpgrade)
 				case mine:
 					// Wazuh's upgrade didn't bring the version: the job
 					// installs its package over the agent
@@ -574,6 +590,28 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 			}
 		}
 	}
+	// The upgrade job of adopted agents
+	for _, i := range order {
+		v := &verdicts[i]
+		if v.Action != jobUpgrade {
+			continue
+		}
+		job := PlannedJob{DeviceID: v.DeviceID, DeviceName: names[v.DeviceID], Action: v.Action, State: v.State, Reason: v.Reason}
+		if !dry {
+			_, err := s.queueAction(ctx, ActionRequest{ConnectionID: c.ID, DeviceID: v.DeviceID, Account: r.RunAs, Wave: r.wave}, ActionUpgrade)
+			if code := refusalCode(err); code != "" {
+				job.Code = code
+				v.Track.Attempts++
+				v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				v.State, v.Reason = AgentFailed, code
+			} else {
+				v.State, v.Reason = AgentInstalling, "upgrade"
+			}
+		}
+		if len(plan.Queue) < maxPlanList {
+			plan.Queue = append(plan.Queue, job)
+		}
+	}
 	groups := s.rolloutGroups(ctx, cl, r, dry)
 	installed := false
 	for _, i := range order {
@@ -683,6 +721,24 @@ func (s *Service) queueRolloutJob(ctx context.Context, c *Connection, r *Rollout
 	if err == nil {
 		return ""
 	}
+	if code := refusalCode(err); code != "wazuh_failed" {
+		return code
+	}
+	// The install's own failure is on its job row
+	if j, _ := loadJob(ctx, s.o.DB, c.ID, v.DeviceID); j != nil && j.State == AgentFailed && j.Code != "" {
+		return j.Code
+	}
+	return "wazuh_failed"
+}
+
+// jobUpgrade is the verdict's action for the upgrade job.
+const jobUpgrade = "upgrade_job"
+
+// refusalCode is the code of a refused queueing, "" for none.
+func refusalCode(err error) string {
+	if err == nil {
+		return ""
+	}
 	var restricted *DeviceRestrictedError
 	switch {
 	case errors.Is(err, ErrAgentNotManaged):
@@ -699,10 +755,8 @@ func (s *Service) queueRolloutJob(ctx context.Context, c *Connection, r *Rollout
 		return "agent_name_taken"
 	case errors.As(err, &restricted):
 		return "fleet_restricted"
-	}
-	// The install's own failure is on its job row
-	if j, _ := loadJob(ctx, s.o.DB, c.ID, v.DeviceID); j != nil && j.State == AgentFailed && j.Code != "" {
-		return j.Code
+	case errors.Is(err, ErrNoManagedAgent):
+		return "agent_not_managed"
 	}
 	return "wazuh_failed"
 }
@@ -888,6 +942,9 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 			f.Saved, f.Track = d, d.Track
 		}
 		if f.Agent != nil {
+			if f.Adopted, err = s.adopted(ctx, s.o.DB, c, f.Agent, f.device); err != nil {
+				return nil, err
+			}
 			if u := byAgent[f.Agent.AgentID]; u != nil && u.RegisteredMS == f.Agent.RegisteredMS {
 				f.Upgrade = u
 			}

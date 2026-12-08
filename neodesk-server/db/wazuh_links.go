@@ -60,7 +60,7 @@ const wazuhEndLinks = `UPDATE wazuh_agents SET device_id = '', link_kind = '', l
 // listed for the admin), the sealed key goes, and a command still
 // waiting for the device is cancelled before it goes out.
 func wazuhJobsEnd(reason, cond string) []string {
-	const open = `state IN ('reserved', 'registered', 'installing')`
+	const open = `state IN ('reserved', 'registered', 'installing', 'removing')`
 	return []string{
 		`INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, reason, manual, created_ms)
 			SELECT connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, '` + reason + `',
@@ -79,8 +79,25 @@ func wazuhJobsEnd(reason, cond string) []string {
 // key's device.
 var wazuhDeviceRekeyed = wazuhJobsEnd("device_rekeyed", `device_id = $1`)
 
+// wazuhRemoveWithDevice notes the agents NeoDesk manages on a deleted
+// device ($1) for removal from Wazuh, on the connections whose rollout
+// removes an agent with its device: the agents NeoDesk registered for it,
+// that it reports with NeoDesk's key, or that a person had NeoDesk
+// manage. The console's worker deletes each only when Wazuh still shows
+// that registration on the same manager.
+const wazuhRemoveWithDevice = `INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id,
+		reason, manual, created_ms)
+	SELECT a.connection_id, a.agent_id, a.registered_ms, a.name, c.inventory_gen, c.cluster_name, a.device_id, 'device_deleted',
+		CASE WHEN a.registered_ms = 0 OR a.name = '' THEN 1 ELSE 0 END, 0
+	FROM wazuh_agents a JOIN wazuh_connections c ON c.id = a.connection_id JOIN wazuh_rollouts r ON r.connection_id = a.connection_id
+	WHERE a.device_id = $1 AND a.gone_ms = 0 AND r.remove_on_delete = 1 AND (a.registered_device_id = $1 OR a.reported_device_id = $1
+		OR EXISTS (SELECT 1 FROM wazuh_adoptions d WHERE d.connection_id = a.connection_id AND d.agent_id = a.agent_id AND d.device_id = $1))
+	ON CONFLICT DO NOTHING`
+
 // wazuhDeviceDeleted are the statements for a deleted device ($1 its id).
 var wazuhDeviceDeleted = append(wazuhJobsEnd("device_deleted", `device_id = $1`), []string{
+	wazuhRemoveWithDevice,
+	`DELETE FROM wazuh_adoptions WHERE device_id = $1`,
 	wazuhEndLinks + `device_id = $1`,
 	`DELETE FROM wazuh_device_state WHERE device_id = $1`,
 	wazuhKeptValues + `device_id = $1`,
@@ -100,6 +117,7 @@ var wazuhDeviceRenamed = append(wazuhJobsEnd("device_changed", `device_id = $2 A
 	`DELETE FROM wazuh_agent_jobs WHERE device_id = $1`,
 	`UPDATE wazuh_agent_jobs SET device_id = $1 WHERE device_id = $2`,
 	`UPDATE wazuh_registrations SET device_id = $1 WHERE device_id = $2`,
+	`UPDATE wazuh_adoptions SET device_id = $1 WHERE device_id = $2`,
 	`UPDATE wazuh_agents SET device_id = $1, rev = rev + 1 WHERE device_id = $2`,
 	`UPDATE wazuh_device_state SET device_id = $1 WHERE device_id = $2`,
 	`UPDATE wazuh_agents SET registered_device_id = $1, rev = rev + 1 WHERE registered_device_id = $2`,

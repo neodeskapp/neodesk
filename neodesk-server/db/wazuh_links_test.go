@@ -432,3 +432,84 @@ func TestDeviceLifecycleEndsWazuhInstalls(t *testing.T) {
 		}
 	})
 }
+
+// Deleting a device notes the agents NeoDesk manages on it for removal
+// from Wazuh, with their whole identity, on the connections whose agent
+// rollout removes an agent with its device: one NeoDesk registered for
+// the device and one a person had NeoDesk manage (an adoption). An agent
+// a person only linked, and one on a connection whose rollout keeps
+// agents, are left. The device's adoptions go with it; a changed id
+// takes them along.
+func TestDeletingADeviceRemovesItsAgentsWhenTheRolloutSaysSo(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
+		if len(suffix) > 20 {
+			suffix = suffix[len(suffix)-20:]
+		}
+		dev := func(n string) string { return "wr" + n + suffix }
+		on, off := "wzc_on"+suffix, "wzc_off"+suffix
+		for _, q := range []string{
+			`CREATE TABLE IF NOT EXISTS wazuh_connections (id TEXT PRIMARY KEY, org_id TEXT)`,
+			`CREATE TABLE IF NOT EXISTS wazuh_agents (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, org_id TEXT,
+				device_id TEXT NOT NULL DEFAULT '', link_kind TEXT NOT NULL DEFAULT '', linked_ms BIGINT NOT NULL DEFAULT 0,
+				linked_by TEXT NOT NULL DEFAULT '', registered_device_id TEXT NOT NULL DEFAULT '', reported_device_id TEXT NOT NULL DEFAULT '',
+				label_device_id TEXT NOT NULL DEFAULT '', rev BIGINT NOT NULL DEFAULT 1, first_seen_ms BIGINT NOT NULL DEFAULT 0,
+				last_seen_ms BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (connection_id, agent_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_rollouts (connection_id TEXT PRIMARY KEY, remove_on_delete INTEGER NOT NULL DEFAULT 0)`,
+			`CREATE TABLE IF NOT EXISTS wazuh_adoptions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL,
+				PRIMARY KEY (connection_id, agent_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_removals (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, registered_ms BIGINT NOT NULL,
+				agent_name TEXT NOT NULL DEFAULT '', conn_gen BIGINT NOT NULL DEFAULT 0, manager TEXT NOT NULL DEFAULT '', device_id TEXT NOT NULL DEFAULT '',
+				reason TEXT NOT NULL DEFAULT '', manual INTEGER NOT NULL DEFAULT 0, created_ms BIGINT NOT NULL DEFAULT 0,
+				PRIMARY KEY (connection_id, agent_id, registered_ms, agent_name))`,
+		} {
+			wazuhExec(t, database, q)
+		}
+		// The columns this statement reads, also on a test database
+		// another test made the tables of
+		for _, c := range [][2]string{{"wazuh_connections", "inventory_gen BIGINT NOT NULL DEFAULT 1"},
+			{"wazuh_connections", "cluster_name TEXT NOT NULL DEFAULT ''"}, {"wazuh_agents", "name TEXT NOT NULL DEFAULT ''"},
+			{"wazuh_agents", "registered_ms BIGINT NOT NULL DEFAULT 0"}, {"wazuh_agents", "gone_ms BIGINT NOT NULL DEFAULT 0"}} {
+			if _, ok := database.(*PostgresDB); ok {
+				wazuhExec(t, database, `ALTER TABLE `+c[0]+` ADD COLUMN IF NOT EXISTS `+c[1])
+			} else {
+				wazuhExec(t, database, `ALTER TABLE `+c[0]+` ADD COLUMN `+c[1])
+			}
+		}
+		wazuhExec(t, database, `INSERT INTO wazuh_connections (id, inventory_gen, cluster_name) VALUES ($1, 4, 'cluster-a'), ($2, 1, 'cluster-b')`, on, off)
+		wazuhExec(t, database, `INSERT INTO wazuh_rollouts (connection_id, remove_on_delete) VALUES ($1, 1), ($2, 0)`, on, off)
+		agent := func(conn, id, d, registered string) {
+			wazuhExec(t, database, `INSERT INTO wazuh_agents (connection_id, agent_id, name, registered_ms, device_id, link_kind, registered_device_id)
+				VALUES ($1, $2, $3, 1700, $4, 'manual', $5)`, conn, id, "n"+id, d, registered)
+		}
+		for _, n := range []string{"1", "2", "3", "4"} {
+			if err := database.UpsertPeer(&Peer{ID: dev(n), UUID: "u" + dev(n)}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		agent(on, "101", dev("1"), dev("1"))
+		agent(off, "201", dev("1"), dev("1"))
+		agent(on, "102", dev("2"), "")
+		wazuhExec(t, database, `INSERT INTO wazuh_adoptions (connection_id, agent_id, device_id) VALUES ($1, '102', $2), ($1, '104', $3)`, on, dev("2"), dev("4"))
+		agent(on, "103", dev("3"), "")
+		for _, n := range []string{"1", "2", "3"} {
+			if err := database.DeletePeer(dev(n)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		noted := wazuhRow(t, database, `SELECT COALESCE(STRING_AGG(agent_id || ':' || conn_gen || ':' || manager || ':' || agent_name || ':' || manual, ','), '')
+			FROM (SELECT * FROM wazuh_removals WHERE connection_id IN ($1, $2) AND reason = 'device_deleted' ORDER BY agent_id) r`, on, off)
+		if noted != "101:4:cluster-a:n101:0,102:4:cluster-a:n102:0" {
+			t.Errorf("noted for removal: %q", noted)
+		}
+		if got := wazuhRow(t, database, `SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_adoptions WHERE device_id = $1`, dev("2")); got != "0" {
+			t.Errorf("the deleted device's adoptions: %s", got)
+		}
+		if err := database.ChangePeerID(dev("4"), dev("5"), "test"); err != nil {
+			t.Fatal(err)
+		}
+		if got := wazuhRow(t, database, `SELECT device_id FROM wazuh_adoptions WHERE agent_id = '104' AND connection_id = $1`, on); got != dev("5") {
+			t.Errorf("the adoption after the id changed: %s", got)
+		}
+	})
+}

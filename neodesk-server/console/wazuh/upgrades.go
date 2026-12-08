@@ -313,6 +313,9 @@ func (s *Service) managedAgent(ctx context.Context, c *Connection, d device) (*A
 	if a := linked[0]; s.managedThrough(ctx, c, a, d.ID) {
 		return a, nil
 	}
+	if ok, err := s.adopted(ctx, s.o.DB, c, a, d); err != nil || ok {
+		return a, err
+	}
 	return nil, ErrNoManagedAgent
 }
 

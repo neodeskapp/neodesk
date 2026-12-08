@@ -1,0 +1,200 @@
+package wazuh
+
+import (
+	"encoding/json"
+	"errors"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+)
+
+func lastJob(t *testing.T, ro *fakeRollout) actionJob {
+	t.Helper()
+	ro.mu.Lock()
+	defer ro.mu.Unlock()
+	var j actionJob
+	if err := json.Unmarshal(ro.jobs[len(ro.jobs)-1], &j); err != nil {
+		t.Fatal(err)
+	}
+	return j
+}
+
+func answerAction(b *rolloutBench, deviceID, status, result string) {
+	b.t.Helper()
+	b.s.RunAnswered(b.t.Context(), deviceID, b.job(deviceID).RunID, status, json.RawMessage(result))
+}
+
+// Removing an agent NeoDesk manages: a client that knows the action, a
+// job without a key, and Wazuh's registration deleted only after the
+// device's answer says the agent is gone; the rollout then leaves the
+// device alone. An answer that doesn't say so, or a failure, deletes
+// nothing. An agent someone else installed is not offered.
+func TestRemoveAgentDeletesItInWazuhOnlyAfterTheDevice(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 2)
+		ctx := t.Context()
+		b.on(RolloutInput{})
+		b.installAll("4.14.11")
+		agent := b.job(dev(1)).AgentID
+		req := ActionRequest{ConnectionID: b.c.ID, DeviceID: dev(1), Account: "admin"}
+
+		b.ro.oldActions = map[string]bool{dev(1): true}
+		jobs := len(b.ro.jobs)
+		if _, err := b.s.RemoveAgent(ctx, req); !errors.Is(err, ErrClientTooOld) || len(b.ro.jobs) != jobs {
+			t.Fatalf("a client without the action: %v", err)
+		}
+		b.ro.oldActions = nil
+		view, err := b.s.RemoveAgent(ctx, req)
+		if err != nil || view.State != AgentRemoving || view.AgentID != agent {
+			t.Fatalf("remove: %+v %v", view, err)
+		}
+		job := lastJob(t, b.ro)
+		if job.Do != ActionRemove || job.AgentID != agent || job.Manager != nil || job.Labels != nil {
+			t.Errorf("job %+v", job)
+		}
+		if raw, d := b.s.Enrolment(ctx, dev(1), b.job(dev(1)).RunID, b.ro.jobs[len(b.ro.jobs)-1], b.ro.DeviceKey(dev(1))); d != EnrolmentSend || raw != nil {
+			t.Errorf("enrolment %s %v", raw, d)
+		}
+		// Still installed by the device's word: nothing goes
+		answerAction(b, dev(1), "success", `{"wazuh_agent":{"installed":true,"agent_id":"`+agent+`"}}`)
+		if j := b.job(dev(1)); j.State != AgentFailed || j.Code != "not_confirmed" || len(b.f.removed()) != 0 {
+			t.Fatalf("not confirmed: %+v, removed %v", j, b.f.removed())
+		}
+		if _, err := b.s.RemoveAgent(ctx, req); err != nil {
+			t.Fatal(err)
+		}
+		answerAction(b, dev(1), "failed", `{"code":"uninstall_failed","output":"dpkg failed"}`)
+		if j := b.job(dev(1)); j.State != AgentFailed || j.Code != "uninstall_failed" || len(b.f.removed()) != 0 {
+			t.Fatalf("failed: %+v, removed %v", j, b.f.removed())
+		}
+		if _, err := b.s.RemoveAgent(ctx, req); err != nil {
+			t.Fatal(err)
+		}
+		answerAction(b, dev(1), "success", `{"changes":["removed"],"wazuh_agent":{"installed":false}}`)
+		if j := b.job(dev(1)); j.State != AgentRemoved || !slices.Equal(b.f.removed(), []string{agent}) {
+			t.Fatalf("removed: %+v, Wazuh removed %v", j, b.f.removed())
+		}
+		if got := b.auditOf("wazuh_agent_remove_finished"); len(got) != 1 || !strings.Contains(got[0], "removed from the device") {
+			t.Errorf("audit %q", got)
+		}
+		// The rollout doesn't put it back
+		b.next()
+		b.sync(b.c)
+		b.next()
+		b.sync(b.c)
+		plan := b.run()
+		if st, reason := b.state(dev(1)); st != AgentNotInScope || reason != "removed" || slices.ContainsFunc(plan.Queue, func(p PlannedJob) bool { return p.DeviceID == dev(1) }) {
+			t.Errorf("after the removal: %s %s %+v", st, reason, plan.Queue)
+		}
+		// Someone else's agent is not NeoDesk's to remove
+		b.device("300000009", "hand", "", "acme")
+		b.exec(`UPDATE peers SET os = 'Linux' WHERE id = '300000009'`)
+		b.f.mu.Lock()
+		b.f.agents = append(b.f.agents, active("077", "hand", ""))
+		b.f.mu.Unlock()
+		b.next()
+		b.sync(b.c)
+		if _, err := b.s.Link(ctx, b.c.ID, "077", "300000009", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := b.s.RemoveAgent(ctx, ActionRequest{ConnectionID: b.c.ID, DeviceID: "300000009"}); !errors.Is(err, ErrNoManagedAgent) {
+			t.Errorf("someone else's agent: %v", err)
+		}
+	})
+}
+
+// Manage: an agent someone else installed, linked to the device by a
+// person and reported by the device, takes NeoDesk's block without a key;
+// the device's answer with the key's fingerprint makes it NeoDesk's, so
+// upgrades and removal apply. An adopted agent Wazuh can't upgrade gets
+// the upgrade job, never an ensure that would register it anew.
+func TestManageAdoptsAnAgentSomeoneElseInstalled(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 1)
+		ctx := t.Context()
+		b.exec(`UPDATE peers SET hostname = 'hand' WHERE id = ?`, dev(1))
+		b.f.set(active("077", "hand", ""))
+		b.f.mu.Lock()
+		b.f.agents[1].Version = "Wazuh v4.14.10"
+		b.f.mu.Unlock()
+		b.next()
+		b.sync(b.c)
+		req := ActionRequest{ConnectionID: b.c.ID, DeviceID: dev(1), Account: "admin", PublicURL: "https://desk.example.com"}
+		if _, err := b.s.ManageAgent(ctx, req); !errors.Is(err, ErrNoLinkedAgent) {
+			t.Errorf("no link: %v", err)
+		}
+		if _, err := b.s.Link(ctx, b.c.ID, "077", dev(1), "admin"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := b.s.ManageAgent(ctx, req); !errors.Is(err, ErrAgentNotReported) {
+			t.Errorf("no report: %v", err)
+		}
+		if _, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); !errors.Is(err, ErrNoManagedAgent) {
+			t.Errorf("upgrade before manage: %v", err)
+		}
+		fp := KeyFingerprint(testKeyOf("077"))
+		b.reportAt(dev(1), "077", fp, b.now)
+		b.exec(`UPDATE device_telemetry_snapshots SET payload = `+b.db.Pick("?", "CAST(? AS JSONB)")+` WHERE device_id = ?`,
+			`{"installed":true,"managed":false,"agent_id":"077","key_fp":"`+fp+`"}`, dev(1))
+		view, err := b.s.ManageAgent(ctx, req)
+		if err != nil || view.State != AgentInstalling {
+			t.Fatalf("manage: %+v %v", view, err)
+		}
+		job := lastJob(t, b.ro)
+		if job.Do != ActionManage || job.AgentID != "077" || job.Manager == nil || job.Manager.Address != "wazuh.example.org" ||
+			job.Labels["neodesk.device_id"] != dev(1) || job.Labels["neodesk.url"] != "https://desk.example.com/devices?open="+dev(1) ||
+			job.AuditFile == nil || !*job.AuditFile || len(job.Packages) != 0 {
+			t.Errorf("job %+v", job)
+		}
+		if strings.Contains(string(b.ro.jobs[len(b.ro.jobs)-1]), "key") {
+			t.Errorf("the manage job names a key: %s", b.ro.jobs[len(b.ro.jobs)-1])
+		}
+		// An answer that names another agent adopts nothing
+		answerAction(b, dev(1), "success", `{"wazuh_agent":{"installed":true,"agent_id":"078","key_fp":"`+fp+`"}}`)
+		if _, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); !errors.Is(err, ErrNoManagedAgent) {
+			t.Errorf("adopted from another agent's answer: %v", err)
+		}
+		if _, err := b.s.ManageAgent(ctx, req); err != nil {
+			t.Fatal(err)
+		}
+		answerAction(b, dev(1), "success", `{"changes":["config","service"],"wazuh_agent":{"installed":true,"managed":true,"agent_id":"077","key_fp":"`+fp+`"}}`)
+		if got := b.auditOf("wazuh_agent_manage_finished"); len(got) != 1 {
+			t.Errorf("audit %q", got)
+		}
+		if _, err := b.s.ManageAgent(ctx, req); !errors.Is(err, ErrAgentManagedAlready) {
+			t.Errorf("twice: %v", err)
+		}
+		// NeoDesk's now, by the adoption alone (another job replaces the
+		// manage job's row): the upgrade goes to Wazuh
+		b.exec(`DELETE FROM wazuh_agent_jobs WHERE device_id = ?`, dev(1))
+		if v, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); err != nil || v.Upgrade == nil {
+			t.Fatalf("upgrade after manage: %+v %v", v, err)
+		}
+		// Wazuh fails it twice: the rollout's fallback is the upgrade job
+		b.on(RolloutInput{})
+		b.f.finish("077", UpgradeFailed)
+		b.s.FollowUpgrades(ctx)
+		b.run()
+		b.f.finish("077", UpgradeFailed)
+		b.s.FollowUpgrades(ctx)
+		registers := len(b.f.reg.registers)
+		plan := b.run()
+		if len(plan.Queue) != 1 || plan.Queue[0].Action != jobUpgrade || len(b.f.reg.registers) != registers {
+			t.Fatalf("fallback %+v, registered %v", plan.Queue, b.f.reg.registers)
+		}
+		job = lastJob(t, b.ro)
+		if job.Do != ActionUpgrade || job.AgentID != "077" || len(job.Packages) == 0 || job.Packages[0].Version != "4.14.11" || job.Labels != nil {
+			t.Errorf("upgrade job %+v", job)
+		}
+		answerAction(b, dev(1), "success", `{"changes":["upgraded"],"wazuh_agent":{"installed":true,"managed":true,"agent_id":"077","version":"4.14.11","key_fp":"`+fp+`"}}`)
+		if j := b.job(dev(1)); j.State != AgentInstalled || j.Version != "4.14.11" {
+			t.Errorf("after the upgrade job: %+v", j)
+		}
+		// And removal applies
+		if _, err := b.s.RemoveAgent(ctx, ActionRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); err != nil {
+			t.Errorf("remove an adopted agent: %v", err)
+		}
+	})
+}

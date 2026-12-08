@@ -23875,7 +23875,8 @@
         "outdated",
         "failed",
         "unmanaged",
-        "not_in_scope"
+        "not_in_scope",
+        "removing"
        ]
       }
      },
@@ -110593,6 +110594,318 @@
     "x-command": "neodesk devices wazuh-upgrade"
    }
   },
+  "/api/devices/{id}/wazuh/agent/remove": {
+   "post": {
+    "operationId": "wazuhRemoveAgent",
+    "summary": "Remove a device's Wazuh agent",
+    "description": "Queues the job wazuh_agent with the action remove for the device (no key; the device's client must list wazuh_agent_v2): the device stops and uninstalls the agent NeoDesk manages, with its configuration and NeoDesk's record. Only once the device's answer says the agent is gone does NeoDesk delete the agent in Wazuh (older_than=0s), after reading back its id, name and registration time on the same manager; anything else ends the job failed and deletes nothing. Only for an agent NeoDesk installed, registered for the device, that the device reports with NeoDesk's key, or that NeoDesk manages by a person's manage. The agent rollout leaves the device alone afterwards (not_in_scope, reason removed) until someone installs the agent again. Writes wazuh_agent_remove_requested; the answer writes wazuh_agent_remove_finished.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID (see devices list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "The connection",
+        "properties": {
+         "connection_id": {
+          "type": "string",
+          "description": "The Wazuh connection"
+         }
+        },
+        "required": [
+         "connection_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Queued",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "description": "The device and its agent's state on the connection",
+           "properties": {
+            "device_id": {
+             "type": "string",
+             "description": "The device"
+            },
+            "agent_state": {
+             "$ref": "#/components/schemas/WazuhAgentState"
+            }
+           },
+           "required": [
+            "device_id",
+            "agent_state"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is not valid, or the connection's organization no longer exists",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device or connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The connection is off (code connection_off); the device has no agent NeoDesk manages on the connection (code agent_not_managed); its NeoDesk client can't take the action (code client_too_old); its system has no agent package (code os_unsupported); it takes no fleet task (code device_restricted); a job of the device still waits or runs (code busy)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Wazuh couldn't be read for the manager's version (code wazuh_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections or fleet tasks are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view and org.manage_devices",
+    "x-command": "neodesk devices wazuh-remove"
+   }
+  },
+  "/api/devices/{id}/wazuh/agent/manage": {
+   "post": {
+    "operationId": "wazuhManageAgent",
+    "summary": "Have NeoDesk manage a Wazuh agent someone else installed",
+    "description": "Queues the job wazuh_agent with the action manage for the agent linked to the device that NeoDesk doesn't manage yet; the device must report that agent as installed, and its client must list wazuh_agent_v2. The device adds NeoDesk's block to the agent's configuration (the labels neodesk.device_id, neodesk.url and neodesk.org, enrolment through port 1515 off, the device audit file), restarts the agent and keeps its key and registration: no reinstall, no new enrolment. When its answer names the agent and the fingerprint of its key, NeoDesk records the adoption; upgrades and removal then apply to the agent. Writes wazuh_agent_manage_requested; the answer writes wazuh_agent_manage_finished.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID (see devices list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "The connection",
+        "properties": {
+         "connection_id": {
+          "type": "string",
+          "description": "The Wazuh connection"
+         }
+        },
+        "required": [
+         "connection_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Queued",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "description": "The device and its agent's state on the connection",
+           "properties": {
+            "device_id": {
+             "type": "string",
+             "description": "The device"
+            },
+            "agent_state": {
+             "$ref": "#/components/schemas/WazuhAgentState"
+            }
+           },
+           "required": [
+            "device_id",
+            "agent_state"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is not valid, or the connection's organization no longer exists",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device or connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The connection is off (code connection_off); no agent is linked to the device (code no_linked_agent); NeoDesk manages it already (code managed_already); the device doesn't report the linked agent (code agent_not_reported); its NeoDesk client can't take the action (code client_too_old); its system has no agent package (code os_unsupported); it takes no fleet task (code device_restricted); a job of the device still waits or runs (code busy)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Wazuh couldn't be read for the manager's version (code wazuh_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections or fleet tasks are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view and org.manage_devices",
+    "x-command": "neodesk devices wazuh-manage"
+   }
+  },
   "/api/devices/{id}/wazuh/alerts": {
    "get": {
     "operationId": "wazuhDeviceAlerts",
@@ -120132,7 +120445,8 @@
        "outdated",
        "failed",
        "unmanaged",
-       "not_in_scope"
+       "not_in_scope",
+       "removing"
       ],
       "description": "The device's state in the Wazuh agent rollouts that are switched on and select it, as their last runs saw it (the one that needs the most attention when several do); only for accounts with device.security_view, left out otherwise"
      }
@@ -130621,7 +130935,9 @@
        "disconnected",
        "outdated",
        "failed",
-       "unmanaged"
+       "unmanaged",
+       "removing",
+       "removed"
       ],
       "description": "missing: no agent and no install; installing: the install task waits for the device or runs; installed: the device installed the agent with NeoDesk's key, and no sync of Wazuh has seen it connected since; connected and disconnected: what Wazuh says of the agent; outdated: connected, but older than the manager; failed: the last install failed (code and message say why); unmanaged: the device has an agent NeoDesk didn't install, left as it is"
      },
@@ -131016,13 +131332,14 @@
        "outdated",
        "failed",
        "unmanaged",
-       "not_in_scope"
+       "not_in_scope",
+       "removing"
       ],
       "description": "missing: no agent and no install; installing: its job waits or runs; installed: the device installed the agent and no sync of Wazuh has seen it connected since; connected and disconnected: what Wazuh says of the agent NeoDesk manages; outdated: connected, but older than the version the rollout wants; failed: the last install failed (reason); unmanaged: an agent NeoDesk didn't install, left as it is; not_in_scope: selected, but NeoDesk can't install there (reason)"
      },
      "reason": {
       "type": "string",
-      "description": "not_in_scope: no_package (no agent package for its system), client_cant_install (its NeoDesk client can't install the agent yet), fleet_restricted (it takes no fleet task), account_scope (outside the device scope of the account the rollout runs as); failed: the code of the last install; empty otherwise"
+      "description": "not_in_scope: no_package (no agent package for its system), client_cant_install (its NeoDesk client can't install the agent yet), fleet_restricted (it takes no fleet task), account_scope (outside the device scope of the account the rollout runs as), removed (a person removed its agent; the rollout leaves it alone until someone installs it again); failed: the code of the last install; installing: upgrade while Wazuh upgrades the agent; empty otherwise"
      },
      "wait": {
       "type": "string",
@@ -131114,7 +131431,7 @@
      },
      "action": {
       "type": "string",
-      "description": "The job: ensure (install, or put right with the agent job) or upgrade (through Wazuh's upgrade module)"
+      "description": "The job: ensure (install, or put right with the agent job), upgrade (through Wazuh's upgrade module) or upgrade_job (the agent job installs the package over an adopted agent Wazuh couldn't upgrade)"
      },
      "state": {
       "type": "string",
@@ -131127,7 +131444,8 @@
        "outdated",
        "failed",
        "unmanaged",
-       "not_in_scope"
+       "not_in_scope",
+       "removing"
       ],
       "description": "Its state before the job"
      },
@@ -131295,7 +131613,8 @@
        "outdated",
        "failed",
        "unmanaged",
-       "not_in_scope"
+       "not_in_scope",
+       "removing"
       ],
       "description": "missing: no agent and no install; installing: its job waits or runs; installed: the device installed the agent and no sync of Wazuh has seen it connected since; connected and disconnected: what Wazuh says of the agent NeoDesk manages; outdated: connected, but older than the version the rollout wants; failed: the last install failed (reason); unmanaged: an agent NeoDesk didn't install, left as it is; not_in_scope: selected, but NeoDesk can't install there (reason)"
      },

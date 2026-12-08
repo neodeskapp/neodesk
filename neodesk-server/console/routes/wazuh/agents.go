@@ -24,6 +24,10 @@ package wazuh
 //	                                                                       {connection_id, manager_address?, manager_port?}
 //	POST   /api/devices/{id}/wazuh/agent/upgrade                           have Wazuh upgrade the agent NeoDesk manages on the device
 //	                                                                       {connection_id}
+//	POST   /api/devices/{id}/wazuh/agent/remove                            have the device uninstall the agent NeoDesk manages; Wazuh's
+//	                                                                       registration goes once the device confirmed {connection_id}
+//	POST   /api/devices/{id}/wazuh/agent/manage                            have NeoDesk manage the linked agent someone else installed
+//	                                                                       {connection_id}
 //
 // Installing needs device.security_view and org.manage_devices, the
 // permission of every fleet task: it registers an agent in Wazuh and
@@ -71,6 +75,10 @@ func registerAgents(d *kit.Deps, h *handlers) {
 	r.Post("/api/devices/{id}/wazuh/agent", h.installAgent, d.RequireAuth, d.RequirePermission(SecurityViewPermission),
 		d.RequirePermission(InstallPermission))
 	r.Post("/api/devices/{id}/wazuh/agent/upgrade", h.upgradeAgent, d.RequireAuth, d.RequirePermission(SecurityViewPermission),
+		d.RequirePermission(InstallPermission))
+	r.Post("/api/devices/{id}/wazuh/agent/remove", h.agentAction(core.ActionRemove), d.RequireAuth, d.RequirePermission(SecurityViewPermission),
+		d.RequirePermission(InstallPermission))
+	r.Post("/api/devices/{id}/wazuh/agent/manage", h.agentAction(core.ActionManage), d.RequireAuth, d.RequirePermission(SecurityViewPermission),
 		d.RequirePermission(InstallPermission))
 }
 
@@ -551,6 +559,50 @@ func (h *handlers) upgradeAgent(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
 }
 
+// agentAction queues remove or manage for the device's agent.
+func (h *handlers) agentAction(action string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s, ok := h.svc(w, r)
+		if !ok {
+			return
+		}
+		id, ok := h.deviceFor(w, r)
+		if !ok {
+			return
+		}
+		var in struct {
+			ConnectionID string `json:"connection_id"`
+		}
+		if !h.body(w, r, &in) {
+			return
+		}
+		c, err := s.Connection(r.Context(), strings.TrimSpace(in.ConnectionID))
+		if h.refused(w, r, err) {
+			return
+		}
+		req := core.ActionRequest{ConnectionID: c.ID, DeviceID: id, Account: by(r)}
+		if h.d.Mail != nil {
+			req.PublicURL = h.d.Mail.GetPanelBaseURL()
+		}
+		var view *core.AgentJobView
+		if action == core.ActionRemove {
+			view, err = s.RemoveAgent(r.Context(), req)
+		} else {
+			view, err = s.ManageAgent(r.Context(), req)
+		}
+		if h.agentJobRefused(w, r, err) || h.installRefused(w, r, err) || h.refused(w, r, err) {
+			return
+		}
+		details := fmt.Sprintf("%s: device %s, agent %s, task %d", core.Label(c), id, view.AgentID, view.TaskID)
+		if action == core.ActionRemove {
+			_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_remove_requested", details)
+		} else {
+			_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_manage_requested", details)
+		}
+		kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
+	}
+}
+
 // agentJobRefused answers the refusals of the agent's upgrade and
 // removal; false when err is none of them.
 func (h *handlers) agentJobRefused(w http.ResponseWriter, r *http.Request, err error) bool {
@@ -565,6 +617,12 @@ func (h *handlers) agentJobRefused(w http.ResponseWriter, r *http.Request, err e
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_up_to_date", nil), "up_to_date")
 	case errors.Is(err, core.ErrUpgradeBusy):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_upgrade_busy", nil), "busy")
+	case errors.Is(err, core.ErrAgentManagedAlready):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_managed_already", nil), "managed_already")
+	case errors.Is(err, core.ErrNoLinkedAgent):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_none_linked", nil), "no_linked_agent")
+	case errors.Is(err, core.ErrAgentNotReported):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_not_reported", nil), "agent_not_reported")
 	default:
 		return false
 	}

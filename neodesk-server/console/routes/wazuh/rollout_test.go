@@ -110,6 +110,33 @@ func TestRolloutRoutes(t *testing.T) {
 	if got := auditActions(w, "wazuh_agent_upgrade"); len(got) != 0 {
 		t.Errorf("a refused upgrade wrote %q", got)
 	}
+	// Removing and managing: the same permissions; removal only of an
+	// agent NeoDesk manages, manage only of a linked one (the device's
+	// report is the service's test)
+	w.Server.Deps().Wazuh.SetAgentFleet(&installFleet{capable: true})
+	if _, err := w.Server.Deps().Store.Exec(t.Context(), `UPDATE peers SET os = 'Linux' WHERE id = '123456789'`); err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"remove", "manage"} {
+		path := "/api/devices/123456789/wazuh/agent/" + action
+		if res := w.As("operator").Do("POST", path, `{"connection_id":"`+id+`"}`); res.Status != http.StatusForbidden {
+			t.Errorf("operator %s: %d", action, res.Status)
+		}
+		if res := global.Do("POST", path, `{"connection_id":"`+id+`"}`); res.Status != http.StatusForbidden {
+			t.Errorf("%s without org.manage_devices: %d", action, res.Status)
+		}
+	}
+	if res := admin.Do("POST", "/api/devices/123456789/wazuh/agent/remove", `{"connection_id":"`+id+`"}`); res.Status != http.StatusConflict ||
+		!strings.Contains(res.Body, `"agent_not_managed"`) {
+		t.Errorf("remove someone else's agent: %d %s", res.Status, res.Body)
+	}
+	if res := admin.Do("POST", "/api/devices/123456789/wazuh/agent/manage", `{"connection_id":"`+id+`"}`); res.Status != http.StatusConflict ||
+		!strings.Contains(res.Body, `"no_linked_agent"`) {
+		t.Errorf("manage without a linked agent: %d %s", res.Status, res.Body)
+	}
+	if got := append(auditActions(w, "wazuh_agent_remove"), auditActions(w, "wazuh_agent_manage")...); len(got) != 0 {
+		t.Errorf("refusals wrote %q", got)
+	}
 
 	// A connection without the agent sync can't roll out
 	var other view

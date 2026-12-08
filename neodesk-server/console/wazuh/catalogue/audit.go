@@ -546,4 +546,8 @@ var auditRows = []def{
 	row(735, "wazuh_rollout_stopped", Fleet, 7, tNone, "Wazuh agent rollout stopped after failed installs").anonymous(),
 	row(736, "wazuh_agent_upgrade_requested", Fleet, 5, tChange, "Wazuh agent upgrade requested"),
 	row(737, "wazuh_agent_upgrade_finished", Fleet, 3, tNone, "Wazuh agent upgrade ended").anonymous(),
+	row(738, "wazuh_agent_remove_requested", Fleet, 5, tChange, "Wazuh agent removal from a device requested"),
+	row(739, "wazuh_agent_remove_finished", Fleet, 5, tNone, "Wazuh agent removed from a device").anonymous(),
+	row(740, "wazuh_agent_manage_requested", Fleet, 5, tChange, "NeoDesk asked to manage a Wazuh agent"),
+	row(741, "wazuh_agent_manage_finished", Fleet, 3, tNone, "Wazuh agent managed by NeoDesk").anonymous(),
 }

@@ -3966,6 +3966,52 @@
    ]
   },
   {
+   "name": "devices wazuh-manage",
+   "summary": "Have NeoDesk manage the Wazuh agent someone else installed on a device, without reinstalling or enrolling it again.",
+   "route": "POST /api/devices/{id}/wazuh/agent/manage",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection",
+     "in": "body",
+     "type": "string",
+     "field": "connection_id",
+     "help": "the Wazuh connection of the agent (see wazuh list)",
+     "required": true
+    }
+   ],
+   "description": "The agent must be linked to the device and the device must report it. The device adds NeoDesk's block (the labels neodesk.device_id, neodesk.url and neodesk.org, enrolment through port 1515 off, the device audit file) to the agent's configuration and restarts it; its key and registration stay. Upgrades and removal then apply to it.",
+   "permission": "device.security_view and org.manage_devices"
+  },
+  {
+   "name": "devices wazuh-remove",
+   "summary": "Have the device uninstall the Wazuh agent NeoDesk manages; NeoDesk deletes it in Wazuh once the device confirmed.",
+   "route": "POST /api/devices/{id}/wazuh/agent/remove",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection",
+     "in": "body",
+     "type": "string",
+     "field": "connection_id",
+     "help": "the Wazuh connection of the agent (see wazuh list)",
+     "required": true
+    }
+   ],
+   "description": "Only for an agent NeoDesk installed, registered or manages, on a device whose NeoDesk client lists wazuh_agent_v2. The agent rollout leaves the device alone afterwards until someone installs the agent again.",
+   "permission": "device.security_view and org.manage_devices"
+  },
+  {
    "name": "devices wazuh-upgrade",
    "summary": "Have Wazuh upgrade the agent NeoDesk manages on a device, to the rollout's version or the manager's.",
    "route": "POST /api/devices/{id}/wazuh/agent/upgrade",
