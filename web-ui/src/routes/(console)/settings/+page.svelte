@@ -139,7 +139,8 @@
 			owner !== current &&
 			placeAllowed(owner, canConfig, {
 				admin: isAdminRole(session.user?.role),
-				superAdmin: session.isSuperAdmin
+				superAdmin: session.isSuperAdmin,
+				can
 			})
 		) {
 			// A setting on a page of its own (the Server section) is there now

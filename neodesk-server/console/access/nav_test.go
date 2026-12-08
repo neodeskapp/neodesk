@@ -258,7 +258,8 @@ var oldPages = []oldPage{
 }
 
 // menuExceptions are the pages every account (or audit.view) may open but
-// the new menu shows only to the people who may change them.
+// the new menu shows only to the people who may change them: a further
+// check on top of the page's own.
 var menuExceptions = map[string][]string{
 	"settings:general":          {"server.config"},
 	"settings:brand":            {"server.config", "branding.edit"},
@@ -267,22 +268,31 @@ var menuExceptions = map[string][]string{
 }
 
 func (p oldPage) visible(role string) bool {
+	return p.allows(NavInput{
+		Can:          func(name string) bool { return RoleHasPermission(role, name) },
+		IsSuperAdmin: IsSuperAdminRole(role),
+		Role:         role,
+	})
+}
+
+// allows is the old page's check for an account, as its route made it.
+func (p oldPage) allows(in NavInput) bool {
 	switch p.rule {
 	case navAlways:
 		return true
 	case navPermission:
 		for _, permission := range p.permissions {
-			if RoleHasPermission(role, permission) {
+			if in.Can != nil && in.Can(permission) {
 				return true
 			}
 		}
 		return false
 	case navAdminRole:
-		return IsAdminRole(role)
+		return IsAdminRole(in.Role)
 	case navRoleOrSuper:
-		return role == p.role || IsSuperAdminRole(role)
+		return in.Role == p.role || IsSuperAdminRole(in.Role)
 	case navSuperAdmin:
-		return IsSuperAdminRole(role)
+		return in.IsSuperAdmin
 	}
 	return false
 }
@@ -364,14 +374,18 @@ func TestNavMatchesOldPagesPerRole(t *testing.T) {
 	}
 }
 
-// The menu shows each tab with the check of its old page, so a check that
-// is changed in one place and not in the other fails here for some
-// permission set, whatever the seeded roles hold.
+// The menu shows each tab exactly to the accounts its old page let in, and
+// an exception only narrows that: the tab asks the old check and the
+// exception's together. Every tab is tried with every set of the
+// permissions it, its page and its exception name, as each role and as a
+// super admin, so a check changed in one place and not in the other
+// fails here whatever the seeded roles hold.
 func TestNavTabsKeepTheirChecks(t *testing.T) {
 	old := map[string]oldPage{}
 	for _, p := range oldPages {
 		old[p.page] = p
 	}
+	roles := []string{"", "super_admin", "admin", "server_admin", "global_admin", "operator", "viewer", "guest_issuer", "pro"}
 	for _, area := range NavAreas {
 		for _, entry := range area.Entries {
 			for _, tab := range entry.Tabs {
@@ -380,13 +394,60 @@ func TestNavTabsKeepTheirChecks(t *testing.T) {
 					t.Errorf("%s: not one of today's pages", tab.Page)
 					continue
 				}
-				if needs, ok := menuExceptions[tab.Page]; ok {
-					p = perm(needs...)
+				needs := menuExceptions[tab.Page]
+				names := map[string]bool{}
+				for _, list := range [][]string{tab.permissions, p.permissions, needs} {
+					for _, name := range list {
+						names[name] = true
+					}
 				}
-				if tab.rule != p.rule || !reflect.DeepEqual(tab.permissions, p.permissions) || tab.role != p.role {
-					t.Errorf("%s: check %v %v %q, its page asks %v %v %q", tab.Page, tab.rule, tab.permissions, tab.role, p.rule, p.permissions, p.role)
+				perms := sortedKeys(names)
+				for mask := 0; mask < 1<<len(perms); mask++ {
+					held := map[string]bool{}
+					for i, name := range perms {
+						held[name] = mask&(1<<i) != 0
+					}
+					for _, role := range roles {
+						for _, super := range []bool{false, true} {
+							in := NavInput{Can: func(name string) bool { return held[name] }, IsSuperAdmin: super, Role: role}
+							want := p.allows(in) && (needs == nil || perm(needs...).allows(in))
+							if got := tab.visible(in); got != want {
+								t.Errorf("%s as %q (super %v) holding %v: menu %v, its page and exception %v", tab.Page, role, super, held, got, want)
+							}
+						}
+					}
 				}
 			}
+		}
+	}
+}
+
+// An account with server.config and without audit.view may not open the
+// audit log page, so it gets no Log forwarding in the menu.
+func TestLogForwardingNeedsTheAuditLog(t *testing.T) {
+	for _, c := range []struct {
+		perms []string
+		want  bool
+	}{
+		{[]string{"server.config"}, false},
+		{[]string{"audit.view"}, false},
+		{[]string{"server.config", "audit.view"}, true},
+	} {
+		held := map[string]bool{}
+		for _, name := range c.perms {
+			held[name] = true
+		}
+		nav := BuildNav(NavInput{Can: func(name string) bool { return held[name] }, Role: "custom"})
+		got := false
+		for _, area := range nav.Areas {
+			for _, entry := range area.Entries {
+				for _, tab := range entry.Tabs {
+					got = got || tab.Page == "security-audit:forwarding"
+				}
+			}
+		}
+		if got != c.want {
+			t.Errorf("holding %v: Log forwarding in the menu %v, want %v", c.perms, got, c.want)
 		}
 	}
 }

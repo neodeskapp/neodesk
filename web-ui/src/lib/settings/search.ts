@@ -111,7 +111,7 @@ export function settingEntries(
 		superAdmin,
 		!!ctx.canHidePoweredBy
 	)) {
-		if (!isPlace(tabName) || !placeAllowed(tabName, canConfig, { admin: ctx.admin, superAdmin })) continue;
+		if (!isPlace(tabName) || !placeAllowed(tabName, canConfig, { admin: ctx.admin, superAdmin, can: ctx.can })) continue;
 		const label = clean(ctx.t(labelKey));
 		if (!label) continue;
 		const once = `${tabName}#${id}#${label}`;
@@ -163,7 +163,11 @@ export function searchSettings(
 		const [tabName, id, labelKey, sectionKey, hintKeys] = row;
 		if (
 			!isPlace(tabName) ||
-			!placeAllowed(tabName, ctx.can('server.config'), { admin: ctx.admin, superAdmin: !!ctx.superAdmin })
+			!placeAllowed(tabName, ctx.can('server.config'), {
+				admin: ctx.admin,
+				superAdmin: !!ctx.superAdmin,
+				can: ctx.can
+			})
 		)
 			continue;
 		const label = clean(ctx.t(labelKey));

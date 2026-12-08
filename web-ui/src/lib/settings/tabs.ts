@@ -93,12 +93,12 @@ export const PAGES = {
 		section: 'nav.backup_and_updates',
 		need: 'server.config'
 	},
-	/* Settings › Integrations › Log forwarding: retention and the chain check read with audit.view, SIEM targets need server.config */
+	/* Settings › Integrations › Log forwarding: the page is the audit log's (audit.view), changing it needs server.config */
 	'audit-forwarding': {
 		href: '/security-audit?tab=forwarding',
 		title: 'nav.log_forwarding',
 		section: 'integrations.title',
-		need: 'server.config'
+		need: 'server.config+audit.view'
 	},
 	/* An organization's policies: the four admin roles (requireAdmin), whatever their permissions */
 	policies: { href: '/policies', title: 'nav.policies', section: 'nav.section_rules', need: 'admin' },
@@ -110,7 +110,12 @@ export const PAGES = {
 	}
 } as const satisfies Record<
 	string,
-	{ href: string; title: string; section: string; need: '' | 'server.config' | 'admin' | 'super_admin' }
+	{
+		href: string;
+		title: string;
+		section: string;
+		need: '' | 'server.config' | 'server.config+audit.view' | 'admin' | 'super_admin';
+	}
 >;
 export type PageId = keyof typeof PAGES;
 
@@ -152,17 +157,18 @@ export function tabAllowed(tab: TabId, canServerConfig: boolean): boolean {
 
 /**
  * Whether a person may open a place: the pages of the Server section need
- * server.config, Policies an admin role, Roles and permissions a super
- * admin, Your account nothing
+ * server.config, Log forwarding server.config and audit.view, Policies an
+ * admin role, Roles and permissions a super admin, Your account nothing
  */
 export function placeAllowed(
 	place: PlaceId,
 	canServerConfig: boolean,
-	who: { admin?: boolean; superAdmin?: boolean } = {}
+	who: { admin?: boolean; superAdmin?: boolean; can?: (permission: string) => boolean } = {}
 ): boolean {
 	if (!isPage(place)) return tabAllowed(place, canServerConfig);
 	const need: string = PAGES[place].need;
 	if (need === '') return true;
+	if (need === 'server.config+audit.view') return canServerConfig && !!who.can?.('audit.view');
 	if (need === 'admin') return !!who.admin || !!who.superAdmin;
 	if (need === 'super_admin') return !!who.superAdmin;
 	return canServerConfig;

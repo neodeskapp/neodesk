@@ -142,6 +142,18 @@ describe('settingEntries', () => {
 		expect(entries.find((e) => e.id === 'new-password')?.where).not.toContain('›');
 	});
 
+	test('Log forwarding is found only with server.config and audit.view, as its page needs both', () => {
+		const forwarding = (perms: string[]) =>
+			settingEntries({ t: tOf(en), can: (p: string) => perms.includes(p) }).filter(
+				(e) => e.place === 'audit-forwarding'
+			).length;
+		expect(forwarding(['server.config'])).toBe(0);
+		expect(forwarding(['audit.view'])).toBe(0);
+		expect(forwarding(['server.config', 'audit.view'])).toBeGreaterThan(0);
+		expect(placeAllowed('audit-forwarding', true, { can: () => false })).toBe(false);
+		expect(placeAllowed('audit-forwarding', true, { can: (p) => p === 'audit.view' })).toBe(true);
+	});
+
 	test('your password and two-factor sign-in are on Your account, for every account', () => {
 		for (const can of [everyone, viewer]) {
 			const entries = settingEntries({ t: tOf(en), can });

@@ -8,7 +8,8 @@ import "strings"
 // accounts its route lets in, with four exceptions in Settings: General,
 // Branding and Appearance open for every account and Log forwarding for
 // audit.view, but the menu shows them only to people who may change them
-// (server.config, and branding.edit for the two branding tabs), so that a
+// (server.config, and branding.edit for the two branding tabs; Log
+// forwarding asks audit.view and server.config together), so that a
 // technician or viewer gets no Settings area for read-only pages. Their
 // addresses answer as before. The account's panel access policy then hides
 // the tabs whose section it may not read. An entry appears when it has at
@@ -19,11 +20,12 @@ import "strings"
 type navRule int
 
 const (
-	navAlways      navRule = iota // every signed-in account
-	navPermission                 // one of the tab's permissions
-	navAdminRole                  // the four admin roles
-	navRoleOrSuper                // the tab's role, or a super admin
-	navSuperAdmin                 // super admins
+	navAlways         navRule = iota // every signed-in account
+	navPermission                    // one of the tab's permissions
+	navAdminRole                     // the four admin roles
+	navRoleOrSuper                   // the tab's role, or a super admin
+	navSuperAdmin                    // super admins
+	navAllPermissions                // every one of the tab's permissions
 )
 
 // NavTab is one page (or one tab of a page) inside a navigation entry.
@@ -62,6 +64,11 @@ type NavArea struct {
 
 func withPermission(permissions ...string) func(*NavTab) {
 	return func(t *NavTab) { t.rule, t.permissions = navPermission, permissions }
+}
+
+// withAllPermissions asks every one of the permissions.
+func withAllPermissions(permissions ...string) func(*NavTab) {
+	return func(t *NavTab) { t.rule, t.permissions = navAllPermissions, permissions }
 }
 
 func withRule(rule navRule) func(*NavTab) {
@@ -206,9 +213,9 @@ var NavAreas = []NavArea{
 		{ID: "integrations", Label: "integrations.title", Tabs: []NavTab{
 			navTab("settings:meshcentral", "meshcentral mesh meshagent", "/settings?tab=meshcentral", "nav.meshcentral", withPermission("server.config")),
 			navTab("settings:wazuh", "wazuh agents alerts security siem", "/settings/wazuh", "wazuh.title", withPermission("server.config"), alsoActiveFor("settings:wazuh:alerts")),
-			// Readable with audit.view, but only server.config changes it (see
-			// the head of this file)
-			navTab("security-audit:forwarding", "log forwarding forwarding siem syslog retention hash chain verify", "/security-audit?tab=forwarding", "nav.log_forwarding", withPermission("server.config")),
+			// The audit log page asks audit.view; only server.config changes
+			// the forwarding (see the head of this file)
+			navTab("security-audit:forwarding", "log forwarding forwarding siem syslog retention hash chain verify", "/security-audit?tab=forwarding", "nav.log_forwarding", withAllPermissions("audit.view", "server.config")),
 		}},
 	}},
 }
@@ -280,6 +287,13 @@ func (t NavTab) visible(in NavInput) bool {
 		return in.Role == t.role || IsSuperAdminRole(in.Role)
 	case navSuperAdmin:
 		return in.IsSuperAdmin
+	case navAllPermissions:
+		for _, permission := range t.permissions {
+			if in.Can == nil || !in.Can(permission) {
+				return false
+			}
+		}
+		return len(t.permissions) > 0
 	}
 	return false
 }
