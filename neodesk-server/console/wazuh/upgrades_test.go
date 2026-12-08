@@ -271,3 +271,46 @@ func TestUpgradeChecksTheLinkAgainAndTheReportsAge(t *testing.T) {
 		}
 	})
 }
+
+// A version change on a running rollout starts a new judgement (W86):
+// when Wazuh refuses every upgrade and every fallback install fails, the
+// rollout stops, although each device's install before the change went
+// fine (the re-check's probe).
+func TestRolloutStopsWhenUpgradesFailAfterAVersionChange(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 11)
+		b.on(RolloutInput{Version: ptr("4.14.10")})
+		b.installAll("4.14.10")
+		if plan := b.run(); plan.Counts[AgentConnected] != 11 {
+			t.Fatalf("installed: %v", plan.Counts)
+		}
+		refuse := map[string]int{}
+		for i := 1; i <= 11; i++ {
+			refuse[b.job(dev(i)).AgentID] = 1817
+		}
+		b.f.mu.Lock()
+		b.f.up.refuse = refuse
+		b.f.mu.Unlock()
+		if _, err := b.s.UpdateRollout(t.Context(), b.c.ID, RolloutInput{Version: ptr("")}, "admin"); err != nil {
+			t.Fatal(err)
+		}
+		failed := 0
+		for run := 1; run <= 8; run++ {
+			plan := b.run()
+			if plan.Stopped != nil {
+				if plan.Stopped.Code != "install_failed" || failed < 10 {
+					t.Errorf("stop %+v after %d failed installs", plan.Stopped, failed)
+				}
+				return
+			}
+			for _, j := range plan.Queue {
+				if j.Action == "ensure" {
+					b.failJob(j.DeviceID, "install_failed")
+					failed++
+				}
+			}
+			b.s.FollowUpgrades(t.Context())
+		}
+		t.Fatalf("no stop after %d failed installs", failed)
+	})
+}
