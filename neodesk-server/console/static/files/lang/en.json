@@ -12711,6 +12711,8 @@
         "code_account_disabled": "The account the rollout runs as is disabled.",
         "code_account_no_fleet": "The account the rollout runs as can no longer manage devices.",
         "code_other": "Something else went wrong.",
-        "alert_message_account": "The Wazuh agent rollout of {connection} stopped: {reason} Resume it on the connection's page as an account that may manage devices."
+        "alert_message_account": "The Wazuh agent rollout of {connection} stopped: {reason} Resume it on the connection's page as an account that may manage devices.",
+        "code_uninstall_failed": "Uninstalling the agent failed on the device.",
+        "code_agent_missing": "The device has no agent or no agent key to take over."
     }
 }

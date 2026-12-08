@@ -12717,6 +12717,8 @@
     "code_account_disabled": "Dağıtımın çalıştığı hesap devre dışı.",
     "code_account_no_fleet": "Dağıtımın çalıştığı hesap artık cihaz yönetemiyor.",
     "code_other": "Başka bir sorun oluştu.",
-    "alert_message_account": "{connection} için Wazuh ajan dağıtımı durdu: {reason} Dağıtımı bağlantının sayfasında cihaz yönetebilen bir hesapla sürdürün."
+    "alert_message_account": "{connection} için Wazuh ajan dağıtımı durdu: {reason} Dağıtımı bağlantının sayfasında cihaz yönetebilen bir hesapla sürdürün.",
+    "code_uninstall_failed": "Ajanın kaldırılması cihazda başarısız oldu.",
+    "code_agent_missing": "Cihazda devralınacak bir ajan ya da ajan anahtarı yok."
   }
 }

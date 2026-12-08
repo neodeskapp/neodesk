@@ -12717,6 +12717,8 @@
     "code_account_disabled": "Kontoen utrullingen kjører som, er deaktivert.",
     "code_account_no_fleet": "Kontoen utrullingen kjører som, kan ikke lenger administrere enheter.",
     "code_other": "Noe annet gikk galt.",
-    "alert_message_account": "Utrullingen av Wazuh-agenten for {connection} er stoppet: {reason} Fortsett den på tilkoblingens side med en konto som kan administrere enheter."
+    "alert_message_account": "Utrullingen av Wazuh-agenten for {connection} er stoppet: {reason} Fortsett den på tilkoblingens side med en konto som kan administrere enheter.",
+    "code_uninstall_failed": "Avinstalleringen av agenten mislyktes på enheten.",
+    "code_agent_missing": "Enheten har ingen agent eller ingen agentnøkkel å overta."
   }
 }

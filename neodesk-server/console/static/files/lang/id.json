@@ -12717,6 +12717,8 @@
     "code_account_disabled": "Akun yang menjalankan peluncuran dinonaktifkan.",
     "code_account_no_fleet": "Akun yang menjalankan peluncuran tidak lagi boleh mengelola perangkat.",
     "code_other": "Terjadi kesalahan lain.",
-    "alert_message_account": "Peluncuran agen Wazuh untuk {connection} berhenti: {reason} Lanjutkan di halaman koneksi dengan akun yang boleh mengelola perangkat."
+    "alert_message_account": "Peluncuran agen Wazuh untuk {connection} berhenti: {reason} Lanjutkan di halaman koneksi dengan akun yang boleh mengelola perangkat.",
+    "code_uninstall_failed": "Pencopotan agen gagal di perangkat.",
+    "code_agent_missing": "Perangkat tidak memiliki agen atau kunci agen untuk diambil alih."
   }
 }

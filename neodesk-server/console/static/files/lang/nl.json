@@ -12711,6 +12711,8 @@
     "code_account_disabled": "Het account waaronder de uitrol draait, is uitgeschakeld.",
     "code_account_no_fleet": "Het account waaronder de uitrol draait, mag geen apparaten meer beheren.",
     "code_other": "Er ging iets anders mis.",
-    "alert_message_account": "De uitrol van de Wazuh-agent van {connection} is gestopt: {reason} Hervat hem op de pagina van de verbinding met een account dat apparaten mag beheren."
+    "alert_message_account": "De uitrol van de Wazuh-agent van {connection} is gestopt: {reason} Hervat hem op de pagina van de verbinding met een account dat apparaten mag beheren.",
+    "code_uninstall_failed": "Het verwijderen van de agent is op het apparaat mislukt.",
+    "code_agent_missing": "Het apparaat heeft geen agent of geen agentsleutel om over te nemen."
   }
 }

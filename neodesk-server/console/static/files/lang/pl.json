@@ -12850,6 +12850,8 @@
     "code_account_disabled": "Konto, na którym działa wdrażanie, jest wyłączone.",
     "code_account_no_fleet": "Konto, na którym działa wdrażanie, nie może już zarządzać urządzeniami.",
     "code_other": "Wystąpił inny błąd.",
-    "alert_message_account": "Wdrażanie agenta Wazuh dla {connection} zostało zatrzymane: {reason} Wznów je na stronie połączenia z konta, które może zarządzać urządzeniami."
+    "alert_message_account": "Wdrażanie agenta Wazuh dla {connection} zostało zatrzymane: {reason} Wznów je na stronie połączenia z konta, które może zarządzać urządzeniami.",
+    "code_uninstall_failed": "Odinstalowanie agenta nie powiodło się na urządzeniu.",
+    "code_agent_missing": "Urządzenie nie ma agenta ani klucza agenta do przejęcia."
   }
 }

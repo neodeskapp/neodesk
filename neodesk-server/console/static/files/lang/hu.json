@@ -12717,6 +12717,8 @@
     "code_account_disabled": "A fiók, amellyel a telepítési terv fut, le van tiltva.",
     "code_account_no_fleet": "A fiók, amellyel a telepítési terv fut, már nem kezelhet eszközöket.",
     "code_other": "Valami más hiba történt.",
-    "alert_message_account": "A Wazuh-ügynök telepítési terve leállt ennél: {connection}. {reason} Folytasd a kapcsolat oldalán egy olyan fiókkal, amely kezelhet eszközöket."
+    "alert_message_account": "A Wazuh-ügynök telepítési terve leállt ennél: {connection}. {reason} Folytasd a kapcsolat oldalán egy olyan fiókkal, amely kezelhet eszközöket.",
+    "code_uninstall_failed": "Az ügynök eltávolítása nem sikerült az eszközön.",
+    "code_agent_missing": "Az eszközön nincs átvehető ügynök vagy ügynökkulcs."
   }
 }

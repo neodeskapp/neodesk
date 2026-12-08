@@ -12717,6 +12717,8 @@
     "code_account_disabled": "Tili, jona käyttöönotto toimii, on poistettu käytöstä.",
     "code_account_no_fleet": "Tili, jona käyttöönotto toimii, ei saa enää hallita laitteita.",
     "code_other": "Jokin muu meni vikaan.",
-    "alert_message_account": "Wazuh-agentin käyttöönotto yhteydelle {connection} pysäytettiin: {reason} Jatka sitä yhteyden sivulla tilillä, joka saa hallita laitteita."
+    "alert_message_account": "Wazuh-agentin käyttöönotto yhteydelle {connection} pysäytettiin: {reason} Jatka sitä yhteyden sivulla tilillä, joka saa hallita laitteita.",
+    "code_uninstall_failed": "Agentin asennuksen poisto epäonnistui laitteessa.",
+    "code_agent_missing": "Laitteessa ei ole agenttia tai agentin avainta, jonka voisi ottaa hallintaan."
   }
 }

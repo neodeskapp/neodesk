@@ -12711,6 +12711,8 @@
     "code_account_disabled": "A conta com que a implementação é executada está desativada.",
     "code_account_no_fleet": "A conta com que a implementação é executada não pode mais gerenciar dispositivos.",
     "code_other": "Ocorreu outro erro.",
-    "alert_message_account": "A implementação do agente do Wazuh de {connection} parou: {reason} Retome-a na página da conexão com uma conta que possa gerenciar dispositivos."
+    "alert_message_account": "A implementação do agente do Wazuh de {connection} parou: {reason} Retome-a na página da conexão com uma conta que possa gerenciar dispositivos.",
+    "code_uninstall_failed": "A desinstalação do agente falhou no dispositivo.",
+    "code_agent_missing": "O dispositivo não tem agente nem chave de agente para assumir."
   }
 }

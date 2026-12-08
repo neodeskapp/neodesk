@@ -12785,6 +12785,8 @@
     "code_account_disabled": "Účet, pod kterým zavádění běží, je zakázaný.",
     "code_account_no_fleet": "Účet, pod kterým zavádění běží, už nesmí spravovat zařízení.",
     "code_other": "Pokazilo se něco jiného.",
-    "alert_message_account": "Zavádění agenta Wazuh pro {connection} se zastavilo: {reason} Obnov ho na stránce připojení pod účtem, který smí spravovat zařízení."
+    "alert_message_account": "Zavádění agenta Wazuh pro {connection} se zastavilo: {reason} Obnov ho na stránce připojení pod účtem, který smí spravovat zařízení.",
+    "code_uninstall_failed": "Odinstalace agenta v zařízení selhala.",
+    "code_agent_missing": "Zařízení nemá agenta ani klíč agenta, který by šlo převzít."
   }
 }

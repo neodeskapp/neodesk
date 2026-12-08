@@ -12711,6 +12711,8 @@
     "code_account_disabled": "Das Konto, unter dem die Verteilung läuft, ist deaktiviert.",
     "code_account_no_fleet": "Das Konto, unter dem die Verteilung läuft, darf keine Geräte mehr verwalten.",
     "code_other": "Etwas anderes ist schiefgegangen.",
-    "alert_message_account": "Die Verteilung des Wazuh-Agenten für {connection} wurde angehalten: {reason} Setze sie auf der Seite der Verbindung mit einem Konto fort, das Geräte verwalten darf."
+    "alert_message_account": "Die Verteilung des Wazuh-Agenten für {connection} wurde angehalten: {reason} Setze sie auf der Seite der Verbindung mit einem Konto fort, das Geräte verwalten darf.",
+    "code_uninstall_failed": "Die Deinstallation des Agenten ist auf dem Gerät fehlgeschlagen.",
+    "code_agent_missing": "Das Gerät hat keinen Agenten oder keinen Agentenschlüssel, den NeoDesk übernehmen könnte."
   }
 }

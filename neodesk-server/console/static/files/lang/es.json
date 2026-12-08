@@ -12711,6 +12711,8 @@
     "code_account_disabled": "La cuenta con la que se ejecuta el despliegue está desactivada.",
     "code_account_no_fleet": "La cuenta con la que se ejecuta el despliegue ya no puede gestionar dispositivos.",
     "code_other": "Ocurrió otro error.",
-    "alert_message_account": "El despliegue del agente de Wazuh de {connection} se detuvo: {reason} Reanúdalo en la página de la conexión con una cuenta que pueda gestionar dispositivos."
+    "alert_message_account": "El despliegue del agente de Wazuh de {connection} se detuvo: {reason} Reanúdalo en la página de la conexión con una cuenta que pueda gestionar dispositivos.",
+    "code_uninstall_failed": "La desinstalación del agente falló en el dispositivo.",
+    "code_agent_missing": "El dispositivo no tiene un agente ni una clave de agente que asumir."
   }
 }

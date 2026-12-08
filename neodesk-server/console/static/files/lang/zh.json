@@ -12711,6 +12711,8 @@
     "code_account_disabled": "运行部署所用的账户已停用。",
     "code_account_no_fleet": "运行部署所用的账户已不能再管理设备。",
     "code_other": "发生了其他错误。",
-    "alert_message_account": "{connection} 的 Wazuh 代理部署已停止：{reason} 请使用可以管理设备的账户在连接页面上恢复部署。"
+    "alert_message_account": "{connection} 的 Wazuh 代理部署已停止：{reason} 请使用可以管理设备的账户在连接页面上恢复部署。",
+    "code_uninstall_failed": "在设备上卸载代理失败。",
+    "code_agent_missing": "设备上没有可接管的代理或代理密钥。"
   }
 }

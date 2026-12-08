@@ -12717,6 +12717,8 @@
     "code_account_disabled": "Tài khoản dùng để chạy việc triển khai đã bị vô hiệu hóa.",
     "code_account_no_fleet": "Tài khoản dùng để chạy việc triển khai không còn được quản lý thiết bị.",
     "code_other": "Đã xảy ra lỗi khác.",
-    "alert_message_account": "Việc triển khai agent Wazuh của {connection} đã dừng: {reason} Hãy tiếp tục trên trang của kết nối bằng một tài khoản được quản lý thiết bị."
+    "alert_message_account": "Việc triển khai agent Wazuh của {connection} đã dừng: {reason} Hãy tiếp tục trên trang của kết nối bằng một tài khoản được quản lý thiết bị.",
+    "code_uninstall_failed": "Gỡ cài đặt agent trên thiết bị đã thất bại.",
+    "code_agent_missing": "Thiết bị không có agent hoặc khóa agent để tiếp quản."
   }
 }

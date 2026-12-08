@@ -12961,6 +12961,8 @@
     "code_account_disabled": "الحساب الذي يعمل به النشر معطّل.",
     "code_account_no_fleet": "الحساب الذي يعمل به النشر لم يعد يستطيع إدارة الأجهزة.",
     "code_other": "حدث خطأ آخر.",
-    "alert_message_account": "توقف نشر وكيل Wazuh لـ {connection}: {reason} استأنفه من صفحة الاتصال بحساب يستطيع إدارة الأجهزة."
+    "alert_message_account": "توقف نشر وكيل Wazuh لـ {connection}: {reason} استأنفه من صفحة الاتصال بحساب يستطيع إدارة الأجهزة.",
+    "code_uninstall_failed": "فشل إلغاء تثبيت الوكيل على الجهاز.",
+    "code_agent_missing": "لا يوجد على الجهاز وكيل أو مفتاح وكيل يمكن تولي إدارته."
   }
 }
