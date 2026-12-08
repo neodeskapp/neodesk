@@ -417,9 +417,23 @@ func TestGrantsOfANarrowedRole(t *testing.T) {
 		t.Errorf("the group itself is not wider: %v", w)
 	}
 	roles := v4RolesFor("x", V(4, 14, 11), "neodesk-acme")
+	noted := map[string]bool{}
 	for _, perm := range roles.API.Permissions {
 		if perm.Resource == "agent:id:*" || perm.Resource == "group:id:*" {
 			t.Errorf("the narrowed role names %s", perm)
 		}
+		if perm.Note != "" {
+			noted[perm.Action+" "+perm.Resource] = true
+		}
+	}
+	// What Wazuh can't narrow, and the move out of the default group, are
+	// said in the setup sheet
+	for _, want := range []string{"agent:create *:*:*", "group:create *:*:*", "agent:modify_group agent:group:default"} {
+		if !noted[want] {
+			t.Errorf("the narrowed role says nothing next to %s", want)
+		}
+	}
+	if len(noted) != 3 {
+		t.Errorf("notes on %v", noted)
 	}
 }

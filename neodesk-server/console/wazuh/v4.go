@@ -439,6 +439,13 @@ func narrowPermissions(perms []Permission, group string) []Permission {
 		case "group:id:*":
 			p.Resource = "group:id:" + group
 		}
+		// What Wazuh can't narrow is said next to it
+		switch p.Action {
+		case "agent:create":
+			p.Note = createAgentNote
+		case "group:create":
+			p.Note = createGroupNote
+		}
 		out = append(out, p)
 	}
 	// An agent NeoDesk registers starts in Wazuh's default group: moving
@@ -452,6 +459,13 @@ func narrowPermissions(perms []Permission, group string) []Permission {
 // defaultGroupNote is said next to the one-group role's action on the
 // default group: what it allows on a Wazuh several organizations share.
 const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group. NeoDesk does that only in the same step as it registers an agent for a device, never for an agent it didn't register."
+
+// createAgentNote and createGroupNote are said next to the two actions of
+// the one-group role that Wazuh can't narrow to a group.
+const (
+	createAgentNote = "Wazuh can't narrow this to a group. On a Wazuh several organizations share, the role can register agents; they start in the default group, which a connection of the server or of a whole manager reads. NeoDesk registers an agent only when it installs one on a device."
+	createGroupNote = "Wazuh can't narrow this to a group. On a Wazuh several organizations share, the role can make any group, also one named for another organization before that organization's connection makes it. NeoDesk makes no group but its organization's."
+)
 
 // managesManager reports whether an action changes the manager for every
 // connection on it.
