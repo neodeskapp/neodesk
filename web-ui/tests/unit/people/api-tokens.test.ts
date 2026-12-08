@@ -98,7 +98,7 @@ describe('what ends with a token', () => {
 		];
 		expect(revokeMessage(token({ accounts }), t)).toBe(
 			"Revoke Backup? Scripts that use it stop working right away. This can't be undone. " +
-				'Accounts created with it stay: anna, zoe. Check them on the Users page.'
+				'Accounts created with it stay: anna, zoe. Check them on the People page.'
 		);
 	});
 
