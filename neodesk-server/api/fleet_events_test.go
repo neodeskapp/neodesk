@@ -247,3 +247,37 @@ func TestLimitedRunsArePruned(t *testing.T) {
 		t.Fatalf("%d limited rows a day later, want none", n)
 	}
 }
+
+// The endpoint rules of the device audit file (117908 to 117917) raise
+// NeoDesk alerts since #990, so they start "Wazuh alert" triggers: a
+// stream of them, also when an action of the run itself causes the next
+// one, starts no more runs than the trigger's limits per device and
+// across devices. An alert without a device (the rollout's stop) starts
+// nothing.
+func TestEndpointRuleAlertsStayWithinTheTriggerLimits(t *testing.T) {
+	srv, database := fleetServer(t)
+	saveEventWorkflow(t, srv, "", `"type":"trigger_wazuh_alert","config":{"wazuh_rule_ids":"117910","per_hour":"2","per_hour_all":"3"}`)
+	ev := func(i int, device string) WorkflowEvent {
+		return WorkflowEvent{ID: "e117910_" + strconv.Itoa(i), Source: "wazuh", Kind: "wazuh_alert", WazuhLevel: 12,
+			WazuhRuleID: "117910", Severity: "critical", DeviceID: device}
+	}
+	for i := 0; i < 10; i++ {
+		if _, err := srv.StartEventWorkflows(ev(i, "PEERAAA1")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := scriptsOn(t, database, "PEERAAA1"); n != 2 {
+		t.Fatalf("%d runs from 10 alerts of one device, want its limit of 2", n)
+	}
+	for i, device := range []string{"PEERBBB2", "PEERCCC3"} {
+		_, _ = srv.StartEventWorkflows(ev(20+i, device))
+	}
+	if n := scriptsOn(t, database, "PEERBBB2") + scriptsOn(t, database, "PEERCCC3"); n != 1 {
+		t.Fatalf("%d runs on the other devices, want 1 under the limit of 3 across devices", n)
+	}
+	saveEventWorkflow(t, srv, "", `"type":"trigger_event","config":{"min_severity":"info"}`)
+	res, err := srv.StartEventWorkflows(WorkflowEvent{ID: "rollout-stop", Source: "", Kind: "wazuh_rollout_stopped", Severity: "critical"})
+	if err != nil || res.Started != 0 || res.Matched != 0 {
+		t.Fatalf("an alert without a device: %+v (%v)", res, err)
+	}
+}
