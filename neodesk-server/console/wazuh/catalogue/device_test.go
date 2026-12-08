@@ -3,6 +3,7 @@ package catalogue_test
 import (
 	"encoding/json"
 	"reflect"
+	"regexp"
 	"slices"
 	"testing"
 
@@ -103,21 +104,42 @@ func TestDeviceFieldsAreInTheTable(t *testing.T) {
 	}
 }
 
-// Every device row has a vector, so the content job sends every line the
-// app writes through Wazuh.
-func TestEveryDeviceRowHasAVector(t *testing.T) {
+// Every device row takes lines only from the device audit file, at its
+// path on each system as the agent reports it, and has a vector; a line
+// from syslog or another file reaches no device row.
+func TestEveryDeviceRowTakesOnlyTheAuditFile(t *testing.T) {
 	vectors := map[string]bool{}
 	for _, v := range catalogue.Vectors() {
 		if v.Kind == catalogue.Event {
 			vectors[v.Key] = true
 		}
 	}
+	location := regexp.MustCompile(catalogue.DeviceAuditLocation)
+	for _, good := range []string{catalogue.DeviceAuditPath, `C:\Program Files\NeoDesk Audit\device-audit.json`,
+		"/Library/Logs/NeoDesk Audit/device-audit.json", "[001] (pc-01) any->/var/lib/neodesk-audit/device-audit.json"} {
+		if !location.MatchString(good) {
+			t.Errorf("the device rows refuse lines from %s", good)
+		}
+	}
+	for _, bad := range []string{"/var/log/otherapp/app.json", "/var/log/syslog", "journald", "198.51.100.10",
+		"/home/alice/var/lib/neodesk-audit/device-audit.json", "/var/lib/neodesk-audit/device-audit.json.1",
+		"/var/lib/neodesk-audit/device-audit.json/x", `C:\Users\alice\NeoDesk Audit\device-audit.json`} {
+		if location.MatchString(bad) {
+			t.Errorf("the device rows take lines from %s", bad)
+		}
+	}
 	n := 0
 	for _, r := range catalogue.Rows() {
 		if !r.Device {
+			if r.Location != "" {
+				t.Errorf("%s %s: a server row with a location", r.Kind, r.Key)
+			}
 			continue
 		}
 		n++
+		if r.Location != catalogue.DeviceAuditLocation {
+			t.Errorf("device row %s takes lines from anywhere (location %q)", r.Key, r.Location)
+		}
 		if !vectors[r.Key] {
 			t.Errorf("device row %s has no vector: it needs a rule (a parent in the tree)", r.Key)
 		}

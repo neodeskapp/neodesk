@@ -252,6 +252,10 @@ type Row struct {
 	// audit file (neodesk.event.origin device), not the server: its
 	// sample is the app's own (DeviceEvents).
 	Device bool
+	// Location, when set, is a PCRE2 pattern the event's location must
+	// match (Wazuh's <location>): a device row takes only lines the agent
+	// read from the device audit file (DeviceAuditLocation).
+	Location string
 }
 
 func (r Row) clone() Row {
@@ -409,6 +413,9 @@ func (d def) row(k Kind, types map[string]Row) Row {
 	r := Row{Offset: d.offset, Key: d.key, Kind: k, Category: d.category, Level: d.level,
 		Description: d.desc, MITRE: d.mitre, Compliance: d.tags, Historical: d.historical, About: d.target, Anonymous: d.noUser,
 		CarriedBy: d.carried, Device: d.fromDevice}
+	if d.fromDevice {
+		r.Location = DeviceAuditLocation
+	}
 	switch {
 	case k == Event && d.key == auditEntry:
 		r.Type, r.Parent = d.key, RootOffset

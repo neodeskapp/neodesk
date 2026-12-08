@@ -90,12 +90,21 @@ func newManager(t *testing.T, version string) *manager {
 	sc := bufio.NewScanner(bytes.NewReader(f.Data))
 	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
 	for sc.Scan() {
-		// Vectors that differ only in how they are sent share an event:
-		// the rule is the event's, the program name decides the decoder
+		// Vectors that differ only in the program name share an event and
+		// a way: the rule is the event's, the program name decides the
+		// decoder. A device line's rule also depends on where it came
+		// from (pack.Vector.Location), so the way is part of the key
 		var v pack.Vector
 		if json.Unmarshal(sc.Bytes(), &v) == nil {
-			if old, ok := m.vectors[v.Event]; !ok || old.Offset == pack.NoRule {
-				m.vectors[v.Event] = v
+			modes := v.Modes
+			if len(modes) == 0 {
+				modes = []string{pack.ModeJSON, pack.ModeSyslog}
+			}
+			for _, mode := range modes {
+				key := vectorKey(v.Event, mode, v.Location)
+				if old, ok := m.vectors[key]; !ok || old.Offset == pack.NoRule {
+					m.vectors[key] = v
+				}
 			}
 		}
 	}
@@ -309,7 +318,7 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 		}
 		var raw map[string]string
 		_ = json.Unmarshal(body, &raw)
-		req.Token, req.Event, req.LogFormat = raw["token"], raw["event"], raw["log_format"]
+		req.Token, req.Event, req.LogFormat, req.Location = raw["token"], raw["event"], raw["log_format"], raw["location"]
 		files, ok := m.sessions[req.Token]
 		var messages []string
 		if !ok {
@@ -323,7 +332,7 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 			}
 			messages = append(messages, "INFO: (7202): Session initialized with token '"+req.Token+"'")
 		}
-		out := m.judge(files, req.Event, req.LogFormat)
+		out := m.judge(files, req.Event, req.LogFormat, req.Location)
 		m.json(w, 200, map[string]any{"error": 0, "data": map[string]any{"messages": messages, "token": req.Token, "output": out, "alert": false, "codemsg": 0}})
 	default:
 		if strings.HasPrefix(key, "DELETE /logtest/sessions/") {
@@ -457,7 +466,16 @@ func (m *manager) warningsOf(files map[string][]byte) []string {
 }
 
 // judge answers an event as the pack on disk would.
-func (m *manager) judge(files map[string][]byte, event, format string) map[string]any {
+// vectorKey finds a vector by its event, how it is sent and, as JSON,
+// where it comes from ("" for NeoDesk's own event file).
+func vectorKey(event, mode, location string) string {
+	if mode == pack.ModeSyslog || location == checkJSONLocation {
+		location = ""
+	}
+	return event + "\x00" + mode + "\x00" + location
+}
+
+func (m *manager) judge(files map[string][]byte, event, format, location string) map[string]any {
 	decoder := "json"
 	line := event
 	if format == "syslog" {
@@ -474,7 +492,11 @@ func (m *manager) judge(files map[string][]byte, event, format string) map[strin
 		decoder = "neodesk"
 	}
 	out := map[string]any{"decoder": map[string]any{"name": decoder}}
-	v, ok := m.vectors[line]
+	mode := pack.ModeJSON
+	if format == "syslog" {
+		mode = pack.ModeSyslog
+	}
+	v, ok := m.vectors[vectorKey(line, mode, location)]
 	if !ok || v.Offset == pack.NoRule {
 		return out
 	}

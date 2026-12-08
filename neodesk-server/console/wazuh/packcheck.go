@@ -44,7 +44,12 @@ func (ch packCheck) event() LogtestEvent {
 		}
 		return LogtestEvent{Event: checkSyslogHeader + program + ": " + ch.v.Event, Format: "syslog", Location: checkSyslogLocation}
 	}
-	return LogtestEvent{Event: ch.v.Event, Format: "json", Location: checkJSONLocation}
+	location := checkJSONLocation
+	if ch.v.Location != "" {
+		// a line of the device audit file is taken only from the file
+		location = ch.v.Location
+	}
+	return LogtestEvent{Event: ch.v.Event, Format: "json", Location: location}
 }
 
 func (ch packCheck) name() string { return "[" + ch.mode + "] " + ch.v.Name }
