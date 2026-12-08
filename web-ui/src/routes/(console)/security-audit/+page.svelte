@@ -31,6 +31,12 @@
 
 	let tab = $state<AuditTab>(auditTab(params.get('tab')));
 	const AUDIT_PARAMS = ['q', 'type', 'from', 'to'] as const;
+	/** The page's own title names the open tab: the menu has Log forwarding elsewhere, or not at all */
+	const TAB_TITLES: Record<AuditTab, string> = {
+		audit: 'security_audit.tab_audit_log',
+		events: 'security_audit.tab_server_events',
+		forwarding: 'nav.log_forwarding'
+	};
 	let filters = $state.raw<AuditFilters>({
 		q: params.get('q') ?? '',
 		type: params.get('type') ?? '',
@@ -42,14 +48,20 @@
 	/** Bumped by Refresh: the open tab mounts again and loads */
 	let generation = $state(0);
 
-	// Driven by the shell's entry tab links (?tab=audit|events|forwarding)
+	// The address is the truth: the shell's tab links (?tab=audit|events|forwarding),
+	// a link with a filter and the browser's Back set the tab and the filters
 	$effect(() => {
-		const wanted = auditTab(page.url.searchParams.get('tab'));
+		const now = page.url.searchParams;
+		const wanted = auditTab(now.get('tab'));
+		const next: AuditFilters = {
+			q: now.get('q') ?? '',
+			type: now.get('type') ?? '',
+			from: now.get('from') ?? '',
+			to: now.get('to') ?? ''
+		};
 		untrack(() => {
-			if (wanted !== tab) {
-				tab = wanted;
-				if (tab !== 'audit') filters = { q: '', type: '', from: '', to: '' };
-			}
+			tab = wanted;
+			if (AUDIT_PARAMS.some((name) => next[name] !== filters[name])) filters = next;
 			opened.add(tab);
 		});
 	});
@@ -80,7 +92,7 @@
 {:else}
 	<div class="page page-wide secaudit-page" data-tab={tab}>
 		<div class="page-head">
-			<h1>{t('security_audit.tab_audit_log')}</h1>
+			<h1>{t(TAB_TITLES[tab])}</h1>
 			<p class="page-description">{t('security_audit.audit_page_description')}</p>
 		</div>
 

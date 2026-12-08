@@ -48,7 +48,7 @@
 	import ViewingAsBanner from './ViewingAsBanner.svelte';
 	import { brandingExtras } from './api.ts';
 	import { live, onPanelEvents, startLiveEvents, stopLiveEvents } from './live-events.svelte.ts';
-	import { buildNavModel, documentTitle, isDetailPath, pageKey } from './nav-model.ts';
+	import { buildNavModel, documentTitle, isDetailPath, pageHeadingOf, pageKey } from './nav-model.ts';
 	import { onPanelEvent, startNotifications, stopNotifications } from './notifications.svelte.ts';
 	import { embedded, pageInfo } from './page.svelte.ts';
 	import { isSearchShortcut } from './search.ts';
@@ -88,9 +88,39 @@
 	const model = $derived(buildNavModel(session.nav, key, detail));
 	const showEntryHead = $derived(model.showEntryHead && !denied && !sessionPage && !page.error);
 	const showBottomNav = $derived(!sessionPage && model.showAreaRail);
-	const currentEntryLabel = $derived(model.activeEntry?.text || pageInfo.title || session.appName);
+	// Without the bottom bar (one area, a session page, a Desktop Mode window)
+	// it takes no room: --bottom-nav-h is 0 for Chat, the save bars and the
+	// scroll padding (tokens.css)
+	$effect(() => {
+		const off = embedded || !showBottomNav;
+		document.documentElement.toggleAttribute('data-no-bottom-nav', off);
+		return () => document.documentElement.removeAttribute('data-no-bottom-nav');
+	});
+	// The page's own h1, kept current while the page changes it (a tab, a name)
+	let pageHeading = $state('');
+	$effect(() => {
+		const el = main;
+		if (!el) return;
+		let frame = 0;
+		const read = () => {
+			frame = 0;
+			pageHeading = pageHeadingOf(el);
+		};
+		read();
+		const watch = new MutationObserver(() => {
+			if (!frame) frame = requestAnimationFrame(read);
+		});
+		watch.observe(el, { subtree: true, childList: true, characterData: true });
+		return () => {
+			watch.disconnect();
+			if (frame) cancelAnimationFrame(frame);
+		};
+	});
+	/** A page outside the menu, or a detail page, keeps its own title */
+	const ownTitle = $derived(pageInfo.title || pageHeading || null);
+	const currentEntryLabel = $derived(model.activeEntry?.text || ownTitle || session.appName);
 
-	const baseTitle = $derived(documentTitle(model, pageInfo.title, session.appName));
+	const baseTitle = $derived(documentTitle(model, ownTitle, session.appName));
 	const docTitle = $derived(
 		session.impersonation
 			? viewingTitle(t('impersonation.tab_title', { username: viewedName(session.user) }), baseTitle)

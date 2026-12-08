@@ -206,6 +206,22 @@ export function buildNavModel(nav: readonly NavArea[], key: string, isDetail = f
 }
 
 /**
+ * The page's own title: its first h1 that is not the shell's entry title.
+ * The shell names a page with it when the menu has no entry for the page
+ * (the account may open it, but it is not in the account's menu) or the
+ * page is a detail page that sets no title of its own.
+ */
+export function pageHeadingOf(main: ParentNode | null): string {
+	if (!main) return '';
+	for (const h of main.querySelectorAll('h1')) {
+		if (h.closest('.shell-entry-head')) continue;
+		const text = h.textContent?.replace(/\s+/g, ' ').trim();
+		if (text) return text;
+	}
+	return '';
+}
+
+/**
  * Browser tab title: names tab and entry ("All devices - Devices - NeoDesk"),
  * deduplicating when they match ("Home - NeoDesk"), or falls back to the
  * page's own title when outside the menu or on a detail page.

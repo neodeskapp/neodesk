@@ -8,6 +8,7 @@ import {
 	documentTitle,
 	hasSecondTabRow,
 	isDetailPath,
+	pageHeadingOf,
 	pageKey,
 	searchPages
 } from '../../../src/lib/shell/nav-model.ts';
@@ -285,5 +286,18 @@ describe('searchPages & allNavPages', () => {
 		});
 		expect(allNavPages(admin).has('server-management:overview')).toBe(true);
 		expect(allNavPages(viewer).has('server-management:overview')).toBe(false);
+	});
+});
+
+describe('pageHeadingOf', () => {
+	test("is the page's own first h1, not the shell's entry title", () => {
+		const main = document.createElement('main');
+		main.innerHTML = `<div class="shell-entry-head"><h1>Reports and log</h1></div>
+			<div class="page"><div class="page-head"><h1>  Log
+			forwarding </h1></div></div>`;
+		expect(pageHeadingOf(main)).toBe('Log forwarding');
+		main.innerHTML = '<div class="shell-entry-head"><h1>Server</h1></div>';
+		expect(pageHeadingOf(main)).toBe('');
+		expect(pageHeadingOf(null)).toBe('');
 	});
 });
