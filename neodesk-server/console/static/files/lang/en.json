@@ -12713,6 +12713,7 @@
         "code_other": "Something else went wrong.",
         "alert_message_account": "The Wazuh agent rollout of {connection} stopped: {reason} Resume it on the connection's page as an account that may manage devices.",
         "code_uninstall_failed": "Uninstalling the agent failed on the device.",
-        "code_agent_missing": "The device has no agent or no agent key to take over."
+        "code_agent_missing": "The device has no agent or no agent key to take over.",
+        "code_wazuh_unreadable": "Wazuh couldn't be read to check the agent's key. NeoDesk tries again."
     }
 }

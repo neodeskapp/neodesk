@@ -12719,6 +12719,7 @@
     "code_other": "Terjadi kesalahan lain.",
     "alert_message_account": "Peluncuran agen Wazuh untuk {connection} berhenti: {reason} Lanjutkan di halaman koneksi dengan akun yang boleh mengelola perangkat.",
     "code_uninstall_failed": "Pencopotan agen gagal di perangkat.",
-    "code_agent_missing": "Perangkat tidak memiliki agen atau kunci agen untuk diambil alih."
+    "code_agent_missing": "Perangkat tidak memiliki agen atau kunci agen untuk diambil alih.",
+    "code_wazuh_unreadable": "Wazuh tidak dapat dibaca untuk memeriksa kunci agen. NeoDesk mencoba lagi."
   }
 }

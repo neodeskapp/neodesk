@@ -12713,6 +12713,7 @@
     "code_other": "別の問題が発生しました。",
     "alert_message_account": "{connection} の Wazuh エージェントの展開が停止しました: {reason} デバイスを管理できるアカウントで、接続のページから再開してください。",
     "code_uninstall_failed": "デバイスでエージェントのアンインストールに失敗しました。",
-    "code_agent_missing": "デバイスに引き継げるエージェントまたはエージェントキーがありません。"
+    "code_agent_missing": "デバイスに引き継げるエージェントまたはエージェントキーがありません。",
+    "code_wazuh_unreadable": "エージェントのキーを確認するために Wazuh を読み取れませんでした。NeoDesk が再試行します。"
   }
 }

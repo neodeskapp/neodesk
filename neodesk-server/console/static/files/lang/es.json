@@ -12713,6 +12713,7 @@
     "code_other": "Ocurrió otro error.",
     "alert_message_account": "El despliegue del agente de Wazuh de {connection} se detuvo: {reason} Reanúdalo en la página de la conexión con una cuenta que pueda gestionar dispositivos.",
     "code_uninstall_failed": "La desinstalación del agente falló en el dispositivo.",
-    "code_agent_missing": "El dispositivo no tiene un agente ni una clave de agente que asumir."
+    "code_agent_missing": "El dispositivo no tiene un agente ni una clave de agente que asumir.",
+    "code_wazuh_unreadable": "No se pudo leer Wazuh para comprobar la clave del agente. NeoDesk lo vuelve a intentar."
   }
 }

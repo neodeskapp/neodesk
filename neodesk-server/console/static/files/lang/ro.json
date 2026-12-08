@@ -12794,6 +12794,7 @@
     "code_other": "A apărut o altă eroare.",
     "alert_message_account": "Implementarea agentului Wazuh pentru {connection} s-a oprit: {reason} Reia-o pe pagina conexiunii cu un cont care poate administra dispozitive.",
     "code_uninstall_failed": "Dezinstalarea agentului a eșuat pe dispozitiv.",
-    "code_agent_missing": "Dispozitivul nu are un agent sau o cheie de agent de preluat."
+    "code_agent_missing": "Dispozitivul nu are un agent sau o cheie de agent de preluat.",
+    "code_wazuh_unreadable": "Wazuh nu a putut fi citit pentru a verifica cheia agentului. NeoDesk încearcă din nou."
   }
 }

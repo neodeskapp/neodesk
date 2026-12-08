@@ -12713,6 +12713,7 @@
     "code_other": "Er ging iets anders mis.",
     "alert_message_account": "De uitrol van de Wazuh-agent van {connection} is gestopt: {reason} Hervat hem op de pagina van de verbinding met een account dat apparaten mag beheren.",
     "code_uninstall_failed": "Het verwijderen van de agent is op het apparaat mislukt.",
-    "code_agent_missing": "Het apparaat heeft geen agent of geen agentsleutel om over te nemen."
+    "code_agent_missing": "Het apparaat heeft geen agent of geen agentsleutel om over te nemen.",
+    "code_wazuh_unreadable": "Wazuh kon niet worden gelezen om de sleutel van de agent te controleren. NeoDesk probeert het opnieuw."
   }
 }

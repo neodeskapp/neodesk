@@ -12963,6 +12963,7 @@
     "code_other": "حدث خطأ آخر.",
     "alert_message_account": "توقف نشر وكيل Wazuh لـ {connection}: {reason} استأنفه من صفحة الاتصال بحساب يستطيع إدارة الأجهزة.",
     "code_uninstall_failed": "فشل إلغاء تثبيت الوكيل على الجهاز.",
-    "code_agent_missing": "لا يوجد على الجهاز وكيل أو مفتاح وكيل يمكن تولي إدارته."
+    "code_agent_missing": "لا يوجد على الجهاز وكيل أو مفتاح وكيل يمكن تولي إدارته.",
+    "code_wazuh_unreadable": "تعذرت قراءة Wazuh للتحقق من مفتاح الوكيل. يحاول NeoDesk مرة أخرى."
   }
 }

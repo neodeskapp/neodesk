@@ -12719,6 +12719,7 @@
     "code_other": "Något annat gick fel.",
     "alert_message_account": "Utrullningen av Wazuh-agenten för {connection} har stoppats: {reason} Återuppta den på anslutningens sida med ett konto som får hantera enheter.",
     "code_uninstall_failed": "Avinstallationen av agenten misslyckades på enheten.",
-    "code_agent_missing": "Enheten har ingen agent eller ingen agentnyckel att ta över."
+    "code_agent_missing": "Enheten har ingen agent eller ingen agentnyckel att ta över.",
+    "code_wazuh_unreadable": "Wazuh kunde inte läsas för att kontrollera agentens nyckel. NeoDesk försöker igen."
   }
 }

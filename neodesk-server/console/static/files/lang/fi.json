@@ -12719,6 +12719,7 @@
     "code_other": "Jokin muu meni vikaan.",
     "alert_message_account": "Wazuh-agentin käyttöönotto yhteydelle {connection} pysäytettiin: {reason} Jatka sitä yhteyden sivulla tilillä, joka saa hallita laitteita.",
     "code_uninstall_failed": "Agentin asennuksen poisto epäonnistui laitteessa.",
-    "code_agent_missing": "Laitteessa ei ole agenttia tai agentin avainta, jonka voisi ottaa hallintaan."
+    "code_agent_missing": "Laitteessa ei ole agenttia tai agentin avainta, jonka voisi ottaa hallintaan.",
+    "code_wazuh_unreadable": "Wazuhia ei voitu lukea agentin avaimen tarkistamiseksi. NeoDesk yrittää uudelleen."
   }
 }

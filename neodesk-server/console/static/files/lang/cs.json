@@ -12787,6 +12787,7 @@
     "code_other": "Pokazilo se něco jiného.",
     "alert_message_account": "Zavádění agenta Wazuh pro {connection} se zastavilo: {reason} Obnov ho na stránce připojení pod účtem, který smí spravovat zařízení.",
     "code_uninstall_failed": "Odinstalace agenta v zařízení selhala.",
-    "code_agent_missing": "Zařízení nemá agenta ani klíč agenta, který by šlo převzít."
+    "code_agent_missing": "Zařízení nemá agenta ani klíč agenta, který by šlo převzít.",
+    "code_wazuh_unreadable": "Wazuh se nepodařilo přečíst kvůli kontrole klíče agenta. NeoDesk to zkusí znovu."
   }
 }

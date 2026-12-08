@@ -12852,6 +12852,7 @@
     "code_other": "Wystąpił inny błąd.",
     "alert_message_account": "Wdrażanie agenta Wazuh dla {connection} zostało zatrzymane: {reason} Wznów je na stronie połączenia z konta, które może zarządzać urządzeniami.",
     "code_uninstall_failed": "Odinstalowanie agenta nie powiodło się na urządzeniu.",
-    "code_agent_missing": "Urządzenie nie ma agenta ani klucza agenta do przejęcia."
+    "code_agent_missing": "Urządzenie nie ma agenta ani klucza agenta do przejęcia.",
+    "code_wazuh_unreadable": "Nie udało się odczytać Wazuh, aby sprawdzić klucz agenta. NeoDesk próbuje ponownie."
   }
 }

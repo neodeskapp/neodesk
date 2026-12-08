@@ -12713,6 +12713,7 @@
     "code_other": "Si è verificato un altro errore.",
     "alert_message_account": "La distribuzione dell'agente Wazuh di {connection} si è fermata: {reason} Riprendila nella pagina della connessione con un account che può gestire i dispositivi.",
     "code_uninstall_failed": "La disinstallazione dell'agente non è riuscita sul dispositivo.",
-    "code_agent_missing": "Il dispositivo non ha un agente o una chiave dell'agente da prendere in carico."
+    "code_agent_missing": "Il dispositivo non ha un agente o una chiave dell'agente da prendere in carico.",
+    "code_wazuh_unreadable": "Non è stato possibile leggere Wazuh per verificare la chiave dell'agente. NeoDesk riprova."
   }
 }

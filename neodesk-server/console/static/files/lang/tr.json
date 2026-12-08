@@ -12719,6 +12719,7 @@
     "code_other": "Başka bir sorun oluştu.",
     "alert_message_account": "{connection} için Wazuh ajan dağıtımı durdu: {reason} Dağıtımı bağlantının sayfasında cihaz yönetebilen bir hesapla sürdürün.",
     "code_uninstall_failed": "Ajanın kaldırılması cihazda başarısız oldu.",
-    "code_agent_missing": "Cihazda devralınacak bir ajan ya da ajan anahtarı yok."
+    "code_agent_missing": "Cihazda devralınacak bir ajan ya da ajan anahtarı yok.",
+    "code_wazuh_unreadable": "Ajanın anahtarını denetlemek için Wazuh okunamadı. NeoDesk yeniden deniyor."
   }
 }

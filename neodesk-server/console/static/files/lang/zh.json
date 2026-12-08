@@ -12713,6 +12713,7 @@
     "code_other": "发生了其他错误。",
     "alert_message_account": "{connection} 的 Wazuh 代理部署已停止：{reason} 请使用可以管理设备的账户在连接页面上恢复部署。",
     "code_uninstall_failed": "在设备上卸载代理失败。",
-    "code_agent_missing": "设备上没有可接管的代理或代理密钥。"
+    "code_agent_missing": "设备上没有可接管的代理或代理密钥。",
+    "code_wazuh_unreadable": "无法读取 Wazuh 以检查代理的密钥。NeoDesk 会重试。"
   }
 }

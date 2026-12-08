@@ -12713,6 +12713,7 @@
     "code_other": "다른 문제가 발생했습니다.",
     "alert_message_account": "{connection}의 Wazuh 에이전트 배포가 중지되었습니다: {reason} 장치를 관리할 수 있는 계정으로 연결 페이지에서 다시 시작하세요.",
     "code_uninstall_failed": "장치에서 에이전트 제거에 실패했습니다.",
-    "code_agent_missing": "장치에 넘겨받을 에이전트나 에이전트 키가 없습니다."
+    "code_agent_missing": "장치에 넘겨받을 에이전트나 에이전트 키가 없습니다.",
+    "code_wazuh_unreadable": "에이전트 키를 확인하려고 Wazuh를 읽지 못했습니다. NeoDesk가 다시 시도합니다."
   }
 }

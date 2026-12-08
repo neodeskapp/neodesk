@@ -12719,6 +12719,7 @@
     "code_other": "Valami más hiba történt.",
     "alert_message_account": "A Wazuh-ügynök telepítési terve leállt ennél: {connection}. {reason} Folytasd a kapcsolat oldalán egy olyan fiókkal, amely kezelhet eszközöket.",
     "code_uninstall_failed": "Az ügynök eltávolítása nem sikerült az eszközön.",
-    "code_agent_missing": "Az eszközön nincs átvehető ügynök vagy ügynökkulcs."
+    "code_agent_missing": "Az eszközön nincs átvehető ügynök vagy ügynökkulcs.",
+    "code_wazuh_unreadable": "A Wazuh nem volt olvasható az ügynök kulcsának ellenőrzéséhez. A NeoDesk újra megpróbálja."
   }
 }

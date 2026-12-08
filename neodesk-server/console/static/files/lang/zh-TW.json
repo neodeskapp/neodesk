@@ -12717,6 +12717,7 @@
     "code_other": "發生了其他錯誤。",
     "alert_message_account": "{connection} 的 Wazuh 代理程式部署已停止：{reason} 請使用可以管理裝置的帳戶在連線頁面上恢復部署。",
     "code_uninstall_failed": "在裝置上解除安裝代理程式失敗。",
-    "code_agent_missing": "裝置上沒有可接管的代理程式或代理程式金鑰。"
+    "code_agent_missing": "裝置上沒有可接管的代理程式或代理程式金鑰。",
+    "code_wazuh_unreadable": "無法讀取 Wazuh 以檢查代理程式的金鑰。NeoDesk 會重試。"
   }
 }
