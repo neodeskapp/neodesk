@@ -13,6 +13,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -37,10 +39,44 @@ type fakeAgent struct {
 	ID, Name, Group string
 }
 
-// fakeHost is the host name a fake manager answers GET / with: by
-// default every fake says the same, as one manager under two addresses
-// would; a test that needs distinct managers numbers them.
-var fakeHost = func() string { return "wazuh.manager" }
+// Every fake manager is a manager of its own: it answers GET / with a
+// host name of its own. They all show httptest's one certificate, so a
+// test makes two of them one manager by identity (one manager under two
+// addresses) with sameManager.
+var (
+	fakeHostCount atomic.Int64
+	fakeHosts     sync.Map // the fake's URL: its *atomic.Value host name
+)
+
+// sameManager makes the fake managers of these connections answer GET /
+// with the first one's host name.
+func sameManager(t *testing.T, o *orgWorld, conns ...string) {
+	t.Helper()
+	var name string
+	for i, conn := range conns {
+		var api string
+		if err := o.w.DB.QueryRow(context.Background(), `SELECT api_url FROM wazuh_connections WHERE id = ?`, conn).Scan(&api); err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		fakeHosts.Range(func(k, v any) bool {
+			if strings.HasPrefix(api, k.(string)) {
+				host := v.(*atomic.Value)
+				if i == 0 {
+					name = host.Load().(string)
+				} else {
+					host.Store(name)
+				}
+				found = true
+				return false
+			}
+			return true
+		})
+		if !found {
+			t.Fatalf("no fake manager at %s", api)
+		}
+	}
+}
 
 // fakeManager is a Wazuh API that answers the recorded answers of
 // testdata/v4 and lists its own agents, by group when asked.
@@ -52,7 +88,8 @@ func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
 		"GET /cluster/status":              "cluster_status",
 		"GET /security/users/me/policies":  "me_policies",
 	}
-	host := fakeHost()
+	host := &atomic.Value{}
+	host.Store(fmt.Sprintf("manager-%d.example", fakeHostCount.Add(1)))
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodGet && r.URL.Path == "/agents" {
@@ -95,9 +132,11 @@ func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
 		if json.Unmarshal(rec.Body, &text) == nil {
 			body = []byte(text)
 		}
-		_, _ = w.Write(bytes.ReplaceAll(body, []byte("wazuh.manager"), []byte(host)))
+		_, _ = w.Write(bytes.ReplaceAll(body, []byte("wazuh.manager"), []byte(host.Load().(string))))
 	}))
 	t.Cleanup(srv.Close)
+	fakeHosts.Store(srv.URL, host)
+	t.Cleanup(func() { fakeHosts.Delete(srv.URL) })
 	return srv
 }
 
@@ -1002,6 +1041,20 @@ func TestOneGroupOrTheWholeManager(t *testing.T) {
 	if v.WholeManager || v.AgentGroup != "neodesk-acme" {
 		t.Errorf("back to one group: %+v", v)
 	}
+	// A whole manager chosen when the connection is made is stored, not
+	// only answered: read back, it names no group and reads every agent
+	var made2 struct {
+		ID string `json:"id"`
+	}
+	data(t, o.superAdmin.Do("POST", base, made+`,"whole_manager":true}`), &made2)
+	var stored struct {
+		AgentGroup   string `json:"agent_group"`
+		WholeManager bool   `json:"whole_manager"`
+	}
+	data(t, o.superAdmin.Do("GET", base+"/"+made2.ID, ""), &stored)
+	if !stored.WholeManager || stored.AgentGroup != "" {
+		t.Errorf("a connection made with the whole manager reads back as %+v", stored)
+	}
 }
 
 // A whole manager is no other connection's: on the shared manager,
@@ -1021,8 +1074,9 @@ func TestAWholeManagerSharesWithNoOne(t *testing.T) {
 }
 
 // One manager reached under two addresses is one manager once both
-// connections heard what it says of itself: its host name and its API
-// certificate (the fake managers share both).
+// connections heard what it says of itself, in the sync that proves each:
+// its host name and its API certificate. Two managers on one group name
+// stay two.
 func TestOneManagerUnderTwoNames(t *testing.T) {
 	o := newOrgWorld(t, false)
 	data(t, o.superAdmin.Do("PATCH", base+"/"+o.b, `{"agent_group":"neodesk-acme"}`), nil)
@@ -1032,16 +1086,19 @@ func TestOneManagerUnderTwoNames(t *testing.T) {
 		return res.Error
 	}
 	if msg := sync(o.b); msg != "" {
-		t.Fatalf("two addresses, nothing heard yet: %s", msg)
+		t.Fatalf("two managers, one group name: %s", msg)
 	}
-	for _, conn := range []string{o.a, o.b} {
-		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/test", "{}"), nil)
+	// Globex's address now answers as Acme's manager does
+	sameManager(t, o, o.a, o.b)
+	if msg := sync(o.a); msg != "" {
+		t.Fatalf("Acme's (the older) sync: %s", msg)
 	}
+	msg := sync(o.b)
 	var host, cert string
 	if err := o.w.DB.QueryRow(context.Background(), `SELECT manager_host, api_cert_sha256 FROM wazuh_connections WHERE id = ?`, o.b).Scan(&host, &cert); err != nil || host == "" || len(cert) != 64 {
 		t.Fatalf("what the manager said of itself: %q %q (%v)", host, cert, err)
 	}
-	if msg := sync(o.b); !strings.Contains(msg, "Another connection reads the agent group neodesk-acme") {
+	if !strings.Contains(msg, "Another connection reads the agent group neodesk-acme") {
 		t.Errorf("one manager under two names: %q", msg)
 	}
 }
@@ -1057,9 +1114,10 @@ func TestAMovedConnectionLeavesItsOldManager(t *testing.T) {
 		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/sync", "{}"), &res)
 		return res.Error
 	}
-	// Both on "one manager" by what the fakes say of themselves, Globex's
+	// Both on one manager by what the fakes say of themselves, Globex's
 	// on Acme's group: Globex's (the newer) stops
 	data(t, o.superAdmin.Do("PATCH", base+"/"+o.b, `{"agent_group":"neodesk-acme"}`), nil)
+	sameManager(t, o, o.a, o.b)
 	for _, conn := range []string{o.a, o.b} {
 		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/test", "{}"), nil)
 	}
@@ -1107,9 +1165,6 @@ func TestAnAgentThatLeftTheGroupIsNotUsed(t *testing.T) {
 // victim's sync and pack go on, and Acme's admin hears nothing of it.
 func TestAMadeUpIndexerLoginTiesNothing(t *testing.T) {
 	// Three managers, each its own
-	n := 0
-	fakeHost = func() string { n++; return fmt.Sprintf("manager-%d.example", n) }
-	t.Cleanup(func() { fakeHost = func() string { return "wazuh.manager" } })
 	o := newOrgWorld(t, false)
 	data(t, o.superAdmin.Do("PATCH", base+"/"+o.a, `{"whole_manager":true}`), nil)
 	for _, victim := range []string{o.server, o.b} {

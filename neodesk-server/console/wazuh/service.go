@@ -806,9 +806,9 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection,
 	if err := insertConnection(ctx, s.o.DB, c); err != nil {
 		return nil, err
 	}
-	if c.AgentGroup != "" || c.AuditFile || c.SCAPolicy || c.ClientMinVersion != "" {
-		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ?, audit_file = ?, sca_policy = ?, client_min_version = ? WHERE id = ?`,
-			c.AgentGroup, boolInt(c.AuditFile), boolInt(c.SCAPolicy), c.ClientMinVersion, c.ID); err != nil {
+	if c.AgentGroup != "" || c.AuditFile || c.SCAPolicy || c.ClientMinVersion != "" || c.WholeManager {
+		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ?, audit_file = ?, sca_policy = ?, client_min_version = ?, whole_manager = ? WHERE id = ?`,
+			c.AgentGroup, boolInt(c.AuditFile), boolInt(c.SCAPolicy), c.ClientMinVersion, boolInt(c.WholeManager), c.ID); err != nil {
 			return nil, err
 		}
 	}

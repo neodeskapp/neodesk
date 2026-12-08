@@ -7,6 +7,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // The one-group role may move an agent out of Wazuh's default group
@@ -81,4 +83,42 @@ func types(fn *ast.FuncDecl) string {
 		}
 	}
 	return ""
+}
+
+// An organization's setup, whose role is narrowed to its group, reads the
+// version first like any other and makes nothing on Wazuh 5: no group,
+// policy, role or user.
+func TestANarrowedSetupNeverRunsOnWazuh5(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		f := newFake(t)
+		sec := newWazuhSecurity()
+		f.handle = sec.handle(f)
+		answerWazuh5(t, f)
+		s := testService(t, db)
+		if _, err := db.Exec(t.Context(), `INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme')`); err != nil {
+			t.Fatal(err)
+		}
+		c, err := s.Create(t.Context(), Input{
+			Name: ptr("Acme"), Scope: ptr(ScopeOrganization), OrgID: ptr("acme"), APIURL: ptr(f.srv.URL), IndexerURL: ptr(f.srv.URL), CACerts: ptr(f.caPEM()),
+			APIUser: ptr("neodesk"), APIPassword: ptr("api-Passw0rd."), IndexerUser: ptr("neodesk"), IndexerPassword: ptr("indexer-Passw0rd."),
+		}, "test")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if RoleGroup(c) != "neodesk-acme" {
+			t.Fatalf("the connection's role is narrowed to %q", RoleGroup(c))
+		}
+		from := f.callCount()
+		res, err := s.SetUp(t.Context(), c.ID, admin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if res.OK || res.Error != wazuh5Refusal || len(res.Steps) != 1 || res.Steps[0].What != "version" {
+			t.Errorf("%+v", res)
+		}
+		onlyWazuh5Reads(t, f, from, "the narrowed setup")
+		if after := connOf(t, s, c.ID); !after.Owned.IsEmpty() {
+			t.Errorf("the setup recorded objects %v", after.Owned.Names())
+		}
+	})
 }

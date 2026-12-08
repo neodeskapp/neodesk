@@ -86,10 +86,10 @@ func (s *Service) refreshStateManager(readCtx, dbCtx context.Context, cl Client,
 		if err := s.changeStateManager(dbCtx, tx, c, name, SyncAgents); err != nil {
 			return err
 		}
+		// (the manager's identity goes with the sync's proof: proveBySync)
 		c.Version, c.ClusterName = info.Version.String(), info.Cluster.Name
-		c.ManagerHost, c.APICertSHA256 = info.Hostname, info.CertSHA256
-		_, err := tx.Exec(dbCtx, `UPDATE wazuh_connections SET version = ?, cluster_name = ?, manager_host = ?, api_cert_sha256 = ? WHERE id = ?`,
-			c.Version, c.ClusterName, c.ManagerHost, c.APICertSHA256, c.ID)
+		_, err := tx.Exec(dbCtx, `UPDATE wazuh_connections SET version = ?, cluster_name = ? WHERE id = ?`,
+			c.Version, c.ClusterName, c.ID)
 		return err
 	})
 	if err == nil {
