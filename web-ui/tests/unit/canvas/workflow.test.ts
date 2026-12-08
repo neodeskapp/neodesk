@@ -25,10 +25,10 @@ function wf(...types: string[]): { doc: Workflow; ids: Ids } {
 }
 
 describe('step types', () => {
-	test('all 17 steps of the old builder, in five groups', () => {
-		expect(Object.keys(STEP_DEFS)).toHaveLength(17);
+	test('the 17 steps of the old builder and the Wazuh alert trigger, in five groups', () => {
+		expect(Object.keys(STEP_DEFS)).toHaveLength(18);
 		expect(STEP_GROUPS.map((g) => [g.cat, g.types.length])).toEqual([
-			['trigger', 3],
+			['trigger', 4],
 			['condition', 3],
 			['action', 5],
 			['result', 3],
@@ -41,7 +41,19 @@ describe('step types', () => {
 		// Every trigger names the devices the workflow runs on
 		expect(STEP_FIELDS.trigger_manual?.map((f) => f.key)).toEqual(['targets']);
 		expect(STEP_FIELDS.trigger_schedule?.map((f) => f.key)).toEqual(['targets', 'cron']);
-		expect(STEP_FIELDS.trigger_event?.[0]?.key).toBe('targets');
+		// An event trigger runs on the alert's device: it names no devices,
+		// and offers only alerts that are raised (#855)
+		expect(STEP_FIELDS.trigger_event?.map((f) => [f.key, f.kind])).toEqual([
+			['rule_id', 'alert_rule'],
+			['min_severity', 'select'],
+			['per_hour', 'text']
+		]);
+		expect(STEP_FIELDS.trigger_wazuh_alert?.map((f) => f.key)).toEqual([
+			'min_level',
+			'wazuh_rule_ids',
+			'per_hour'
+		]);
+		expect(JSON.stringify(STEP_FIELDS)).not.toMatch(/disk_full|cpu_high|user_login|service_down/);
 		expect(STEP_FIELDS.cond_threshold?.map((f) => [f.key, f.kind])).toEqual([
 			['metric', 'select'],
 			['operator', 'select'],

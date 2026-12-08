@@ -22,7 +22,7 @@ import (
 
 // The step types of the workflow builder (web-ui/src/lib/canvas/workflow.ts).
 var fleetStepTypes = map[string]string{
-	"trigger_manual": "trigger", "trigger_schedule": "trigger", "trigger_event": "trigger",
+	"trigger_manual": "trigger", "trigger_schedule": "trigger", "trigger_event": "trigger", "trigger_wazuh_alert": "trigger",
 	"cond_os": "condition", "cond_threshold": "condition", "cond_time_window": "condition",
 	"action_script": "action", "action_install": "action", "action_restart": "action",
 	"action_file_deploy": "action", "action_message": "action",
@@ -184,6 +184,9 @@ type wfPlan struct {
 	// is for (nil for all), outside why the others are left out
 	allowed func(string) bool
 	outside string
+	// event is the alert that started the run, nil for a run a person or
+	// a schedule started
+	event *WorkflowEvent
 }
 
 func (p *wfPlan) say(depth int, format string, args ...any) {
@@ -229,6 +232,20 @@ func (p *wfPlan) planGraph(name string, g *wfGraph, onlyTrigger string, depth in
 		}
 		triggers++
 		targets := n.Config["targets"]
+		if isEventTrigger(n.Type) {
+			if problem := eventTriggerProblem(n); problem != "" {
+				p.problem(depth, "%s: %s", stepName(n), problem)
+				continue
+			}
+			// Only the trigger the event started runs, on the event's
+			// device; the others wait for their own alerts
+			if p.event == nil || onlyTrigger == "" || n.ID != onlyTrigger {
+				p.say(depth, "%s: starts when its alert is raised, on the device the alert is about; not started by this run", stepName(n))
+				continue
+			}
+			p.say(depth, "%s: started by the %s", stepName(n), eventWhat(*p.event))
+			targets = p.event.DeviceID
+		}
 		if targets == "" {
 			p.problem(depth, "%s: set the devices it runs on", stepName(n))
 			continue
@@ -246,8 +263,6 @@ func (p *wfPlan) planGraph(name string, g *wfGraph, onlyTrigger string, depth in
 				p.problem(depth, "%s: the cron expression cannot be read (%v)", stepName(n), err)
 				continue
 			}
-		case "trigger_event":
-			p.say(depth, "%s: events are not watched yet; a run starts this branch now", stepName(n))
 		}
 		devices, outside := splitByScope(resolved.Devices, p.allowed)
 		p.say(depth, "%s: %s", stepName(n), countDevices(devices))
@@ -622,8 +637,14 @@ func (p *wfPlan) addAction(name string, n *wfNode, variant, taskType, script str
 // run keeps to the device scope of actor ("schedule:<account>" for a
 // schedule's run), workflows it starts included.
 func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow, g *wfGraph, onlyTrigger string, dry bool) (string, []int64, []string) {
+	return s.runWorkflowFor(r, actor, wf, g, onlyTrigger, dry, nil)
+}
+
+// runWorkflowFor is runWorkflow for a run an event started: the trigger
+// onlyTrigger runs on the event's device.
+func (s *Server) runWorkflowFor(r *http.Request, actor string, wf *db.FleetWorkflow, g *wfGraph, onlyTrigger string, dry bool, event *WorkflowEvent) (string, []int64, []string) {
 	now := s.now()
-	p := &wfPlan{s: s, r: r, now: now, byKey: map[string]*wfAction{}, seen: map[int64]bool{}}
+	p := &wfPlan{s: s, r: r, now: now, byKey: map[string]*wfAction{}, seen: map[int64]bool{}, event: event}
 	allowed, outside, err := s.fleetOutsideScope(fleetAccount(actor, ""))
 	if err != nil {
 		p.problem(0, "%v", err)
@@ -920,6 +941,14 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *
 			badFleetRequest(w, "The workflow cannot be saved: "+err.Error())
 			return false
 		}
+		for i := range g.nodes {
+			if n := &g.nodes[i]; isEventTrigger(n.Type) {
+				if problem := eventTriggerProblem(n); problem != "" {
+					badFleetRequest(w, "The workflow cannot be saved: "+stepName(n)+": "+problem)
+					return false
+				}
+			}
+		}
 		// The account that saves is the session's or the token's, never
 		// one the body names
 		if s.refuseResponseSteps(w, r, g, actorFromCtx(r)) {
@@ -1057,6 +1086,10 @@ func (s *Server) handleFleetWorkflowHistory(w http.ResponseWriter, r *http.Reque
 	for i, run := range runs {
 		out[i] = map[string]any{"id": run.ID, "workflow_id": run.WorkflowID, "dry_run": run.DryRun, "status": run.Status,
 			"output": run.Output, "tasks": json.RawMessage(run.TaskIDs), "started_by": run.StartedBy, "created_at": run.CreatedAt}
+		// A run an alert started names its trigger and the alert's device
+		if run.TriggerID != "" {
+			out[i]["trigger_id"], out[i]["device_id"] = run.TriggerID, run.DeviceID
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "history": out})
 }

@@ -39,7 +39,8 @@ export interface Workflow {
 export const STEP_DEFS: Readonly<Record<string, StepDef>> = {
 	trigger_manual: { cat: 'trigger', key: 'fleet.node_manual', label: 'Manual trigger' },
 	trigger_schedule: { cat: 'trigger', key: 'fleet.node_schedule', label: 'Schedule' },
-	trigger_event: { cat: 'trigger', key: 'fleet.node_event', label: 'Event trigger' },
+	trigger_event: { cat: 'trigger', key: 'fleet.node_event', label: 'Alert raised' },
+	trigger_wazuh_alert: { cat: 'trigger', key: 'fleet.node_wazuh_alert', label: 'Wazuh alert' },
 	cond_os: { cat: 'condition', key: 'fleet.node_os_check', label: 'OS check' },
 	cond_threshold: { cat: 'condition', key: 'fleet.node_threshold', label: 'Threshold' },
 	cond_time_window: { cat: 'condition', key: 'fleet.node_time_window', label: 'Time window' },
@@ -61,7 +62,7 @@ export const STEP_GROUPS: readonly { cat: StepCategory; key: string; types: stri
 	{
 		cat: 'trigger',
 		key: 'fleet.node_triggers',
-		types: ['trigger_manual', 'trigger_schedule', 'trigger_event']
+		types: ['trigger_manual', 'trigger_schedule', 'trigger_event', 'trigger_wazuh_alert']
 	},
 	{
 		cat: 'condition',
@@ -109,9 +110,11 @@ export interface StepField {
 	label: string;
 	/**
 	 * channels: notification channels picked from a list, stored as their
-	 * ids joined with commas (joinIds in lib/channels); none picked is ''
+	 * ids joined with commas (joinIds in lib/channels); none picked is ''.
+	 * alert_rule: one alert rule picked from the list, stored as its id;
+	 * '' for any rule
 	 */
-	kind: 'text' | 'select' | 'script' | 'channels';
+	kind: 'text' | 'select' | 'script' | 'channels' | 'alert_rule';
 	placeholder?: string;
 	mono?: boolean;
 	options?: readonly string[];
@@ -119,6 +122,8 @@ export interface StepField {
 	defaultValue?: string;
 	/** A select's options are labelled by labelFor(t, optionLabels, value) of lib/rules/automation */
 	optionLabels?: string;
+	/** Translation key of the label of a select's empty option ('') */
+	emptyLabel?: string;
 	/** Translation key of the sentence under the field */
 	hint?: string;
 	required?: boolean;
@@ -153,14 +158,30 @@ const CHANNELS = (hint: string): StepField => ({
 /** The settings of each step type, besides its name (old buildPropsForm) */
 /** The devices a workflow runs on, entered as for a task */
 const TARGETS = F('targets', 'Devices', 'ID, group, org:<id>, tag:<tag>', true);
+/** How often an event trigger starts per device: 1 to 20 an hour, 3 when empty */
+const PER_HOUR: StepField = {
+	...F('per_hour', 'Runs per device and hour', '3'),
+	hint: 'fleet.prop_per_hour_hint'
+};
 
 export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
 	trigger_manual: [TARGETS],
 	trigger_schedule: [TARGETS, F('cron', 'Cron expression', '*/5 * * * *', true)],
+	// An event trigger runs on the device the alert is about, not on a
+	// device list (api/fleet_events.go)
 	trigger_event: [
-		TARGETS,
-		S('event', 'Event', ['disk_full', 'cpu_high', 'user_login', 'service_down']),
-		F('threshold', 'Threshold in percent', '90')
+		{ key: 'rule_id', label: 'Alert rule', kind: 'alert_rule', hint: 'fleet.node_event_hint' },
+		{
+			...S('min_severity', 'Lowest severity', ['', 'info', 'warning', 'critical']),
+			optionLabels: 'severity',
+			emptyLabel: 'fleet.prop_severity_unset'
+		},
+		PER_HOUR
+	],
+	trigger_wazuh_alert: [
+		{ ...F('min_level', 'Lowest Wazuh level', '10'), hint: 'fleet.node_wazuh_alert_hint' },
+		F('wazuh_rule_ids', 'Wazuh rule numbers', '5712, 5763', true),
+		PER_HOUR
 	],
 	cond_os: [S('os', 'Operating system', ['windows', 'linux', 'macos', 'any'])],
 	cond_threshold: [

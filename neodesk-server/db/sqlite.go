@@ -795,6 +795,10 @@ func (s *SQLiteDB) migrateSchema() error {
 		// fleet task runs: what each attempt sent, for its end's event
 		{"fleet_task_runs", "task_type", `ALTER TABLE fleet_task_runs ADD COLUMN task_type TEXT NOT NULL DEFAULT ''`},
 		{"fleet_task_runs", "script_sha256", `ALTER TABLE fleet_task_runs ADD COLUMN script_sha256 TEXT NOT NULL DEFAULT ''`},
+		// workflow runs an event trigger started: one per trigger and event
+		{"fleet_workflow_runs", "trigger_id", `ALTER TABLE fleet_workflow_runs ADD COLUMN trigger_id TEXT NOT NULL DEFAULT ''`},
+		{"fleet_workflow_runs", "device_id", `ALTER TABLE fleet_workflow_runs ADD COLUMN device_id TEXT NOT NULL DEFAULT ''`},
+		{"fleet_workflow_runs", "event_id", `ALTER TABLE fleet_workflow_runs ADD COLUMN event_id TEXT NOT NULL DEFAULT ''`},
 		// shared address books: devices may add themselves (#487)
 		{"shared_address_books", "self_join", `ALTER TABLE shared_address_books ADD COLUMN self_join INTEGER NOT NULL DEFAULT 0`},
 	}
@@ -833,6 +837,8 @@ func (s *SQLiteDB) migrateSchema() error {
 		`CREATE INDEX IF NOT EXISTS idx_peers_linked_peer ON peers(linked_peer_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_peer_metrics_peer_created ON peer_metrics(peer_id, created_at DESC)`,
 		`CREATE INDEX IF NOT EXISTS idx_peer_conn_sess_due ON peer_connection_sessions(reported, started_at) WHERE reported < 2`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_fleet_workflow_runs_event ON fleet_workflow_runs(workflow_id, trigger_id, event_id) WHERE event_id <> ''`,
+		`CREATE INDEX IF NOT EXISTS idx_fleet_workflow_runs_device ON fleet_workflow_runs(workflow_id, trigger_id, device_id, created_at) WHERE event_id <> ''`,
 	}
 	for _, idx := range deferredIndexes {
 		if _, err := s.db.Exec(idx); err != nil {

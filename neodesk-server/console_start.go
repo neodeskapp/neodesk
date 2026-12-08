@@ -181,6 +181,11 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	// A workflow's response steps run only for an account that may take
 	// the action by hand (W78)
 	apiSrv.SetFleetPermission(srv.FleetPermission)
+	// A workflow's event trigger starts when an alert is raised about a
+	// device: the queue hands each one to the API server once (#855)
+	if in := srv.Deps().Integrations; in != nil {
+		in.AddSink(workflowSink{api: apiSrv})
+	}
 	// Each run of a fleet task that holds alerts, whatever started it,
 	// gets a maintenance window for its devices (#618)
 	// The Wazuh agent's task: the console registers and queues, the fleet
