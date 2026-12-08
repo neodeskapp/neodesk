@@ -634,6 +634,11 @@ func TestAFailedReadRefuses(t *testing.T) {
 	if res := o.adminA.Do("GET", "/api/devices/"+looseDevice+"/wazuh", ""); res.Status != http.StatusInternalServerError || strings.Contains(res.Body, "loose-pc") {
 		t.Errorf("a device whose organizations can't be read: %d %s", res.Status, res.Body)
 	}
+	// The state list asks the device's organizations first: ignoring that
+	// error would answer "not linked" instead of refusing
+	if res := o.adminA.Do("GET", "/api/devices/"+acmeDevice+"/wazuh/vulnerabilities", ""); res.Status != http.StatusInternalServerError {
+		t.Errorf("a device's state list whose organizations can't be read: %d %s", res.Status, res.Body)
+	}
 	if _, err := o.w.DB.Exec(context.Background(), `ALTER TABLE org_users RENAME COLUMN org_id TO org_moved`); err != nil {
 		t.Fatal(err)
 	}

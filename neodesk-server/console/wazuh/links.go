@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"slices"
 	"sort"
 	"strings"
 
@@ -84,6 +85,10 @@ type device struct {
 	Host  string
 	Addr  string
 	OrgID string
+	// Orgs are all of the device's organizations (a device may be in
+	// several): a server connection's row fits while its organization is
+	// one of them, or none
+	Orgs []string
 	// Key is the device row's identity (deviceKey): the same across a new
 	// id, another for a new device under an old id.
 	Key string
@@ -136,7 +141,18 @@ func (s *Service) visibleDevices(ctx context.Context, c *Connection) (map[string
 		}
 		out[d.ID] = d
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	orgs, err := s.OrgsOfDevices(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for id, d := range out {
+		d.Orgs = orgs[id]
+		out[id] = d
+	}
+	return out, nil
 }
 
 // normalAddr is the address of "host:port", "[v6]:port" or a plain
@@ -196,11 +212,16 @@ func proofRank(kind string) int {
 // the device is one it sees, and for a connection of the server the row's
 // organization is the device's now.
 func linkFits(c *Connection, devices map[string]device, a *AgentRow) bool {
+	// An organization's connection sees only its organization's devices.
+	// A connection of the server fits every device (W98): its row fits
+	// while the row's organization is none (the device had none when it
+	// was linked) or still one of the device's; a device moved elsewhere
+	// shows nothing, also before the lifecycle's statements ran
 	d, ok := devices[a.DeviceID]
-	if !ok {
-		return false
+	if !ok || c.Scope == ScopeOrganization || a.OrgID == "" {
+		return ok
 	}
-	return c.Scope == ScopeOrganization || a.OrgID == d.OrgID
+	return slices.Contains(d.Orgs, a.OrgID)
 }
 
 // relink works out every live agent's link from what is stored and
@@ -995,6 +1016,11 @@ func (s *Service) visibleDevice(ctx context.Context, c *Connection, id string) (
 	if c.Scope == ScopeOrganization {
 		d.OrgID = c.OrgID
 	}
+	orgs, err := s.OrgsOfDevice(ctx, d.ID)
+	if err != nil {
+		return d, err
+	}
+	d.Orgs = orgs
 	return d, nil
 }
 

@@ -890,7 +890,7 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 	cond, args := scopeCondition(c)
 	switch r.Scope {
 	case RolloutScopeOrganization:
-		cond += ` AND ` + deviceOrg + ` = ?`
+		cond += ` AND EXISTS (SELECT 1 FROM org_devices ro WHERE ro.device_id = p.id AND ro.org_id = ?)`
 		args = append(args, r.ScopeOrgID)
 	case RolloutScopeGroup:
 		cond += ` AND EXISTS (SELECT 1 FROM device_group_members m WHERE m.peer_id = p.id AND m.device_group_id = ?)`
@@ -925,6 +925,16 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 	rows.Close()
 	if err := rows.Err(); err != nil {
 		return nil, err
+	}
+	// every organization of each device, which a server connection's
+	// rows are held to (linkFits)
+	orgs, err := s.OrgsOfDevices(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for i := range facts {
+		facts[i].Orgs = orgs[facts[i].ID]
+		devices[facts[i].ID] = facts[i].device
 	}
 	fleet, err := s.fleet.Facts(ids)
 	if err != nil {

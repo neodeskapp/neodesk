@@ -236,7 +236,7 @@ func (pg *PostgresDB) AssignDeviceToOrg(d *OrgDevice) error {
 		return err
 	}
 	if had == 0 {
-		if err := pgWazuh(pg.ctx, tx, wazuhDeviceMoved, d.DeviceID); err != nil {
+		if err := pgWazuh(pg.ctx, tx, wazuhDeviceFirstOrg, d.DeviceID, d.OrgID); err != nil {
 			return err
 		}
 	}

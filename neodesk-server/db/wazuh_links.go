@@ -181,6 +181,17 @@ var wazuhOrgDevicesMoved = append([]string{
 	`UPDATE wazuh_alerts SET org_id = NULL WHERE ` + wazuhServerAlerts + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 }, wazuhJobsEnd("device_moved", `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`)...)
 
+// wazuhDeviceFirstOrg are the statements for a device of no organization
+// that joins one ($1 the device, $2 the organization): a connection of the
+// server fits every device, so its links, state and alerts stay and take
+// the organization (W98). Only a connection of the server can have rows of
+// a device of no organization.
+var wazuhDeviceFirstOrg = []string{
+	`UPDATE wazuh_agents SET org_id = $2, rev = rev + 1 WHERE device_id = $1`,
+	`UPDATE wazuh_device_state SET org_id = $2 WHERE device_id = $1`,
+	`UPDATE wazuh_alerts SET org_id = $2 WHERE ` + wazuhServerAlerts + `device_id = $1`,
+}
+
 // wazuhLeftOrgConn selects the rows of a device ($1) that came through a
 // connection of one organization ($2).
 const wazuhLeftOrgConn = `device_id = $1 AND connection_id IN (SELECT id FROM wazuh_connections WHERE org_id = $2)`

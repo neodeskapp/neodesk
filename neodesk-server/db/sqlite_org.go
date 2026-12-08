@@ -311,7 +311,7 @@ func (s *SQLiteDB) AssignDeviceToOrg(d *OrgDevice) error {
 		return err
 	}
 	if had == 0 {
-		if err := sqliteWazuh(tx, wazuhDeviceMoved, d.DeviceID); err != nil {
+		if err := sqliteWazuh(tx, wazuhDeviceFirstOrg, d.DeviceID, d.OrgID); err != nil {
 			return err
 		}
 	}

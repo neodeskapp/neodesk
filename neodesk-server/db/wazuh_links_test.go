@@ -70,7 +70,7 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS wazuh_link_suggestions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL,
 			device_id TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'open', PRIMARY KEY (connection_id, agent_id, device_id))`)
 		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS wazuh_device_state (
-			connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, kind TEXT NOT NULL, device_id TEXT NOT NULL,
+			connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, kind TEXT NOT NULL, device_id TEXT NOT NULL, org_id TEXT,
 			PRIMARY KEY (connection_id, agent_id, kind))`)
 		// The console's own tables may be there already (a shared test
 		// database): rows of this run only, removed afterwards. The
@@ -179,9 +179,13 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 			return wazuhRow(t, database, `SELECT CAST(COUNT(*) AS TEXT) || '/' || CAST(COALESCE(SUM(CASE WHEN field_id = $2 THEN 1 ELSE 0 END), 0) AS TEXT)
 				FROM device_field_values WHERE device_id = $1 AND field_id IN ($2, $3)`, d, kept, people)
 		}
-		// A new organization: the link ends, the proof stays (the sync may
-		// prove it again for the new organization), the kept value goes
+		// An organization move (in one and out again: a first organization
+		// alone ends nothing of the server's, W98): the link ends, the proof
+		// stays (the sync may prove it again), the kept value goes
 		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: dev("3")}); err != nil {
+			t.Fatal(err)
+		}
+		if err := database.UnassignDeviceFromOrg(org.ID, dev("3")); err != nil {
 			t.Fatal(err)
 		}
 		if got := count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_link_suggestions WHERE device_id = $1 AND state = 'open'`, dev("3")); got != "0" {
@@ -282,13 +286,13 @@ func TestDeviceLifecycleActsOnWazuhAlerts(t *testing.T) {
 		if got := rows(dev("9")); got != "1/-" {
 			t.Errorf("after the id changed: %s (old id %s)", got, rows(dev("2")))
 		}
-		// A new organization: the organization connection's alert goes,
-		// the server-wide one takes the organization
+		// A first organization: the server-wide alert takes it (W98)
 		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: dev("3")}); err != nil {
 			t.Fatal(err)
 		}
-		if got := rows(dev("3")); got != "1/"+org.ID {
-			t.Errorf("after the move: %s", got)
+		if got := wazuhRow(t, database, `SELECT COALESCE(org_id, '-') FROM wazuh_alerts WHERE connection_id = $1 AND device_id = $2 AND org_scope = 0`,
+			conn, dev("3")); got != org.ID {
+			t.Errorf("the server-wide alert after the first organization: %s", got)
 		}
 		if err := database.UnassignDeviceFromOrg(org.ID, dev("3")); err != nil {
 			t.Fatal(err)
@@ -411,6 +415,9 @@ func TestDeviceLifecycleEndsWazuhInstalls(t *testing.T) {
 			t.Errorf("renamed: %q", got)
 		}
 		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: dev("3")}); err != nil {
+			t.Fatal(err)
+		}
+		if err := database.UnassignDeviceFromOrg(org.ID, dev("3")); err != nil {
 			t.Fatal(err)
 		}
 		if got := state(dev("3")); got != "failed|device_moved" || removal("103") != "1" || count(`wazuh_enrolments WHERE device_id = $1`, dev("3")) != "0" {
@@ -610,6 +617,46 @@ func TestADeviceOfTwoOrganizationsKeepsEachOnesLinks(t *testing.T) {
 		}
 		if linked(connA) != "" {
 			t.Errorf("leaving the last organization kept the link %q", linked(connA))
+		}
+	})
+}
+
+// A connection of the server fits every device: its link stays when the
+// device gets its first organization, and takes that organization (W98).
+func TestAServerLinkStaysWhenADeviceGetsItsFirstOrganization(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
+		if len(suffix) > 20 {
+			suffix = suffix[len(suffix)-20:]
+		}
+		d, org, conn := "wf1"+suffix, "wfo"+suffix, "wzc_f"+suffix
+		for _, q := range []string{
+			`CREATE TABLE IF NOT EXISTS wazuh_connections (id TEXT PRIMARY KEY, org_id TEXT)`,
+			`CREATE TABLE IF NOT EXISTS wazuh_agents (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, org_id TEXT,
+				device_id TEXT NOT NULL DEFAULT '', link_kind TEXT NOT NULL DEFAULT '', linked_ms BIGINT NOT NULL DEFAULT 0,
+				linked_by TEXT NOT NULL DEFAULT '', registered_device_id TEXT NOT NULL DEFAULT '', reported_device_id TEXT NOT NULL DEFAULT '',
+				label_device_id TEXT NOT NULL DEFAULT '', rev BIGINT NOT NULL DEFAULT 1, first_seen_ms BIGINT NOT NULL DEFAULT 0,
+				last_seen_ms BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (connection_id, agent_id))`,
+		} {
+			wazuhExec(t, database, q)
+		}
+		if err := database.CreateOrganization(&Organization{ID: org, Name: org, Slug: org, Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
+			t.Fatal(err)
+		}
+		if err := database.UpsertPeer(&Peer{ID: d, UUID: "u" + d}); err != nil {
+			t.Fatal(err)
+		}
+		wazuhExec(t, database, `INSERT INTO wazuh_connections (id, org_id) VALUES ($1, NULL)`, conn)
+		wazuhExec(t, database, `INSERT INTO wazuh_agents (connection_id, agent_id, device_id, link_kind) VALUES ($1, '005', $2, 'confirmed')`, conn, d)
+		t.Cleanup(func() {
+			wazuhExec(t, database, `DELETE FROM wazuh_agents WHERE connection_id = $1`, conn)
+			wazuhExec(t, database, `DELETE FROM wazuh_connections WHERE id = $1`, conn)
+		})
+		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org, DeviceID: d}); err != nil {
+			t.Fatal(err)
+		}
+		if got := wazuhRow(t, database, `SELECT device_id || '|' || COALESCE(org_id, '') FROM wazuh_agents WHERE connection_id = $1`, conn); got != d+"|"+org {
+			t.Errorf("the server connection's link after the device's first organization: %q", got)
 		}
 	})
 }
