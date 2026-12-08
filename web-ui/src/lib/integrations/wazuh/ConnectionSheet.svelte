@@ -20,6 +20,7 @@
 	import AlertImportSection from './AlertImportSection.svelte';
 	import EventsSection from './EventsSection.svelte';
 	import PackSection from './PackSection.svelte';
+	import RolloutSection from './RolloutSection.svelte';
 	import TestDetails from './TestDetails.svelte';
 	import StateSyncSection from './StateSyncSection.svelte';
 	import { sides } from './forms.ts';
@@ -242,6 +243,7 @@
 				void loadConnection(false);
 			}}
 		/>
+		<RolloutSection {connection} {organizations} />
 		<AlertImportSection {connection} {onchange} />
 		<StateSyncSection
 			{connection}

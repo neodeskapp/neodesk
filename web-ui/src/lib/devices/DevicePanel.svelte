@@ -506,6 +506,7 @@
 								<SecurityTab
 									{id}
 									agents={security.agents}
+									states={security.agent_states}
 									onreview={reviewSuggestions}
 									onreload={() => retrySecurity++}
 								/>

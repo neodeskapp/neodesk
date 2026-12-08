@@ -342,9 +342,59 @@ const deviceAgent = v.object({
 	/** The device's imported alerts from this connection; null when it imports none and none are stored */
 	alerts: v.optional(v.nullable(deviceAlerts), null)
 });
+/** The states of a device's agent in a rollout and on the device route */
+export const rolloutStates = [
+	'missing',
+	'installing',
+	'installed',
+	'connected',
+	'disconnected',
+	'outdated',
+	'failed',
+	'unmanaged',
+	'not_in_scope',
+	'removing'
+] as const;
+export type RolloutState = (typeof rolloutStates)[number];
+const deviceRollout = v.object({
+	state: text,
+	reason: text,
+	/** Why the device waits for its job: offline, backoff, slots; empty when it doesn't */
+	wait: v.optional(text, ''),
+	attempts: v.number(),
+	next_try_at: TimeMsOr0,
+	updated_at: TimeMsOr0
+});
+const agentUpgrade = v.object({
+	agent_id: text,
+	from_version: text,
+	to_version: text,
+	state: text,
+	code: text,
+	requested_by: text,
+	requested_at: TimeMsOr0,
+	updated_at: TimeMsOr0
+});
+/** The device's agent on one connection: its last job, its rollout state and its last upgrade */
+const agentJobState = v.object({
+	connection_id: text,
+	connection_name: text,
+	state: text,
+	code: text,
+	message: text,
+	agent_id: text,
+	version: text,
+	requested_by: text,
+	requested_at: TimeMsOr0,
+	updated_at: TimeMsOr0,
+	rollout: v.optional(v.nullable(deviceRollout), null),
+	upgrade: v.optional(v.nullable(agentUpgrade), null)
+});
+export type AgentJobState = v.InferOutput<typeof agentJobState>;
 const deviceAgents = v.object({
 	agent_sync_enabled: v.optional(flag, false),
-	agents: v.array(deviceAgent)
+	agents: v.array(deviceAgent),
+	agent_states: v.optional(v.array(agentJobState), [])
 });
 export type DeviceAgents = v.InferOutput<typeof deviceAgents>;
 
@@ -397,6 +447,103 @@ const keptFields = v.object({
 
 export function getDeviceAgents(id: string, signal?: AbortSignal) {
 	return api(wrapped(deviceAgents), `/api/devices/${encodeURIComponent(id)}/wazuh`, { signal });
+}
+
+/** What can be asked of a device's agent */
+export type AgentAction = 'install' | 'upgrade' | 'remove' | 'manage';
+/** Install, upgrade, remove or manage the device's agent through a connection */
+export function agentAction(deviceID: string, action: AgentAction, connectionID: string) {
+	const path = `/api/devices/${encodeURIComponent(deviceID)}/wazuh/agent${action === 'install' ? '' : `/${action}`}`;
+	return api(wrapped(v.object({ agent_state: agentJobState })), path, {
+		method: 'POST',
+		body: { connection_id: connectionID }
+	});
+}
+
+const rolloutStop = v.object({
+	at: TimeMsOr0,
+	failed_count: count,
+	finished_count: count,
+	code: text,
+	code_count: count
+});
+const rollout = v.object({
+	connection_id: text,
+	state: v.picklist(['off', 'running', 'stopped']),
+	scope: v.picklist(['all', 'organization', 'group']),
+	scope_org_id: text,
+	scope_group_id: count,
+	version: text,
+	org_groups: flag,
+	groups: nullableList(text),
+	remove_on_delete: flag,
+	manager_address: text,
+	manager_port: count,
+	run_as: text,
+	started_at: TimeMsOr0,
+	last_run_at: TimeMsOr0,
+	last_error: text,
+	stop: v.nullable(rolloutStop),
+	counts: v.record(text, count),
+	updated_by: text,
+	updated_at: TimeMsOr0
+});
+export type Rollout = v.InferOutput<typeof rollout>;
+export type RolloutInput = Partial<
+	Pick<
+		Rollout,
+		| 'scope'
+		| 'scope_org_id'
+		| 'scope_group_id'
+		| 'version'
+		| 'org_groups'
+		| 'groups'
+		| 'remove_on_delete'
+		| 'manager_address'
+		| 'manager_port'
+	> & { enabled: boolean }
+>;
+const plannedJob = v.object({
+	device_id: text,
+	device_name: text,
+	action: text,
+	state: text,
+	reason: text,
+	wait: text,
+	code: text
+});
+export type PlannedJob = v.InferOutput<typeof plannedJob>;
+const rolloutPlan = v.object({
+	state: v.optional(text, ''),
+	stopped: v.optional(v.nullable(rolloutStop), null),
+	error: text,
+	running_count: count,
+	slots: count,
+	/** The lists stop at 200; the counts are exact */
+	queue: nullableList(plannedJob),
+	waiting: nullableList(plannedJob),
+	queue_count: v.optional(count, 0),
+	waiting_count: v.optional(count, 0),
+	action_counts: v.optional(v.record(text, count), {}),
+	wait_counts: v.optional(v.record(text, count), {}),
+	reason_counts: v.optional(v.record(text, count), {}),
+	counts: v.record(text, count),
+	ended: nullableList(text)
+});
+export type RolloutPlan = v.InferOutput<typeof rolloutPlan>;
+const rolloutPath = (id: string) => `${connectionPath(id)}/rollout`;
+export function getRollout(id: string, signal?: AbortSignal) {
+	return api(wrapped(rollout), rolloutPath(id), { signal });
+}
+export function updateRollout(id: string, body: RolloutInput) {
+	return api(wrapped(rollout), rolloutPath(id), { method: 'PATCH', body });
+}
+export function resumeRollout(id: string) {
+	return api(wrapped(rollout), `${rolloutPath(id)}/resume`, { method: 'POST', body: {} });
+}
+/** What the rollout's next run would do; with a change, what it would do after it, run as the caller */
+export function rolloutDryRun(id: string, change: RolloutInput = {}, signal?: AbortSignal) {
+	return api(wrapped(rolloutPlan), `${rolloutPath(id)}/dry-run`, { method: 'POST', body: change, signal });
 }
 export function listAgents(
 	id: string,
