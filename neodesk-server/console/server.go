@@ -746,7 +746,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// Guard
 	s.deps.Wazuh = wazuh.New(wazuh.Options{DB: opts.Store, Box: s.deps.Integrations.Box(), Guard: s.deps.Integrations.Guard,
 		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: getenv("WAZUH_FILE_GID"), FileLease: lease(kit.LeaseWazuhFile), SyncLease: lease(kit.LeaseWazuhSync),
-		Fields: s.deps.DeviceFields,
+		RolloutLease: lease(kit.LeaseWazuhRollout),
+		Fields:       s.deps.DeviceFields,
 		Audit: func(ctx context.Context, action, details string) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
@@ -803,6 +804,14 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	s.jobs.Add("wazuh alert retention", s.deps.Wazuh.RunAlertRetention)
 	// Enrolment keys no device took are removed once their day is over
 	s.jobs.Add("wazuh enrolments", s.deps.Wazuh.RunEnrolments)
+	// Each connection's agent rollout every 15 minutes: the devices that
+	// differ get their job, a stopped rollout raises an alert
+	if s.deps.Mail != nil {
+		mail := s.deps.Mail
+		s.deps.Wazuh.SetPublicURL(mail.GetPanelBaseURL)
+	}
+	s.deps.Wazuh.SetRolloutNotice(wazuhRolloutNotice(s))
+	s.jobs.Add("wazuh rollouts", s.deps.Wazuh.RunRollouts)
 	// Whoever restarts a device from a remote session hears when it is
 	// back online
 	s.deps.RestartNotices = newRestartNotices(s.deps)

@@ -786,6 +786,9 @@ type Database interface {
 	// NeoDesk device telemetry and heartbeat-delivered commands.
 	SaveTelemetrySnapshot(snapshot *TelemetrySnapshot) error
 	GetTelemetrySnapshot(deviceID, kind string) (*TelemetrySnapshot, error)
+	// GetTelemetrySnapshots returns the snapshots of kind of the devices,
+	// by device id; a device without one is missing.
+	GetTelemetrySnapshots(kind string, deviceIDs []string) (map[string]*TelemetrySnapshot, error)
 	QueueTelemetryCommand(command *TelemetryCommand) (int64, error)
 	GetPendingTelemetryCommands(deviceID string, limit int) ([]*TelemetryCommand, error)
 	// CompleteTelemetryCommand completes command id only when it is pending

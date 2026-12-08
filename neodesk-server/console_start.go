@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -306,6 +307,32 @@ func (f wazuhAgentFleet) Queue(account, orgID, deviceID, name string, job json.R
 }
 
 func (f wazuhAgentFleet) DeviceKey(deviceID string) []byte { return f.api.DeviceSigningKey(deviceID) }
+
+func (f wazuhAgentFleet) Facts(deviceIDs []string) (map[string]wazuh.FleetFacts, error) {
+	facts, err := f.api.WazuhFleetFacts(deviceIDs)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]wazuh.FleetFacts, len(facts))
+	for id, fact := range facts {
+		out[id] = wazuh.FleetFacts{Capable: slices.Contains(fact.Capabilities, api.WazuhAgentCapability), Capabilities: fact.Capabilities,
+			Restriction: fact.Restriction, Key: fact.Key}
+	}
+	return out, nil
+}
+
+func (f wazuhAgentFleet) AccountScope(account string) (func(string) bool, string, error) {
+	allowed, err := f.api.FleetAccountScope(account)
+	switch {
+	case errors.Is(err, api.ErrFleetAccountGone):
+		return nil, "account_gone", nil
+	case errors.Is(err, api.ErrFleetAccountDisabled):
+		return nil, "account_disabled", nil
+	case errors.Is(err, api.ErrFleetAccountNoFleet):
+		return nil, "account_no_fleet", nil
+	}
+	return allowed, "", err
+}
 
 func (f wazuhAgentFleet) Withdraw(taskID, runID int64, note string) bool {
 	return f.api.WithdrawWazuhAgentRun(taskID, runID, note)

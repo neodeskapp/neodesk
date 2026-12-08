@@ -45,11 +45,15 @@ const (
 	RuleTypeNewDevice    = "security_new_device"
 	RuleTypeJoinRequest  = "security_join_request"
 	RuleTypeFailedSignIn = "security_failed_signin"
+	// RuleTypeWazuhRollout holds the alerts of Wazuh agent rollouts that
+	// stopped (console/wazuh)
+	RuleTypeWazuhRollout = "wazuh_rollout_stopped"
 )
 
 // NotSecurityRule is the condition of a query on alert_rules that leaves
 // out the rows of the security alerts.
-const NotSecurityRule = "condition_type NOT IN ('" + RuleTypeNewDevice + "', '" + RuleTypeJoinRequest + "', '" + RuleTypeFailedSignIn + "')"
+const NotSecurityRule = "condition_type NOT IN ('" + RuleTypeNewDevice + "', '" + RuleTypeJoinRequest + "', '" + RuleTypeFailedSignIn + "', '" +
+	RuleTypeWazuhRollout + "')"
 
 // RuleFilter narrows GetAlertRules.
 type RuleFilter struct {
@@ -172,6 +176,9 @@ type NewAlert struct {
 	// Reading is what the rule saw (alertreading.Stored as JSON), stored
 	// as NULL when it is "".
 	Reading string
+	// OrgID is the organization the alert belongs to, stored as NULL when
+	// it is "".
+	OrgID string
 }
 
 // CreateAlert writes an alert (dbAdapter createAlert), with the values
@@ -195,12 +202,15 @@ func CreateAlert(ctx context.Context, q store.Querier, alert NewAlert) (string, 
 	if err != nil {
 		return "", err
 	}
-	var reading any
+	var reading, org any
 	if alert.Reading != "" {
 		reading = alert.Reading
 	}
-	_, err = q.Exec(ctx, `INSERT INTO alert_history (rule_id, device_id, severity, message, triggered_at, reading)
-		VALUES (?, ?, ?, ?, ?, ?)`, append(args, reading)...)
+	if alert.OrgID != "" {
+		org = alert.OrgID
+	}
+	_, err = q.Exec(ctx, `INSERT INTO alert_history (rule_id, device_id, severity, message, triggered_at, reading, org_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`, append(args, reading, org)...)
 	if err != nil {
 		return "", fmt.Errorf("write the alert: %w", err)
 	}

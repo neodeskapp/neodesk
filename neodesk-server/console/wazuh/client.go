@@ -53,6 +53,12 @@ type Client interface {
 	AgentKey(ctx context.Context, id, name string) (*Registration, error)
 	// AssignAgentGroup puts an agent into a group.
 	AssignAgentGroup(ctx context.Context, id, group string) error
+	// AgentGroupExists reports whether Wazuh has an agent group of this
+	// name.
+	AgentGroupExists(ctx context.Context, group string) (bool, error)
+	// CreateAgentGroup makes an agent group; one that exists already is
+	// no error.
+	CreateAgentGroup(ctx context.Context, group string) error
 	// RemoveAgent deletes an agent in Wazuh, whatever its state and age.
 	RemoveAgent(ctx context.Context, id string) error
 

@@ -2893,6 +2893,33 @@ func (pg *PostgresDB) GetTelemetrySnapshot(deviceID, kind string) (*TelemetrySna
 	return snapshot, nil
 }
 
+// GetTelemetrySnapshots returns the snapshots of kind of the devices.
+func (pg *PostgresDB) GetTelemetrySnapshots(kind string, deviceIDs []string) (map[string]*TelemetrySnapshot, error) {
+	out := make(map[string]*TelemetrySnapshot, len(deviceIDs))
+	if len(deviceIDs) == 0 {
+		return out, nil
+	}
+	rows, err := pg.pool.Query(pg.ctx, `
+		SELECT device_id, kind, sample_id, status, payload::text,
+			collected_at::text, received_at::text
+		FROM device_telemetry_snapshots
+		WHERE kind = $1 AND device_id = ANY($2)`, kind, deviceIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		snapshot := &TelemetrySnapshot{}
+		if err := rows.Scan(&snapshot.DeviceID, &snapshot.Kind, &snapshot.SampleID,
+			&snapshot.Status, &snapshot.Payload, &snapshot.CollectedAt,
+			&snapshot.ReceivedAt); err != nil {
+			return nil, err
+		}
+		out[snapshot.DeviceID] = snapshot
+	}
+	return out, rows.Err()
+}
+
 // QueueTelemetryCommand queues an allowlisted command for heartbeat delivery.
 func (pg *PostgresDB) QueueTelemetryCommand(command *TelemetryCommand) (int64, error) {
 	var id int64

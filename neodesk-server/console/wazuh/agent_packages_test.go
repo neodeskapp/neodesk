@@ -105,8 +105,19 @@ func TestAgentPackagesCarryTheHashTheServerRead(t *testing.T) {
 	if _, err := s.AgentPackages(ctx, Version{4, 10, 5}, "linux"); err != nil || fetches.Load() != before {
 		t.Errorf("the list was read again (%d fetches)", fetches.Load()-before)
 	}
-	if _, err := s.AgentPackages(ctx, Version{4, 10, 5}, "macos"); !errors.Is(err, ErrNoAgentPackage) {
-		t.Errorf("macos: %v", err)
+	// macOS has its pkg for both architectures (the table carries it
+	// before any client runs the job there), except for 4.10.5, whose
+	// checksum files don't match Wazuh's files
+	mac, err := s.AgentPackages(ctx, Version{4, 14, 11}, "macos")
+	if err != nil || len(mac) != 2 || mac[0].Format != "pkg" || mac[0].Arch != "x86_64" || mac[1].Arch != "aarch64" ||
+		mac[0].URL != packagesBase+"macos/wazuh-agent-4.14.11-1.intel64.pkg" || mac[1].SHA512 != testHash("wazuh-agent-4.14.11-1.arm64.pkg") {
+		t.Errorf("macos %+v %v", mac, err)
+	}
+	if mac, err := s.AgentPackages(ctx, Version{4, 10, 5}, "macos"); !errors.Is(err, ErrNoAgentPackage) {
+		t.Errorf("macos 4.10.5 %+v %v", mac, err)
+	}
+	if _, err := s.AgentPackages(ctx, Version{4, 10, 5}, "freebsd"); !errors.Is(err, ErrNoAgentPackage) {
+		t.Errorf("freebsd: %v", err)
 	}
 }
 

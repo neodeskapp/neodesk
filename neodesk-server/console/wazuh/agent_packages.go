@@ -29,8 +29,13 @@ import (
 // apt itself checks a package against. Measured on 2026-12-06: the
 // checksum files of the 4.10.5 deb (amd64) and rpm (x86_64) don't match
 // the packages Wazuh serves since it uploaded them again on 2026-11-25;
-// the apt index matches the deb. A package whose hash the server could
-// not read is not named, and the device can't install that version.
+// the apt index matches the deb. The checksum files of the 4.10.5 macOS
+// packages (intel64, arm64) don't match the files Wazuh serves either
+// (measured on 2026-12-08), and macOS has no index to read instead: those
+// two are left out of the table (unmatchedPackages), so a Mac on a 4.10.5
+// manager is told there is no package rather than failing its download.
+// A package whose hash the server could not read is not named, and the
+// device can't install that version.
 //
 // A server without a way to packages.wazuh.com names its packages by
 // hand in <data dir>/wazuh/agent-packages.json, a list of
@@ -75,22 +80,36 @@ type packageFile struct {
 	file    string
 }
 
+// unmatchedPackages are the files whose checksum file on packages.wazuh.com
+// doesn't match the file Wazuh serves, with no other source of a hash.
+var unmatchedPackages = map[string]bool{"wazuh-agent-4.10.5-1.intel64.pkg": true, "wazuh-agent-4.10.5-1.arm64.pkg": true}
+
 // packageFiles are the agent packages of version v NeoDesk installs: the
-// MSI for Windows (32-bit, for both architectures), deb and rpm for
-// Linux on x86_64 and aarch64.
+// MSI for Windows (32-bit, for both architectures), the pkg for macOS on
+// Intel and Apple silicon, deb and rpm for Linux on x86_64 and aarch64;
+// without unmatchedPackages.
 func packageFiles(v Version) []packageFile {
 	ver := v.String()
 	mk := func(os, arch, format, path, aptArch string) packageFile {
 		return packageFile{AgentPackage: AgentPackage{OS: os, Arch: arch, Format: format, Version: ver, URL: packagesBase + path},
 			path: path, aptArch: aptArch, file: path[strings.LastIndex(path, "/")+1:]}
 	}
-	return []packageFile{
+	all := []packageFile{
 		mk("windows", "any", "msi", "windows/wazuh-agent-"+ver+"-1.msi", ""),
+		mk("macos", "x86_64", "pkg", "macos/wazuh-agent-"+ver+"-1.intel64.pkg", ""),
+		mk("macos", "aarch64", "pkg", "macos/wazuh-agent-"+ver+"-1.arm64.pkg", ""),
 		mk("linux", "x86_64", "deb", "apt/pool/main/w/wazuh-agent/wazuh-agent_"+ver+"-1_amd64.deb", "amd64"),
 		mk("linux", "aarch64", "deb", "apt/pool/main/w/wazuh-agent/wazuh-agent_"+ver+"-1_arm64.deb", "arm64"),
 		mk("linux", "x86_64", "rpm", "yum/wazuh-agent-"+ver+"-1.x86_64.rpm", ""),
 		mk("linux", "aarch64", "rpm", "yum/wazuh-agent-"+ver+"-1.aarch64.rpm", ""),
 	}
+	out := all[:0]
+	for _, f := range all {
+		if !unmatchedPackages[f.file] {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 // packageCache keeps each version's list for packagesTTL.
@@ -108,7 +127,7 @@ type cachedPackages struct {
 var ErrNoAgentPackage = errors.New("wazuh: no agent package with a checked hash for this device")
 
 // AgentPackages is the package list of version v for a device on os
-// ("windows" or "linux"): every package whose hash the server read, or
+// ("windows", "macos" or "linux"): every package whose hash the server read, or
 // the hand-named ones.
 func (s *Service) AgentPackages(ctx context.Context, v Version, os string) ([]AgentPackage, error) {
 	all, err := s.agentPackages(ctx, v)
@@ -178,12 +197,12 @@ func (s *Service) handPackages() ([]AgentPackage, bool, error) {
 
 func checkHandPackage(p AgentPackage) error {
 	switch {
-	case p.OS != "windows" && p.OS != "linux":
-		return errors.New("os is windows or linux")
+	case p.OS != "windows" && p.OS != "linux" && p.OS != "macos":
+		return errors.New("os is windows, linux or macos")
 	case p.Arch != "x86_64" && p.Arch != "aarch64" && p.Arch != "any":
 		return errors.New("arch is x86_64, aarch64 or any")
-	case p.Format != "msi" && p.Format != "deb" && p.Format != "rpm":
-		return errors.New("format is msi, deb or rpm")
+	case p.Format != "msi" && p.Format != "deb" && p.Format != "rpm" && p.Format != "pkg":
+		return errors.New("format is msi, deb, rpm or pkg")
 	case !mirrorURL(p.URL):
 		return errors.New("url is an https address with a host name and nothing else before the path")
 	case !sha512Pattern.MatchString(strings.ToLower(p.SHA512)):

@@ -448,6 +448,9 @@ console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries	cons
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/pack	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/rollout	console/routes/wazuh/rollout.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/rollout/devices	console/routes/wazuh/rollout.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/rollout/dry-run	console/routes/wazuh/rollout.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/suggestions	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/most-vulnerable	console/routes/wazuh/state.go	device
 console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
@@ -825,6 +828,7 @@ console-http	PATCH /api/integrations/targets/{id}	console/routes/integrations/ro
 console-http	PATCH /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
 console-http	PATCH /api/integrations/wazuh/connections/{id}/alert-import	console/routes/wazuh/alerts.go	platform
 console-http	PATCH /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
+console-http	PATCH /api/integrations/wazuh/connections/{id}/rollout	console/routes/wazuh/rollout.go	platform
 console-http	PATCH /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
 console-http	PATCH /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
 console-http	PATCH /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
@@ -974,6 +978,7 @@ console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/r
 console-http	POST /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/install	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/uninstall	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/rollout/resume	console/routes/wazuh/rollout.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/sca/read	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/suggestions/confirm	console/routes/wazuh/agents.go	platform
@@ -1815,6 +1820,7 @@ job	wazuh file	console/server	tenant-job
 job	wazuh loopback	console/server	tenant-job
 job	wazuh organizations	console/server	tenant-job
 job	wazuh pack recovery	console/server	tenant-job
+job	wazuh rollouts	console/server	tenant-job
 listener-http	api/metrics_listener.go: /	api/metrics_listener	public
 listener-http	api/metrics_listener.go: GET /metrics	api/metrics_listener	platform
 listener-http	cdap/gateway.go: /cdap	cdap/gateway	transport
@@ -2158,4 +2164,6 @@ table	wazuh_link_suggestions	console/wazuh/agents_store	tenant-resource
 table	wazuh_pack_lease	console/wazuh/store	cluster
 table	wazuh_registrations	console/wazuh/agent_rollout	tenant-resource
 table	wazuh_removals	console/wazuh/agent_rollout	tenant-resource
+table	wazuh_rollout_devices	console/wazuh/rollout	tenant-resource
+table	wazuh_rollouts	console/wazuh/rollout	tenant-resource
 table	wazuh_syncs	console/wazuh/agents_store	tenant-resource

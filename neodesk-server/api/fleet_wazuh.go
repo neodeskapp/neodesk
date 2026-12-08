@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -104,6 +105,67 @@ func (s *Server) DeviceCapable(deviceID, capability string) bool {
 // takes them.
 func (s *Server) FleetRestriction(deviceID string) string {
 	return s.fleetRestriction(deviceID)
+}
+
+// WazuhFleetFact is what the Wazuh rollout reads of a device: the
+// capabilities its client announced, why it takes no fleet task ("" when
+// it takes them) and the signing key the server pinned.
+type WazuhFleetFact struct {
+	Capabilities []string
+	Restriction  string
+	Key          []byte
+}
+
+// WazuhFleetFacts reads the facts of many devices with a few reads of
+// sets, not three reads a device. A device it can't read is missing.
+func (s *Server) WazuhFleetFacts(deviceIDs []string) (map[string]WazuhFleetFact, error) {
+	verified, err := s.db.GetTelemetrySnapshots(db.VerifiedIdentityKind, deviceIDs)
+	if err != nil {
+		return nil, err
+	}
+	identities := make(map[string]verifiedDeviceIdentity, len(deviceIDs))
+	var legacy []string
+	for _, id := range deviceIDs {
+		var identity verifiedDeviceIdentity
+		if snap := verified[id]; snap != nil && snap.Payload != "" {
+			_ = json.Unmarshal([]byte(snap.Payload), &identity)
+		}
+		identities[id] = identity
+		if identity.ProductSKU == "" {
+			legacy = append(legacy, id)
+		}
+	}
+	reported, err := s.db.GetTelemetrySnapshots("identity", legacy)
+	if err != nil {
+		return nil, err
+	}
+	peers := map[string]*db.Peer{}
+	for start := 0; start < len(deviceIDs); start += 500 {
+		set, err := s.db.GetPeersByIDs(deviceIDs[start:min(start+500, len(deviceIDs))])
+		if err != nil {
+			return nil, err
+		}
+		maps.Copy(peers, set)
+	}
+	out := make(map[string]WazuhFleetFact, len(deviceIDs))
+	for _, id := range deviceIDs {
+		identity := identities[id]
+		f := WazuhFleetFact{Capabilities: identity.Capabilities,
+			Restriction: restrictionOf(identity, func() *db.TelemetrySnapshot { return reported[id] })}
+		if p := peers[id]; p != nil && len(p.PK) > 0 {
+			f.Key = append([]byte(nil), p.PK...)
+		}
+		out[id] = f
+	}
+	return out, nil
+}
+
+// FleetAccountScope is the device scope of a console account for fleet
+// tasks: the devices it reaches (nil for all). An account that no longer
+// exists, is disabled or may not manage devices answers
+// ErrFleetAccountGone, ErrFleetAccountDisabled or ErrFleetAccountNoFleet.
+func (s *Server) FleetAccountScope(account string) (func(string) bool, error) {
+	return s.fleetDeviceScope(account)
 }
 
 // ErrWazuhAgentBusy is a device with a wazuh_agent run still open.

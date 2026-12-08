@@ -28,10 +28,22 @@ func isCompanionSKU(sku string) bool { return sku == companionSKU || sku == oldC
 // A legacy identity can identify an incoming-only build but only a verified
 // heartbeat can affirm that a device is managed.
 func (s *Server) fleetRestriction(deviceID string) string {
-	identity := s.verifiedIdentity(deviceID)
-	if identity.ProductSKU == "" {
+	return restrictionOf(s.verifiedIdentity(deviceID), func() *db.TelemetrySnapshot {
 		snapshot, err := s.db.GetTelemetrySnapshot(deviceID, "identity")
-		if err != nil || snapshot == nil {
+		if err != nil {
+			return nil
+		}
+		return snapshot
+	})
+}
+
+// restrictionOf is fleetRestriction of a device's verified identity;
+// reported reads its legacy identity snapshot when the verified one names
+// no product.
+func restrictionOf(identity verifiedDeviceIdentity, reported func() *db.TelemetrySnapshot) string {
+	if identity.ProductSKU == "" {
+		snapshot := reported()
+		if snapshot == nil {
 			return ""
 		}
 		if err := json.Unmarshal([]byte(snapshot.Payload), &identity); err != nil {

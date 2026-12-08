@@ -2,13 +2,16 @@ package console
 
 import (
 	"context"
+	"database/sql"
 	"strconv"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tickets"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
@@ -125,4 +128,48 @@ func (s *Server) serverAudit(ctx context.Context, action, details string) error 
 		return nil
 	}
 	return s.deps.Audit.Write(ctx, 0, action, details, "")
+}
+
+// wazuhRolloutNotice raises the NeoDesk alert of a Wazuh agent rollout
+// that stopped, in the console's default language, under the hidden rule
+// of its kind (alerts.RuleTypeWazuhRollout): it shows on the Alerts tab
+// with the security alerts.
+func wazuhRolloutNotice(s *Server) func(ctx context.Context, n wazuh.RolloutNotice) error {
+	texts := securityalerts.DefaultTexts(s.deps)
+	return func(ctx context.Context, n wazuh.RolloutNotice) error {
+		t, _ := texts()
+		name := t("wazuh_rollout.alert_rule", nil)
+		// The reason in words, never the code
+		reason := t("wazuh_rollout.code_"+n.Stop.Code, nil)
+		if reason == "wazuh_rollout.code_"+n.Stop.Code {
+			reason = t("wazuh_rollout.code_other", nil)
+		}
+		message := t("wazuh_rollout.alert_message", map[string]any{"connection": n.ConnectionName, "failed": n.Stop.Failed,
+			"finished": n.Stop.Finished, "reason": reason})
+		if n.Stop.Finished == 0 {
+			message = t("wazuh_rollout.alert_message_account", map[string]any{"connection": n.ConnectionName, "reason": reason})
+		}
+		return s.deps.Store.InTx(ctx, func(tx *store.Tx) error {
+			var id sql.NullInt64
+			if err := tx.QueryRow(ctx, `SELECT MIN(id) FROM alert_rules WHERE condition_type = ?`, alerts.RuleTypeWazuhRollout).Scan(&id); err != nil {
+				return err
+			}
+			ruleID := id.Int64
+			if !id.Valid {
+				var err error
+				ruleID, err = tx.Insert(ctx, `INSERT INTO alert_rules (name, description, enabled, condition_type, condition_op,
+					condition_value, severity, cooldown_secs, notify_emails, created_by)
+					VALUES (?, '', `+tx.Pick("0", "FALSE")+`, ?, 'gt', 0, 'warning', 300, '', 'system')`, name, alerts.RuleTypeWazuhRollout)
+				if err != nil {
+					return err
+				}
+			} else if _, err := tx.Exec(ctx, `UPDATE alert_rules SET name = ? WHERE id = ? AND name <> ?`, name, ruleID, name); err != nil {
+				return err
+			}
+			_, err := alerts.CreateAlert(ctx, tx, alerts.NewAlert{RuleID: jsbind.Number(float64(ruleID)), Severity: jsbind.String("warning"),
+				Message: jsbind.String(message), TriggeredAt: jsbind.String(time.UnixMilli(int64(n.Stop.At)).UTC().Format("2006-01-02T15:04:05.000Z")),
+				OrgID: n.OrgID})
+			return err
+		})
+	}
 }

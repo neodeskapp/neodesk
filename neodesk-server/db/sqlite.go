@@ -3252,6 +3252,39 @@ func (s *SQLiteDB) GetTelemetrySnapshot(deviceID, kind string) (*TelemetrySnapsh
 	return &snapshot, nil
 }
 
+// GetTelemetrySnapshots returns the snapshots of kind of the devices, in
+// sets of 500 ids.
+func (s *SQLiteDB) GetTelemetrySnapshots(kind string, deviceIDs []string) (map[string]*TelemetrySnapshot, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	out := make(map[string]*TelemetrySnapshot, len(deviceIDs))
+	for start := 0; start < len(deviceIDs); start += 500 {
+		set := deviceIDs[start:min(start+500, len(deviceIDs))]
+		args := append([]any{kind}, stringArgs(set)...)
+		rows, err := s.db.Query(`
+			SELECT device_id, kind, sample_id, status, payload, collected_at, received_at
+			FROM device_telemetry_snapshots WHERE kind = ? AND device_id IN (`+inList(len(set))+`)`, args...)
+		if err != nil {
+			return nil, err
+		}
+		for rows.Next() {
+			var snapshot TelemetrySnapshot
+			if err := rows.Scan(&snapshot.DeviceID, &snapshot.Kind, &snapshot.SampleID,
+				&snapshot.Status, &snapshot.Payload, &snapshot.CollectedAt, &snapshot.ReceivedAt); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			out[snapshot.DeviceID] = &snapshot
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
 // QueueTelemetryCommand queues an allowlisted command for heartbeat delivery.
 func (s *SQLiteDB) QueueTelemetryCommand(command *TelemetryCommand) (int64, error) {
 	s.mu.Lock()

@@ -121,7 +121,24 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 			device.Set("site", siteValue(find(ids[i], device.Str("ip"))))
 		}
 	}
-	answer(w, r, http.StatusOK, devicesAnswer{Success: true, Data: deviceList{Devices: devices, Total: len(devices), WazuhAgentPresets: wazuhPresets.agents, WazuhCriticalPreset: wazuhPresets.critical}})
+	// Each device's state in the Wazuh agent rollouts that select it, for
+	// accounts that see devices' security data (the list's filter)
+	rollout := false
+	if h.d.Wazuh != nil && kit.HasPermission(r, "device.security_view") {
+		states, err := h.d.Wazuh.DeviceRolloutStates(ctx, ids)
+		if err != nil {
+			h.serverError(w, r, "Get devices error:", err)
+			return
+		}
+		for i, device := range devices {
+			if st, ok := states[ids[i]]; ok {
+				device.Set("wazuh_rollout_state", st)
+				rollout = true
+			}
+		}
+	}
+	answer(w, r, http.StatusOK, devicesAnswer{Success: true, Data: deviceList{Devices: devices, Total: len(devices), WazuhAgentPresets: wazuhPresets.agents,
+		WazuhCriticalPreset: wazuhPresets.critical, WazuhRollout: rollout}})
 }
 
 // withFields keeps the devices whose field values meet conds, gives each
@@ -257,6 +274,8 @@ type deviceList struct {
 	Total               int             `json:"total"`
 	WazuhAgentPresets   bool            `json:"wazuh_agent_presets,omitempty"`
 	WazuhCriticalPreset bool            `json:"wazuh_critical_preset,omitempty"`
+	// WazuhRollout: some device carries wazuh_rollout_state
+	WazuhRollout bool `json:"wazuh_rollout,omitempty"`
 }
 
 // rowsOf is a list of rows as a JSON list, never null.

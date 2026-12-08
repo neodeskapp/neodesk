@@ -52,6 +52,9 @@ type Options struct {
 	// SyncLease reports whether this instance runs the syncs (lease
 	// wazuh-sync); nil always does.
 	SyncLease func() bool
+	// RolloutLease reports whether this instance runs the rollouts (lease
+	// wazuh-rollout); nil always does.
+	RolloutLease func() bool
 	// Fields keeps the device fields a connection keeps (fields.go); nil:
 	// connections keep none.
 	Fields *devicefields.Service
@@ -67,7 +70,7 @@ type Service struct {
 	buckets map[string]*bucket
 	// levels are the dashboard's recent counts by level (AlertLevels)
 	levels levelsCache
-	file    eventFile
+	file   eventFile
 	// The content pack by base, and how it is built (SetPackSource)
 	packs      map[int]*pack.Pack
 	packSource func(base int) (*pack.Pack, error)
@@ -115,6 +118,12 @@ type Service struct {
 	// removeAfterEnd the removals an ended job starts (tests)
 	syncAfterAnswer func(connID string)
 	removeAfterEnd  func(connID string)
+	// public is the console's address (SetPublicURL), rolloutNotice
+	// raises the alert of a stopped rollout (SetRolloutNotice), and
+	// beforeRolloutRun runs once a run holds its rollout (tests)
+	public           func() string
+	rolloutNotice    func(ctx context.Context, n RolloutNotice) error
+	beforeRolloutRun func()
 }
 
 // New makes the service. Call Ensure on the database first.

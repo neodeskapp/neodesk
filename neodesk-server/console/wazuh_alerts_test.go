@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -14,9 +15,11 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
 
 // wazuhConsole is a console on a migrated database.
@@ -210,5 +213,45 @@ func TestWazuhWorkRunsWithoutAnImport(t *testing.T) {
 	_ = db.QueryRow(context.Background(), `SELECT COUNT(*) FROM alert_work`).Scan(&left)
 	if got := sourcesOf(t, db, "alert.raised"); got["queued"] != "wazuh" || left != 0 {
 		t.Fatalf("events %v, %d steps left", got, left)
+	}
+}
+
+// A stopped rollout raises its alert under its hidden rule, in the
+// connection's organization, with the reason in words and never the
+// code; a stop for the account says so.
+func TestWazuhRolloutStopRaisesAnAlertInWords(t *testing.T) {
+	s, db := wazuhConsole(t)
+	ctx := context.Background()
+	notice := wazuhRolloutNotice(s)
+	at := httpx.MilliTime(time.Now().UnixMilli())
+	if err := notice(ctx, wazuh.RolloutNotice{ConnectionName: "Lab", OrgID: "acme", Stop: wazuh.RolloutStop{At: at, Failed: 6,
+		Finished: 50, Code: "queue_failed", CodeCount: 6}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := notice(ctx, wazuh.RolloutNotice{ConnectionName: "Lab", Stop: wazuh.RolloutStop{At: at, Code: "account_no_fleet"}}); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := db.Query(ctx, `SELECT message, COALESCE(org_id, '') FROM alert_history ORDER BY id`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var got [][2]string
+	for rows.Next() {
+		var m, org string
+		if err := rows.Scan(&m, &org); err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, [2]string{m, org})
+	}
+	if len(got) != 2 {
+		t.Fatalf("alerts %q", got)
+	}
+	if got[0][1] != "acme" || !strings.Contains(got[0][0], "6 of the last 50") || !strings.Contains(got[0][0], "NeoDesk couldn't hand the job to the device.") ||
+		strings.Contains(got[0][0], "queue_failed") {
+		t.Errorf("stop: %q", got[0])
+	}
+	if got[1][1] != "" || !strings.Contains(got[1][0], "can no longer manage devices") || strings.Contains(got[1][0], "account_no_fleet") {
+		t.Errorf("account stop: %q", got[1])
 	}
 }
