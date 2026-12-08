@@ -60,12 +60,12 @@ func (h *handlers) runActiveResponse(w http.ResponseWriter, r *http.Request) {
 	if body.Has("fields") {
 		raw := body.Raw("fields")
 		if err := jsonStrings(raw, fields); err != nil {
-			kit.FailCode(w, r, http.StatusBadRequest, "Invalid fields: an object of texts", "invalid_fields")
+			kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_ar_fields_invalid", nil), "invalid_fields")
 			return
 		}
 	}
 	if !body.Truthy("confirm") {
-		kit.FailCode(w, r, http.StatusBadRequest, "Running a command on the device's Wazuh agent needs confirm: true", "confirm_required")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_ar_confirm_required", nil), "confirm_required")
 		return
 	}
 	id := r.PathValue("id")
@@ -98,7 +98,7 @@ func (h *handlers) arRefused(w http.ResponseWriter, r *http.Request, err error) 
 	if errors.As(err, &re) {
 		msg := re.Message
 		if re.Code == 4000 || re.Status == http.StatusForbidden {
-			msg = "The connection's API user may not run active responses (active-response:command): run the connection's setup again."
+			msg = kit.T(r, "api_errors.wazuh_ar_permission_missing", nil)
 		}
 		kit.FailCode(w, r, http.StatusBadGateway, msg, "wazuh_refused")
 		return true
