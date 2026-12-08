@@ -372,28 +372,38 @@ func (lv *liveRollout) policy(t *testing.T) {
 			Items []summary `json:"affected_items"`
 		} `json:"data"`
 	}
+	type check struct {
+		ID     int    `json:"id"`
+		Result string `json:"result"`
+		Reason string `json:"reason"`
+	}
+	var checks struct {
+		Data struct {
+			Items []check `json:"affected_items"`
+		} `json:"data"`
+	}
+	// Wazuh 4.10.5 lists the summary before the checks' rows: both are
+	// read until the checks are all there
 	var got *summary
-	for deadline := time.Now().Add(8 * time.Minute); got == nil; time.Sleep(10 * time.Second) {
+	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(10 * time.Second) {
+		got = nil
 		_ = json.Unmarshal(lv.wz.api("GET", "/sca/"+agent, nil), &listed)
 		for i, s := range listed.Data.Items {
 			if s.PolicyID == core.SCAPolicyID && s.Pass+s.Fail+s.Invalid == s.Total && s.Total > 0 {
 				got = &listed.Data.Items[i]
 			}
 		}
-		if got == nil && time.Now().After(deadline) {
-			t.Fatalf("the agent doesn't list the policy: %+v", listed.Data.Items)
+		checks.Data.Items = nil
+		if got != nil {
+			_ = json.Unmarshal(lv.wz.api("GET", "/sca/"+agent+"/checks/"+core.SCAPolicyID+"?limit=100", nil), &checks)
+			if len(checks.Data.Items) == got.Total {
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the agent doesn't list the policy with its checks: %+v, %d checks", listed.Data.Items, len(checks.Data.Items))
 		}
 	}
-	var checks struct {
-		Data struct {
-			Items []struct {
-				ID     int    `json:"id"`
-				Result string `json:"result"`
-				Reason string `json:"reason"`
-			} `json:"affected_items"`
-		} `json:"data"`
-	}
-	_ = json.Unmarshal(lv.wz.api("GET", "/sca/"+agent+"/checks/"+core.SCAPolicyID+"?limit=100", nil), &checks)
 	results := map[int]string{}
 	for _, c := range checks.Data.Items {
 		results[c.ID] = c.Result
