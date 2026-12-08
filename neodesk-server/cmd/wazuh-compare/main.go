@@ -120,13 +120,17 @@ func mainFields(dir string) ([]catalogue.Field, error) {
 	copied := 0
 	for _, e := range entries {
 		name := e.Name()
-		if e.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+		// The Go sources and the files they embed (device-events.json);
+		// no tests, no folders
+		if e.IsDir() || strings.HasSuffix(name, "_test.go") {
 			continue
 		}
 		if err := copyFile(filepath.Join(dir, name), filepath.Join(pkg, name)); err != nil {
 			return nil, err
 		}
-		copied++
+		if strings.HasSuffix(name, ".go") {
+			copied++
+		}
 	}
 	if copied == 0 {
 		return nil, fmt.Errorf("no Go files in %s", dir)
