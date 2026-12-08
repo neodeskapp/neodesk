@@ -761,6 +761,13 @@ on macOS, so these rules don't cover them. Thirty minutes is what someone
 does right after getting in; a change late in a long session is not tied
 to it.
 
+### The NeoDesk client's configuration checks
+
+For an agent NeoDesk doesn't manage, `neodesk wazuh sca-policy <connection> --os linux --product neodesk-headless --format deb` (or the download on the connection's page) prints the policy the agent job places; save it under the name in its `file:` line next to `ossec.conf` (`/var/ossec/etc/`, on Windows `C:\Program Files (x86)\ossec-agent\`) and add `<sca><policies><policy>/var/ossec/etc/neodesk-client-1a2b3c4d.yml</policy></policies></sca>` with its full path to `ossec.conf`.
+Its checks (ids 950000 to 950099) read the client's config files and the registry; with a minimum version on the connection they also ask `dpkg-query` or `rpm` (`--format`), the only commands in it. They show in the device's configuration checks.
+On Linux the `wazuh` group can write `/var/ossec/etc`, so Wazuh's own account could change the policy and the commands root runs for it; it can already do that through `ossec.conf`.
+A new policy from NeoDesk has a new name: replace the file and the line, or the agent keeps the old one.
+
 ## Lists
 
 | List | Key | Value | Used by |

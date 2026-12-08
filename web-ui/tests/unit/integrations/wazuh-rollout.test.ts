@@ -32,6 +32,7 @@ function job(over: Partial<AgentJobState> = {}): AgentJobState {
 		updated_at: 0,
 		rollout: null,
 		upgrade: null,
+		agents_sync: true,
 		...over
 	};
 }
