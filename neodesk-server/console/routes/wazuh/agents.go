@@ -22,6 +22,8 @@ package wazuh
 //	GET    /api/devices/{id}/wazuh                                         the device's linked agents and its agent's state per connection
 //	POST   /api/devices/{id}/wazuh/agent                                   install the Wazuh agent on the device through a connection
 //	                                                                       {connection_id, manager_address?, manager_port?}
+//	POST   /api/devices/{id}/wazuh/agent/upgrade                           have Wazuh upgrade the agent NeoDesk manages on the device
+//	                                                                       {connection_id}
 //
 // Installing needs device.security_view and org.manage_devices, the
 // permission of every fleet task: it registers an agent in Wazuh and
@@ -67,6 +69,8 @@ func registerAgents(d *kit.Deps, h *handlers) {
 	r.Delete(base+"/fields", h.releaseFields, d.RequireAuth, perm)
 	r.Get("/api/devices/{id}/wazuh", h.device, d.RequireAuth, d.RequirePermission(SecurityViewPermission))
 	r.Post("/api/devices/{id}/wazuh/agent", h.installAgent, d.RequireAuth, d.RequirePermission(SecurityViewPermission),
+		d.RequirePermission(InstallPermission))
+	r.Post("/api/devices/{id}/wazuh/agent/upgrade", h.upgradeAgent, d.RequireAuth, d.RequirePermission(SecurityViewPermission),
 		d.RequirePermission(InstallPermission))
 }
 
@@ -491,6 +495,80 @@ func (h *handlers) installAgent(w http.ResponseWriter, r *http.Request) {
 	_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_install_requested",
 		fmt.Sprintf("%s: device %s, agent %s, task %d", core.Label(c), id, view.AgentID, view.TaskID))
 	kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
+}
+
+// deviceFor reads the device of the route and checks the account may see
+// it; false when it answered.
+func (h *handlers) deviceFor(w http.ResponseWriter, r *http.Request) (string, bool) {
+	ctx := r.Context()
+	id := r.PathValue("id")
+	dev := h.d.Backend.GetDeviceByID(ctx, id, false)
+	if dev == nil {
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "devices.not_found", nil))
+		return "", false
+	}
+	if allowed, err := h.d.DeviceGroups.UserCanAccessDevice(ctx, kit.User(r), dev); err != nil {
+		h.fail(w, r, err)
+		return "", false
+	} else if !allowed {
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
+		return "", false
+	}
+	return id, true
+}
+
+// upgradeAgent has Wazuh upgrade the device's agent through a
+// connection: to the rollout's version, else the manager's.
+func (h *handlers) upgradeAgent(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	id, ok := h.deviceFor(w, r)
+	if !ok {
+		return
+	}
+	var in struct {
+		ConnectionID string `json:"connection_id"`
+	}
+	if !h.body(w, r, &in) {
+		return
+	}
+	c, err := s.Connection(r.Context(), strings.TrimSpace(in.ConnectionID))
+	if h.refused(w, r, err) {
+		return
+	}
+	view, err := s.UpgradeAgent(r.Context(), core.UpgradeRequest{ConnectionID: c.ID, DeviceID: id, Account: by(r)})
+	if h.agentJobRefused(w, r, err) || h.installRefused(w, r, err) || h.refused(w, r, err) {
+		return
+	}
+	to := ""
+	if view.Upgrade != nil {
+		to = view.Upgrade.ToVersion + ", " + view.Upgrade.State
+	}
+	_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_upgrade_requested",
+		fmt.Sprintf("%s: device %s, agent %s, upgrade to %s", core.Label(c), id, view.AgentID, to))
+	kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
+}
+
+// agentJobRefused answers the refusals of the agent's upgrade and
+// removal; false when err is none of them.
+func (h *handlers) agentJobRefused(w http.ResponseWriter, r *http.Request, err error) bool {
+	switch {
+	case err == nil:
+		return false
+	case errors.Is(err, core.ErrNoManagedAgent):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_not_managed_here", nil), "agent_not_managed")
+	case errors.Is(err, core.ErrAgentNotActive):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_not_connected", nil), "agent_not_connected")
+	case errors.Is(err, core.ErrAgentUpToDate):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_up_to_date", nil), "up_to_date")
+	case errors.Is(err, core.ErrUpgradeBusy):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_upgrade_busy", nil), "busy")
+	default:
+		return false
+	}
+	return true
 }
 
 // installRefused answers the refusals of InstallAgent; false when err is

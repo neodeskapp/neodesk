@@ -40,6 +40,8 @@ type fakeAgents struct {
 	info *Info
 	// reg is what the registration calls did (agent_rollout_test.go)
 	reg fakeRegistry
+	// up is the upgrade module (upgrades_test.go)
+	up fakeUpgrades
 }
 
 func newFakeAgents(agents ...Agent) *fakeAgents {

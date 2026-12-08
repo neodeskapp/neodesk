@@ -1,0 +1,17 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [
+    {
+     "name": "default"
+    }
+   ],
+   "total_affected_items": 1,
+   "total_failed_items": 0,
+   "failed_items": []
+  },
+  "message": "All selected groups information was returned",
+  "error": 0
+ }
+}

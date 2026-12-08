@@ -91,6 +91,26 @@ func TestRolloutRoutes(t *testing.T) {
 		t.Errorf("device %+v", device)
 	}
 
+	// Upgrading a device's agent: device.security_view and
+	// org.manage_devices, and only an agent NeoDesk manages (this one was
+	// linked by a person)
+	upgrade := "/api/devices/123456789/wazuh/agent/upgrade"
+	if res := w.As("operator").Do("POST", upgrade, `{"connection_id":"`+id+`"}`); res.Status != http.StatusForbidden {
+		t.Errorf("operator upgrade: %d", res.Status)
+	}
+	if res := global.Do("POST", upgrade, `{"connection_id":"`+id+`"}`); res.Status != http.StatusForbidden {
+		t.Errorf("upgrade without org.manage_devices: %d", res.Status)
+	}
+	if res := admin.Do("POST", upgrade, `{"connection_id":"wzc_none"}`); res.Status != http.StatusNotFound {
+		t.Errorf("unknown connection: %d %s", res.Status, res.Body)
+	}
+	if res := admin.Do("POST", upgrade, `{"connection_id":"`+id+`"}`); res.Status != http.StatusConflict || !strings.Contains(res.Body, `"agent_not_managed"`) {
+		t.Errorf("an agent NeoDesk doesn't manage: %d %s", res.Status, res.Body)
+	}
+	if got := auditActions(w, "wazuh_agent_upgrade"); len(got) != 0 {
+		t.Errorf("a refused upgrade wrote %q", got)
+	}
+
 	// A connection without the agent sync can't roll out
 	var other view
 	data(t, admin.Do("POST", base, `{"name":"Other","api_url":"https://wazuh.example.org:55000"}`), &other)

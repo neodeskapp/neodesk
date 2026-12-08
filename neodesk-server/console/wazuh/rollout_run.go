@@ -58,6 +58,8 @@ type rolloutFacts struct {
 	Track    rolloutTrack
 	// Saved is the device's row of the last run, nil for none
 	Saved *savedDevice
+	// Upgrade is the last upgrade of the linked agent, nil for none
+	Upgrade *upgradeRow
 }
 
 // verdict is a device's state in the rollout and what the run does.
@@ -110,10 +112,12 @@ var notQueueable = map[string]bool{"client_cant_install": true, "no_package": tr
 func queueFailureCounts(code string) bool { return failureCounts(code) && !notQueueable[code] }
 
 // judgeDevice is a device's verdict: its state from the facts, and the job it
-// needs when it differs from what the rollout wants. want is the agent
-// version the rollout wants (versionNum), now the run's time, since when
-// the rollout runs (switched on or resumed).
-func judgeDevice(f rolloutFacts, want, now, since int64) verdict {
+// needs when it differs from what the rollout wants: ensure (install or
+// put right) or upgrade (through Wazuh's upgrade module, the ensure job
+// when that didn't bring the version). want is the agent version the
+// rollout wants, now the run's time, since when the rollout runs
+// (switched on or resumed).
+func judgeDevice(f rolloutFacts, want Version, now, since int64) verdict {
 	v := verdict{DeviceID: f.ID, OrgID: f.OrgID, Track: f.Track, saved: f.Saved}
 	j, a := f.Job, f.Agent
 	// A device whose last job failed in a way the stop counts is retried:
@@ -172,11 +176,35 @@ func judgeDevice(f rolloutFacts, want, now, since int64) verdict {
 			v.State = AgentUnmanaged
 			return v
 		}
+		u := f.Upgrade
+		if u != nil && u.open() {
+			v.State, v.Reason = AgentInstalling, "upgrade"
+			return v
+		}
 		switch a.Status {
 		case "active":
 			v.State = AgentConnected
-			if want > 0 && a.VersionNum > 0 && a.VersionNum < want {
+			if wantNum := versionNum(want); wantNum > 0 && a.VersionNum > 0 && a.VersionNum < wantNum {
 				v.State = AgentOutdated
+				mine := u != nil && u.ToVersion == want.String()
+				switch {
+				case mine && u.State == UpgradeUpdated && now-u.UpdatedMS < upgradeSettle.Milliseconds():
+					// Done in Wazuh: the next sync reads the new version
+					v.State, v.Reason = AgentInstalling, "upgrade"
+				case mine && u.Tries < upgradeTries:
+					// Wazuh's upgrade failed once: ask once more, a run
+					// later
+					v.Reason = u.Code
+					needs("upgrade")
+				case mine:
+					// Wazuh's upgrade didn't bring the version: the job
+					// installs its package over the agent
+					v.Reason = u.Code
+					needs("ensure")
+				default:
+					needs("upgrade")
+				}
+				return v
 			}
 			v.Track.Attempts, v.Track.NextTryMS = 0, 0
 			return v
@@ -297,6 +325,7 @@ func (s *Service) RunRollouts(ctx context.Context) {
 	defer t.Stop()
 	for {
 		if s.o.RolloutLease == nil || s.o.RolloutLease() {
+			s.FollowUpgrades(ctx)
 			s.RolloutsDue(ctx)
 		}
 		select {
@@ -422,13 +451,16 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 		}
 		want = pinned
 	}
+	if !dry {
+		_ = s.followUpgrades(ctx, c)
+	}
 	facts, err := s.rolloutFacts(ctx, c, r, allowed)
 	if err != nil {
 		return nil, err
 	}
 	verdicts := make([]verdict, 0, len(facts))
 	for _, f := range facts {
-		verdicts = append(verdicts, judgeDevice(f, versionNum(want), now, int64(r.StartedAt)))
+		verdicts = append(verdicts, judgeDevice(f, want, now, int64(r.StartedAt)))
 	}
 	// The stop judges the devices' first results; a stopped rollout keeps
 	// what this run judged and queues nothing
@@ -467,7 +499,11 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 			s.endJob(ctx, c.ID, j.DeviceID, j.Ref, "left_scope", "The device left the rollout's scope.")
 		}
 	}
-	plan.Running = len(open) - len(plan.Ended)
+	upgrading, err := loadUpgrades(ctx, s.o.DB, `connection_id = ? AND state IN (?, ?)`, c.ID, UpgradeQueued, UpgradeRunning)
+	if err != nil {
+		return nil, err
+	}
+	plan.Running = len(open) - len(plan.Ended) + len(upgrading)
 	plan.Slots = max(RolloutParallel-plan.Running, 0)
 	// Who gets a slot: the devices with fewest failures first, then by id
 	order := make([]int, 0, len(verdicts))
@@ -498,11 +534,51 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 		}
 	}
 	plan.Wave = r.wave
+	// Upgrades go to Wazuh in batches
+	var targets []upgradeTarget
+	byDevice := map[string]rolloutFacts{}
+	for _, f := range facts {
+		byDevice[f.ID] = f
+	}
+	for _, i := range order {
+		v := &verdicts[i]
+		if v.Action != "upgrade" {
+			continue
+		}
+		plan.QueueCount++
+		if len(plan.Queue) < maxPlanList {
+			plan.Queue = append(plan.Queue, PlannedJob{DeviceID: v.DeviceID, Action: v.Action, State: v.State, Reason: v.Reason})
+		}
+		targets = append(targets, upgradeTarget{agent: byDevice[v.DeviceID].Agent, device: v.DeviceID, orgID: v.OrgID})
+	}
+	if !dry && len(targets) > 0 {
+		failed, err := s.upgradeAgents(ctx, c, cl, want, targets, "", r.wave)
+		for _, i := range order {
+			v := &verdicts[i]
+			if v.Action != "upgrade" {
+				continue
+			}
+			code, refused := failed[v.AgentID]
+			switch {
+			case err != nil && !refused:
+				v.Reason = "wazuh_failed"
+			case refused:
+				v.State, v.Reason = AgentFailed, code
+			default:
+				v.State, v.Reason = AgentInstalling, "upgrade"
+			}
+			for q := range plan.Queue {
+				if plan.Queue[q].DeviceID == v.DeviceID && refused {
+					plan.Queue[q].Code = code
+				}
+			}
+		}
+	}
 	groups := s.rolloutGroups(ctx, cl, r, dry)
 	installed := false
 	for _, i := range order {
 		v := &verdicts[i]
-		if v.Action == "" {
+		if v.Action != "ensure" {
 			continue
 		}
 		job := PlannedJob{DeviceID: v.DeviceID, Action: v.Action, State: v.State, Reason: v.Reason}
@@ -797,11 +873,24 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 	if err != nil {
 		return nil, err
 	}
+	upgrades, err := loadUpgrades(ctx, s.o.DB, `connection_id = ?`, c.ID)
+	if err != nil {
+		return nil, err
+	}
+	byAgent := map[string]*upgradeRow{}
+	for _, u := range upgrades {
+		byAgent[u.AgentID] = u
+	}
 	for i := range facts {
 		f := &facts[i]
 		f.Job, f.Agent = jobs[f.ID], agents[f.ID]
 		if d, ok := saved[f.ID]; ok {
 			f.Saved, f.Track = d, d.Track
+		}
+		if f.Agent != nil {
+			if u := byAgent[f.Agent.AgentID]; u != nil && u.RegisteredMS == f.Agent.RegisteredMS {
+				f.Upgrade = u
+			}
 		}
 		if rep, ok := reports[f.ID]; ok {
 			f.Report, f.ReportMS = &rep.r, rep.at

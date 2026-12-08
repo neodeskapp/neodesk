@@ -1,0 +1,23 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [],
+   "total_affected_items": 0,
+   "total_failed_items": 1,
+   "failed_items": [
+    {
+     "error": {
+      "code": 1822,
+      "message": "Current agent version is greater or equal"
+     },
+     "id": [
+      "002"
+     ]
+    }
+   ]
+  },
+  "message": "No upgrade task was created",
+  "error": 1
+ }
+}

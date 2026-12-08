@@ -544,4 +544,6 @@ var auditRows = []def{
 	row(733, "wazuh_rollout_changed", Fleet, 5, tChange, "Wazuh agent rollout changed"),
 	row(734, "wazuh_rollout_resumed", Fleet, 5, tChange, "Wazuh agent rollout resumed"),
 	row(735, "wazuh_rollout_stopped", Fleet, 7, tNone, "Wazuh agent rollout stopped after failed installs").anonymous(),
+	row(736, "wazuh_agent_upgrade_requested", Fleet, 5, tChange, "Wazuh agent upgrade requested"),
+	row(737, "wazuh_agent_upgrade_finished", Fleet, 3, tNone, "Wazuh agent upgrade ended").anonymous(),
 }

@@ -1136,6 +1136,122 @@ func (c *v4) CreateAgentGroup(ctx context.Context, group string) error {
 	return err
 }
 
+// UpgradeAgents is PUT /agents/upgrade with the agents and
+// upgrade_version: Wazuh's upgrade module sends each agent the WPK
+// package of that version from Wazuh's repository and answers a task per
+// agent it took. It never upgrades an agent above its manager.
+func (c *v4) UpgradeAgents(ctx context.Context, ids []string, version Version) ([]UpgradeTask, error) {
+	if len(ids) == 0 || len(ids) > MaxUpgradeBatch || version.IsZero() {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "name 1 to 100 agents and a version"}
+	}
+	for _, id := range ids {
+		if !agentIDPattern.MatchString(id) || id == v4ManagerAgent {
+			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one NeoDesk upgrades"}
+		}
+	}
+	q := url.Values{}
+	q.Set("agents_list", strings.Join(ids, ","))
+	q.Set("upgrade_version", version.String())
+	env, err := c.call(ctx, http.MethodPut, "/agents/upgrade", q, nil, true)
+	var re *RequestError
+	if err != nil && !(errors.As(err, &re) && re.Kind == KindFailed && len(re.Failed) > 0) {
+		return nil, err
+	}
+	var d itemsData
+	if json.Unmarshal(env.Data, &d) != nil {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the upgrade tasks can't be read"}
+	}
+	var items []struct {
+		Agent  string `json:"agent"`
+		TaskID int64  `json:"task_id"`
+	}
+	if len(d.Affected) > 0 && json.Unmarshal(d.Affected, &items) != nil {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the upgrade tasks can't be read"}
+	}
+	asked := map[string]bool{}
+	for _, id := range ids {
+		asked[id] = true
+	}
+	out := []UpgradeTask{}
+	for _, it := range items {
+		if asked[it.Agent] {
+			out = append(out, UpgradeTask{AgentID: it.Agent, TaskID: it.TaskID})
+			delete(asked, it.Agent)
+		}
+	}
+	for _, f := range d.failures() {
+		for _, id := range f.IDs {
+			if asked[id] {
+				out = append(out, UpgradeTask{AgentID: id, Refused: max(f.Code, 1)})
+				delete(asked, id)
+			}
+		}
+	}
+	return out, nil
+}
+
+// UpgradeResults is GET /agents/upgrade_result with the agents: the last
+// upgrade task of each, its status mapped to NeoDesk's states.
+func (c *v4) UpgradeResults(ctx context.Context, ids []string) ([]UpgradeResult, error) {
+	if len(ids) == 0 || len(ids) > MaxUpgradeBatch {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "name 1 to 100 agents"}
+	}
+	for _, id := range ids {
+		if !agentIDPattern.MatchString(id) {
+			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one Wazuh gives"}
+		}
+	}
+	q := url.Values{}
+	q.Set("agents_list", strings.Join(ids, ","))
+	env, err := c.call(ctx, http.MethodGet, "/agents/upgrade_result", q, nil, true)
+	var re *RequestError
+	if err != nil && !(errors.As(err, &re) && re.Kind == KindFailed && len(re.Failed) > 0) {
+		return nil, err
+	}
+	var d itemsData
+	if json.Unmarshal(env.Data, &d) != nil {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the upgrade results can't be read"}
+	}
+	var items []struct {
+		Agent  string `json:"agent"`
+		TaskID int64  `json:"task_id"`
+		Status string `json:"status"`
+	}
+	if len(d.Affected) > 0 && json.Unmarshal(d.Affected, &items) != nil {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the upgrade results can't be read"}
+	}
+	out := []UpgradeResult{}
+	for _, it := range items {
+		out = append(out, UpgradeResult{AgentID: it.Agent, TaskID: it.TaskID, State: v4UpgradeState(it.Status)})
+	}
+	for _, f := range d.failures() {
+		for _, id := range f.IDs {
+			out = append(out, UpgradeResult{AgentID: id, State: UpgradeFailed, Missing: max(f.Code, 1)})
+		}
+	}
+	return out, nil
+}
+
+// v4UpgradeState maps the status of Wazuh's upgrade task.
+func v4UpgradeState(status string) string {
+	switch strings.ToLower(strings.TrimSpace(status)) {
+	case "in queue", "pending":
+		return UpgradeQueued
+	case "updating", "in progress":
+		return UpgradeRunning
+	case "updated", "done":
+		return UpgradeUpdated
+	case "timeout":
+		return UpgradeTimedOut
+	case "legacy":
+		return UpgradeUnknown
+	}
+	if strings.HasPrefix(strings.ToLower(status), "legacy") {
+		return UpgradeUnknown
+	}
+	return UpgradeFailed
+}
+
 // Wazuh's error numbers for a group it doesn't have and one it has.
 const (
 	v4GroupMissing = 1710

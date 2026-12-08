@@ -1,0 +1,24 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [],
+   "total_affected_items": 0,
+   "total_failed_items": 1,
+   "failed_items": [
+    {
+     "error": {
+      "code": 1710,
+      "message": "The group does not exist",
+      "remediation": "Please, use `GET /agents/groups` to find all available groups"
+     },
+     "id": [
+      "nope"
+     ]
+    }
+   ]
+  },
+  "message": "No group information was returned",
+  "error": 1
+ }
+}

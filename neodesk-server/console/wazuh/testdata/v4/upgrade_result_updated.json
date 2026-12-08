@@ -1,0 +1,25 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [
+    {
+     "message": "Success",
+     "agent": "002",
+     "task_id": 3,
+     "node": "node01",
+     "module": "upgrade_module",
+     "command": "upgrade",
+     "status": "Updated",
+     "create_time": "2026-12-08T00:45:37Z",
+     "update_time": "2026-12-08T00:46:39Z"
+    }
+   ],
+   "total_affected_items": 1,
+   "total_failed_items": 0,
+   "failed_items": []
+  },
+  "message": "All upgrade tasks were returned",
+  "error": 0
+ }
+}

@@ -110437,6 +110437,162 @@
     "x-command": "neodesk devices wazuh-install"
    }
   },
+  "/api/devices/{id}/wazuh/agent/upgrade": {
+   "post": {
+    "operationId": "wazuhUpgradeAgent",
+    "summary": "Upgrade a device's Wazuh agent through Wazuh",
+    "description": "Asks Wazuh's upgrade module (PUT /agents/upgrade on the connection's API, the master of a cluster) to upgrade the agent NeoDesk manages on the device to the version of the connection's rollout, else the manager's, never above the manager's. Only for an agent NeoDesk registered for the device, that the device reports with the key NeoDesk issued, or that NeoDesk installed there; it must be connected. The task is followed every minute; agent_states[].upgrade of GET /api/devices/{id}/wazuh shows it. An agent Wazuh refused or failed is shown failed; the rollout asks Wazuh once more, then installs the package with the agent job. Writes wazuh_agent_upgrade_requested.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID (see devices list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "The connection",
+        "properties": {
+         "connection_id": {
+          "type": "string",
+          "description": "The Wazuh connection"
+         }
+        },
+        "required": [
+         "connection_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Asked of Wazuh",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "description": "The device and its agent's state on the connection",
+           "properties": {
+            "device_id": {
+             "type": "string",
+             "description": "The device"
+            },
+            "agent_state": {
+             "$ref": "#/components/schemas/WazuhAgentState"
+            }
+           },
+           "required": [
+            "device_id",
+            "agent_state"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is not valid, or the connection's organization no longer exists",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device or connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The connection is off (code connection_off); the device has no agent NeoDesk manages on the connection (code agent_not_managed); the agent is not connected (code agent_not_connected); it has the version wanted already (code up_to_date); Wazuh still works on its last upgrade (code busy)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Wazuh couldn't be asked (code wazuh_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections or fleet tasks are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view and org.manage_devices",
+    "x-command": "neodesk devices wazuh-upgrade"
+   }
+  },
   "/api/devices/{id}/wazuh/alerts": {
    "get": {
     "operationId": "wazuhDeviceAlerts",
@@ -130573,6 +130729,17 @@
        }
       ],
       "description": "The device in the connection's agent rollout as its last run saw it; null when the rollout is off or doesn't select the device"
+     },
+     "upgrade": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhAgentUpgrade"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The linked agent's last upgrade through Wazuh's upgrade module; null for none"
      }
     },
     "required": [
@@ -130589,7 +130756,8 @@
      "requested_at",
      "updated_at",
      "left_in_wazuh",
-     "rollout"
+     "rollout",
+     "upgrade"
     ]
    },
    "WazuhRolloutStop": {
@@ -130946,7 +131114,7 @@
      },
      "action": {
       "type": "string",
-      "description": "The job: ensure (install, or put right)"
+      "description": "The job: ensure (install, or put right with the agent job) or upgrade (through Wazuh's upgrade module)"
      },
      "state": {
       "type": "string",
@@ -131166,6 +131334,69 @@
      "wait",
      "attempts",
      "next_try_at",
+     "updated_at"
+    ]
+   },
+   "WazuhAgentUpgrade": {
+    "type": "object",
+    "description": "An agent's last upgrade through Wazuh's upgrade module",
+    "properties": {
+     "agent_id": {
+      "type": "string",
+      "description": "The agent"
+     },
+     "from_version": {
+      "type": "string",
+      "description": "Its version when the upgrade was asked"
+     },
+     "to_version": {
+      "type": "string",
+      "description": "The version asked for"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "queued",
+       "running",
+       "updated",
+       "failed",
+       "timeout"
+      ],
+      "description": "queued and running: Wazuh works on it; updated: Wazuh says it is done (the next sync reads the version); failed: Wazuh refused it or its task ended in error; timeout: no end after 30 minutes"
+     },
+     "code": {
+      "type": "string",
+      "description": "Why it failed: wazuh_<number> (Wazuh refused it, 1822: the agent is as new already), upgrade_failed, upgrade_timeout, upgrade_replaced (someone else started another upgrade), upgrade_not_taken; empty otherwise"
+     },
+     "requested_by": {
+      "type": "string",
+      "description": "Who asked for it; empty for the rollout"
+     },
+     "requested_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When it was asked (RFC 3339)"
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When its state last changed (RFC 3339)"
+     }
+    },
+    "required": [
+     "agent_id",
+     "from_version",
+     "to_version",
+     "state",
+     "code",
+     "requested_by",
+     "requested_at",
      "updated_at"
     ]
    },

@@ -938,6 +938,7 @@ console-http	POST /api/devices/{id}/terminal/execute	console/routes/devices/rout
 console-http	POST /api/devices/{id}/unban	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/unblock	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/wazuh/agent	console/routes/wazuh/agents.go	device
+console-http	POST /api/devices/{id}/wazuh/agent/upgrade	console/routes/wazuh/agents.go	device
 console-http	POST /api/enrollment/approve/{id}	console/routes/registration/routes.go	credential
 console-http	POST /api/enrollment/clear-rejection/{id}	console/routes/registration/routes.go	credential
 console-http	POST /api/enrollment/reject/{id}	console/routes/registration/routes.go	credential
@@ -2167,3 +2168,4 @@ table	wazuh_removals	console/wazuh/agent_rollout	tenant-resource
 table	wazuh_rollout_devices	console/wazuh/rollout	tenant-resource
 table	wazuh_rollouts	console/wazuh/rollout	tenant-resource
 table	wazuh_syncs	console/wazuh/agents_store	tenant-resource
+table	wazuh_upgrades	console/wazuh/upgrades	tenant-resource
