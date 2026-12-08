@@ -5604,7 +5604,7 @@
     "err_role_limit": "Serwer może mieć najwyżej {count} własnych ról.",
     "err_not_held": "Nie możesz dać roli uprawnienia, którego sam nie masz: {name}.",
     "perm_device_fields_edit": "Edytowanie pól urządzeń",
-    "help_device_fields_edit": "Ustawianie i czyszczenie wartości pól urządzeń, dla jednego lub wielu urządzeń. Z rolą na poziomie serwera albo jako właściciel lub administrator organizacji także definiowanie jej pól.",
+    "help_device_fields_edit": "Ustawianie i czyszczenie wartości pól urządzeń, dla jednego lub wielu urządzeń. Z rolą na poziomie serwera albo z uprawnieniem Zmiana ustawień serwera także definiowanie pól serwera i każdej organizacji.",
     "perm_device_fields_restricted": "Widok pól urządzeń z ograniczeniem",
     "help_device_fields_restricted": "Widzieć pola oznaczone jako ograniczone, na przykład ceny umów lub notatki wewnętrzne, i ich wartości.",
     "perm_device_security_view": "Wyświetlanie danych bezpieczeństwa urządzeń",

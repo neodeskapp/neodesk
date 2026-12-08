@@ -5538,7 +5538,7 @@
     "err_role_limit": "Un serveur peut avoir au plus {count} rôles personnalisés.",
     "err_not_held": "Vous ne pouvez pas donner à un rôle une autorisation que vous n'avez pas : {name}.",
     "perm_device_fields_edit": "Modifier les champs d'appareil",
-    "help_device_fields_edit": "Définir et effacer les valeurs des champs d'appareil, pour un ou plusieurs appareils. Avec un rôle au niveau du serveur, ou en tant que propriétaire ou administrateur d'une organisation, définir aussi ses champs.",
+    "help_device_fields_edit": "Définir et effacer les valeurs des champs d'appareil, pour un ou plusieurs appareils. Avec un rôle au niveau du serveur ou Modifier les paramètres du serveur, définir aussi les champs du serveur et de toutes les organisations.",
     "perm_device_fields_restricted": "Voir les champs d'appareil restreints",
     "help_device_fields_restricted": "Voir les champs marqués comme restreints, comme les prix de contrat ou les notes internes, et leurs valeurs.",
     "perm_device_security_view": "Voir les données de sécurité des appareils",

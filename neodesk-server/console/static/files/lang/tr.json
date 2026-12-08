@@ -7658,7 +7658,7 @@
     "err_role_limit": "Bir sunucuda en fazla {count} özel rol olabilir.",
     "err_not_held": "Bir role sizde olmayan bir izni veremezsiniz: {name}.",
     "perm_device_fields_edit": "Cihaz alanlarını düzenle",
-    "help_device_fields_edit": "Bir veya birçok cihazda cihaz alanlarının değerlerini ayarla ve temizle. Sunucu düzeyinde bir rolle ya da bir kuruluşun sahibi veya yöneticisi olarak alanlarını da tanımla.",
+    "help_device_fields_edit": "Bir veya birçok cihazda cihaz alanlarının değerlerini ayarla ve temizle. Sunucu düzeyinde bir rolle ya da Sunucu ayarlarını değiştirme izniyle sunucunun ve her kuruluşun alanlarını da tanımla.",
     "perm_device_fields_restricted": "Kısıtlı cihaz alanlarını gör",
     "help_device_fields_restricted": "Sözleşme fiyatları veya iç notlar gibi kısıtlı olarak işaretlenmiş alanları ve değerlerini gör.",
     "perm_device_security_view": "Cihazların güvenlik verilerini görme",

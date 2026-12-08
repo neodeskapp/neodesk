@@ -7652,7 +7652,7 @@
     "err_role_limit": "Un servidor puede tener como máximo {count} roles propios.",
     "err_not_held": "No puede dar a un rol un permiso que usted no tiene: {name}.",
     "perm_device_fields_edit": "Editar campos de dispositivo",
-    "help_device_fields_edit": "Establecer y borrar los valores de los campos de dispositivo, en uno o varios dispositivos. Con un rol de nivel de servidor, o como propietario o administrador de una organización, también definir sus campos.",
+    "help_device_fields_edit": "Establecer y borrar los valores de los campos de dispositivo, en uno o varios dispositivos. Con un rol de nivel de servidor o Cambiar los ajustes del servidor, también definir los campos del servidor y de todas las organizaciones.",
     "perm_device_fields_restricted": "Ver campos de dispositivo restringidos",
     "help_device_fields_restricted": "Ver los campos marcados como restringidos, como precios de contrato o notas internas, y sus valores.",
     "perm_device_security_view": "Ver los datos de seguridad de los dispositivos",

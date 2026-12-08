@@ -7658,7 +7658,7 @@
     "err_role_limit": "Server dapat memiliki paling banyak {count} peran khusus.",
     "err_not_held": "Anda tidak dapat memberi peran izin yang tidak Anda miliki: {name}.",
     "perm_device_fields_edit": "Edit kolom perangkat",
-    "help_device_fields_edit": "Mengatur dan mengosongkan nilai kolom perangkat, untuk satu atau banyak perangkat. Dengan peran tingkat server, atau sebagai pemilik atau admin organisasi, juga menentukan kolomnya.",
+    "help_device_fields_edit": "Mengatur dan mengosongkan nilai kolom perangkat, untuk satu atau banyak perangkat. Dengan peran tingkat server atau Mengubah pengaturan server, juga menentukan kolom server dan setiap organisasi.",
     "perm_device_fields_restricted": "Lihat kolom perangkat terbatas",
     "help_device_fields_restricted": "Melihat kolom yang ditandai terbatas, seperti harga kontrak atau catatan internal, beserta nilainya.",
     "perm_device_security_view": "Lihat data keamanan perangkat",

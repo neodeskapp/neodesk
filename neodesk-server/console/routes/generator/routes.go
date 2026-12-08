@@ -91,8 +91,11 @@ func Register(d *kit.Deps) {
 	r.Get("/api/d/{publicId}/page", h.page)
 	r.Get("/api/d/{publicId}/download/{platform}/{arch}/{format}", h.download)
 
-	r.Get("/api/generator/config", h.legacyConfig, d.RequireAuth)
-	r.Post("/api/generator/generate-config", h.generateConfig, d.RequireAuth)
+	// The client configuration, as Manual setup gives it: the accounts that
+	// let computers join
+	join := d.RequireAnyPermission("enrollment.approve", "enrollment.manage")
+	r.Get("/api/generator/config", h.legacyConfig, d.RequireAuth, join)
+	r.Post("/api/generator/generate-config", h.generateConfig, d.RequireAuth, join)
 
 	if d.Config.CompanionBuildWorker {
 		d.Jobs.Add("client build worker", h.runWorker)

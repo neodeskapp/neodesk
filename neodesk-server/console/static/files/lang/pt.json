@@ -7652,7 +7652,7 @@
     "err_role_limit": "Um servidor pode ter no máximo {count} funções personalizadas.",
     "err_not_held": "Não pode dar a uma função uma permissão que você não tem: {name}.",
     "perm_device_fields_edit": "Editar campos de dispositivo",
-    "help_device_fields_edit": "Definir e limpar os valores dos campos de dispositivo, em um ou vários dispositivos. Com uma função de nível de servidor, ou como proprietário ou administrador de uma organização, também definir os seus campos.",
+    "help_device_fields_edit": "Definir e limpar os valores dos campos de dispositivo, em um ou vários dispositivos. Com uma função de nível de servidor ou Alterar as definições do servidor, também definir os campos do servidor e de todas as organizações.",
     "perm_device_fields_restricted": "Ver campos de dispositivo restritos",
     "help_device_fields_restricted": "Ver os campos marcados como restritos, como preços de contrato ou notas internas, e os seus valores.",
     "perm_device_security_view": "Ver os dados de segurança dos dispositivos",

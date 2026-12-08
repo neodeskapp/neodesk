@@ -7658,7 +7658,7 @@
     "err_role_limit": "Palvelimella voi olla enintään {count} omaa roolia.",
     "err_not_held": "Et voi antaa roolille oikeutta, jota sinulla ei ole: {name}.",
     "perm_device_fields_edit": "Muokkaa laitekenttiä",
-    "help_device_fields_edit": "Aseta ja tyhjennä laitekenttien arvoja yhdelle tai monelle laitteelle. Palvelintason roolilla tai organisaation omistajana tai ylläpitäjänä myös määritä sen kentät.",
+    "help_device_fields_edit": "Aseta ja tyhjennä laitekenttien arvoja yhdelle tai monelle laitteelle. Palvelintason roolilla tai oikeudella Muuttaa palvelimen asetuksia myös määritä palvelimen ja kaikkien organisaatioiden kentät.",
     "perm_device_fields_restricted": "Näe rajoitetut laitekentät",
     "help_device_fields_restricted": "Näe rajoitetuiksi merkityt kentät, kuten sopimushinnat tai sisäiset muistiinpanot, ja niiden arvot.",
     "perm_device_security_view": "Näe laitteiden tietoturvatiedot",

@@ -11,13 +11,13 @@ import "strings"
 type navRule int
 
 const (
-	navAlways            navRule = iota // every signed-in account
-	navPermission                       // one of the page's permissions
-	navAdminRole                        // the four admin roles
-	navRoleOrSuper                      // the page's role, or a super admin
-	navSuperAdmin                       // super admins
-	navPermissionOrAdmin                // one of the page's permissions, or an admin role
-	navAdminPermission                  // an admin role with one of the page's permissions
+	navAlways                  navRule = iota // every signed-in account
+	navPermission                             // one of the page's permissions
+	navAdminRole                              // the four admin roles
+	navRoleOrSuper                            // the page's role, or a super admin
+	navSuperAdmin                             // super admins
+	navPermissionOrAdmin                      // one of the page's permissions, or an admin role
+	navAdminOrConfigPermission                // an admin role or server.config, with one of the page's permissions
 )
 
 // NavPage is one page of the navigation.
@@ -64,10 +64,10 @@ func withPermissionOrAdminRole(permissions ...string) func(*NavPage) {
 	return func(p *NavPage) { p.rule, p.permissions = navPermissionOrAdmin, permissions }
 }
 
-// withAdminRoleAndPermission lets in the four admin roles that also have
-// one of the permissions.
-func withAdminRoleAndPermission(permissions ...string) func(*NavPage) {
-	return func(p *NavPage) { p.rule, p.permissions = navAdminPermission, permissions }
+// withAdminOrConfigAndPermission lets in the accounts that have one of the
+// permissions and an admin role or server.config.
+func withAdminOrConfigAndPermission(permissions ...string) func(*NavPage) {
+	return func(p *NavPage) { p.rule, p.permissions = navAdminOrConfigPermission, permissions }
 }
 
 func withRole(role string) func(*NavPage) {
@@ -175,9 +175,9 @@ var NavSections = []NavSection{
 		navPage("settings:quicksupport", "quick support feedback form questions survey", "/settings?tab=quicksupport", "settings.tab_quicksupport", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:recordings", "recordings recording storage s3 retention encryption rules", "/settings?tab=recordings", "recordings.title", withPermission("server.config", "recording.manage"), inGroup(groupConsole)),
 		navPage("settings:integrations", "integrations webhooks notification channels slack teams discord ntfy gotify pushover events", "/settings?tab=integrations", "integrations.title", withPermission("server.config"), inGroup(groupConsole)),
-		// Defining the server's fields needs an admin role with
-		// device.fields_edit (routes/devicefields, fillViewer)
-		navPage("settings:device-fields", "device fields custom fields customer contract warranty asset inventory tags", "/settings?tab=device-fields", "customfields.tab_title", withAdminRoleAndPermission("device.fields_edit"), inGroup(groupConsole)),
+		// Defining fields needs device.fields_edit with an admin role or
+		// server.config (routes/devicefields, fillViewer)
+		navPage("settings:device-fields", "device fields custom fields customer contract warranty asset inventory tags", "/settings?tab=device-fields", "customfields.tab_title", withAdminOrConfigAndPermission("device.fields_edit"), inGroup(groupConsole)),
 		navPage("languages", "languages translations i18n", "/languages", "nav.languages", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("cdap-studio", "sdk studio flows widgets", "/cdap-studio", "nav.sdk_studio", withPermission("cdap.command"), inGroup(groupDeveloper)),
 	}},
@@ -235,8 +235,8 @@ func (p NavPage) visible(in NavInput) bool {
 		return p.anyPermission(in)
 	case navPermissionOrAdmin:
 		return IsAdminRole(in.Role) || p.anyPermission(in)
-	case navAdminPermission:
-		return IsAdminRole(in.Role) && p.anyPermission(in)
+	case navAdminOrConfigPermission:
+		return (IsAdminRole(in.Role) || in.Can != nil && in.Can("server.config")) && p.anyPermission(in)
 	case navAdminRole:
 		return IsAdminRole(in.Role)
 	case navRoleOrSuper:

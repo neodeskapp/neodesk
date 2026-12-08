@@ -7700,7 +7700,7 @@
     "err_role_limit": "Server může mít nejvýše {count} vlastních rolí.",
     "err_not_held": "Nemůžete roli dát oprávnění, které sami nemáte: {name}.",
     "perm_device_fields_edit": "Upravovat pole zařízení",
-    "help_device_fields_edit": "Nastavovat a mazat hodnoty polí zařízení, pro jedno nebo více zařízení. S rolí na úrovni serveru nebo jako vlastník či správce organizace také definovat její pole.",
+    "help_device_fields_edit": "Nastavovat a mazat hodnoty polí zařízení, pro jedno nebo více zařízení. S rolí na úrovni serveru nebo s oprávněním Měnit nastavení serveru také definovat pole serveru a všech organizací.",
     "perm_device_fields_restricted": "Vidět omezená pole zařízení",
     "help_device_fields_restricted": "Vidět pole označená jako omezená, například ceny smluv nebo interní poznámky, a jejich hodnoty.",
     "perm_device_security_view": "Zobrazit bezpečnostní data zařízení",

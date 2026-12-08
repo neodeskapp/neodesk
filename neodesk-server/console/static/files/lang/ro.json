@@ -7706,7 +7706,7 @@
     "err_role_limit": "Un server poate avea cel mult {count} roluri proprii.",
     "err_not_held": "Nu puteți da unui rol o permisiune pe care nu o aveți: {name}.",
     "perm_device_fields_edit": "Editare câmpuri de dispozitiv",
-    "help_device_fields_edit": "Setarea și golirea valorilor câmpurilor de dispozitiv, pentru unul sau mai multe dispozitive. Cu un rol la nivel de server, sau ca proprietar ori administrator al unei organizații, și definirea câmpurilor ei.",
+    "help_device_fields_edit": "Setarea și golirea valorilor câmpurilor de dispozitiv, pentru unul sau mai multe dispozitive. Cu un rol la nivel de server sau cu Modificarea setărilor serverului, și definirea câmpurilor serverului și ale fiecărei organizații.",
     "perm_device_fields_restricted": "Vizualizare câmpuri de dispozitiv restricționate",
     "help_device_fields_restricted": "Vezi câmpurile marcate ca restricționate, cum ar fi prețuri de contract sau note interne, și valorile lor.",
     "perm_device_security_view": "Vizualizarea datelor de securitate ale dispozitivelor",

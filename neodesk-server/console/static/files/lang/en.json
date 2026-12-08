@@ -5584,7 +5584,7 @@
         "err_role_limit": "A server can have at most {count} custom roles.",
         "err_not_held": "You can't give a role a permission you don't have: {name}.",
         "perm_device_fields_edit": "Edit device fields",
-        "help_device_fields_edit": "Set and clear the values of device fields, on one device or many. With a server-level role, or as an owner or admin of an organization, also define its fields.",
+        "help_device_fields_edit": "Set and clear the values of device fields, on one device or many. With a server-level role or Change server settings, also define the fields of the server and of every organization.",
         "perm_device_fields_restricted": "See restricted device fields",
         "help_device_fields_restricted": "See the fields marked restricted, such as contract prices or internal notes, and their values.",
         "perm_device_security_view": "See security data of devices",

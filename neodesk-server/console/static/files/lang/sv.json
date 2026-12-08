@@ -7658,7 +7658,7 @@
     "err_role_limit": "En server kan ha högst {count} egna roller.",
     "err_not_held": "Du kan inte ge en roll en behörighet som du inte har själv: {name}.",
     "perm_device_fields_edit": "Redigera enhetsfält",
-    "help_device_fields_edit": "Ange och rensa värden i enhetsfält, för en eller flera enheter. Med en roll på servernivå, eller som ägare eller administratör för en organisation, även definiera dess fält.",
+    "help_device_fields_edit": "Ange och rensa värden i enhetsfält, för en eller flera enheter. Med en roll på servernivå eller Ändra serverinställningar även definiera fälten för servern och för varje organisation.",
     "perm_device_fields_restricted": "Se begränsade enhetsfält",
     "help_device_fields_restricted": "Se fält som är markerade som begränsade, till exempel avtalspriser eller interna anteckningar, och deras värden.",
     "perm_device_security_view": "Se enheters säkerhetsdata",

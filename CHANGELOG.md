@@ -8,11 +8,17 @@
   Security checks, App usage, Reports, Billing, Fleet tasks, IoT devices,
   the Flow builder, Add computers or any Settings tab; it keeps the work
   report after a billed session. The Viewer role loses IoT devices, Add
-  computers and the read-only Settings tabs. Inventory and Network
-  monitoring ask View metrics, the Flow builder Send commands to CDAP
-  devices, Add computers Manage joining or Approve join requests. To give a page back, a
-  super admin ticks its permission for the role under People, Roles and
-  permissions; roles changed there before keep what was set.
+  computers and the read-only Settings tabs. The routes behind each
+  closed page ask the page's check too.
+- Inventory and Network monitoring ask View metrics (Inventory also View
+  devices), the Flow builder Send commands to CDAP devices, Add computers
+  Manage joining or Approve join requests. A super admin gives one of
+  these pages, Users, the Audit log, Reports or Billing back by ticking
+  its permission for the role under People, Roles and permissions.
+- Defining device fields, the server's and every organization's, needs
+  Edit device fields together with a server-level role or Change server
+  settings; organization owners outside those no longer define their
+  organization's fields. Filling in values stays with Edit device fields.
 
 ---
 

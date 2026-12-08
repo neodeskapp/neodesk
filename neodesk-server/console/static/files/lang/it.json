@@ -7652,7 +7652,7 @@
     "err_role_limit": "Un server può avere al massimo {count} ruoli personalizzati.",
     "err_not_held": "Non puoi dare a un ruolo un'autorizzazione che non hai: {name}.",
     "perm_device_fields_edit": "Modificare i campi dispositivo",
-    "help_device_fields_edit": "Impostare e cancellare i valori dei campi dispositivo, su uno o più dispositivi. Con un ruolo a livello di server, o come proprietario o amministratore di un'organizzazione, anche definirne i campi.",
+    "help_device_fields_edit": "Impostare e cancellare i valori dei campi dispositivo, su uno o più dispositivi. Con un ruolo a livello di server o Cambiare le impostazioni del server, anche definire i campi del server e di ogni organizzazione.",
     "perm_device_fields_restricted": "Vedere i campi dispositivo riservati",
     "help_device_fields_restricted": "Vedere i campi contrassegnati come riservati, come prezzi di contratto o note interne, e i loro valori.",
     "perm_device_security_view": "Vedere i dati di sicurezza dei dispositivi",

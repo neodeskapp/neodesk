@@ -57,7 +57,7 @@ func (s *Server) fieldViewer(r *http.Request) *devicefields.Viewer {
 		Edit:       s.roleHolds(role, auth.PermDeviceFieldsEdit),
 		AllOrgs:    auth.IsServerLevel(role),
 	}
-	v.ManageServer = v.AllOrgs
+	v.ManageServer = v.Edit && (v.AllOrgs || s.roleHolds(role, auth.PermServerConfig))
 	fields := s.fields()
 	if fields == nil {
 		return v
@@ -65,7 +65,7 @@ func (s *Server) fieldViewer(r *http.Request) *devicefields.Viewer {
 	user, _ := s.panelCaller(r)
 	if user != nil {
 		v.UserID = user.ID
-		v.Orgs, v.ManagedOrgs = devicefields.Memberships(r.Context(), fields.DB(), user.ID, user.Username)
+		v.Orgs, _ = devicefields.Memberships(r.Context(), fields.DB(), user.ID, user.Username)
 	}
 	return v
 }

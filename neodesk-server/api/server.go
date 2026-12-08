@@ -588,13 +588,16 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("PUT /api/chat/groups/", s.requireAnyPermission([]string{auth.PermChatSupport, auth.PermChatTeam}, s.handleChatUpdateGroup))
 	mux.HandleFunc("DELETE /api/chat/groups/", s.requireAnyPermission([]string{auth.PermChatSupport, auth.PermChatTeam}, s.handleChatDeleteGroup))
 
-	// Organizations — org membership enforced on org-specific routes
+	// Organizations — org membership enforced on org-specific routes; the
+	// reads ask what the console's routes for the same data ask (user.view,
+	// org.manage_users, org.manage_devices, an admin role), an organization
+	// sign-in reads only its organization and the address book
 	mux.HandleFunc("POST /api/org", s.requirePermission(auth.PermOrgCreate, s.handleCreateOrg))
-	mux.HandleFunc("GET /api/org", s.handleListOrgs) // data-scoped in handler
-	mux.HandleFunc("GET /api/org/{id}", s.requireOrgMembership("id", s.handleGetOrg))
+	mux.HandleFunc("GET /api/org", s.orgSignInOr(auth.PermUserView, s.handleListOrgs)) // data-scoped in handler
+	mux.HandleFunc("GET /api/org/{id}", s.orgSignInOr(auth.PermUserView, s.requireOrgMembership("id", s.handleGetOrg)))
 	mux.HandleFunc("PUT /api/org/{id}", s.requirePermission(auth.PermOrgEdit, s.requireOrgMembership("id", s.handleUpdateOrg)))
 	mux.HandleFunc("DELETE /api/org/{id}", s.requirePermission(auth.PermOrgDelete, s.handleDeleteOrg))
-	mux.HandleFunc("GET /api/org/{id}/users", s.requireOrgMembership("id", refuseOrgSignIn(s.handleListOrgUsers)))
+	mux.HandleFunc("GET /api/org/{id}/users", s.requirePermission(auth.PermUserView, s.requirePermission(auth.PermOrgManageUsers, s.requireOrgMembership("id", refuseOrgSignIn(s.handleListOrgUsers)))))
 	mux.HandleFunc("POST /api/org/{id}/users", s.requirePermission(auth.PermOrgManageUsers, s.requireOrgMembership("id", s.handleCreateOrgUser)))
 	mux.HandleFunc("PUT /api/org/{id}/users/{uid}", s.requirePermission(auth.PermOrgManageUsers, s.requireOrgMembership("id", s.handleUpdateOrgUser)))
 	mux.HandleFunc("DELETE /api/org/{id}/users/{uid}", s.requirePermission(auth.PermOrgManageUsers, s.requireOrgMembership("id", s.handleDeleteOrgUser)))
@@ -605,13 +608,13 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("POST /api/org-invitations/lookup", s.requireConsoleCaller(s.handleLookupOrgInvitation))
 	mux.HandleFunc("POST /api/org-invitations/redeem", s.requireConsoleCaller(s.handleRedeemOrgInvitation))
 	mux.HandleFunc("POST /api/org/{id}/devices", s.requirePermission(auth.PermOrgManageDevices, s.requireOrgMembership("id", s.handleAssignOrgDevice)))
-	mux.HandleFunc("GET /api/org/{id}/devices", s.requireOrgMembership("id", refuseOrgSignIn(s.handleListOrgDevices)))
+	mux.HandleFunc("GET /api/org/{id}/devices", s.requirePermission(auth.PermUserView, s.requireOrgMembership("id", refuseOrgSignIn(s.handleListOrgDevices))))
 	mux.HandleFunc("DELETE /api/org/{id}/devices/{did}", s.requirePermission(auth.PermOrgManageDevices, s.requireOrgMembership("id", s.handleUnassignOrgDevice)))
-	mux.HandleFunc("GET /api/org/{id}/settings", s.requireOrgMembership("id", refuseOrgSignIn(s.handleListOrgSettings)))
+	mux.HandleFunc("GET /api/org/{id}/settings", s.requirePermission(auth.PermUserView, s.requireOrgMembership("id", refuseOrgSignIn(s.handleListOrgSettings))))
 	mux.HandleFunc("PUT /api/org/{id}/settings", s.requirePermission(auth.PermOrgEdit, s.requireOrgMembership("id", s.handleSetOrgSetting)))
-	mux.HandleFunc("GET /api/org/{id}/address-book", s.requireOrgMembership("id", s.handleGetOrgAddressBook))
+	mux.HandleFunc("GET /api/org/{id}/address-book", s.orgSignInOr(auth.PermUserView, s.requireOrgMembership("id", s.handleGetOrgAddressBook)))
 	mux.HandleFunc("PUT /api/org/{id}/address-book", s.requirePermission(auth.PermOrgEdit, s.requireOrgMembership("id", s.handleSetOrgAddressBook)))
-	mux.HandleFunc("GET /api/org/{id}/peer-credentials", s.requireOrgMembership("id", refuseOrgSignIn(s.handleListOrgPeerCredentials)))
+	mux.HandleFunc("GET /api/org/{id}/peer-credentials", s.requirePermission(auth.PermOrgManageDevices, s.requireOrgMembership("id", refuseOrgSignIn(s.handleListOrgPeerCredentials))))
 	mux.HandleFunc("PUT /api/org/{id}/peer-credentials/{peerId}", s.requirePermission(auth.PermOrgEdit, s.requireOrgMembership("id", s.handleSetOrgPeerCredential)))
 	mux.HandleFunc("DELETE /api/org/{id}/peer-credentials/{peerId}", s.requirePermission(auth.PermOrgEdit, s.requireOrgMembership("id", s.handleClearOrgPeerCredential)))
 	mux.HandleFunc("GET /api/peers/{id}/connect-password", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.handleGetPeerConnectPassword)))
@@ -623,10 +626,10 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("DELETE /api/org/{id}/members/{userId}", s.requirePermission(auth.PermOrgManageUsers, s.requireOrgMembership("id", s.handleUnlinkUserFromOrg)))
 
 	// Organization Policies (stored as org_settings with policy_ prefix)
-	mux.HandleFunc("GET /api/org/{id}/policy", s.requireOrgMembership("id", refuseOrgSignIn(s.handleGetOrgPolicy)))
+	mux.HandleFunc("GET /api/org/{id}/policy", s.requireAdminRole(s.requireOrgMembership("id", refuseOrgSignIn(s.handleGetOrgPolicy))))
 	mux.HandleFunc("PUT /api/org/{id}/policy/{category}", s.requirePermission(auth.PermOrgEdit, s.requireOrgMembership("id", s.handleSetOrgPolicy)))
-	mux.HandleFunc("GET /api/org/{id}/policy/effective/{deviceId}", s.requireOrgMembership("id", refuseOrgSignIn(s.handleGetEffectivePolicy)))
-	mux.HandleFunc("GET /api/org/{id}/policy/audit", s.requireOrgMembership("id", refuseOrgSignIn(s.handleGetPolicyAudit)))
+	mux.HandleFunc("GET /api/org/{id}/policy/effective/{deviceId}", s.requireAdminRole(s.requireOrgMembership("id", refuseOrgSignIn(s.handleGetEffectivePolicy))))
+	mux.HandleFunc("GET /api/org/{id}/policy/audit", s.requireAdminRole(s.requireOrgMembership("id", refuseOrgSignIn(s.handleGetPolicyAudit))))
 
 	// Audit (audit.view permission required)
 	mux.HandleFunc("GET /api/audit/events", s.requirePermission(auth.PermAuditView, s.handleAuditEvents))
@@ -896,14 +899,14 @@ func (s *Server) routes() *http.ServeMux {
 	// CDAP remote desktop WebSocket (admin only)
 	mux.HandleFunc("GET /api/cdap/devices/{id}/desktop", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPDesktop, "cdap")))))
 
-	// CDAP video stream WebSocket (device.connect)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/video", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPVideo, "cdap")))))
+	// CDAP video stream WebSocket (cdap.command, as the console's proxy asks)
+	mux.HandleFunc("GET /api/cdap/devices/{id}/video", s.requirePermission(auth.PermCDAPCommand, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPVideo, "cdap")))))
 
 	// CDAP file browser WebSocket (admin only)
 	mux.HandleFunc("GET /api/cdap/devices/{id}/files", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPFileBrowser, "cdap")))))
 
-	// CDAP audio stream WebSocket (device.connect)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/audio", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPAudio, "cdap")))))
+	// CDAP audio stream WebSocket (cdap.command, as the console's proxy asks)
+	mux.HandleFunc("GET /api/cdap/devices/{id}/audio", s.requirePermission(auth.PermCDAPCommand, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPAudio, "cdap")))))
 
 	// MeshCentral compatibility REST
 	mux.HandleFunc("GET /api/mesh/server-id", s.requirePermission(auth.PermServerConfig, s.handleMeshServerID))

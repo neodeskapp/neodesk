@@ -7658,7 +7658,7 @@
     "err_role_limit": "En server kan ha høyst {count} egne roller.",
     "err_not_held": "Du kan ikke gi en rolle en tillatelse du ikke har selv: {name}.",
     "perm_device_fields_edit": "Rediger enhetsfelt",
-    "help_device_fields_edit": "Angi og tømme verdier i enhetsfelt, for én eller mange enheter. Med en rolle på servernivå, eller som eier eller administrator av en organisasjon, også definere feltene dens.",
+    "help_device_fields_edit": "Angi og tømme verdier i enhetsfelt, for én eller mange enheter. Med en rolle på servernivå eller Endre serverinnstillinger også definere feltene til serveren og alle organisasjoner.",
     "perm_device_fields_restricted": "Se begrensede enhetsfelt",
     "help_device_fields_restricted": "Se felt som er merket som begrenset, som kontraktspriser eller interne notater, og verdiene deres.",
     "perm_device_security_view": "Se sikkerhetsdata for enheter",

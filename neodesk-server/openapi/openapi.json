@@ -108742,12 +108742,6 @@
             "can_manage_server": {
              "type": "boolean"
             },
-            "managed_orgs": {
-             "type": "array",
-             "items": {
-              "type": "string"
-             }
-            },
             "sees_restricted": {
              "type": "boolean"
             },

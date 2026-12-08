@@ -105,8 +105,10 @@ var RouteRules = []Rule{
 	{Prefix: "/api/nd/api/panel/fleet", Section: "fleet"},
 	{Prefix: "/api/nd/api/panel/scaling", Section: "scaling"},
 	{Prefix: "/api/nd/api/panel/resource-control", Section: "resource-control"},
-	// What the shell and the Settings page read for every account; the
-	// branding writes ask branding.edit themselves.
+	// What Settings › General, Appearance and Branding read, outside the
+	// settings section (server.config): the routes ask server.config or
+	// an admin role, or branding.edit, themselves; the restart notice is
+	// for every account.
 	{Prefix: "/api/settings/info"},
 	{Prefix: "/api/settings/server-info"},
 	{Prefix: "/api/settings/appearance"},

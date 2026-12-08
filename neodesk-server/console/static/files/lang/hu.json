@@ -7658,7 +7658,7 @@
     "err_role_limit": "Egy szerveren legfeljebb {count} saját szerepkör lehet.",
     "err_not_held": "Nem adhat egy szerepkörnek olyan jogosultságot, amellyel Ön nem rendelkezik: {name}.",
     "perm_device_fields_edit": "Eszközmezők szerkesztése",
-    "help_device_fields_edit": "Eszközmezők értékeinek beállítása és törlése egy vagy több eszközön. Szerverszintű szerepkörrel, vagy egy szervezet tulajdonosaként vagy adminjaként a mezőinek meghatározása is.",
+    "help_device_fields_edit": "Eszközmezők értékeinek beállítása és törlése egy vagy több eszközön. Szerverszintű szerepkörrel vagy a Szerverbeállítások módosítása engedéllyel a szerver és minden szervezet mezőinek meghatározása is.",
     "perm_device_fields_restricted": "Korlátozott eszközmezők megtekintése",
     "help_device_fields_restricted": "A korlátozottként megjelölt mezők, például szerződéses árak vagy belső jegyzetek, és értékeik megtekintése.",
     "perm_device_security_view": "Eszközök biztonsági adatainak megtekintése",

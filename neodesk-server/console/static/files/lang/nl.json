@@ -7652,7 +7652,7 @@
     "err_role_limit": "Een server kan hoogstens {count} eigen rollen hebben.",
     "err_not_held": "U kunt een rol geen machtiging geven die u zelf niet hebt: {name}.",
     "perm_device_fields_edit": "Apparaatvelden bewerken",
-    "help_device_fields_edit": "Waarden van apparaatvelden instellen en wissen, voor één of meer apparaten. Met een rol op serverniveau, of als eigenaar of beheerder van een organisatie, ook de velden ervan bepalen.",
+    "help_device_fields_edit": "Waarden van apparaatvelden instellen en wissen, voor één of meer apparaten. Met een rol op serverniveau of Serverinstellingen wijzigen ook de velden van de server en van elke organisatie bepalen.",
     "perm_device_fields_restricted": "Beperkte apparaatvelden zien",
     "help_device_fields_restricted": "De velden zien die als beperkt zijn gemarkeerd, zoals contractprijzen of interne notities, en hun waarden.",
     "perm_device_security_view": "Beveiligingsgegevens van apparaten zien",

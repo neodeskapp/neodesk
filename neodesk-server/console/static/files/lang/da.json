@@ -7658,7 +7658,7 @@
     "err_role_limit": "En server kan højst have {count} egne roller.",
     "err_not_held": "Du kan ikke give en rolle en tilladelse, du ikke selv har: {name}.",
     "perm_device_fields_edit": "Rediger enhedsfelter",
-    "help_device_fields_edit": "Angive og rydde værdier i enhedsfelter, for én eller mange enheder. Med en rolle på serverniveau eller som ejer eller administrator af en organisation også definere dens felter.",
+    "help_device_fields_edit": "Angive og rydde værdier i enhedsfelter, for én eller mange enheder. Med en rolle på serverniveau eller Ændre serverindstillinger også definere serverens felter og alle organisationers felter.",
     "perm_device_fields_restricted": "Se begrænsede enhedsfelter",
     "help_device_fields_restricted": "Se felter markeret som begrænsede, fx kontraktpriser eller interne noter, og deres værdier.",
     "perm_device_security_view": "Se enheders sikkerhedsdata",

@@ -158,8 +158,8 @@ export interface TabWho {
  * (console/access/nav.go): every tab needs server.config, but General,
  * which shows the server information to the admin roles; Appearance and
  * Branding, which branding.edit reads and changes; Recordings, which
- * recording.manage changes; and Device fields, which an admin role with
- * device.fields_edit defines. Technicians and viewers get no tab.
+ * recording.manage changes; and Device fields, which device.fields_edit
+ * defines together with an admin role or server.config. Technicians and viewers get no tab.
  */
 export function tabAllowed(tab: TabId, who: TabWho): boolean {
 	const admin = !!who.admin || !!who.superAdmin;
@@ -173,7 +173,7 @@ export function tabAllowed(tab: TabId, who: TabWho): boolean {
 		case 'recordings':
 			return config || who.can('recording.manage');
 		case 'device-fields':
-			return admin && who.can('device.fields_edit');
+			return (admin || config) && who.can('device.fields_edit');
 	}
 	return config;
 }

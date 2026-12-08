@@ -77,6 +77,17 @@ func (d *Deps) RequireAnyPermission(permissions ...string) Middleware {
 	}
 }
 
+// RequireAnyPermissionOrAdmin is RequireAnyPermission that also lets the
+// four admin roles through (withPermissionOrAdminRole in the menu). The
+// route table keeps the permissions; the admin roles pass besides them.
+func (d *Deps) RequireAnyPermissionOrAdmin(permissions ...string) Middleware {
+	return func(next http.Handler) http.Handler {
+		return &permissionGuard{need: strings.Join(permissions, " or "), Handler: d.guard(next, func(r *http.Request) access.Decision {
+			return Access(r).RequireAnyPermissionOrAdmin(permissions...)
+		})}
+	}
+}
+
 // RequireViewerAuth is RequireAuth for NeoDesk Viewer: people
 // without a session go to /remote/login with the way back, and a
 // permission is checked when one is named ("" for none).

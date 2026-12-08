@@ -7658,7 +7658,7 @@
     "err_role_limit": "Một máy chủ có tối đa {count} vai trò tùy chỉnh.",
     "err_not_held": "Bạn không thể cấp cho vai trò một quyền mà bạn không có: {name}.",
     "perm_device_fields_edit": "Sửa trường thiết bị",
-    "help_device_fields_edit": "Đặt và xóa giá trị của các trường thiết bị, cho một hoặc nhiều thiết bị. Với vai trò cấp máy chủ, hoặc là chủ sở hữu hay quản trị viên của một tổ chức, cũng định nghĩa các trường của tổ chức đó.",
+    "help_device_fields_edit": "Đặt và xóa giá trị của các trường thiết bị, cho một hoặc nhiều thiết bị. Với vai trò cấp máy chủ hoặc quyền Thay đổi cài đặt máy chủ, cũng định nghĩa các trường của máy chủ và của mọi tổ chức.",
     "perm_device_fields_restricted": "Xem các trường thiết bị bị hạn chế",
     "help_device_fields_restricted": "Xem các trường được đánh dấu là hạn chế, như giá hợp đồng hoặc ghi chú nội bộ, và giá trị của chúng.",
     "perm_device_security_view": "Xem dữ liệu bảo mật của thiết bị",

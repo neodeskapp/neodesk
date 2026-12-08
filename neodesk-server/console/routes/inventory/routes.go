@@ -59,7 +59,9 @@ func Register(d *kit.Deps) {
 	r.Post("/inventory", h.upload, device...)
 	r.Post("/telemetry", h.telemetry, device...)
 	r.Get("/inventory/{id}", h.ownReport, device...)
-	r.Get("/", h.list, devicemount.Not, d.RequireAuth, canList)
+	// The list is the Inventory page's, a page of the devices section:
+	// device.view by the section, metrics.view by the route
+	r.Section("devices").Get("/", h.list, devicemount.Not, d.RequireAuth, canList)
 	r.Get("/{id}", h.detail, devicemount.Not, d.RequireAuth, canRead)
 }
 

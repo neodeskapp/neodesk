@@ -7652,7 +7652,7 @@
     "err_role_limit": "Ein Server kann höchstens {count} eigene Rollen haben.",
     "err_not_held": "Du kannst einer Rolle keine Berechtigung geben, die du selbst nicht hast: {name}.",
     "perm_device_fields_edit": "Gerätefelder bearbeiten",
-    "help_device_fields_edit": "Werte von Gerätefeldern setzen und leeren, für ein Gerät oder viele. Mit einer Rolle auf Serverebene oder als Inhaber oder Admin einer Organisation auch deren Felder festlegen.",
+    "help_device_fields_edit": "Werte von Gerätefeldern setzen und leeren, für ein Gerät oder viele. Mit einer Rolle auf Serverebene oder Servereinstellungen ändern auch die Felder des Servers und aller Organisationen festlegen.",
     "perm_device_fields_restricted": "Eingeschränkte Gerätefelder sehen",
     "help_device_fields_restricted": "Felder sehen, die als eingeschränkt markiert sind, etwa Vertragspreise oder interne Notizen, und ihre Werte.",
     "perm_device_security_view": "Sicherheitsdaten von Geräten sehen",

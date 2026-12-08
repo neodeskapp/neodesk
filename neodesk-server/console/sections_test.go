@@ -62,7 +62,7 @@ func TestRoutesThatDeclareTheirSection(t *testing.T) {
 		"GET /api/chat/summary -> no section",
 		"GET /api/chat/team -> team-chat",
 		"GET /api/chat/team/teams -> team-chat",
-		"GET /api/panel/user-groups -> folders",
+		"GET /api/panel/user-groups -> no section",
 		"GET /api/users/{id}/avatar -> no section",
 		"GET /scim/v2/Groups -> users",
 		"GET /scim/v2/Groups/{id} -> users",

@@ -5517,7 +5517,7 @@
     "err_role_limit": "一台服务器最多可有 {count} 个自定义角色。",
     "err_not_held": "您不能给角色一个您自己没有的权限：{name}。",
     "perm_device_fields_edit": "编辑设备字段",
-    "help_device_fields_edit": "为一台或多台设备设置和清除设备字段的值。拥有服务器级角色，或作为组织的所有者或管理员时，还可定义其字段。",
+    "help_device_fields_edit": "为一台或多台设备设置和清除设备字段的值。拥有服务器级角色或“更改服务器设置”权限时，还可定义服务器和每个组织的字段。",
     "perm_device_fields_restricted": "查看受限设备字段",
     "help_device_fields_restricted": "查看标记为受限的字段（如合同价格或内部备注）及其值。",
     "perm_device_security_view": "查看设备的安全数据",
