@@ -894,6 +894,14 @@
       },
       {
        "count": 0,
+       "name": "wazuh_rollout_devices"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_rollouts"
+      },
+      {
+       "count": 0,
        "name": "wazuh_syncs"
       }
      ],
