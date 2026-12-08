@@ -551,3 +551,65 @@ func TestDeletingADeviceRemovesItsAgentsWhenTheRolloutSaysSo(t *testing.T) {
 		}
 	})
 }
+
+// A device held by two organizations: joining the second ends nothing
+// of the first's connection; leaving the second ends only the second's.
+func TestADeviceOfTwoOrganizationsKeepsEachOnesLinks(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
+		if len(suffix) > 20 {
+			suffix = suffix[len(suffix)-20:]
+		}
+		d, orgA, orgB := "wt1"+suffix, "wta"+suffix, "wtb"+suffix
+		connA, connB := "wzc_ta"+suffix, "wzc_tb"+suffix
+		for _, q := range []string{
+			`CREATE TABLE IF NOT EXISTS wazuh_connections (id TEXT PRIMARY KEY, org_id TEXT)`,
+			`CREATE TABLE IF NOT EXISTS wazuh_agents (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, org_id TEXT,
+				device_id TEXT NOT NULL DEFAULT '', link_kind TEXT NOT NULL DEFAULT '', linked_ms BIGINT NOT NULL DEFAULT 0,
+				linked_by TEXT NOT NULL DEFAULT '', registered_device_id TEXT NOT NULL DEFAULT '', reported_device_id TEXT NOT NULL DEFAULT '',
+				label_device_id TEXT NOT NULL DEFAULT '', rev BIGINT NOT NULL DEFAULT 1, first_seen_ms BIGINT NOT NULL DEFAULT 0,
+				last_seen_ms BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (connection_id, agent_id))`,
+		} {
+			wazuhExec(t, database, q)
+		}
+		for _, o := range []string{orgA, orgB} {
+			if err := database.CreateOrganization(&Organization{ID: o, Name: o, Slug: o, Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := database.UpsertPeer(&Peer{ID: d, UUID: "u" + d}); err != nil {
+			t.Fatal(err)
+		}
+		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: orgA, DeviceID: d}); err != nil {
+			t.Fatal(err)
+		}
+		wazuhExec(t, database, `INSERT INTO wazuh_connections (id, org_id) VALUES ($1, $2), ($3, $4)`, connA, orgA, connB, orgB)
+		wazuhExec(t, database, `INSERT INTO wazuh_agents (connection_id, agent_id, org_id, device_id, link_kind) VALUES
+			($1, '001', $2, $3, 'registered'), ($4, '001', $5, $3, 'registered')`, connA, orgA, d, connB, orgB)
+		t.Cleanup(func() {
+			wazuhExec(t, database, `DELETE FROM wazuh_agents WHERE connection_id IN ($1, $2)`, connA, connB)
+			wazuhExec(t, database, `DELETE FROM wazuh_connections WHERE id IN ($1, $2)`, connA, connB)
+		})
+		linked := func(conn string) string {
+			return wazuhRow(t, database, `SELECT device_id FROM wazuh_agents WHERE connection_id = $1`, conn)
+		}
+		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: orgB, DeviceID: d}); err != nil {
+			t.Fatal(err)
+		}
+		if linked(connA) != d || linked(connB) != d {
+			t.Fatalf("joining a second organization ended links: %q %q", linked(connA), linked(connB))
+		}
+		if err := database.UnassignDeviceFromOrg(orgB, d); err != nil {
+			t.Fatal(err)
+		}
+		if linked(connA) != d || linked(connB) != "" {
+			t.Errorf("leaving the second organization: first %q, second %q", linked(connA), linked(connB))
+		}
+		if err := database.UnassignDeviceFromOrg(orgA, d); err != nil {
+			t.Fatal(err)
+		}
+		if linked(connA) != "" {
+			t.Errorf("leaving the last organization kept the link %q", linked(connA))
+		}
+	})
+}

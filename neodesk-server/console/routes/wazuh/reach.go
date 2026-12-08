@@ -19,7 +19,17 @@ package wazuh
 // A connection of the server is the platform's: only a server-wide
 // account sees or uses it. A connection of an organization is seen and
 // used by the accounts that reach the organization. A connection the
-// account may not see answers 404, as one that is not there.
+// account may not see answers 404, as one that isn't there.
+//
+// A device may be in several organizations and is held to each of them:
+// it is the account's when one of its organizations is. On a device, an
+// account reads a row of a connection it may see, and, on its own device,
+// a row of a connection of the server; never a row of another
+// organization's connection.
+//
+// A read that fails (the account's memberships, a device's
+// organizations) refuses the request: it never counts as "in no
+// organization".
 //
 // When the tenant authorizer serves console sessions, Allow's body
 // becomes a call of tenant.Authorizer.Within with the same request; no
@@ -30,7 +40,6 @@ import (
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
@@ -58,49 +67,85 @@ type Request struct {
 	OrgID string
 	// Permission is the one the route needs.
 	Permission string
-	// DeviceID, when set, must be a device of OrgID.
+	// DeviceID, when set, must be a device of OrgID (one of its
+	// organizations; with OrgID "", a device of none).
 	DeviceID string
 }
 
-// ReachOf reads what the request's account may reach.
-func ReachOf(d *kit.Deps, r *http.Request) *Reach {
+// ReachOf reads what the request's account may reach; an error when its
+// memberships can't be read.
+func ReachOf(d *kit.Deps, r *http.Request) (*Reach, error) {
 	x := &Reach{d: d, user: kit.User(r), has: func(p string) bool { return kit.HasPermission(r, p) }}
 	if x.user == nil {
-		return x
+		return x, nil
 	}
 	x.all = auth.IsServerLevel(x.user.Role) && kit.RoleTrusted(r)
-	if !x.all && d.Store != nil {
-		x.orgs, _ = devicefields.Memberships(r.Context(), d.Store, x.user.ID, x.user.Username)
+	if !x.all && d.Wazuh != nil {
+		orgs, err := d.Wazuh.MembershipsOf(r.Context(), x.user.ID, x.user.Username)
+		if err != nil {
+			return nil, err
+		}
+		x.orgs = orgs
 	}
-	return x
+	return x, nil
+}
+
+// reach is ReachOf for a route: false when it answered, with an error
+// when the memberships couldn't be read.
+func (h *handlers) reach(w http.ResponseWriter, r *http.Request) (*Reach, bool) {
+	x, err := ReachOf(h.d, r)
+	if err != nil {
+		h.fail(w, r, err)
+		return nil, false
+	}
+	return x, true
 }
 
 // ServerWide reports whether the account acts on the whole server.
 func (x *Reach) ServerWide() bool { return x != nil && x.user != nil && x.all }
 
-// Allow is the one check of every Wazuh route.
-func (x *Reach) Allow(ctx context.Context, req Request) bool {
-	if x == nil || x.user == nil || req.Permission == "" || !x.has(req.Permission) {
-		return false
-	}
+// reaches reports whether the account reaches an organization, "" for the
+// devices of no organization.
+func (x *Reach) reaches(org string) bool {
 	switch {
 	case x.all:
-	case req.Platform:
-		return false
-	case req.OrgID == "":
-		if len(x.orgs) > 0 {
-			return false
-		}
-	case !x.orgs[req.OrgID]:
-		return false
-	}
-	if req.Platform || req.DeviceID == "" {
 		return true
+	case org == "":
+		return len(x.orgs) == 0
+	}
+	return x.orgs[org]
+}
+
+// Allow is the one check of every Wazuh route.
+func (x *Reach) Allow(ctx context.Context, req Request) (bool, error) {
+	if x == nil || x.user == nil || req.Permission == "" || !x.has(req.Permission) {
+		return false, nil
+	}
+	if req.Platform {
+		return x.all, nil
+	}
+	if !x.reaches(req.OrgID) {
+		return false, nil
+	}
+	if req.DeviceID == "" {
+		return true, nil
 	}
 	if x.d.Wazuh == nil {
-		return false
+		return false, nil
 	}
-	return x.d.Wazuh.OrgOfDevice(ctx, req.DeviceID) == req.OrgID
+	orgs, err := x.d.Wazuh.OrgsOfDevice(ctx, req.DeviceID)
+	if err != nil {
+		return false, err
+	}
+	if req.OrgID == "" {
+		return len(orgs) == 0, nil
+	}
+	for _, o := range orgs {
+		if o == req.OrgID {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // Orgs lists the organizations the account reaches, nil for every one.
@@ -129,41 +174,98 @@ func requestOf(c *core.Connection, permission string) Request {
 // Connection reports whether the account may see and use the connection
 // with the permission.
 func (x *Reach) Connection(ctx context.Context, c *core.Connection, permission string) bool {
-	return c != nil && x.Allow(ctx, requestOf(c, permission))
-}
-
-// Device reports whether the device is the account's: of an organization
-// it reaches (of none, for an account in none). What came to the device
-// through any connection whose link holds is then the account's to read.
-func (x *Reach) Device(ctx context.Context, id, permission string) bool {
-	if x.d.Wazuh == nil {
+	if c == nil {
 		return false
 	}
-	return x.Allow(ctx, Request{OrgID: x.d.Wazuh.OrgOfDevice(ctx, id), Permission: permission, DeviceID: id})
+	ok, _ := x.Allow(ctx, requestOf(c, permission))
+	return ok
+}
+
+// Device reports whether the device is the account's: one of its
+// organizations is one the account reaches, or it has none and the
+// account is in none.
+func (x *Reach) Device(ctx context.Context, id, permission string) (bool, error) {
+	if x == nil || x.user == nil || x.d.Wazuh == nil || !x.has(permission) {
+		return false, nil
+	}
+	if x.all {
+		return true, nil
+	}
+	orgs, err := x.d.Wazuh.OrgsOfDevice(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	return x.ownedBy(orgs), nil
+}
+
+// ownedBy reports whether a device of these organizations is the
+// account's.
+func (x *Reach) ownedBy(orgs []string) bool {
+	if len(orgs) == 0 {
+		return x.reaches("")
+	}
+	for _, o := range orgs {
+		if x.reaches(o) {
+			return true
+		}
+	}
+	return false
 }
 
 // devices narrows a set of device ids to the account's: the same rule as
 // Device, read once for the whole set.
-func (x *Reach) devices(ctx context.Context, ids []string, permission string) []string {
+func (x *Reach) devices(ctx context.Context, ids []string, permission string) ([]string, error) {
 	if x.ServerWide() {
-		return ids
+		return ids, nil
 	}
-	if x.d.Wazuh == nil || x.user == nil || !x.has(permission) {
-		return []string{}
+	if x == nil || x.d.Wazuh == nil || x.user == nil || !x.has(permission) {
+		return []string{}, nil
 	}
-	orgs := x.d.Wazuh.OrgsOfDevices(ctx)
+	orgs, err := x.d.Wazuh.OrgsOfDevices(ctx)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]string, 0, len(ids))
 	for _, id := range ids {
-		org := orgs[id]
-		if (org == "" && len(x.orgs) == 0) || (org != "" && x.orgs[org]) {
+		if x.ownedBy(orgs[id]) {
 			out = append(out, id)
 		}
 	}
-	return out
+	return out, nil
 }
 
-// OwnDevices narrows device ids to the account's own (Reach.Device), for
+// readable lists the connections whose rows the account reads on its own
+// devices (nil for every one): those it may see with the permission and
+// every connection of the server. On a device that isn't its own, only
+// those it may see.
+func (x *Reach) readable(ctx context.Context, permission string, ownDevice bool) ([]string, error) {
+	if x.ServerWide() {
+		return nil, nil
+	}
+	all, err := x.d.Wazuh.Connections(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := []string{}
+	for _, c := range all {
+		if x.Connection(ctx, c, permission) || (ownDevice && c.Scope == core.ScopeServer) {
+			out = append(out, c.ID)
+		}
+	}
+	return out, nil
+}
+
+// OwnDevices narrows device ids to the account's own (Reach.Device), and
+// lists the connections whose rows it reads there (nil for every one), for
 // route groups outside this package that show Wazuh data of devices.
-func OwnDevices(d *kit.Deps, r *http.Request, ids []string, permission string) []string {
-	return ReachOf(d, r).devices(r.Context(), ids, permission)
+func OwnDevices(d *kit.Deps, r *http.Request, ids []string, permission string) (own, connections []string, err error) {
+	x, err := ReachOf(d, r)
+	if err != nil {
+		return nil, nil, err
+	}
+	if own, err = x.devices(r.Context(), ids, permission); err != nil {
+		return nil, nil, err
+	}
+	connections, err = x.readable(r.Context(), permission, true)
+	return own, connections, err
 }

@@ -219,7 +219,7 @@ func (pg *PostgresDB) AssignDeviceToOrg(d *OrgDevice) error {
 	// A device that wasn't of this organization before changes
 	// organization: its Wazuh links end (wazuh_links.go)
 	var had int
-	if err := tx.QueryRow(pg.ctx, `SELECT COUNT(*) FROM org_devices WHERE org_id = $1 AND device_id = $2`, d.OrgID, d.DeviceID).Scan(&had); err != nil {
+	if err := tx.QueryRow(pg.ctx, `SELECT COUNT(*) FROM org_devices WHERE device_id = $1`, d.DeviceID).Scan(&had); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(pg.ctx,
@@ -254,7 +254,15 @@ func (pg *PostgresDB) UnassignDeviceFromOrg(orgID, deviceID string) error {
 		return err
 	}
 	if tag.RowsAffected() > 0 {
-		if err := pgWazuh(pg.ctx, tx, wazuhDeviceMoved, deviceID); err != nil {
+		var left int
+		if err := tx.QueryRow(pg.ctx, `SELECT COUNT(*) FROM org_devices WHERE device_id = $1`, deviceID).Scan(&left); err != nil {
+			return err
+		}
+		stmts, args := wazuhDeviceMoved, []any{deviceID}
+		if left > 0 {
+			stmts, args = wazuhDeviceLeftOrg, []any{deviceID, orgID}
+		}
+		if err := pgWazuh(pg.ctx, tx, stmts, args...); err != nil {
 			return err
 		}
 	}

@@ -128,7 +128,12 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	if h.d.Wazuh != nil && kit.HasPermission(r, "device.security_view") {
 		// Only of the account's own devices: a rollout of another
 		// organization's connection is that organization's
-		states, err := h.d.Wazuh.DeviceRolloutStates(ctx, wazuhroutes.OwnDevices(h.d, r, ids, "device.security_view"))
+		own, connections, err := wazuhroutes.OwnDevices(h.d, r, ids, "device.security_view")
+		if err != nil {
+			h.serverError(w, r, "Get devices error:", err)
+			return
+		}
+		states, err := h.d.Wazuh.DeviceRolloutStates(ctx, own, connections)
 		if err != nil {
 			h.serverError(w, r, "Get devices error:", err)
 			return

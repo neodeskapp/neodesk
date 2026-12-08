@@ -455,7 +455,11 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
-	rows := h.deviceRows(r, id, SecurityViewPermission)
+	rows, err := h.deviceRows(r, id, SecurityViewPermission)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
 	keptAgents := agents[:0]
 	for _, a := range agents {
 		if named, ok := rows(a.ConnectionID); ok {
@@ -469,7 +473,7 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 	for _, st := range states {
 		if named, ok := rows(st.ConnectionID); ok {
 			if !named {
-				st.ConnectionName = ""
+				st.ConnectionName, st.ConnectionID = "", ""
 			}
 			keptStates = append(keptStates, st)
 		}
@@ -527,25 +531,35 @@ func (h *handlers) installAgent(w http.ResponseWriter, r *http.Request) {
 
 // deviceRows tells which rows of a device the account reads: a row that
 // came through a connection the account may use, named; and on a device
-// that is the account's (Reach.Device), a row of any connection whose
-// link holds, without the connection's name. ok is false for a row the
-// account doesn't read.
-func (h *handlers) deviceRows(r *http.Request, deviceID, permission string) func(connID string) (named, ok bool) {
+// that is the account's (Reach.Device), a row of a connection of the
+// server whose link holds, without the connection's name or id. A row of
+// another organization's connection is never read, also on a device of
+// several organizations. ok is false for a row the account doesn't read;
+// an error when the device's organizations can't be read.
+func (h *handlers) deviceRows(r *http.Request, deviceID, permission string) (func(connID string) (named, ok bool), error) {
 	ctx := r.Context()
-	x := ReachOf(h.d, r)
-	theirs := x.Device(ctx, deviceID, permission)
+	x, err := ReachOf(h.d, r)
+	if err != nil {
+		return nil, err
+	}
+	theirs, err := x.Device(ctx, deviceID, permission)
+	if err != nil {
+		return nil, err
+	}
 	seen := map[string][2]bool{}
 	return func(connID string) (bool, bool) {
 		if got, done := seen[connID]; done {
 			return got[0], got[1]
 		}
-		named := false
+		named, server := false, false
 		if c, err := h.d.Wazuh.Connection(ctx, connID); err == nil {
 			named = x.Connection(ctx, c, permission)
+			server = c.Scope == core.ScopeServer
 		}
-		seen[connID] = [2]bool{named, named || theirs}
-		return named, named || theirs
-	}
+		ok := named || (theirs && server)
+		seen[connID] = [2]bool{named, ok}
+		return named, ok
+	}, nil
 }
 
 // deviceFor reads the device of the route and checks the account may see

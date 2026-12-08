@@ -275,6 +275,63 @@ func bodyOf(method, path, conn string) string {
 	return "{}"
 }
 
+// routeCases names how the proof checks each Wazuh route of the
+// inventory: a connection's route (404 for another's connection), a
+// device's route (no row of another organization's connection), or a
+// list (checkLists). A route of the inventory missing here fails the
+// proof, whatever it answers.
+var routeCases = map[string]string{
+	"DELETE /api/integrations/wazuh/connections/{id}":                             "connection",
+	"DELETE /api/integrations/wazuh/connections/{id}/agents/{agent}/link":         "connection",
+	"DELETE /api/integrations/wazuh/connections/{id}/fields":                      "connection",
+	"GET /api/devices/{id}/wazuh":                                                 "device",
+	"GET /api/devices/{id}/wazuh/alerts":                                          "device",
+	"GET /api/devices/{id}/wazuh/inventory/{kind}":                                "device",
+	"GET /api/devices/{id}/wazuh/sca/{policy}/checks":                             "device",
+	"GET /api/devices/{id}/wazuh/vulnerabilities":                                 "device",
+	"GET /api/integrations/wazuh/alert-levels":                                    "list",
+	"GET /api/integrations/wazuh/alerts":                                          "list",
+	"GET /api/integrations/wazuh/connections":                                     "list",
+	"GET /api/integrations/wazuh/connections/{id}":                                "connection",
+	"GET /api/integrations/wazuh/connections/{id}/agents":                         "connection",
+	"GET /api/integrations/wazuh/connections/{id}/agents/{agent}":                 "connection",
+	"GET /api/integrations/wazuh/connections/{id}/alert-import":                   "connection",
+	"GET /api/integrations/wazuh/connections/{id}/coverage":                       "connection",
+	"GET /api/integrations/wazuh/connections/{id}/events":                         "connection",
+	"GET /api/integrations/wazuh/connections/{id}/events/deliveries":              "connection",
+	"GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}": "connection",
+	"GET /api/integrations/wazuh/connections/{id}/fields":                         "connection",
+	"GET /api/integrations/wazuh/connections/{id}/pack":                           "connection",
+	"GET /api/integrations/wazuh/connections/{id}/rollout":                        "connection",
+	"GET /api/integrations/wazuh/connections/{id}/rollout/devices":                "connection",
+	"GET /api/integrations/wazuh/connections/{id}/suggestions":                    "connection",
+	"GET /api/integrations/wazuh/most-vulnerable":                                 "list",
+	"GET /api/integrations/wazuh/roles":                                           "list",
+	"PATCH /api/integrations/wazuh/connections/{id}":                              "connection",
+	"PATCH /api/integrations/wazuh/connections/{id}/alert-import":                 "connection",
+	"PATCH /api/integrations/wazuh/connections/{id}/events":                       "connection",
+	"PATCH /api/integrations/wazuh/connections/{id}/rollout":                      "connection",
+	"POST /api/devices/{id}/wazuh/agent":                                          "device",
+	"POST /api/devices/{id}/wazuh/agent/manage":                                   "device",
+	"POST /api/devices/{id}/wazuh/agent/remove":                                   "device",
+	"POST /api/devices/{id}/wazuh/agent/upgrade":                                  "device",
+	"POST /api/integrations/wazuh/connections":                                    "list",
+	"POST /api/integrations/wazuh/connections/{id}/alert-import/poll":             "connection",
+	"POST /api/integrations/wazuh/connections/{id}/events/test":                   "connection",
+	"POST /api/integrations/wazuh/connections/{id}/fields":                        "connection",
+	"POST /api/integrations/wazuh/connections/{id}/pack/install":                  "connection",
+	"POST /api/integrations/wazuh/connections/{id}/pack/uninstall":                "connection",
+	"POST /api/integrations/wazuh/connections/{id}/rollout/dry-run":               "connection",
+	"POST /api/integrations/wazuh/connections/{id}/rollout/resume":                "connection",
+	"POST /api/integrations/wazuh/connections/{id}/sca/read":                      "connection",
+	"POST /api/integrations/wazuh/connections/{id}/setup":                         "connection",
+	"POST /api/integrations/wazuh/connections/{id}/suggestions/confirm":           "connection",
+	"POST /api/integrations/wazuh/connections/{id}/suggestions/reject":            "connection",
+	"POST /api/integrations/wazuh/connections/{id}/sync":                          "connection",
+	"POST /api/integrations/wazuh/connections/{id}/test":                          "connection",
+	"PUT /api/integrations/wazuh/connections/{id}/agents/{agent}/link":            "connection",
+}
+
 // globalRoutes are the routes of no connection and no device; the proof
 // checks what they list.
 var globalRoutes = []string{
@@ -316,7 +373,14 @@ func TestOrganizationsSeeOnlyTheirOwnWazuh(t *testing.T) {
 				return rank(x) - rank(y)
 			})
 			for _, route := range routes {
-				if slices.Contains(globalRoutes, route) {
+				if routeCases[route] == "" {
+					t.Errorf("%s: a Wazuh route without a case in routeCases", route)
+					continue
+				}
+				if routeCases[route] == "list" {
+					if !slices.Contains(globalRoutes, route) {
+						t.Errorf("%s: a list route checkLists doesn't check", route)
+					}
 					continue
 				}
 				method, path := fill(route, o.b, globexDevice, agentB, o.deliveryB)
@@ -516,5 +580,89 @@ func (o *orgWorld) checkLists(t *testing.T) {
 		if c.ID == o.b || c.ID == o.server {
 			t.Errorf("Acme's token lists %s", c.Name)
 		}
+	}
+}
+
+// A device of two organizations is held to each: Globex's device, put
+// into Acme as well, shows Acme's admin nothing of what came through
+// Globex's connection (agent, its state, alerts, rollout state), and a
+// state list through Globex's connection is a connection that isn't
+// there.
+func TestADeviceOfTwoOrganizationsShowsEachOnlyItsOwn(t *testing.T) {
+	o := newOrgWorld(t, false)
+	if _, err := o.w.DB.Exec(context.Background(), `INSERT INTO org_devices (org_id, device_id) VALUES ('acme', ?)`, globexDevice); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/api/devices/" + globexDevice + "/wazuh", "/api/devices/" + globexDevice + "/wazuh/alerts"} {
+		res := o.adminA.Do("GET", path, "")
+		if res.Status != http.StatusOK || strings.Contains(res.Body, o.b) || strings.Contains(res.Body, "globex-pc") || strings.Contains(res.Body, "alert of") {
+			t.Errorf("Acme's admin on a device Globex shares: %s: %d %s", path, res.Status, res.Body)
+		}
+	}
+	if res := o.adminA.Do("GET", "/api/devices/"+globexDevice+"/wazuh/vulnerabilities?connection_id="+o.b, ""); res.Status != http.StatusNotFound {
+		t.Errorf("the device's vulnerabilities through Globex's connection: %d %s", res.Status, res.Body)
+	}
+	var devices struct {
+		Devices []map[string]any `json:"devices"`
+	}
+	data(t, o.adminA.Do("GET", "/api/devices", ""), &devices)
+	for _, d := range devices.Devices {
+		if d["id"] == globexDevice && d["wazuh_rollout_state"] != nil {
+			t.Errorf("Acme's admin sees Globex's rollout state on the shared device: %v", d["wazuh_rollout_state"])
+		}
+	}
+	// Globex's admin still reads its own rows there
+	var device struct {
+		Agents []struct {
+			ConnectionName string `json:"connection_name"`
+		} `json:"agents"`
+	}
+	data(t, o.adminB.Do("GET", "/api/devices/"+globexDevice+"/wazuh", ""), &device)
+	if len(device.Agents) != 1 || device.Agents[0].ConnectionName != "Globex Wazuh" {
+		t.Errorf("Globex's admin on its device: %+v", device.Agents)
+	}
+}
+
+// A read that fails refuses: memberships that can't be read, or a
+// device's organizations that can't be read, end the request with an
+// error and never count as "in no organization".
+func TestAFailedReadRefuses(t *testing.T) {
+	o := newOrgWorld(t, false)
+	if _, err := o.w.DB.Exec(context.Background(), `ALTER TABLE org_devices RENAME COLUMN org_id TO org_moved`); err != nil {
+		t.Fatal(err)
+	}
+	if res := o.adminA.Do("GET", "/api/devices/"+looseDevice+"/wazuh", ""); res.Status != http.StatusInternalServerError || strings.Contains(res.Body, "loose-pc") {
+		t.Errorf("a device whose organizations can't be read: %d %s", res.Status, res.Body)
+	}
+	if _, err := o.w.DB.Exec(context.Background(), `ALTER TABLE org_users RENAME COLUMN org_id TO org_moved`); err != nil {
+		t.Fatal(err)
+	}
+	if res := o.adminA.Do("GET", base, ""); res.Status != http.StatusInternalServerError || strings.Contains(res.Body, o.a) {
+		t.Errorf("memberships that can't be read: %d %s", res.Status, res.Body)
+	}
+}
+
+// An API token that isn't full never acts server-wide, also one of the
+// super admin: it reads no connection, and on an organization's device
+// no row of the server's connection.
+func TestACappedTokenOfTheSuperAdminIsNotServerWide(t *testing.T) {
+	o := newOrgWorld(t, false)
+	capped := apiToken(t, o.w, false, auth.PermDeviceSecurityView, auth.PermDeviceView)
+	for _, path := range []string{base + "/" + o.a, base + "/" + o.server, base} {
+		if res := withToken(o.w, capped, "GET", path, ""); res.Status == http.StatusOK {
+			t.Errorf("a capped token of the super admin reads %s: %s", path, res.Body)
+		}
+	}
+	// The server connection's agent linked to Acme's device
+	if _, err := o.w.DB.Exec(context.Background(), `UPDATE wazuh_agents SET device_id = ?, org_id = 'acme' WHERE connection_id = ? AND agent_id = '005'`, acmeDevice, o.server); err != nil {
+		t.Fatal(err)
+	}
+	res := withToken(o.w, capped, "GET", "/api/devices/"+acmeDevice+"/wazuh", "")
+	if res.Status != http.StatusOK || strings.Contains(res.Body, o.server) || strings.Contains(res.Body, "Acme Wazuh") || strings.Contains(res.Body, `"agent_id":"005"`) {
+		t.Errorf("a capped token of the super admin on Acme's device: %d %s", res.Status, res.Body)
+	}
+	full := apiToken(t, o.w, true)
+	if res := withToken(o.w, full, "GET", base+"/"+o.server, ""); res.Status != http.StatusOK {
+		t.Errorf("a full token of the super admin reads the server's connection: %d", res.Status)
 	}
 }

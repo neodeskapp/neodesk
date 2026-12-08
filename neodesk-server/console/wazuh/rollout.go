@@ -751,10 +751,17 @@ func (s *Service) RolloutDevices(ctx context.Context, connID, state string, offs
 // DeviceRolloutStates are a device's states in the rollouts that select
 // it, by connection, as their last runs saw them (the devices list's
 // filter).
-func (s *Service) DeviceRolloutStates(ctx context.Context, ids []string) (map[string]string, error) {
+//
+// connections, when not nil, are the only rollouts' connections that
+// count: the ones whose rows the account reads.
+func (s *Service) DeviceRolloutStates(ctx context.Context, ids []string, connections []string) (map[string]string, error) {
 	out := map[string]string{}
+	read := map[string]bool{}
+	for _, id := range connections {
+		read[id] = true
+	}
 	err := inSets(ids, func(marks string, args []any) error {
-		rows, err := s.o.DB.Query(ctx, `SELECT d.device_id, d.state FROM wazuh_rollout_devices d
+		rows, err := s.o.DB.Query(ctx, `SELECT d.device_id, d.state, d.connection_id FROM wazuh_rollout_devices d
 			JOIN wazuh_rollouts r ON r.connection_id = d.connection_id WHERE r.state <> ? AND d.device_id IN (`+marks+`)`,
 			append([]any{RolloutOff}, args...)...)
 		if err != nil {
@@ -762,9 +769,12 @@ func (s *Service) DeviceRolloutStates(ctx context.Context, ids []string) (map[st
 		}
 		defer rows.Close()
 		for rows.Next() {
-			var id, st string
-			if err := rows.Scan(&id, &st); err != nil {
+			var id, st, conn string
+			if err := rows.Scan(&id, &st, &conn); err != nil {
 				return err
+			}
+			if connections != nil && !read[conn] {
+				continue
 			}
 			// A device several rollouts select shows the state that needs
 			// the most attention

@@ -152,8 +152,14 @@ func scopeKey(devices []string, limited bool) string {
 // connection, by level band, in the database: of every device when
 // limited is false, else of the devices named. A scope's counts are kept
 // for a minute.
-func (s *Service) AlertLevels(ctx context.Context, devices []string, limited bool) (*AlertLevels, error) {
+//
+// connections, when not nil, are the only connections whose alerts count:
+// the ones the account reads (none counts nothing).
+func (s *Service) AlertLevels(ctx context.Context, devices []string, limited bool, connections []string) (*AlertLevels, error) {
 	key, now := scopeKey(devices, limited), s.o.Now()
+	if connections != nil {
+		key += "|" + scopeKey(connections, true)
+	}
 	c := &s.levels
 	c.mu.Lock()
 	if hit, ok := c.byID[key]; ok && now.Sub(hit.at) < levelsCacheFor && !now.Before(hit.at) {
@@ -162,7 +168,7 @@ func (s *Service) AlertLevels(ctx context.Context, devices []string, limited boo
 		return &out, nil
 	}
 	c.mu.Unlock()
-	out, err := s.countAlertLevels(ctx, devices, limited)
+	out, err := s.countAlertLevels(ctx, devices, limited, connections)
 	if err != nil {
 		return nil, err
 	}
@@ -175,10 +181,20 @@ func (s *Service) AlertLevels(ctx context.Context, devices []string, limited boo
 	return out, nil
 }
 
-func (s *Service) countAlertLevels(ctx context.Context, devices []string, limited bool) (*AlertLevels, error) {
+func (s *Service) countAlertLevels(ctx context.Context, devices []string, limited bool, connections []string) (*AlertLevels, error) {
 	out := &AlertLevels{}
+	connCond, connArgs := "1 = 1", []any(nil)
+	if connections != nil {
+		if len(connections) == 0 {
+			return out, nil
+		}
+		connCond = `a.connection_id IN (?` + strings.Repeat(", ?", len(connections)-1) + `)`
+		for _, id := range connections {
+			connArgs = append(connArgs, id)
+		}
+	}
 	if !limited {
-		return out, s.alertLevelsWhere(ctx, out, "")
+		return out, s.alertLevelsWhere(ctx, out, connCond, connArgs...)
 	}
 	for start := 0; start < len(devices); start += levelChunk {
 		part := devices[start:min(start+levelChunk, len(devices))]
@@ -186,7 +202,7 @@ func (s *Service) countAlertLevels(ctx context.Context, devices []string, limite
 		for i, id := range part {
 			args[i] = id
 		}
-		if err := s.alertLevelsWhere(ctx, out, `a.device_id IN (?`+strings.Repeat(", ?", len(part)-1)+`)`, args...); err != nil {
+		if err := s.alertLevelsWhere(ctx, out, connCond+` AND a.device_id IN (?`+strings.Repeat(", ?", len(part)-1)+`)`, append(append([]any(nil), connArgs...), args...)...); err != nil {
 			return nil, err
 		}
 	}

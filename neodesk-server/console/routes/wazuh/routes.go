@@ -115,7 +115,10 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	x := ReachOf(h.d, r)
+	x, ok := h.reach(w, r)
+	if !ok {
+		return
+	}
 	if orgs := x.Orgs(); orgs != nil {
 		kept := scopes[:0]
 		for _, o := range scopes {
@@ -184,19 +187,25 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 // account that reaches it. An organization the account doesn't reach is
 // refused as one that isn't there.
 func (h *handlers) mayCreate(w http.ResponseWriter, r *http.Request, in core.Input) bool {
-	x := ReachOf(h.d, r)
+	x, ok := h.reach(w, r)
+	if !ok {
+		return false
+	}
 	if in.Scope == nil || strings.TrimSpace(*in.Scope) != core.ScopeOrganization {
-		if x.Allow(r.Context(), Request{Platform: true, Permission: Permission}) {
+		if ok, _ := x.Allow(r.Context(), Request{Platform: true, Permission: Permission}); ok {
 			return true
 		}
-		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
+		kit.FailCode(w, r, http.StatusForbidden, "Only an account that manages the whole server makes a connection of the server.", "server_scope_server_only")
 		return false
 	}
 	org := ""
 	if in.OrgID != nil {
 		org = strings.TrimSpace(*in.OrgID)
 	}
-	if org != "" && x.Allow(r.Context(), Request{OrgID: org, Permission: Permission}) {
+	if ok, err := x.Allow(r.Context(), Request{OrgID: org, Permission: Permission}); err != nil {
+		h.fail(w, r, err)
+		return false
+	} else if org != "" && ok {
 		return true
 	}
 	h.refused(w, r, &core.InvalidError{Field: "org_id", Message: "Pick an organization that exists."})
@@ -216,8 +225,12 @@ func (h *handlers) connectionWith(w http.ResponseWriter, r *http.Request, id, pe
 	if !ok {
 		return nil, nil, false
 	}
+	x, ok := h.reach(w, r)
+	if !ok {
+		return nil, nil, false
+	}
 	c, err := s.Connection(r.Context(), id)
-	if err == nil && !ReachOf(h.d, r).Connection(r.Context(), c, permission) {
+	if err == nil && !x.Connection(r.Context(), c, permission) {
 		err = core.ErrNotFound
 	}
 	if h.refused(w, r, err) {

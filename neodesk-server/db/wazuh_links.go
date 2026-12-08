@@ -181,6 +181,25 @@ var wazuhOrgDevicesMoved = append([]string{
 	`UPDATE wazuh_alerts SET org_id = NULL WHERE ` + wazuhServerAlerts + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 }, wazuhJobsEnd("device_moved", `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`)...)
 
+// wazuhLeftOrgConn selects the rows of a device ($1) that came through a
+// connection of one organization ($2).
+const wazuhLeftOrgConn = `device_id = $1 AND connection_id IN (SELECT id FROM wazuh_connections WHERE org_id = $2)`
+
+// wazuhDeviceLeftOrg are the statements for a device that leaves one
+// organization ($2) and stays in another: only what came through that
+// organization's connections ends (links, state, kept values, open
+// suggestions, alerts, its install). The other organizations' rows and
+// the server connections' stay: a device of several organizations is
+// held to each of them.
+var wazuhDeviceLeftOrg = append([]string{
+	wazuhEndLinks + wazuhLeftOrgConn,
+	`DELETE FROM wazuh_device_state WHERE ` + wazuhLeftOrgConn,
+	`DELETE FROM device_field_values WHERE device_id = $1 AND field_id IN (SELECT id FROM device_field_defs
+		WHERE kept_by IN (SELECT 'wazuh:' || id FROM wazuh_connections WHERE org_id = $2))`,
+	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND ` + wazuhLeftOrgConn,
+	`DELETE FROM wazuh_alerts WHERE ` + wazuhLeftOrgConn,
+}, wazuhJobsEnd("device_moved", wazuhLeftOrgConn)...)
+
 // sqliteWazuh runs statements in a SQLite transaction; a missing table
 // is no error.
 func sqliteWazuh(tx *sql.Tx, stmts []string, args ...any) error {

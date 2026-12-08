@@ -551,8 +551,10 @@ func (s *Server) handleAssignOrgDevice(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[org] GetPeerIDState error: %v", err)
 		http.Error(w, `{"error":"internal"}`, http.StatusInternalServerError)
 		return
-	} else if state != db.PeerIDActive {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "device not found: no device has this ID on the server"})
+	} else if state != db.PeerIDActive || !s.mayPlaceDevice(w, r, body.DeviceID) {
+		if state != db.PeerIDActive {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "device not found: no device has this ID on the server"})
+		}
 		return
 	}
 
@@ -599,6 +601,9 @@ func (s *Server) handleUnassignOrgDevice(w http.ResponseWriter, r *http.Request)
 	deviceID := r.PathValue("did")
 	if deviceID == "" {
 		http.Error(w, `{"error":"device_id required"}`, http.StatusBadRequest)
+		return
+	}
+	if !s.mayPlaceDevice(w, r, deviceID) {
 		return
 	}
 
@@ -1444,4 +1449,29 @@ func (s *Server) handleAssignUserToOrg(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(orgUser)
+}
+
+// mayPlaceDevice holds putting a device into an organization, or taking it
+// out, to the devices the account may see (the console's device scope,
+// FleetScope): an organization's admin can't take another
+// organization's device. The super admins and global admins, and the
+// console (which checks the scope itself), see every device. A device
+// outside the scope answers as one that isn't there; false when it
+// answered.
+func (s *Server) mayPlaceDevice(w http.ResponseWriter, r *http.Request, deviceID string) bool {
+	role := getRoleFromCtx(r)
+	if auth.IsSuperAdminRole(role) || role == auth.RoleGlobalAdmin {
+		return true
+	}
+	allowed, err := s.fleetDeviceScope(getUsernameFromCtx(r))
+	if err != nil {
+		log.Printf("[org] device scope of %q: %v", getUsernameFromCtx(r), err)
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "the account's device scope could not be read"})
+		return false
+	}
+	if allowed != nil && !allowed(deviceID) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "device not found: no device has this ID on the server"})
+		return false
+	}
+	return true
 }
