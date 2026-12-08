@@ -380,6 +380,7 @@ func (lv *liveRollout) policy(t *testing.T) {
 		Pass     int    `json:"pass"`
 		Fail     int    `json:"fail"`
 		Invalid  int    `json:"invalid"`
+		HashFile string `json:"hash_file"`
 	}
 	var listed struct {
 		Data struct {
@@ -399,9 +400,11 @@ func (lv *liveRollout) policy(t *testing.T) {
 	// Wazuh 4.10.5 lists the summary before the checks' rows: both are
 	// read until the checks are all there
 	var got *summary
+	var raw []byte
 	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(10 * time.Second) {
 		got = nil
-		_ = json.Unmarshal(lv.wz.api("GET", "/sca/"+agent, nil), &listed)
+		raw = lv.wz.api("GET", "/sca/"+agent, nil)
+		_ = json.Unmarshal(raw, &listed)
 		for i, s := range listed.Data.Items {
 			if s.PolicyID == core.SCAPolicyID && s.Pass+s.Fail+s.Invalid == s.Total && s.Total > 0 {
 				got = &listed.Data.Items[i]
@@ -431,5 +434,63 @@ func (lv *liveRollout) policy(t *testing.T) {
 	}
 	if got.Total != len(want) || got.Invalid != 0 || len(results) != len(want) {
 		t.Errorf("the agent lists %+v with %d checks", *got, len(results))
+	}
+	// The listing as Wazuh answers it, for the recorded answers of
+	// testdata/v4 (state_sca_policy_<version>.json)
+	t.Logf("Wazuh %s lists for the agent: %s", lv.version, raw)
+
+	// Wazuh lists the file with the SHA-256 of its bytes, the job's
+	// sha256: NeoDesk tells the placed policy's results from an earlier
+	// text's by it (W101)
+	if got.HashFile != p.SHA256 {
+		t.Fatalf("Wazuh lists the policy with the file hash %q, the job's is %s", got.HashFile, p.SHA256)
+	}
+	lv.policyResults(t, device, agent, p)
+}
+
+// policyResults has NeoDesk read the configuration checks of the agent
+// whose device reports the placed policy: the device's answer says the
+// policy's results are current.
+func (lv *liveRollout) policyResults(t *testing.T, device, agent string, p *core.ClientPolicy) {
+	ctx := context.Background()
+	conn := "/api/integrations/wazuh/connections/" + lv.conn
+	data(t, lv.a.Do("PATCH", conn, `{"sync":{"agents":true,"sca":true}}`), nil)
+	// What a job that placed the policy leaves: the file's hash by its
+	// name, and the device's report naming the file
+	if _, err := lv.db.Exec(ctx, `INSERT INTO wazuh_policy_files (name, sha256, created_ms) VALUES (?, ?, ?)`, p.Name, p.SHA256, time.Now().UnixMilli()); err != nil {
+		t.Fatal(err)
+	}
+	report, _ := json.Marshal(map[string]any{"installed": true, "managed": true, "agent_id": agent, "policy": p.Name, "version": lv.version.String()})
+	if _, err := lv.db.Exec(ctx, `DELETE FROM device_telemetry_snapshots WHERE device_id = ? AND kind = 'wazuh_agent'`, device); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := lv.db.Exec(ctx, `INSERT INTO device_telemetry_snapshots (device_id, kind, payload, received_at) VALUES (?, 'wazuh_agent', ?, CURRENT_TIMESTAMP)`,
+		device, string(report)); err != nil {
+		t.Fatal(err)
+	}
+	var read core.SCAReadResult
+	data(t, whenFree(func() routetest.Answer { return lv.a.Do("POST", conn+"/sca/read", "{}") }), &read)
+	if read.Error != "" {
+		t.Fatalf("read on request: %+v", read)
+	}
+	var answer struct {
+		Agents []core.DeviceAgent `json:"agents"`
+	}
+	// The read on request, or the scheduler in its next slot, reads it
+	var st *core.DeviceState
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(time.Second) {
+		data(t, lv.a.Do("GET", "/api/devices/"+device+"/wazuh", ""), &answer)
+		st = nil
+		for _, a := range answer.Agents {
+			if a.AgentID == agent {
+				st = a.State
+			}
+		}
+		if (st != nil && st.SCAState != "awaiting_sync") || time.Now().After(deadline) {
+			break
+		}
+	}
+	if st == nil || st.SCAState != "available" || st.SCAPolicyFile != p.Name || st.SCAPolicyResults != core.PolicyResultsCurrent {
+		t.Fatalf("the device's configuration checks: %+v", st)
 	}
 }
