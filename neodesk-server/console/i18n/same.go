@@ -58,7 +58,7 @@ var sameInLanguage = map[string]map[string]bool{
 		maintenance mobile mode normal notifications option organisation page pause pauses
 		performance phase portable position production public question questions score services signal site
 		sites sources standard table test violet workflow workflows`),
-	"nl": wordSet(`status details type platform open tags processor operator account accounts filter
+	"nl": wordSet(`status details type platform open tags processor product operator account accounts filter
 		database transport camera code passkeys adapter agent amber app auto client companions monitoring
 		compliance computer computers console container cluster dashboard dashboards debounce desktop
 		direct downloads feedback gateway images indigo label link machine mailbox media metrics

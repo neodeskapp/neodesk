@@ -11857,7 +11857,7 @@
     "wazuh_pack_in_work": "En kørsel af indholdspakken arbejder på denne forbindelse eller skal stadig lægge tidligere filer tilbage. Vent, til den er færdig.",
     "wazuh_connection_off": "Denne Wazuh-forbindelse er slået fra. Slå den til først.",
     "wazuh_agent_os_unsupported": "NeoDesk har ingen Wazuh-agentpakke til denne enheds system.",
-    "wazuh_agent_client_too_old": "NeoDesk-appen på denne enhed kan ikke installere Wazuh-agenten. Indtil videre installerer NeoDesk den kun på Linux, med en aktuel app, der kører med fulde rettigheder.",
+    "wazuh_agent_client_too_old": "NeoDesk-appen på denne enhed kan ikke installere Wazuh-agenten. NeoDesk installerer den på Linux og Windows, med en aktuel app, der kører med fulde rettigheder.",
     "wazuh_agent_not_managed": "Denne enhed har en Wazuh-agent, som NeoDesk ikke har installeret. NeoDesk lader den være, medmindre du beder den om at administrere agenten.",
     "wazuh_agent_install_busy": "En installation af Wazuh-agenten på denne enhed venter eller kører stadig. Prøv igen, når den er afsluttet.",
     "wazuh_manager_address_invalid": "Managerens adresse skal være et værtsnavn eller en IP-adresse, og porten et tal fra 1 til 65535.",
@@ -11886,7 +11886,6 @@
     "neopbx_forbidden_people": "Opslag af personer kræver også tilladelse til at se konti.",
     "neopbx_token_not_full": "Opkald via NeoPBX kræver webappen eller et API-token med fuld adgang.",
     "wazuh_rollout_not_stopped": "Udrulningen er ikke stoppet.",
-    "wazuh_rollout_sync_off": "En udrulning kræver forbindelsens synkronisering af agenter. Slå den til først.",
     "wazuh_rollout_group_missing": "Wazuh har ingen agentgruppe med navnet {group}.",
     "wazuh_agent_not_managed_here": "Denne enhed har ingen Wazuh-agent, som NeoDesk administrerer på denne forbindelse.",
     "wazuh_agent_not_connected": "Wazuh-agenten er ikke forbundet. Wazuh opgraderer kun forbundne agenter.",
@@ -11894,7 +11893,9 @@
     "wazuh_agent_upgrade_busy": "Wazuh er stadig ved at opgradere denne agent.",
     "wazuh_agent_managed_already": "NeoDesk administrerer allerede denne Wazuh-agent.",
     "wazuh_agent_none_linked": "Ingen Wazuh-agent fra denne forbindelse er knyttet til enheden. Knyt agenten først.",
-    "wazuh_agent_not_reported": "Enheden melder ikke den tilknyttede Wazuh-agent som installeret. Vent på dens næste rapport, og prøv igen."
+    "wazuh_agent_not_reported": "Enheden melder ikke den tilknyttede Wazuh-agent som installeret. Vent på dens næste rapport, og prøv igen.",
+    "wazuh_agents_sync_off": "Installation, overtagelse og opgradering af Wazuh-agenter kræver forbindelsens synkronisering af agenter. Slå den til først.",
+    "wazuh_sca_policy_none": "NeoDesk har ingen klientpolitik til dette system og produkt, eller denne installations ID-server og nøgle kendes ikke."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12167,7 +12168,7 @@
     "no_link": "Denne enhed har ingen tilknyttet Wazuh-agent.",
     "review_device": "Gennemgå forslag til denne enhed",
     "reviewing_device": "Forslag til enhed {id}",
-    "sync": "Synkroniseringsagenter fra Wazuh",
+    "sync": "Synkroniser agenter fra Wazuh",
     "agent_group": "Wazuh-agentgruppe",
     "agent_group_help": "Lad dette stå tomt for at synkronisere agenter fra alle grupper.",
     "last_sync": "Sidste agentsynkronisering",
@@ -12721,7 +12722,7 @@
     "rollout_stopped": "Stoppet. NeoDesk installerer intet, før du genoptager udrulningen.",
     "last_run": "Seneste kørsel: {time}",
     "error_connection_off": "Seneste kørsel gjorde intet: forbindelsen er slået fra.",
-    "error_sync_off": "Seneste kørsel gjorde intet: forbindelsens agentsynkronisering er slået fra.",
+    "error_agents_sync_off": "Seneste kørsel gjorde intet: forbindelsens agentsynkronisering er slået fra.",
     "error_no_fleet": "Seneste kørsel gjorde intet: denne server kan ikke sende opgaver til enheder.",
     "error_wazuh_failed": "Seneste kørsel gjorde intet: Wazuh kunne ikke nås.",
     "error_version_above_manager": "Seneste kørsel gjorde intet: versionen er nyere end managerens.",
@@ -12833,6 +12834,28 @@
     "plan_stopped": "Udrulningen er stoppet: sådan ville en kørsel se ud, når du genoptager den.",
     "plan_off": "Udrulningen er slået fra: sådan ville en kørsel se ud, når du slår den til.",
     "read_only": "Det kræver tilladelserne server.config og org.manage_devices at ændre udrulningen.",
-    "code_wazuh_unreadable": "Wazuh kunne ikke læses for at kontrollere agentens nøgle. NeoDesk prøver igen."
+    "code_wazuh_unreadable": "Wazuh kunne ikke læses for at kontrollere agentens nøgle. NeoDesk prøver igen.",
+    "needs_agents_sync": "Installation, overtagelse og opgradering af agenten kræver forbindelsens synkronisering af agenter.",
+    "agents_sync_link": "Slå synkronisering af agenter til"
+  },
+  "wazuh_policy": {
+    "title": "Kontrol af NeoDesk-klienten",
+    "switch": "Kontrollér NeoDesk-klientens indstillinger med Wazuh",
+    "switch_help": "Agentjobbet lægger en politik for konfigurationstjek ved siden af agenten på Linux- og Windows-enheder. Wazuh kontrollerer derefter, at NeoDesk på enheden bruger denne installations ID-server, relæ og nøgle, ikke lukker nogen ind med en fast adgangskode, hvor enhedens adgangspolitik slår uovervåget adgang fra, og ikke er ældre end minimumsversionen. Resultaterne vises i enhedens konfigurationstjek.",
+    "min_version": "Minimumsversion af klienten",
+    "min_version_help": "Tre tal, fx 1.6.0. Tom: intet versionstjek.",
+    "left_out": "Tjek, der er udeladt af politikken",
+    "warn_id_server_unset": "ID-server: denne installation har ingen offentlig ID-server angivet.",
+    "warn_id_server_invalid": "ID-server: den offentlige ID-server er hverken et værtsnavn eller en IPv4-adresse.",
+    "warn_relay_invalid": "Relæ: det offentlige relæ er hverken et værtsnavn eller en IPv4-adresse.",
+    "warn_key_unset": "Nøgle: denne installations offentlige nøgle kan ikke læses.",
+    "warn_key_invalid": "Nøgle: den offentlige nøgle er ikke en nøgle, klienter tager imod.",
+    "warn_min_version_invalid": "Version: minimumsversionen er ikke tre tal.",
+    "warn_other": "Et tjek er udeladt, fordi en af denne installations værdier ikke passer til det.",
+    "download_title": "Politik til agenter, som NeoDesk ikke administrerer",
+    "download_help": "Hent politikken, og angiv den i agentens ossec.conf. Den har intet tjek af uovervåget adgang, som kræver en enheds adgangspolitik.",
+    "os": "System",
+    "product": "Produkt",
+    "download": "Hent politik"
   }
 }

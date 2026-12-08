@@ -11851,7 +11851,7 @@
     "wazuh_pack_in_work": "この接続でコンテンツパックの実行が進行中か、以前のファイルをまだ戻す必要があります。終わるまで待ってください。",
     "wazuh_connection_off": "この Wazuh 接続はオフになっています。先にオンにしてください。",
     "wazuh_agent_os_unsupported": "このデバイスのシステム向けの Wazuh エージェントパッケージは NeoDesk にありません。",
-    "wazuh_agent_client_too_old": "このデバイスの NeoDesk アプリは Wazuh エージェントをインストールできません。現在 NeoDesk がインストールできるのは、完全な権限で動作する最新のアプリを使う Linux だけです。",
+    "wazuh_agent_client_too_old": "このデバイスの NeoDesk アプリは Wazuh エージェントをインストールできません。NeoDesk がインストールできるのは、完全な権限で動作する最新のアプリを使う Linux と Windows です。",
     "wazuh_agent_not_managed": "このデバイスには NeoDesk がインストールしていない Wazuh エージェントがあります。そのエージェントの管理を指示しない限り、NeoDesk は手を付けません。",
     "wazuh_agent_install_busy": "このデバイスへの Wazuh エージェントのインストールがまだ待機中か実行中です。終了してからもう一度お試しください。",
     "wazuh_manager_address_invalid": "マネージャーのアドレスはホスト名か IP アドレス、ポートは 1 から 65535 の数値で指定してください。",
@@ -11880,7 +11880,6 @@
     "neopbx_forbidden_people": "人物を検索するには、アカウントを表示する権限も必要です。",
     "neopbx_token_not_full": "NeoPBX 経由の発信には、Web アプリかフルアクセスの API トークンが必要です。",
     "wazuh_rollout_not_stopped": "展開は停止していません。",
-    "wazuh_rollout_sync_off": "展開には接続のエージェント同期が必要です。先に有効にしてください。",
     "wazuh_rollout_group_missing": "Wazuh に {group} という名前のエージェントグループはありません。",
     "wazuh_agent_not_managed_here": "このデバイスには、この接続で NeoDesk が管理する Wazuh エージェントがありません。",
     "wazuh_agent_not_connected": "Wazuh エージェントが接続されていません。Wazuh がアップグレードするのは接続中のエージェントだけです。",
@@ -11888,7 +11887,9 @@
     "wazuh_agent_upgrade_busy": "Wazuh はこのエージェントをまだアップグレード中です。",
     "wazuh_agent_managed_already": "NeoDesk はこの Wazuh エージェントをすでに管理しています。",
     "wazuh_agent_none_linked": "この接続の Wazuh エージェントはデバイスにリンクされていません。先にエージェントをリンクしてください。",
-    "wazuh_agent_not_reported": "デバイスはリンクされた Wazuh エージェントをインストール済みと報告していません。次の報告を待ってから、もう一度お試しください。"
+    "wazuh_agent_not_reported": "デバイスはリンクされた Wazuh エージェントをインストール済みと報告していません。次の報告を待ってから、もう一度お試しください。",
+    "wazuh_agents_sync_off": "Wazuh エージェントのインストール、管理の引き継ぎ、アップグレードには、接続のエージェント同期が必要です。先に有効にしてください。",
+    "wazuh_sca_policy_none": "このシステムと製品に対する NeoDesk のクライアントポリシーはありません。または、このインストールの ID サーバーとキーが不明です。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12715,7 +12716,7 @@
     "rollout_stopped": "停止中。展開を再開するまで、NeoDesk は何もインストールしません。",
     "last_run": "前回の実行: {time}",
     "error_connection_off": "前回の実行では何もしませんでした: 接続がオフです。",
-    "error_sync_off": "前回の実行では何もしませんでした: 接続のエージェント同期がオフです。",
+    "error_agents_sync_off": "前回の実行では何もしませんでした: 接続のエージェント同期がオフです。",
     "error_no_fleet": "前回の実行では何もしませんでした: このサーバーはデバイスにタスクを送れません。",
     "error_wazuh_failed": "前回の実行では何もしませんでした: Wazuh に接続できませんでした。",
     "error_version_above_manager": "前回の実行では何もしませんでした: バージョンがマネージャーより新しいです。",
@@ -12827,6 +12828,28 @@
     "plan_stopped": "展開は停止中です: 再開すると、実行はこのようになります。",
     "plan_off": "展開はオフです: オンにすると、実行はこのようになります。",
     "read_only": "展開を変更するには server.config と org.manage_devices の権限が必要です。",
-    "code_wazuh_unreadable": "エージェントのキーを確認するために Wazuh を読み取れませんでした。NeoDesk が再試行します。"
+    "code_wazuh_unreadable": "エージェントのキーを確認するために Wazuh を読み取れませんでした。NeoDesk が再試行します。",
+    "needs_agents_sync": "エージェントのインストール、管理の引き継ぎ、アップグレードには、接続のエージェント同期が必要です。",
+    "agents_sync_link": "エージェント同期を有効にする"
+  },
+  "wazuh_policy": {
+    "title": "NeoDesk クライアントのチェック",
+    "switch": "Wazuh で NeoDesk クライアントの設定をチェックする",
+    "switch_help": "エージェントジョブは、Linux と Windows のデバイスでエージェントの隣に構成チェックのポリシーを置きます。Wazuh はその後、デバイスの NeoDesk がこのインストールの ID サーバー、リレー、キーを使っていること、デバイスのアクセスポリシーが無人アクセスをオフにしている場合は固定パスワードで誰も入れないこと、最小バージョンより古くないことをチェックします。結果はデバイスの構成チェックに表示されます。",
+    "min_version": "クライアントの最小バージョン",
+    "min_version_help": "1.6.0 のような 3 つの数字。空欄: バージョンをチェックしません。",
+    "left_out": "ポリシーから外したチェック",
+    "warn_id_server_unset": "ID サーバー: このインストールには公開 ID サーバーが設定されていません。",
+    "warn_id_server_invalid": "ID サーバー: 公開 ID サーバーがホスト名でも IPv4 アドレスでもありません。",
+    "warn_relay_invalid": "リレー: 公開リレーがホスト名でも IPv4 アドレスでもありません。",
+    "warn_key_unset": "キー: このインストールの公開キーを読み取れません。",
+    "warn_key_invalid": "キー: 公開キーがクライアントの受け付ける形式ではありません。",
+    "warn_min_version_invalid": "バージョン: 最小バージョンが 3 つの数字ではありません。",
+    "warn_other": "このインストールの値の 1 つが合わないため、チェックを 1 つ外しました。",
+    "download_title": "NeoDesk が管理していないエージェント用のポリシー",
+    "download_help": "ポリシーをダウンロードし、エージェントの ossec.conf に記載してください。無人アクセスのチェックは含みません。それにはデバイスのアクセスポリシーが必要です。",
+    "os": "システム",
+    "product": "製品",
+    "download": "ポリシーをダウンロード"
   }
 }

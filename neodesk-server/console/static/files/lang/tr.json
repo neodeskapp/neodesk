@@ -11857,7 +11857,7 @@
     "wazuh_pack_in_work": "Bu bağlantıda içerik paketinin bir çalıştırması sürüyor veya hâlâ önceki dosyaları geri koyması gerekiyor. Bitene kadar bekle.",
     "wazuh_connection_off": "Bu Wazuh bağlantısı kapalı. Önce açın.",
     "wazuh_agent_os_unsupported": "NeoDesk'te bu cihazın sistemi için bir Wazuh ajan paketi yok.",
-    "wazuh_agent_client_too_old": "Bu cihazdaki NeoDesk uygulaması Wazuh ajanını kuramıyor. NeoDesk şimdilik ajanı yalnızca Linux'ta, tam yetkiyle çalışan güncel bir uygulamayla kuruyor.",
+    "wazuh_agent_client_too_old": "Bu cihazdaki NeoDesk uygulaması Wazuh ajanını kuramıyor. NeoDesk ajanı Linux ve Windows'ta, tam yetkiyle çalışan güncel bir uygulamayla kuruyor.",
     "wazuh_agent_not_managed": "Bu cihazda NeoDesk'in kurmadığı bir Wazuh ajanı var. O ajanı yönetmesini istemediğiniz sürece NeoDesk ona dokunmaz.",
     "wazuh_agent_install_busy": "Bu cihazdaki bir Wazuh ajanı kurulumu hâlâ bekliyor veya çalışıyor. Bittiğinde yeniden deneyin.",
     "wazuh_manager_address_invalid": "Manager adresi bir ana makine adı veya IP adresi, bağlantı noktası ise 1 ile 65535 arasında bir sayı olmalıdır.",
@@ -11886,7 +11886,6 @@
     "neopbx_forbidden_people": "Kişileri aramak için hesapları görme izni de gerekir.",
     "neopbx_token_not_full": "NeoPBX üzerinden arama yapmak için web uygulaması veya tam erişimli bir API belirteci gerekir.",
     "wazuh_rollout_not_stopped": "Dağıtım durdurulmuş değil.",
-    "wazuh_rollout_sync_off": "Dağıtım, bağlantının ajan eşitlemesini gerektirir. Önce onu açın.",
     "wazuh_rollout_group_missing": "Wazuh'ta {group} adlı bir ajan grubu yok.",
     "wazuh_agent_not_managed_here": "Bu cihazda, bu bağlantıda NeoDesk'in yönettiği bir Wazuh ajanı yok.",
     "wazuh_agent_not_connected": "Wazuh ajanı bağlı değil. Wazuh yalnızca bağlı ajanları yükseltir.",
@@ -11894,7 +11893,9 @@
     "wazuh_agent_upgrade_busy": "Wazuh bu ajanı hâlâ yükseltiyor.",
     "wazuh_agent_managed_already": "NeoDesk bu Wazuh ajanını zaten yönetiyor.",
     "wazuh_agent_none_linked": "Bu bağlantının hiçbir Wazuh ajanı cihaza bağlı değil. Önce ajanı bağlayın.",
-    "wazuh_agent_not_reported": "Cihaz, bağlı Wazuh ajanını kurulu olarak bildirmiyor. Bir sonraki raporunu bekleyin, sonra yeniden deneyin."
+    "wazuh_agent_not_reported": "Cihaz, bağlı Wazuh ajanını kurulu olarak bildirmiyor. Bir sonraki raporunu bekleyin, sonra yeniden deneyin.",
+    "wazuh_agents_sync_off": "Wazuh ajanlarını kurmak, yönetimini devralmak ve yükseltmek bağlantının ajan eşitlemesini gerektirir. Önce onu açın.",
+    "wazuh_sca_policy_none": "NeoDesk'in bu sistem ve ürün için bir istemci ilkesi yok ya da bu kurulumun kimlik sunucusu ve anahtarı bilinmiyor."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12721,7 +12722,7 @@
     "rollout_stopped": "Durduruldu. Siz dağıtımı sürdürene kadar NeoDesk hiçbir şey kurmaz.",
     "last_run": "Son çalışma: {time}",
     "error_connection_off": "Son çalışma hiçbir şey yapmadı: bağlantı kapalı.",
-    "error_sync_off": "Son çalışma hiçbir şey yapmadı: bağlantının ajan eşitlemesi kapalı.",
+    "error_agents_sync_off": "Son çalışma hiçbir şey yapmadı: bağlantının ajan eşitlemesi kapalı.",
     "error_no_fleet": "Son çalışma hiçbir şey yapmadı: bu sunucu cihazlara görev gönderemiyor.",
     "error_wazuh_failed": "Son çalışma hiçbir şey yapmadı: Wazuh'a ulaşılamadı.",
     "error_version_above_manager": "Son çalışma hiçbir şey yapmadı: sürüm yöneticinin sürümünden yeni.",
@@ -12833,6 +12834,28 @@
     "plan_stopped": "Dağıtım durduruldu: sürdürdüğünüzde bir çalıştırma bunu yapardı.",
     "plan_off": "Dağıtım kapalı: açtığınızda bir çalıştırma bunu yapardı.",
     "read_only": "Dağıtımı değiştirmek için server.config ve org.manage_devices izinleri gerekir.",
-    "code_wazuh_unreadable": "Ajanın anahtarını denetlemek için Wazuh okunamadı. NeoDesk yeniden deniyor."
+    "code_wazuh_unreadable": "Ajanın anahtarını denetlemek için Wazuh okunamadı. NeoDesk yeniden deniyor.",
+    "needs_agents_sync": "Ajanı kurmak, yönetimini devralmak ve yükseltmek bağlantının ajan eşitlemesini gerektirir.",
+    "agents_sync_link": "Ajan eşitlemesini aç"
+  },
+  "wazuh_policy": {
+    "title": "NeoDesk istemcisi denetimi",
+    "switch": "NeoDesk istemcisinin ayarlarını Wazuh ile denetle",
+    "switch_help": "Ajan işi, Linux ve Windows cihazlarda ajanın yanına bir yapılandırma kontrolü ilkesi koyar. Wazuh ardından cihazdaki NeoDesk'in bu kurulumun kimlik sunucusunu, aktarıcısını ve anahtarını kullandığını, cihazın erişim ilkesi gözetimsiz erişimi kapattığında kimseyi kalıcı parolayla içeri almadığını ve en düşük sürümden eski olmadığını denetler. Sonuçlar cihazın yapılandırma kontrollerinde görünür.",
+    "min_version": "En düşük istemci sürümü",
+    "min_version_help": "1.6.0 gibi üç sayı. Boş: sürüm denetimi yok.",
+    "left_out": "İlkenin dışında kalan kontroller",
+    "warn_id_server_unset": "Kimlik sunucusu: bu kurulum için ayarlanmış genel bir kimlik sunucusu yok.",
+    "warn_id_server_invalid": "Kimlik sunucusu: genel kimlik sunucusu bir ana makine adı ya da IPv4 adresi değil.",
+    "warn_relay_invalid": "Aktarıcı: genel aktarıcı bir ana makine adı ya da IPv4 adresi değil.",
+    "warn_key_unset": "Anahtar: bu kurulumun genel anahtarı okunamıyor.",
+    "warn_key_invalid": "Anahtar: genel anahtar, istemcilerin kabul ettiği bir anahtar değil.",
+    "warn_min_version_invalid": "Sürüm: en düşük sürüm üç sayıdan oluşmuyor.",
+    "warn_other": "Bu kurulumun değerlerinden biri uymadığı için bir kontrol dışarıda bırakıldı.",
+    "download_title": "NeoDesk'in yönetmediği ajanlar için ilke",
+    "download_help": "İlkeyi indirin ve ajanın ossec.conf dosyasında adını verin. İlkede gözetimsiz erişim kontrolü yoktur; bu kontrol bir cihazın erişim ilkesini gerektirir.",
+    "os": "Sistem",
+    "product": "Ürün",
+    "download": "İlkeyi indir"
   }
 }

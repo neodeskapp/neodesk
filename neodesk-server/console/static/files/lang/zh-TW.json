@@ -11855,7 +11855,7 @@
     "wazuh_pack_in_work": "內容套件的執行正在此連線上進行，或仍需放回先前的檔案。請等到它結束。",
     "wazuh_connection_off": "此 Wazuh 連線已關閉。請先開啟。",
     "wazuh_agent_os_unsupported": "NeoDesk 沒有適用於此裝置系統的 Wazuh 代理程式套件。",
-    "wazuh_agent_client_too_old": "此裝置上的 NeoDesk 應用程式無法安裝 Wazuh 代理程式。目前 NeoDesk 只在 Linux 上安裝，且需要以完整權限執行的最新應用程式。",
+    "wazuh_agent_client_too_old": "此裝置上的 NeoDesk 應用程式無法安裝 Wazuh 代理程式。NeoDesk 在 Linux 與 Windows 上安裝，且需要以完整權限執行的最新應用程式。",
     "wazuh_agent_not_managed": "此裝置上有一個並非由 NeoDesk 安裝的 Wazuh 代理程式。除非你要求 NeoDesk 管理該代理程式，否則 NeoDesk 不會動它。",
     "wazuh_agent_install_busy": "此裝置上的 Wazuh 代理程式安裝仍在等待或執行中。請在結束後再試一次。",
     "wazuh_manager_address_invalid": "管理端位址必須是主機名稱或 IP 位址，連接埠必須是 1 到 65535 的數字。",
@@ -11884,7 +11884,6 @@
     "neopbx_forbidden_people": "查詢人員還需要檢視帳號的權限。",
     "neopbx_token_not_full": "透過 NeoPBX 撥號需要使用網頁應用程式或具有完整存取權的 API 權杖。",
     "wazuh_rollout_not_stopped": "部署並未停止。",
-    "wazuh_rollout_sync_off": "部署需要此連線的代理程式同步。請先開啟。",
     "wazuh_rollout_group_missing": "Wazuh 中沒有名為 {group} 的代理程式群組。",
     "wazuh_agent_not_managed_here": "此裝置在這個連線上沒有由 NeoDesk 管理的 Wazuh 代理程式。",
     "wazuh_agent_not_connected": "Wazuh 代理程式未連線。Wazuh 只會升級已連線的代理程式。",
@@ -11892,7 +11891,9 @@
     "wazuh_agent_upgrade_busy": "Wazuh 仍在升級此代理程式。",
     "wazuh_agent_managed_already": "NeoDesk 已在管理此 Wazuh 代理程式。",
     "wazuh_agent_none_linked": "此連線沒有任何 Wazuh 代理程式連結到該裝置。請先連結代理程式。",
-    "wazuh_agent_not_reported": "裝置未回報已連結的 Wazuh 代理程式已安裝。請等候下一次回報後再試。"
+    "wazuh_agent_not_reported": "裝置未回報已連結的 Wazuh 代理程式已安裝。請等候下一次回報後再試。",
+    "wazuh_agents_sync_off": "安裝、接管和升級 Wazuh 代理程式需要此連線的代理程式同步。請先開啟。",
+    "wazuh_sca_policy_none": "NeoDesk 沒有適用於此系統與產品的用戶端原則，或不知道此安裝的 ID 伺服器與金鑰。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12719,7 +12720,7 @@
     "rollout_stopped": "已停止。在你恢復部署之前，NeoDesk 不會安裝任何內容。",
     "last_run": "上次執行：{time}",
     "error_connection_off": "上次執行沒有做任何事：連線已關閉。",
-    "error_sync_off": "上次執行沒有做任何事：此連線的代理程式同步已關閉。",
+    "error_agents_sync_off": "上次執行沒有做任何事：此連線的代理程式同步已關閉。",
     "error_no_fleet": "上次執行沒有做任何事：此伺服器無法向裝置傳送工作。",
     "error_wazuh_failed": "上次執行沒有做任何事：無法連線到 Wazuh。",
     "error_version_above_manager": "上次執行沒有做任何事：版本比管理器新。",
@@ -12831,6 +12832,28 @@
     "plan_stopped": "部署已停止：恢復後，一次執行會這樣做。",
     "plan_off": "部署已關閉：開啟後，一次執行會這樣做。",
     "read_only": "變更部署需要 server.config 和 org.manage_devices 權限。",
-    "code_wazuh_unreadable": "無法讀取 Wazuh 以檢查代理程式的金鑰。NeoDesk 會重試。"
+    "code_wazuh_unreadable": "無法讀取 Wazuh 以檢查代理程式的金鑰。NeoDesk 會重試。",
+    "needs_agents_sync": "安裝、接管和升級代理程式需要此連線的代理程式同步。",
+    "agents_sync_link": "開啟代理程式同步"
+  },
+  "wazuh_policy": {
+    "title": "NeoDesk 用戶端檢查",
+    "switch": "使用 Wazuh 檢查 NeoDesk 用戶端的設定",
+    "switch_help": "代理程式工作會在 Linux 與 Windows 裝置上，於代理程式旁放置一份組態檢查原則。之後 Wazuh 會檢查裝置上的 NeoDesk 是否使用此安裝的 ID 伺服器、中繼與金鑰；在裝置的存取原則關閉無人值守存取時，是否不讓任何人以永久密碼進入；以及版本是否不低於最低版本。結果會顯示在裝置的組態檢查中。",
+    "min_version": "用戶端最低版本",
+    "min_version_help": "三個數字，例如 1.6.0。留空：不檢查版本。",
+    "left_out": "未納入原則的檢查",
+    "warn_id_server_unset": "ID 伺服器：此安裝未設定公開的 ID 伺服器。",
+    "warn_id_server_invalid": "ID 伺服器：公開的 ID 伺服器不是主機名稱或 IPv4 位址。",
+    "warn_relay_invalid": "中繼：公開的中繼不是主機名稱或 IPv4 位址。",
+    "warn_key_unset": "金鑰：無法讀取此安裝的公開金鑰。",
+    "warn_key_invalid": "金鑰：此公開金鑰不是用戶端接受的金鑰。",
+    "warn_min_version_invalid": "版本：最低版本不是三個數字。",
+    "warn_other": "因此安裝的某個值不符合，有一項檢查未納入。",
+    "download_title": "給 NeoDesk 未管理之代理程式的原則",
+    "download_help": "下載原則，並在代理程式的 ossec.conf 中指定它。其中沒有無人值守存取的檢查，因為那需要裝置的存取原則。",
+    "os": "系統",
+    "product": "產品",
+    "download": "下載原則"
   }
 }

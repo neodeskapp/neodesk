@@ -11851,7 +11851,7 @@
     "wazuh_pack_in_work": "Ein Lauf des Inhaltspakets arbeitet an dieser Verbindung oder muss noch Dateien von vorher zurücklegen. Warte, bis er beendet ist.",
     "wazuh_connection_off": "Diese Wazuh-Verbindung ist ausgeschaltet. Schalte sie zuerst ein.",
     "wazuh_agent_os_unsupported": "NeoDesk hat kein Paket des Wazuh-Agenten für das System dieses Geräts.",
-    "wazuh_agent_client_too_old": "Die NeoDesk-App auf diesem Gerät kann den Wazuh-Agenten nicht installieren. Bisher installiert NeoDesk ihn nur unter Linux, mit einer aktuellen App, die mit vollen Rechten läuft.",
+    "wazuh_agent_client_too_old": "Die NeoDesk-App auf diesem Gerät kann den Wazuh-Agenten nicht installieren. NeoDesk installiert ihn unter Linux und Windows, mit einer aktuellen App, die mit vollen Rechten läuft.",
     "wazuh_agent_not_managed": "Auf diesem Gerät läuft ein Wazuh-Agent, den NeoDesk nicht installiert hat. NeoDesk lässt ihn in Ruhe, solange du nicht verlangst, dass NeoDesk diesen Agenten verwaltet.",
     "wazuh_agent_install_busy": "Eine Installation des Wazuh-Agenten auf diesem Gerät wartet oder läuft noch. Versuche es wieder, wenn sie beendet ist.",
     "wazuh_manager_address_invalid": "Die Adresse des Managers muss ein Hostname oder eine IP-Adresse sein und der Port eine Zahl von 1 bis 65535.",
@@ -11880,7 +11880,6 @@
     "neopbx_forbidden_people": "Um Personen nachzuschlagen, brauchst du auch die Berechtigung, Konten zu sehen.",
     "neopbx_token_not_full": "Anrufe über NeoPBX gehen nur in der Web-App oder mit einem API-Token mit Vollzugriff.",
     "wazuh_rollout_not_stopped": "Die Verteilung ist nicht angehalten.",
-    "wazuh_rollout_sync_off": "Eine Verteilung braucht den Abgleich der Agenten dieser Verbindung. Schalte ihn zuerst ein.",
     "wazuh_rollout_group_missing": "Wazuh hat keine Agentengruppe namens {group}.",
     "wazuh_agent_not_managed_here": "Dieses Gerät hat über diese Verbindung keinen Wazuh-Agenten, den NeoDesk verwaltet.",
     "wazuh_agent_not_connected": "Der Wazuh-Agent ist nicht verbunden. Wazuh aktualisiert nur verbundene Agenten.",
@@ -11888,7 +11887,9 @@
     "wazuh_agent_upgrade_busy": "Wazuh aktualisiert diesen Agenten noch.",
     "wazuh_agent_managed_already": "NeoDesk verwaltet diesen Wazuh-Agenten schon.",
     "wazuh_agent_none_linked": "Mit dem Gerät ist kein Wazuh-Agent dieser Verbindung verknüpft. Verknüpfe zuerst den Agenten.",
-    "wazuh_agent_not_reported": "Das Gerät meldet den verknüpften Wazuh-Agenten nicht als installiert. Warte auf seine nächste Meldung und versuche es dann erneut."
+    "wazuh_agent_not_reported": "Das Gerät meldet den verknüpften Wazuh-Agenten nicht als installiert. Warte auf seine nächste Meldung und versuche es dann erneut.",
+    "wazuh_agents_sync_off": "Wazuh-Agenten zu installieren, zu übernehmen und zu aktualisieren braucht den Abgleich der Agenten dieser Verbindung. Schalte ihn zuerst ein.",
+    "wazuh_sca_policy_none": "NeoDesk hat für dieses System und Produkt keine Client-Richtlinie, oder ID-Server und Schlüssel dieser Installation sind nicht bekannt."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12715,7 +12716,7 @@
     "rollout_stopped": "Angehalten. NeoDesk installiert nichts, bis du die Verteilung fortsetzt.",
     "last_run": "Letzter Lauf: {time}",
     "error_connection_off": "Der letzte Lauf hat nichts getan: Die Verbindung ist aus.",
-    "error_sync_off": "Der letzte Lauf hat nichts getan: Der Abgleich der Agenten dieser Verbindung ist aus.",
+    "error_agents_sync_off": "Der letzte Lauf hat nichts getan: Der Abgleich der Agenten dieser Verbindung ist aus.",
     "error_no_fleet": "Der letzte Lauf hat nichts getan: Dieser Server kann Geräten keine Aufgaben schicken.",
     "error_wazuh_failed": "Der letzte Lauf hat nichts getan: Wazuh war nicht erreichbar.",
     "error_version_above_manager": "Der letzte Lauf hat nichts getan: Die Version ist neuer als die des Managers.",
@@ -12827,6 +12828,28 @@
     "plan_stopped": "Die Verteilung ist angehalten: So würde ein Lauf aussehen, sobald du sie fortsetzt.",
     "plan_off": "Die Verteilung ist aus: So würde ein Lauf aussehen, sobald du sie einschaltest.",
     "read_only": "Zum Ändern der Verteilung brauchst du die Berechtigungen server.config und org.manage_devices.",
-    "code_wazuh_unreadable": "Wazuh konnte nicht gelesen werden, um den Schlüssel des Agenten zu prüfen. NeoDesk versucht es erneut."
+    "code_wazuh_unreadable": "Wazuh konnte nicht gelesen werden, um den Schlüssel des Agenten zu prüfen. NeoDesk versucht es erneut.",
+    "needs_agents_sync": "Den Agenten zu installieren, zu übernehmen und zu aktualisieren braucht den Abgleich der Agenten dieser Verbindung.",
+    "agents_sync_link": "Abgleich der Agenten einschalten"
+  },
+  "wazuh_policy": {
+    "title": "Prüfung des NeoDesk-Clients",
+    "switch": "Einstellungen des NeoDesk-Clients mit Wazuh prüfen",
+    "switch_help": "Der Agenten-Job legt auf Linux- und Windows-Geräten eine Richtlinie für Konfigurationsprüfungen neben den Agenten. Wazuh prüft dann, ob NeoDesk auf dem Gerät ID-Server, Relay und Schlüssel dieser Installation nutzt, niemanden über ein dauerhaftes Passwort hereinlässt, wo die Zugriffsrichtlinie des Geräts unbeaufsichtigten Zugriff ausschaltet, und nicht älter als die Mindestversion ist. Die Ergebnisse stehen in den Konfigurationsprüfungen des Geräts.",
+    "min_version": "Mindestversion des Clients",
+    "min_version_help": "Drei Zahlen, etwa 1.6.0. Leer: keine Prüfung der Version.",
+    "left_out": "Prüfungen, die in der Richtlinie fehlen",
+    "warn_id_server_unset": "ID-Server: Für diese Installation ist kein öffentlicher ID-Server eingestellt.",
+    "warn_id_server_invalid": "ID-Server: Der öffentliche ID-Server ist weder ein Hostname noch eine IPv4-Adresse.",
+    "warn_relay_invalid": "Relay: Das öffentliche Relay ist weder ein Hostname noch eine IPv4-Adresse.",
+    "warn_key_unset": "Schlüssel: Der öffentliche Schlüssel dieser Installation lässt sich nicht lesen.",
+    "warn_key_invalid": "Schlüssel: Der öffentliche Schlüssel ist kein Schlüssel, den Clients annehmen.",
+    "warn_min_version_invalid": "Version: Die Mindestversion besteht nicht aus drei Zahlen.",
+    "warn_other": "Eine Prüfung fehlt, weil ein Wert dieser Installation nicht zu ihr passt.",
+    "download_title": "Richtlinie für Agenten, die NeoDesk nicht verwaltet",
+    "download_help": "Lade die Richtlinie herunter und trage sie in die ossec.conf des Agenten ein. Eine Prüfung des unbeaufsichtigten Zugriffs fehlt darin, denn dafür braucht es die Zugriffsrichtlinie eines Geräts.",
+    "os": "System",
+    "product": "Produkt",
+    "download": "Richtlinie herunterladen"
   }
 }

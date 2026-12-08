@@ -11922,7 +11922,7 @@
     "wazuh_pack_in_work": "O rulare a pachetului de conținut lucrează pe această conexiune sau mai are de pus la loc fișiere de dinainte. Așteaptă până se încheie.",
     "wazuh_connection_off": "Această conexiune Wazuh este oprită. Pornește-o mai întâi.",
     "wazuh_agent_os_unsupported": "NeoDesk nu are niciun pachet al agentului Wazuh pentru sistemul acestui dispozitiv.",
-    "wazuh_agent_client_too_old": "Aplicația NeoDesk de pe acest dispozitiv nu poate instala agentul Wazuh. Deocamdată NeoDesk îl instalează doar pe Linux, cu o aplicație actuală care rulează cu drepturi depline.",
+    "wazuh_agent_client_too_old": "Aplicația NeoDesk de pe acest dispozitiv nu poate instala agentul Wazuh. NeoDesk îl instalează pe Linux și Windows, cu o aplicație actuală care rulează cu drepturi depline.",
     "wazuh_agent_not_managed": "Acest dispozitiv are un agent Wazuh pe care nu l-a instalat NeoDesk. NeoDesk nu se atinge de el, decât dacă îi ceri să gestioneze acel agent.",
     "wazuh_agent_install_busy": "O instalare a agentului Wazuh pe acest dispozitiv încă așteaptă sau rulează. Încearcă din nou după ce se termină.",
     "wazuh_manager_address_invalid": "Adresa managerului trebuie să fie un nume de gazdă sau o adresă IP, iar portul un număr de la 1 la 65535.",
@@ -11951,7 +11951,6 @@
     "neopbx_forbidden_people": "Căutarea persoanelor necesită și permisiunea de a vedea conturile.",
     "neopbx_token_not_full": "Apelurile prin NeoPBX necesită aplicația web sau un token API cu acces complet.",
     "wazuh_rollout_not_stopped": "Implementarea nu este oprită.",
-    "wazuh_rollout_sync_off": "O implementare are nevoie de sincronizarea agenților conexiunii. Activeaz-o mai întâi.",
     "wazuh_rollout_group_missing": "Wazuh nu are niciun grup de agenți numit {group}.",
     "wazuh_agent_not_managed_here": "Acest dispozitiv nu are, pe această conexiune, niciun agent Wazuh gestionat de NeoDesk.",
     "wazuh_agent_not_connected": "Agentul Wazuh nu este conectat. Wazuh actualizează doar agenții conectați.",
@@ -11959,7 +11958,9 @@
     "wazuh_agent_upgrade_busy": "Wazuh încă actualizează acest agent.",
     "wazuh_agent_managed_already": "NeoDesk gestionează deja acest agent Wazuh.",
     "wazuh_agent_none_linked": "Niciun agent Wazuh al acestei conexiuni nu este legat de dispozitiv. Leagă mai întâi agentul.",
-    "wazuh_agent_not_reported": "Dispozitivul nu raportează agentul Wazuh legat ca instalat. Așteaptă următorul raport, apoi încearcă din nou."
+    "wazuh_agent_not_reported": "Dispozitivul nu raportează agentul Wazuh legat ca instalat. Așteaptă următorul raport, apoi încearcă din nou.",
+    "wazuh_agents_sync_off": "Instalarea, preluarea și actualizarea agenților Wazuh au nevoie de sincronizarea agenților conexiunii. Activeaz-o mai întâi.",
+    "wazuh_sca_policy_none": "NeoDesk nu are o politică de client pentru acest sistem și produs, sau serverul de ID și cheia acestei instalări nu sunt cunoscute."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12233,7 +12234,7 @@
     "no_link": "Acest dispozitiv nu are un agent Wazuh conectat.",
     "review_device": "Examinați sugestiile pentru acest dispozitiv",
     "reviewing_device": "Sugestii pentru dispozitivul {id}",
-    "sync": "Agenți de sincronizare de la Wazuh",
+    "sync": "Sincronizează agenții din Wazuh",
     "agent_group": "Grupul de agenți Wazuh",
     "agent_group_help": "Lăsați acest gol pentru a sincroniza agenții din toate grupurile.",
     "last_sync": "Sincronizarea ultimului agent",
@@ -12796,7 +12797,7 @@
     "rollout_stopped": "Oprită. NeoDesk nu instalează nimic până nu reiei implementarea.",
     "last_run": "Ultima rulare: {time}",
     "error_connection_off": "Ultima rulare nu a făcut nimic: conexiunea este dezactivată.",
-    "error_sync_off": "Ultima rulare nu a făcut nimic: sincronizarea agenților conexiunii este dezactivată.",
+    "error_agents_sync_off": "Ultima rulare nu a făcut nimic: sincronizarea agenților conexiunii este dezactivată.",
     "error_no_fleet": "Ultima rulare nu a făcut nimic: acest server nu poate trimite sarcini dispozitivelor.",
     "error_wazuh_failed": "Ultima rulare nu a făcut nimic: Wazuh nu a putut fi contactat.",
     "error_version_above_manager": "Ultima rulare nu a făcut nimic: versiunea este mai nouă decât cea a managerului.",
@@ -12908,6 +12909,28 @@
     "plan_stopped": "Implementarea este oprită: asta ar face o rulare după ce o reiei.",
     "plan_off": "Implementarea este dezactivată: asta ar face o rulare după ce o pornești.",
     "read_only": "Pentru a modifica implementarea ai nevoie de permisiunile server.config și org.manage_devices.",
-    "code_wazuh_unreadable": "Wazuh nu a putut fi citit pentru a verifica cheia agentului. NeoDesk încearcă din nou."
+    "code_wazuh_unreadable": "Wazuh nu a putut fi citit pentru a verifica cheia agentului. NeoDesk încearcă din nou.",
+    "needs_agents_sync": "Instalarea, preluarea și actualizarea agentului au nevoie de sincronizarea agenților conexiunii.",
+    "agents_sync_link": "Activează sincronizarea agenților"
+  },
+  "wazuh_policy": {
+    "title": "Verificarea clientului NeoDesk",
+    "switch": "Verifică setările clientului NeoDesk cu Wazuh",
+    "switch_help": "Sarcina agentului pune lângă agent, pe dispozitivele Linux și Windows, o politică de verificări de configurare. Wazuh verifică apoi că NeoDesk de pe dispozitiv folosește serverul de ID, releul și cheia acestei instalări, nu lasă pe nimeni să intre cu o parolă permanentă acolo unde politica de acces a dispozitivului dezactivează accesul nesupravegheat și nu este mai vechi decât versiunea minimă. Rezultatele apar în verificările de configurare ale dispozitivului.",
+    "min_version": "Versiunea minimă a clientului",
+    "min_version_help": "Trei numere, de exemplu 1.6.0. Gol: fără verificarea versiunii.",
+    "left_out": "Verificări lăsate în afara politicii",
+    "warn_id_server_unset": "Server de ID: această instalare nu are setat un server de ID public.",
+    "warn_id_server_invalid": "Server de ID: serverul de ID public nu este un nume de gazdă sau o adresă IPv4.",
+    "warn_relay_invalid": "Releu: releul public nu este un nume de gazdă sau o adresă IPv4.",
+    "warn_key_unset": "Cheie: cheia publică a acestei instalări nu poate fi citită.",
+    "warn_key_invalid": "Cheie: cheia publică nu este o cheie pe care o acceptă clienții.",
+    "warn_min_version_invalid": "Versiune: versiunea minimă nu este formată din trei numere.",
+    "warn_other": "O verificare este lăsată deoparte, pentru că una dintre valorile acestei instalări nu i se potrivește.",
+    "download_title": "Politică pentru agenții pe care NeoDesk nu îi administrează",
+    "download_help": "Descarcă politica și numește-o în fișierul ossec.conf al agentului. Nu are verificarea accesului nesupravegheat, care are nevoie de politica de acces a unui dispozitiv.",
+    "os": "Sistem",
+    "product": "Produs",
+    "download": "Descarcă politica"
   }
 }

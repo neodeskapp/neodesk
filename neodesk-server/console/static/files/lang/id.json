@@ -11857,7 +11857,7 @@
     "wazuh_pack_in_work": "Proses paket konten sedang berjalan pada koneksi ini, atau masih harus mengembalikan berkas sebelumnya. Tunggu hingga selesai.",
     "wazuh_connection_off": "Koneksi Wazuh ini nonaktif. Aktifkan terlebih dahulu.",
     "wazuh_agent_os_unsupported": "NeoDesk tidak memiliki paket agen Wazuh untuk sistem perangkat ini.",
-    "wazuh_agent_client_too_old": "Aplikasi NeoDesk di perangkat ini tidak bisa memasang agen Wazuh. Saat ini NeoDesk hanya memasangnya di Linux, dengan aplikasi terbaru yang berjalan dengan hak penuh.",
+    "wazuh_agent_client_too_old": "Aplikasi NeoDesk di perangkat ini tidak bisa memasang agen Wazuh. NeoDesk memasangnya di Linux dan Windows, dengan aplikasi terbaru yang berjalan dengan hak penuh.",
     "wazuh_agent_not_managed": "Perangkat ini punya agen Wazuh yang tidak dipasang oleh NeoDesk. NeoDesk membiarkannya kecuali Anda memintanya mengelola agen itu.",
     "wazuh_agent_install_busy": "Pemasangan agen Wazuh di perangkat ini masih menunggu atau berjalan. Coba lagi setelah selesai.",
     "wazuh_manager_address_invalid": "Alamat manager harus berupa nama host atau alamat IP, dan port berupa angka 1 sampai 65535.",
@@ -11886,7 +11886,6 @@
     "neopbx_forbidden_people": "Mencari orang juga memerlukan izin untuk melihat akun.",
     "neopbx_token_not_full": "Menelepon lewat NeoPBX memerlukan aplikasi web atau token API dengan akses penuh.",
     "wazuh_rollout_not_stopped": "Peluncuran tidak sedang berhenti.",
-    "wazuh_rollout_sync_off": "Peluncuran memerlukan sinkronisasi agen pada koneksi. Aktifkan terlebih dahulu.",
     "wazuh_rollout_group_missing": "Wazuh tidak memiliki grup agen bernama {group}.",
     "wazuh_agent_not_managed_here": "Perangkat ini tidak memiliki agen Wazuh yang dikelola NeoDesk pada koneksi ini.",
     "wazuh_agent_not_connected": "Agen Wazuh tidak terhubung. Wazuh hanya meningkatkan versi agen yang terhubung.",
@@ -11894,7 +11893,9 @@
     "wazuh_agent_upgrade_busy": "Wazuh masih meningkatkan versi agen ini.",
     "wazuh_agent_managed_already": "NeoDesk sudah mengelola agen Wazuh ini.",
     "wazuh_agent_none_linked": "Tidak ada agen Wazuh dari koneksi ini yang ditautkan ke perangkat. Tautkan agen terlebih dahulu.",
-    "wazuh_agent_not_reported": "Perangkat tidak melaporkan agen Wazuh yang ditautkan sebagai terpasang. Tunggu laporan berikutnya, lalu coba lagi."
+    "wazuh_agent_not_reported": "Perangkat tidak melaporkan agen Wazuh yang ditautkan sebagai terpasang. Tunggu laporan berikutnya, lalu coba lagi.",
+    "wazuh_agents_sync_off": "Memasang, mengambil alih, dan meningkatkan agen Wazuh memerlukan sinkronisasi agen pada koneksi. Aktifkan terlebih dahulu.",
+    "wazuh_sca_policy_none": "NeoDesk tidak punya kebijakan klien untuk sistem dan produk ini, atau server ID dan kunci instalasi ini tidak diketahui."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12167,7 +12168,7 @@
     "no_link": "Perangkat ini tidak memiliki agen Wazuh yang terhubung.",
     "review_device": "Tinjau saran untuk perangkat ini",
     "reviewing_device": "Saran untuk perangkat {id}",
-    "sync": "Agen sinkronisasi dari Wazuh",
+    "sync": "Sinkronkan agen dari Wazuh",
     "agent_group": "Kelompok Agen Wazuh",
     "agent_group_help": "Biarkan kosong untuk menyinkronkan agen dari semua grup.",
     "last_sync": "Sinkronisasi agen terakhir",
@@ -12721,7 +12722,7 @@
     "rollout_stopped": "Dihentikan. NeoDesk tidak memasang apa pun sampai Anda melanjutkan peluncuran.",
     "last_run": "Jalan terakhir: {time}",
     "error_connection_off": "Jalan terakhir tidak melakukan apa pun: koneksi mati.",
-    "error_sync_off": "Jalan terakhir tidak melakukan apa pun: sinkronisasi agen koneksi mati.",
+    "error_agents_sync_off": "Jalan terakhir tidak melakukan apa pun: sinkronisasi agen koneksi mati.",
     "error_no_fleet": "Jalan terakhir tidak melakukan apa pun: server ini tidak bisa mengirim tugas ke perangkat.",
     "error_wazuh_failed": "Jalan terakhir tidak melakukan apa pun: Wazuh tidak dapat dihubungi.",
     "error_version_above_manager": "Jalan terakhir tidak melakukan apa pun: versinya lebih baru dari versi manajer.",
@@ -12833,6 +12834,28 @@
     "plan_stopped": "Peluncuran dihentikan: inilah yang akan dilakukan suatu proses setelah Anda melanjutkannya.",
     "plan_off": "Peluncuran nonaktif: inilah yang akan dilakukan suatu proses setelah Anda mengaktifkannya.",
     "read_only": "Mengubah peluncuran memerlukan izin server.config dan org.manage_devices.",
-    "code_wazuh_unreadable": "Wazuh tidak dapat dibaca untuk memeriksa kunci agen. NeoDesk mencoba lagi."
+    "code_wazuh_unreadable": "Wazuh tidak dapat dibaca untuk memeriksa kunci agen. NeoDesk mencoba lagi.",
+    "needs_agents_sync": "Memasang, mengambil alih, dan meningkatkan agen memerlukan sinkronisasi agen pada koneksi.",
+    "agents_sync_link": "Aktifkan sinkronisasi agen"
+  },
+  "wazuh_policy": {
+    "title": "Pemeriksaan klien NeoDesk",
+    "switch": "Periksa pengaturan klien NeoDesk dengan Wazuh",
+    "switch_help": "Tugas agen menaruh kebijakan pemeriksaan konfigurasi di samping agen pada perangkat Linux dan Windows. Wazuh lalu memeriksa bahwa NeoDesk di perangkat memakai server ID, relai, dan kunci instalasi ini, tidak membiarkan siapa pun masuk dengan kata sandi permanen jika kebijakan akses perangkat mematikan akses tanpa pengawasan, dan tidak lebih lama dari versi minimum. Hasilnya tampil di pemeriksaan konfigurasi perangkat.",
+    "min_version": "Versi klien minimum",
+    "min_version_help": "Tiga angka, misalnya 1.6.0. Kosong: tanpa pemeriksaan versi.",
+    "left_out": "Pemeriksaan yang tidak masuk kebijakan",
+    "warn_id_server_unset": "Server ID: instalasi ini tidak punya server ID publik yang disetel.",
+    "warn_id_server_invalid": "Server ID: server ID publik bukan nama host atau alamat IPv4.",
+    "warn_relay_invalid": "Relai: relai publik bukan nama host atau alamat IPv4.",
+    "warn_key_unset": "Kunci: kunci publik instalasi ini tidak bisa dibaca.",
+    "warn_key_invalid": "Kunci: kunci publik bukan kunci yang diterima klien.",
+    "warn_min_version_invalid": "Versi: versi minimum bukan tiga angka.",
+    "warn_other": "Satu pemeriksaan tidak dimasukkan karena salah satu nilai instalasi ini tidak cocok dengannya.",
+    "download_title": "Kebijakan untuk agen yang tidak dikelola NeoDesk",
+    "download_help": "Unduh kebijakan dan sebutkan di ossec.conf agen. Kebijakan ini tidak memeriksa akses tanpa pengawasan, yang memerlukan kebijakan akses perangkat.",
+    "os": "Sistem",
+    "product": "Produk",
+    "download": "Unduh kebijakan"
   }
 }
