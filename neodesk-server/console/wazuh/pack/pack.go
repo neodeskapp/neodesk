@@ -45,9 +45,9 @@ const (
 	RulesFile          = "0011-neodesk_rules.xml"
 	CorrelationFile    = "0012-neodesk_correlation.xml"
 	EndpointFile       = "1000-neodesk_endpoint.xml"
-	VectorsFile     = "neodesk_vectors.jsonl"
-	SequencesFile   = "neodesk_sequences.jsonl"
-	ManifestFile    = "manifest.json"
+	VectorsFile        = "neodesk_vectors.jsonl"
+	SequencesFile      = "neodesk_sequences.jsonl"
+	ManifestFile       = "manifest.json"
 )
 
 // Marker is the first line of every XML file of the pack, for people

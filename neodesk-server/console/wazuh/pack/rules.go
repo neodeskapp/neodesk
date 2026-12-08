@@ -40,8 +40,8 @@ type rule struct {
 	onGroup string
 	// stock replaces parents with rules of Wazuh's own ruleset, by id;
 	// endpoint puts the rule into EndpointFile
-	stock    []int
-	endpoint bool
+	stock      []int
+	endpoint   bool
 	same, diff []string
 	patterns   []catalogue.FieldPattern
 	lists      []catalogue.ListCheck

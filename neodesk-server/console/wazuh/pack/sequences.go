@@ -52,7 +52,6 @@ type SequenceStep struct {
 	StockRule int    `json:"stock_rule,omitempty"`
 }
 
-
 // ClockCase is a condition of the manager's clock ("time !07:00 - 19:00",
 // "weekday weekends") and the rule that holds under it.
 type ClockCase struct {

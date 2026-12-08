@@ -47,7 +47,7 @@ type manager struct {
 	base     int
 	sessions map[string]map[string][]byte
 	nextTok  int
-	reloads int
+	reloads  int
 	// failReload fails that many reloads with Wazuh's error 1914
 	failReload int
 	writes     []string
