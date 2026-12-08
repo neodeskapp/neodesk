@@ -71,7 +71,7 @@ func TestTheUnattendedCheckFollowsTheServersDecision(t *testing.T) {
 			t.Error("ask_always with the row on: no check")
 		}
 		b.exec(`UPDATE org_settings SET value = '{"mode":"unattended"}' WHERE org_id = 'acme' AND key = 'policy_connection'`)
-		b.exec(`UPDATE access_policies SET unattended_enabled = 0 WHERE peer_id = ?`, dev(1))
+		b.exec(`UPDATE access_policies SET unattended_enabled = ? WHERE peer_id = ?`, false, dev(1))
 		if hasCheck() {
 			t.Error("unattended mode with the row off: a check")
 		}
