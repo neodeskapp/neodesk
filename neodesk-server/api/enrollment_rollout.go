@@ -38,7 +38,7 @@ var rolloutRefusalMessages = map[string]string{
 	rolloutTokenExpired: "The rollout token has expired",
 	rolloutTokenRevoked: "The rollout token was revoked",
 	rolloutTokenUsedUp:  "All the computers the rollout token allows have joined",
-	enrollmentIDTaken:   "Another computer is already waiting to join with this computer's ID. Ask your IT team to look at Join requests.",
+	enrollmentIDTaken:   "Another computer is already waiting to join with this computer's ID. Ask your IT team to look at Devices, Waiting to join.",
 }
 
 // rolloutRefusal is why the rollout token with this hash admits no more

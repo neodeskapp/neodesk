@@ -88,7 +88,7 @@ var english = map[string]string{
 	"channels.msg.security_rate_limited":         "Registrations of {device} rate-limited",
 	"channels.msg.security_relay_refused":        "The relay refused a connection",
 	"channels.msg.security_new_device":           "New device: {device}",
-	"channels.msg.security_join_request_waiting": "{device} waits under Join requests",
+	"channels.msg.security_join_request_waiting": "{device} waits under Devices, Waiting to join",
 	"channels.msg.security_device_token_refused": "Device tokens refused repeatedly",
 	"channels.msg.quick_support_feedback":        "Quick support feedback for {subject}",
 	"channels.msg.chat_waiting":                  "Someone is waiting in the chat",

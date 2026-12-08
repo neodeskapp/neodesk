@@ -70,7 +70,7 @@ appearance, uploads stored as the logo is
 
 | Setting | Types | Used by |
 |---|---|---|
-| `logoDarkUrl` | the logo's | the sidebar, the sign-in page and the remote pages while the page is dark; without one the logo |
+| `logoDarkUrl` | the logo's | the console's menu, the sign-in page and the remote pages while the page is dark; without one the logo |
 | `iconUrl` | PNG, SVG | `/branding/favicon.svg`, which every page names as its icon; without one `faviconSvg`, then the NeoDesk mark |
 | `mailLogoUrl` | PNG, JPEG, GIF | `MailLogo`, the logo in the head of every mail; without one the uploaded logo |
 
@@ -155,7 +155,7 @@ server today.
 
 `showPoweredBy` and `agentShowPoweredBy` are the two stored switches from
 before the mode. They switch the line "Powered by NeoDesk" with the
-version on the sign-in page and in the console's sidebar, and the same
+version on the sign-in page and in the console's menu, and the same
 line on the public download page. Their rows and values stay. In NeoDesk
 mode the line is NeoDesk's own and on, as on a server that never touched
 the switches. In custom mode, while the gate is closed, both are treated

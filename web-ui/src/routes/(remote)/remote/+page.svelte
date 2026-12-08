@@ -186,9 +186,7 @@
 				</p>
 			</div>
 			<div>
-				<LinkButton variant="primary" href={link('/')}
-					>{tf('errors.go_home', 'Go to the overview')}</LinkButton
-				>
+				<LinkButton variant="primary" href={link('/')}>{tf('errors.go_home', 'Go to Home')}</LinkButton>
 			</div>
 		{:else if phase === 'error'}
 			<div class="page-head">

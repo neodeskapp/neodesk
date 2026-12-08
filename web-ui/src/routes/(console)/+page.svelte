@@ -225,7 +225,7 @@
 			title: tf('dashboard.reset_title', 'Reset your dashboards?'),
 			message: tf(
 				'dashboard.reset_message',
-				'Your own dashboards are deleted and the overview is back as it came, with every shared dashboard shown.'
+				'Your own dashboards are deleted and Home is back as it came, with every shared dashboard shown.'
 			),
 			confirmLabel: tf('dashboard.reset', 'Reset'),
 			danger: true

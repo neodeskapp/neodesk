@@ -251,7 +251,7 @@ func TestManagedTokenAdmissionClosesTheQueuedRequest(t *testing.T) {
 func assertRefusedAsIDTaken(t *testing.T, srv *Server, device string, code int, resp EnrollmentResponse) {
 	t.Helper()
 	if code != http.StatusConflict || resp.Status != "rejected" || resp.Error != "id_taken" || resp.DeviceToken != "" ||
-		!strings.Contains(resp.Message, "Join requests") {
+		!strings.Contains(resp.Message, "Waiting to join") {
 		t.Errorf("registration under %s: %d %+v, want 409 id_taken", device, code, resp)
 	}
 	if p, _ := srv.db.GetPeer(device); p != nil {

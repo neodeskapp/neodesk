@@ -61,7 +61,7 @@ var moduleMoveMu sync.Mutex
 const (
 	EmbeddedBuildsRequired        = "embedded_builds_required"
 	EmbeddedBuildsRequiredMessage = "Branded Companions are built only in embedded mode (NEODESK_CLIENT_GENERATOR_MODE=embedded). " +
-		"Without it, give computers the NeoDesk Companion from Devices › Add computers."
+		"Without it, give computers the NeoDesk Companion from Install, Companion."
 )
 
 // ErrEmbeddedBuildsRequired answers a build without embedded mode.

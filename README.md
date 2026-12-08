@@ -75,7 +75,7 @@ light and a dark theme.
 Click a device to see what it is and what it is doing, then connect to it from
 there. Around that, the console has what a team needs to share a server:
 
-- **Join requests:** when approval is required, a new RustDesk client waits until someone approves it.
+- **Waiting to join:** when approval is required, a new RustDesk client waits under Devices until someone approves it.
 - **Users and roles:** each person signs in with their own account, and their role decides what they can do.
 - **Sign-in:** two-factor sign-in, LDAP or Active Directory, and OIDC. NeoDesk Desktop can sign in through the console in the browser, without typing a password into the app.
 - **Activity:** a log of what people do in the console.
@@ -163,9 +163,9 @@ first; that lasts until you close the window. See
 ## Connect a RustDesk client
 
 1. Install the [RustDesk client](https://rustdesk.com) on the device.
-2. In the console, open **Devices**, then **Overview**. The **Client setup**
-   column shows the ID server, relay server, API server and key for the
-   address under **Client server address**.
+2. In the console, open **Home**. The **Client setup** card shows the ID
+   server, relay server, API server and key for the address under **Client
+   server address**.
 3. Copy them into the client's network settings, in the ID/Relay server
    section. **Copy all** copies them together, and **Show QR** is for phones.
    The API server can stay empty: the client then calls port 21114 of the
@@ -205,8 +205,8 @@ Demo data, in both themes.
 
 | | |
 |---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-overview-dark.png"><img src="docs/assets/readme/screen-overview-light.png" alt="Overview: what needs attention, device counts, trends and client setup"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-devices-dark.png"><img src="docs/assets/readme/screen-devices-light.png" alt="All devices: folders, groups and the device table"></picture> |
-| Overview | All devices |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-overview-dark.png"><img src="docs/assets/readme/screen-overview-light.png" alt="Home: what needs attention, device counts, trends and client setup"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-devices-dark.png"><img src="docs/assets/readme/screen-devices-light.png" alt="All devices: folders, groups and the device table"></picture> |
+| Home | All devices |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-device-dark.png"><img src="docs/assets/readme/screen-device-light.png" alt="A device's details in a side panel next to the list"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-registrations-dark.png"><img src="docs/assets/readme/screen-registrations-light.png" alt="Waiting to join with Approve and Reject for each device"></picture> |
 | Device details | Waiting to join |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-settings-auth-dark.png"><img src="docs/assets/readme/screen-settings-auth-light.png" alt="Sign-in settings: password, two-factor sign-in, LDAP and OIDC"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/screen-login-dark.png"><img src="docs/assets/readme/screen-login-light.png" alt="The sign-in page"></picture> |
