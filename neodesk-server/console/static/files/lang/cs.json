@@ -818,7 +818,9 @@
     "mark_response_unknown": "Blokování a izolace neznámé",
     "strategy_perm_audit_file": "Auditní soubor zařízení pro agenta Wazuh",
     "strategy_perm_audit_file_names": "Názvy souborů v auditním souboru zařízení",
-    "strategy_audit_file_hint": "Názvy přenášených souborů jsou osobní údaje. Zařízení s macOS a zařízení s Linuxem kromě NeoDesk Headless zatím tato dvě nastavení auditního souboru nedostávají."
+    "strategy_audit_file_hint": "Názvy přenášených souborů jsou osobní údaje. Zařízení s macOS a zařízení s Linuxem kromě NeoDesk Headless zatím tato dvě nastavení auditního souboru nedostávají.",
+    "strategy_audit_file_names_needs": "„Názvy souborů v auditním souboru zařízení“ mohou měnit jen lidé s oprávněním „Měnit nastavení serveru“: rozhoduje o tom, jaké osobní údaje zařízení zapisují.",
+    "strategy_audit_file_names_forbidden": "„Názvy souborů v auditním souboru zařízení“ mohou měnit jen lidé s oprávněním „Měnit nastavení serveru“."
   },
   "keys": {
     "download": "Stáhnout soubor s klíčem",
@@ -12190,7 +12192,9 @@
     "stage_waiting_for_you": "Čeká na váš zásah",
     "needs_setup": "U tohoto připojení znovu použijte „Vytvořte uživatele Wazuh“: NeoDesk potřebuje ve Wazuhu oprávnění k novějším souborům balíčku.",
     "left_out": "Wazuh vynechal tato pravidla balíčku, protože na tomto manageru chybí pravidlo Wazuhu, na kterém závisejí:",
-    "left_out_rule": "Pravidlo {rule} potřebuje pravidlo Wazuhu {needs}"
+    "left_out_rule": "Pravidlo {rule} potřebuje pravidlo Wazuhu {needs}",
+    "list_warnings": "Tyto položky v neodesk-servers se nikdy neshodují se serverem relace, takže pravidla počítají relace přes ně jako relace přes neznámý server. Balíček je nainstalovaný. Zapište je takto:",
+    "list_warning_entry": "{entry} v {list}: zapište {write}"
   },
   "wazuh_agents": {
     "security": "Zabezpečení",
@@ -12340,7 +12344,7 @@
     "batch_confirm#few": "{count} potvrzená propojení",
     "batch_reject#few": "{count} zamítnuté návrhy",
     "field_serial_number": "Sériové číslo",
-    "audit_file": "Auditní soubor na zařízeních s agentem nainstalovaným přes NeoDesk",
+    "audit_file": "Auditní soubor na zařízeních s agentem, kterého spravuje NeoDesk",
     "audit_file_help": "NeoDesk na těchto zařízeních zapisuje své vlastní události do souboru, který čte agent, pokud to pravidlo přístupu nevypne. Zařízení s macOS a zařízení s Linuxem kromě NeoDesk Headless to zatím nedostávají.",
     "no_connection": "Není nastavené žádné připojení k Wazuh.",
     "set_up_connection": "Nastavit připojení k Wazuh"

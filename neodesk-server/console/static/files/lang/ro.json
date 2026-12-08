@@ -824,7 +824,9 @@
     "mark_response_unknown": "Blocare și izolare necunoscute",
     "strategy_perm_audit_file": "Fișierul de audit al dispozitivului pentru agentul Wazuh",
     "strategy_perm_audit_file_names": "Numele fișierelor în fișierul de audit al dispozitivului",
-    "strategy_audit_file_hint": "Numele fișierelor transferate sunt date personale. Dispozitivele macOS și dispozitivele Linux altele decât NeoDesk Headless nu primesc încă cele două setări ale fișierului de audit."
+    "strategy_audit_file_hint": "Numele fișierelor transferate sunt date personale. Dispozitivele macOS și dispozitivele Linux altele decât NeoDesk Headless nu primesc încă cele două setări ale fișierului de audit.",
+    "strategy_audit_file_names_needs": "Doar persoanele cu permisiunea „Modificarea setărilor serverului” pot schimba „Numele fișierelor în fișierul de audit al dispozitivului”: aceasta decide ce date personale scriu dispozitivele.",
+    "strategy_audit_file_names_forbidden": "Doar persoanele cu permisiunea „Modificarea setărilor serverului” pot schimba „Numele fișierelor în fișierul de audit al dispozitivului”."
   },
   "keys": {
     "download": "Descărcați fișierul cheii",
@@ -12196,7 +12198,9 @@
     "stage_waiting_for_you": "Se așteaptă intervenția dumneavoastră",
     "needs_setup": "Folosiți din nou „Creează utilizatori Wazuh” pentru această conexiune: NeoDesk are nevoie de permisiuni în Wazuh pentru fișierele mai noi ale pachetului.",
     "left_out": "Wazuh a omis aceste reguli ale pachetului, deoarece pe acest manager lipsește o regulă proprie Wazuh de care depind:",
-    "left_out_rule": "Regula {rule} are nevoie de regula Wazuh {needs}"
+    "left_out_rule": "Regula {rule} are nevoie de regula Wazuh {needs}",
+    "list_warnings": "Aceste intrări din neodesk-servers nu se potrivesc niciodată cu serverul unei sesiuni, așa că regulile socotesc sesiunile prin ele drept sesiuni printr-un server necunoscut. Pachetul este instalat. Scrie-le așa:",
+    "list_warning_entry": "{entry} în {list}: scrie {write}"
   },
   "wazuh_agents": {
     "security": "Securitate",
@@ -12346,7 +12350,7 @@
     "batch_confirm#few": "{count} asocieri confirmate",
     "batch_reject#few": "{count} sugestii respinse",
     "field_serial_number": "Număr de serie",
-    "audit_file": "Fișier de audit pe dispozitivele cu un agent instalat de NeoDesk",
+    "audit_file": "Fișier de audit pe dispozitivele cu un agent gestionat de NeoDesk",
     "audit_file_help": "Pe aceste dispozitive, NeoDesk își scrie propriile evenimente într-un fișier pe care îl citește agentul, cu excepția cazului în care o regulă de acces dezactivează acest lucru. Dispozitivele macOS și dispozitivele Linux altele decât NeoDesk Headless nu primesc încă acest lucru.",
     "no_connection": "Nu este configurată nicio conexiune la Wazuh.",
     "set_up_connection": "Configurează conexiunea la Wazuh"

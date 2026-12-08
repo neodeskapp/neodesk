@@ -822,7 +822,9 @@
     "mark_response_unknown": "Blockering och isolering okända",
     "strategy_perm_audit_file": "Enhetens granskningsfil för Wazuh-agenten",
     "strategy_perm_audit_file_names": "Filnamn i enhetens granskningsfil",
-    "strategy_audit_file_hint": "Filnamn i överföringar är personuppgifter. macOS-enheter och Linux-enheter utom NeoDesk Headless får ännu inte de två inställningarna för granskningsfilen."
+    "strategy_audit_file_hint": "Filnamn i överföringar är personuppgifter. macOS-enheter och Linux-enheter utom NeoDesk Headless får ännu inte de två inställningarna för granskningsfilen.",
+    "strategy_audit_file_names_needs": "Bara personer med behörigheten ”Ändra serverinställningar” kan ändra ”Filnamn i enhetens granskningsfil”: den avgör vilka personuppgifter enheterna skriver.",
+    "strategy_audit_file_names_forbidden": "Bara personer med behörigheten ”Ändra serverinställningar” kan ändra ”Filnamn i enhetens granskningsfil”."
   },
   "keys": {
     "download": "Ladda ner nyckelfil",
@@ -12130,7 +12132,9 @@
     "stage_waiting_for_you": "Väntar på att du agerar",
     "needs_setup": "Använd ”Skapa Wazuh-användare” igen för den här anslutningen: NeoDesk behöver behörigheter i Wazuh för paketets nyare filer.",
     "left_out": "Wazuh har utelämnat de här reglerna i paketet, eftersom en Wazuh-regel som de bygger på saknas på den här managern:",
-    "left_out_rule": "Regel {rule} behöver Wazuh-regel {needs}"
+    "left_out_rule": "Regel {rule} behöver Wazuh-regel {needs}",
+    "list_warnings": "De här posterna i neodesk-servers matchar aldrig en sessions server, så reglerna räknar sessioner genom dem som sessioner genom en okänd server. Paketet är installerat. Skriv dem så här:",
+    "list_warning_entry": "{entry} i {list}: skriv {write}"
   },
   "wazuh_agents": {
     "security": "Säkerhet",
@@ -12272,7 +12276,7 @@
     "batch_confirm_one": "{count} koppling bekräftad",
     "batch_reject_one": "{count} förslag avvisat",
     "field_serial_number": "Serienummer",
-    "audit_file": "Granskningsfil på enheter med en agent som NeoDesk har installerat",
+    "audit_file": "Granskningsfil på enheter med en agent som NeoDesk hanterar",
     "audit_file_help": "NeoDesk skriver på de här enheterna sina egna händelser till en fil som agenten läser, om inte en åtkomstregel stänger av det. macOS-enheter och Linux-enheter utom NeoDesk Headless får det inte ännu.",
     "no_connection": "Ingen anslutning till Wazuh är konfigurerad.",
     "set_up_connection": "Konfigurera anslutningen till Wazuh"

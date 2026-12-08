@@ -820,7 +820,9 @@
         "mark_response_unknown": "Block and isolation unknown",
         "strategy_perm_audit_file": "Device audit file for the Wazuh agent",
         "strategy_perm_audit_file_names": "File names in the device audit file",
-        "strategy_audit_file_hint": "File names in transfers are personal data. macOS devices and Linux devices other than NeoDesk Headless don't get the two audit file settings yet."
+        "strategy_audit_file_hint": "File names in transfers are personal data. macOS devices and Linux devices other than NeoDesk Headless don't get the two audit file settings yet.",
+        "strategy_audit_file_names_needs": "Only people with the permission “Change server settings” can change “File names in the device audit file”: it decides which personal data the devices write.",
+        "strategy_audit_file_names_forbidden": "Only people with the permission “Change server settings” can change “File names in the device audit file”."
     },
     "keys": {
         "download": "Download key file",
@@ -12124,7 +12126,9 @@
         "stage_waiting_for_you": "Waiting for you",
         "needs_setup": "Use “Create Wazuh users” on this connection again: NeoDesk needs permissions in Wazuh for the pack's newer files.",
         "left_out": "Wazuh left out these rules of the pack, because a rule of Wazuh's own they hang on is not on this manager:",
-        "left_out_rule": "Rule {rule} needs Wazuh's rule {needs}"
+        "left_out_rule": "Rule {rule} needs Wazuh's rule {needs}",
+        "list_warnings": "These entries in neodesk-servers never match a session's server, so the rules count sessions through them as sessions through an unknown server. The pack is installed. Write them like this:",
+        "list_warning_entry": "{entry} in {list}: write {write}"
     },
     "wazuh_agents": {
         "security": "Security",
@@ -12266,7 +12270,7 @@
         "batch_confirm_one": "{count} link confirmed",
         "batch_reject_one": "{count} suggestion rejected",
         "field_serial_number": "Serial number",
-        "audit_file": "Device audit file on devices with an agent NeoDesk installed",
+        "audit_file": "Device audit file on devices with an agent NeoDesk manages",
         "audit_file_help": "NeoDesk on these devices writes its own events to a file the agent reads, unless an access rule switches it off. macOS devices and Linux devices other than NeoDesk Headless don't get it yet.",
         "no_connection": "No Wazuh connection is set up.",
         "set_up_connection": "Set up the Wazuh connection"

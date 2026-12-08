@@ -820,7 +820,9 @@
     "mark_response_unknown": "Blokada i izolacja nieznane",
     "strategy_perm_audit_file": "Plik audytu urządzenia dla agenta Wazuh",
     "strategy_perm_audit_file_names": "Nazwy plików w pliku audytu urządzenia",
-    "strategy_audit_file_hint": "Nazwy przesyłanych plików są danymi osobowymi. Urządzenia z macOS i urządzenia z Linuksem inne niż NeoDesk Headless nie dostają jeszcze tych dwóch ustawień pliku audytu."
+    "strategy_audit_file_hint": "Nazwy przesyłanych plików są danymi osobowymi. Urządzenia z macOS i urządzenia z Linuksem inne niż NeoDesk Headless nie dostają jeszcze tych dwóch ustawień pliku audytu.",
+    "strategy_audit_file_names_needs": "Tylko osoby z uprawnieniem „Zmiana ustawień serwera” mogą zmienić „Nazwy plików w pliku audytu urządzenia”: to ustawienie decyduje, jakie dane osobowe zapisują urządzenia.",
+    "strategy_audit_file_names_forbidden": "Tylko osoby z uprawnieniem „Zmiana ustawień serwera” mogą zmienić „Nazwy plików w pliku audytu urządzenia”."
   },
   "keys": {
     "download": "Pobierz plik klucza",
@@ -12255,7 +12257,9 @@
     "stage_waiting_for_you": "Oczekiwanie na Twoje działanie",
     "needs_setup": "Użyj ponownie „Utwórz użytkowników Wazuh” dla tego połączenia: NeoDesk potrzebuje w Wazuh uprawnień do nowszych plików pakietu.",
     "left_out": "Wazuh pominął te reguły pakietu, ponieważ na tym menedżerze brakuje reguły Wazuh, od której zależą:",
-    "left_out_rule": "Reguła {rule} wymaga reguły Wazuh {needs}"
+    "left_out_rule": "Reguła {rule} wymaga reguły Wazuh {needs}",
+    "list_warnings": "Te wpisy w neodesk-servers nigdy nie pasują do serwera sesji, więc reguły liczą sesje przez nie jako sesje przez nieznany serwer. Pakiet jest zainstalowany. Zapisz je tak:",
+    "list_warning_entry": "{entry} w {list}: zapisz {write}"
   },
   "wazuh_agents": {
     "security": "Bezpieczeństwo",
@@ -12405,7 +12409,7 @@
     "batch_confirm#few": "{count} potwierdzone powiązania",
     "batch_reject#few": "{count} odrzucone sugestie",
     "field_serial_number": "Numer seryjny",
-    "audit_file": "Plik audytu na urządzeniach z agentem zainstalowanym przez NeoDesk",
+    "audit_file": "Plik audytu na urządzeniach z agentem zarządzanym przez NeoDesk",
     "audit_file_help": "NeoDesk na tych urządzeniach zapisuje własne zdarzenia w pliku, który czyta agent, chyba że reguła dostępu to wyłącza. Urządzenia z macOS i urządzenia z Linuksem inne niż NeoDesk Headless jeszcze tego nie dostają.",
     "no_connection": "Nie skonfigurowano połączenia z Wazuh.",
     "set_up_connection": "Skonfiguruj połączenie z Wazuh"

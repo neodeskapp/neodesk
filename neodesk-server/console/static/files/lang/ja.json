@@ -816,7 +816,9 @@
     "mark_response_unknown": "ブロックと隔離の状態が不明",
     "strategy_perm_audit_file": "Wazuh エージェント向けのデバイス監査ファイル",
     "strategy_perm_audit_file_names": "デバイス監査ファイル内のファイル名",
-    "strategy_audit_file_hint": "転送されるファイルの名前は個人データです。macOS のデバイスと、NeoDesk Headless 以外の Linux のデバイスには、監査ファイルの 2 つの設定はまだ送られません。"
+    "strategy_audit_file_hint": "転送されるファイルの名前は個人データです。macOS のデバイスと、NeoDesk Headless 以外の Linux のデバイスには、監査ファイルの 2 つの設定はまだ送られません。",
+    "strategy_audit_file_names_needs": "「デバイス監査ファイル内のファイル名」を変更できるのは「サーバー設定の変更」の権限を持つユーザーだけです。この設定は、デバイスが書き込む個人データを決めます。",
+    "strategy_audit_file_names_forbidden": "「デバイス監査ファイル内のファイル名」を変更できるのは「サーバー設定の変更」の権限を持つユーザーだけです。"
   },
   "keys": {
     "download": "キーファイルをダウンロード",
@@ -12124,7 +12126,9 @@
     "stage_waiting_for_you": "対応を待っています",
     "needs_setup": "この接続で「Wazuh ユーザーの作成」をもう一度使ってください。パックの新しいファイルのために、NeoDesk には Wazuh での権限が必要です。",
     "left_out": "このマネージャーには、これらのパックのルールが依存する Wazuh 自身のルールがないため、Wazuh は次のルールを除外しました。",
-    "left_out_rule": "ルール {rule} には Wazuh のルール {needs} が必要です"
+    "left_out_rule": "ルール {rule} には Wazuh のルール {needs} が必要です",
+    "list_warnings": "neodesk-servers の次のエントリはセッションのサーバーと一致しないため、ルールはこれを経由するセッションを不明なサーバー経由のセッションとして扱います。パックはインストールされています。次のように書いてください:",
+    "list_warning_entry": "{list} の {entry}: {write} と書く"
   },
   "wazuh_agents": {
     "security": "セキュリティ",
@@ -12266,7 +12270,7 @@
     "batch_confirm_one": "{count} 件のリンクを確認しました",
     "batch_reject_one": "{count} 件の提案を却下しました",
     "field_serial_number": "シリアル番号",
-    "audit_file": "NeoDesk がエージェントをインストールしたデバイスの監査ファイル",
+    "audit_file": "NeoDesk がエージェントを管理しているデバイスの監査ファイル",
     "audit_file_help": "これらのデバイスの NeoDesk は、アクセス ルールで無効にしない限り、自身のイベントをエージェントが読み取るファイルに書き込みます。macOS のデバイスと、NeoDesk Headless 以外の Linux のデバイスにはまだ適用されません。",
     "no_connection": "Wazuh への接続が設定されていません。",
     "set_up_connection": "Wazuh への接続を設定"

@@ -816,7 +816,9 @@
     "mark_response_unknown": "阻止和隔离状态未知",
     "strategy_perm_audit_file": "供 Wazuh 代理读取的设备审计文件",
     "strategy_perm_audit_file_names": "设备审计文件中的文件名",
-    "strategy_audit_file_hint": "传输中的文件名属于个人数据。macOS 设备以及 NeoDesk Headless 以外的 Linux 设备暂时还不会收到这两项审计文件设置。"
+    "strategy_audit_file_hint": "传输中的文件名属于个人数据。macOS 设备以及 NeoDesk Headless 以外的 Linux 设备暂时还不会收到这两项审计文件设置。",
+    "strategy_audit_file_names_needs": "只有拥有“更改服务器设置”权限的人才能更改“设备审计文件中的文件名”：它决定设备写入哪些个人数据。",
+    "strategy_audit_file_names_forbidden": "只有拥有“更改服务器设置”权限的人才能更改“设备审计文件中的文件名”。"
   },
   "keys": {
     "download": "下载密钥文件",
@@ -12124,7 +12126,9 @@
     "stage_waiting_for_you": "正在等待您处理",
     "needs_setup": "请对此连接再次使用“创建 Wazuh 用户”：NeoDesk 需要在 Wazuh 中获得针对规则包较新文件的权限。",
     "left_out": "由于此管理器上缺少这些规则所依赖的 Wazuh 自身规则，Wazuh 未加载规则包中的以下规则：",
-    "left_out_rule": "规则 {rule} 需要 Wazuh 规则 {needs}"
+    "left_out_rule": "规则 {rule} 需要 Wazuh 规则 {needs}",
+    "list_warnings": "neodesk-servers 中的这些条目永远不会匹配会话的服务器，因此规则会把经过它们的会话算作经过未知服务器的会话。包已安装。请这样写：",
+    "list_warning_entry": "{list} 中的 {entry}：写成 {write}"
   },
   "wazuh_agents": {
     "security": "安全",
@@ -12266,7 +12270,7 @@
     "batch_confirm_one": "已确认 {count} 项关联",
     "batch_reject_one": "已拒绝 {count} 条建议",
     "field_serial_number": "序列号",
-    "audit_file": "在 NeoDesk 安装了代理的设备上写入审计文件",
+    "audit_file": "在 NeoDesk 管理代理的设备上写入审计文件",
     "audit_file_help": "除非访问规则将其关闭，否则这些设备上的 NeoDesk 会把自身事件写入代理读取的文件。macOS 设备以及 NeoDesk Headless 以外的 Linux 设备暂时还不会这样做。",
     "no_connection": "尚未设置 Wazuh 连接。",
     "set_up_connection": "设置 Wazuh 连接"

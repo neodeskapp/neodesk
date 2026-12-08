@@ -816,7 +816,9 @@
     "mark_response_unknown": "Sperre und Isolierung unbekannt",
     "strategy_perm_audit_file": "Audit-Datei des Geräts für den Wazuh-Agenten",
     "strategy_perm_audit_file_names": "Dateinamen in der Audit-Datei des Geräts",
-    "strategy_audit_file_hint": "Dateinamen in Übertragungen sind personenbezogene Daten. macOS-Geräte und Linux-Geräte außer NeoDesk Headless bekommen die beiden Einstellungen zur Audit-Datei noch nicht."
+    "strategy_audit_file_hint": "Dateinamen in Übertragungen sind personenbezogene Daten. macOS-Geräte und Linux-Geräte außer NeoDesk Headless bekommen die beiden Einstellungen zur Audit-Datei noch nicht.",
+    "strategy_audit_file_names_needs": "Nur wer die Berechtigung „Servereinstellungen ändern“ hat, kann „Dateinamen in der Audit-Datei des Geräts“ ändern: Das entscheidet, welche personenbezogenen Daten die Geräte schreiben.",
+    "strategy_audit_file_names_forbidden": "Nur wer die Berechtigung „Servereinstellungen ändern“ hat, kann „Dateinamen in der Audit-Datei des Geräts“ ändern."
   },
   "keys": {
     "download": "Schlüsseldatei herunterladen",
@@ -12124,7 +12126,9 @@
     "stage_waiting_for_you": "Wartet auf dich",
     "needs_setup": "Nutze „Wazuh-Benutzer anlegen“ bei dieser Verbindung noch einmal: NeoDesk braucht in Wazuh Rechte für die neueren Dateien des Pakets.",
     "left_out": "Wazuh hat diese Regeln des Pakets ausgelassen, weil eine Wazuh-Regel, an der sie hängen, auf diesem Manager fehlt:",
-    "left_out_rule": "Regel {rule} braucht die Wazuh-Regel {needs}"
+    "left_out_rule": "Regel {rule} braucht die Wazuh-Regel {needs}",
+    "list_warnings": "Diese Einträge in neodesk-servers passen nie zum Server einer Sitzung, deshalb zählen die Regeln Sitzungen darüber als Sitzungen über einen unbekannten Server. Das Paket ist installiert. Schreib sie so:",
+    "list_warning_entry": "{entry} in {list}: schreib {write}"
   },
   "wazuh_agents": {
     "security": "Sicherheit",
@@ -12266,7 +12270,7 @@
     "batch_confirm_one": "{count} Verknüpfung bestätigt",
     "batch_reject_one": "{count} Vorschlag abgelehnt",
     "field_serial_number": "Seriennummer",
-    "audit_file": "Audit-Datei auf Geräten mit einem von NeoDesk installierten Agenten",
+    "audit_file": "Audit-Datei auf Geräten mit einem Agenten, den NeoDesk verwaltet",
     "audit_file_help": "NeoDesk schreibt auf diesen Geräten seine eigenen Ereignisse in eine Datei, die der Agent liest, außer eine Zugriffsregel schaltet das ab. macOS-Geräte und Linux-Geräte außer NeoDesk Headless bekommen das noch nicht.",
     "no_connection": "Es ist keine Verbindung zu Wazuh eingerichtet.",
     "set_up_connection": "Verbindung zu Wazuh einrichten"

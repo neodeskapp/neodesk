@@ -822,7 +822,9 @@
     "mark_response_unknown": "Esto ja eristys tuntemattomia",
     "strategy_perm_audit_file": "Laitteen tarkastustiedosto Wazuh-agentille",
     "strategy_perm_audit_file_names": "Tiedostonimet laitteen tarkastustiedostossa",
-    "strategy_audit_file_hint": "Siirtojen tiedostonimet ovat henkilötietoja. macOS-laitteet ja muut Linux-laitteet kuin NeoDesk Headless eivät vielä saa näitä kahta tarkastustiedoston asetusta."
+    "strategy_audit_file_hint": "Siirtojen tiedostonimet ovat henkilötietoja. macOS-laitteet ja muut Linux-laitteet kuin NeoDesk Headless eivät vielä saa näitä kahta tarkastustiedoston asetusta.",
+    "strategy_audit_file_names_needs": "Vain henkilöt, joilla on oikeus ”Muuttaa palvelimen asetuksia”, voivat muuttaa asetusta ”Tiedostonimet laitteen tarkastustiedostossa”: se ratkaisee, mitä henkilötietoja laitteet kirjoittavat.",
+    "strategy_audit_file_names_forbidden": "Vain henkilöt, joilla on oikeus ”Muuttaa palvelimen asetuksia”, voivat muuttaa asetusta ”Tiedostonimet laitteen tarkastustiedostossa”."
   },
   "keys": {
     "download": "Lataa avaintiedosto",
@@ -12130,7 +12132,9 @@
     "stage_waiting_for_you": "Odotetaan toimiasi",
     "needs_setup": "Käytä toimintoa ”Luo Wazuh-käyttäjiä” uudelleen tälle yhteydelle: NeoDesk tarvitsee Wazuhissa oikeudet paketin uudempiin tiedostoihin.",
     "left_out": "Wazuh jätti nämä paketin säännöt pois, koska Wazuhin oma sääntö, johon ne perustuvat, puuttuu tästä managerista:",
-    "left_out_rule": "Sääntö {rule} tarvitsee Wazuhin säännön {needs}"
+    "left_out_rule": "Sääntö {rule} tarvitsee Wazuhin säännön {needs}",
+    "list_warnings": "Nämä neodesk-servers-luettelon merkinnät eivät koskaan vastaa istunnon palvelinta, joten säännöt pitävät niiden kautta kulkevia istuntoja tuntemattoman palvelimen istuntoina. Paketti on asennettu. Kirjoita ne näin:",
+    "list_warning_entry": "{entry} luettelossa {list}: kirjoita {write}"
   },
   "wazuh_agents": {
     "security": "Tietoturva",
@@ -12272,7 +12276,7 @@
     "batch_confirm_one": "{count} linkitys vahvistettu",
     "batch_reject_one": "{count} ehdotus hylätty",
     "field_serial_number": "Sarjanumero",
-    "audit_file": "Tarkastustiedosto laitteissa, joihin NeoDesk on asentanut agentin",
+    "audit_file": "Tarkastustiedosto laitteissa, joiden agenttia NeoDesk hallitsee",
     "audit_file_help": "NeoDesk kirjoittaa näissä laitteissa omat tapahtumansa tiedostoon, jota agentti lukee, ellei käyttösääntö kytke sitä pois. macOS-laitteet ja muut Linux-laitteet kuin NeoDesk Headless eivät saa sitä vielä.",
     "no_connection": "Wazuh-yhteyttä ei ole määritetty.",
     "set_up_connection": "Määritä Wazuh-yhteys"

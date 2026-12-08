@@ -822,7 +822,9 @@
     "mark_response_unknown": "Blokir dan isolasi tidak diketahui",
     "strategy_perm_audit_file": "File audit perangkat untuk agen Wazuh",
     "strategy_perm_audit_file_names": "Nama file dalam file audit perangkat",
-    "strategy_audit_file_hint": "Nama file dalam transfer adalah data pribadi. Perangkat macOS dan perangkat Linux selain NeoDesk Headless belum menerima kedua pengaturan file audit ini."
+    "strategy_audit_file_hint": "Nama file dalam transfer adalah data pribadi. Perangkat macOS dan perangkat Linux selain NeoDesk Headless belum menerima kedua pengaturan file audit ini.",
+    "strategy_audit_file_names_needs": "Hanya orang dengan izin “Mengubah pengaturan server” yang dapat mengubah “Nama file dalam file audit perangkat”: pengaturan ini menentukan data pribadi apa yang ditulis perangkat.",
+    "strategy_audit_file_names_forbidden": "Hanya orang dengan izin “Mengubah pengaturan server” yang dapat mengubah “Nama file dalam file audit perangkat”."
   },
   "keys": {
     "download": "Unduh file kunci",
@@ -12130,7 +12132,9 @@
     "stage_waiting_for_you": "Menunggu tindakan Anda",
     "needs_setup": "Gunakan lagi “Buat pengguna Wazuh” pada koneksi ini: NeoDesk memerlukan izin di Wazuh untuk berkas paket yang lebih baru.",
     "left_out": "Wazuh melewatkan aturan paket ini karena aturan milik Wazuh sendiri yang menjadi dasarnya tidak ada di manajer ini:",
-    "left_out_rule": "Aturan {rule} memerlukan aturan Wazuh {needs}"
+    "left_out_rule": "Aturan {rule} memerlukan aturan Wazuh {needs}",
+    "list_warnings": "Entri di neodesk-servers ini tidak pernah cocok dengan server sesi, sehingga aturan menghitung sesi melaluinya sebagai sesi melalui server yang tidak dikenal. Paket sudah terpasang. Tulis seperti ini:",
+    "list_warning_entry": "{entry} di {list}: tulis {write}"
   },
   "wazuh_agents": {
     "security": "Keamanan",
@@ -12272,7 +12276,7 @@
     "batch_confirm_one": "{count} tautan dikonfirmasi",
     "batch_reject_one": "{count} saran ditolak",
     "field_serial_number": "Nomor seri",
-    "audit_file": "File audit di perangkat dengan agen yang dipasang NeoDesk",
+    "audit_file": "File audit di perangkat dengan agen yang dikelola NeoDesk",
     "audit_file_help": "NeoDesk di perangkat ini menulis peristiwanya sendiri ke file yang dibaca agen, kecuali aturan akses menonaktifkannya. Perangkat macOS dan perangkat Linux selain NeoDesk Headless belum mendapatkannya.",
     "no_connection": "Belum ada koneksi Wazuh yang disiapkan.",
     "set_up_connection": "Siapkan koneksi Wazuh"

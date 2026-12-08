@@ -829,7 +829,9 @@
     "mark_response_unknown": "الحظر والعزل غير معروفين",
     "strategy_perm_audit_file": "ملف تدقيق الجهاز لوكيل Wazuh",
     "strategy_perm_audit_file_names": "أسماء الملفات في ملف تدقيق الجهاز",
-    "strategy_audit_file_hint": "أسماء الملفات في عمليات النقل بيانات شخصية. أجهزة macOS وأجهزة Linux غير NeoDesk Headless لا تحصل بعد على إعدادَي ملف التدقيق."
+    "strategy_audit_file_hint": "أسماء الملفات في عمليات النقل بيانات شخصية. أجهزة macOS وأجهزة Linux غير NeoDesk Headless لا تحصل بعد على إعدادَي ملف التدقيق.",
+    "strategy_audit_file_names_needs": "لا يمكن تغيير «أسماء الملفات في ملف تدقيق الجهاز» إلا لمن لديه الإذن «تغيير إعدادات الخادم»: فهو يحدد البيانات الشخصية التي تكتبها الأجهزة.",
+    "strategy_audit_file_names_forbidden": "لا يمكن تغيير «أسماء الملفات في ملف تدقيق الجهاز» إلا لمن لديه الإذن «تغيير إعدادات الخادم»."
   },
   "keys": {
     "download": "تنزيل ملف المفتاح",
@@ -12347,7 +12349,9 @@
     "stage_waiting_for_you": "بانتظار تدخّلك",
     "needs_setup": "استخدم «إنشاء مستخدمي Wazuh» مرة أخرى لهذا الاتصال: يحتاج NeoDesk إلى أذونات في Wazuh لملفات الحزمة الأحدث.",
     "left_out": "تجاوز Wazuh قواعد الحزمة هذه، لأن قاعدة Wazuh الخاصة التي تعتمد عليها غير موجودة على هذا المدير:",
-    "left_out_rule": "القاعدة {rule} تحتاج إلى قاعدة Wazuh {needs}"
+    "left_out_rule": "القاعدة {rule} تحتاج إلى قاعدة Wazuh {needs}",
+    "list_warnings": "هذه الإدخالات في neodesk-servers لا تطابق خادم أي جلسة أبدًا، لذلك تعدّ القواعد الجلسات عبرها جلسات عبر خادم غير معروف. تم تثبيت الحزمة. اكتبها هكذا:",
+    "list_warning_entry": "{entry} في {list}: اكتب {write}"
   },
   "wazuh_agents": {
     "security": "الأمان",
@@ -12513,7 +12517,7 @@
     "batch_reject#two": "اقتراحان مرفوضان ({count})",
     "batch_reject#zero": "{count} اقتراحات مرفوضة",
     "field_serial_number": "الرقم التسلسلي",
-    "audit_file": "ملف التدقيق على الأجهزة التي ثبّت NeoDesk وكيلها",
+    "audit_file": "ملف التدقيق على الأجهزة التي يدير NeoDesk وكيلها",
     "audit_file_help": "يكتب NeoDesk على هذه الأجهزة أحداثه الخاصة في ملف يقرؤه الوكيل، ما لم تُوقفه قاعدة وصول. لا تحصل أجهزة macOS وأجهزة Linux غير NeoDesk Headless على ذلك بعد.",
     "no_connection": "لم يتم إعداد أي اتصال بـ Wazuh.",
     "set_up_connection": "إعداد الاتصال بـ Wazuh"

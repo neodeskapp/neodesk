@@ -822,7 +822,9 @@
     "mark_response_unknown": "Blokering og isolering ukendt",
     "strategy_perm_audit_file": "Enhedens revisionsfil til Wazuh-agenten",
     "strategy_perm_audit_file_names": "Filnavne i enhedens revisionsfil",
-    "strategy_audit_file_hint": "Filnavne i overførsler er personoplysninger. macOS-enheder og Linux-enheder, der ikke er NeoDesk Headless, får endnu ikke de to indstillinger for revisionsfilen."
+    "strategy_audit_file_hint": "Filnavne i overførsler er personoplysninger. macOS-enheder og Linux-enheder, der ikke er NeoDesk Headless, får endnu ikke de to indstillinger for revisionsfilen.",
+    "strategy_audit_file_names_needs": "Kun personer med tilladelsen “Ændre serverindstillinger” kan ændre “Filnavne i enhedens revisionsfil”: den bestemmer, hvilke personoplysninger enhederne skriver.",
+    "strategy_audit_file_names_forbidden": "Kun personer med tilladelsen “Ændre serverindstillinger” kan ændre “Filnavne i enhedens revisionsfil”."
   },
   "keys": {
     "download": "Download nøglefil",
@@ -12130,7 +12132,9 @@
     "stage_waiting_for_you": "Afventer din handling",
     "needs_setup": "Brug »Opret Wazuh-brugere« igen for denne forbindelse: NeoDesk skal have tilladelser i Wazuh til pakkens nyere filer.",
     "left_out": "Wazuh har udeladt disse regler i pakken, fordi en Wazuh-regel, de bygger på, mangler på denne manager:",
-    "left_out_rule": "Regel {rule} kræver Wazuh-regel {needs}"
+    "left_out_rule": "Regel {rule} kræver Wazuh-regel {needs}",
+    "list_warnings": "Disse poster i neodesk-servers matcher aldrig en sessions server, så reglerne regner sessioner gennem dem som sessioner gennem en ukendt server. Pakken er installeret. Skriv dem sådan:",
+    "list_warning_entry": "{entry} i {list}: skriv {write}"
   },
   "wazuh_agents": {
     "security": "Sikkerhed",
@@ -12272,7 +12276,7 @@
     "batch_confirm_one": "{count} tilknytning bekræftet",
     "batch_reject_one": "{count} forslag afvist",
     "field_serial_number": "Serienummer",
-    "audit_file": "Revisionsfil på enheder med en agent, som NeoDesk har installeret",
+    "audit_file": "Revisionsfil på enheder med en agent, som NeoDesk administrerer",
     "audit_file_help": "NeoDesk skriver på disse enheder sine egne hændelser til en fil, som agenten læser, medmindre en adgangsregel slår det fra. macOS-enheder og Linux-enheder, der ikke er NeoDesk Headless, får det ikke endnu.",
     "no_connection": "Der er ikke sat nogen forbindelse til Wazuh op.",
     "set_up_connection": "Sæt forbindelsen til Wazuh op"
