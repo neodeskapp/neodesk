@@ -425,11 +425,14 @@ test.describe('tab strips on a phone', () => {
 
 	// Small-screen pass, usability 3: a page opened on a later tab showed a strip with no tab selected
 	test('the open tab is in view when the page opens on it', async ({ page }) => {
-		await open(page, '/security-audit?tab=events', 'en');
+		// Install's row of eight tabs is far wider than 360 px; Manual setup is the seventh
+		await open(page, '/devices/add?tab=manual', 'en');
 		const strip = page.locator('.shell-entry-tabs');
 		const tab = strip.locator('[aria-current="page"]');
-		await expect(tab).toHaveText('Server events');
+		await expect(tab).toHaveText('Manual setup');
 		await expect(tab).toBeVisible();
+		const wide = await strip.evaluate((el) => el.scrollWidth > el.clientWidth + 100);
+		expect(wide, 'the row does not fit the screen').toBe(true);
 		const [s, t] = await Promise.all([strip.boundingBox(), tab.boundingBox()]);
 		expect(t!.x, 'start of the open tab').toBeGreaterThanOrEqual(s!.x);
 		expect(t!.x + t!.width, 'end of the open tab').toBeLessThanOrEqual(s!.x + s!.width);
