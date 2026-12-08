@@ -103,7 +103,7 @@ const wazuhRemoveWithDevice = `INSERT INTO wazuh_removals (connection_id, agent_
 			OR (a.reported_device_id = $1 AND EXISTS (SELECT 1 FROM device_telemetry_snapshots t WHERE t.device_id = $1
 				AND t.kind = 'wazuh_agent' AND t.received_at >= $2))
 			OR EXISTS (SELECT 1 FROM wazuh_adoptions d WHERE d.connection_id = a.connection_id AND d.agent_id = a.agent_id
-				AND d.registered_ms = a.registered_ms AND d.device_id = $1))
+				AND d.registered_ms = a.registered_ms AND d.device_id = $1 AND d.pending = 0))
 	ON CONFLICT DO NOTHING`
 
 // wazuhDeviceDeleted are the statements for a deleted device ($1 its id).

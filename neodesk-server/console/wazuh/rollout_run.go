@@ -945,7 +945,7 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 	// The connection's adoptions, read once: an adoption holds for its
 	// device row and its registration
 	adoptions := map[string]bool{}
-	arows, err := s.o.DB.Query(ctx, `SELECT agent_id, registered_ms, device_id, device_key FROM wazuh_adoptions WHERE connection_id = ?`, c.ID)
+	arows, err := s.o.DB.Query(ctx, `SELECT agent_id, registered_ms, device_id, device_key FROM wazuh_adoptions WHERE connection_id = ? AND pending = 0`, c.ID)
 	if err != nil {
 		return nil, err
 	}

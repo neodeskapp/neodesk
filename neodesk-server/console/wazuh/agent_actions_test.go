@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -293,6 +294,85 @@ func TestRemovalChecksTheLinkAgainBeforeWazuhDeletes(t *testing.T) {
 		_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_removals WHERE connection_id = ? AND agent_id = ?`, b.c.ID, agent).Scan(&n)
 		if n != 0 || len(b.f.removed()) != 0 {
 			t.Errorf("noted %d, removed %v", n, b.f.removed())
+		}
+	})
+}
+
+// An answer without a fingerprint is the device's failed proof, whatever
+// Wazuh says. When Wazuh can't be read to check a fingerprint, nothing is
+// adopted yet: the job says so and stays open, and the job sweep adopts
+// once Wazuh answers with the same key (or ends the job when the key
+// differs).
+func TestManageWaitsForWazuhToCheckTheKey(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 1)
+		ctx := t.Context()
+		b.exec(`UPDATE peers SET hostname = 'hand' WHERE id = ?`, dev(1))
+		b.f.set(active("077", "hand", ""))
+		b.f.mu.Lock()
+		b.f.agents[1].Version = "Wazuh v4.14.10"
+		b.f.reg.keys = map[string]string{}
+		b.f.mu.Unlock()
+		b.next()
+		b.sync(b.c)
+		if _, err := b.s.Link(ctx, b.c.ID, "077", dev(1), "admin"); err != nil {
+			t.Fatal(err)
+		}
+		fp := KeyFingerprint(testKeyOf("077"))
+		b.reportAt(dev(1), "077", fp, b.now)
+		b.exec(`UPDATE device_telemetry_snapshots SET payload = `+b.db.Pick("?", "CAST(? AS JSONB)")+` WHERE device_id = ?`,
+			`{"installed":true,"managed":false,"agent_id":"077","key_fp":"`+fp+`"}`, dev(1))
+		req := ActionRequest{ConnectionID: b.c.ID, DeviceID: dev(1), Account: "admin"}
+		notManaged := func(when string) {
+			t.Helper()
+			if _, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); !errors.Is(err, ErrNoManagedAgent) {
+				t.Errorf("%s: adopted (%v)", when, err)
+			}
+		}
+		// Wazuh can't be read (the fake has no key for 077), and the
+		// answer has no fingerprint: the device's proof failed
+		if _, err := b.s.ManageAgent(ctx, req); err != nil {
+			t.Fatal(err)
+		}
+		answerAction(b, dev(1), "success", `{"wazuh_agent":{"installed":true,"managed":true,"agent_id":"077","key_fp":""}}`)
+		if j := b.job(dev(1)); j.State != AgentFailed || j.Code != "not_confirmed" {
+			t.Fatalf("an empty fingerprint: %+v", j)
+		}
+		// With the fingerprint: the adoption waits for Wazuh (the device
+		// answers two hours after the job was queued)
+		if _, err := b.s.ManageAgent(ctx, req); err != nil {
+			t.Fatal(err)
+		}
+		b.now = b.now.Add(2 * time.Hour)
+		answerAction(b, dev(1), "success", `{"wazuh_agent":{"installed":true,"managed":true,"agent_id":"077","key_fp":"`+fp+`"}}`)
+		if j := b.job(dev(1)); j.State != AgentInstalling || j.Code != codeWazuhUnreadable || j.Message != waitingForWazuh {
+			t.Fatalf("waiting for Wazuh: %+v", j)
+		}
+		notManaged("while Wazuh can't be read")
+		b.s.sweepJobs(ctx)
+		if j := b.job(dev(1)); j.State != AgentInstalling {
+			t.Fatalf("the sweep ended a waiting job: %+v", j)
+		}
+		// A day after the job was queued, but not after the answer: still
+		// waiting, not "not picked up"
+		b.now = b.now.Add(jobCutoff - time.Hour)
+		b.s.sweepJobs(ctx)
+		if j := b.job(dev(1)); j.State != AgentInstalling {
+			t.Fatalf("a day after the job: %+v", j)
+		}
+		// Wazuh answers with the agent's key: adopted
+		b.f.mu.Lock()
+		b.f.reg.keys["077"] = testKeyOf("077")
+		b.f.mu.Unlock()
+		b.s.sweepJobs(ctx)
+		if j := b.job(dev(1)); j.State != AgentInstalled {
+			t.Fatalf("after Wazuh answered: %+v", j)
+		}
+		if got := b.auditOf("wazuh_agent_manage_finished"); len(got) != 1 {
+			t.Errorf("audit %q", got)
+		}
+		if _, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); err != nil {
+			t.Errorf("upgrade after the adoption: %v", err)
 		}
 	})
 }

@@ -130943,7 +130943,7 @@
      },
      "code": {
       "type": "string",
-      "description": "Why the last install failed, as the device named it (hash_mismatch, not_elevated, agent_not_managed, agent_managed_elsewhere, agent_folder_unsafe, version_unreadable, file_changed, block_changed, rollback_failed, ...) or the server: not_picked_up (the device didn't fetch it in a day), not_confirmed (the answer named another agent or key), cancelled, timeout, queue_failed, connection_off, connection_deleted, connection_changed, device_deleted, device_changed, device_moved, device_rekeyed; empty otherwise"
+      "description": "Why the last install failed, as the device named it (hash_mismatch, not_elevated, agent_not_managed, agent_managed_elsewhere, agent_folder_unsafe, version_unreadable, file_changed, block_changed, rollback_failed, ...) or the server: not_picked_up (the device didn't fetch it in a day), not_confirmed (the answer named another agent or key), cancelled, timeout, queue_failed, connection_off, connection_deleted, connection_changed, device_deleted, device_changed, device_moved, device_rekeyed; while a manage job is open, wazuh_unreadable: Wazuh couldn't be read to check the agent's key and the server checks again; empty otherwise"
      },
      "message": {
       "type": "string",

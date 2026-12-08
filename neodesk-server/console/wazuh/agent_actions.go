@@ -36,7 +36,9 @@ import (
 //	wazuh_adoptions  agents someone else installed that a person had
 //	                 NeoDesk manage: the agent with its registration time,
 //	                 the device row and the fingerprint of the key the
-//	                 device reported when it took the block
+//	                 device reported when it took the block; pending while
+//	                 Wazuh couldn't be read to check that fingerprint (the
+//	                 job sweep checks again)
 
 // The job's actions.
 const (
@@ -77,6 +79,7 @@ var adoptionTables = []struct{ sqlite, postgres string }{
 			key_fp TEXT NOT NULL,
 			adopted_by TEXT NOT NULL DEFAULT '',
 			created_ms INTEGER NOT NULL,
+			pending INTEGER NOT NULL DEFAULT 0,
 			PRIMARY KEY (connection_id, agent_id)
 		)`,
 		`CREATE TABLE IF NOT EXISTS wazuh_adoptions (
@@ -90,6 +93,7 @@ var adoptionTables = []struct{ sqlite, postgres string }{
 			key_fp TEXT NOT NULL,
 			adopted_by TEXT NOT NULL DEFAULT '',
 			created_ms BIGINT NOT NULL,
+			pending INTEGER NOT NULL DEFAULT 0,
 			PRIMARY KEY (connection_id, agent_id)
 		)`},
 	{`CREATE INDEX IF NOT EXISTS idx_wazuh_adoptions_device ON wazuh_adoptions(device_id)`,
@@ -110,7 +114,7 @@ var (
 func (s *Service) adopted(ctx context.Context, q store.Querier, c *Connection, a *AgentRow, d device) (bool, error) {
 	var n int
 	err := q.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_adoptions WHERE connection_id = ? AND agent_id = ? AND registered_ms = ? AND device_id = ?
-		AND device_key = ?`, c.ID, a.AgentID, a.RegisteredMS, d.ID, d.Key).Scan(&n)
+		AND device_key = ? AND pending = 0`, c.ID, a.AgentID, a.RegisteredMS, d.ID, d.Key).Scan(&n)
 	return n > 0, err
 }
 
@@ -303,7 +307,17 @@ func (s *Service) actionAnswered(ctx context.Context, j *jobRow, r agentResult, 
 	case ActionManage:
 		// The device proves the agent is its own as an install does: by
 		// the fingerprint of the key Wazuh holds for that agent
-		if r.Report.AgentID != j.AgentID || r.Report.KeyFP == "" || r.Report.KeyFP != s.agentKeyFingerprint(ctx, j) {
+		if r.Report.AgentID != j.AgentID || r.Report.KeyFP == "" {
+			s.endJob(ctx, j.ConnectionID, j.DeviceID, j.Ref, "not_confirmed", "The device's answer doesn't prove the agent is its own.")
+			return
+		}
+		fp, err := s.agentKeyFingerprint(ctx, j)
+		if err != nil {
+			// Wazuh couldn't be read: the adoption waits for the sweep
+			s.holdAdoption(ctx, j, r.Report.KeyFP)
+			return
+		}
+		if fp != r.Report.KeyFP {
 			s.endJob(ctx, j.ConnectionID, j.DeviceID, j.Ref, "not_confirmed", "The device's answer doesn't prove the agent is its own.")
 			return
 		}
@@ -383,23 +397,116 @@ func (s *Service) actionAnswered(ctx context.Context, j *jobRow, r agentResult, 
 var errNotConfirmed = errors.New("wazuh: the device's answer doesn't confirm the action")
 
 // agentKeyFingerprint is the fingerprint of the key Wazuh holds for the
-// job's agent (GET /agents/{id}/key), "" when it can't be read.
-func (s *Service) agentKeyFingerprint(ctx context.Context, j *jobRow) string {
+// job's agent (GET /agents/{id}/key); an error when Wazuh couldn't be read.
+func (s *Service) agentKeyFingerprint(ctx context.Context, j *jobRow) (string, error) {
 	c, err := loadConnection(ctx, s.o.DB, j.ConnectionID)
 	if err != nil {
-		return ""
+		return "", err
 	}
 	cl, err := s.clientFor(c)
 	if err != nil {
-		return ""
+		return "", err
 	}
 	reg, err := cl.AgentKey(ctx, j.AgentID, j.AgentName)
-	if err != nil || reg.Key == "" {
-		return ""
+	if err != nil {
+		return "", err
+	}
+	if reg.Key == "" {
+		return "", errors.New("wazuh: the agent's key is empty")
 	}
 	fp := KeyFingerprint(reg.Key)
 	reg.Key = ""
-	return fp
+	return fp, nil
+}
+
+// waitingForWazuh is the message of a manage job whose answer waits for
+// Wazuh to be read; codeWazuhUnreadable its code while it stays open.
+const (
+	waitingForWazuh     = "Wazuh couldn't be read to check the agent's key; NeoDesk tries again."
+	codeWazuhUnreadable = "wazuh_unreadable"
+)
+
+// holdAdoption records a manage answer whose fingerprint Wazuh couldn't
+// be read to check: the adoption is pending and the job stays open until
+// the job sweep checks it (confirmAdoptions).
+func (s *Service) holdAdoption(ctx context.Context, j *jobRow, keyFP string) {
+	_ = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := guardGen(ctx, tx, j.ConnectionID, j.ConnGen); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM wazuh_adoptions WHERE connection_id = ? AND agent_id = ?`, j.ConnectionID, j.AgentID); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO wazuh_adoptions (connection_id, agent_id, registered_ms, agent_name, device_id, device_key, org_id,
+			key_fp, adopted_by, created_ms, pending) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`, j.ConnectionID, j.AgentID, j.RegisteredMS,
+			j.AgentName, j.DeviceID, j.DeviceKey, nullable(j.OrgID), keyFP, j.RequestedBy, s.o.Now().UnixMilli()); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `UPDATE wazuh_agent_jobs SET code = ?, message = ?, updated_ms = ? WHERE connection_id = ? AND device_id = ?
+			AND ref = ?`, codeWazuhUnreadable, waitingForWazuh, s.o.Now().UnixMilli(), j.ConnectionID, j.DeviceID, j.Ref)
+		return err
+	})
+}
+
+// confirmAdoptions checks the pending adoptions against Wazuh: the
+// fingerprint matches, the agent is NeoDesk's and the job installed; it
+// doesn't, the job ends not_confirmed; Wazuh still can't be read, it waits,
+// for jobCutoff at most. It answers the jobs that still wait (connection
+// and device), which the sweep leaves open.
+func (s *Service) confirmAdoptions(ctx context.Context) map[string]bool {
+	waiting := map[string]bool{}
+	rows, err := s.o.DB.Query(ctx, `SELECT connection_id, agent_id, device_id, key_fp, created_ms FROM wazuh_adoptions WHERE pending = 1`)
+	if err != nil {
+		return waiting
+	}
+	type pendingRow struct {
+		conn, agent, device, fp string
+		created                 int64
+	}
+	var list []pendingRow
+	for rows.Next() {
+		var p pendingRow
+		if rows.Scan(&p.conn, &p.agent, &p.device, &p.fp, &p.created) == nil {
+			list = append(list, p)
+		}
+	}
+	rows.Close()
+	now := s.o.Now().UnixMilli()
+	for _, p := range list {
+		drop := func() {
+			_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_adoptions WHERE connection_id = ? AND agent_id = ? AND pending = 1`, p.conn, p.agent)
+		}
+		j, err := loadJob(ctx, s.o.DB, p.conn, p.device)
+		if err != nil || j == nil || j.Action != ActionManage || j.State != AgentInstalling || j.AgentID != p.agent {
+			drop()
+			continue
+		}
+		fp, err := s.agentKeyFingerprint(ctx, j)
+		switch {
+		case err != nil && now-p.created < jobCutoff.Milliseconds():
+			waiting[p.conn+"/"+p.device] = true
+		case err != nil:
+			drop()
+			s.endJob(ctx, j.ConnectionID, j.DeviceID, j.Ref, "wazuh_failed", "Wazuh couldn't be read to check the agent's key.")
+		case fp != p.fp:
+			drop()
+			s.endJob(ctx, j.ConnectionID, j.DeviceID, j.Ref, "not_confirmed", "The device's answer doesn't prove the agent is its own.")
+		default:
+			err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+				if _, err := tx.Exec(ctx, `UPDATE wazuh_adoptions SET pending = 0 WHERE connection_id = ? AND agent_id = ?`, p.conn, p.agent); err != nil {
+					return err
+				}
+				_, err := tx.Exec(ctx, `UPDATE wazuh_agent_jobs SET state = ?, code = '', message = '', updated_ms = ? WHERE connection_id = ?
+					AND device_id = ? AND ref = ?`, AgentInstalled, now, j.ConnectionID, j.DeviceID, j.Ref)
+				return err
+			})
+			if err == nil {
+				s.auditAction(ctx, j, "managed by NeoDesk")
+				s.syncSoon(j.ConnectionID)
+			}
+		}
+	}
+	return waiting
 }
 
 // stillLinkedTo reads the job's agent again: the same live registration,

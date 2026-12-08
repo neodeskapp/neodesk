@@ -1525,8 +1525,13 @@ func (s *Service) sweepJobs(ctx context.Context) {
 		}
 	}
 	rows.Close()
+	// Manage answers that wait for Wazuh are checked first and stay open
+	waiting := s.confirmAdoptions(ctx)
 	now := s.o.Now().UnixMilli()
 	for _, j := range jobs {
+		if waiting[j.ConnectionID+"/"+j.DeviceID] {
+			continue
+		}
 		var expires int64
 		_ = s.o.DB.QueryRow(ctx, `SELECT expires_ms FROM wazuh_enrolments WHERE connection_id = ? AND device_id = ? AND ref = ?`,
 			j.ConnectionID, j.DeviceID, j.Ref).Scan(&expires)

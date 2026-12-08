@@ -474,7 +474,7 @@ func TestDeletingADeviceRemovesItsAgentsWhenTheRolloutSaysSo(t *testing.T) {
 		for _, c := range [][2]string{{"wazuh_connections", "inventory_gen BIGINT NOT NULL DEFAULT 1"},
 			{"wazuh_connections", "cluster_name TEXT NOT NULL DEFAULT ''"}, {"wazuh_agents", "name TEXT NOT NULL DEFAULT ''"},
 			{"wazuh_agents", "registered_ms BIGINT NOT NULL DEFAULT 0"}, {"wazuh_agents", "gone_ms BIGINT NOT NULL DEFAULT 0"},
-			{"wazuh_rollouts", "state TEXT NOT NULL DEFAULT 'running'"}, {"wazuh_adoptions", "registered_ms BIGINT NOT NULL DEFAULT 0"}} {
+			{"wazuh_rollouts", "state TEXT NOT NULL DEFAULT 'running'"}, {"wazuh_adoptions", "registered_ms BIGINT NOT NULL DEFAULT 0"}, {"wazuh_adoptions", "pending INTEGER NOT NULL DEFAULT 0"}} {
 			if pg {
 				wazuhExec(t, database, `ALTER TABLE `+c[0]+` ADD COLUMN IF NOT EXISTS `+c[1])
 			} else if _, err := database.(*SQLiteDB).db.Exec(`ALTER TABLE ` + c[0] + ` ADD COLUMN ` + c[1]); err != nil &&

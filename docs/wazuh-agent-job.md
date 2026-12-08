@@ -162,8 +162,10 @@ reinstalling it or enrolling it again.
 The server records the agent as NeoDesk's (an adoption) only when the
 answer's report names `agent_id` with the `key_fp` of the key Wazuh holds
 for that agent (read from Wazuh's API when the answer comes): a device
-that reports another machine's agent can't prove it. The server never
-registers or deletes anything for `manage`. A later `ensure` is not sent for an adopted
+that reports another machine's agent can't prove it. When Wazuh can't
+be read at that moment, the job stays open and the server checks again
+every few minutes, for a day at most. The server never registers or
+deletes anything for `manage`. A later `ensure` is not sent for an adopted
 agent: its upgrades go through Wazuh, and through `upgrade` when Wazuh
 can't.
 
