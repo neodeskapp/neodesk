@@ -1190,7 +1190,8 @@ func (c *v4) RemoveAgentGroup(ctx context.Context, id, group string) error {
 	if !agentIDPattern.MatchString(id) || !wazuhName.MatchString(group) {
 		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent or group is not one Wazuh allows"}
 	}
-	_, err := c.call(ctx, http.MethodDelete, "/agents/"+id+"/group/"+group, nil, nil, false)
+	path := "/agents/" + id + "/group/" + group
+	_, err := c.call(ctx, http.MethodDelete, path, nil, nil, false)
 	return err
 }
 
