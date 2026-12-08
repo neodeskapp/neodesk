@@ -4,7 +4,7 @@
   "method": "GET",
   "path": "/api/console/bootstrap"
  },
- "recordings": 1,
+ "recordings": 2,
  "answers": [
   {
    "roles": [
@@ -71,6 +71,12 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    {
+     "path": "csrfToken",
+     "pattern": "^[9aA+/_=-]{128}$"
+    }
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -436,7 +442,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "4c74d013eee3ee05f203b389d582105dd6f6b1e0a270544a756febe9b4ded11116857e57f6e5164ef16d0ced7d07bedd9fb6ab0ebe983262cba8d00b6c1615ad",
+     "csrfToken": "<volatile>",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -897,6 +903,12 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    {
+     "path": "csrfToken",
+     "pattern": "^[9aA+/_=-]{128}$"
+    }
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -1262,7 +1274,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "0d2cd47d45f8cdae3f97279fbe58d5e295e5125af372088d67636533e0ceb43ecf8b3b44047d8a3bc8488832b39f329038398d18cf5193510a617e91fbb1de80",
+     "csrfToken": "<volatile>",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -1822,6 +1834,12 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    {
+     "path": "csrfToken",
+     "pattern": "^[9aA+/_=-]{128}$"
+    }
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -2187,7 +2205,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "3a79cf4b5b4b2ec556560bd952023fc35794f57f8e88e26773360067fe4aa91a5612e0eab2840c95f81da20c3de46e900b4ed5e45191445bb8bcc267261fd1b5",
+     "csrfToken": "<volatile>",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -2708,6 +2726,12 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    {
+     "path": "csrfToken",
+     "pattern": "^[9aA+/_=-]{128}$"
+    }
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -3073,7 +3097,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "b5a50e9adb5f7182ce3e7f07a263750b9c200e61f772e624fd81ceb5b2e2f574e7b360235827e32a558fc32783aa5220f98ab13c43c986d4aa8ca4f42204166a",
+     "csrfToken": "<volatile>",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -3978,6 +4002,12 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    {
+     "path": "csrfToken",
+     "pattern": "^[9aA+/_=-]{128}$"
+    }
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -4343,7 +4373,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "2e828d01b08ca58cb56c793bf747e49a8b7d71b4e8ccf3163be72c17041c7d481742176b11aea9ecabfa365f83b4026c9e6824c7e52d29138945421ca4ef110e",
+     "csrfToken": "<volatile>",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -5244,6 +5274,12 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    {
+     "path": "csrfToken",
+     "pattern": "^[9aA+/_=-]{128}$"
+    }
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -5609,7 +5645,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "5904b8e034bdb9c7917747022e0bfe8654c7980338361d4f31da481098c0575c87b100ba2aacf8edad8abdd1374e04ee141945ac963bf2a80e61b7d58d6ab941",
+     "csrfToken": "<volatile>",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -6742,6 +6778,12 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    {
+     "path": "csrfToken",
+     "pattern": "^[9aA+/_=-]{128}$"
+    }
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -7107,7 +7149,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "f58c38a75e741033e0cfc3117db76223bd138df941a39256ddbbb56222b9be9d0945c9b3fe9138025b825dba4a7c6e8c141ef2a6bdc57e7755d7d4e0974ba5e7",
+     "csrfToken": "<volatile>",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
