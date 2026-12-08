@@ -54,4 +54,14 @@ func TestOldAPIOrganizationReadsAskTheConsolesChecks(t *testing.T) {
 			t.Errorf("GET %s as a global admin: %d %s", path, status, body)
 		}
 	}
+	// The streams are remote control as well: cdap.command alone is not
+	// enough either
+	if err := database.SetRolePermission(auth.RoleViewer, auth.PermCDAPCommand, true); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/api/cdap/devices/PEERAAA1/video", "/api/cdap/devices/PEERAAA1/audio"} {
+		if status, body := listenerCall(t, srv, http.MethodGet, path, "", map[string]string{"X-API-Key": testViewerKey}); status != http.StatusForbidden || body != `{"error":"Insufficient permissions"}` {
+			t.Errorf("GET %s with cdap.command and no device.connect: %d %s, want 403", path, status, body)
+		}
+	}
 }

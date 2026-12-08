@@ -899,14 +899,16 @@ func (s *Server) routes() *http.ServeMux {
 	// CDAP remote desktop WebSocket (admin only)
 	mux.HandleFunc("GET /api/cdap/devices/{id}/desktop", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPDesktop, "cdap")))))
 
-	// CDAP video stream WebSocket (cdap.command, as the console's proxy asks)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/video", s.requirePermission(auth.PermCDAPCommand, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPVideo, "cdap")))))
+	// CDAP video stream WebSocket: remote control (device.connect) and
+	// cdap.command, as the console's proxy asks
+	mux.HandleFunc("GET /api/cdap/devices/{id}/video", s.requirePermission(auth.PermDeviceConnect, s.requirePermission(auth.PermCDAPCommand, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPVideo, "cdap"))))))
 
 	// CDAP file browser WebSocket (admin only)
 	mux.HandleFunc("GET /api/cdap/devices/{id}/files", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPFileBrowser, "cdap")))))
 
-	// CDAP audio stream WebSocket (cdap.command, as the console's proxy asks)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/audio", s.requirePermission(auth.PermCDAPCommand, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPAudio, "cdap")))))
+	// CDAP audio stream WebSocket: remote control (device.connect) and
+	// cdap.command, as the console's proxy asks
+	mux.HandleFunc("GET /api/cdap/devices/{id}/audio", s.requirePermission(auth.PermDeviceConnect, s.requirePermission(auth.PermCDAPCommand, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPAudio, "cdap"))))))
 
 	// MeshCentral compatibility REST
 	mux.HandleFunc("GET /api/mesh/server-id", s.requirePermission(auth.PermServerConfig, s.handleMeshServerID))
