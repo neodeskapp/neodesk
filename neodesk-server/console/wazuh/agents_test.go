@@ -149,6 +149,8 @@ type fleet struct {
 	s     *Service
 	now   time.Time
 	fakes map[string]*fakeAgents
+	// made counts the connections made, for their addresses
+	made int
 	// audit holds the entries the service wrote on its own, as
 	// action|details
 	audit []string
@@ -191,9 +193,16 @@ func (fl *fleet) device(id, host, ip, org string) {
 
 func (fl *fleet) connection(scope, org string, agents ...Agent) (*Connection, *fakeAgents) {
 	fl.t.Helper()
-	in := Input{Name: ptr("Wazuh " + scope + org), APIURL: ptr("https://wazuh.example.org:55000"), Scope: ptr(scope), Sync: syncAgents(true)}
+	// Each connection its own manager, unless a test says otherwise; an
+	// organization's reads the group the fake agents are in
+	fl.made++
+	address := "https://wazuh.example.org:55000"
+	if fl.made > 1 {
+		address = fmt.Sprintf("https://wazuh-%d.example.org:55000", fl.made)
+	}
+	in := Input{Name: ptr("Wazuh " + scope + org), APIURL: ptr(address), Scope: ptr(scope), Sync: syncAgents(true)}
 	if org != "" {
-		in.OrgID = ptr(org)
+		in.OrgID, in.AgentGroup = ptr(org), ptr("default")
 	}
 	c, err := fl.s.Create(fl.t.Context(), in, "test")
 	if err != nil {

@@ -522,11 +522,6 @@ func (s *Service) startPack(ctx context.Context, id, op string, who RunActor) (*
 	if s.orgMissing(ctx, c) {
 		return nil, errOrgGone
 	}
-	if elsewhere, err := s.packElsewhere(ctx, c); err != nil {
-		return nil, err
-	} else if elsewhere {
-		return nil, ErrPackElsewhere
-	}
 	token, err := newToken()
 	if err != nil {
 		return nil, err
@@ -560,6 +555,14 @@ func (s *Service) startPack(ctx context.Context, id, op string, who RunActor) (*
 			letGo(false)
 			return nil, ErrPackBusy
 		}
+	}
+	// One connection of a manager installs the pack (shared.go)
+	if elsewhere, err := s.packElsewhere(ctx, c); err != nil || elsewhere {
+		letGo(false)
+		if err == nil {
+			err = ErrPackElsewhere
+		}
+		return nil, err
 	}
 	if err := claimSetup(ctx, s.o.DB, id, token, s.timing.claim()); err != nil {
 		letGo(false)
