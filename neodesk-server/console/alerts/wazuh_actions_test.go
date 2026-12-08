@@ -77,3 +77,34 @@ func TestWazuhRuleActionsAreStored(t *testing.T) {
 		}
 	})
 }
+
+// The endpoint rules of the device audit file (117908 to 117917) raise
+// NeoDesk alerts since #990, so a rule's actions may answer them, and an
+// action may cause the next such alert on the device (a lock the audit
+// file reports, say). The loop stays bounded: a device's alerts within
+// the rule's cooldown take one round of actions, and the rule's brake
+// stops it across devices; the API server's caps hold behind both.
+func TestEndpointRuleAlertsTakeBoundedActions(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		w.rule(WazuhRule{MinLevel: 3, RuleIDs: []string{"117910"}, BrakePerHour: 3, Actions: []RuleAction{{Action: "lock_screen"}},
+			ActionsBy: "alice"}, nil)
+		endpoint := func(id, device string) WazuhAlert {
+			a := wazuhAlert(id, device, 12, "neodesk", "neodesk_endpoint")
+			a.RuleID = "117910"
+			return a
+		}
+		for i := 0; i < 5; i++ {
+			w.raise(endpoint("9."+strconv.Itoa(i), "100000001"))
+		}
+		if len(w.responses) != 1 {
+			t.Fatalf("one device's alerts within the cooldown took %d actions, want 1", len(w.responses))
+		}
+		for i := 2; i <= 9; i++ {
+			w.raise(endpoint("9.1"+strconv.Itoa(i), "10000000"+strconv.Itoa(i)))
+		}
+		// The brake pauses the rule once it raised more than 3 in the hour
+		if len(w.responses) != 4 {
+			t.Fatalf("alerts of many devices took %d actions, want 4, then the brake", len(w.responses))
+		}
+	})
+}
