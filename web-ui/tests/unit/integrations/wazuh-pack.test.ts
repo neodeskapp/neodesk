@@ -33,6 +33,8 @@ function status(
 					stages: [],
 					restored: false,
 					to_restore: [],
+					needs_setup: false,
+					left_out: [],
 					error: ''
 				}
 			: null,

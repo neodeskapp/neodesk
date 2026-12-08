@@ -64,6 +64,10 @@ const packRun = v.object({
 	stages: v.array(packStage),
 	restored: flag,
 	to_restore: texts,
+	// The connection's Wazuh user lacks permissions on the pack's files
+	needs_setup: v.optional(flag, false),
+	// The pack's rules Wazuh left out, each with Wazuh's rule it needs
+	left_out: v.optional(v.array(v.object({ rule_id: v.number(), needs_rule_id: v.number() })), []),
 	error: text
 });
 const packStatus = v.object({

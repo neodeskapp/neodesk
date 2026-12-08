@@ -138,7 +138,18 @@
 			</div>
 		{/if}
 
+		{#if run?.left_out.length && !status.running}
+			<div data-testid="pack-left-out">
+				<p>{t('wazuh_pack.left_out')}</p>
+				<ul>
+					{#each run.left_out as rule (rule.rule_id)}
+						<li>{t('wazuh_pack.left_out_rule', { rule: rule.rule_id, needs: rule.needs_rule_id })}</li>
+					{/each}
+				</ul>
+			</div>
+		{/if}
 		{#if run && (view.state === 'failed' || view.state === 'refused' || view.state === 'restore')}
+			{#if run.needs_setup}<Notice tone="warning" message={t('wazuh_pack.needs_setup')} />{/if}
 			{#if run.error && !run.to_restore.length}<p translate="no" lang="en">{run.error}</p>{/if}
 			{#if run.restored}<p>{t('wazuh_pack.restored')}</p>{/if}
 			{#if !run.restored && restored.length}
