@@ -129,7 +129,7 @@ var NavAreas = []NavArea{
 			// Every way a computer gets in, as tabs of /devices/add, plus
 			// Joining rules (/settings?tab=joining). Each tab asks what its
 			// route asks; Manual setup needs only a session.
-			navTab("devices-add:invites", "install install links invites add computers join", "/devices/add?tab=invites", "devices_add.tab_invites", withPermission("enrollment.approve")),
+			navTab("devices-add:invites", "install links invites and install links add computers join", "/devices/add?tab=invites", "devices_add.tab_invites", withPermission("enrollment.approve")),
 			navTab("devices-add:tokens", "device tokens tokens enrollment mode install add computers", "/devices/add?tab=tokens", "nav.tokens", withPermission("enrollment.manage"), alsoActiveFor("tokens")),
 			navTab("devices-add:pairing", "pairing codes pairing code install add computers", "/devices/add?tab=pairing", "nav.pairing", withPermission("enrollment.approve"), alsoActiveFor("pairing")),
 			navTab("devices-add:companion", "companion neodesk companion agents installers generator install add computers", "/devices/add?tab=companion", "nav.tab_companion", withRule(navAdminRole), alsoActiveFor("agents", "generator", "devices-add:agents")),

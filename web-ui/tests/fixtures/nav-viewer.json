@@ -209,22 +209,6 @@
 						"countId": null
 					}
 				]
-			},
-			{
-				"id": "integrations",
-				"text": "Integrations",
-				"href": "/security-audit?tab=forwarding",
-				"countId": null,
-				"tabs": [
-					{
-						"page": "security-audit:forwarding",
-						"href": "/security-audit?tab=forwarding",
-						"text": "Log forwarding",
-						"keywords": "log forwarding forwarding siem syslog retention hash chain verify",
-						"external": false,
-						"countId": null
-					}
-				]
 			}
 		]
 	}

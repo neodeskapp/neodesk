@@ -81,8 +81,16 @@ export function norm(s: unknown): string {
 		.replace(/[̀-ͯ]/g, '');
 }
 
+/**
+ * The typed words, lower case, without the punctuation around them:
+ * "Directory (LDAP)" is directory and ldap. Punctuation inside a word stays,
+ * so sign-in, an address or an ID with dots still match as typed.
+ */
 export function words(query: string): string[] {
-	return norm(query).split(/\s+/).filter(Boolean);
+	return norm(query)
+		.split(/\s+/)
+		.map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+		.filter(Boolean);
 }
 
 function matches(hay: unknown[], ws: string[]): boolean {

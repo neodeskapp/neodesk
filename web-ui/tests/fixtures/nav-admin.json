@@ -149,7 +149,7 @@
 						"page": "devices-add:invites",
 						"href": "/devices/add?tab=invites",
 						"text": "Install links",
-						"keywords": "install install links invites add computers join",
+						"keywords": "install links invites and install links add computers join",
 						"external": false,
 						"countId": null
 					},
