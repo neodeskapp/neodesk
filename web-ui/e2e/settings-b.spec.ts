@@ -79,7 +79,8 @@ for (const role of ROLES) {
 					await expect(page.getByRole('heading', { name: heading, exact: true, level: 2 })).toBeVisible(
 						START
 					);
-				} else if (own) {
+				} else if (own || role === 'operator' || role === 'viewer') {
+					// A page of its own, or Settings for an account without any tab of it
 					await expect(page.getByRole('heading', { name: "You don't have access to this page" })).toBeVisible(
 						START
 					);

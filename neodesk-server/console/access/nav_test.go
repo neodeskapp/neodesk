@@ -15,6 +15,19 @@ func navForRole(role string) Nav {
 	})
 }
 
+// bootstrapNavForRole is the menu a built-in role gets in the bootstrap:
+// the role's checks and its resolved panel access policy.
+func bootstrapNavForRole(t *testing.T, role string) Nav {
+	t.Helper()
+	c := roleContext(t, role)
+	return BuildNav(NavInput{
+		Can:          c.HasPermission,
+		IsSuperAdmin: IsSuperAdminRole(role),
+		Role:         role,
+		Allows:       PageAllowed(c.Policy),
+	})
+}
+
 func formatNavTree(nav Nav) []string {
 	var out []string
 	for _, area := range nav.Areas {
@@ -41,18 +54,21 @@ func tabsFor(role string) map[string]bool {
 	return tabs
 }
 
-// Every seeded role gets its exact areas, entries and tabs.
+// Every seeded role gets its exact areas, entries and tabs in the
+// bootstrap. A technician (operator) has the Support area only, a guest
+// issuer too; a viewer Support and a read-only Manage; nobody without
+// server.config or an admin role gets Settings, and pro gets nothing.
 func TestNavBySeededRole(t *testing.T) {
 	fullTree := []string{
 		"support/home:dashboard",
-		"support/devices:devices,registrations,address-books,sites",
+		"support/devices:devices,registrations,address-books,sites,toolkit",
 		"support/requests:help-requests,tickets,quick-support-feedback",
 		"support/chat:chat",
 		"support/sessions:remote,recordings",
 		"manage/install:devices-add:invites,devices-add:tokens,devices-add:pairing,devices-add:companion,devices-add:silent-install,devices-add:server,devices-add:manual,settings:joining",
 		"manage/people:users,organizations,permissions",
 		"manage/rules:policies,automation,resource-control,dataguard,attestation,fleet",
-		"manage/monitoring:inventory,network,toolkit,security-checks,activity",
+		"manage/monitoring:inventory,network,security-checks,activity",
 		"manage/reports:reports,security-audit:audit,security-audit:events",
 		"manage/billing:billing:packages,billing:sessions,billing:reports",
 		"settings/server:settings:general,settings:time,server-management:overview",
@@ -88,60 +104,47 @@ func TestNavBySeededRole(t *testing.T) {
 		},
 		"global_admin": {
 			"support/home:dashboard",
-			"support/devices:devices,registrations,address-books,sites",
+			"support/devices:devices,registrations,address-books,sites,toolkit",
 			"support/requests:help-requests,tickets,quick-support-feedback",
 			"support/chat:chat",
 			"support/sessions:remote,recordings",
 			"manage/install:devices-add:invites,devices-add:tokens,devices-add:pairing,devices-add:companion,devices-add:silent-install,devices-add:server,devices-add:manual",
 			"manage/people:users,organizations",
 			"manage/rules:policies,attestation,fleet",
-			"manage/monitoring:inventory,network,toolkit,security-checks,activity",
+			"manage/monitoring:inventory,network,security-checks,activity",
 			"manage/reports:reports,security-audit:audit,security-audit:events",
 			"manage/billing:billing:packages,billing:sessions,billing:reports",
+			"settings/server:settings:general",
 			"settings/brand:settings:brand,settings:branding",
-			"settings/device-options:settings:device-fields,cdap",
+			"settings/device-options:settings:device-fields,cdap,cdap-studio",
 			"settings/recording:settings:recordings",
 		},
 		"operator": {
 			"support/home:dashboard",
-			"support/devices:devices,address-books,sites",
+			"support/devices:devices,address-books,sites,toolkit",
 			"support/requests:help-requests,tickets,quick-support-feedback",
 			"support/chat:chat",
 			"support/sessions:remote",
-			"manage/install:devices-add:manual",
-			"manage/people:users",
-			"manage/rules:fleet",
-			"manage/monitoring:inventory,network,toolkit,security-checks,activity",
-			"manage/reports:reports,security-audit:audit,security-audit:events",
-			"manage/billing:billing:packages,billing:sessions,billing:reports",
-			"settings/device-options:settings:device-fields,cdap,cdap-studio",
 		},
 		"viewer": {
 			"support/home:dashboard",
 			"support/devices:devices,address-books,sites",
 			"support/requests:help-requests,tickets",
 			"support/chat:chat",
-			"manage/install:devices-add:manual",
 			"manage/monitoring:inventory,network,security-checks,activity",
 			"manage/reports:reports,security-audit:audit,security-audit:events",
-			"settings/device-options:cdap",
 		},
 		"guest_issuer": {
 			"support/home:dashboard",
 			"support/devices:devices,address-books,sites",
 			"support/requests:help-requests,tickets",
-			"manage/install:devices-add:manual",
-			"manage/monitoring:inventory,network",
 		},
-		"pro": {
-			"support/home:dashboard",
-			"manage/install:devices-add:manual",
-		},
+		"pro": nil,
 	}
 
 	seededRoles := []string{"super_admin", "admin", "server_admin", "global_admin", "operator", "viewer", "guest_issuer", "pro"}
 	for _, role := range seededRoles {
-		got := formatNavTree(navForRole(role))
+		got := formatNavTree(bootstrapNavForRole(t, role))
 		want := wantByRole[role]
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%s:\n got  %v\n want %v", role, got, want)
@@ -158,16 +161,21 @@ func TestNavBySeededRole(t *testing.T) {
 	}
 }
 
-// oldPage is a page of the navigation before the three areas (main at
-// 8afdd2dac, NavSections), with the check its route uses. The pages with
-// tabs that the new navigation splits (Add computers, the audit log,
-// Billing) are listed per tab, each with the check the page asked for it.
+// oldPage is a page of the navigation before the three areas (main's
+// NavSections after the technician role, #982), with the check its route
+// uses. The pages with tabs that the new navigation splits (Add computers,
+// the audit log, Billing) are listed per tab, each with the check the page
+// asked for it and the page's own check as also.
 type oldPage struct {
 	page        string
 	rule        navRule
 	permissions []string
 	role        string
+	also        *oldPage
 }
+
+// and asks the page's check as well, for a tab of a page that asks its own.
+func (p oldPage) and(also oldPage) oldPage { p.also = &also; return p }
 
 func perm(permissions ...string) oldPage {
 	return oldPage{rule: navPermission, permissions: permissions}
@@ -180,7 +188,10 @@ var (
 	adminRole = oldPage{rule: navAdminRole}
 )
 
-// oldPages is today's navigation as data: 52 pages, with Add computers (7
+// joins is Add computers' own check: the accounts that let computers join.
+var joins = perm("enrollment.approve", "enrollment.manage")
+
+// oldPages is main's navigation as data: 52 pages, with Add computers (7
 // tabs, lib/devices-area/add-computers.ts), the audit log (3 tabs) and
 // Billing (3 tabs) by tab.
 var oldPages = []oldPage{
@@ -188,16 +199,16 @@ var oldPages = []oldPage{
 	always.named("dashboard"),
 	perm("device.view").named("devices"),
 	perm("enrollment.approve").named("registrations"),
-	perm("enrollment.approve").named("devices-add:invites"),
-	perm("enrollment.manage").named("devices-add:tokens"),
-	perm("enrollment.approve").named("devices-add:pairing"),
-	adminRole.named("devices-add:companion"),
-	perm("enrollment.manage").named("devices-add:silent-install"),
-	perm("enrollment.approve").named("devices-add:server"),
-	always.named("devices-add:manual"),
+	perm("enrollment.approve").and(joins).named("devices-add:invites"),
+	perm("enrollment.manage").and(joins).named("devices-add:tokens"),
+	perm("enrollment.approve").and(joins).named("devices-add:pairing"),
+	adminRole.and(joins).named("devices-add:companion"),
+	perm("enrollment.manage").and(joins).named("devices-add:silent-install"),
+	perm("enrollment.approve").and(joins).named("devices-add:server"),
+	joins.named("devices-add:manual"),
 	perm("device.connect").named("remote"),
-	perm("device.view").named("inventory"),
-	perm("device.view").named("network"),
+	perm("metrics.view").named("inventory"),
+	perm("metrics.view").named("network"),
 	perm("device.view").named("sites"),
 	perm("device.view").named("address-books"),
 	perm("org.manage_devices").named("fleet"),
@@ -237,33 +248,31 @@ var oldPages = []oldPage{
 	perm("server.config").named("server-config-files"),
 	perm("server.attestation").named("server-attestation"),
 	// Settings
-	always.named("settings:general"),
+	{page: "settings:general", rule: navPermissionOrAdmin, permissions: []string{"server.config"}},
 	perm("server.config").named("settings:auth"),
 	perm("server.config").named("settings:ldap"),
 	perm("server.config").named("settings:sso"),
 	perm("server.config").named("settings:joining"),
-	always.named("settings:branding"),
-	always.named("settings:brand"),
+	perm("server.config", "branding.edit").named("settings:branding"),
+	perm("server.config", "branding.edit").named("settings:brand"),
 	perm("server.config").named("settings:email"),
 	perm("server.config").named("settings:time"),
 	perm("server.config").named("settings:meshcentral"),
 	perm("server.config").named("settings:quicksupport"),
 	perm("server.config", "recording.manage").named("settings:recordings"),
 	perm("server.config").named("settings:integrations"),
-	perm("device.fields_edit").named("settings:device-fields"),
+	{page: "settings:device-fields", rule: navAdminOrConfigPermission, permissions: []string{"device.fields_edit"}},
 	perm("server.config").named("languages"),
-	{page: "cdap-studio", rule: navRoleOrSuper, role: "operator"},
+	perm("cdap.command").named("cdap-studio"),
 	// Outside the menu until now: Wazuh, linked from Settings, Integrations
 	perm("server.config").named("settings:wazuh"),
 }
 
-// menuExceptions are the pages every account (or audit.view) may open but
-// the new menu shows only to the people who may change them: a further
-// check on top of the page's own.
+// menuExceptions are the pages an account may open but the new menu shows
+// only to the people who may change them: a further check on top of the
+// page's own. Log forwarding is the audit log's page (audit.view), changed
+// with server.config.
 var menuExceptions = map[string][]string{
-	"settings:general":          {"server.config"},
-	"settings:brand":            {"server.config", "branding.edit"},
-	"settings:branding":         {"server.config", "branding.edit"},
 	"security-audit:forwarding": {"server.config"},
 }
 
@@ -277,7 +286,22 @@ func (p oldPage) visible(role string) bool {
 
 // allows is the old page's check for an account, as its route made it.
 func (p oldPage) allows(in NavInput) bool {
+	if p.also != nil && !p.also.allows(in) {
+		return false
+	}
+	any := func() bool {
+		for _, permission := range p.permissions {
+			if in.Can != nil && in.Can(permission) {
+				return true
+			}
+		}
+		return false
+	}
 	switch p.rule {
+	case navPermissionOrAdmin:
+		return IsAdminRole(in.Role) || any()
+	case navAdminOrConfigPermission:
+		return (IsAdminRole(in.Role) || in.Can != nil && in.Can("server.config")) && any()
 	case navAlways:
 		return true
 	case navPermission:
@@ -395,8 +419,16 @@ func TestNavTabsKeepTheirChecks(t *testing.T) {
 					continue
 				}
 				needs := menuExceptions[tab.Page]
-				names := map[string]bool{}
-				for _, list := range [][]string{tab.permissions, p.permissions, needs} {
+				// server.config: the rules that let it in besides a permission
+				names := map[string]bool{"server.config": true}
+				lists := [][]string{tab.permissions, p.permissions, needs}
+				if tab.also != nil {
+					lists = append(lists, tab.also.permissions)
+				}
+				if p.also != nil {
+					lists = append(lists, p.also.permissions)
+				}
+				for _, list := range lists {
 					for _, name := range list {
 						names[name] = true
 					}
@@ -458,7 +490,7 @@ func TestNavGuardEdgeCases(t *testing.T) {
 	for _, area := range nav.Areas {
 		for _, entry := range area.Entries {
 			for _, tab := range entry.Tabs {
-				if tab.Page == "policies" || tab.Page == "attestation" || tab.Page == "devices-add:companion" || tab.Page == "cdap-studio" || tab.Page == "permissions" {
+				if tab.Page == "policies" || tab.Page == "attestation" || tab.Page == "devices-add:companion" || tab.Page == "permissions" {
 					t.Errorf("without a role the navigation shows %s", tab.Page)
 				}
 			}
@@ -563,13 +595,22 @@ func TestNavActiveSelection(t *testing.T) {
 		}
 	}
 
-	// Bare /devices/add for an account without enrollment permissions marks Manual setup.
+	// Bare /devices/add for an account that manages joining but approves
+	// nothing marks its first tab, Device tokens.
+	manager := BuildNav(NavInput{
+		Can: func(p string) bool { return p == "enrollment.manage" }, Role: "custom",
+		CurrentPage: "devices-add",
+	})
+	if manager.ActiveTab == nil || manager.ActiveTab.Page != "devices-add:tokens" {
+		t.Errorf("enrollment.manage bare /devices/add active = %+v, want devices-add:tokens", manager.ActiveTab)
+	}
+	// A technician lets no computer join: no Install, nothing active there
 	op := BuildNav(NavInput{
 		Can: func(p string) bool { return RoleHasPermission("operator", p) }, Role: "operator",
 		CurrentPage: "devices-add",
 	})
-	if op.ActiveTab == nil || op.ActiveTab.Page != "devices-add:manual" {
-		t.Errorf("operator bare /devices/add active = %+v, want devices-add:manual", op.ActiveTab)
+	if op.ActiveTab != nil {
+		t.Errorf("operator bare /devices/add active = %+v, want none", op.ActiveTab)
 	}
 }
 
@@ -626,16 +667,17 @@ func TestPageAllowed(t *testing.T) {
 		t.Errorf("people entry href = %q, want /organizations", entryHref["people"])
 	}
 
-	// A policy that hides dashboard on a pro account leaves only one area (Manage).
-	proPolicy := &Policy{}
-	proPolicy.Sections.Set("dashboard", SectionAccess{Access: LevelNone})
-	proNav := BuildNav(NavInput{
-		Can:    func(p string) bool { return RoleHasPermission("pro", p) },
-		Role:   "pro",
-		Allows: PageAllowed(proPolicy),
+	// A policy that hides the dashboard of an account that only lets
+	// computers join leaves one area (Manage, Install).
+	joinPolicy := &Policy{}
+	joinPolicy.Sections.Set("dashboard", SectionAccess{Access: LevelNone})
+	joinNav := BuildNav(NavInput{
+		Can:    func(p string) bool { return p == "enrollment.approve" },
+		Role:   "custom",
+		Allows: PageAllowed(joinPolicy),
 	})
-	if len(proNav.Areas) != 1 || proNav.Areas[0].ID != "manage" {
-		t.Errorf("restricted pro areas = %+v, want only manage", proNav.Areas)
+	if len(joinNav.Areas) != 1 || joinNav.Areas[0].ID != "manage" {
+		t.Errorf("restricted joining account areas = %+v, want only manage", joinNav.Areas)
 	}
 
 	// Without a policy every tab passes.

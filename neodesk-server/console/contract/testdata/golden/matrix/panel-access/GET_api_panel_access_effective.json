@@ -200,8 +200,8 @@
         "source": "role"
        },
        "network": {
-        "access": "read",
-        "role_ceiling": "read",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "organizations": {
@@ -391,8 +391,8 @@
         "source": "role"
        },
        "cdap": {
-        "access": "read",
-        "role_ceiling": "read",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "chat": {
@@ -632,8 +632,8 @@
       "groups": [],
       "sections": {
        "activity": {
-        "access": "read",
-        "role_ceiling": "read",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "agents": {
@@ -647,8 +647,8 @@
         "source": "role"
        },
        "cdap": {
-        "access": "write",
-        "role_ceiling": "write",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "chat": {
@@ -687,8 +687,8 @@
         "source": "role"
        },
        "fleet": {
-        "access": "write",
-        "role_ceiling": "write",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "folders": {
@@ -712,13 +712,13 @@
         "source": "role"
        },
        "network": {
-        "access": "read",
-        "role_ceiling": "read",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "organizations": {
-        "access": "write",
-        "role_ceiling": "write",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "permissions": {
@@ -737,8 +737,8 @@
         "source": "role"
        },
        "reports": {
-        "access": "write",
-        "role_ceiling": "write",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "resource-control": {
@@ -752,8 +752,8 @@
         "source": "role"
        },
        "security-audit": {
-        "access": "read",
-        "role_ceiling": "read",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "server-attestation": {
@@ -797,8 +797,8 @@
         "source": "role"
        },
        "users": {
-        "access": "read",
-        "role_ceiling": "read",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        }
       },

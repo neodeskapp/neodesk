@@ -24,12 +24,18 @@ type handlers struct {
 func Register(d *kit.Deps) {
 	h := &handlers{info: d.ServerInfo}
 	r := d.Router
-	r.Get("/api/keys/public", h.publicKey, d.RequireAuth)
-	r.Get("/api/keys/public/qr", h.configQR, d.RequireAuth)
-	r.Get("/api/keys/public/download", h.download, d.RequireAuth)
-	r.Get("/api/keys/api", h.apiKey, d.RequireAuth)
-	r.Get("/api/keys/server-info", h.serverInfo, d.RequireAuth)
-	r.Get("/api/keys/qr", h.configQR, d.RequireAuth)
+	// Devices › Add computers › Manual setup: the accounts that let
+	// computers join, as the menu shows the page. Overview's Client setup
+	// reads its values from GET /api/dashboard/client-config instead
+	join := d.RequireAnyPermission("enrollment.approve", "enrollment.manage")
+	// The server's API key, also shortened: server.config or an admin role
+	key := d.RequireAnyPermissionOrAdmin("server.config")
+	r.Get("/api/keys/public", h.publicKey, d.RequireAuth, join)
+	r.Get("/api/keys/public/qr", h.configQR, d.RequireAuth, join)
+	r.Get("/api/keys/public/download", h.download, d.RequireAuth, join)
+	r.Get("/api/keys/api", h.apiKey, d.RequireAuth, key)
+	r.Get("/api/keys/server-info", h.serverInfo, d.RequireAuth, key)
+	r.Get("/api/keys/qr", h.configQR, d.RequireAuth, join)
 }
 
 // endpoints are the addresses for the client that sent r: the host it

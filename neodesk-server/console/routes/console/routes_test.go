@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -112,6 +113,9 @@ func exec(t *testing.T, db *store.DB, query string, args ...any) {
 // A super admin is the exception: Node lowered it by its rows, here the
 // rows change nothing in its bootstrap (A92).
 func TestBootstrapUnderAPolicyAsNodeAnswered(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	raw, err := os.ReadFile(filepath.Join("testdata", "bootstrap_with_policy.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -457,6 +461,9 @@ var (
 		"billing:packages":   "console shell", "billing:sessions": "console shell", "billing:reports": "console shell",
 		"security-audit:events": "console shell", "security-audit:forwarding": "console shell",
 		"settings:wazuh": "console shell",
+		// The Flow builder asks cdap.command since the technician role got
+		// the support pages only (console menus M9), not the role operator
+		"cdap-studio": "technician role",
 	}
 	// changedPages stay in the navigation with another address, label,
 	// keywords and tab: the comparison keeps the page and its place and
@@ -663,9 +670,9 @@ func TestBootstrapNavUnderPolicy(t *testing.T) {
 				t.Errorf("%s should be hidden when its section is none", gone)
 			}
 		}
-		// Devices lost All devices, so its href shifts to Address books.
-		if dev, ok := entries["support/devices"]; !ok || dev.href != "/address-books" || strings.Join(dev.tabs, ",") != "address-books,sites" {
-			t.Errorf("support/devices = %+v, want href /address-books and tabs address-books,sites", dev)
+		// Devices lost All devices, so its href shifts to Address books; Network tools stays its last tab
+		if dev, ok := entries["support/devices"]; !ok || dev.href != "/address-books" || strings.Join(dev.tabs, ",") != "address-books,sites,toolkit" {
+			t.Errorf("support/devices = %+v, want href /address-books and tabs address-books,sites,toolkit", dev)
 		}
 	})
 }

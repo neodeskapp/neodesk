@@ -15,13 +15,15 @@ const noEvents = `{"success":true,"events":[]}`
 func TestActivityNeedsAuditView(t *testing.T) {
 	w := newWorld(t, nil, nil)
 	w.api.set("/api/audit/events", `{"events":[{"action":"x"}]}`)
-	// guest_issuer has device.view but not audit.view
+	// guest_issuer has device.view but not audit.view, nor has the
+	// technician since its role got the support pages only
 	want(t, "guest_issuer", w.get("guest_issuer", "/api/dashboard/activity"), 403, `{"success":false,"error":"Permission denied: audit.view"}`)
+	want(t, "operator", w.get("operator", "/api/dashboard/activity"), 403, `{"success":false,"error":"Permission denied: audit.view"}`)
 	want(t, "signed out", w.get("", "/api/dashboard/activity"), 401, signedOut)
 	if calls := w.api.seen(); len(calls) != 0 {
 		t.Errorf("refused requests asked the server for its audit log: %v", calls)
 	}
-	for _, role := range []string{"viewer", "operator", "global_admin", "server_admin", "super_admin", "admin"} {
+	for _, role := range []string{"viewer", "global_admin", "server_admin", "super_admin", "admin"} {
 		if rec := w.get(role, "/api/dashboard/activity"); rec.Code != 200 {
 			t.Errorf("%s: %d %s", role, rec.Code, rec.Body.String())
 		}

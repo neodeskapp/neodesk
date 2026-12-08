@@ -100,8 +100,8 @@ export function settingEntries(
 	ctx: Pick<SearchContext, 't' | 'can' | 'admin' | 'superAdmin' | 'canHidePoweredBy' | 'menuPlace'>,
 	rows: readonly IndexRow[] = SEARCH_INDEX
 ): SettingEntry[] {
-	const canConfig = ctx.can('server.config');
 	const superAdmin = !!ctx.superAdmin;
+	const who = { can: ctx.can, admin: ctx.admin, superAdmin };
 	const settings = clean(ctx.t('nav.settings'));
 	const seen = new Set<string>();
 	const out: SettingEntry[] = [];
@@ -111,11 +111,7 @@ export function settingEntries(
 		superAdmin,
 		!!ctx.canHidePoweredBy
 	)) {
-		if (
-			!isPlace(tabName) ||
-			!placeAllowed(tabName, canConfig, { admin: ctx.admin, superAdmin, can: ctx.can })
-		)
-			continue;
+		if (!isPlace(tabName) || !placeAllowed(tabName, who)) continue;
 		const label = clean(ctx.t(labelKey));
 		if (!label) continue;
 		const once = `${tabName}#${id}#${label}`;
@@ -167,11 +163,7 @@ export function searchSettings(
 		const [tabName, id, labelKey, sectionKey, hintKeys] = row;
 		if (
 			!isPlace(tabName) ||
-			!placeAllowed(tabName, ctx.can('server.config'), {
-				admin: ctx.admin,
-				superAdmin: !!ctx.superAdmin,
-				can: ctx.can
-			})
+			!placeAllowed(tabName, { can: ctx.can, admin: ctx.admin, superAdmin: !!ctx.superAdmin })
 		)
 			continue;
 		const label = clean(ctx.t(labelKey));

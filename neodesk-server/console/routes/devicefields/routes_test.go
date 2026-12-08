@@ -207,13 +207,30 @@ func TestOrganizationFields(t *testing.T) {
 	if got := operator.Do("PUT", "/api/devices/PC2/fields", `{"values":{"acme_site":"Hamburg"}}`); got.Status != 400 {
 		t.Fatalf("Acme's field set on PC2: %d %s", got.Status, got.Body)
 	}
-	// The Acme admin defines Acme's fields, not the server's or Globex's
-	createField(t, operator, `{"key":"acme_room","label":"Room","type":"text","org_id":"acme"}`)
-	if got := operator.Do("POST", "/api/device-fields", `{"key":"room","label":"Room","type":"text"}`); got.Status != 403 {
-		t.Fatalf("operator defines a server field: %d %s", got.Status, got.Body)
+	// Defining fields is for device.fields_edit with an admin role or
+	// server.config: the Acme admin, a technician, defines none, not even
+	// Acme's, and changes, orders and deletes none (round 2, finding 2)
+	for _, body := range []string{
+		`{"key":"acme_room","label":"Room","type":"text","org_id":"acme"}`,
+		`{"key":"room","label":"Room","type":"text"}`,
+		`{"key":"globex_room","label":"Room","type":"text","org_id":"globex"}`,
+	} {
+		if got := operator.Do("POST", "/api/device-fields", body); got.Status != 403 {
+			t.Fatalf("operator defines %s: %d %s", body, got.Status, got.Body)
+		}
 	}
-	if got := operator.Do("POST", "/api/device-fields", `{"key":"globex_room","label":"Room","type":"text","org_id":"globex"}`); got.Status != 403 {
-		t.Fatalf("operator defines a Globex field: %d %s", got.Status, got.Body)
+	room := createField(t, w.As("super_admin"), `{"key":"acme_room","label":"Room","type":"text","org_id":"acme"}`)
+	for _, c := range [][3]string{
+		{"PATCH", "/api/device-fields/" + itoa(room.ID), `{"label":"Office"}`},
+		{"DELETE", "/api/device-fields/" + itoa(room.ID), ""},
+		{"PUT", "/api/device-fields/order", `{"ids":[` + itoa(room.ID) + `]}`},
+	} {
+		if got := operator.Do(c[0], c[1], c[2]); got.Status != 403 && got.Status != 404 {
+			t.Fatalf("operator %s %s: %d %s", c[0], c[1], got.Status, got.Body)
+		}
+	}
+	if got := mustDo(t, operator, 200, "GET", "/api/device-fields", ""); strings.Contains(string(got.Data), `"can_manage": true`) || strings.Contains(string(got.Data), `"can_manage":true`) || strings.Contains(string(got.Data), `"can_manage_server":true`) {
+		t.Fatalf("operator may manage a field: %s", got.Data)
 	}
 	// Bulk on an Acme field skips devices outside Acme
 	got := mustDo(t, operator, 200, "POST", "/api/device-fields/bulk", `{"devices":["PC1","PC2"],"key":"acme_room","value":"2.14"}`)
@@ -324,5 +341,25 @@ func TestSetAKeyOfTwoOrganizations(t *testing.T) {
 		if !strings.Contains(string(values.Data), `"value":"Berlin"`) {
 			t.Errorf("%s: %s", id, values.Data)
 		}
+	}
+}
+
+// An account outside the admin roles with server.config and
+// device.fields_edit defines the server's fields and an organization's,
+// as Settings › Device fields shows it the tab (round 2, finding 2).
+func TestServerConfigDefinesFields(t *testing.T) {
+	w := newWorld(t, routetest.Overrides{"viewer": {"server.config": true, "device.fields_edit": true}})
+	setup(t, w)
+	viewer := w.As("viewer")
+	createField(t, viewer, `{"key":"room","label":"Room","type":"text"}`)
+	createField(t, viewer, `{"key":"acme_floor","label":"Floor","type":"text","org_id":"acme"}`)
+	if got := mustDo(t, viewer, 200, "GET", "/api/device-fields", ""); !strings.Contains(string(got.Data), `"can_manage_server":true`) {
+		t.Fatalf("server.config with device.fields_edit: %s", got.Data)
+	}
+	// server.config alone defines nothing
+	w = newWorld(t, routetest.Overrides{"viewer": {"server.config": true}})
+	setup(t, w)
+	if got := w.As("viewer").Do("POST", "/api/device-fields", `{"key":"room","label":"Room","type":"text"}`); got.Status != 403 {
+		t.Fatalf("server.config without device.fields_edit: %d %s", got.Status, got.Body)
 	}
 }

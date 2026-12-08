@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"net/http"
 	"strings"
 	"testing"
@@ -149,6 +150,9 @@ func TestDeleteWithoutHandOver(t *testing.T) {
 // disabled, as its sessions and client sign-ins end; enabled again, the
 // token works again.
 func TestDisableStopsAPITokens(t *testing.T) {
+	// The operator here stands for an account that makes a token that reads Users, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view")
 	w := routetest.New(t, routetest.Options{})
 	op := routetest.RoleIDs["operator"]
 	creator := admintoken.Creator{ID: op, Username: "e2e_operator", Holds: func(string) bool { return true }}

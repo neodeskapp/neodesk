@@ -276,6 +276,23 @@ func (c *Context) RequireAnyPermission(permissions ...string) Decision {
 	return refuseJSON(statusForbidden, MsgPermissionDenied(permissions...), "")
 }
 
+// RequireAnyPermissionOrAdmin is RequireAnyPermission that also lets the
+// four admin roles through, as the menu's withPermissionOrAdminRole shows
+// a page (an API token only when it is full, as for any check by role).
+func (c *Context) RequireAnyPermissionOrAdmin(permissions ...string) Decision {
+	if c.permissionLookupFailed() {
+		return refuseJSON(statusUnavailable, MsgPermissionService, CodePermissionService)
+	}
+	if IsAdminRole(c.Role) && c.tokenMayUseRole() {
+		return pass()
+	}
+	decision := c.RequireAnyPermission(permissions...)
+	if decision.Passed() || c.Token() {
+		return decision
+	}
+	return refuseJSON(statusForbidden, MsgPermissionDenied(append(append([]string(nil), permissions...), "an admin role")...), "")
+}
+
 // RequireViewerAuth is RequireAuth for the pages of NeoDesk Viewer: people
 // without a session go to the Viewer's own sign-in page, and an
 // optional permission is checked. returnQuery is the request's "return"

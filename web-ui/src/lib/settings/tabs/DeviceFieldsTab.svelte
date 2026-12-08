@@ -1,14 +1,14 @@
 <!--
-  Settings › Device fields (device.fields_edit): the fields every device
-  has, such as the customer, the contract or the warranty date, defined
-  here and filled in on the device page. One section per scope the account
-  defines fields of (lib/devicefields/ScopeSection.svelte):
+  Settings › Device fields (device.fields_edit with an admin role or
+  server.config, as tabAllowed says; filling in values on a device needs
+  only device.fields_edit): the fields every device has, such as the
+  customer, the contract or the warranty date, defined here and filled in
+  on the device page. One section per scope (lib/devicefields/ScopeSection.svelte),
+  for the accounts that define fields (can_manage_server):
 
-    1. Server fields               a server-level role (can_manage_server)
+    1. Server fields
     2. One per organization        the organizations with fields, and those
-                                   added with "Fields for an organization";
-                                   for an organization's owners and admins
-                                   only their organizations (managed_orgs)
+                                   added with "Fields for an organization"
 
   The server's section also turns tags written name:value into fields
   (TagConversionSheet). Organization names come from the organization list
@@ -84,7 +84,7 @@
 	const orgScopes = $derived.by(() => {
 		if (!list) return [] as string[];
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- built anew on each run, never changed after
-		const ids = new Set<string>(list.canManageServer ? [] : list.managedOrgs);
+		const ids = new Set<string>();
 		if (list.canManageServer) {
 			for (const f of list.fields) if (f.org_id) ids.add(f.org_id);
 			for (const id of added) ids.add(id);
@@ -97,7 +97,7 @@
 		list?.canManageServer ? [...orgNames.entries()].filter(([id]) => !orgScopes.includes(id)) : []
 	);
 
-	const manages = $derived(!!list && (list.canManageServer || list.managedOrgs.length > 0));
+	const manages = $derived(!!list && list.canManageServer);
 	const allKeys = $derived(new Set((list?.fields ?? []).map((f) => f.key)));
 
 	const sections = $derived([

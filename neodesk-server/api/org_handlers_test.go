@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"net/http"
 	"sort"
 	"strings"
@@ -107,6 +108,10 @@ func TestListOrganizationsSuperAdminSeesAll(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// The operator here stands for an account that reads organizations
+	// (user.view), which the role lacks by default since the technician
+	// role got the support pages only
+	rolegrant.Grant(t, auth.RoleOperator, auth.PermUserView)
 	member := &db.User{Username: "member", PasswordHash: "hash", Role: auth.RoleOperator}
 	if err := database.CreateUser(member); err != nil {
 		t.Fatal(err)

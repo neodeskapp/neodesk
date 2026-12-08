@@ -13,7 +13,9 @@ import (
 
 // scopedWorld is a console whose API server knows the devices A and C,
 // with C in a device group only e2e_viewer may see, so e2e_operator may
-// not see it.
+// not see it. The operator is given metrics.view, which the inventory
+// list asks and the role lacks by default, so that the list's scope can
+// be seen.
 func scopedWorld(t *testing.T, db *store.DB) *routetest.World {
 	t.Helper()
 	api := routetest.NewAPI()
@@ -26,7 +28,7 @@ func scopedWorld(t *testing.T, db *store.DB) *routetest.World {
 		}
 		return routetest.Reply{Status: 404, Body: `{"error":"not found"}`}
 	}
-	w := routetest.New(t, routetest.Options{DB: db, API: api})
+	w := routetest.New(t, routetest.Options{DB: db, API: api, Roles: routetest.Overrides{"operator": {"metrics.view": true}}})
 	for _, q := range []string{
 		`INSERT INTO device_groups (guid, name, note, team_id, source_type, tag_filter) VALUES ('g-viewer', 'Viewer only', '', '', 'manual', '')`,
 		`INSERT INTO device_group_user_access (device_group_id, user_id) SELECT id, 6 FROM device_groups WHERE guid = 'g-viewer'`,

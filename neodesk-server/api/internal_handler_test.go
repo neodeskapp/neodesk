@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"io"
 	"net"
 	"net/http"
@@ -363,7 +364,8 @@ func answersLikeListenerForLowerRoles(t *testing.T, f *internalFixture) {
 			{method: "GET", path: "/api/enrollment/pending", wantStatus: 403},
 			{method: "GET", path: "/api/blocklist", wantStatus: 403},
 			{method: "GET", path: "/api/audit/events", wantStatus: 200},
-			{method: "GET", path: "/api/org", wantStatus: 200},
+			// The organization list asks user.view, as the console's does
+			{method: "GET", path: "/api/org", wantStatus: 403},
 			{method: "GET", path: "/api/server/stats", wantStatus: 200},
 			{method: "GET", path: "/api/health", wantStatus: 200},
 		}},
@@ -499,6 +501,9 @@ func putsCallerIntoContext(t *testing.T, f *internalFixture) {
 		if err := json.Unmarshal(created.body, &org); err != nil || org.ID == "" {
 			t.Fatalf("POST /api/org: status %d, body %s", created.status, created.body)
 		}
+		// The viewer here stands for an account that reads organizations
+		// (user.view, which the console's routes for them ask)
+		rolegrant.Grant(t, auth.RoleViewer, auth.PermUserView)
 		member := &Identity{Username: "bob", Role: auth.RoleViewer, OrgID: org.ID}
 		if got := f.inProcess("GET", "/api/org/"+org.ID, "", member); got.status != http.StatusOK {
 			t.Errorf("GET the organization with its id in the identity: status = %d, want 200 (%s)", got.status, got.body)

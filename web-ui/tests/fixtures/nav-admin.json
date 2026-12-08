@@ -57,6 +57,14 @@
 						"keywords": "sites offices locations relay nodes networks",
 						"external": false,
 						"countId": null
+					},
+					{
+						"page": "toolkit",
+						"href": "/toolkit",
+						"text": "Network tools",
+						"keywords": "network tools toolkit ping dns port ssl diagnostics",
+						"external": false,
+						"countId": null
 					}
 				]
 			},
@@ -318,14 +326,6 @@
 						"href": "/network",
 						"text": "Network",
 						"keywords": "network network monitoring ping monitor latency targets",
-						"external": false,
-						"countId": null
-					},
-					{
-						"page": "toolkit",
-						"href": "/toolkit",
-						"text": "Network tools",
-						"keywords": "network tools toolkit ping dns port ssl diagnostics",
 						"external": false,
 						"countId": null
 					},

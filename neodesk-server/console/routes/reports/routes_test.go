@@ -3,6 +3,7 @@ package reports_test
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"strings"
 	"testing"
 	"time"
@@ -362,6 +363,9 @@ func TestDatabaseFailures(t *testing.T) {
 // no device; the admin's count every device. A saved report is read by
 // the account that saved it, or by an account without a scope limit.
 func TestReportsKeepToTheDeviceScope(t *testing.T) {
+	// The operator here stands for an account that reads reports, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "audit.view")
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI()
 		api.On("GET /api/peers", 200, `[{"id":"a"},{"id":"b"},{"id":"c"}]`)

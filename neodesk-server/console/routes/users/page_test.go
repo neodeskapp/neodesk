@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"net/http"
 	"slices"
 	"strings"
@@ -265,6 +266,9 @@ func makeToken(t *testing.T, w *routetest.World, id int64, username, name string
 // change; the audit entry is about the account. A token of another
 // account is not found through this one.
 func TestTheUsersPageRevokesTokens(t *testing.T) {
+	// The operator here stands for an account that reads Users, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view")
 	storetest.Each(t, func(t *testing.T, db *store.DB) {
 		w := world(t, storetest.Prepare(t, db, storetest.GoServerFirst), routetest.Options{})
 		admin := w.As("admin")

@@ -24,15 +24,14 @@ type Viewer struct {
 	AllOrgs bool
 	// Orgs are the organizations the account is a member of.
 	Orgs map[string]bool
-	// ManagedOrgs are the organizations where the account is an owner or
-	// an admin.
-	ManagedOrgs map[string]bool
 	// Restricted sees restricted fields (PermRestricted).
 	Restricted bool
 	// Edit sets values (PermEdit).
 	Edit bool
 	// ManageServer defines the fields of the whole server and of every
-	// organization.
+	// organization: an account with device.fields_edit and an admin role
+	// or server.config, the one rule of the routes and of Settings ›
+	// Device fields. Organization owners outside it define none.
 	ManageServer bool
 }
 
@@ -58,24 +57,20 @@ func (v *Viewer) Sees(f *Field) bool {
 }
 
 // Manages reports whether the viewer may define fields of the
-// organization orgID ("" for the whole server).
+// organization orgID ("" for the whole server): the server's and every
+// organization's fields are defined by the same accounts.
 func (v *Viewer) Manages(orgID string) bool {
-	if v == nil || !v.Edit {
-		return false
-	}
-	if v.ManageServer {
-		return true
-	}
-	return orgID != "" && v.ManagedOrgs[orgID]
+	return v.ManagesAny()
 }
 
 // ManagesAny reports whether the viewer may define any field.
 func (v *Viewer) ManagesAny() bool {
-	return v != nil && v.Edit && (v.ManageServer || len(v.ManagedOrgs) > 0)
+	return v != nil && v.Edit && v.ManageServer
 }
 
 // Memberships reads the organizations an account is a member of, and
-// those where it is an owner or an admin, from org_users: the rows linked
+// those where it is an owner or an admin (which define nothing of
+// fields), from org_users: the rows linked
 // to the account (server_user_id), and on a database whose org_users has
 // no such column the rows with its username. A database without
 // org_users (the console's own tests) gives none.

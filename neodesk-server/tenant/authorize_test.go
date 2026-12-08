@@ -87,7 +87,10 @@ func TestAuthorizerOnBackfilledOwnership(t *testing.T) {
 		// History: a stamped record belongs to its organization, an unstamped
 		// one is held on an installation with explicit ownership
 		billing := &tenant.HistoricalRecord{Source: "billing_sessions", RecordedOrganizationID: "org-b"}
-		check("stamped history from its owner", in(op, "org-b"), tenant.Request{OrganizationID: "org-b", Permission: "billing.view", Historical: billing}, nil)
+		check("stamped history from its owner", in(op, "org-b"), tenant.Request{OrganizationID: "org-b", Permission: "device.view", Historical: billing}, nil)
+		// A backfilled technician gets no billing.view: the role has the
+		// support pages only
+		check("billing the technician's role lacks", in(op, "org-b"), tenant.Request{OrganizationID: "org-b", Permission: "billing.view", Historical: billing}, tenant.ErrDenied)
 		check("stamped history elsewhere", in(op, "org-a"), tenant.Request{OrganizationID: "org-a", Permission: "device.view", Historical: billing}, tenant.ErrDenied)
 		unstamped := &tenant.HistoricalRecord{Source: "audit_log"}
 		check("held history", in(op, "org-a"), tenant.Request{OrganizationID: "org-a", Permission: "device.view", Historical: unstamped}, tenant.ErrDenied)

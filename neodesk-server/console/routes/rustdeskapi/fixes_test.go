@@ -72,13 +72,15 @@ func TestUserGroupsAskForUserView(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := routetest.New(t, routetest.Options{DB: db})
 		mustExec(t, db, `INSERT INTO user_groups (guid, name, note, team_id) VALUES ('ug-support', 'Support', '', '')`)
-		for _, role := range []string{"viewer", "guest_issuer", "pro"} {
+		// The technician gets the empty list too: its role has no
+		// user.view since it got the support pages only
+		for _, role := range []string{"viewer", "guest_issuer", "pro", "operator"} {
 			if got := w.SignedOut().Do("GET", "/api/user-groups", "", clientToken(t, w, role)...); got.Status != 200 || got.Body != `{"data":[],"total":0}` {
 				t.Errorf("%s: %d %s, want the empty list", role, got.Status, got.Body)
 			}
 		}
-		if got := w.SignedOut().Do("GET", "/api/user-groups", "", clientToken(t, w, "operator")...); got.Status != 200 || !strings.Contains(got.Body, `"name":"Support"`) {
-			t.Errorf("operator: %d %s, want the groups", got.Status, got.Body)
+		if got := w.SignedOut().Do("GET", "/api/user-groups", "", clientToken(t, w, "global_admin")...); got.Status != 200 || !strings.Contains(got.Body, `"name":"Support"`) {
+			t.Errorf("global_admin: %d %s, want the groups", got.Status, got.Body)
 		}
 	})
 	w := routetest.New(t, routetest.Options{Roles: routetest.Overrides{"viewer": {"user.view": true}}})

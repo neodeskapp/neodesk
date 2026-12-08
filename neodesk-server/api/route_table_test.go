@@ -250,7 +250,17 @@ var agentClasses = []struct {
 		"any message to the agent", []string{"agent.terminal"}},
 	{func(p string) bool { return strings.HasSuffix(p, "/power") },
 		"power actions", []string{"mesh.power"}},
+	// The CDAP streams are remote control of an IoT device: device.connect
+	// and cdap.command, as the console's proxy asks
+	// (TestOldAPIOrganizationReadsAskTheConsolesChecks needs both)
 	{func(p string) bool {
+		return strings.HasPrefix(p, "/api/cdap/devices/") && (strings.HasSuffix(p, "/video") || strings.HasSuffix(p, "/audio"))
+	},
+		"remote control of an IoT device", []string{"device.connect", "cdap.command"}},
+	{func(p string) bool {
+		if strings.HasPrefix(p, "/api/cdap/devices/") && (strings.HasSuffix(p, "/video") || strings.HasSuffix(p, "/audio")) {
+			return false
+		}
 		for _, s := range []string{"/desktop", "/tcp", "/udp", "/video", "/audio", "/share", "/telemetry/command", "/session-grant", "/wol"} {
 			if strings.HasSuffix(p, s) {
 				return true

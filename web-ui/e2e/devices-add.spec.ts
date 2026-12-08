@@ -90,13 +90,19 @@ test.describe('as a super admin', () => {
 	});
 });
 
-test.describe('as a viewer', () => {
-	test.use({ role: 'viewer' });
+// Add computers is for the accounts that let computers join: a viewer and
+// a technician get the no-access page and no tab, whichever tab is asked for
+for (const role of ['viewer', 'operator'] as const) {
+	test.describe(`as ${role === 'viewer' ? 'a viewer' : 'a technician'}`, () => {
+		test.use({ role });
 
-	test('only Manual setup, also when another tab is asked for', async ({ page }) => {
-		await page.goto(`${UI}/devices/add?tab=tokens`);
-		await expect(tabs(page)).toHaveText(['Manual setup']);
-		await expect(page).toHaveURL(/\/devices\/add\?tab=manual$/);
-		await expect(page.locator('.keys-page')).toBeVisible();
+		test('no tab, also when one is asked for', async ({ page }) => {
+			for (const tab of ['tokens', 'manual']) {
+				await page.goto(`${UI}/devices/add?tab=${tab}`);
+				await expect(page.locator('.no-access')).toBeVisible();
+				await expect(tabs(page)).toHaveCount(0);
+				await expect(page.locator('.keys-page')).toHaveCount(0);
+			}
+		});
 	});
-});
+}

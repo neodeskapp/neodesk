@@ -57,10 +57,12 @@ for (const role of ROLES) {
 			);
 			// The Companion and the server key are tabs of Manage › Install;
 			// each link shows when the role gets its tab (companion: the admin roles,
-			// manual setup: everyone)
+			// manual setup: the accounts that let computers join, not technicians
+			// and viewers)
 			const tabs = addTabs({ can, role });
 			expect(tabs.includes('companion')).toBe(role !== 'operator' && role !== 'viewer');
-			expect(tabs).toContain('manual');
+			expect(tabs.includes('manual')).toBe(role !== 'operator' && role !== 'viewer');
+			expect(nav.has('devices-add')).toBe(tabs.length > 0);
 			const companion = main(page).getByRole('link', { name: /^NeoDesk Companion/ });
 			await expect(companion).toHaveCount(tabs.includes('companion') ? 1 : 0);
 			if (tabs.includes('companion'))
@@ -164,6 +166,11 @@ for (const role of ROLES) {
 
 		test('inventory: a row opens the device on Hardware', async ({ page }) => {
 			await page.goto(`${UI}/inventory`);
+			if (!(await boot(page)).can('metrics.view')) {
+				// Inventory is a monitoring page: technicians get the no-access page
+				await expect(page.locator('.no-access')).toBeVisible();
+				return;
+			}
 			const { can } = await boot(page);
 			test.skip(!can('device.view'), 'no device.view');
 			const rows = page.locator('.inventory-page tbody .row-open');
@@ -180,6 +187,10 @@ for (const role of ROLES) {
 
 		test('network: add, edit, delete and check follow the permissions', async ({ page }) => {
 			await page.goto(`${UI}/network`);
+			if (!(await boot(page)).can('metrics.view')) {
+				await expect(page.locator('.no-access')).toBeVisible();
+				return;
+			}
 			const { can } = await boot(page);
 			test.skip(!can('device.view'), 'no device.view');
 			await expect(main(page).getByRole('heading', { name: 'Automatic checks' })).toBeVisible();

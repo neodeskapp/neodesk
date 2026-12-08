@@ -4,7 +4,7 @@
   "method": "DELETE",
   "path": "/api/cdap-studio/flows/{other}",
   "notes": [
-   "sent as operator in every role's turn"
+   "sent as global_admin in every role's turn"
   ]
  },
  "recordings": 2,

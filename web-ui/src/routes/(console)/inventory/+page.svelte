@@ -1,5 +1,6 @@
 <!--
-  Hardware (/inventory): what the NeoDesk agent reports from each device.
+  Hardware (/inventory, metrics.view: a monitoring page, technicians don't
+  get it): what the NeoDesk agent reports from each device.
   The table lists every device; a click anywhere on a row opens the device
   panel on its Hardware tab, which shows the full report (disks, network
   adapters, programs). Beside it: the systems across all devices (a system
@@ -33,7 +34,9 @@
 	import { openDeviceAt } from '#lib/devices/panel.svelte.ts';
 	import { formatBytes, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
+	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
@@ -47,6 +50,8 @@
 	import Toolbar from '#lib/ui/Toolbar.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 	import { ICONS } from '#lib/util/display.ts';
+
+	const allowed = can('metrics.view');
 
 	/* ── Data ── */
 
@@ -84,10 +89,11 @@
 	}
 
 	$effect(() => {
+		if (!allowed) return;
 		untrack(() => void load());
 		return () => inflight?.abort();
 	});
-	$effect(() => onRefresh(() => void load()));
+	$effect(() => (allowed ? onRefresh(() => void load()) : undefined));
 
 	/* ── Search ── */
 
@@ -216,145 +222,152 @@
 
 {#snippet updatedCell(r: InventoryRow)}<Time value={updatedAt(r)} />{/snippet}
 
-<div class="page page-wide inventory-page">
-	<div class="page-head">
-		<h1>{t('nav.inventory')}</h1>
-		<p class="page-description">{t('inventory.page_description')}</p>
-	</div>
+{#if !allowed}
+	<NoAccess />
+{:else}
+	<div class="page page-wide inventory-page">
+		<div class="page-head">
+			<h1>{t('nav.inventory')}</h1>
+			<p class="page-description">{t('inventory.page_description')}</p>
+		</div>
 
-	<div class="page-cols">
-		<section class="section page-main" aria-label={t('nav.inventory')}>
-			<Toolbar>
-				{#snippet search()}<SearchField
-						label={t('inventory.search_label')}
-						bind:value={searchInput}
-						bind:element={searchEl}
-					/>{/snippet}
-				<!-- Next to the search, not alone at the far end of the line -->
-				<Button icon={ICONS.refresh} busy={loading && loaded} onclick={() => void load()}
-					>{t('actions.refresh')}</Button
-				>
-			</Toolbar>
-			<div class="count" aria-live="polite">
-				{#if counted && counted.text}<CountLine text={counted.text} values={counted.values} />{/if}
-			</div>
+		<div class="page-cols">
+			<section class="section page-main" aria-label={t('nav.inventory')}>
+				<Toolbar>
+					{#snippet search()}<SearchField
+							label={t('inventory.search_label')}
+							bind:value={searchInput}
+							bind:element={searchEl}
+						/>{/snippet}
+					<!-- Next to the search, not alone at the far end of the line -->
+					<Button icon={ICONS.refresh} busy={loading && loaded} onclick={() => void load()}
+						>{t('actions.refresh')}</Button
+					>
+				</Toolbar>
+				<div class="count" aria-live="polite">
+					{#if counted && counted.text}<CountLine text={counted.text} values={counted.values} />{/if}
+				</div>
 
-			<div class="inventory-table">
-				<Table
-					rows={shown}
-					{columns}
-					key={(r) => r.device_id}
-					label={t('nav.inventory')}
-					onrowclick={open}
-					loading={!loaded}
-					loadingText={t('inventory.loading')}
-					error={loadError !== null ? `${t('inventory.load_failed')} ${loadError}`.trim() : null}
-					onretry={() => void load()}
-					emptyText={rows.length ? t('inventory.no_match') : t('inventory.empty')}
-				/>
-			</div>
-		</section>
+				<div class="inventory-table">
+					<Table
+						rows={shown}
+						{columns}
+						key={(r) => r.device_id}
+						label={t('nav.inventory')}
+						onrowclick={open}
+						loading={!loaded}
+						loadingText={t('inventory.loading')}
+						error={loadError !== null ? `${t('inventory.load_failed')} ${loadError}`.trim() : null}
+						onretry={() => void load()}
+						emptyText={rows.length ? t('inventory.no_match') : t('inventory.empty')}
+					/>
+				</div>
+			</section>
 
-		{#if showSide}
-			<!-- What the whole fleet runs and which devices are short of space -->
-			<aside class="page-side" aria-label={t('inventory.side_label')}>
-				<section class="section" aria-labelledby="inv-os-title">
-					<h2 id="inv-os-title">{t('inventory.os_title')}</h2>
-					<p class="section-note">{t('inventory.os_note')}</p>
-					{#if summary.families.length}
-						<!-- One whole split into OS families; the legend names each part with its number -->
-						<div class="share-bar" aria-hidden="true">
-							{#each summary.families as f (f.id)}<span class="fam-{f.id}" style:flex-grow={f.count}
-								></span>{/each}
-						</div>
-						<ul class="share-legend" aria-label={t('inventory.os_title')}>
-							{#each summary.families as f (f.id)}
-								<li>
-									<span class="key fam-{f.id}" aria-hidden="true"></span><span
-										><strong>{formatNumber(f.count)}</strong> {familyLabel(f.id)}</span
-									>
-								</li>
-							{/each}
-						</ul>
-					{/if}
-					<table class="os-table">
-						<thead>
-							<tr>
-								<th scope="col">{t('inventory.os_col_system')}</th>
-								<th scope="col" class="num">{t('inventory.os_col_devices')}</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each summary.top as s (s.name)}
+			{#if showSide}
+				<!-- What the whole fleet runs and which devices are short of space -->
+				<aside class="page-side" aria-label={t('inventory.side_label')}>
+					<section class="section" aria-labelledby="inv-os-title">
+						<h2 id="inv-os-title">{t('inventory.os_title')}</h2>
+						<p class="section-note">{t('inventory.os_note')}</p>
+						{#if summary.families.length}
+							<!-- One whole split into OS families; the legend names each part with its number -->
+							<div class="share-bar" aria-hidden="true">
+								{#each summary.families as f (f.id)}<span class="fam-{f.id}" style:flex-grow={f.count}
+									></span>{/each}
+							</div>
+							<ul class="share-legend" aria-label={t('inventory.os_title')}>
+								{#each summary.families as f (f.id)}
+									<li>
+										<span class="key fam-{f.id}" aria-hidden="true"></span><span
+											><strong>{formatNumber(f.count)}</strong> {familyLabel(f.id)}</span
+										>
+									</li>
+								{/each}
+							</ul>
+						{/if}
+						<table class="os-table">
+							<thead>
 								<tr>
-									<td
-										><Button variant="link" class="os-filter" onclick={() => searchFor(s.name)}
-											>{s.name}</Button
-										></td
-									>
-									<td class="num">{formatNumber(s.count)}</td>
+									<th scope="col">{t('inventory.os_col_system')}</th>
+									<th scope="col" class="num">{t('inventory.os_col_devices')}</th>
 								</tr>
-							{:else}
-								<tr><td colspan="2" class="state-cell">{t('inventory.os_none')}</td></tr>
-							{/each}
-						</tbody>
-					</table>
-					{#if summary.more > 0}
-						<CountLine text={t('inventory.os_more')} values={{ count: summary.more }} />
-					{/if}
-				</section>
+							</thead>
+							<tbody>
+								{#each summary.top as s (s.name)}
+									<tr>
+										<td
+											><Button variant="link" class="os-filter" onclick={() => searchFor(s.name)}
+												>{s.name}</Button
+											></td
+										>
+										<td class="num">{formatNumber(s.count)}</td>
+									</tr>
+								{:else}
+									<tr><td colspan="2" class="state-cell">{t('inventory.os_none')}</td></tr>
+								{/each}
+							</tbody>
+						</table>
+						{#if summary.more > 0}
+							<CountLine text={t('inventory.os_more')} values={{ count: summary.more }} />
+						{/if}
+					</section>
 
-				{#if !peerList}
-					<!-- Devices from the plain device list have no report, so there is no space to judge -->
-					<section class="section" aria-labelledby="inv-space-title">
-						<h2 id="inv-space-title">{t('inventory.space_title')}</h2>
-						<p class="section-note">{t('inventory.space_note', { pct: formatPercent(FULL_PERCENT) })}</p>
-						{#if disks}
-							<h3 id="inv-disk-title">{t('inventory.disks')}</h3>
-							<div role="group" aria-labelledby="inv-disk-title">
+					{#if !peerList}
+						<!-- Devices from the plain device list have no report, so there is no space to judge -->
+						<section class="section" aria-labelledby="inv-space-title">
+							<h2 id="inv-space-title">{t('inventory.space_title')}</h2>
+							<p class="section-note">{t('inventory.space_note', { pct: formatPercent(FULL_PERCENT) })}</p>
+							{#if disks}
+								<h3 id="inv-disk-title">{t('inventory.disks')}</h3>
+								<div role="group" aria-labelledby="inv-disk-title">
+									<RowList>
+										{#each disks as r (r.device_id)}
+											<ListRow
+												title={label(r)}
+												sub={t('inventory.disk_full_row', {
+													mount: r.disk_max_mount,
+													pct: formatPercent(r.disk_max_used_percent ?? 0),
+													free: r.disk_max_free_bytes ? formatBytes(r.disk_max_free_bytes) : formatBytes(0)
+												}).trim()}
+												chevron
+												onclick={() => open(r)}
+											/>
+										{:else}
+											<ListRow
+												empty
+												title={t('inventory.disks_none', { pct: formatPercent(FULL_PERCENT) })}
+											/>
+										{/each}
+									</RowList>
+								</div>
+							{/if}
+							<h3 id="inv-mem-title">{t('inventory.memory')}</h3>
+							<div role="group" aria-labelledby="inv-mem-title">
 								<RowList>
-									{#each disks as r (r.device_id)}
+									{#each memory as m (m.row.device_id)}
 										<ListRow
-											title={label(r)}
-											sub={t('inventory.disk_full_row', {
-												mount: r.disk_max_mount,
-												pct: formatPercent(r.disk_max_used_percent ?? 0),
-												free: r.disk_max_free_bytes ? formatBytes(r.disk_max_free_bytes) : formatBytes(0)
-											}).trim()}
+											title={label(m.row)}
+											sub={t('inventory.memory_full_row', {
+												pct: formatPercent(m.pct),
+												used: formatBytes(m.row.memory_used_bytes),
+												total: formatBytes(m.row.memory_total_bytes)
+											})}
 											chevron
-											onclick={() => open(r)}
+											onclick={() => open(m.row)}
 										/>
 									{:else}
-										<ListRow empty title={t('inventory.disks_none', { pct: formatPercent(FULL_PERCENT) })} />
+										<ListRow empty title={t('inventory.memory_none', { pct: formatPercent(FULL_PERCENT) })} />
 									{/each}
 								</RowList>
 							</div>
-						{/if}
-						<h3 id="inv-mem-title">{t('inventory.memory')}</h3>
-						<div role="group" aria-labelledby="inv-mem-title">
-							<RowList>
-								{#each memory as m (m.row.device_id)}
-									<ListRow
-										title={label(m.row)}
-										sub={t('inventory.memory_full_row', {
-											pct: formatPercent(m.pct),
-											used: formatBytes(m.row.memory_used_bytes),
-											total: formatBytes(m.row.memory_total_bytes)
-										})}
-										chevron
-										onclick={() => open(m.row)}
-									/>
-								{:else}
-									<ListRow empty title={t('inventory.memory_none', { pct: formatPercent(FULL_PERCENT) })} />
-								{/each}
-							</RowList>
-						</div>
-					</section>
-				{/if}
-			</aside>
-		{/if}
+						</section>
+					{/if}
+				</aside>
+			{/if}
+		</div>
 	</div>
-</div>
+{/if}
 
 <style>
 	.count {

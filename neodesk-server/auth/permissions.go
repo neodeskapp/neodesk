@@ -205,8 +205,8 @@ var AllPermissions = []string{
 //	server_admin — server infrastructure only, read-only user list
 //	global_admin — all-org user/device/org management, NO server access
 //	admin        — legacy alias, equivalent to super_admin
-//	operator     — day-to-day device ops + chat
-//	viewer       — read-only dashboards
+//	operator     — technician: daily support work on devices, sessions, requests and chat
+//	viewer       — read-only support, monitoring and log pages
 //	pro          — API-only RustDesk PRO activation; no device or org device access
 var DefaultRolePermissions = map[string]map[string]bool{
 	RoleSuperAdmin: buildPermMap(AllPermissions),
@@ -251,24 +251,25 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermDeviceRespond, PermDeviceIsolate,
 	}),
 
+	// Technician: the daily support pages (devices, remote sessions, help
+	// requests, tickets, chat, network tools) and nothing an admin
+	// manages. billing.reports is the work report after a billed session
+	// in the remote viewer, not the Billing page (billing.view).
 	RoleOperator: buildPermMap([]string{
 		PermDeviceView, PermDeviceConnect, PermDeviceEdit, PermDeviceConnectionMode,
 		PermRemoteTargetView, PermRemoteTargetConnect, PermRemoteTargetTest,
 		PermGuestCreate,
-		PermUserView,
-		PermAuditView, PermMetricsView,
-		PermCDAPView, PermCDAPCommand,
 		PermMeshPower,
 		PermChatSupport, PermChatTeam, PermChatAssign,
-		PermOrgManageDevices,
-		PermBillingView, PermBillingReports,
+		PermBillingReports,
 		PermDeviceFieldsEdit,
 	}),
+	// Viewer: the support pages and the monitoring and log pages, read-only.
+	// IoT devices (cdap.view) are for admins.
 	RoleViewer: buildPermMap([]string{
 		PermDeviceView,
 		PermRemoteTargetView,
 		PermAuditView, PermMetricsView,
-		PermCDAPView,
 		PermChatSupport, PermChatTeam,
 	}),
 	RolePro:         buildPermMap([]string{}),

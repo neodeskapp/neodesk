@@ -32,6 +32,29 @@ async function title(page: Page, inMenu: boolean, entry: string, tab: string) {
 	else await expect(h1(page)).toHaveText(tab);
 }
 
+/** Whether the server's menu gives the account a tab of Settings: technicians and viewers get none */
+async function settingsInMenu(page: Page): Promise<boolean> {
+	return page.evaluate(async () => {
+		const r = await fetch('/api/console/bootstrap', {
+			credentials: 'same-origin',
+			headers: { Accept: 'application/json' }
+		});
+		const boot = (await r.json()) as { nav: { id: string; entries: { tabs: { page: string }[] }[] }[] };
+		return boot.nav.some((a) => a.id === 'settings');
+	});
+}
+
+/** Settings is no page of theirs: the no-access page, and no tab of it in the menu */
+async function noSettings(page: Page, role: Role): Promise<boolean> {
+	const shown = await settingsInMenu(page);
+	expect(shown).toBe(role !== 'operator' && role !== 'viewer');
+	if (shown) return false;
+	await expect(page.locator('.no-access')).toBeVisible();
+	await expect(page.locator('.settings-page')).toHaveCount(0);
+	await expectNoAxeViolations(page);
+	return true;
+}
+
 /** Whether the server shows its own branding (custom mode) or NeoDesk's */
 async function customBranding(page: Page): Promise<boolean> {
 	return page.evaluate(async () => {
@@ -52,14 +75,15 @@ for (const role of ROLES) {
 			// Nine tabs, each with an axe run
 			test.slow();
 			await page.goto(`${UI}/settings`);
+			await expect(h1(page)).toBeVisible();
+			if (await noSettings(page, role)) return;
 			const perms = await permissions(page);
 			const config = perms.includes('server.config');
 			const branding = perms.includes('branding.edit');
 			// In NeoDesk mode the hoster's own branding is hidden on both tabs
 			const custom = await customBranding(page);
-			// General, Appearance and Branding open for everyone, but the menu has
-			// them only for those who may change something there
-			await title(page, config, 'Server', 'General');
+			// General is for server.config and the admin roles, every role left here
+			await title(page, true, 'Server', 'General');
 
 			await expect(page.locator('#server-info')).toBeVisible();
 			await expect(page.locator('#public-server-id')).toHaveCount(config ? 1 : 0);
@@ -154,6 +178,7 @@ for (const role of ROLES) {
 		test('the search finds only what the role can reach', async ({ page }) => {
 			await page.goto(`${UI}/settings`);
 			await expect(h1(page)).toBeVisible();
+			if (await noSettings(page, role)) return;
 			const config = (await permissions(page)).includes('server.config');
 			const search = page.getByRole('searchbox', { name: 'Search all settings' });
 			await search.fill('ldap');

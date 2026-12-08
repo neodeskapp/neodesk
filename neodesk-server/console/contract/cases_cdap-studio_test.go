@@ -10,14 +10,15 @@ import (
 )
 
 // The flow routes of the CDAP studio. In each role's turn the role makes
-// a flow of its own (operators and the super admin roles can) and the
-// operator account makes another, so every role meets its own flow, the
+// a flow of its own (the roles with cdap.command can: global admins and the
+// super admin roles) and the global admin account makes another, so every
+// role meets its own flow, the
 // flow of somebody else and an id that names nothing. Each turn deletes
 // what it made.
 func init() {
 	few := contract.Roles("signed-out", "viewer", "operator", "admin")
-	makers := contract.Roles("operator", "super_admin", "admin")
-	one := contract.Roles("operator")
+	makers := contract.Roles("global_admin", "super_admin", "admin")
+	one := contract.Roles("global_admin")
 
 	nodes := []any{}
 	wires := []any{}
@@ -45,8 +46,8 @@ func init() {
 			Capture: map[string]string{"flow": "id"},
 		},
 		contract.Case{
-			Name: "create-other", Method: "POST", Path: "/api/cdap-studio/flows", As: "operator",
-			Body:    map[string]any{"name": "Operator's flow", "flow_json": `{ "nodes": [ { "id": "n1", "type": "log" } ], "wires": [] }`},
+			Name: "create-other", Method: "POST", Path: "/api/cdap-studio/flows", As: "global_admin",
+			Body:    map[string]any{"name": "Global admin's flow", "flow_json": `{ "nodes": [ { "id": "n1", "type": "log" } ], "wires": [] }`},
 			Capture: map[string]string{"other": "id"},
 		},
 		contract.Case{Name: "list", Path: "/api/cdap-studio/flows"},
@@ -162,15 +163,15 @@ func init() {
 		},
 		contract.Case{
 			Name: "list-of-another-query", Path: "/api/cdap-studio/flows",
-			Query: url.Values{"createdBy": {"e2e_operator"}}, Roles: contract.Roles("viewer", "admin"),
+			Query: url.Values{"createdBy": {"e2e_global_admin"}}, Roles: contract.Roles("viewer", "admin"),
 		},
 
-		contract.Case{Name: "delete-other", Method: "DELETE", Path: "/api/cdap-studio/flows/{other}", Roles: contract.Roles("signed-out", "pro", "guest_issuer", "viewer", "global_admin", "server_admin")},
+		contract.Case{Name: "delete-other", Method: "DELETE", Path: "/api/cdap-studio/flows/{other}", Roles: contract.Roles("signed-out", "pro", "guest_issuer", "viewer", "operator", "server_admin")},
 		contract.Case{Name: "delete-unknown", Method: "DELETE", Path: "/api/cdap-studio/flows/nothing-here", Roles: few},
 		contract.Case{Name: "delete-without-csrf-token", Method: "DELETE", Path: "/api/cdap-studio/flows/{flow}", NoCSRF: true, Roles: few},
 		contract.Case{Name: "delete", Method: "DELETE", Path: "/api/cdap-studio/flows/{flow}"},
 		contract.Case{Name: "delete-again", Method: "DELETE", Path: "/api/cdap-studio/flows/{flow}", Roles: makers},
-		contract.Case{Name: "cleanup-other", Method: "DELETE", Path: "/api/cdap-studio/flows/{other}", As: "operator"},
+		contract.Case{Name: "cleanup-other", Method: "DELETE", Path: "/api/cdap-studio/flows/{other}", As: "global_admin"},
 		contract.Case{Name: "list-after", Path: "/api/cdap-studio/flows"},
 	)
 }

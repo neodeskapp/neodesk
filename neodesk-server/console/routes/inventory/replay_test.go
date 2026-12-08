@@ -122,24 +122,47 @@ func TestTheRoutesAtBothMounts(t *testing.T) {
 	}
 }
 
-// Both routes ask for a session and for the permission device.view: a
-// role that had the permission taken away is refused by its name, also
-// before the paging parameters are looked at.
+// Both routes ask for a session. The list (Inventory, a monitoring page)
+// asks metrics.view, one device's report (the device panel) device.view:
+// a role without the permission is refused by its name, also before the
+// paging parameters are looked at. Technicians and guest issuers have no
+// metrics.view and get the device panel's report only.
 func TestPermissions(t *testing.T) {
-	w := replay.NewWorldWithRoles(t, storetest.Migrated(t), nil, replay.RoleOverrides{"operator": {"device.view": false}})
-	for _, path := range []string{"/api/inventory", "/api/inventory?page=x", "/api/inventory/D1"} {
-		got := w.Do(replay.Request{Role: "operator", Path: path})
-		if want := `{"success":false,"error":"Permission denied: device.view"}`; got.Status != 403 || got.Body != want {
-			t.Errorf("GET %s without device.view: %d %s, want 403 %s", path, got.Status, got.Body, want)
+	w := replay.NewWorldWithRoles(t, storetest.Migrated(t), nil, replay.RoleOverrides{"viewer": {"device.view": false}})
+	for path, permission := range map[string]string{"/api/inventory": "metrics.view", "/api/inventory?page=x": "metrics.view", "/api/inventory/D1": "device.view"} {
+		for _, role := range []string{"operator", "guest_issuer", "viewer"} {
+			if role == "viewer" && permission == "metrics.view" {
+				// A viewer without device.view: the devices section's guard, below
+				continue
+			}
+			got := w.Do(replay.Request{Role: role, Path: path})
+			if role != "viewer" && permission == "device.view" {
+				if got.Status != 404 {
+					t.Errorf("GET %s as %s: %d %s, want 404", path, role, got.Status, got.Body)
+				}
+				continue
+			}
+			if want := `{"success":false,"error":"Permission denied: ` + permission + `"}`; got.Status != 403 || got.Body != want {
+				t.Errorf("GET %s as %s: %d %s, want 403 %s", path, role, got.Status, got.Body, want)
+			}
 		}
-		got = w.Do(replay.Request{Path: path})
+		got := w.Do(replay.Request{Path: path})
 		if want := `{"success":false,"error":"Unauthorized. Please log in.","code":"session_required"}`; got.Status != 401 || got.Body != want {
 			t.Errorf("GET %s signed out: %d %s, want 401 %s", path, got.Status, got.Body, want)
 		}
 	}
-	for path, status := range map[string]int{"/api/inventory": 200, "/api/inventory?page=x": 400, "/api/inventory/D1": 404} {
-		if got := w.Do(replay.Request{Role: "guest_issuer", Path: path}); got.Status != status {
-			t.Errorf("GET %s as a guest issuer: %d %s, want %d", path, got.Status, got.Body, status)
+	// The list is a page of the devices section: without device.view the
+	// section's guard refuses it first
+	for _, path := range []string{"/api/inventory", "/api/inventory?page=x"} {
+		if got := w.Do(replay.Request{Role: "viewer", Path: path}); got.Status != 403 || got.Body != `{"success":false,"error":"Panel access denied: devices","code":"panel_access_denied"}` {
+			t.Errorf("GET %s as a viewer without device.view: %d %s, want the devices section's 403", path, got.Status, got.Body)
+		}
+	}
+	for path, status := range map[string]int{"/api/inventory": 200, "/api/inventory?page=x": 400} {
+		for _, role := range []string{"global_admin", "server_admin"} {
+			if got := w.Do(replay.Request{Role: role, Path: path}); got.Status != status {
+				t.Errorf("GET %s as %s: %d %s, want %d", path, role, got.Status, got.Body, status)
+			}
 		}
 	}
 }

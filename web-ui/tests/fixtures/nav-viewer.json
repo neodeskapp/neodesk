@@ -100,22 +100,6 @@
 		"text": "Manage",
 		"entries": [
 			{
-				"id": "install",
-				"text": "Install",
-				"href": "/devices/add?tab=manual",
-				"countId": null,
-				"tabs": [
-					{
-						"page": "devices-add:manual",
-						"href": "/devices/add?tab=manual",
-						"text": "Manual setup",
-						"keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
-						"external": false,
-						"countId": null
-					}
-				]
-			},
-			{
 				"id": "monitoring",
 				"text": "Monitoring",
 				"href": "/inventory",
@@ -182,29 +166,6 @@
 						"href": "/security-audit?tab=events",
 						"text": "Server events",
 						"keywords": "server events audit log events",
-						"external": false,
-						"countId": null
-					}
-				]
-			}
-		]
-	},
-	{
-		"id": "settings",
-		"icon": "settings",
-		"text": "Settings",
-		"entries": [
-			{
-				"id": "device-options",
-				"text": "Device options",
-				"href": "/cdap",
-				"countId": null,
-				"tabs": [
-					{
-						"page": "cdap",
-						"href": "/cdap",
-						"text": "IoT devices",
-						"keywords": "iot devices cdap iot scada sensors gateway",
 						"external": false,
 						"countId": null
 					}

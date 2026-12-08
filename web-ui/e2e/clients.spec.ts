@@ -22,6 +22,9 @@ async function permissions(page: Page): Promise<string[]> {
 
 const has = (perms: string[], p: string) => perms.includes('*') || perms.includes(p);
 
+/** Add computers is for the accounts that let computers join; technicians and viewers get the no-access page */
+const joins = (perms: string[]) => has(perms, 'enrollment.manage') || has(perms, 'enrollment.approve');
+
 async function expectNoAccess(page: Page) {
 	await expect(page.getByRole('heading', { level: 1, name: /access/i })).toBeVisible();
 	await expectNoAxeViolations(page);
@@ -78,7 +81,8 @@ for (const role of ROLES) {
 			await page.goto(`${UI}/devices/add?tab=manual`);
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 			const perms = await permissions(page);
-			// Every signed-in role reads the values (the route needs only a session)
+			if (!joins(perms)) return expectNoAccess(page);
+			// Every role that lets computers join reads the values
 			await expect(page.locator('.keys-facts').first().locator('.value-field').first()).toBeVisible();
 			await expect(page.getByRole('img', { name: /QR/i })).toBeVisible();
 			await expectNoAxeViolations(page);
@@ -102,6 +106,7 @@ for (const role of ROLES) {
 			await page.goto(`${UI}/devices/add?tab=tokens`);
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 			const perms = await permissions(page);
+			if (!joins(perms)) return expectNoAccess(page);
 			// Add computers offers only the tabs the account may use
 			if (!has(perms, 'enrollment.manage')) return expect(page).not.toHaveURL(/tab=tokens/);
 
@@ -131,6 +136,7 @@ for (const role of ROLES) {
 			await page.goto(`${UI}/devices/add?tab=pairing`);
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 			const perms = await permissions(page);
+			if (!joins(perms)) return expectNoAccess(page);
 			if (!has(perms, 'enrollment.approve')) return expect(page).not.toHaveURL(/tab=pairing/);
 			await expect(page.locator('.pairing-generate')).toBeVisible();
 			await expect(page.getByRole('table')).toBeVisible();
@@ -140,8 +146,9 @@ for (const role of ROLES) {
 		test('NeoDesk Companion', async ({ page }) => {
 			await page.goto(`${UI}/devices/add?tab=companion`);
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-			if (!ADMIN_ROLES.includes(role)) return expect(page).not.toHaveURL(/tab=companion/);
 			const perms = await permissions(page);
+			if (!joins(perms)) return expectNoAccess(page);
+			if (!ADMIN_ROLES.includes(role)) return expect(page).not.toHaveURL(/tab=companion/);
 			await expect(page.locator('.companion-import')).toHaveCount(has(perms, 'enrollment.manage') ? 1 : 0);
 			// Step 3 is plain text; Pair with code opens the pairing dialog on the Pairing codes tab
 			const pair = page.locator('main').getByRole('link', { name: 'Pair with code' });
@@ -163,11 +170,9 @@ for (const role of ROLES) {
 			await page.goto(`${UI}/client-branding`);
 			await expect(page).toHaveURL(/\/settings\?tab=brand#client-app$/);
 			const perms = await permissions(page);
-			// The menu has Branding for those who may change something there;
-			// for everyone else the page is outside the menu with its own title
-			if (has(perms, 'server.config') || has(perms, 'branding.edit'))
-				await expectPlace(page, 'Look and brand', 'Branding');
-			else await expect(page.getByRole('heading', { level: 1, name: 'Branding' })).toBeVisible();
+			// Technicians and viewers have no tab of Settings
+			if (!has(perms, 'branding.edit') && !has(perms, 'server.config')) return expectNoAccess(page);
+			await expectPlace(page, 'Look and brand', 'Branding');
 			if (!has(perms, 'branding.edit')) {
 				await expect(page.locator('#client-app')).toHaveCount(0);
 				return;

@@ -131,9 +131,10 @@ var sectionFixes = []sectionFix{
 	{bug: "PA4, G16", key: "organizations", read: "user.view", write: "org.manage_devices"},
 	// The cross-platform routes and menu entry ask device.view.
 	{bug: "PA4", key: "cross-platform", read: "device.view", write: "device.edit"},
-	// Reading targets and status asks device.view, changing them
+	// Reading targets and status asks metrics.view (technician role:
+	// Network monitoring is a monitoring page), changing them
 	// server.config.
-	{bug: "PA3 (F4)", key: "network", read: "device.view", write: "server.config"},
+	{bug: "PA3 (F4), technician role", key: "network", read: "metrics.view", write: "server.config"},
 	// The toolkit page and its wake-on-LAN route ask device.connect.
 	{bug: "PA3 (F7)", key: "toolkit", read: "device.connect", write: "device.connect"},
 	// Filing a work report asks billing.reports; the other writes check

@@ -38,7 +38,12 @@ func TestGuards(t *testing.T) {
 		if calls := api.Calls(); calls != nil {
 			t.Errorf("%s reached the API server for accounts that may not: %v", route, calls)
 		}
-		for _, role := range []string{"viewer", "operator", "admin"} {
+		// Technicians don't read the security audit (no audit.view since
+		// the role got the support pages only)
+		if got := w.As("operator").Do("GET", target, ""); got.Status != 403 || got.Body != `{"success":false,"error":"Panel access denied: security-audit","code":"panel_access_denied"}` {
+			t.Errorf("%s as operator: %d %s", route, got.Status, got.Body)
+		}
+		for _, role := range []string{"viewer", "admin"} {
 			if got := w.As(role).Do("GET", target, ""); got.Status != 200 || got.Header.Get("Content-Type") != "application/json; charset=utf-8" {
 				t.Errorf("%s as %s: %d %s", route, role, got.Status, got.Body)
 			}

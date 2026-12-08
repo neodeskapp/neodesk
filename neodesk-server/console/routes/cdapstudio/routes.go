@@ -3,7 +3,9 @@
 // change, delete, mark as deployed, a dry run, export and import as a
 // .bdflow file, and the templates the editor offers.
 //
-// A flow belongs to the account that made it. Super admins see and change
+// Every route needs cdap.command, the permission that sends commands to
+// IoT devices: the admin roles hold it, technicians and viewers don't. A
+// flow belongs to the account that made it. Super admins see and change
 // every flow; everyone else only their own.
 package cdapstudio
 
@@ -40,16 +42,16 @@ func Register(d *kit.Deps) {
 
 func register(d *kit.Deps, now func() time.Time, random io.Reader) {
 	h := &handlers{db: d.Store, log: d.Log, now: now, random: random}
-	operator := d.RequireRole("operator")
+	command := d.RequirePermission("cdap.command")
 	r := d.Router
-	r.Get("/api/cdap-studio/flows", h.list, d.RequireAuth)
-	r.Get("/api/cdap-studio/flows/{id}", h.get, d.RequireAuth)
-	r.Post("/api/cdap-studio/flows", h.create, d.RequireAuth, operator)
-	r.Put("/api/cdap-studio/flows/{id}", h.update, d.RequireAuth, operator)
-	r.Delete("/api/cdap-studio/flows/{id}", h.remove, d.RequireAuth, operator)
-	r.Post("/api/cdap-studio/flows/{id}/deploy", h.deploy, d.RequireAuth, operator)
-	r.Post("/api/cdap-studio/flows/{id}/test", h.test, d.RequireAuth, operator)
-	r.Get("/api/cdap-studio/flows/{id}/export", h.export, d.RequireAuth)
-	r.Post("/api/cdap-studio/flows/import", h.importFlow, d.RequireAuth, operator)
-	r.Get("/api/cdap-studio/templates", h.templates, d.RequireAuth)
+	r.Get("/api/cdap-studio/flows", h.list, d.RequireAuth, command)
+	r.Get("/api/cdap-studio/flows/{id}", h.get, d.RequireAuth, command)
+	r.Post("/api/cdap-studio/flows", h.create, d.RequireAuth, command)
+	r.Put("/api/cdap-studio/flows/{id}", h.update, d.RequireAuth, command)
+	r.Delete("/api/cdap-studio/flows/{id}", h.remove, d.RequireAuth, command)
+	r.Post("/api/cdap-studio/flows/{id}/deploy", h.deploy, d.RequireAuth, command)
+	r.Post("/api/cdap-studio/flows/{id}/test", h.test, d.RequireAuth, command)
+	r.Get("/api/cdap-studio/flows/{id}/export", h.export, d.RequireAuth, command)
+	r.Post("/api/cdap-studio/flows/import", h.importFlow, d.RequireAuth, command)
+	r.Get("/api/cdap-studio/templates", h.templates, d.RequireAuth, command)
 }

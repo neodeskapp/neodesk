@@ -70,11 +70,13 @@ func TestGuards(t *testing.T) {
 		allowed              []string
 	}{
 		{"GET", "/api/panel/roles", "",
-			map[string]string{"guest_issuer": `{"success":false,"error":"Permission denied: user.view"}`, "viewer": `{"success":false,"error":"Permission denied: user.view"}`},
-			[]string{"operator", "global_admin", "server_admin", "super_admin", "admin"}},
+			// Technicians don't read the roles (no user.view since the role
+			// got the support pages only)
+			map[string]string{"guest_issuer": `{"success":false,"error":"Permission denied: user.view"}`, "viewer": `{"success":false,"error":"Permission denied: user.view"}`, "operator": `{"success":false,"error":"Permission denied: user.view"}`},
+			[]string{"global_admin", "server_admin", "super_admin", "admin"}},
 		{"GET", "/api/panel/roles/operator/permissions", "",
-			map[string]string{"viewer": `{"success":false,"error":"Permission denied: user.view"}`},
-			[]string{"operator", "admin"}},
+			map[string]string{"viewer": `{"success":false,"error":"Permission denied: user.view"}`, "operator": `{"success":false,"error":"Permission denied: user.view"}`},
+			[]string{"global_admin", "admin"}},
 		{"GET", "/api/panel/role-permissions", "",
 			map[string]string{"operator": `{"success":false,"error":"Permission denied: server.config"}`, "global_admin": `{"success":false,"error":"Permission denied: server.config"}`},
 			[]string{"server_admin", "super_admin", "admin"}},

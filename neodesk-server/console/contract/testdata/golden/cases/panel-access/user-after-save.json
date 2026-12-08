@@ -101,8 +101,8 @@
          "source": "role"
         },
         "cdap": {
-         "access": "read",
-         "role_ceiling": "read",
+         "access": "none",
+         "role_ceiling": "none",
          "source": "role"
         },
         "chat": {
@@ -362,8 +362,8 @@
          "source": "user"
         },
         "cdap": {
-         "access": "read",
-         "role_ceiling": "read",
+         "access": "none",
+         "role_ceiling": "none",
          "source": "user"
         },
         "chat": {

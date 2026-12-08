@@ -3,6 +3,7 @@ package settings_test
 import (
 	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"net/http"
 	"strings"
 	"testing"
@@ -102,6 +103,9 @@ func TestAuditVerifyAnswersTheFirstEntryThatDoesNotFit(t *testing.T) {
 // the security audit section. The retention stays a change for
 // server.config.
 func TestTheChainCheckIsForAdmins(t *testing.T) {
+	// The operator here stands for an account that reads the audit log, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "audit.view")
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := chainedSite(t, db, routetest.Overrides{
 			"operator":     {"audit.verify": true},
