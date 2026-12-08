@@ -17,7 +17,6 @@ on:
   schedule:
     - cron: '41 4 * * 1'
   workflow_dispatch:
-  pull_request:
 
 permissions:
   contents: read
@@ -26,6 +25,11 @@ permissions:
 concurrency:
   group: wazuh-next-${{ github.ref }}
   cancel-in-progress: false
+
+# bash with pipefail: a find that fails ends its own step red
+defaults:
+  run:
+    shell: bash
 
 jobs:
   check:
@@ -83,7 +87,7 @@ jobs:
       # Only the runs on main write the issue: a run on a branch shows its
       # table in the summary
       - name: Open or update the issue
-        if: steps.report.outputs.changed == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.report.outputs.changed == 'true' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -91,7 +95,8 @@ jobs:
           title="Wazuh 5 release candidate check"
           marker='<!-- neodesk:wazuh-next-check -->'
           body="$RUNNER_TEMP/wazuh-next.md"
-          found=$(gh issue list --state all --limit 1000 --json number,state,body \
+          # only an issue this workflow's own account opened
+          found=$(gh issue list --state all --author app/github-actions --limit 1000 --json number,state,body \
             --jq "map(select(.body | contains(\"$marker\"))) | sort_by(.number) | first | select(. != null) | \"\(.number) \(.state)\"")
           if [ -z "$found" ]; then
             gh issue create --title "$title" --body-file "$body"
