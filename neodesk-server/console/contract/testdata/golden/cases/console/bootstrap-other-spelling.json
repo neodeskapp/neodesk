@@ -705,215 +705,220 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=4a43f226669cbf75"
+      "stringsUrl": "/api/console/strings/en?v=8766bac80807fccd"
      },
      "nav": [
       {
-       "icon": "devices",
-       "id": "devices",
-       "pages": [
+       "entries": [
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
          "href": "/",
-         "keywords": "home dashboard start",
-         "page": "dashboard",
-         "text": "Overview"
+         "id": "home",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/",
+           "keywords": "home overview dashboard start",
+           "page": "dashboard",
+           "text": "Home"
+          }
+         ],
+         "text": "Home"
         },
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
          "href": "/devices",
-         "keywords": "computers peers machines connect",
-         "page": "devices",
-         "text": "All devices"
+         "id": "devices",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices",
+           "keywords": "all devices computers peers machines connect",
+           "page": "devices",
+           "text": "All devices"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/address-books",
+           "keywords": "address books shared contacts computers app members",
+           "page": "address-books",
+           "text": "Address books"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/sites",
+           "keywords": "sites offices locations relay nodes networks",
+           "page": "sites",
+           "text": "Sites"
+          }
+         ],
+         "text": "Devices"
         },
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/devices/add",
-         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
-         "page": "devices-add",
-         "text": "Add computers"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/inventory",
-         "keywords": "hardware software",
-         "page": "inventory",
-         "text": "Inventory"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/network",
-         "keywords": "ping monitor latency targets",
-         "page": "network",
-         "text": "Network monitoring"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/sites",
-         "keywords": "sites offices locations relay nodes networks",
-         "page": "sites",
-         "text": "Sites"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/address-books",
-         "keywords": "address books shared contacts computers app members",
-         "page": "address-books",
-         "text": "Address books"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/cdap",
-         "keywords": "cdap iot scada sensors gateway",
-         "page": "cdap",
-         "text": "IoT devices"
-        }
-       ],
-       "text": "Devices"
-      },
-      {
-       "icon": "support_agent",
-       "id": "support",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
          "href": "/help-requests",
-         "keywords": "help support requests",
-         "page": "help-requests",
-         "text": "Help requests"
+         "id": "requests",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/help-requests",
+           "keywords": "help requests support requests",
+           "page": "help-requests",
+           "text": "Help requests"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/tickets",
+           "keywords": "tickets issues",
+           "page": "tickets",
+           "text": "Tickets"
+          }
+         ],
+         "text": "Requests"
         },
         {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/tickets",
-         "keywords": "issues",
-         "page": "tickets",
-         "text": "Tickets"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
+         "countId": "chat-unread",
          "href": "/chat",
-         "keywords": "messages",
-         "page": "chat",
+         "id": "chat",
+         "tabs": [
+          {
+           "countId": "chat-unread",
+           "external": false,
+           "href": "/chat",
+           "keywords": "chat messages support team",
+           "page": "chat",
+           "text": "Chat"
+          }
+         ],
          "text": "Chat"
         }
        ],
+       "icon": "support_agent",
+       "id": "support",
        "text": "Support"
       },
       {
-       "icon": "history",
-       "id": "activity",
-       "pages": [
+       "entries": [
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/security-audit",
-         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
-         "page": "security-audit",
-         "text": "Audit log"
+         "href": "/devices/add?tab=manual",
+         "id": "install",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices/add?tab=manual",
+           "keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
+           "page": "devices-add:manual",
+           "text": "Manual setup"
+          }
+         ],
+         "text": "Install"
         },
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/security-checks",
-         "keywords": "security checks hardening vulnerabilities",
-         "page": "security-checks",
-         "text": "Security checks"
+         "href": "/inventory",
+         "id": "monitoring",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/inventory",
+           "keywords": "inventory hardware software",
+           "page": "inventory",
+           "text": "Inventory"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/network",
+           "keywords": "network network monitoring ping monitor latency targets",
+           "page": "network",
+           "text": "Network"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/security-checks",
+           "keywords": "security checks hardening vulnerabilities",
+           "page": "security-checks",
+           "text": "Security checks"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/activity",
+           "keywords": "app usage activity monitoring",
+           "page": "activity",
+           "text": "App usage"
+          }
+         ],
+         "text": "Monitoring"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/activity",
-         "keywords": "app usage activity monitoring",
-         "page": "activity",
-         "text": "App usage"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
          "href": "/reports",
-         "keywords": "reports export trends",
-         "page": "reports",
-         "text": "Reports"
+         "id": "reports",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/reports",
+           "keywords": "reports export trends",
+           "page": "reports",
+           "text": "Reports"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/security-audit",
+           "keywords": "audit log security audit who banned",
+           "page": "security-audit:audit",
+           "text": "Audit log"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/security-audit?tab=events",
+           "keywords": "server events audit log events",
+           "page": "security-audit:events",
+           "text": "Server events"
+          }
+         ],
+         "text": "Reports and log"
         }
        ],
-       "text": "Activity"
+       "icon": "tune",
+       "id": "manage",
+       "text": "Manage"
       },
       {
-       "icon": "settings",
-       "id": "settings",
-       "pages": [
+       "entries": [
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings",
-         "keywords": "settings relay address public endpoints connection strategy",
-         "page": "settings:general",
-         "text": "General"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=branding",
-         "keywords": "appearance theme colours colors fonts dark mode",
-         "page": "settings:branding",
-         "text": "Appearance"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=brand",
-         "keywords": "branding brand logo name sign-in page download page client app white label",
-         "page": "settings:brand",
-         "text": "Branding"
+         "href": "/cdap",
+         "id": "device-options",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/cdap",
+           "keywords": "iot devices cdap iot scada sensors gateway",
+           "page": "cdap",
+           "text": "IoT devices"
+          }
+         ],
+         "text": "Device options"
         }
        ],
+       "icon": "settings",
+       "id": "settings",
        "text": "Settings"
       }
      ],
@@ -1671,576 +1676,692 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=4a43f226669cbf75"
+      "stringsUrl": "/api/console/strings/en?v=8766bac80807fccd"
      },
      "nav": [
       {
-       "icon": "devices",
-       "id": "devices",
-       "pages": [
+       "entries": [
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
          "href": "/",
-         "keywords": "home dashboard start",
-         "page": "dashboard",
-         "text": "Overview"
+         "id": "home",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/",
+           "keywords": "home overview dashboard start",
+           "page": "dashboard",
+           "text": "Home"
+          }
+         ],
+         "text": "Home"
         },
         {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/devices",
-         "keywords": "computers peers machines connect",
-         "page": "devices",
-         "text": "All devices"
-        },
-        {
-         "core": true,
          "countId": "reg-sidebar-badge",
-         "external": false,
-         "group": "",
-         "href": "/registrations",
-         "keywords": "enrollment approve new device registration pending",
-         "page": "registrations",
-         "text": "Join requests"
+         "href": "/devices",
+         "id": "devices",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices",
+           "keywords": "all devices computers peers machines connect",
+           "page": "devices",
+           "text": "All devices"
+          },
+          {
+           "countId": "reg-sidebar-badge",
+           "external": false,
+           "href": "/registrations",
+           "keywords": "waiting to join join requests enrollment approve new device registration pending",
+           "page": "registrations",
+           "text": "Waiting to join"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/address-books",
+           "keywords": "address books shared contacts computers app members",
+           "page": "address-books",
+           "text": "Address books"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/sites",
+           "keywords": "sites offices locations relay nodes networks",
+           "page": "sites",
+           "text": "Sites"
+          }
+         ],
+         "text": "Devices"
         },
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/devices/add",
-         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
-         "page": "devices-add",
-         "text": "Add computers"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/remote/sessions",
-         "keywords": "web client browser remote control sessions",
-         "page": "remote",
-         "text": "Remote sessions"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/inventory",
-         "keywords": "hardware software",
-         "page": "inventory",
-         "text": "Inventory"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/network",
-         "keywords": "ping monitor latency targets",
-         "page": "network",
-         "text": "Network monitoring"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/sites",
-         "keywords": "sites offices locations relay nodes networks",
-         "page": "sites",
-         "text": "Sites"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/address-books",
-         "keywords": "address books shared contacts computers app members",
-         "page": "address-books",
-         "text": "Address books"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/fleet",
-         "keywords": "fleet bulk tasks workflows compliance",
-         "page": "fleet",
-         "text": "Fleet tasks"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/cdap",
-         "keywords": "cdap iot scada sensors gateway",
-         "page": "cdap",
-         "text": "IoT devices"
-        }
-       ],
-       "text": "Devices"
-      },
-      {
-       "icon": "support_agent",
-       "id": "support",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
          "href": "/help-requests",
-         "keywords": "help support requests",
-         "page": "help-requests",
-         "text": "Help requests"
+         "id": "requests",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/help-requests",
+           "keywords": "help requests support requests",
+           "page": "help-requests",
+           "text": "Help requests"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/tickets",
+           "keywords": "tickets issues",
+           "page": "tickets",
+           "text": "Tickets"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/help-requests/feedback",
+           "keywords": "feedback quick support rating stars answers survey",
+           "page": "quick-support-feedback",
+           "text": "Feedback"
+          }
+         ],
+         "text": "Requests"
         },
         {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/help-requests/feedback",
-         "keywords": "feedback quick support rating stars answers survey",
-         "page": "quick-support-feedback",
-         "text": "Feedback"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/tickets",
-         "keywords": "issues",
-         "page": "tickets",
-         "text": "Tickets"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
+         "countId": "chat-unread",
          "href": "/chat",
-         "keywords": "messages",
-         "page": "chat",
+         "id": "chat",
+         "tabs": [
+          {
+           "countId": "chat-unread",
+           "external": false,
+           "href": "/chat",
+           "keywords": "chat messages support team",
+           "page": "chat",
+           "text": "Chat"
+          }
+         ],
          "text": "Chat"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/toolkit",
-         "keywords": "toolkit ping dns port ssl diagnostics",
-         "page": "toolkit",
-         "text": "Network tools"
+         "href": "/remote/sessions",
+         "id": "sessions",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/remote/sessions",
+           "keywords": "open now remote sessions web client browser remote control sessions",
+           "page": "remote",
+           "text": "Open now"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/recordings",
+           "keywords": "recordings session recording video playback replay audit",
+           "page": "recordings",
+           "text": "Recordings"
+          }
+         ],
+         "text": "Sessions"
         }
        ],
+       "icon": "support_agent",
+       "id": "support",
        "text": "Support"
       },
       {
-       "icon": "group",
-       "id": "people",
-       "pages": [
+       "entries": [
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
+         "href": "/devices/add?tab=invites",
+         "id": "install",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices/add?tab=invites",
+           "keywords": "install install links invites add computers join",
+           "page": "devices-add:invites",
+           "text": "Install links"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices/add?tab=tokens",
+           "keywords": "device tokens tokens enrollment mode install add computers",
+           "page": "devices-add:tokens",
+           "text": "Device tokens"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices/add?tab=pairing",
+           "keywords": "pairing codes pairing code install add computers",
+           "page": "devices-add:pairing",
+           "text": "Pairing codes"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices/add?tab=companion",
+           "keywords": "companion neodesk companion agents installers generator install add computers",
+           "page": "devices-add:companion",
+           "text": "Companion"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices/add?tab=silent-install",
+           "keywords": "silent install receiver unattended msi deploy install",
+           "page": "devices-add:silent-install",
+           "text": "Silent install"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices/add?tab=server",
+           "keywords": "server headless linux cli install",
+           "page": "devices-add:server",
+           "text": "Server"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/devices/add?tab=manual",
+           "keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
+           "page": "devices-add:manual",
+           "text": "Manual setup"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=joining",
+           "keywords": "joining rules join joining enrollment approval visibility availability history",
+           "page": "settings:joining",
+           "text": "Joining rules"
+          }
+         ],
+         "text": "Install"
+        },
+        {
+         "countId": null,
          "href": "/users",
-         "keywords": "accounts people operators",
-         "page": "users",
-         "text": "Users"
+         "id": "people",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/users",
+           "keywords": "people users accounts operators",
+           "page": "users",
+           "text": "People"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/organizations",
+           "keywords": "organizations tenants customers",
+           "page": "organizations",
+           "text": "Organizations"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/permissions",
+           "keywords": "roles roles and permissions rights access",
+           "page": "permissions",
+           "text": "Roles"
+          }
+         ],
+         "text": "People"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/organizations",
-         "keywords": "tenants customers",
-         "page": "organizations",
-         "text": "Organizations"
+         "href": "/policies",
+         "id": "rules",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/policies",
+           "keywords": "policies rules",
+           "page": "policies",
+           "text": "Policies"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/automation",
+           "keywords": "alerts and automation automation alerts commands rules maintenance",
+           "page": "automation",
+           "text": "Alerts and automation"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/resource-control",
+           "keywords": "usb and drives usb and drive access resource control drives disks",
+           "page": "resource-control",
+           "text": "USB and drives"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/dataguard",
+           "keywords": "data protection data loss prevention dataguard dlp data loss",
+           "page": "dataguard",
+           "text": "Data protection"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/attestation",
+           "keywords": "device verification device identity attestation fingerprint hardware identity",
+           "page": "attestation",
+           "text": "Device verification"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/fleet",
+           "keywords": "scheduled tasks fleet tasks bulk tasks workflows compliance",
+           "page": "fleet",
+           "text": "Scheduled tasks"
+          }
+         ],
+         "text": "Rules"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/permissions",
-         "keywords": "roles rights access",
-         "page": "permissions",
-         "text": "Roles and permissions"
-        }
-       ],
-       "text": "People"
-      },
-      {
-       "icon": "history",
-       "id": "activity",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/security-audit",
-         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
-         "page": "security-audit",
-         "text": "Audit log"
+         "href": "/inventory",
+         "id": "monitoring",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/inventory",
+           "keywords": "inventory hardware software",
+           "page": "inventory",
+           "text": "Inventory"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/network",
+           "keywords": "network network monitoring ping monitor latency targets",
+           "page": "network",
+           "text": "Network"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/toolkit",
+           "keywords": "network tools toolkit ping dns port ssl diagnostics",
+           "page": "toolkit",
+           "text": "Network tools"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/security-checks",
+           "keywords": "security checks hardening vulnerabilities",
+           "page": "security-checks",
+           "text": "Security checks"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/activity",
+           "keywords": "app usage activity monitoring",
+           "page": "activity",
+           "text": "App usage"
+          }
+         ],
+         "text": "Monitoring"
         },
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/security-checks",
-         "keywords": "security checks hardening vulnerabilities",
-         "page": "security-checks",
-         "text": "Security checks"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/activity",
-         "keywords": "app usage activity monitoring",
-         "page": "activity",
-         "text": "App usage"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/recordings",
-         "keywords": "recordings session recording video playback replay audit",
-         "page": "recordings",
-         "text": "Recordings"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
          "href": "/reports",
-         "keywords": "reports export trends",
-         "page": "reports",
-         "text": "Reports"
+         "id": "reports",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/reports",
+           "keywords": "reports export trends",
+           "page": "reports",
+           "text": "Reports"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/security-audit",
+           "keywords": "audit log security audit who banned",
+           "page": "security-audit:audit",
+           "text": "Audit log"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/security-audit?tab=events",
+           "keywords": "server events audit log events",
+           "page": "security-audit:events",
+           "text": "Server events"
+          }
+         ],
+         "text": "Reports and log"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/billing",
-         "keywords": "billing commercialization packages contracts sessions minutes work reports",
-         "page": "billing",
+         "href": "/billing?tab=packages",
+         "id": "billing",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/billing?tab=packages",
+           "keywords": "billing packages contracts commercialization",
+           "page": "billing:packages",
+           "text": "Packages"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/billing?tab=sessions",
+           "keywords": "billing sessions minutes work commercialization",
+           "page": "billing:sessions",
+           "text": "Sessions"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/billing?tab=reports",
+           "keywords": "billing reports work reports commercialization",
+           "page": "billing:reports",
+           "text": "Reports"
+          }
+         ],
          "text": "Billing"
         }
        ],
-       "text": "Activity"
+       "icon": "tune",
+       "id": "manage",
+       "text": "Manage"
       },
       {
-       "icon": "shield",
-       "id": "rules",
-       "pages": [
+       "entries": [
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/policies",
-         "keywords": "policies rules",
-         "page": "policies",
-         "text": "Policies"
+         "href": "/settings",
+         "id": "server",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings",
+           "keywords": "general settings relay address public endpoints connection strategy prometheus metrics",
+           "page": "settings:general",
+           "text": "General"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=time",
+           "keywords": "time time zone timezone ntp clock",
+           "page": "settings:time",
+           "text": "Time"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/server-management",
+           "keywords": "status server status server management health cpu memory uptime files services systemd",
+           "page": "server-management:overview",
+           "text": "Status"
+          }
+         ],
+         "text": "Server"
         },
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/automation",
-         "keywords": "automation alerts commands rules",
-         "page": "automation",
-         "text": "Alerts and automation"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/resource-control",
-         "keywords": "resource control usb drives disks",
-         "page": "resource-control",
-         "text": "USB and drive access"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/dataguard",
-         "keywords": "dataguard dlp data loss",
-         "page": "dataguard",
-         "text": "Data loss prevention"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/attestation",
-         "keywords": "attestation fingerprint hardware identity",
-         "page": "attestation",
-         "text": "Device identity"
-        }
-       ],
-       "text": "Rules"
-      },
-      {
-       "icon": "dns",
-       "id": "server",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/server-management",
-         "keywords": "server management status health cpu memory uptime files services systemd",
-         "page": "server-management:overview",
-         "text": "Server status"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
          "href": "/scaling",
-         "keywords": "scaling relays relay servers",
-         "page": "scaling",
+         "id": "relays",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/scaling",
+           "keywords": "relay servers scaling relays",
+           "page": "scaling",
+           "text": "Relay servers"
+          }
+         ],
          "text": "Relay servers"
         },
         {
-         "core": true,
          "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/server/backups",
-         "keywords": "backup backups restore schedule",
-         "page": "server-backups",
-         "text": "Backups"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/server/updates",
-         "keywords": "updates version upgrade channel",
-         "page": "server-updates",
-         "text": "Updates"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/server/config-files",
-         "keywords": "advanced configuration config files env restart",
-         "page": "server-config-files",
-         "text": "Configuration files"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/server-attestation",
-         "keywords": "server attestation capacity benchmark load test badge",
-         "page": "server-attestation",
-         "text": "Capacity test"
-        }
-       ],
-       "text": "Server"
-      },
-      {
-       "icon": "settings",
-       "id": "settings",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings",
-         "keywords": "settings relay address public endpoints connection strategy",
-         "page": "settings:general",
-         "text": "General"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "Console",
          "href": "/settings?tab=auth",
-         "keywords": "sign-in authentication 2fa two-factor require client sessions",
-         "page": "settings:auth",
+         "id": "signin",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=auth",
+           "keywords": "sign-in authentication 2fa two-factor require client sessions",
+           "page": "settings:auth",
+           "text": "Sign-in"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=ldap",
+           "keywords": "directory ldap active directory sign-in",
+           "page": "settings:ldap",
+           "text": "Directory"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=sso",
+           "keywords": "single sign-on sso oidc oauth openid saml",
+           "page": "settings:sso",
+           "text": "Single sign-on"
+          }
+         ],
          "text": "Sign-in"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=ldap",
-         "keywords": "ldap active directory directory sign-in",
-         "page": "settings:ldap",
-         "text": "Directory (LDAP)"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=sso",
-         "keywords": "sso oidc oauth openid single sign-on",
-         "page": "settings:sso",
-         "text": "Single sign-on"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=joining",
-         "keywords": "join joining enrollment approval visibility availability history",
-         "page": "settings:joining",
-         "text": "Joining"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=branding",
-         "keywords": "appearance theme colours colors fonts dark mode",
-         "page": "settings:branding",
-         "text": "Appearance"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
          "href": "/settings?tab=brand",
-         "keywords": "branding brand logo name sign-in page download page client app white label",
-         "page": "settings:brand",
-         "text": "Branding"
+         "id": "brand",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=brand",
+           "keywords": "branding brand logo name sign-in page download page client app white label",
+           "page": "settings:brand",
+           "text": "Branding"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=branding",
+           "keywords": "appearance theme colours colors fonts dark mode",
+           "page": "settings:branding",
+           "text": "Appearance"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/languages",
+           "keywords": "translations languages i18n",
+           "page": "languages",
+           "text": "Translations"
+          }
+         ],
+         "text": "Look and brand"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "Console",
          "href": "/settings?tab=email",
-         "keywords": "email smtp mail",
-         "page": "settings:email",
-         "text": "Email"
+         "id": "mail",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=email",
+           "keywords": "email smtp mail",
+           "page": "settings:email",
+           "text": "Email"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=integrations",
+           "keywords": "notification channels integrations webhooks slack teams discord ntfy gotify pushover events neopbx",
+           "page": "settings:integrations",
+           "text": "Notification channels"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=quicksupport",
+           "keywords": "quick support form quick support feedback form questions survey",
+           "page": "settings:quicksupport",
+           "text": "Quick support form"
+          }
+         ],
+         "text": "Mail and notifications"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=time",
-         "keywords": "time zone timezone ntp clock",
-         "page": "settings:time",
-         "text": "Time"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=meshcentral",
-         "keywords": "meshcentral mesh meshagent",
-         "page": "settings:meshcentral",
-         "text": "MeshCentral"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=quicksupport",
-         "keywords": "quick support feedback form questions survey",
-         "page": "settings:quicksupport",
-         "text": "Quick support"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=recordings",
-         "keywords": "recordings recording storage s3 retention encryption rules",
-         "page": "settings:recordings",
-         "text": "Recordings"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=integrations",
-         "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
-         "page": "settings:integrations",
-         "text": "Integrations"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
          "href": "/settings?tab=device-fields",
-         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
-         "page": "settings:device-fields",
-         "text": "Device fields"
+         "id": "device-options",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=device-fields",
+           "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+           "page": "settings:device-fields",
+           "text": "Device fields"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/cdap",
+           "keywords": "iot devices cdap iot scada sensors gateway",
+           "page": "cdap",
+           "text": "IoT devices"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/cdap-studio",
+           "keywords": "flow builder sdk studio flows widgets",
+           "page": "cdap-studio",
+           "text": "Flow builder"
+          }
+         ],
+         "text": "Device options"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/languages",
-         "keywords": "languages translations i18n",
-         "page": "languages",
-         "text": "Translations"
+         "href": "/settings?tab=recordings",
+         "id": "recording",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=recordings",
+           "keywords": "recording recordings storage s3 retention encryption rules",
+           "page": "settings:recordings",
+           "text": "Recording"
+          }
+         ],
+         "text": "Recording"
         },
         {
-         "core": false,
          "countId": null,
-         "external": false,
-         "group": "Developer tools",
-         "href": "/cdap-studio",
-         "keywords": "sdk studio flows widgets",
-         "page": "cdap-studio",
-         "text": "Flow builder"
+         "href": "/server/backups",
+         "id": "backup",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/server/backups",
+           "keywords": "backups backup restore schedule",
+           "page": "server-backups",
+           "text": "Backups"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/server/updates",
+           "keywords": "updates version upgrade channel",
+           "page": "server-updates",
+           "text": "Updates"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/server/config-files",
+           "keywords": "configuration files advanced configuration config files env restart",
+           "page": "server-config-files",
+           "text": "Configuration files"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/server-attestation",
+           "keywords": "capacity test server attestation benchmark load test badge",
+           "page": "server-attestation",
+           "text": "Capacity test"
+          }
+         ],
+         "text": "Backup and updates"
+        },
+        {
+         "countId": null,
+         "href": "/settings?tab=meshcentral",
+         "id": "integrations",
+         "tabs": [
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings?tab=meshcentral",
+           "keywords": "meshcentral mesh meshagent",
+           "page": "settings:meshcentral",
+           "text": "MeshCentral"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/settings/wazuh",
+           "keywords": "wazuh agents alerts security siem",
+           "page": "settings:wazuh",
+           "text": "Wazuh"
+          },
+          {
+           "countId": null,
+           "external": false,
+           "href": "/security-audit?tab=forwarding",
+           "keywords": "log forwarding forwarding siem syslog retention hash chain verify",
+           "page": "security-audit:forwarding",
+           "text": "Log forwarding"
+          }
+         ],
+         "text": "Integrations"
         }
        ],
+       "icon": "settings",
+       "id": "settings",
        "text": "Settings"
       }
      ],
