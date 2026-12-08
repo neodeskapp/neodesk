@@ -4,9 +4,10 @@ import { UI } from './roles.ts';
 
 /**
  * The rail and the bottom bar follow the areas an account has: with one
- * area no area buttons and no bottom bar, and then the bar takes no room
- * either (Chat runs down to the screen's edge, a save bar sits on it);
- * with two areas both, with the entry list of the open area complete.
+ * area (the technician) no area buttons and no bottom bar, and then the
+ * bar takes no room either (Chat runs down to the screen's edge, a save
+ * bar sits on it); with two areas (the viewer: Support and Manage) both,
+ * with the entry list of the open area complete.
  */
 
 interface Area {
@@ -15,26 +16,24 @@ interface Area {
 	entries: { text: string }[];
 }
 
-/** Keep only the first n areas of the navigation the server sends this account */
+/** The areas the server sends this account; n is how many it must have */
 async function areas(page: Page, n: number): Promise<Area[]> {
-	let kept: Area[] = [];
-	await page.route(/\/api\/console\/bootstrap(\?|$)/, async (route) => {
-		const response = await route.fetch();
-		const body = await response.json();
-		const boot = body.data ?? body;
-		kept = (boot.nav as Area[]).slice(0, n);
-		boot.nav = kept;
-		await route.fulfill({ response, json: body });
-	});
 	await page.goto(`${UI}/`);
 	await expect(page.locator('#main-content').getByRole('heading', { level: 1 })).toBeVisible();
+	const kept = await page.evaluate(async () => {
+		const r = await fetch('/api/console/bootstrap', {
+			credentials: 'same-origin',
+			headers: { Accept: 'application/json' }
+		});
+		return ((await r.json()) as { nav: Area[] }).nav;
+	});
 	expect(kept).toHaveLength(n);
 	return kept;
 }
 
-test.use({ role: 'super_admin' });
-
 test.describe('one area', () => {
+	test.use({ role: 'operator' });
+
 	test('no area buttons on the rail; the entry list holds every entry', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		const [support] = await areas(page, 1);
@@ -73,6 +72,8 @@ test.describe('one area', () => {
 });
 
 test.describe('two areas', () => {
+	test.use({ role: 'viewer' });
+
 	test('two area buttons on the rail, the open one marked', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		const kept = await areas(page, 2);

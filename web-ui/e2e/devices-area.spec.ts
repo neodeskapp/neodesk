@@ -62,7 +62,7 @@ for (const role of ROLES) {
 			const tabs = addTabs({ can, role });
 			expect(tabs.includes('companion')).toBe(role !== 'operator' && role !== 'viewer');
 			expect(tabs.includes('manual')).toBe(role !== 'operator' && role !== 'viewer');
-			expect(nav.has('devices-add')).toBe(tabs.length > 0);
+			expect([...nav].some((p) => p.startsWith('devices-add:'))).toBe(tabs.length > 0);
 			const companion = main(page).getByRole('link', { name: /^NeoDesk Companion/ });
 			await expect(companion).toHaveCount(tabs.includes('companion') ? 1 : 0);
 			if (tabs.includes('companion'))
