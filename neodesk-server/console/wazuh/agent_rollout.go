@@ -305,8 +305,12 @@ func ensureRollout(ctx context.Context, db *store.DB) error {
 
 // Errors of InstallAgent.
 var (
-	ErrNoFleet             = errors.New("wazuh: this server can't queue tasks for devices")
-	ErrConnectionOff       = errors.New("wazuh: the connection is switched off")
+	ErrNoFleet       = errors.New("wazuh: this server can't queue tasks for devices")
+	ErrConnectionOff = errors.New("wazuh: the connection is switched off")
+	// ErrAgentsSyncOff: installing, taking over or upgrading an agent, by
+	// hand or by the rollout, needs the connection's agents sync, which
+	// alone sees the agent connected (#1010, W90)
+	ErrAgentsSyncOff       = errors.New("wazuh: installing and managing agents needs the connection's agents sync")
 	ErrAgentOSUnsupported  = errors.New("wazuh: NeoDesk has no Wazuh agent package for the device's system")
 	ErrClientTooOld        = errors.New("wazuh: the device's NeoDesk client can't install the Wazuh agent")
 	ErrAgentNotManaged     = errors.New("wazuh: the device has a Wazuh agent NeoDesk didn't install")
@@ -318,6 +322,10 @@ var (
 	// agent can't be read; nothing is reused or recorded
 	errRegistrationUnreadable = &RequestError{Target: TargetAPI, Kind: KindFailed, Message: "the agent's registration can't be read"}
 )
+
+// CodeAgentsSyncOff is the code of ErrAgentsSyncOff on the API, the CLI
+// and a rollout run's error.
+const CodeAgentsSyncOff = "agents_sync_off"
 
 // DeviceRestrictedError is a device the fleet sends no task.
 type DeviceRestrictedError struct{ Reason string }
@@ -381,6 +389,9 @@ type AgentJobView struct {
 	// Upgrade is the last upgrade of the linked agent through Wazuh's
 	// upgrade module; nil for none
 	Upgrade *UpgradeView `json:"upgrade"`
+	// AgentsSync is whether the connection's agents sync is on: without
+	// it install, manage and upgrade are refused (agents_sync_off)
+	AgentsSync bool `json:"agents_sync"`
 }
 
 // DeviceRollout is a device's state in a rollout: Reason says why it is
@@ -615,6 +626,9 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	}
 	if !c.Enabled {
 		return nil, ErrConnectionOff
+	}
+	if !c.Sync.Agents {
+		return nil, ErrAgentsSyncOff
 	}
 	d, err := s.visibleDevice(ctx, c, req.DeviceID)
 	if err != nil {
@@ -1593,7 +1607,7 @@ func (s *Service) DeviceAgentStates(ctx context.Context, deviceID string) ([]Age
 func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[string]*Connection) ([]AgentJobView, error) {
 	out := []AgentJobView{}
 	for _, c := range sortedConnections(conns) {
-		v := AgentJobView{ConnectionID: c.ID, ConnectionName: c.Name, State: AgentMissing}
+		v := AgentJobView{ConnectionID: c.ID, ConnectionName: c.Name, State: AgentMissing, AgentsSync: c.Sync.Agents}
 		j, err := loadJob(ctx, s.o.DB, c.ID, deviceID)
 		if err != nil {
 			return nil, err

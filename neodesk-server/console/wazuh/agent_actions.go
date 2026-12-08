@@ -165,6 +165,10 @@ func (s *Service) queueAction(ctx context.Context, req ActionRequest, action str
 	if !c.Enabled {
 		return nil, ErrConnectionOff
 	}
+	// A removal works without the sync: it only takes the agent away
+	if action != ActionRemove && !c.Sync.Agents {
+		return nil, ErrAgentsSyncOff
+	}
 	d, err := s.visibleDevice(ctx, c, req.DeviceID)
 	if err != nil {
 		return nil, err

@@ -7,6 +7,7 @@
             "agent_states": [
               {
                 "agent_id": "001",
+                "agents_sync": true,
                 "code": "",
                 "connection_id": "<id>",
                 "connection_name": "Fernhill",

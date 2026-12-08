@@ -251,6 +251,9 @@ func (s *Service) UpgradeAgent(ctx context.Context, req UpgradeRequest) (*AgentJ
 	if !c.Enabled {
 		return nil, ErrConnectionOff
 	}
+	if !c.Sync.Agents {
+		return nil, ErrAgentsSyncOff
+	}
 	d, err := s.visibleDevice(ctx, c, req.DeviceID)
 	if err != nil {
 		return nil, err

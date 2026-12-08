@@ -439,7 +439,7 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 	case !c.Enabled:
 		return fail("connection_off")
 	case !c.Sync.Agents:
-		return fail("sync_off")
+		return fail(CodeAgentsSyncOff)
 	case s.fleet == nil:
 		return fail("no_fleet")
 	}

@@ -298,9 +298,10 @@ type RolloutInput struct {
 // Errors of the rollout.
 var (
 	ErrRolloutNotStopped = errors.New("wazuh: the rollout is not stopped")
-	ErrRolloutSyncOff    = errors.New("wazuh: a rollout needs the agents sync of its connection")
-	ErrRolloutBusy       = errors.New("wazuh: a run of the rollout is working")
-	ErrGroupMissing      = errors.New("wazuh: Wazuh has no agent group of this name")
+	// ErrRolloutSyncOff is ErrAgentsSyncOff: a rollout installs agents
+	ErrRolloutSyncOff = ErrAgentsSyncOff
+	ErrRolloutBusy    = errors.New("wazuh: a run of the rollout is working")
+	ErrGroupMissing   = errors.New("wazuh: Wazuh has no agent group of this name")
 	// errRolloutChanged is a rollout whose state or stop changed between
 	// reading and writing it (a run stopped it): the change reads again
 	errRolloutChanged = errors.New("wazuh: the rollout changed meanwhile")
