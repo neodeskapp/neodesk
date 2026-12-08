@@ -182,16 +182,6 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, s.ViewOf(r.Context(), c))
 }
 
-// The refusals of this layer in English; the console layer translates
-// them (api_errors).
-const (
-	wholeManagerServerOnly = "Only an account that manages the whole server decides that a Wazuh serves one organization only."
-	agentGroupServerOnly   = "An organization's connection reads its organization's own group; only an account that manages the whole server names another."
-	managerShared          = "Another connection reads this Wazuh manager: what changes it for everyone, like the content pack, is for an account that manages the whole server."
-	packServerOnly         = "The content pack of a Wazuh that several organizations may share is installed by an account that manages the whole server."
-	indexerServerOnly      = "The indexer of a Wazuh that several organizations may share can't keep them apart: only an account that manages the whole server gives this connection an indexer login."
-	eventModeServerOnly    = "Sending events through the API of a Wazuh that several organizations may share is for an account that manages the whole server; choose the file mode."
-)
 
 // indexerChange reports whether an input sets the indexer's address or
 // login.
@@ -214,16 +204,16 @@ func (h *handlers) mayCreate(w http.ResponseWriter, r *http.Request, in core.Inp
 		return false
 	}
 	if in.WholeManager != nil && *in.WholeManager && !x.ServerWide() {
-		kit.FailCode(w, r, http.StatusForbidden, wholeManagerServerOnly, "whole_manager_server_only")
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_whole_manager_server_only", nil), "whole_manager_server_only")
 		return false
 	}
 	if !x.ServerWide() && indexerChange(in, nil) {
-		kit.FailCode(w, r, http.StatusForbidden, indexerServerOnly, "indexer_server_only")
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_indexer_server_only", nil), "indexer_server_only")
 		return false
 	}
 	if in.AgentGroup != nil && !x.ServerWide() && in.OrgID != nil {
 		if g := strings.TrimSpace(*in.AgentGroup); g != "" && g != core.OrgGroupName(strings.TrimSpace(*in.OrgID)) {
-			kit.FailCode(w, r, http.StatusForbidden, agentGroupServerOnly, "agent_group_server_only")
+			kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_agent_group_server_only", nil), "agent_group_server_only")
 			return false
 		}
 	}
@@ -321,17 +311,17 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if in.WholeManager != nil && *in.WholeManager != c.WholeManager && !x.ServerWide() {
-		kit.FailCode(w, r, http.StatusForbidden, wholeManagerServerOnly, "whole_manager_server_only")
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_whole_manager_server_only", nil), "whole_manager_server_only")
 		return
 	}
 	if !x.ServerWide() && core.OneGroup(c) && indexerChange(in, c) {
-		kit.FailCode(w, r, http.StatusForbidden, indexerServerOnly, "indexer_server_only")
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_indexer_server_only", nil), "indexer_server_only")
 		return
 	}
 	// The group too: another group could be another organization's
 	if in.AgentGroup != nil && strings.TrimSpace(*in.AgentGroup) != c.AgentGroup && !x.ServerWide() {
 		if g := strings.TrimSpace(*in.AgentGroup); g != "" && g != core.OrgGroupName(c.OrgID) {
-			kit.FailCode(w, r, http.StatusForbidden, agentGroupServerOnly, "agent_group_server_only")
+			kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_agent_group_server_only", nil), "agent_group_server_only")
 			return
 		}
 	}
@@ -482,7 +472,7 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 		return true
 	}
 	if errors.Is(err, core.ErrPackElsewhere) {
-		kit.FailCode(w, r, http.StatusConflict, core.ErrPackElsewhere.Message, "pack_elsewhere")
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_pack_elsewhere", nil), "pack_elsewhere")
 		return true
 	}
 	if bad, ok := core.IsInvalid(err); ok {
@@ -539,7 +529,7 @@ func (h *handlers) mayChangeManager(w http.ResponseWriter, r *http.Request, s *c
 	}
 	// A one-group connection's pack changes a manager others may share
 	if core.OneGroup(c) {
-		kit.FailCode(w, r, http.StatusForbidden, packServerOnly, "pack_server_only")
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_pack_server_only", nil), "pack_server_only")
 		return false
 	}
 	others, err := s.SharingManager(r.Context(), c)
@@ -547,7 +537,7 @@ func (h *handlers) mayChangeManager(w http.ResponseWriter, r *http.Request, s *c
 		return false
 	}
 	if len(others) > 0 {
-		kit.FailCode(w, r, http.StatusForbidden, managerShared, "manager_shared")
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_manager_shared", nil), "manager_shared")
 		return false
 	}
 	return true

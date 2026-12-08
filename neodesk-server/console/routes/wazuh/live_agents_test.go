@@ -394,14 +394,16 @@ func TestLiveAgents(t *testing.T) {
 	}
 	status, got = as("PUT", "/agents/"+made2.Data.ID+"/group/neodesk-acme", nil, token)
 	var answer struct {
-		Error int `json:"error"`
-		Data  struct {
+		Error  int    `json:"error"`
+		Title  string `json:"title"`
+		Detail string `json:"detail"`
+		Data   struct {
 			Failed int `json:"total_failed_items"`
 		} `json:"data"`
 	}
 	_ = json.Unmarshal(got, &answer)
-	t.Logf("Wazuh %s: the narrowed role puts a new agent (in default) into its group: status %d, error %d, failed items %d",
-		version, status, answer.Error, answer.Data.Failed)
+	t.Logf("Wazuh %s: the narrowed role puts a new agent (in default) into its group: status %d, error %d, failed items %d, %s %s",
+		version, status, answer.Error, answer.Data.Failed, answer.Title, answer.Detail)
 	if status != 200 || answer.Error != 0 || answer.Data.Failed != 0 {
 		t.Errorf("the narrowed role can't put a new agent into its group: status %d, error %d, failed %d", status, answer.Error, answer.Data.Failed)
 	}

@@ -440,7 +440,11 @@ func narrowPermissions(perms []Permission, group string) []Permission {
 		}
 		out = append(out, p)
 	}
-	return out
+	// An agent NeoDesk registers starts in Wazuh's default group: moving
+	// it into the organization's group needs the action on the default
+	// group's agents too (Wazuh refuses it otherwise, 4.14.11 and 4.10.5)
+	return append(out, Permission{Action: "agent:modify_group", Resource: "agent:group:default",
+		Purpose: "Put an agent NeoDesk registered, which starts in the default group, into the organization's group"})
 }
 
 // managesManager reports whether an action changes the manager for every

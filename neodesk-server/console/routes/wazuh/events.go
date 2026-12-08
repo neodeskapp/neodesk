@@ -36,7 +36,7 @@ func (h *handlers) updateEvents(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !x.ServerWide() {
-			kit.FailCode(w, r, http.StatusForbidden, eventModeServerOnly, "event_mode_server_only")
+			kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_event_mode_server_only", nil), "event_mode_server_only")
 			return
 		}
 	}
