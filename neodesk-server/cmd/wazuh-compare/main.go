@@ -210,6 +210,9 @@ func compareVectors(path string) ([]string, string, error) {
 		Level  int      `json:"level"`
 		Groups []string `json:"groups"`
 		Modes  []string `json:"modes"`
+		// Location is the file a device row's line comes from: the device
+		// audit file, read only as JSON
+		Location string `json:"location"`
 	}
 	inFile := map[string]vector{}
 	rows := 0
@@ -226,7 +229,13 @@ func compareVectors(path string) ([]string, string, error) {
 		if _, dup := inFile[v.Name]; dup {
 			problems = append(problems, fmt.Sprintf("vectors: %s is in %s twice", v.Name, filepath.Base(path)))
 		}
-		if len(v.Modes) > 0 && !(contains(v.Modes, "json") && contains(v.Modes, "syslog")) {
+		switch {
+		case v.Location != "":
+			if v.Location != catalogue.DeviceAuditPath || len(v.Modes) != 1 || v.Modes[0] != "json" {
+				problems = append(problems, fmt.Sprintf("vectors: %s comes from %s as %v; a device row's vector is a JSON line of %s",
+					v.Name, v.Location, v.Modes, catalogue.DeviceAuditPath))
+			}
+		case len(v.Modes) > 0 && !(contains(v.Modes, "json") && contains(v.Modes, "syslog")):
 			problems = append(problems, fmt.Sprintf("vectors: %s runs only as %v; a catalogue vector runs as a JSON line and as a syslog line",
 				v.Name, v.Modes))
 		}

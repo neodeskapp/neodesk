@@ -28,6 +28,8 @@ ALERT_GROUP = {"terms": {"rule.groups": ["neodesk"]}}
 TIME = {"range": {"timestamp": {"gte": "now-30m", "lte": "now"}}}
 SITE_SEARCH = "search/site-dashboard-check"
 SAMPLE_FILE = "/var/lib/neodesk/dashboard-samples.jsonl"
+# The device rows take lines only from the device audit file
+DEVICE_FILE = "/var/lib/neodesk-audit/device-audit.json"
 EVENT_ID = "data.neodesk.event.id"
 
 
@@ -135,14 +137,18 @@ def establish_baseline(dashboard):
 
 
 def wait_for_logcollector(manager):
-    marker = f"Analyzing file: '{SAMPLE_FILE}'"
-    subprocess.run(["docker", "exec", manager, "bash", "-ec",
-                    'for ((i=0;i<60;i++)); do grep -Fq -- "$1" /var/ossec/logs/ossec.log && exit 0; sleep 1; done; exit 1',
-                    "wait-logcollector", marker], check=True)
+    for path in (SAMPLE_FILE, DEVICE_FILE):
+        marker = f"Analyzing file: '{path}'"
+        subprocess.run(["docker", "exec", manager, "bash", "-ec",
+                        'for ((i=0;i<60;i++)); do grep -Fq -- "$1" /var/ossec/logs/ossec.log && exit 0; sleep 1; done; exit 1',
+                        "wait-logcollector", marker], check=True)
 
 def send_samples(manager, rows):
-    subprocess.run(["docker", "exec", "-i", manager, "sh", "-c", 'cat >> "$1"', "append", SAMPLE_FILE],
-                   input="".join(lines_to_send(rows)), text=True, check=True)
+    device = [r for r in rows if r[0]["neodesk"]["event"].get("origin") == "device"]
+    for path, part in ((SAMPLE_FILE, [r for r in rows if r not in device]), (DEVICE_FILE, device)):
+        if part:
+            subprocess.run(["docker", "exec", "-i", manager, "sh", "-c", 'cat >> "$1"', "append", path],
+                           input="".join(lines_to_send(part)), text=True, check=True)
 
 
 def wait_for_alerts(rows, read):

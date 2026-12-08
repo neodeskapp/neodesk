@@ -49,11 +49,17 @@ sed -i '/<rule_dir>etc\/rules<\/rule_dir>/a\    <list>etc/lists/neodesk-work-hou
 echo 'vector-critical-device:Domain controller' >> /var/ossec/etc/lists/neodesk-critical-devices
 mkdir -p /var/lib/neodesk
 touch /var/lib/neodesk/dashboard-samples.jsonl
+mkdir -p -m 0750 /var/lib/neodesk-audit
+install -m 0640 /dev/null /var/lib/neodesk-audit/device-audit.json
 cat >> /var/ossec/etc/ossec.conf <<'XML'
 <ossec_config>
   <localfile>
     <log_format>json</log_format>
     <location>/var/lib/neodesk/dashboard-samples.jsonl</location>
+  </localfile>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/lib/neodesk-audit/device-audit.json</location>
   </localfile>
 </ossec_config>
 XML
