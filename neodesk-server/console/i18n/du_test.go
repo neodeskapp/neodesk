@@ -29,7 +29,6 @@ var theyNotYou = []struct{ key, words, reason string }{
 	{"automation.rule_disabled_toast", "Sie löst keine Alarme aus", "the rule"},
 	{"automation.custom_not_checked", "Sie löst deshalb selbst keine Warnungen aus", "the custom rule"},
 	{"dataguard.empty_events", "Sie erscheinen hier", "the events"},
-	{"registrations.empty_all", "Sie erscheinen hier", "the join requests"},
 	{"help_request.empty_all", "Sie erscheinen hier", "the help requests"},
 	{"organizations.invite_invalid", "Sie ist vielleicht abgelaufen", "the invitation"},
 	{"organizations.org_not_found", "Sie wurde vielleicht gelöscht", "the organisation"},

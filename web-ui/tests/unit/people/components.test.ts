@@ -21,7 +21,7 @@ beforeAll(() => {
 			forbidden_title: "You don't have access to this page",
 			forbidden_message: 'Your role does not include this page.',
 			signed_in_as: 'You are signed in as {user} with the role {role}.',
-			go_home: 'Go to the overview'
+			go_home: 'Go to Home'
 		}
 	} as never);
 });

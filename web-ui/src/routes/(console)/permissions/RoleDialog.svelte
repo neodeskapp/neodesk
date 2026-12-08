@@ -106,7 +106,7 @@
 		</Field>
 		<Field
 			label={tf('permissions.role_description', 'Description')}
-			hint={tf('permissions.role_description_hint', 'Who gets this role. The Users page shows it.')}
+			hint={tf('permissions.role_description_hint', 'Who gets this role. People shows it.')}
 		>
 			{#snippet children(f)}
 				<Textarea {...f} rows={2} maxlength={ROLE_DESCRIPTION_MAX} bind:value={description} />

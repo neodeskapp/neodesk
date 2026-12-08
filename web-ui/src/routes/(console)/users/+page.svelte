@@ -1016,8 +1016,7 @@
 								<div>
 									<dt>{r.label}</dt>
 									<dd>
-										{r.description ||
-											tf('users.role_desc_custom', 'A role made under Roles and permissions.')}
+										{r.description || tf('users.role_desc_custom', 'A role made under People, Roles.')}
 									</dd>
 								</div>
 							{/each}

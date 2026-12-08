@@ -710,7 +710,7 @@
 						label={tf('recordings.warn', 'Warn at')}
 						help={tf(
 							'recordings.warn_help',
-							'Percent of the cap at which the console warns: here, on Recordings and on Server status.'
+							'Percent of the cap at which the console warns: here, under Sessions, Recordings and under Settings, Server, Status.'
 						)}
 						changed={draft.isChanged('warn')}
 					>

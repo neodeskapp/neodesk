@@ -39,7 +39,7 @@
     "kind": "json",
     "json": {
      "code": "no_release",
-     "error": "There is no installer for this processor. Import a release on the NeoDesk Companion tab.",
+     "error": "There is no installer for this processor. Import a release on the Companion tab.",
      "success": false
     }
    }

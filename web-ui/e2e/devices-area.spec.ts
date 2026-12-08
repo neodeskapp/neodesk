@@ -52,7 +52,7 @@ for (const role of ROLES) {
 			await expect(main(page).getByRole('button', { name: 'Pair with code' })).toHaveCount(
 				can('enrollment.approve') ? 1 : 0
 			);
-			await expect(main(page).getByRole('link', { name: 'Open server status' })).toHaveCount(
+			await expect(main(page).getByRole('link', { name: 'Open Settings, Server, Status' })).toHaveCount(
 				nav.has('server-management:overview') ? 1 : 0
 			);
 			// The Companion and the server key are tabs of Manage › Install;

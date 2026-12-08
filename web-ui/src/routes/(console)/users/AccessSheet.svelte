@@ -376,7 +376,7 @@
 					tone="warning"
 					message={tf(
 						'users.access_self_warning',
-						'These settings apply to your own account. If you take away your access to Users, you cannot change them back yourself.'
+						'These settings apply to your own account. If you take away your access to People, you cannot change them back yourself.'
 					)}
 				/>
 			{/if}
@@ -420,7 +420,7 @@
 				<p class="note" data-features-note>
 					{tf(
 						'users.access_features_note',
-						'These switches apply to remote sessions started while signed in. For RustDesk sessions, from the RustDesk app or NeoDesk Viewer in the browser, the device must run NeoDesk Desktop, NeoDesk Companion or RustDesk 1.4.5 or later, not on Android. In the Viewer they also apply to CDAP, MeshCentral and RDP or VNC sessions. To keep people from connecting without signing in, turn on Only signed-in RustDesk apps can start sessions in Settings.'
+						'These switches apply to remote sessions started while signed in. For RustDesk sessions, from the RustDesk app or NeoDesk Viewer in the browser, the device must run NeoDesk Desktop, NeoDesk Companion or RustDesk 1.4.5 or later, not on Android. In the Viewer they also apply to CDAP, MeshCentral and RDP or VNC sessions. To keep people from connecting without signing in, turn on Only signed-in RustDesk apps can start sessions in Settings, Server.'
 					)}
 				</p>
 				<ul class="rows">

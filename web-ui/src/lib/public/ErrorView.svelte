@@ -22,7 +22,7 @@
 		user?: { username: string; role: string } | null;
 		standalone?: boolean;
 		appName?: string;
-		/** Where "Go to the overview" leads when signed in */
+		/** Where "Go to Home" leads when signed in */
 		home?: string;
 	}
 

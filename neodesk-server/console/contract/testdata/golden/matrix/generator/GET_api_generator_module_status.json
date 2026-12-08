@@ -119,7 +119,7 @@
       "mode": "none",
       "ready": false,
       "status": "unavailable",
-      "warning": "Branded Companions are built only in embedded mode (NEODESK_CLIENT_GENERATOR_MODE=embedded). Without it, give computers the NeoDesk Companion from Devices › Add computers."
+      "warning": "Branded Companions are built only in embedded mode (NEODESK_CLIENT_GENERATOR_MODE=embedded). Without it, give computers the NeoDesk Companion from Install, Companion."
      },
      "success": true
     }

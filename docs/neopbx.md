@@ -20,7 +20,7 @@ The code:
 |---|---|
 | `neodesk-server/console/neopbx` | The settings, the client of NeoPBX's API, the people by phone number, NeoPBX's ringing calls |
 | `neodesk-server/console/routes/neopbx` | The routes |
-| `web-ui/src/lib/integrations/neopbx` | Settings › Integrations › NeoPBX |
+| `web-ui/src/lib/integrations/neopbx` | Settings › Mail and notifications › Notification channels, NeoPBX |
 | `web-ui/src/lib/neopbx/IncomingCalls.svelte` | The incoming call notice |
 
 ## Routes and commands
@@ -123,7 +123,7 @@ come only for an account with `user.view` and `device.view`.
 Both consoles sign people in with OpenID Connect. Register two applications at the identity
 provider, one per product, each with its own redirect address:
 
-- NeoDesk: Settings › Sign-in, OpenID Connect, with the callback this console shows there.
+- NeoDesk: Settings › Sign-in › Single sign-on, with the callback this console shows there.
 - NeoPBX: `https://<pbx address>/api/auth/oidc/callback`.
 
 Map the same groups to roles on both sides. A person signs in to each console once; nothing is

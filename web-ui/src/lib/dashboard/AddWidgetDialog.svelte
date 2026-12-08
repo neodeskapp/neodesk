@@ -35,7 +35,7 @@
 	const groups = $derived([
 		{
 			key: 'overview',
-			title: tf('dashboard.group_overview', 'From the overview'),
+			title: tf('dashboard.group_overview', 'From Home'),
 			kinds: kinds.filter((k) => k.group === 'overview')
 		},
 		{
