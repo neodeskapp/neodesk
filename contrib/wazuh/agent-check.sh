@@ -19,8 +19,8 @@
 # - a session through the listed server and then gpasswd adding a user
 #   to sudo on the same agent raise 117094 and then 117915.
 #
-# It puts neodesk-servers back afterwards and removes the agent and its
-# network. Its own output and the agent's log must not hold the agent's
+# It puts neodesk-servers back afterwards, also when it stops half way,
+# and removes the agent, its registration and its network. Its own output and the agent's log must not hold the agent's
 # key from client.keys. Exit status 0 when every check passed, 2 when
 # Wazuh has no agent image of the version, 1 otherwise.
 set -euo pipefail
@@ -38,8 +38,26 @@ lists=/var/ossec/etc/lists
 log="$(mktemp)"
 failed=0
 
+# The manager's neodesk-servers as it was, once the check changed it
+list_saved=""
+id=""
+
+# shellcheck disable=SC2317 # run by the trap and at the end
+restore_list() {
+    [ -n "$list_saved" ] || return 0
+    docker exec "$manager" sh -c "cp -p $list_saved $lists/neodesk-servers && rm -f $lists/neodesk-servers.cdb $list_saved" &&
+        docker exec "$manager" "$py" /neodesk/neodesk_pack.py reload >/dev/null 2>&1
+    local status=$?
+    list_saved=""
+    return "$status"
+}
+
 # shellcheck disable=SC2317 # run by the trap
 cleanup() {
+    restore_list || true
+    if [ -n "$id" ]; then
+        docker exec "$manager" /var/ossec/bin/manage_agents -r "$id" >/dev/null 2>&1 || true
+    fi
     docker rm -f -v "$agent" >/dev/null 2>&1 || true
     docker network disconnect "$net" "$manager" >/dev/null 2>&1 || true
     docker network rm "$net" >/dev/null 2>&1 || true
@@ -68,7 +86,6 @@ agent_id() {
     docker exec "$manager" /var/ossec/bin/agent_control -l 2>/dev/null |
         sed -n "s/^ *ID: \([0-9]*\), Name: $agent, .*Active.*/\1/p"
 }
-id=""
 for _ in $(seq 60); do
     id="$(agent_id)"
     [ -n "$id" ] && break
@@ -167,7 +184,8 @@ else
 fi
 
 # Keep neodesk-servers for the unknown-server rule, then put it back
-docker exec "$manager" sh -c "cp -p $lists/neodesk-servers /tmp/neodesk-servers.agent-check &&
+list_saved="/var/ossec/var/neodesk-servers.$prefix"
+docker exec "$manager" sh -c "cp -p $lists/neodesk-servers $list_saved &&
     printf 'neodesk:maintained\ndesk.example.com:server\n' > $lists/neodesk-servers && rm -f $lists/neodesk-servers.cdb"
 if docker exec "$manager" "$py" /neodesk/neodesk_pack.py reload >/dev/null 2>&1; then
     from="$(mark)"
@@ -186,11 +204,12 @@ if docker exec "$manager" "$py" /neodesk/neodesk_pack.py reload >/dev/null 2>&1;
 else
     fail "analysisd didn't reload with neodesk-servers kept"
 fi
-docker exec "$manager" sh -c "cp -p /tmp/neodesk-servers.agent-check $lists/neodesk-servers && rm -f $lists/neodesk-servers.cdb"
-docker exec "$manager" "$py" /neodesk/neodesk_pack.py reload >/dev/null 2>&1 || fail "analysisd didn't reload with neodesk-servers put back"
+restore_list || fail "analysisd didn't reload with neodesk-servers put back"
 
-# No key in what this check and the agent wrote
+# No key in what this check and the agent wrote: its own messages, the
+# container's output and the agent's log
 docker logs "$agent" >>"$log" 2>&1 || true
+docker exec "$agent" cat /var/ossec/logs/ossec.log >>"$log" 2>/dev/null || true
 key="$(docker exec "$manager" sh -c "awk -v id='$id' '\$1 == id {print \$4}' /var/ossec/etc/client.keys")"
 if [ -z "$key" ]; then
     fail "the agent's key isn't in client.keys to scan for"
