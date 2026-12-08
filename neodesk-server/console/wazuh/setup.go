@@ -144,12 +144,12 @@ func (s *Service) SetUp(ctx context.Context, id string, admin AdminLogin) (*Setu
 				return nil, err
 			}
 		}
-		cl, err := s.privateClient(c)
+		base, err := s.privateClient(c)
 		if err != nil {
 			return nil, err
 		}
 		plan.Suffix, plan.Owned = c.SetupSuffix, c.Owned
-		steps, serr := cl.SetUp(work, admin, plan, record)
+		steps, serr := chooseClient(plan.Version, base).SetUp(work, admin, plan, record)
 		res = &SetupResult{OK: serr == nil, Steps: steps}
 		if res.Steps == nil {
 			res.Steps = []SetupStep{}

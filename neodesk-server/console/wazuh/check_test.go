@@ -158,8 +158,8 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 }
 
 // On Wazuh 4.10 the inventory pattern is skipped with the reason, and a
-// version before 4.8 or a Wazuh 5 fails the version stage and skips the
-// permissions.
+// version before 4.8 fails the version stage and skips the permissions
+// (Wazuh 5: TestConnectionTestOnWazuh5).
 func TestTheTestFollowsTheVersion(t *testing.T) {
 	root := func(version string) []byte {
 		var a struct {
@@ -179,7 +179,6 @@ func TestTheTestFollowsTheVersion(t *testing.T) {
 		{"4.10.5", true, ""},
 		{"4.9.2", true, "Wazuh 4.9.2 is older than the oldest version NeoDesk is tested with (4.10): it should work, but nothing proves it."},
 		{"4.7.5", false, "Wazuh 4.7.5 is too old: NeoDesk works with Wazuh 4.8.0 and later."},
-		{"5.0.0", false, "Wazuh 5.0.0 is not supported yet: NeoDesk works with Wazuh 4.x from 4.8.0 on."},
 	} {
 		f := newFake(t)
 		s := testService(t, nil)
