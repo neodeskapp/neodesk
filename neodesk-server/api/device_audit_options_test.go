@@ -17,6 +17,13 @@ import (
 // wzc_audit, which is on and has its audit file switch as switchOn says.
 func auditServer(t *testing.T, switchOn bool) (*Server, map[string]*db.Peer) {
 	t.Helper()
+	srv, peers, _ := auditServerAt(t, switchOn)
+	return srv, peers
+}
+
+// auditServerAt is auditServer, with the path of its database.
+func auditServerAt(t *testing.T, switchOn bool) (*Server, map[string]*db.Peer, string) {
+	t.Helper()
 	path := filepath.Join(t.TempDir(), "test.db")
 	database, err := db.OpenSQLite(path)
 	if err != nil {
@@ -66,7 +73,7 @@ func auditServer(t *testing.T, switchOn bool) (*Server, map[string]*db.Peer) {
 			t.Fatal(err)
 		}
 	}
-	return &Server{db: database}, peers
+	return &Server{db: database}, peers, path
 }
 
 func options(pairs ...string) map[string]string {
@@ -156,5 +163,35 @@ func TestAccessRulesCarryTheAuditFileOptions(t *testing.T) {
 	srv := &Server{db: database}
 	if got := srv.clientStrategyConfigOptions("AUDWIN01"); !reflect.DeepEqual(got, options(optionAuditFile, "Y", optionAuditFileNames, "N")) {
 		t.Errorf("the device's rule options are %v", got)
+	}
+}
+
+// An agent someone else installed that NeoDesk took over ("Let NeoDesk
+// manage it", whose confirmation names the device audit file) counts as
+// one NeoDesk manages once the takeover is confirmed; a pending one
+// doesn't.
+func TestAuditFileFollowsTheSwitchForAgentsNeoDeskTookOver(t *testing.T) {
+	srv, _, path := auditServerAt(t, true)
+	sdb, err := store.OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = sdb.Close() })
+	for _, a := range []struct {
+		device  string
+		pending int
+	}{{"AUDWIN50", 0}, {"AUDWIN51", 1}} {
+		if _, err := sdb.Exec(context.Background(), `INSERT INTO wazuh_adoptions (connection_id, agent_id, registered_ms, device_id, device_key, key_fp, created_ms, pending)
+			VALUES ('wzc_audit', ?, 1, ?, '', 'fp', 1, ?)`, "a-"+a.device, a.device, a.pending); err != nil {
+			t.Fatal(err)
+		}
+	}
+	taken := &db.Peer{ID: "AUDWIN50", OS: "Windows 11", DeviceType: "neodesk"}
+	if got := srv.deviceAuditOptions(taken.ID, taken, map[string]string{}); !reflect.DeepEqual(got, options(optionAuditFile, "Y")) {
+		t.Errorf("an agent NeoDesk took over: got %v", got)
+	}
+	pending := &db.Peer{ID: "AUDWIN51", OS: "Windows 11", DeviceType: "neodesk"}
+	if got := srv.deviceAuditOptions(pending.ID, pending, map[string]string{}); len(got) != 0 {
+		t.Errorf("a takeover not confirmed yet: got %v", got)
 	}
 }
