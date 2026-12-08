@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
 
 // installFleet is the fleet as the route's tests need it: whether the
@@ -20,6 +21,14 @@ func (f *installFleet) Capable(string) bool                { return f.capable }
 func (f *installFleet) Restriction(string) string          { return "" }
 func (f *installFleet) DeviceKey(id string) []byte         { return []byte("key-" + id) }
 func (f *installFleet) Withdraw(int64, int64, string) bool { return true }
+func (f *installFleet) Facts(ids []string) (map[string]core.FleetFacts, error) {
+	out := map[string]core.FleetFacts{}
+	for _, id := range ids {
+		out[id] = core.FleetFacts{Capable: f.capable, Key: f.DeviceKey(id)}
+	}
+	return out, nil
+}
+func (f *installFleet) AccountScope(string) (func(string) bool, string, error) { return nil, "", nil }
 func (f *installFleet) Queue(account, orgID, deviceID, name string, job json.RawMessage) (int64, int64, error) {
 	f.jobs = append(f.jobs, job)
 	return int64(len(f.jobs)), int64(100 + len(f.jobs)), nil

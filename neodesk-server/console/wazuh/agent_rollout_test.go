@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -103,19 +104,25 @@ func TestReportsProveOnlyWithTheIssuedKey(t *testing.T) {
 
 // fakeRollout is the fleet for InstallAgent.
 type fakeRollout struct {
-	mu        sync.Mutex
-	capable   bool
-	restrict  string
+	mu       sync.Mutex
+	capable  bool
+	restrict string
 	// incapable and restricted are devices that differ from the rest
 	incapable  map[string]bool
 	restricted map[string]string
 	// devices are the devices of the queued jobs, in order
-	devices []string
+	devices   []string
 	keys      map[string][]byte
 	jobs      []json.RawMessage
 	queueErr  error
 	next      int64
 	withdrawn []int64
+	// refusal is the run-as account's refusal, outside the devices its
+	// scope leaves out
+	refusal string
+	outside map[string]bool
+	// factReads counts the reads of Facts
+	factReads int
 }
 
 func (f *fakeRollout) Capable(id string) bool {
@@ -149,6 +156,28 @@ func (f *fakeRollout) Queue(account, orgID, deviceID, name string, job json.RawM
 	f.jobs = append(f.jobs, append(json.RawMessage(nil), job...))
 	f.devices = append(f.devices, deviceID)
 	return f.next, 100 + f.next, nil
+}
+func (f *fakeRollout) Facts(ids []string) (map[string]FleetFacts, error) {
+	out := map[string]FleetFacts{}
+	for _, id := range ids {
+		out[id] = FleetFacts{Capable: f.Capable(id), Restriction: f.Restriction(id), Key: f.DeviceKey(id)}
+	}
+	f.mu.Lock()
+	f.factReads++
+	f.mu.Unlock()
+	return out, nil
+}
+func (f *fakeRollout) AccountScope(account string) (func(string) bool, string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.refusal != "" {
+		return nil, f.refusal, nil
+	}
+	if len(f.outside) == 0 {
+		return nil, "", nil
+	}
+	outside := maps.Clone(f.outside)
+	return func(id string) bool { return !outside[id] }, "", nil
 }
 func (f *fakeRollout) Withdraw(taskID, runID int64, note string) bool {
 	f.mu.Lock()

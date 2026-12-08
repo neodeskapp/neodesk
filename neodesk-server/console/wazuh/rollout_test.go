@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -323,7 +324,8 @@ func TestRolloutStopsAWaveAboveATenth(t *testing.T) {
 		if _, err := b.s.RunRollout(t.Context(), b.c.ID); !errors.Is(err, ErrRolloutBusy) {
 			t.Errorf("a stopped rollout ran: %v", err)
 		}
-		// Resumed: it runs again, the failed devices with it, judged afresh
+		// Resumed: it runs again, the failed devices with it (after the
+		// devices that never failed)
 		if _, err := b.s.ResumeRollout(t.Context(), b.c.ID, "admin"); err != nil {
 			t.Fatal(err)
 		}
@@ -332,11 +334,273 @@ func TestRolloutStopsAWaveAboveATenth(t *testing.T) {
 		}
 		b.connectAll()
 		plan = b.run()
-		if plan.Stopped != nil || !slices.Equal(queuedIDs(plan), []string{dev(8), dev(9), dev(10), dev(12), dev(13), dev(14)}) {
+		if plan.Stopped != nil || !slices.Equal(queuedIDs(plan), []string{dev(13), dev(14), dev(8), dev(9), dev(10), dev(12)}) {
 			t.Errorf("after the resume: %v %+v", queuedIDs(plan), plan.Stopped)
 		}
 		if len(notices) != 1 {
 			t.Errorf("%d notices", len(notices))
+		}
+		// The devices that failed before are retries: failing again they
+		// don't stop it, the devices new to the rollout count
+		for _, id := range []string{dev(8), dev(9), dev(12)} {
+			b.failJob(id, "hash_mismatch")
+		}
+		for _, id := range []string{dev(10), dev(13), dev(14)} {
+			b.succeed(id)
+		}
+		if plan := b.run(); plan.Stopped != nil {
+			t.Errorf("the retries stopped it again: %+v", plan.Stopped)
+		}
+	})
+}
+
+// After a resume the devices that failed before are retries: failing
+// again they don't stop the rollout, while the devices new to it count.
+func TestRolloutRetriesAfterAResumeDontStopItAgain(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 30)
+		for i := 21; i <= 30; i++ {
+			b.exec(`UPDATE peers SET status = 'OFFLINE' WHERE id = ?`, dev(i))
+		}
+		b.on(RolloutInput{})
+		b.run()
+		for i := 1; i <= 20; i++ {
+			if i <= 3 {
+				b.failJob(dev(i), "install_failed")
+			} else {
+				b.succeed(dev(i))
+			}
+		}
+		if plan := b.run(); plan.Stopped == nil || plan.Stopped.Failed != 3 {
+			t.Fatalf("three of twenty: %+v", plan.Stopped)
+		}
+		if _, err := b.s.ResumeRollout(t.Context(), b.c.ID, "admin"); err != nil {
+			t.Fatal(err)
+		}
+		b.exec(`UPDATE peers SET status = 'ONLINE'`)
+		b.connectAll()
+		plan := b.run()
+		if len(plan.Queue) != 13 {
+			t.Fatalf("queued %v", queuedIDs(plan))
+		}
+		for _, j := range plan.Queue {
+			if j.DeviceID <= dev(3) {
+				b.failJob(j.DeviceID, "install_failed")
+			} else {
+				b.succeed(j.DeviceID)
+			}
+		}
+		if plan := b.run(); plan.Stopped != nil {
+			t.Errorf("the retries stopped it again: %+v", plan.Stopped)
+		}
+	})
+}
+
+// The stop's threshold is a tenth: one failure of ten doesn't stop a
+// rollout, two of eleven do.
+func TestRolloutStopsAboveATenthNotAtIt(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 11)
+		b.on(RolloutInput{})
+		b.run()
+		for i := 1; i <= 9; i++ {
+			b.succeed(dev(i))
+		}
+		b.failJob(dev(10), "install_failed")
+		if plan := b.run(); plan.Stopped != nil {
+			t.Fatalf("one of ten stopped it: %+v", plan.Stopped)
+		}
+		b.failJob(dev(11), "install_failed")
+		if plan := b.run(); plan.Stopped == nil || plan.Stopped.Failed != 2 || plan.Stopped.Finished != 11 {
+			t.Fatalf("two of eleven: %+v", plan.Stopped)
+		}
+	})
+}
+
+// A few devices that fail for good never stop a large rollout: each
+// device counts once, by its first result, and their retries after the
+// fleet is done don't count again (the review's probe: 300 devices, 6
+// failing).
+func TestRolloutStopCountsEachDeviceOnce(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 300)
+		broken := map[string]bool{}
+		for i := 50; i <= 300; i += 50 {
+			broken[dev(i)] = true
+		}
+		b.on(RolloutInput{})
+		answer := func(plan *RolloutPlan) {
+			for _, j := range plan.Queue {
+				if broken[j.DeviceID] {
+					b.failJob(j.DeviceID, "install_failed")
+				} else {
+					b.succeed(j.DeviceID)
+				}
+			}
+			b.connectAll()
+		}
+		for wave := 1; wave <= 6; wave++ {
+			plan := b.run()
+			if plan.Stopped != nil || len(plan.Queue) != 50 {
+				t.Fatalf("wave %d: %d queued, stop %+v", wave, len(plan.Queue), plan.Stopped)
+			}
+			answer(plan)
+		}
+		retried := 0
+		for range 10 {
+			b.now = b.now.Add(6 * time.Hour)
+			plan := b.run()
+			if plan.Stopped != nil {
+				t.Fatalf("stopped by the retries of %d devices: %+v", len(broken), plan.Stopped)
+			}
+			retried += len(plan.Queue)
+			answer(plan)
+		}
+		if retried < 2*len(broken) {
+			t.Errorf("only %d retries", retried)
+		}
+		r, _ := b.s.Rollout(t.Context(), b.c.ID)
+		if r.State != RolloutRunning || r.Counts[AgentFailed] != len(broken) || r.Counts[AgentConnected] != 300-len(broken) {
+			t.Errorf("rollout %s %v", r.State, r.Counts)
+		}
+	})
+}
+
+// A rollout runs as the account that last changed it. Each run asks for
+// that account's device scope first: a device outside it is not in
+// scope, and an account that can no longer manage devices stops the
+// rollout before anything is registered in Wazuh.
+func TestRolloutRunsAsItsAccountAndStopsWhenItCantManageDevices(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 3)
+		ctx := t.Context()
+		b.ro.outside = map[string]bool{dev(3): true}
+		if r := b.on(RolloutInput{}); r.RunAs != "admin" {
+			t.Fatalf("switched on: runs as %q", r.RunAs)
+		}
+		if plan := b.run(); !slices.Equal(queuedIDs(plan), []string{dev(1), dev(2)}) {
+			t.Fatalf("queued %v", queuedIDs(plan))
+		}
+		if st, reason := b.state(dev(3)); st != AgentNotInScope || reason != ReasonAccountScope {
+			t.Errorf("outside the account's scope: %s %s", st, reason)
+		}
+		// A second admin's change makes them the account; a save that
+		// changes nothing doesn't
+		if r, err := b.s.UpdateRollout(ctx, b.c.ID, RolloutInput{OrgGroups: ptr(true)}, "second"); err != nil || r.RunAs != "second" {
+			t.Fatalf("changed: %+v %v", r, err)
+		}
+		if r, err := b.s.UpdateRollout(ctx, b.c.ID, RolloutInput{OrgGroups: ptr(true)}, "third"); err != nil || r.RunAs != "second" {
+			t.Fatalf("unchanged: %+v %v", r, err)
+		}
+		// The account lost org.manage_devices: the run stops the rollout
+		// with that reason and registers nothing
+		b.ro.refusal = "account_no_fleet"
+		if plan, err := b.s.RolloutDryRun(ctx, b.c.ID, RolloutInput{}, "admin"); err != nil || plan.Error != "account_no_fleet" {
+			t.Errorf("dry run: %+v %v", plan, err)
+		}
+		b.exec(`UPDATE wazuh_agent_jobs SET state = 'failed', code = 'cancelled'`)
+		registered := len(b.f.reg.registers)
+		plan := b.run()
+		if plan.Stopped == nil || plan.Stopped.Code != "account_no_fleet" || len(plan.Queue) != 0 || len(b.f.reg.registers) != registered {
+			t.Fatalf("plan %+v stop %+v, %d registered", plan, plan.Stopped, len(b.f.reg.registers)-registered)
+		}
+		r, _ := b.s.Rollout(ctx, b.c.ID)
+		if r.State != RolloutStopped || r.Stop == nil || r.Stop.Code != "account_no_fleet" {
+			t.Errorf("rollout %+v", r)
+		}
+		if n := len(b.audit); n == 0 || !strings.Contains(b.audit[n-1], `the account "second" it runs as may no longer manage devices`) {
+			t.Errorf("audit %q", b.audit)
+		}
+		if r, err := b.s.ResumeRollout(ctx, b.c.ID, "fourth"); err != nil || r.RunAs != "fourth" {
+			t.Errorf("resumed: %+v %v", r, err)
+		}
+	})
+}
+
+// A dry run counts every device, whatever its lists show: the jobs, the
+// devices that wait by why, the devices out of scope by why; with a
+// change it judges the rollout as changed. A run stores why a device
+// waits, reads the devices' clients once and writes only the rows that
+// changed.
+func TestRolloutCountsEveryDeviceAndStoresWhyOnesWait(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 260)
+		ctx := t.Context()
+		b.exec(`UPDATE peers SET status = 'OFFLINE' WHERE id = ?`, dev(260))
+		b.exec(`UPDATE peers SET os = 'FreeBSD 14' WHERE id = ?`, dev(259))
+		b.on(RolloutInput{})
+		plan, err := b.s.RolloutDryRun(ctx, b.c.ID, RolloutInput{}, "admin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if plan.State != RolloutRunning || plan.QueueCount != 50 || len(plan.Queue) != 50 || plan.WaitingCount != 209 || len(plan.Waiting) != maxPlanList ||
+			plan.ActionCounts["ensure"] != 259 || plan.WaitCounts["slots"] != 208 || plan.WaitCounts["offline"] != 1 ||
+			plan.ReasonCounts[ReasonNoPackage] != 1 || plan.Waiting[0].DeviceName == "" {
+			t.Fatalf("plan %d/%d queued, %d/%d waiting, %v %v %v", plan.QueueCount, len(plan.Queue), plan.WaitingCount, len(plan.Waiting),
+				plan.ActionCounts, plan.WaitCounts, plan.ReasonCounts)
+		}
+		// As changed: another organization's devices only
+		plan, err = b.s.RolloutDryRun(ctx, b.c.ID, RolloutInput{Scope: ptr(RolloutScopeOrganization), ScopeOrgID: ptr("globex")}, "admin")
+		if err != nil || plan.ActionCounts["ensure"] != 0 || len(plan.Counts) != 0 {
+			t.Fatalf("as changed: %+v %v", plan, err)
+		}
+		b.ro.factReads = 0
+		b.run()
+		if b.ro.factReads != 1 {
+			t.Errorf("the clients were read %d times", b.ro.factReads)
+		}
+		wait := func(id string) string {
+			var w string
+			_ = db.QueryRow(ctx, `SELECT wait FROM wazuh_rollout_devices WHERE connection_id = ? AND device_id = ?`, b.c.ID, id).Scan(&w)
+			return w
+		}
+		if wait(dev(260)) != "offline" || wait(dev(258)) != "slots" || wait(dev(1)) != "" {
+			t.Errorf("waits %q %q %q", wait(dev(260)), wait(dev(258)), wait(dev(1)))
+		}
+		list, err := b.s.RolloutDevices(ctx, b.c.ID, "", 259, 1)
+		if err != nil || len(list.Devices) != 1 || list.Devices[0].Wait != "offline" {
+			t.Errorf("list %+v %v", list, err)
+		}
+		updated := func(id string) int64 {
+			var ms int64
+			_ = db.QueryRow(ctx, `SELECT updated_ms FROM wazuh_rollout_devices WHERE connection_id = ? AND device_id = ?`, b.c.ID, id).Scan(&ms)
+			return ms
+		}
+		before := updated(dev(259))
+		b.run()
+		if after := updated(dev(259)); after != before {
+			t.Errorf("an unchanged row was written again: %d → %d", before, after)
+		}
+		// A stopped rollout's dry run says so
+		if _, err := b.s.stopRollout(ctx, b.c, RolloutStop{Code: "account_gone"}, "test"); err != nil {
+			t.Fatal(err)
+		}
+		plan, err = b.s.RolloutDryRun(ctx, b.c.ID, RolloutInput{}, "admin")
+		if err != nil || plan.State != RolloutStopped || plan.Stopped == nil || plan.Stopped.Code != "account_gone" {
+			t.Errorf("stopped: %+v %v", plan, err)
+		}
+	})
+}
+
+// A change saved after a run stopped the rollout, from a read before
+// the stop, doesn't undo the stop: the save is refused and the change
+// reads again.
+func TestRolloutChangeKeepsAStopThatCameBetween(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 1)
+		ctx := t.Context()
+		b.on(RolloutInput{})
+		read := mustRollout(t, b)
+		if _, err := b.s.stopRollout(ctx, b.c, RolloutStop{Code: "account_gone"}, "test"); err != nil {
+			t.Fatal(err)
+		}
+		read.OrgGroups = true
+		if err := saveRollout(ctx, db, b.c, read); !errors.Is(err, errRolloutChanged) {
+			t.Fatalf("saved over the stop: %v", err)
+		}
+		r, err := b.s.UpdateRollout(ctx, b.c.ID, RolloutInput{OrgGroups: ptr(true)}, "admin")
+		if err != nil || r.State != RolloutStopped || r.Stop == nil || !r.OrgGroups {
+			t.Errorf("changed after the stop: %+v %v", r, err)
 		}
 	})
 }
@@ -462,7 +726,7 @@ func TestRolloutDryRunQueuesNothing(t *testing.T) {
 		b := newRolloutBench(t, db, 3)
 		b.exec(`UPDATE peers SET status = 'OFFLINE' WHERE id = ?`, dev(3))
 		b.on(RolloutInput{OrgGroups: ptr(true)})
-		plan, err := b.s.RolloutDryRun(t.Context(), b.c.ID)
+		plan, err := b.s.RolloutDryRun(t.Context(), b.c.ID, RolloutInput{}, "admin")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -521,8 +785,8 @@ func TestRolloutEndsTheJobOfADeviceThatLeftTheScope(t *testing.T) {
 		if withdrawn != 2 {
 			t.Errorf("%d runs withdrawn", withdrawn)
 		}
-		if stop, err := b.s.rolloutStop(ctx, b.c, mustRollout(t, b)); err != nil || stop != nil {
-			t.Errorf("left_scope counted as a failure: %+v %v", stop, err)
+		if plan := b.run(); plan.Stopped != nil {
+			t.Errorf("left_scope counted as a failure: %+v", plan.Stopped)
 		}
 	})
 }
@@ -581,4 +845,34 @@ func TestRolloutSettingsVersionAndGroups(t *testing.T) {
 			t.Errorf("switched on without the sync: %v", err)
 		}
 	})
+}
+
+// Every code a job, a run or a stop can end with has its words in the
+// console's strings: the alert and the console never show a code.
+func TestEveryJobCodeHasItsWords(t *testing.T) {
+	raw, err := os.ReadFile("../static/files/lang/en.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var en struct {
+		Rollout map[string]string `json:"wazuh_rollout"`
+	}
+	if err := json.Unmarshal(raw, &en); err != nil {
+		t.Fatal(err)
+	}
+	codes := []string{"failed", "timeout", "cancelled", "not_picked_up", "not_confirmed", "wazuh_failed", "queue_failed",
+		"version_above_manager", "agent_name_taken", "invalid_manager_address", "busy", "client_cant_install", "fleet_restricted", "other"}
+	for _, m := range []map[string]bool{resultCodes, lifecycleCodes, unmanagedCodes} {
+		for code := range m {
+			codes = append(codes, code)
+		}
+	}
+	for code := range accountRefusals {
+		codes = append(codes, code)
+	}
+	for _, code := range codes {
+		if en.Rollout["code_"+code] == "" {
+			t.Errorf("no words for %s", code)
+		}
+	}
 }

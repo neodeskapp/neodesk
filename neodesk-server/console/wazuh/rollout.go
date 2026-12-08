@@ -28,14 +28,24 @@ import (
 // device whose install failed is tried again after a backoff
 // (rolloutBackoff), not every run.
 //
-// The jobs a rollout queued carry its run's number (wave). When more than
-// a tenth of the last rolloutWindow jobs it queued since it was switched
-// on or resumed failed, once rolloutMinFinished of them finished (or all
-// of them, when it queued fewer), the rollout stops: it says how many and
-// the commonest reason, writes an audit entry, raises a NeoDesk alert and
-// queues nothing until an admin resumes it. Jobs a lifecycle change ended
-// (the device deleted, moved or re-keyed, the connection changed) or that
-// found an agent NeoDesk doesn't manage are not failures of the install.
+// The jobs a rollout queued carry its run's number (wave). The stop
+// counts each device once, by the first of its jobs that ended since the
+// rollout was switched on or resumed; the retries of a device that was
+// failing already never count, so a few devices that fail for good don't
+// stop a rollout. When more than a tenth of the last rolloutWindow
+// devices counted failed, once rolloutMinFinished have a result (or every
+// device in scope, when there are fewer), the rollout stops: it says how
+// many and the commonest reason, writes an audit entry, raises a NeoDesk
+// alert and queues nothing until an admin resumes it. Jobs a lifecycle
+// change ended (the device deleted, moved or re-keyed, the connection
+// changed) or that found an agent NeoDesk doesn't manage are not
+// failures of the install.
+//
+// A rollout runs as the account that last changed it. Each run asks the
+// fleet for that account's device scope before anything is registered in
+// Wazuh: an account that is gone, disabled or may no longer manage
+// devices stops the rollout with that reason, and a device outside its
+// scope is not in scope.
 //
 // Only devices whose system the package table covers and whose NeoDesk
 // client announces the job are in scope; the others are listed with the
@@ -76,6 +86,9 @@ const (
 	// ReasonFleetRestricted: it takes no fleet task (a generic
 	// incoming-only build, a restricted support agent)
 	ReasonFleetRestricted = "fleet_restricted"
+	// ReasonAccountScope: it is outside the device scope of the account
+	// the rollout runs as
+	ReasonAccountScope = "account_scope"
 )
 
 const (
@@ -170,10 +183,14 @@ var rolloutTablesDDL = []struct{ sqlite, postgres string }{
 			reason TEXT NOT NULL DEFAULT '',
 			agent_id TEXT NOT NULL DEFAULT '',
 			version TEXT NOT NULL DEFAULT '',
+			wait TEXT NOT NULL DEFAULT '',
 			attempts INTEGER NOT NULL DEFAULT 0,
 			next_try_ms INTEGER NOT NULL DEFAULT 0,
 			seen_ms INTEGER NOT NULL DEFAULT 0,
 			last_code TEXT NOT NULL DEFAULT '',
+			first_ms INTEGER NOT NULL DEFAULT 0,
+			first_failed INTEGER NOT NULL DEFAULT 0,
+			first_code TEXT NOT NULL DEFAULT '',
 			updated_ms INTEGER NOT NULL DEFAULT 0,
 			PRIMARY KEY (connection_id, device_id)
 		)`,
@@ -185,10 +202,14 @@ var rolloutTablesDDL = []struct{ sqlite, postgres string }{
 			reason TEXT NOT NULL DEFAULT '',
 			agent_id TEXT NOT NULL DEFAULT '',
 			version TEXT NOT NULL DEFAULT '',
+			wait TEXT NOT NULL DEFAULT '',
 			attempts INTEGER NOT NULL DEFAULT 0,
 			next_try_ms BIGINT NOT NULL DEFAULT 0,
 			seen_ms BIGINT NOT NULL DEFAULT 0,
 			last_code TEXT NOT NULL DEFAULT '',
+			first_ms BIGINT NOT NULL DEFAULT 0,
+			first_failed INTEGER NOT NULL DEFAULT 0,
+			first_code TEXT NOT NULL DEFAULT '',
 			updated_ms BIGINT NOT NULL DEFAULT 0,
 			PRIMARY KEY (connection_id, device_id)
 		)`},
@@ -222,7 +243,7 @@ type Rollout struct {
 	// host and 1514 when empty
 	ManagerAddress string `json:"manager_address"`
 	ManagerPort    int    `json:"manager_port"`
-	// RunAs is the account the jobs run for: who switched it on
+	// RunAs is the account the jobs run for: who last changed it
 	RunAs     string          `json:"run_as"`
 	StartedAt httpx.MilliTime `json:"started_at"`
 	LastRunAt httpx.MilliTime `json:"last_run_at"`
@@ -237,10 +258,20 @@ type Rollout struct {
 
 	orgID string
 	wave  int64
+	// read is the state and stop the row held when it was read, nil for
+	// a rollout without a row
+	read *rolloutRead
 }
 
-// RolloutStop is why a rollout stopped: Failed of Finished jobs failed,
-// Code the commonest reason (CodeCount of them).
+type rolloutRead struct {
+	state  string
+	stopMS int64
+}
+
+// RolloutStop is why a rollout stopped: Failed of Finished devices'
+// first installs failed, Code the commonest reason (CodeCount of them);
+// or, with no counts, the account the rollout runs as reaches no device
+// (Code account_gone, account_disabled or account_no_fleet).
 type RolloutStop struct {
 	At        httpx.MilliTime `json:"at"`
 	Failed    int             `json:"failed_count"`
@@ -269,6 +300,9 @@ var (
 	ErrRolloutSyncOff    = errors.New("wazuh: a rollout needs the agents sync of its connection")
 	ErrRolloutBusy       = errors.New("wazuh: a run of the rollout is working")
 	ErrGroupMissing      = errors.New("wazuh: Wazuh has no agent group of this name")
+	// errRolloutChanged is a rollout whose state or stop changed between
+	// reading and writing it (a run stopped it): the change reads again
+	errRolloutChanged = errors.New("wazuh: the rollout changed meanwhile")
 )
 
 type groupMissingError struct{ group string }
@@ -305,6 +339,7 @@ func scanRollout(row scanner) (*Rollout, error) {
 	r.Groups = []string{}
 	_ = json.Unmarshal([]byte(groups), &r.Groups)
 	r.StartedAt, r.LastRunAt, r.UpdatedAt = httpx.MilliTime(started), httpx.MilliTime(lastRun), httpx.MilliTime(updated)
+	r.read = &rolloutRead{state: r.State, stopMS: stopMS}
 	if stopMS != 0 {
 		stop.At = httpx.MilliTime(stopMS)
 		r.Stop = &stop
@@ -358,9 +393,9 @@ func rolloutCounts(ctx context.Context, q store.Querier, connID string) (map[str
 	return out, rows.Err()
 }
 
-// UpdateRollout changes a connection's rollout. Switching it on makes by
-// the account its jobs run for and starts it afresh; switching it off
-// queues nothing more (jobs in work finish).
+// UpdateRollout changes a connection's rollout. Any change makes by the
+// account its jobs run for; switching it on starts it afresh; switching
+// it off queues nothing more (jobs in work finish).
 func (s *Service) UpdateRollout(ctx context.Context, connID string, in RolloutInput, by string) (*Rollout, error) {
 	c, err := s.usableConnection(ctx, connID)
 	if err != nil {
@@ -378,26 +413,32 @@ func (s *Service) UpdateRollout(ctx context.Context, connID string, in RolloutIn
 		}
 	}
 	var out *Rollout
-	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+	err = s.saveRetrying(ctx, func(tx *store.Tx) error {
 		r, err := loadRollout(ctx, tx, c)
 		if err != nil {
 			return err
 		}
+		before := rolloutSettings(r)
 		if err := s.applyRolloutInput(ctx, tx, c, r, in); err != nil {
 			return err
 		}
 		now := s.o.Now().UnixMilli()
+		state := r.State
 		if in.Enabled != nil {
 			switch {
 			case *in.Enabled && r.State == RolloutOff:
 				if !c.Sync.Agents {
 					return ErrRolloutSyncOff
 				}
-				r.State, r.RunAs, r.StartedAt, r.Stop = RolloutRunning, by, httpx.MilliTime(now), nil
+				r.State, r.StartedAt, r.Stop = RolloutRunning, httpx.MilliTime(now), nil
 				r.LastRunAt = 0
 			case !*in.Enabled:
 				r.State, r.Stop = RolloutOff, nil
 			}
+		}
+		// Whoever changes the rollout is the account it runs as from now
+		if r.State != state || rolloutSettings(r) != before {
+			r.RunAs = by
 		}
 		r.UpdatedBy, r.UpdatedAt = by, httpx.MilliTime(now)
 		if err := saveRollout(ctx, tx, c, r); err != nil {
@@ -411,6 +452,24 @@ func (s *Service) UpdateRollout(ctx context.Context, connID string, in RolloutIn
 	}
 	out.Counts, err = rolloutCounts(ctx, s.o.DB, c.ID)
 	return out, err
+}
+
+// saveRetrying runs a change of a rollout in a transaction, again when a
+// run changed the rollout's state or stop in between (errRolloutChanged).
+func (s *Service) saveRetrying(ctx context.Context, f func(tx *store.Tx) error) error {
+	var err error
+	for range 3 {
+		if err = s.o.DB.InTx(ctx, f); !errors.Is(err, errRolloutChanged) {
+			return err
+		}
+	}
+	return err
+}
+
+// rolloutSettings is what a person sets of a rollout, to tell a change.
+func rolloutSettings(r *Rollout) string {
+	return fmt.Sprintf("%s|%s|%d|%s|%t|%q|%t|%s|%d", r.Scope, r.ScopeOrgID, r.ScopeGroupID, r.Version, r.OrgGroups, r.Groups,
+		r.RemoveOnDelete, r.ManagerAddress, r.ManagerPort)
 }
 
 // checkGroups asks Wazuh for each group of groups that known doesn't
@@ -525,6 +584,10 @@ func (s *Service) applyRolloutInput(ctx context.Context, q store.Querier, c *Con
 	return nil
 }
 
+// saveRollout writes r. A rollout read from its row is written only
+// while the row's state and stop are as read, and a new one only while
+// there is no row: a run that stopped the rollout in between isn't undone
+// (errRolloutChanged; the change reads again).
 func saveRollout(ctx context.Context, q store.Querier, c *Connection, r *Rollout) error {
 	groups, _ := json.Marshal(r.Groups)
 	var stopMS int64
@@ -532,31 +595,44 @@ func saveRollout(ctx context.Context, q store.Querier, c *Connection, r *Rollout
 	if r.Stop != nil {
 		stop, stopMS = *r.Stop, int64(r.Stop.At)
 	}
-	_, err := q.Exec(ctx, `INSERT INTO wazuh_rollouts (connection_id, org_id, state, scope, scope_org_id, scope_group_id, version, org_groups,
-		groups_json, remove_on_delete, manager_address, manager_port, run_as, started_ms, last_run_ms, stop_ms, stop_failed, stop_finished,
-		stop_code, stop_code_count, updated_by, updated_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT (connection_id) DO UPDATE SET state = excluded.state, scope = excluded.scope, scope_org_id = excluded.scope_org_id,
-		scope_group_id = excluded.scope_group_id, version = excluded.version, org_groups = excluded.org_groups,
-		groups_json = excluded.groups_json, remove_on_delete = excluded.remove_on_delete, manager_address = excluded.manager_address,
-		manager_port = excluded.manager_port, run_as = excluded.run_as, started_ms = excluded.started_ms, last_run_ms = excluded.last_run_ms,
-		stop_ms = excluded.stop_ms, stop_failed = excluded.stop_failed, stop_finished = excluded.stop_finished, stop_code = excluded.stop_code,
-		stop_code_count = excluded.stop_code_count, updated_by = excluded.updated_by, updated_ms = excluded.updated_ms`,
-		c.ID, nullable(c.OrgID), r.State, r.Scope, r.ScopeOrgID, r.ScopeGroupID, r.Version, boolInt(r.OrgGroups), string(groups),
+	values := []any{nullable(c.OrgID), r.State, r.Scope, r.ScopeOrgID, r.ScopeGroupID, r.Version, boolInt(r.OrgGroups), string(groups),
 		boolInt(r.RemoveOnDelete), r.ManagerAddress, r.ManagerPort, r.RunAs, int64(r.StartedAt), int64(r.LastRunAt), stopMS, stop.Failed,
-		stop.Finished, stop.Code, stop.CodeCount, r.UpdatedBy, int64(r.UpdatedAt))
-	return err
+		stop.Finished, stop.Code, stop.CodeCount, r.UpdatedBy, int64(r.UpdatedAt), c.ID}
+	var res sql.Result
+	var err error
+	if r.read == nil {
+		res, err = q.Exec(ctx, `INSERT INTO wazuh_rollouts (org_id, state, scope, scope_org_id, scope_group_id, version, org_groups, groups_json,
+			remove_on_delete, manager_address, manager_port, run_as, started_ms, last_run_ms, stop_ms, stop_failed, stop_finished, stop_code,
+			stop_code_count, updated_by, updated_ms, connection_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT (connection_id) DO NOTHING`, values...)
+	} else {
+		res, err = q.Exec(ctx, `UPDATE wazuh_rollouts SET org_id = ?, state = ?, scope = ?, scope_org_id = ?, scope_group_id = ?, version = ?,
+			org_groups = ?, groups_json = ?, remove_on_delete = ?, manager_address = ?, manager_port = ?, run_as = ?, started_ms = ?,
+			last_run_ms = ?, stop_ms = ?, stop_failed = ?, stop_finished = ?, stop_code = ?, stop_code_count = ?, updated_by = ?, updated_ms = ?
+			WHERE connection_id = ? AND state = ? AND stop_ms = ?`, append(values, r.read.state, r.read.stopMS)...)
+	}
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errRolloutChanged
+	}
+	r.read = &rolloutRead{state: r.State, stopMS: stopMS}
+	return nil
 }
 
-// ResumeRollout starts a stopped rollout again: the stop is cleared, the
-// jobs it judges start afresh, and the devices that waited after a
-// failure are tried at the next run.
+// ResumeRollout starts a stopped rollout again, as by: the stop is
+// cleared, the stop judges the devices' first results from now, and the
+// devices that waited after a failure are tried at the next run. Their
+// count of failures stays: their retries never count for the stop, and
+// the next failure waits longer.
 func (s *Service) ResumeRollout(ctx context.Context, connID, by string) (*Rollout, error) {
 	c, err := s.usableConnection(ctx, connID)
 	if err != nil {
 		return nil, err
 	}
 	var out *Rollout
-	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+	err = s.saveRetrying(ctx, func(tx *store.Tx) error {
 		r, err := loadRollout(ctx, tx, c)
 		if err != nil {
 			return err
@@ -566,10 +642,11 @@ func (s *Service) ResumeRollout(ctx context.Context, connID, by string) (*Rollou
 		}
 		now := s.o.Now().UnixMilli()
 		r.State, r.Stop, r.StartedAt, r.LastRunAt, r.UpdatedBy, r.UpdatedAt = RolloutRunning, nil, httpx.MilliTime(now), 0, by, httpx.MilliTime(now)
+		r.RunAs = by
 		if err := saveRollout(ctx, tx, c, r); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, `UPDATE wazuh_rollout_devices SET attempts = 0, next_try_ms = 0 WHERE connection_id = ?`, c.ID); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE wazuh_rollout_devices SET next_try_ms = 0, wait = '' WHERE connection_id = ?`, c.ID); err != nil {
 			return err
 		}
 		out = r
@@ -584,16 +661,19 @@ func (s *Service) ResumeRollout(ctx context.Context, connID, by string) (*Rollou
 
 // RolloutDevice is a device of a rollout as its last run saw it.
 type RolloutDevice struct {
-	DeviceID   string          `json:"device_id"`
-	DeviceName string          `json:"device_name"`
-	OrgID      string          `json:"org_id"`
-	State      string          `json:"state"`
-	Reason     string          `json:"reason"`
-	AgentID    string          `json:"agent_id"`
-	Version    string          `json:"version"`
-	Attempts   int             `json:"attempts"`
-	NextTryAt  httpx.MilliTime `json:"next_try_at"`
-	UpdatedAt  httpx.MilliTime `json:"updated_at"`
+	DeviceID   string `json:"device_id"`
+	DeviceName string `json:"device_name"`
+	OrgID      string `json:"org_id"`
+	State      string `json:"state"`
+	Reason     string `json:"reason"`
+	// Wait is why the device waits for its job: offline, backoff (until
+	// NextTryAt) or slots; "" when it doesn't
+	Wait      string          `json:"wait"`
+	AgentID   string          `json:"agent_id"`
+	Version   string          `json:"version"`
+	Attempts  int             `json:"attempts"`
+	NextTryAt httpx.MilliTime `json:"next_try_at"`
+	UpdatedAt httpx.MilliTime `json:"updated_at"`
 }
 
 // RolloutDeviceList is a page of a rollout's devices.
@@ -626,8 +706,8 @@ func (s *Service) RolloutDevices(ctx context.Context, connID, state string, offs
 	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_rollout_devices WHERE `+where, args...).Scan(&out.Total); err != nil {
 		return nil, err
 	}
-	rows, err := s.o.DB.Query(ctx, `SELECT device_id, COALESCE(org_id, ''), state, reason, agent_id, version, attempts, next_try_ms, updated_ms
-		FROM wazuh_rollout_devices WHERE `+where+` ORDER BY device_id LIMIT ? OFFSET ?`, append(args, limit, offset)...)
+	rows, err := s.o.DB.Query(ctx, `SELECT device_id, COALESCE(org_id, ''), state, reason, wait, agent_id, version, attempts, next_try_ms,
+		updated_ms FROM wazuh_rollout_devices WHERE `+where+` ORDER BY device_id LIMIT ? OFFSET ?`, append(args, limit, offset)...)
 	if err != nil {
 		return nil, err
 	}
@@ -635,7 +715,7 @@ func (s *Service) RolloutDevices(ctx context.Context, connID, state string, offs
 	for rows.Next() {
 		var d RolloutDevice
 		var next, updated int64
-		if err := rows.Scan(&d.DeviceID, &d.OrgID, &d.State, &d.Reason, &d.AgentID, &d.Version, &d.Attempts, &next, &updated); err != nil {
+		if err := rows.Scan(&d.DeviceID, &d.OrgID, &d.State, &d.Reason, &d.Wait, &d.AgentID, &d.Version, &d.Attempts, &next, &updated); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -660,31 +740,28 @@ func (s *Service) RolloutDevices(ctx context.Context, connID, state string, offs
 // filter).
 func (s *Service) DeviceRolloutStates(ctx context.Context, ids []string) (map[string]string, error) {
 	out := map[string]string{}
-	if len(ids) == 0 {
-		return out, nil
-	}
-	want := make(map[string]bool, len(ids))
-	for _, id := range ids {
-		want[id] = true
-	}
-	rows, err := s.o.DB.Query(ctx, `SELECT d.device_id, d.state FROM wazuh_rollout_devices d JOIN wazuh_rollouts r ON r.connection_id = d.connection_id
-		WHERE r.state <> ? ORDER BY d.connection_id`, RolloutOff)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var id, st string
-		if err := rows.Scan(&id, &st); err != nil {
-			return nil, err
+	err := inSets(ids, func(marks string, args []any) error {
+		rows, err := s.o.DB.Query(ctx, `SELECT d.device_id, d.state FROM wazuh_rollout_devices d
+			JOIN wazuh_rollouts r ON r.connection_id = d.connection_id WHERE r.state <> ? AND d.device_id IN (`+marks+`)`,
+			append([]any{RolloutOff}, args...)...)
+		if err != nil {
+			return err
 		}
-		// A device several rollouts select shows the state that needs
-		// the most attention
-		if want[id] && rolloutRank(st) > rolloutRank(out[id]) {
-			out[id] = st
+		defer rows.Close()
+		for rows.Next() {
+			var id, st string
+			if err := rows.Scan(&id, &st); err != nil {
+				return err
+			}
+			// A device several rollouts select shows the state that needs
+			// the most attention
+			if rolloutRank(st) > rolloutRank(out[id]) {
+				out[id] = st
+			}
 		}
-	}
-	return out, rows.Err()
+		return rows.Err()
+	})
+	return out, err
 }
 
 // rolloutRank orders states by how much they ask of an admin.

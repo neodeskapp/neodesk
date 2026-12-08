@@ -29,8 +29,13 @@ import (
 // apt itself checks a package against. Measured on 2026-12-06: the
 // checksum files of the 4.10.5 deb (amd64) and rpm (x86_64) don't match
 // the packages Wazuh serves since it uploaded them again on 2026-11-25;
-// the apt index matches the deb. A package whose hash the server could
-// not read is not named, and the device can't install that version.
+// the apt index matches the deb. The checksum files of the 4.10.5 macOS
+// packages (intel64, arm64) don't match the files Wazuh serves either
+// (measured on 2026-12-08), and macOS has no index to read instead: those
+// two are left out of the table (unmatchedPackages), so a Mac on a 4.10.5
+// manager is told there is no package rather than failing its download.
+// A package whose hash the server could not read is not named, and the
+// device can't install that version.
 //
 // A server without a way to packages.wazuh.com names its packages by
 // hand in <data dir>/wazuh/agent-packages.json, a list of
@@ -75,17 +80,21 @@ type packageFile struct {
 	file    string
 }
 
+// unmatchedPackages are the files whose checksum file on packages.wazuh.com
+// doesn't match the file Wazuh serves, with no other source of a hash.
+var unmatchedPackages = map[string]bool{"wazuh-agent-4.10.5-1.intel64.pkg": true, "wazuh-agent-4.10.5-1.arm64.pkg": true}
+
 // packageFiles are the agent packages of version v NeoDesk installs: the
 // MSI for Windows (32-bit, for both architectures), the pkg for macOS on
-// Intel and Apple silicon, deb and rpm for
-// Linux on x86_64 and aarch64.
+// Intel and Apple silicon, deb and rpm for Linux on x86_64 and aarch64;
+// without unmatchedPackages.
 func packageFiles(v Version) []packageFile {
 	ver := v.String()
 	mk := func(os, arch, format, path, aptArch string) packageFile {
 		return packageFile{AgentPackage: AgentPackage{OS: os, Arch: arch, Format: format, Version: ver, URL: packagesBase + path},
 			path: path, aptArch: aptArch, file: path[strings.LastIndex(path, "/")+1:]}
 	}
-	return []packageFile{
+	all := []packageFile{
 		mk("windows", "any", "msi", "windows/wazuh-agent-"+ver+"-1.msi", ""),
 		mk("macos", "x86_64", "pkg", "macos/wazuh-agent-"+ver+"-1.intel64.pkg", ""),
 		mk("macos", "aarch64", "pkg", "macos/wazuh-agent-"+ver+"-1.arm64.pkg", ""),
@@ -94,6 +103,13 @@ func packageFiles(v Version) []packageFile {
 		mk("linux", "x86_64", "rpm", "yum/wazuh-agent-"+ver+"-1.x86_64.rpm", ""),
 		mk("linux", "aarch64", "rpm", "yum/wazuh-agent-"+ver+"-1.aarch64.rpm", ""),
 	}
+	out := all[:0]
+	for _, f := range all {
+		if !unmatchedPackages[f.file] {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 // packageCache keeps each version's list for packagesTTL.

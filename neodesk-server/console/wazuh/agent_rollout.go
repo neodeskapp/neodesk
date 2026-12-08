@@ -134,6 +134,24 @@ type AgentFleet interface {
 	// Withdraw ends a run before its device ran it; its command never
 	// goes out.
 	Withdraw(taskID, runID int64, note string) bool
+	// Facts reads Capable, Restriction and DeviceKey of many devices in
+	// sets; a device it can't read is missing.
+	Facts(deviceIDs []string) (map[string]FleetFacts, error)
+	// AccountScope is the device scope of the account tasks run for: the
+	// devices it reaches (nil for all), or the refusal ("account_gone",
+	// "account_disabled", "account_no_fleet") of an account that reaches
+	// none.
+	AccountScope(account string) (allowed func(deviceID string) bool, refusal string, err error)
+}
+
+// FleetFacts is what the rollout reads of a device's client: whether it
+// takes the job (Capable) and which capabilities it announced, why it
+// takes no fleet task, and its signing key.
+type FleetFacts struct {
+	Capable      bool
+	Capabilities []string
+	Restriction  string
+	Key          []byte
 }
 
 // SetAgentFleet names the fleet; nil: no agent can be installed.
@@ -331,6 +349,9 @@ type InstallRequest struct {
 	// info is the manager's version and kind when the caller read it
 	// already (a rollout run reads it once)
 	info *Info
+	// noRelink leaves linking the new agent to the caller: a rollout run
+	// relinks once after its jobs
+	noRelink bool
 }
 
 // AgentJobView is a device's agent as the device route shows it, per
@@ -734,6 +755,9 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 			err = ErrAgentJobBusy
 		}
 		return fail("queue_failed", err)
+	}
+	if req.noRelink {
+		return nil, nil
 	}
 	if _, err := s.Relink(ctx, c.ID); err != nil {
 		return nil, err

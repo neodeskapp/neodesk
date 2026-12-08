@@ -70,7 +70,7 @@ type Service struct {
 	buckets map[string]*bucket
 	// levels are the dashboard's recent counts by level (AlertLevels)
 	levels levelsCache
-	file    eventFile
+	file   eventFile
 	// The content pack by base, and how it is built (SetPackSource)
 	packs      map[int]*pack.Pack
 	packSource func(base int) (*pack.Pack, error)

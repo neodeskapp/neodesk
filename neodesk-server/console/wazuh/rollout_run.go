@@ -19,13 +19,27 @@ import (
 // Wazuh linking the agent before the device counts as missing again.
 const installedGrace = time.Hour
 
-// rolloutTrack is a device's backoff in a rollout.
+// rolloutTrack is a device's backoff in a rollout, and the result the
+// stop counts of it.
 type rolloutTrack struct {
 	Attempts  int
 	NextTryMS int64
 	// SeenMS is the end of the last failed job counted
 	SeenMS   int64
 	LastCode string
+	// FirstMS is when the device's first job the stop counts ended since
+	// the rollout was switched on or resumed, 0 before; FirstFailed and
+	// FirstCode its result. The device's later jobs don't count, and
+	// neither does a retry of a device that was failing already.
+	FirstMS     int64
+	FirstFailed bool
+	FirstCode   string
+}
+
+// savedDevice is a device's row as the last run wrote it.
+type savedDevice struct {
+	OrgID, State, Reason, AgentID, Version, Wait string
+	Track                                        rolloutTrack
 }
 
 // rolloutFacts is what a verdict reads of one device.
@@ -42,6 +56,8 @@ type rolloutFacts struct {
 	Report   *deviceReport
 	ReportMS int64
 	Track    rolloutTrack
+	// Saved is the device's row of the last run, nil for none
+	Saved *savedDevice
 }
 
 // verdict is a device's state in the rollout and what the run does.
@@ -50,11 +66,14 @@ type verdict struct {
 	State, Reason   string
 	AgentID         string
 	Version         string
-	// Action is the job the device needs ("ensure"), "" for none; Wait
-	// is why it waits for it ("offline", "backoff", "slots")
+	// Need is the job the device needs ("ensure"), "" for none; Action
+	// the job the run queues, Wait why the device waits for it instead
+	// ("offline", "backoff", "slots")
+	Need   string
 	Action string
 	Wait   string
 	Track  rolloutTrack
+	saved  *savedDevice
 }
 
 // unmanagedCodes are the ends of an install that found an agent NeoDesk
@@ -83,8 +102,11 @@ func failureCounts(code string) bool {
 // version the rollout wants (versionNum), now the run's time, since when
 // the rollout runs (switched on or resumed).
 func judgeDevice(f rolloutFacts, want, now, since int64) verdict {
-	v := verdict{DeviceID: f.ID, OrgID: f.OrgID, Track: f.Track}
+	v := verdict{DeviceID: f.ID, OrgID: f.OrgID, Track: f.Track, saved: f.Saved}
 	j, a := f.Job, f.Agent
+	// A device whose last job failed in a way the stop counts is retried:
+	// the retry never counts again
+	retry := v.Track.Attempts > 0 && failureCounts(v.Track.LastCode)
 	// A failed install not counted yet starts the device's backoff; one
 	// from before the rollout was resumed doesn't
 	if j != nil && j.State == AgentFailed && j.UpdatedMS > v.Track.SeenMS && j.UpdatedMS >= since {
@@ -92,6 +114,15 @@ func judgeDevice(f rolloutFacts, want, now, since int64) verdict {
 		if backoffCounts(j.Code) {
 			v.Track.Attempts++
 			v.Track.NextTryMS = j.UpdatedMS + backoffAfter(v.Track.Attempts).Milliseconds()
+		}
+	}
+	// The device's first job of the rollout since it was switched on or
+	// resumed that ended in a way the stop counts is the device's result
+	if j != nil && j.Wave > 0 && since > 0 && j.RequestedMS >= since && v.Track.FirstMS < since && !retry &&
+		(j.State == AgentInstalled || (j.State == AgentFailed && failureCounts(j.Code))) {
+		v.Track.FirstMS, v.Track.FirstFailed, v.Track.FirstCode = j.UpdatedMS, j.State == AgentFailed, ""
+		if j.State == AgentFailed {
+			v.Track.FirstCode = j.Code
 		}
 	}
 	if a != nil {
@@ -106,6 +137,7 @@ func judgeDevice(f rolloutFacts, want, now, since int64) verdict {
 		return v
 	}
 	needs := func(action string) {
+		v.Need = action
 		switch {
 		case !f.Online:
 			v.Wait = "offline"
@@ -177,17 +209,31 @@ func judgeDevice(f rolloutFacts, want, now, since int64) verdict {
 type RolloutPlan struct {
 	ConnectionID string `json:"connection_id"`
 	DryRun       bool   `json:"dry_run"`
-	// Stopped is the stop this run found; the run queued nothing
+	// State is the rollout's state: a dry run of a rollout that is off or
+	// stopped says what a run would do once it runs
+	State string `json:"state"`
+	// Stopped is the stop this run found, or a dry run's rollout's stop;
+	// the run queued nothing
 	Stopped *RolloutStop `json:"stopped"`
 	// Error is why the run queued nothing at all (a code), "" when it ran
 	Error string `json:"error"`
 	// Running is how many of the connection's agent jobs wait or run;
 	// Slots how many more may start
-	Running int            `json:"running_count"`
-	Slots   int            `json:"slots"`
-	Queue   []PlannedJob   `json:"queue"`
-	Waiting []PlannedJob   `json:"waiting"`
-	Counts  map[string]int `json:"counts"`
+	Running int `json:"running_count"`
+	Slots   int `json:"slots"`
+	// Queue and Waiting list at most maxPlanList devices each; the counts
+	// are exact: QueueCount and WaitingCount the devices queued and
+	// waiting, ActionCounts the devices that need each job (queued or
+	// waiting), WaitCounts the waiting ones by why, ReasonCounts the
+	// devices not in scope by why
+	Queue        []PlannedJob   `json:"queue"`
+	Waiting      []PlannedJob   `json:"waiting"`
+	QueueCount   int            `json:"queue_count"`
+	WaitingCount int            `json:"waiting_count"`
+	ActionCounts map[string]int `json:"action_counts"`
+	WaitCounts   map[string]int `json:"wait_counts"`
+	ReasonCounts map[string]int `json:"reason_counts"`
+	Counts       map[string]int `json:"counts"`
 	// Ended are the jobs of devices that left the scope
 	Ended []string `json:"ended"`
 	Wave  int64    `json:"wave_count"`
@@ -210,8 +256,10 @@ type PlannedJob struct {
 const maxPlanList = 200
 
 // RolloutDryRun is what the rollout's next run would do now, without
-// queueing or writing anything.
-func (s *Service) RolloutDryRun(ctx context.Context, connID string) (*RolloutPlan, error) {
+// queueing or writing anything. With a change in in, it is what the run
+// would do after that change, run as by (a change makes its author the
+// account the rollout runs as): what a person is asked to confirm.
+func (s *Service) RolloutDryRun(ctx context.Context, connID string, in RolloutInput, by string) (*RolloutPlan, error) {
 	c, err := s.usableConnection(ctx, connID)
 	if err != nil {
 		return nil, err
@@ -219,6 +267,12 @@ func (s *Service) RolloutDryRun(ctx context.Context, connID string) (*RolloutPla
 	r, err := loadRollout(ctx, s.o.DB, c)
 	if err != nil {
 		return nil, err
+	}
+	if in != (RolloutInput{}) {
+		if err := s.applyRolloutInput(ctx, s.o.DB, c, r, in); err != nil {
+			return nil, err
+		}
+		r.RunAs = by
 	}
 	return s.planRollout(ctx, c, r, true)
 }
@@ -304,7 +358,11 @@ func (s *Service) RunRollout(ctx context.Context, connID string) (*RolloutPlan, 
 // writes their rows, ends the jobs of devices that left the scope, checks
 // the stop and queues the jobs.
 func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dry bool) (*RolloutPlan, error) {
-	plan := &RolloutPlan{ConnectionID: c.ID, DryRun: dry, Queue: []PlannedJob{}, Waiting: []PlannedJob{}, Ended: []string{}, Counts: map[string]int{}}
+	plan := &RolloutPlan{ConnectionID: c.ID, DryRun: dry, State: r.State, Queue: []PlannedJob{}, Waiting: []PlannedJob{}, Ended: []string{},
+		ActionCounts: map[string]int{}, WaitCounts: map[string]int{}, ReasonCounts: map[string]int{}, Counts: map[string]int{}}
+	if dry && r.State == RolloutStopped {
+		plan.Stopped = r.Stop
+	}
 	now := s.o.Now().UnixMilli()
 	fail := func(code string) (*RolloutPlan, error) {
 		plan.Error = code
@@ -321,15 +379,19 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 	case s.fleet == nil:
 		return fail("no_fleet")
 	}
-	if !dry {
-		stop, err := s.rolloutStop(ctx, c, r)
-		if err != nil {
-			return nil, err
+	// The account the jobs run as is asked before anything is registered
+	// in Wazuh: one that is gone, disabled or may no longer manage
+	// devices stops the rollout
+	allowed, refusal, err := s.fleet.AccountScope(r.RunAs)
+	if err != nil {
+		return nil, err
+	}
+	if refusal != "" {
+		if dry {
+			return fail(refusal)
 		}
-		if stop != nil {
-			plan.Stopped = stop
-			return plan, nil
-		}
+		plan.Stopped, err = s.stopRollout(ctx, c, RolloutStop{Code: refusal}, fmt.Sprintf("the account %q it runs as %s", r.RunAs, accountRefusals[refusal]))
+		return plan, err
 	}
 	cl, err := s.clientFor(c)
 	if err != nil {
@@ -347,7 +409,7 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 		}
 		want = pinned
 	}
-	facts, err := s.rolloutFacts(ctx, c, r)
+	facts, err := s.rolloutFacts(ctx, c, r, allowed)
 	if err != nil {
 		return nil, err
 	}
@@ -355,11 +417,21 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 	for _, f := range facts {
 		verdicts = append(verdicts, judgeDevice(f, versionNum(want), now, int64(r.StartedAt)))
 	}
-	ids := make([]string, 0, len(verdicts))
-	for _, v := range verdicts {
-		ids = append(ids, v.DeviceID)
+	// The stop judges the devices' first results; a stopped rollout keeps
+	// what this run judged and queues nothing
+	if !dry {
+		stop, err := s.rolloutStop(ctx, c, r, verdicts)
+		if err != nil {
+			return nil, err
+		}
+		if stop != nil {
+			plan.Stopped = stop
+			for i := range verdicts {
+				verdicts[i].Action = ""
+			}
+			return plan, s.saveVerdicts(ctx, c, verdicts)
+		}
 	}
-	names := s.deviceNames(ctx, ids)
 	// Jobs the rollout queued for devices it no longer selects, or that
 	// left the scope, end before anything else
 	selected := map[string]verdict{}
@@ -414,12 +486,13 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 	}
 	plan.Wave = r.wave
 	groups := s.rolloutGroups(ctx, cl, r, dry)
+	installed := false
 	for _, i := range order {
 		v := &verdicts[i]
 		if v.Action == "" {
 			continue
 		}
-		job := PlannedJob{DeviceID: v.DeviceID, DeviceName: names[v.DeviceID], Action: v.Action, State: v.State, Reason: v.Reason}
+		job := PlannedJob{DeviceID: v.DeviceID, Action: v.Action, State: v.State, Reason: v.Reason}
 		if !dry {
 			code := s.queueRolloutJob(ctx, c, r, v, &info, want, groups)
 			if code != "" {
@@ -434,19 +507,37 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 				}
 			} else {
 				v.State, v.Reason = AgentInstalling, ""
+				installed = true
 			}
 		}
+		plan.QueueCount++
 		if len(plan.Queue) < maxPlanList {
 			plan.Queue = append(plan.Queue, job)
 		}
 	}
+	// One relink after the jobs links the agents they registered
+	if installed {
+		if _, err := s.Relink(ctx, c.ID); err != nil {
+			return nil, err
+		}
+	}
 	for _, v := range verdicts {
-		if v.Wait != "" && len(plan.Waiting) < maxPlanList {
-			plan.Waiting = append(plan.Waiting, PlannedJob{DeviceID: v.DeviceID, DeviceName: names[v.DeviceID], Action: "ensure", State: v.State,
-				Reason: v.Reason, Wait: v.Wait})
+		if v.Need != "" {
+			plan.ActionCounts[v.Need]++
+		}
+		if v.Wait != "" {
+			plan.WaitingCount++
+			plan.WaitCounts[v.Wait]++
+			if len(plan.Waiting) < maxPlanList {
+				plan.Waiting = append(plan.Waiting, PlannedJob{DeviceID: v.DeviceID, Action: v.Need, State: v.State, Reason: v.Reason, Wait: v.Wait})
+			}
+		}
+		if v.State == AgentNotInScope {
+			plan.ReasonCounts[v.Reason]++
 		}
 		plan.Counts[v.State]++
 	}
+	s.nameDevices(ctx, plan.Queue, plan.Waiting)
 	if !dry {
 		if err := s.saveVerdicts(ctx, c, verdicts); err != nil {
 			return nil, err
@@ -456,11 +547,34 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 	return plan, nil
 }
 
+// nameDevices fills in the device names of a plan's lists.
+func (s *Service) nameDevices(ctx context.Context, lists ...[]PlannedJob) {
+	var ids []string
+	for _, l := range lists {
+		for _, j := range l {
+			ids = append(ids, j.DeviceID)
+		}
+	}
+	names := s.deviceNames(ctx, ids)
+	for _, l := range lists {
+		for i := range l {
+			l[i].DeviceName = names[l[i].DeviceID]
+		}
+	}
+}
+
+// accountRefusals say why the account a rollout runs as reaches no device.
+var accountRefusals = map[string]string{
+	"account_gone":     "no longer exists",
+	"account_disabled": "is disabled",
+	"account_no_fleet": "may no longer manage devices (org.manage_devices)",
+}
+
 // queueRolloutJob queues a device's job through the install, as the
 // rollout's account; "" when it is queued, else the refusal's code.
 func (s *Service) queueRolloutJob(ctx context.Context, c *Connection, r *Rollout, v *verdict, info *Info, want Version, groups func(orgID string) []string) string {
 	req := InstallRequest{ConnectionID: c.ID, DeviceID: v.DeviceID, Account: r.RunAs, ManagerAddress: r.ManagerAddress,
-		ManagerPort: r.ManagerPort, PublicURL: s.publicURL(), Wave: r.wave, Groups: groups(v.OrgID), info: info}
+		ManagerPort: r.ManagerPort, PublicURL: s.publicURL(), Wave: r.wave, Groups: groups(v.OrgID), info: info, noRelink: true}
 	if r.Version != "" {
 		req.Version = want
 	}
@@ -564,8 +678,10 @@ func (s *Service) openJobs(ctx context.Context, connID string) ([]*jobRow, error
 
 // rolloutFacts reads what judgeDevice needs of every device the rollout
 // selects: within the connection's scope always (W60), then the
-// rollout's organization or device group.
-func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout) ([]rolloutFacts, error) {
+// rollout's organization or device group. allowed is the device scope of
+// the account the rollout runs as (nil for all). Every read covers all
+// devices at once or in sets, none is made per device.
+func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, allowed func(string) bool) ([]rolloutFacts, error) {
 	cond, args := scopeCondition(c)
 	switch r.Scope {
 	case RolloutScopeOrganization:
@@ -581,7 +697,9 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout) (
 		return nil, err
 	}
 	var facts []rolloutFacts
+	var osTexts []string
 	devices := map[string]device{}
+	ids := []string{}
 	for rows.Next() {
 		var f rolloutFacts
 		var addr, osText, status string
@@ -594,20 +712,31 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout) (
 			f.OrgID = c.OrgID
 		}
 		f.Online = strings.EqualFold(status, "online")
-		switch {
-		case osFamily(osText) == "":
-			f.NotInScope = ReasonNoPackage
-		case !s.fleet.Capable(f.ID) || signingFingerprint(s.fleet.DeviceKey(f.ID)) == "":
-			f.NotInScope = ReasonClientCantInstall
-		case s.fleet.Restriction(f.ID) != "":
-			f.NotInScope = ReasonFleetRestricted
-		}
 		facts = append(facts, f)
+		osTexts = append(osTexts, osText)
 		devices[f.ID] = f.device
+		ids = append(ids, f.ID)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
 		return nil, err
+	}
+	fleet, err := s.fleet.Facts(ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range facts {
+		f, ff := &facts[i], fleet[facts[i].ID]
+		switch {
+		case osFamily(osTexts[i]) == "":
+			f.NotInScope = ReasonNoPackage
+		case !ff.Capable || signingFingerprint(ff.Key) == "":
+			f.NotInScope = ReasonClientCantInstall
+		case ff.Restriction != "":
+			f.NotInScope = ReasonFleetRestricted
+		case allowed != nil && !allowed(f.ID):
+			f.NotInScope = ReasonAccountScope
+		}
 	}
 	jobs := map[string]*jobRow{}
 	jrows, err := s.o.DB.Query(ctx, `SELECT `+jobColumns+` FROM wazuh_agent_jobs WHERE connection_id = ?`, c.ID)
@@ -633,33 +762,64 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout) (
 			agents[a.DeviceID] = a
 		}
 	}
-	tracks := map[string]rolloutTrack{}
-	trows, err := s.o.DB.Query(ctx, `SELECT device_id, attempts, next_try_ms, seen_ms, last_code FROM wazuh_rollout_devices WHERE connection_id = ?`, c.ID)
+	saved, err := s.savedDevices(ctx, c.ID)
 	if err != nil {
 		return nil, err
 	}
-	for trows.Next() {
-		var id string
-		var t rolloutTrack
-		if err := trows.Scan(&id, &t.Attempts, &t.NextTryMS, &t.SeenMS, &t.LastCode); err != nil {
-			trows.Close()
-			return nil, err
-		}
-		tracks[id] = t
-	}
-	trows.Close()
-	reports, err := s.reportsWithTime(ctx, devices)
+	reports, err := s.reportsWithTime(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
 	for i := range facts {
 		f := &facts[i]
-		f.Job, f.Agent, f.Track = jobs[f.ID], agents[f.ID], tracks[f.ID]
+		f.Job, f.Agent = jobs[f.ID], agents[f.ID]
+		if d, ok := saved[f.ID]; ok {
+			f.Saved, f.Track = d, d.Track
+		}
 		if rep, ok := reports[f.ID]; ok {
 			f.Report, f.ReportMS = &rep.r, rep.at
 		}
 	}
 	return facts, nil
+}
+
+// savedDevices are the rollout's device rows as the last run wrote them.
+func (s *Service) savedDevices(ctx context.Context, connID string) (map[string]*savedDevice, error) {
+	rows, err := s.o.DB.Query(ctx, `SELECT device_id, COALESCE(org_id, ''), state, reason, agent_id, version, wait, attempts, next_try_ms,
+		seen_ms, last_code, first_ms, first_failed, first_code FROM wazuh_rollout_devices WHERE connection_id = ?`, connID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]*savedDevice{}
+	for rows.Next() {
+		var id string
+		var d savedDevice
+		var firstFailed int
+		if err := rows.Scan(&id, &d.OrgID, &d.State, &d.Reason, &d.AgentID, &d.Version, &d.Wait, &d.Track.Attempts, &d.Track.NextTryMS,
+			&d.Track.SeenMS, &d.Track.LastCode, &d.Track.FirstMS, &firstFailed, &d.Track.FirstCode); err != nil {
+			return nil, err
+		}
+		d.Track.FirstFailed = firstFailed != 0
+		out[id] = &d
+	}
+	return out, rows.Err()
+}
+
+// inSets calls f with each set of at most 500 of ids, as the marks of an
+// IN list and their arguments.
+func inSets(ids []string, f func(marks string, args []any) error) error {
+	for start := 0; start < len(ids); start += 500 {
+		set := ids[start:min(start+500, len(ids))]
+		args := make([]any, len(set))
+		for i, id := range set {
+			args[i] = id
+		}
+		if err := f(strings.TrimSuffix(strings.Repeat("?, ", len(set)), ", "), args); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type timedReport struct {
@@ -669,90 +829,100 @@ type timedReport struct {
 
 // reportsWithTime are the fresh reports of the devices with when each
 // came.
-func (s *Service) reportsWithTime(ctx context.Context, devices map[string]device) (map[string]timedReport, error) {
+func (s *Service) reportsWithTime(ctx context.Context, ids []string) (map[string]timedReport, error) {
 	out := map[string]timedReport{}
-	if len(devices) == 0 {
-		return out, nil
-	}
-	rows, err := s.o.DB.Query(ctx, `SELECT device_id, CAST(payload AS TEXT), CAST(received_at AS TEXT) FROM device_telemetry_snapshots WHERE kind = 'wazuh_agent'`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
 	now := s.o.Now()
-	for rows.Next() {
-		var id, payload, received string
-		if err := rows.Scan(&id, &payload, &received); err != nil {
-			return nil, err
-		}
-		if _, ok := devices[id]; !ok {
-			continue
-		}
-		if r, ok := parseReport(payload, received, ReportFresh, now); ok {
-			at, _ := snapshotTime(received)
-			out[id] = timedReport{r: r, at: at.UnixMilli()}
-		}
-	}
-	return out, rows.Err()
-}
-
-// saveVerdicts writes the run's verdicts as the rollout's devices; the
-// rows of devices it no longer selects go.
-func (s *Service) saveVerdicts(ctx context.Context, c *Connection, verdicts []verdict) error {
-	now := s.o.Now().UnixMilli()
-	return s.o.DB.InTx(ctx, func(tx *store.Tx) error {
-		if _, err := tx.Exec(ctx, `DELETE FROM wazuh_rollout_devices WHERE connection_id = ?`, c.ID); err != nil {
+	err := inSets(ids, func(marks string, args []any) error {
+		rows, err := s.o.DB.Query(ctx, `SELECT device_id, CAST(payload AS TEXT), CAST(received_at AS TEXT) FROM device_telemetry_snapshots
+			WHERE kind = 'wazuh_agent' AND device_id IN (`+marks+`)`, args...)
+		if err != nil {
 			return err
 		}
+		defer rows.Close()
+		for rows.Next() {
+			var id, payload, received string
+			if err := rows.Scan(&id, &payload, &received); err != nil {
+				return err
+			}
+			if r, ok := parseReport(payload, received, ReportFresh, now); ok {
+				at, _ := snapshotTime(received)
+				out[id] = timedReport{r: r, at: at.UnixMilli()}
+			}
+		}
+		return rows.Err()
+	})
+	return out, err
+}
+
+// saveVerdicts writes the run's verdicts as the rollout's devices: only
+// the rows that changed, and the rows of devices it no longer selects go.
+func (s *Service) saveVerdicts(ctx context.Context, c *Connection, verdicts []verdict) error {
+	now := s.o.Now().UnixMilli()
+	saved, err := s.savedDevices(ctx, c.ID)
+	if err != nil {
+		return err
+	}
+	return s.o.DB.InTx(ctx, func(tx *store.Tx) error {
 		for _, v := range verdicts {
-			if _, err := tx.Exec(ctx, `INSERT INTO wazuh_rollout_devices (connection_id, device_id, org_id, state, reason, agent_id, version,
-				attempts, next_try_ms, seen_ms, last_code, updated_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-				c.ID, v.DeviceID, nullable(v.OrgID), v.State, v.Reason, v.AgentID, v.Version, v.Track.Attempts, v.Track.NextTryMS,
-				v.Track.SeenMS, v.Track.LastCode, now); err != nil {
+			row := savedDevice{OrgID: v.OrgID, State: v.State, Reason: v.Reason, AgentID: v.AgentID, Version: v.Version, Wait: v.Wait, Track: v.Track}
+			old, ok := saved[v.DeviceID]
+			delete(saved, v.DeviceID)
+			if ok && *old == row {
+				continue
+			}
+			args := []any{nullable(v.OrgID), v.State, v.Reason, v.AgentID, v.Version, v.Wait, v.Track.Attempts, v.Track.NextTryMS, v.Track.SeenMS,
+				v.Track.LastCode, v.Track.FirstMS, boolInt(v.Track.FirstFailed), v.Track.FirstCode, now, c.ID, v.DeviceID}
+			query := `UPDATE wazuh_rollout_devices SET org_id = ?, state = ?, reason = ?, agent_id = ?, version = ?, wait = ?, attempts = ?,
+				next_try_ms = ?, seen_ms = ?, last_code = ?, first_ms = ?, first_failed = ?, first_code = ?, updated_ms = ?
+				WHERE connection_id = ? AND device_id = ?`
+			if !ok {
+				query = `INSERT INTO wazuh_rollout_devices (org_id, state, reason, agent_id, version, wait, attempts, next_try_ms, seen_ms,
+					last_code, first_ms, first_failed, first_code, updated_ms, connection_id, device_id)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+			}
+			if _, err := tx.Exec(ctx, query, args...); err != nil {
 				return err
 			}
 		}
-		return nil
+		gone := make([]string, 0, len(saved))
+		for id := range saved {
+			gone = append(gone, id)
+		}
+		return inSets(gone, func(marks string, args []any) error {
+			_, err := tx.Exec(ctx, `DELETE FROM wazuh_rollout_devices WHERE connection_id = ? AND device_id IN (`+marks+`)`,
+				append([]any{c.ID}, args...)...)
+			return err
+		})
 	})
 }
 
-// rolloutStop judges the jobs the rollout queued since it started or was
-// resumed: when more than a tenth of the last rolloutWindow that finished
-// failed, and enough finished, it stops the rollout and answers why;
-// nil while it may go on.
-func (s *Service) rolloutStop(ctx context.Context, c *Connection, r *Rollout) (*RolloutStop, error) {
-	var queued int
-	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_agent_jobs WHERE connection_id = ? AND wave > 0 AND requested_ms >= ?`,
-		c.ID, int64(r.StartedAt)).Scan(&queued); err != nil {
-		return nil, err
+// rolloutStop judges the devices' first results since the rollout was
+// switched on or resumed (rolloutTrack.FirstMS): when more than a tenth
+// of the last rolloutWindow failed, and enough devices have one, it stops
+// the rollout and answers why; nil while it may go on.
+func (s *Service) rolloutStop(ctx context.Context, c *Connection, r *Rollout, verdicts []verdict) (*RolloutStop, error) {
+	since := int64(r.StartedAt)
+	inScope := 0
+	var firsts []rolloutTrack
+	for _, v := range verdicts {
+		if v.State != AgentNotInScope {
+			inScope++
+		}
+		if since > 0 && v.Track.FirstMS >= since {
+			firsts = append(firsts, v.Track)
+		}
 	}
-	rows, err := s.o.DB.Query(ctx, `SELECT state, code FROM wazuh_agent_jobs WHERE connection_id = ? AND wave > 0 AND requested_ms >= ?
-		AND state IN (?, ?, ?) ORDER BY updated_ms DESC`, c.ID, int64(r.StartedAt), AgentInstalled, AgentFailed, AgentUnmanaged)
-	if err != nil {
-		return nil, err
-	}
-	stop := RolloutStop{}
+	sort.Slice(firsts, func(a, b int) bool { return firsts[a].FirstMS > firsts[b].FirstMS })
+	firsts = firsts[:min(len(firsts), rolloutWindow)]
+	stop := RolloutStop{Finished: len(firsts)}
 	codes := map[string]int{}
-	for rows.Next() && stop.Finished < rolloutWindow {
-		var state, code string
-		if err := rows.Scan(&state, &code); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		if state != AgentInstalled && !failureCounts(code) {
-			continue
-		}
-		stop.Finished++
-		if state == AgentFailed {
+	for _, t := range firsts {
+		if t.FirstFailed {
 			stop.Failed++
-			codes[code]++
+			codes[t.FirstCode]++
 		}
 	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	need := min(rolloutMinFinished, queued)
+	need := min(rolloutMinFinished, inScope)
 	if stop.Finished == 0 || stop.Finished < need || stop.Failed*10 <= stop.Finished {
 		return nil, nil
 	}
@@ -761,6 +931,14 @@ func (s *Service) rolloutStop(ctx context.Context, c *Connection, r *Rollout) (*
 			stop.Code, stop.CodeCount = code, n
 		}
 	}
+	return s.stopRollout(ctx, c, stop, fmt.Sprintf("%d of the last %d installs failed, most with %s (%d)", stop.Failed, stop.Finished,
+		stop.Code, stop.CodeCount))
+}
+
+// stopRollout stops a running rollout with stop, writes the audit entry
+// with why and raises the NeoDesk alert, once: a rollout that isn't
+// running any more is left as it is.
+func (s *Service) stopRollout(ctx context.Context, c *Connection, stop RolloutStop, why string) (*RolloutStop, error) {
 	now := s.o.Now().UnixMilli()
 	stop.At = httpx.MilliTime(now)
 	res, err := s.o.DB.Exec(ctx, `UPDATE wazuh_rollouts SET state = ?, stop_ms = ?, stop_failed = ?, stop_finished = ?, stop_code = ?,
@@ -772,10 +950,8 @@ func (s *Service) rolloutStop(ctx context.Context, c *Connection, r *Rollout) (*
 	if n, _ := res.RowsAffected(); n == 0 {
 		return &stop, nil
 	}
-	details := fmt.Sprintf("%s: stopped, %d of the last %d installs failed, most with %s (%d)", Label(c), stop.Failed, stop.Finished,
-		stop.Code, stop.CodeCount)
 	if s.o.Audit != nil {
-		s.o.Audit(ctx, "wazuh_rollout_stopped", details)
+		s.o.Audit(ctx, "wazuh_rollout_stopped", Label(c)+": stopped, "+why)
 	}
 	if s.rolloutNotice != nil {
 		_ = s.rolloutNotice(context.WithoutCancel(ctx), RolloutNotice{ConnectionID: c.ID, ConnectionName: c.Name, OrgID: c.OrgID, Stop: stop})
@@ -793,4 +969,6 @@ type RolloutNotice struct {
 
 // SetRolloutNotice names what raises the NeoDesk alert of a stopped
 // rollout.
-func (s *Service) SetRolloutNotice(f func(ctx context.Context, n RolloutNotice) error) { s.rolloutNotice = f }
+func (s *Service) SetRolloutNotice(f func(ctx context.Context, n RolloutNotice) error) {
+	s.rolloutNotice = f
+}

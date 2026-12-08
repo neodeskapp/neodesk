@@ -139,8 +139,16 @@ func wazuhRolloutNotice(s *Server) func(ctx context.Context, n wazuh.RolloutNoti
 	return func(ctx context.Context, n wazuh.RolloutNotice) error {
 		t, _ := texts()
 		name := t("wazuh_rollout.alert_rule", nil)
+		// The reason in words, never the code
+		reason := t("wazuh_rollout.code_"+n.Stop.Code, nil)
+		if reason == "wazuh_rollout.code_"+n.Stop.Code {
+			reason = t("wazuh_rollout.code_other", nil)
+		}
 		message := t("wazuh_rollout.alert_message", map[string]any{"connection": n.ConnectionName, "failed": n.Stop.Failed,
-			"finished": n.Stop.Finished, "reason": n.Stop.Code})
+			"finished": n.Stop.Finished, "reason": reason})
+		if n.Stop.Finished == 0 {
+			message = t("wazuh_rollout.alert_message_account", map[string]any{"connection": n.ConnectionName, "reason": reason})
+		}
 		return s.deps.Store.InTx(ctx, func(tx *store.Tx) error {
 			var id sql.NullInt64
 			if err := tx.QueryRow(ctx, `SELECT MIN(id) FROM alert_rules WHERE condition_type = ?`, alerts.RuleTypeWazuhRollout).Scan(&id); err != nil {
@@ -159,7 +167,8 @@ func wazuhRolloutNotice(s *Server) func(ctx context.Context, n wazuh.RolloutNoti
 				return err
 			}
 			_, err := alerts.CreateAlert(ctx, tx, alerts.NewAlert{RuleID: jsbind.Number(float64(ruleID)), Severity: jsbind.String("warning"),
-				Message: jsbind.String(message), TriggeredAt: jsbind.String(time.UnixMilli(int64(n.Stop.At)).UTC().Format("2006-01-02T15:04:05.000Z"))})
+				Message: jsbind.String(message), TriggeredAt: jsbind.String(time.UnixMilli(int64(n.Stop.At)).UTC().Format("2006-01-02T15:04:05.000Z")),
+				OrgID: n.OrgID})
 			return err
 		})
 	}

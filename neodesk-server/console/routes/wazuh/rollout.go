@@ -4,12 +4,13 @@ package wazuh
 // it needs server.config like every route of a connection; changing it
 // or resuming it also needs org.manage_devices, the permission of fleet
 // tasks: its runs register agents in Wazuh and send devices a task that
-// runs with full rights, as the account that switched it on.
+// runs with full rights, as the account that last changed it.
 //
 //	GET    /api/integrations/wazuh/connections/{id}/rollout           the settings, the state with counts by device state, the stop
 //	PATCH  /api/integrations/wazuh/connections/{id}/rollout           {enabled, scope, scope_org_id, scope_group_id, version, org_groups, groups, remove_on_delete, manager_address, manager_port}
 //	POST   /api/integrations/wazuh/connections/{id}/rollout/resume    start a stopped rollout again
-//	GET    /api/integrations/wazuh/connections/{id}/rollout/dry-run   what the next run would do now, without doing it
+//	POST   /api/integrations/wazuh/connections/{id}/rollout/dry-run   what the next run would do now, without doing it; with
+//	                                                                  fields of PATCH, what it would do after that change
 //	GET    /api/integrations/wazuh/connections/{id}/rollout/devices   ?state=&offset=&limit= the devices as the last run saw them
 
 import (
@@ -30,7 +31,7 @@ func registerRollout(d *kit.Deps, h *handlers) {
 	r.Get(base, h.rollout, d.RequireAuth, perm)
 	r.Patch(base, h.updateRollout, d.RequireAuth, perm, change)
 	r.Post(base+"/resume", h.resumeRollout, d.RequireAuth, perm, change)
-	r.Get(base+"/dry-run", h.rolloutDryRun, d.RequireAuth, perm)
+	r.Post(base+"/dry-run", h.rolloutDryRun, d.RequireAuth, perm)
 	r.Get(base+"/devices", h.rolloutDevices, d.RequireAuth, perm)
 }
 
@@ -83,6 +84,7 @@ func rolloutChanges(a, b *core.Rollout) string {
 	add("groups", strings.Join(a.Groups, ","), strings.Join(b.Groups, ","))
 	add("remove with the device", yesNo(a.RemoveOnDelete), yesNo(b.RemoveOnDelete))
 	add("manager", managerText(a), managerText(b))
+	add("runs as", a.RunAs, b.RunAs)
 	if len(out) == 0 {
 		return "no change"
 	}
@@ -145,7 +147,11 @@ func (h *handlers) rolloutDryRun(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	plan, err := s.RolloutDryRun(r.Context(), c.ID)
+	var in core.RolloutInput
+	if !h.body(w, r, &in) {
+		return
+	}
+	plan, err := s.RolloutDryRun(r.Context(), c.ID, in, by(r))
 	if h.rolloutRefused(w, r, err) {
 		return
 	}

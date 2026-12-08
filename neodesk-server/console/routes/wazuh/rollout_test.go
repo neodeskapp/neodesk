@@ -16,7 +16,7 @@ func TestRolloutRoutes(t *testing.T) {
 	w, id := agentWorld(t, routetest.Overrides{"server_admin": {"org.manage_devices": false, "server.config": true}})
 	rollout := base + "/" + id + "/rollout"
 	for _, role := range []string{"viewer", "operator"} {
-		for _, req := range [][2]string{{"GET", rollout}, {"PATCH", rollout}, {"POST", rollout + "/resume"}, {"GET", rollout + "/dry-run"},
+		for _, req := range [][2]string{{"GET", rollout}, {"PATCH", rollout}, {"POST", rollout + "/resume"}, {"POST", rollout + "/dry-run"},
 			{"GET", rollout + "/devices"}} {
 			if res := w.As(role).Do(req[0], req[1], "{}"); res.Status != http.StatusForbidden {
 				t.Errorf("%s %s %s: %d", role, req[0], req[1], res.Status)
@@ -55,7 +55,7 @@ func TestRolloutRoutes(t *testing.T) {
 		t.Errorf("switched on: %+v", r)
 	}
 	if got := auditActions(w, "wazuh_rollout_changed"); len(got) != 1 || !strings.Contains(got[0], "state off → running") ||
-		!strings.Contains(got[0], "scope all → organization acme") {
+		!strings.Contains(got[0], "scope all → organization acme") || !strings.Contains(got[0], "runs as none → e2e_super_admin") {
 		t.Errorf("audit %q", got)
 	}
 	if res := admin.Do("POST", rollout+"/resume", "{}"); res.Status != http.StatusConflict || !strings.Contains(res.Body, `"not_stopped"`) {
@@ -77,7 +77,7 @@ func TestRolloutRoutes(t *testing.T) {
 		DryRun bool   `json:"dry_run"`
 		Error  string `json:"error"`
 	}
-	data(t, admin.Do("GET", rollout+"/dry-run", ""), &plan)
+	data(t, admin.Do("POST", rollout+"/dry-run", "{}"), &plan)
 	if !plan.DryRun || plan.Error != "no_fleet" {
 		t.Errorf("dry run %+v", plan)
 	}

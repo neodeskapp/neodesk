@@ -747,7 +747,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	s.deps.Wazuh = wazuh.New(wazuh.Options{DB: opts.Store, Box: s.deps.Integrations.Box(), Guard: s.deps.Integrations.Guard,
 		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: getenv("WAZUH_FILE_GID"), FileLease: lease(kit.LeaseWazuhFile), SyncLease: lease(kit.LeaseWazuhSync),
 		RolloutLease: lease(kit.LeaseWazuhRollout),
-		Fields: s.deps.DeviceFields,
+		Fields:       s.deps.DeviceFields,
 		Audit: func(ctx context.Context, action, details string) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")

@@ -450,7 +450,7 @@ console-http	GET /api/integrations/wazuh/connections/{id}/fields	console/routes/
 console-http	GET /api/integrations/wazuh/connections/{id}/pack	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/rollout	console/routes/wazuh/rollout.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/rollout/devices	console/routes/wazuh/rollout.go	platform
-console-http	GET /api/integrations/wazuh/connections/{id}/rollout/dry-run	console/routes/wazuh/rollout.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/rollout/dry-run	console/routes/wazuh/rollout.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/suggestions	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/most-vulnerable	console/routes/wazuh/state.go	device
 console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform

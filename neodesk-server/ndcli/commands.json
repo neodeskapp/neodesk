@@ -13403,7 +13403,7 @@
      "name": "enabled",
      "in": "body",
      "type": "bool",
-     "help": "switch the rollout on (its jobs run as you) or off"
+     "help": "switch the rollout on or off; any change makes you the account its jobs run as"
     },
     {
      "name": "scope",
@@ -13467,7 +13467,7 @@
      "help": "the manager's agent port, 0 for 1514"
     }
    ],
-   "description": "A rollout needs the connection's agent sync. Every 15 minutes it queues the agent job for the devices in scope that differ, at most 50 at a time and only for devices that are online; it stops when more than a tenth of its finished installs failed. Writes wazuh_rollout_changed to the audit log.",
+   "description": "A rollout needs the connection's agent sync. Every 15 minutes it queues the agent job for the devices in scope that differ, at most 50 at a time and only for devices that are online; it stops when more than a tenth of the devices' first installs failed, or when the account it runs as can no longer manage devices. Writes wazuh_rollout_changed to the audit log.",
    "permission": "server.config and org.manage_devices",
    "examples": [
     "neodesk wazuh rollout-set wzc_0f6c… --enabled --scope organization --org-id acme"
@@ -13489,14 +13489,77 @@
   {
    "name": "wazuh rollout-dry-run",
    "summary": "Show what the rollout's next run would do now, without queueing anything.",
-   "route": "GET /api/integrations/wazuh/connections/{id}/rollout/dry-run",
+   "route": "POST /api/integrations/wazuh/connections/{id}/rollout/dry-run",
    "args": [
     {
      "name": "id",
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "description": "queue lists the devices that would get a job; waiting those that differ but wait (offline, backoff, no free slot); error says why nothing would be queued at all.",
+   "flags": [
+    {
+     "name": "scope",
+     "in": "body",
+     "type": "string",
+     "help": "as changed: which devices: all (every device the connection serves), organization or group"
+    },
+    {
+     "name": "org-id",
+     "in": "body",
+     "type": "string",
+     "field": "scope_org_id",
+     "help": "as changed: the organization, with --scope organization"
+    },
+    {
+     "name": "group-id",
+     "in": "body",
+     "type": "int",
+     "field": "scope_group_id",
+     "help": "as changed: the device group's ID, with --scope group"
+    },
+    {
+     "name": "agent-version",
+     "in": "body",
+     "type": "string",
+     "field": "version",
+     "help": "as changed: the agent version, X.Y.Z, never above the manager's; empty for the manager's own"
+    },
+    {
+     "name": "org-groups",
+     "in": "body",
+     "type": "bool",
+     "field": "org_groups",
+     "help": "as changed: put each agent into the Wazuh group neodesk-<organization ID>, made when missing"
+    },
+    {
+     "name": "groups",
+     "in": "body",
+     "type": "list",
+     "help": "as changed: further Wazuh groups for new agents, comma separated; they must exist"
+    },
+    {
+     "name": "remove-on-delete",
+     "in": "body",
+     "type": "bool",
+     "field": "remove_on_delete",
+     "help": "as changed: remove a device's agent from Wazuh when the device is deleted in NeoDesk"
+    },
+    {
+     "name": "manager-address",
+     "in": "body",
+     "type": "string",
+     "field": "manager_address",
+     "help": "as changed: where agents connect; the host of the connection's API address when empty"
+    },
+    {
+     "name": "manager-port",
+     "in": "body",
+     "type": "int",
+     "field": "manager_port",
+     "help": "as changed: the manager's agent port, 0 for 1514"
+    }
+   ],
+   "description": "queue lists the devices that would get a job; waiting those that differ but wait (offline, backoff, no free slot); queue_count, waiting_count, action_counts, wait_counts and reason_counts count them all. error says why nothing would be queued at all. With flags it judges the rollout as changed, run as you.",
    "permission": "server.config",
    "rows": "data.queue",
    "columns": [
