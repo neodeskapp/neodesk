@@ -6,7 +6,7 @@ import { UI } from './roles.ts';
  * The top bar and the rail: search and Quick support at the top with the
  * notifications, Help and the account at the bottom of the rail. Theme,
  * language and accessibility are in the account menu under Preferences,
- * with a link to Appearance. Between phone and desktop a menu button opens
+ * where the theme of this browser is a choice too. Between phone and desktop a menu button opens
  * the entry list as a drawer with the areas; on a phone the top bar names
  * the entry and opens the entry list as a sheet, with Help at its end, and
  * the areas are the bottom bar.
@@ -77,7 +77,7 @@ test.describe('on a wide screen', () => {
 		await expect(page.locator('.shell-sidebar a[href$="/cross-platform"]')).toHaveCount(0);
 	});
 
-	test('the account menu sets theme, language and accessibility, and leads to Appearance', async ({
+	test('the account menu sets theme, language and accessibility, without a link into Settings', async ({
 		page
 	}) => {
 		await page.goto(`${UI}/devices`);
@@ -99,8 +99,7 @@ test.describe('on a wide screen', () => {
 		await expect(page.getByRole('dialog', { name: 'Accessibility' })).toBeVisible();
 		await page.keyboard.press('Escape');
 		await account.click();
-		await menu.getByRole('menuitem', { name: 'Appearance' }).click();
-		await expect(page).toHaveURL(/\/settings\?tab=branding$/);
+		await expect(menu.getByRole('menuitem', { name: 'Appearance' })).toHaveCount(0);
 	});
 });
 

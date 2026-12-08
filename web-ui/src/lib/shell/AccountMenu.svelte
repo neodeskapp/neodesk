@@ -158,7 +158,6 @@
 				>
 			{/each}
 		</div>
-		<MenuItem icon="contrast" href={link('/settings?tab=branding')}>{t('settings.tab_branding')}</MenuItem>
 		<MenuItem icon="language" haspopup="menu" onselect={openLanguages}
 			>{t('settings.language')}: {currentLanguageName()}</MenuItem
 		>
