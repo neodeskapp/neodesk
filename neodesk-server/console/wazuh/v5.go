@@ -125,8 +125,8 @@ func (c *v5) IndexerHealth(context.Context) (IndexerHealth, error) {
 	return IndexerHealth{}, notInWazuh5(TargetIndexer)
 }
 
-func (c *v5) FindEvent(context.Context, string, time.Time, time.Time) (bool, error) {
-	return false, notInWazuh5(TargetIndexer)
+func (c *v5) FindEvent(context.Context, string, time.Time, time.Time) (EventHit, error) {
+	return EventHit{}, notInWazuh5(TargetIndexer)
 }
 
 func (c *v5) ReadIndex(context.Context, IndexPattern) (IndexAccess, error) {
