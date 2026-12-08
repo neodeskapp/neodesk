@@ -217,7 +217,8 @@
 		box-sizing: border-box;
 		min-width: 0;
 		height: var(--control-h);
-		padding: 0 8px 0 10px;
+		padding-block: 0;
+		padding-inline: 10px 8px;
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		background: var(--bg);

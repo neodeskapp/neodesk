@@ -543,7 +543,8 @@
 	}
 	.shell-sidebar.is-sheet .area-nav-head {
 		height: auto;
-		padding: 16px 12px 16px 20px;
+		padding-block: 16px;
+		padding-inline: 20px 12px;
 	}
 	.shell-sidebar.is-sheet .area-nav-head .site-name {
 		font-size: var(--text-lg);
