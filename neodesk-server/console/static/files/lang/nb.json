@@ -819,7 +819,12 @@
     "mark_isolation_pending": "Isolering venter",
     "mark_rolled_back": "Isolering kan være rullet tilbake",
     "mark_blocked": "Nye økter blokkert",
-    "mark_response_unknown": "Blokkering og isolering ukjent"
+    "mark_response_unknown": "Blokkering og isolering ukjent",
+    "strategy_perm_audit_file": "Enhetens revisjonsfil for Wazuh-agenten",
+    "strategy_perm_audit_file_names": "Filnavn i enhetens revisjonsfil",
+    "strategy_audit_file_hint": "Filnavn i overføringer er personopplysninger. macOS-enheter og Linux-enheter som ikke er NeoDesk Headless, får ikke de to innstillingene for revisjonsfilen ennå.",
+    "strategy_audit_file_names_needs": "Bare personer med tillatelsen «Endre serverinnstillinger» kan endre «Filnavn i enhetens revisjonsfil»: den avgjør hvilke personopplysninger enhetene skriver.",
+    "strategy_audit_file_names_forbidden": "Bare personer med tillatelsen «Endre serverinnstillinger» kan endre «Filnavn i enhetens revisjonsfil»."
   },
   "keys": {
     "download": "Last ned nøkkelfil",
@@ -12124,7 +12129,12 @@
     "stage_record": "Lagrer resultatet",
     "stage_recover": "Gjenoppretter den avbrutte operasjonen",
     "stage_waiting": "Venter",
-    "stage_waiting_for_you": "Venter på handling fra deg"
+    "stage_waiting_for_you": "Venter på handling fra deg",
+    "needs_setup": "Bruk «Opprett Wazuh-brukere» igjen for denne tilkoblingen: NeoDesk trenger tillatelser i Wazuh for pakkens nyere filer.",
+    "left_out": "Wazuh har utelatt disse reglene i pakken fordi en Wazuh-regel de bygger på, mangler på denne manageren:",
+    "left_out_rule": "Regel {rule} trenger Wazuh-regel {needs}",
+    "list_warnings": "Disse oppføringene i neodesk-servers samsvarer aldri med serveren til en økt, så reglene regner økter gjennom dem som økter gjennom en ukjent server. Pakken er installert. Skriv dem slik:",
+    "list_warning_entry": "{entry} i {list}: skriv {write}"
   },
   "wazuh_agents": {
     "security": "Sikkerhet",
@@ -12266,6 +12276,8 @@
     "batch_confirm_one": "{count} kobling bekreftet",
     "batch_reject_one": "{count} forslag avvist",
     "field_serial_number": "Serienummer",
+    "audit_file": "Revisjonsfil på enheter med en agent som NeoDesk administrerer",
+    "audit_file_help": "NeoDesk skriver på disse enhetene sine egne hendelser til en fil som agenten leser, med mindre en tilgangsregel slår det av. macOS-enheter og Linux-enheter som ikke er NeoDesk Headless, får det ikke ennå.",
     "no_connection": "Ingen tilkobling til Wazuh er satt opp.",
     "set_up_connection": "Sett opp tilkoblingen til Wazuh"
   },

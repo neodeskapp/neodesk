@@ -325,8 +325,9 @@ func sinceFO1(answer string) string {
 }
 
 // sincePrivacyRule is an answer the Node console recorded as the console
-// gives it since a rule can set privacy mode: enable-privacy-mode follows
+// gives it since a rule can set privacy mode and the device audit file:
+// enable-privacy-mode, nd-audit-file and nd-audit-file-names follow
 // enable-block-input in the rule's permission_keys.
 func sincePrivacyRule(answer string) string {
-	return strings.ReplaceAll(answer, `"enable-block-input"]`, `"enable-block-input","enable-privacy-mode"]`)
+	return strings.ReplaceAll(answer, `"enable-block-input"]`, `"enable-block-input","enable-privacy-mode","nd-audit-file","nd-audit-file-names"]`)
 }

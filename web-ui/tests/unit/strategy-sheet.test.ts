@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import StrategySheet from '../../src/routes/(console)/devices/StrategySheet.svelte';
 import type { Strategy } from '../../src/lib/api/strategies.ts';
+import { session } from '../../src/lib/state/session.svelte.ts';
 import { dismissAll } from '../../src/lib/ui/toasts.svelte.ts';
 
 let posted: { method: string; path: string; body: unknown }[] = [];
@@ -37,6 +38,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	session.permissions = [];
 	cleanup();
 	dismissAll();
 	vi.unstubAllGlobals();
@@ -98,7 +100,7 @@ describe('client settings', () => {
 		render(StrategySheet, { rule, groups: [], onclose: vi.fn(), onsaved });
 
 		const names = [...document.querySelectorAll('.perm-name')].map((n) => n.textContent?.trim());
-		expect(names.slice(-2)).toEqual([
+		expect(names.slice(-4, -2)).toEqual([
 			'devices.strategy_perm_block_input',
 			'devices.strategy_perm_privacy_mode'
 		]);
@@ -123,6 +125,61 @@ describe('client settings', () => {
 		expect((posted.at(-1)?.body as { permissions: unknown }).permissions).toEqual({
 			'enable-block-input': 'N',
 			'enable-privacy-mode': 'N'
+		});
+	});
+
+	test('the two audit file settings come last, with the sentence on personal data and the held-back systems', async () => {
+		session.permissions = ['device.view', 'device.edit', 'server.config'];
+		const rule = { guid: 'r2', name: 'Audit', enabled: true, permissions: {} } as unknown as Strategy;
+		const onsaved = vi.fn();
+		render(StrategySheet, { rule, groups: [], onclose: vi.fn(), onsaved });
+		expect(screen.queryByTestId('audit-file-names-hint')).toBeNull();
+
+		const names = [...document.querySelectorAll('.perm-name')].map((n) => n.textContent?.trim());
+		expect(names.slice(-2)).toEqual([
+			'devices.strategy_perm_audit_file',
+			'devices.strategy_perm_audit_file_names'
+		]);
+		expect(screen.getByTestId('audit-file-hint').textContent).toBe('devices.strategy_audit_file_hint');
+
+		const file = screen.getByRole('radiogroup', { name: 'devices.strategy_perm_audit_file' });
+		const names_ = screen.getByRole('radiogroup', { name: 'devices.strategy_perm_audit_file_names' });
+		expect(within(file).getAllByRole('radio')[0]).toBeChecked();
+		await userEvent.click(within(file).getByLabelText('devices.strategy_perm_allow'));
+		await userEvent.click(within(names_).getByLabelText('devices.strategy_perm_deny'));
+		await userEvent.click(screen.getByRole('button', { name: 'actions.save' }));
+		await waitFor(() => expect(onsaved).toHaveBeenCalledTimes(1));
+		expect((posted.at(-1)?.body as { permissions: unknown }).permissions).toEqual({
+			'nd-audit-file': 'Y',
+			'nd-audit-file-names': 'N'
+		});
+	});
+
+	test('without the server settings permission the file names setting is locked, and the sheet says why', async () => {
+		session.permissions = ['device.view', 'device.edit'];
+		const rule = {
+			guid: 'r3',
+			name: 'Audit',
+			enabled: true,
+			permissions: { 'nd-audit-file-names': 'Y' }
+		} as unknown as Strategy;
+		const onsaved = vi.fn();
+		render(StrategySheet, { rule, groups: [], onclose: vi.fn(), onsaved });
+		const names = screen.getByRole('radiogroup', { name: 'devices.strategy_perm_audit_file_names' });
+		for (const choice of within(names).getAllByRole('radio')) expect(choice).toBeDisabled();
+		expect(within(names).getAllByRole('radio')[1]).toBeChecked();
+		const file = screen.getByRole('radiogroup', { name: 'devices.strategy_perm_audit_file' });
+		for (const choice of within(file).getAllByRole('radio')) expect(choice).toBeEnabled();
+		expect(screen.getByTestId('audit-file-names-hint').textContent).toBe(
+			'devices.strategy_audit_file_names_needs'
+		);
+		await userEvent.click(within(file).getByLabelText('devices.strategy_perm_allow'));
+		await userEvent.click(screen.getByRole('button', { name: 'actions.save' }));
+		await waitFor(() => expect(onsaved).toHaveBeenCalledTimes(1));
+		// The setting goes back as it was
+		expect((posted.at(-1)?.body as { permissions: unknown }).permissions).toEqual({
+			'nd-audit-file': 'Y',
+			'nd-audit-file-names': 'Y'
 		});
 	});
 });

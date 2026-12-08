@@ -45473,7 +45473,7 @@
    "post": {
     "operationId": "strategiesCreate",
     "summary": "Make a strategy: settings pushed to desktop clients",
-    "description": "Strategies apply to RustDesk clients: the server hands the features to the devices the strategy is given to. An account limited to some devices can only bind a strategy to a device group open to it, and to no user group.",
+    "description": "Strategies apply to RustDesk clients: the server hands the features to the devices the strategy is given to. An account limited to some devices can only bind a strategy to a device group open to it, and to no user group. Setting or changing nd-audit-file-names, which writes the names of transferred files into the device audit file, needs server.config as well (403 without it).",
     "tags": [
      "strategies"
     ],
@@ -45605,6 +45605,48 @@
             ]
            },
            "enable-block-input": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
+           },
+           "enable-privacy-mode": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
+           },
+           "nd-audit-file": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
+           },
+           "nd-audit-file-names": {
             "type": [
              "boolean",
              "string"
@@ -45905,7 +45947,7 @@
    "patch": {
     "operationId": "strategiesUpdate",
     "summary": "Change a strategy",
-    "description": "Changes the fields in the body; the others keep their value. permissions replaces the whole set. An account limited to some devices can only change a strategy whose assignments and device group it may all see, binds it only to a device group open to it, and cannot change its user group.",
+    "description": "Changes the fields in the body; the others keep their value. permissions replaces the whole set. An account limited to some devices can only change a strategy whose assignments and device group it may all see, binds it only to a device group open to it, and cannot change its user group. Setting or changing nd-audit-file-names, which writes the names of transferred files into the device audit file, needs server.config as well (403 without it).",
     "tags": [
      "strategies"
     ],
@@ -46048,6 +46090,48 @@
             ]
            },
            "enable-block-input": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
+           },
+           "enable-privacy-mode": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
+           },
+           "nd-audit-file": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
+           },
+           "nd-audit-file-names": {
             "type": [
              "boolean",
              "string"
@@ -105742,6 +105826,48 @@
              "y",
              "n"
             ]
+           },
+           "enable-privacy-mode": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
+           },
+           "nd-audit-file": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
+           },
+           "nd-audit-file-names": {
+            "type": [
+             "boolean",
+             "string"
+            ],
+            "enum": [
+             true,
+             false,
+             "Y",
+             "N",
+             "y",
+             "n"
+            ]
            }
           }
          }
@@ -124840,6 +124966,27 @@
          "Y",
          "N"
         ]
+       },
+       "enable-privacy-mode": {
+        "type": "string",
+        "enum": [
+         "Y",
+         "N"
+        ]
+       },
+       "nd-audit-file": {
+        "type": "string",
+        "enum": [
+         "Y",
+         "N"
+        ]
+       },
+       "nd-audit-file-names": {
+        "type": "string",
+        "enum": [
+         "Y",
+         "N"
+        ]
        }
       }
      },
@@ -125156,6 +125303,27 @@
          "Y",
          "N"
         ]
+       },
+       "enable-privacy-mode": {
+        "type": "string",
+        "enum": [
+         "Y",
+         "N"
+        ]
+       },
+       "nd-audit-file": {
+        "type": "string",
+        "enum": [
+         "Y",
+         "N"
+        ]
+       },
+       "nd-audit-file-names": {
+        "type": "string",
+        "enum": [
+         "Y",
+         "N"
+        ]
        }
       }
      },
@@ -125171,7 +125339,10 @@
         "enable-tunnel",
         "enable-camera",
         "enable-remote-restart",
-        "enable-block-input"
+        "enable-block-input",
+        "enable-privacy-mode",
+        "nd-audit-file",
+        "nd-audit-file-names"
        ]
       },
       "description": "Every key a strategy can set"
@@ -133310,6 +133481,10 @@
       "type": "string",
       "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
      },
+     "audit_file": {
+      "type": "boolean",
+      "description": "Devices whose Wazuh agent NeoDesk registered through this connection write the device audit file the agent reads (nd-audit-file), unless an access rule sets it; not on macOS or Linux other than NeoDesk Headless yet. Off by default"
+     },
      "pack_base_rule_id": {
       "type": "integer",
       "description": "The rule id the content pack starts at on this Wazuh: its 1000 rule ids must lie in Wazuh's range for custom rules, 100000 to 120000. An install refuses while a pack of another base is installed.",
@@ -133346,7 +133521,8 @@
      "created_at",
      "updated_at",
      "pack_base_rule_id",
-     "agent_group"
+     "agent_group",
+     "audit_file"
     ]
    },
    "WazuhConnectionInput": {
@@ -133446,6 +133622,10 @@
      "agent_group": {
       "type": "string",
       "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
+     },
+     "audit_file": {
+      "type": "boolean",
+      "description": "Devices whose Wazuh agent NeoDesk registered through this connection write the device audit file the agent reads (nd-audit-file), unless an access rule sets it; not on macOS or Linux other than NeoDesk Headless yet. Off by default"
      },
      "pack_base_rule_id": {
       "type": "integer",

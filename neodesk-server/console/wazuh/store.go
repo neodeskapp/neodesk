@@ -161,6 +161,9 @@ var addedColumns = []struct{ name, definition string }{
 	{"agent_group", "TEXT NOT NULL DEFAULT ''"},
 	{"inventory_gen", "BIGINT NOT NULL DEFAULT 1"},
 	{"state_manager", "TEXT NOT NULL DEFAULT ''"},
+	// Devices whose agent NeoDesk registered through the connection write
+	// the device audit file (api/device_audit_options.go)
+	{"audit_file", "INTEGER NOT NULL DEFAULT 0"},
 }
 
 // Ensure creates the table when it is missing and adds the columns a
@@ -262,6 +265,10 @@ type Connection struct {
 	// agents. For a connection of an organization on a manager shared by
 	// several.
 	AgentGroup string
+	// AuditFile has the devices whose Wazuh agent NeoDesk registered
+	// through this connection write the device audit file, which the
+	// agent's NeoDesk block reads; off by default (W75).
+	AuditFile bool
 	// InventoryGen moves on when the API address or the agent group
 	// changes: a sync that started under another generation writes
 	// nothing.
@@ -331,23 +338,24 @@ const columns = `id, scope, org_id, name, enabled, api_url, api_user, api_passwo
 	setup_objects, api_password_pending, indexer_password_pending, setup_claim_token, setup_claim_until_ms, org_missing_since_ms,
 	pack_base, pack_state, pack_run, pack_snapshot, pack_audit, revision, created_by, created_ms, updated_ms`
 
-const connectionSelectColumns = columns + `, event_settings, event_loopback, agent_group, inventory_gen, state_manager`
+const connectionSelectColumns = columns + `, event_settings, event_loopback, agent_group, inventory_gen, state_manager, audit_file`
 
 type scanner interface{ Scan(dest ...any) error }
 
 func scanConnection(row scanner) (*Connection, error) {
 	var c Connection
 	var org sql.NullString
-	var enabled, agents, alerts, vulns, sca, inventory, ok int
+	var enabled, agents, alerts, vulns, sca, inventory, ok, auditFile int
 	var owned string
 	err := row.Scan(&c.ID, &c.Scope, &org, &c.Name, &enabled, &c.APIURL, &c.APIUser, &c.APIPasswordSealed, &c.IndexerURL,
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
 		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
 		&owned, &c.APIPasswordPending, &c.IndexerPasswordPending, &c.ClaimToken, &c.ClaimUntilMS, &c.OrgMissingSinceMS,
-		&c.PackBase, &c.packStateJSON, &c.packRunJSON, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON, &c.AgentGroup, &c.InventoryGen, &c.StateManager)
+		&c.PackBase, &c.packStateJSON, &c.packRunJSON, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON, &c.AgentGroup, &c.InventoryGen, &c.StateManager, &auditFile)
 	if err != nil {
 		return nil, err
 	}
+	c.AuditFile = auditFile != 0
 	c.OrgID = org.String
 	c.Enabled, c.LastTestOK = enabled != 0, ok != 0
 	c.Sync = SyncSwitches{Agents: agents != 0, Alerts: alerts != 0, Vulnerabilities: vulns != 0, SCA: sca != 0, Inventory: inventory != 0}
@@ -489,10 +497,10 @@ func updateSettingsIn(ctx context.Context, db *store.DB, q store.Querier, c *Con
 	err := affected(q.Exec(ctx, `UPDATE wazuh_connections SET name = ?, enabled = ?, api_url = ?, api_user = ?,
 		api_password_sealed = ?, indexer_url = ?, indexer_user = ?, indexer_password_sealed = ?, ca_certs = ?, dashboard_url = ?,
 		min_level = ?, sync_agents = ?, sync_alerts = ?, sync_vulnerabilities = ?, sync_sca = ?, sync_inventory = ?,
-		request_budget = ?, pack_base = ?, agent_group = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db)+cond,
+		request_budget = ?, pack_base = ?, agent_group = ?, audit_file = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db)+cond,
 		c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL, c.IndexerUser,
 		c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents), boolInt(c.Sync.Alerts),
-		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.PackBase, c.AgentGroup, c.UpdatedMS, c.ID,
+		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.PackBase, c.AgentGroup, boolInt(c.AuditFile), c.UpdatedMS, c.ID,
 		c.Revision))
 	if err == nil {
 		c.Revision++

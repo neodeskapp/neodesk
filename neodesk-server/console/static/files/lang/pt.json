@@ -813,7 +813,12 @@
     "mark_isolation_pending": "Isolamento pendente",
     "mark_rolled_back": "Isolamento talvez revertido",
     "mark_blocked": "Novas sessões bloqueadas",
-    "mark_response_unknown": "Bloqueio e isolamento desconhecidos"
+    "mark_response_unknown": "Bloqueio e isolamento desconhecidos",
+    "strategy_perm_audit_file": "Ficheiro de auditoria do dispositivo para o agente Wazuh",
+    "strategy_perm_audit_file_names": "Nomes de ficheiros no ficheiro de auditoria do dispositivo",
+    "strategy_audit_file_hint": "Os nomes dos ficheiros transferidos são dados pessoais. Os dispositivos macOS e os dispositivos Linux que não sejam NeoDesk Headless ainda não recebem as duas definições do ficheiro de auditoria.",
+    "strategy_audit_file_names_needs": "Só quem tem a permissão «Alterar as definições do servidor» pode alterar «Nomes de ficheiros no ficheiro de auditoria do dispositivo»: decide que dados pessoais os dispositivos escrevem.",
+    "strategy_audit_file_names_forbidden": "Só quem tem a permissão «Alterar as definições do servidor» pode alterar «Nomes de ficheiros no ficheiro de auditoria do dispositivo»."
   },
   "keys": {
     "download": "Baixar arquivo da chave",
@@ -12118,7 +12123,12 @@
     "stage_record": "A guardar o resultado",
     "stage_recover": "A recuperar da operação interrompida",
     "stage_waiting": "A aguardar",
-    "stage_waiting_for_you": "A aguardar a sua intervenção"
+    "stage_waiting_for_you": "A aguardar a sua intervenção",
+    "needs_setup": "Use novamente «Cria utilizadores Wazuh» nesta ligação: o NeoDesk precisa de permissões no Wazuh para os ficheiros mais recentes do pacote.",
+    "left_out": "O Wazuh deixou de fora estas regras do pacote, porque falta neste manager uma regra do próprio Wazuh de que dependem:",
+    "left_out_rule": "A regra {rule} precisa da regra {needs} do Wazuh",
+    "list_warnings": "Estas entradas em neodesk-servers nunca correspondem ao servidor de uma sessão, por isso as regras contam as sessões através delas como sessões através de um servidor desconhecido. O pacote está instalado. Escreva-as assim:",
+    "list_warning_entry": "{entry} em {list}: escreva {write}"
   },
   "wazuh_agents": {
     "security": "Segurança",
@@ -12260,6 +12270,8 @@
     "batch_confirm_one": "{count} associação confirmada",
     "batch_reject_one": "{count} sugestão rejeitada",
     "field_serial_number": "Número de série",
+    "audit_file": "Ficheiro de auditoria nos dispositivos com um agente gerido pelo NeoDesk",
+    "audit_file_help": "Nestes dispositivos, o NeoDesk escreve os próprios eventos num ficheiro que o agente lê, a menos que uma regra de acesso o desative. Os dispositivos macOS e os dispositivos Linux que não sejam NeoDesk Headless ainda não o recebem.",
     "no_connection": "Não há nenhuma ligação ao Wazuh configurada.",
     "set_up_connection": "Configurar a ligação ao Wazuh"
   },

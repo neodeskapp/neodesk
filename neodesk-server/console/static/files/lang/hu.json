@@ -819,7 +819,12 @@
     "mark_isolation_pending": "Leválasztás függőben",
     "mark_rolled_back": "Leválasztás talán visszavonódott",
     "mark_blocked": "Új munkamenetek letiltva",
-    "mark_response_unknown": "Tiltás és leválasztás ismeretlen"
+    "mark_response_unknown": "Tiltás és leválasztás ismeretlen",
+    "strategy_perm_audit_file": "Az eszköz naplófájlja a Wazuh-ügynök számára",
+    "strategy_perm_audit_file_names": "Fájlnevek az eszköz naplófájljában",
+    "strategy_audit_file_hint": "Az átvitt fájlok nevei személyes adatok. A macOS-es eszközök és a NeoDesk Headlesstől eltérő linuxos eszközök még nem kapják meg a naplófájl két beállítását.",
+    "strategy_audit_file_names_needs": "A(z) „Fájlnevek az eszköz naplófájljában” beállítást csak a(z) „Szerverbeállítások módosítása” jogosultsággal rendelkezők módosíthatják: ez dönti el, milyen személyes adatokat írnak az eszközök.",
+    "strategy_audit_file_names_forbidden": "A(z) „Fájlnevek az eszköz naplófájljában” beállítást csak a(z) „Szerverbeállítások módosítása” jogosultsággal rendelkezők módosíthatják."
   },
   "keys": {
     "download": "Kulcsfájl letöltése",
@@ -12124,7 +12129,12 @@
     "stage_record": "Eredmény mentése",
     "stage_recover": "Megszakadt művelet helyreállítása",
     "stage_waiting": "Várakozás",
-    "stage_waiting_for_you": "Az Ön beavatkozására vár"
+    "stage_waiting_for_you": "Az Ön beavatkozására vár",
+    "needs_setup": "Használja újra a(z) „Hozz létre Wazuh-felhasználókat” lehetőséget ennél a kapcsolatnál: a NeoDesknek jogosultságokra van szüksége a Wazuhban a csomag újabb fájljaihoz.",
+    "left_out": "A Wazuh kihagyta a csomag alábbi szabályait, mert ezen a menedzseren hiányzik az a Wazuh-szabály, amelyre épülnek:",
+    "left_out_rule": "A(z) {rule} szabályhoz a Wazuh {needs} szabálya kell",
+    "list_warnings": "A neodesk-servers alábbi bejegyzései soha nem egyeznek egy munkamenet szerverével, ezért a szabályok az ezeken át futó munkameneteket ismeretlen szerveren átmenőnek számítják. A csomag telepítve van. Írd őket így:",
+    "list_warning_entry": "{entry} ({list}): írd így: {write}"
   },
   "wazuh_agents": {
     "security": "Biztonság",
@@ -12266,6 +12276,8 @@
     "batch_confirm_one": "{count} összekapcsolás megerősítve",
     "batch_reject_one": "{count} javaslat elutasítva",
     "field_serial_number": "Sorozatszám",
+    "audit_file": "Naplófájl azokon az eszközökön, amelyek ügynökét a NeoDesk kezeli",
+    "audit_file_help": "Ezeken az eszközökön a NeoDesk a saját eseményeit egy fájlba írja, amelyet az ügynök olvas, hacsak egy hozzáférési szabály ki nem kapcsolja. A macOS-es eszközök és a NeoDesk Headlesstől eltérő linuxos eszközök ezt még nem kapják meg.",
     "no_connection": "Nincs beállítva Wazuh-kapcsolat.",
     "set_up_connection": "Wazuh-kapcsolat beállítása"
   },

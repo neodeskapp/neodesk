@@ -813,7 +813,12 @@
     "mark_isolation_pending": "Isolamento in attesa",
     "mark_rolled_back": "Isolamento forse annullato",
     "mark_blocked": "Nuove sessioni bloccate",
-    "mark_response_unknown": "Blocco e isolamento sconosciuti"
+    "mark_response_unknown": "Blocco e isolamento sconosciuti",
+    "strategy_perm_audit_file": "File di audit del dispositivo per l'agente Wazuh",
+    "strategy_perm_audit_file_names": "Nomi dei file nel file di audit del dispositivo",
+    "strategy_audit_file_hint": "I nomi dei file trasferiti sono dati personali. I dispositivi macOS e i dispositivi Linux diversi da NeoDesk Headless non ricevono ancora le due impostazioni del file di audit.",
+    "strategy_audit_file_names_needs": "Solo chi ha l'autorizzazione «Cambiare le impostazioni del server» può cambiare «Nomi dei file nel file di audit del dispositivo»: decide quali dati personali scrivono i dispositivi.",
+    "strategy_audit_file_names_forbidden": "Solo chi ha l'autorizzazione «Cambiare le impostazioni del server» può cambiare «Nomi dei file nel file di audit del dispositivo»."
   },
   "keys": {
     "download": "Scarica il file della chiave",
@@ -12118,7 +12123,12 @@
     "stage_record": "Salvataggio del risultato",
     "stage_recover": "Recupero dell’operazione interrotta",
     "stage_waiting": "In attesa",
-    "stage_waiting_for_you": "In attesa del tuo intervento"
+    "stage_waiting_for_you": "In attesa del tuo intervento",
+    "needs_setup": "Usa di nuovo «Crea utenti Wazuh» per questa connessione: NeoDesk ha bisogno di permessi in Wazuh per i file più recenti del pacchetto.",
+    "left_out": "Wazuh ha escluso queste regole del pacchetto, perché una regola di Wazuh da cui dipendono non è presente su questo manager:",
+    "left_out_rule": "La regola {rule} richiede la regola Wazuh {needs}",
+    "list_warnings": "Queste voci di neodesk-servers non corrispondono mai al server di una sessione, quindi le regole contano le sessioni che passano da esse come sessioni tramite un server sconosciuto. Il pacchetto è installato. Scrivile così:",
+    "list_warning_entry": "{entry} in {list}: scrivi {write}"
   },
   "wazuh_agents": {
     "security": "Sicurezza",
@@ -12260,6 +12270,8 @@
     "batch_confirm_one": "{count} collegamento confermato",
     "batch_reject_one": "{count} suggerimento rifiutato",
     "field_serial_number": "Numero di serie",
+    "audit_file": "File di audit sui dispositivi con un agente gestito da NeoDesk",
+    "audit_file_help": "Su questi dispositivi NeoDesk scrive i propri eventi in un file che l'agente legge, a meno che una regola di accesso non lo disattivi. I dispositivi macOS e i dispositivi Linux diversi da NeoDesk Headless non lo ricevono ancora.",
     "no_connection": "Non è configurata nessuna connessione a Wazuh.",
     "set_up_connection": "Configura la connessione a Wazuh"
   },

@@ -340,7 +340,10 @@ type Input struct {
 	PackBase *int `json:"pack_base_rule_id"`
 	// AgentGroup is the Wazuh group whose agents the sync reads; "" all.
 	AgentGroup *string `json:"agent_group"`
-	Sync       *struct {
+	// AuditFile has the devices whose agent NeoDesk registered through the
+	// connection write the device audit file.
+	AuditFile *bool `json:"audit_file"`
+	Sync      *struct {
 		Agents          *bool `json:"agents"`
 		Alerts          *bool `json:"alerts"`
 		Vulnerabilities *bool `json:"vulnerabilities"`
@@ -366,6 +369,7 @@ type View struct {
 	DashboardURL    string       `json:"dashboard_url"`
 	MinLevel        int          `json:"min_level"`
 	AgentGroup      string       `json:"agent_group"`
+	AuditFile       bool         `json:"audit_file"`
 	Sync            SyncSwitches `json:"sync"`
 	Budget          int          `json:"request_budget_count"`
 	PackBase        int          `json:"pack_base_rule_id"`
@@ -395,7 +399,7 @@ func (s *Service) ViewOf(ctx context.Context, c *Connection) View {
 		ID: c.ID, Scope: c.Scope, OrgID: c.OrgID, Name: c.Name, Enabled: c.Enabled, APIURL: c.APIURL, APIUser: c.APIUser,
 		APIPassword: integrations.Masked(c.APIPasswordSealed), IndexerURL: c.IndexerURL, IndexerUser: c.IndexerUser,
 		IndexerPassword: integrations.Masked(c.IndexerPasswordSealed), CACerts: c.CACerts, DashboardURL: c.DashboardURL,
-		MinLevel: c.MinLevel, AgentGroup: c.AgentGroup, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
+		MinLevel: c.MinLevel, AgentGroup: c.AgentGroup, AuditFile: c.AuditFile, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
 		DetectedAt: httpx.MilliTime(c.DetectedMS), LastTestAt: httpx.MilliTime(c.LastTestMS), LastTestOK: c.LastTestOK,
 		SetupObjects: c.Owned, SetupRunning: c.ClaimToken != "" && c.ClaimUntilMS > s.o.Now().UnixMilli(),
 		Orphaned:  s.orgMissing(ctx, c),
@@ -616,6 +620,7 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 			changed = append(changed, "agent_group")
 		}
 	}
+	flag("audit_file", &c.AuditFile, in.AuditFile)
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
 		flag("sync.alerts", &c.Sync.Alerts, in.Sync.Alerts)
@@ -689,8 +694,8 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection,
 	if err := insertConnection(ctx, s.o.DB, c); err != nil {
 		return nil, err
 	}
-	if c.AgentGroup != "" {
-		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ? WHERE id = ?`, c.AgentGroup, c.ID); err != nil {
+	if c.AgentGroup != "" || c.AuditFile {
+		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ?, audit_file = ? WHERE id = ?`, c.AgentGroup, boolInt(c.AuditFile), c.ID); err != nil {
 			return nil, err
 		}
 	}

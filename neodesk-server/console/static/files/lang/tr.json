@@ -819,7 +819,12 @@
     "mark_isolation_pending": "Yalıtım bekliyor",
     "mark_rolled_back": "Yalıtım geri alınmış olabilir",
     "mark_blocked": "Yeni oturumlar engellendi",
-    "mark_response_unknown": "Engel ve yalıtım bilinmiyor"
+    "mark_response_unknown": "Engel ve yalıtım bilinmiyor",
+    "strategy_perm_audit_file": "Wazuh ajanı için cihaz denetim dosyası",
+    "strategy_perm_audit_file_names": "Cihaz denetim dosyasında dosya adları",
+    "strategy_audit_file_hint": "Aktarımlardaki dosya adları kişisel veridir. macOS cihazları ve NeoDesk Headless dışındaki Linux cihazları denetim dosyasının iki ayarını henüz almaz.",
+    "strategy_audit_file_names_needs": "“Cihaz denetim dosyasında dosya adları” ayarını yalnızca “Sunucu ayarlarını değiştirme” iznine sahip kişiler değiştirebilir: cihazların hangi kişisel verileri yazacağını belirler.",
+    "strategy_audit_file_names_forbidden": "“Cihaz denetim dosyasında dosya adları” ayarını yalnızca “Sunucu ayarlarını değiştirme” iznine sahip kişiler değiştirebilir."
   },
   "keys": {
     "download": "Anahtar dosyasını indir",
@@ -12124,7 +12129,12 @@
     "stage_record": "Sonuç kaydediliyor",
     "stage_recover": "Kesilen işlem kurtarılıyor",
     "stage_waiting": "Bekliyor",
-    "stage_waiting_for_you": "İşlem yapmanız bekleniyor"
+    "stage_waiting_for_you": "İşlem yapmanız bekleniyor",
+    "needs_setup": "Bu bağlantıda “Wazuh kullanıcıları oluşturun” seçeneğini yeniden kullanın: NeoDesk'in paketin yeni dosyaları için Wazuh'ta izinlere ihtiyacı var.",
+    "left_out": "Wazuh paketteki bu kuralları atladı, çünkü dayandıkları bir Wazuh kuralı bu yöneticide yok:",
+    "left_out_rule": "{rule} kuralı Wazuh'un {needs} kuralına ihtiyaç duyar",
+    "list_warnings": "neodesk-servers içindeki şu girdiler hiçbir oturumun sunucusuyla eşleşmez; bu yüzden kurallar bunlar üzerinden geçen oturumları bilinmeyen bir sunucu üzerinden geçen oturumlar sayar. Paket kuruldu. Şöyle yazın:",
+    "list_warning_entry": "{list} içinde {entry}: {write} yazın"
   },
   "wazuh_agents": {
     "security": "Güvenlik",
@@ -12266,6 +12276,8 @@
     "batch_confirm_one": "{count} bağlantı onaylandı",
     "batch_reject_one": "{count} öneri reddedildi",
     "field_serial_number": "Seri numarası",
+    "audit_file": "NeoDesk'in ajanını yönettiği cihazlarda denetim dosyası",
+    "audit_file_help": "Bu cihazlarda NeoDesk, bir erişim kuralı kapatmadığı sürece kendi olaylarını ajanın okuduğu bir dosyaya yazar. macOS cihazları ve NeoDesk Headless dışındaki Linux cihazları bunu henüz almaz.",
     "no_connection": "Kurulu bir Wazuh bağlantısı yok.",
     "set_up_connection": "Wazuh bağlantısını kur"
   },

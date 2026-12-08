@@ -36,6 +36,7 @@
 	let saved = $state.raw(untrack(() => connection));
 	let enabled = $state(untrack(() => connection.sync.agents));
 	let group = $state(untrack(() => connection.agent_group));
+	let auditFile = $state(untrack(() => connection.audit_file));
 	let coverage = $state.raw<AgentCoverage>();
 	let kept = $state.raw<string[]>();
 	let selected = $state.raw<FieldChoice[]>([]);
@@ -67,7 +68,9 @@
 	let settingsError = $state('');
 	let coverageError = $state('');
 	let fieldsError = $state('');
-	const dirty = $derived(enabled !== saved.sync.agents || group.trim() !== saved.agent_group);
+	const dirty = $derived(
+		enabled !== saved.sync.agents || group.trim() !== saved.agent_group || auditFile !== saved.audit_file
+	);
 	const disabled = $derived(!canWrite('server.config') || saved.orphaned || connection.setup_running || busy);
 	const metrics: CoverageItem[] = [
 		'without_agent',
@@ -150,10 +153,12 @@
 				return;
 			saved = await updateConnection(saved.id, {
 				...(enabled !== saved.sync.agents ? { sync: { agents: enabled } } : {}),
-				...(group.trim() !== saved.agent_group ? { agent_group: group.trim() } : {})
+				...(group.trim() !== saved.agent_group ? { agent_group: group.trim() } : {}),
+				...(auditFile !== saved.audit_file ? { audit_file: auditFile } : {})
 			});
 			enabled = saved.sync.agents;
 			group = saved.agent_group;
+			auditFile = saved.audit_file;
 			onchange();
 			await load(saved.id);
 		});
@@ -198,6 +203,12 @@
 		<Field label={t('wazuh_agents.agent_group')} hint={t('wazuh_agents.agent_group_help')} width="medium">
 			{#snippet children(f)}<Input {...f} bind:value={group} {disabled} />{/snippet}
 		</Field>
+		<Switch
+			label={t('wazuh_agents.audit_file')}
+			hint={t('wazuh_agents.audit_file_help')}
+			bind:checked={auditFile}
+			{disabled}
+		/>
 		{#if dirty}<Button variant="primary" type="submit" {disabled}>{t('actions.save')}</Button>{/if}
 	</form>
 	{#if settingsError}<Notice tone="danger" message={settingsError} />{/if}

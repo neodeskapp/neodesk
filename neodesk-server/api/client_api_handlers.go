@@ -1301,6 +1301,11 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	// options (updatePolicyOptions)
 	updateOptions := s.updatePolicyOptions(deviceID)
 	strategyOptions := s.clientStrategyConfigOptions(deviceID)
+	// The device audit file's options go out like the update policy's:
+	// also to the Companion, which writes the file too
+	for key, value := range s.deviceAuditOptions(deviceID, peer, strategyOptions) {
+		updateOptions[key] = value
+	}
 	for key, value := range updateOptions {
 		strategyOptions[key] = value
 	}
@@ -1347,6 +1352,10 @@ var rustDeskStrategyOptionKeys = map[string]struct{}{
 	"enable-remote-restart": {},
 	"enable-block-input":    {},
 	"enable-privacy-mode":   {},
+	// The device audit file (device_audit_options.go); stock RustDesk
+	// clients ignore them
+	optionAuditFile:      {},
+	optionAuditFileNames: {},
 }
 
 // Levels of an access rule for one device, from the weakest: a rule for a

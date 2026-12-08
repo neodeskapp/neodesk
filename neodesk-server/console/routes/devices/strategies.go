@@ -33,6 +33,11 @@ var strategyPermissionKeys = []string{
 	"enable-remote-restart",
 	"enable-block-input",
 	"enable-privacy-mode",
+	// The device audit file for the Wazuh agent on the device, and the
+	// file names in it; the server holds both back from macOS and Linux
+	// desktops (api/device_audit_options.go)
+	"nd-audit-file",
+	"nd-audit-file-names",
 }
 
 // badRequest is a validation failure of a rule's payload: 400 with its
@@ -132,12 +137,42 @@ func serializeStrategy(row *goapi.Object) *goapi.Object {
 	)
 }
 
+// auditFileNames is the access rule setting that writes the names of
+// transferred files into the device audit file.
+const auditFileNames = "nd-audit-file-names"
+
+// errFileNamesNeedServerConfig refuses a change of auditFileNames by an
+// account without server.config: it decides which personal data the
+// devices write (W88). The rule's other settings follow device.edit.
+var errFileNamesNeedServerConfig = errors.New("devices: changing the file names of the device audit file needs server.config")
+
+// fileNamesAllowed checks that the request may set auditFileNames as
+// after has it, coming from before (nil for a new rule).
+func fileNamesAllowed(r *http.Request, before, after *goapi.Object) error {
+	setting := func(o *goapi.Object) string {
+		if o == nil {
+			return ""
+		}
+		s, _ := o.Get(auditFileNames).(string)
+		return s
+	}
+	if setting(before) == setting(after) || kit.HasPermission(r, "server.config") {
+		return nil
+	}
+	return errFileNamesNeedServerConfig
+}
+
 // strategyFailure answers the catch of the create and update routes: 403
-// for a rule outside the account's scope, 400 with the text of a
-// validation failure, else 500.
+// for a rule outside the account's scope or a change of the file names
+// setting without server.config, 400 with the text of a validation
+// failure, else 500.
 func (h *handlers) strategyFailure(w http.ResponseWriter, r *http.Request, what string, err error) {
 	if errors.Is(err, errOutOfScope) {
 		fail(w, r, http.StatusForbidden, "errors.forbidden")
+		return
+	}
+	if errors.Is(err, errFileNamesNeedServerConfig) {
+		fail(w, r, http.StatusForbidden, "devices.strategy_audit_file_names_forbidden")
 		return
 	}
 	var bad badRequest
@@ -188,6 +223,9 @@ type strategyAnswer struct {
 // and to no user group.
 func (h *handlers) createStrategy(w http.ResponseWriter, r *http.Request) {
 	payload, err := normalizeStrategyPayload(plainBody(r))
+	if err == nil {
+		err = fileNamesAllowed(r, nil, payload.Permissions)
+	}
 	if err == nil {
 		err = h.ruleGroupInScope(r, payload.DeviceGroupGUID)
 	}
@@ -252,6 +290,9 @@ func (h *handlers) updateStrategy(w http.ResponseWriter, r *http.Request) {
 	var payload strategyPayload
 	if err == nil {
 		payload, err = normalizeStrategyPayload(merged)
+	}
+	if err == nil {
+		err = fileNamesAllowed(r, normalizeStrategyPermissions(existing.Get("permissions")), payload.Permissions)
 	}
 	if err == nil {
 		err = h.ruleGroupInScope(r, payload.DeviceGroupGUID)

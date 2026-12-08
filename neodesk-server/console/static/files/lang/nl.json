@@ -813,7 +813,12 @@
     "mark_isolation_pending": "Isolatie in afwachting",
     "mark_rolled_back": "Isolatie misschien teruggedraaid",
     "mark_blocked": "Nieuwe sessies geblokkeerd",
-    "mark_response_unknown": "Blokkade en isolatie onbekend"
+    "mark_response_unknown": "Blokkade en isolatie onbekend",
+    "strategy_perm_audit_file": "Auditbestand van het apparaat voor de Wazuh-agent",
+    "strategy_perm_audit_file_names": "Bestandsnamen in het auditbestand van het apparaat",
+    "strategy_audit_file_hint": "Bestandsnamen in overdrachten zijn persoonsgegevens. macOS-apparaten en Linux-apparaten anders dan NeoDesk Headless krijgen de twee instellingen van het auditbestand nog niet.",
+    "strategy_audit_file_names_needs": "Alleen mensen met de rechten ‘Serverinstellingen wijzigen’ kunnen ‘Bestandsnamen in het auditbestand van het apparaat’ wijzigen: het bepaalt welke persoonsgegevens de apparaten schrijven.",
+    "strategy_audit_file_names_forbidden": "Alleen mensen met de rechten ‘Serverinstellingen wijzigen’ kunnen ‘Bestandsnamen in het auditbestand van het apparaat’ wijzigen."
   },
   "keys": {
     "download": "Sleutelbestand downloaden",
@@ -12118,7 +12123,12 @@
     "stage_record": "Resultaat opslaan",
     "stage_recover": "Onderbroken bewerking herstellen",
     "stage_waiting": "In afwachting",
-    "stage_waiting_for_you": "Wacht op uw actie"
+    "stage_waiting_for_you": "Wacht op uw actie",
+    "needs_setup": "Gebruik „Maak Wazuh-gebruikers aan” opnieuw voor deze verbinding: NeoDesk heeft in Wazuh rechten nodig voor de nieuwere bestanden van het pakket.",
+    "left_out": "Wazuh heeft deze regels van het pakket weggelaten, omdat een eigen regel van Wazuh waar ze op steunen op deze manager ontbreekt:",
+    "left_out_rule": "Regel {rule} heeft Wazuh-regel {needs} nodig",
+    "list_warnings": "Deze vermeldingen in neodesk-servers komen nooit overeen met de server van een sessie, dus de regels tellen sessies via deze vermeldingen als sessies via een onbekende server. Het pakket is geïnstalleerd. Schrijf ze zo:",
+    "list_warning_entry": "{entry} in {list}: schrijf {write}"
   },
   "wazuh_agents": {
     "security": "Beveiliging",
@@ -12260,6 +12270,8 @@
     "batch_confirm_one": "{count} koppeling bevestigd",
     "batch_reject_one": "{count} voorstel afgewezen",
     "field_serial_number": "Serienummer",
+    "audit_file": "Auditbestand op apparaten met een agent die NeoDesk beheert",
+    "audit_file_help": "NeoDesk schrijft op deze apparaten zijn eigen gebeurtenissen naar een bestand dat de agent leest, tenzij een toegangsregel dit uitschakelt. macOS-apparaten en Linux-apparaten anders dan NeoDesk Headless krijgen dit nog niet.",
     "no_connection": "Er is geen verbinding met Wazuh ingesteld.",
     "set_up_connection": "Verbinding met Wazuh instellen"
   },

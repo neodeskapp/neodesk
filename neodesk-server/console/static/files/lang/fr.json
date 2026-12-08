@@ -817,7 +817,12 @@
     "mark_isolation_pending": "Isolement en attente",
     "mark_rolled_back": "Isolement peut-être annulé",
     "mark_blocked": "Nouvelles sessions bloquées",
-    "mark_response_unknown": "Blocage et isolement inconnus"
+    "mark_response_unknown": "Blocage et isolement inconnus",
+    "strategy_perm_audit_file": "Fichier d'audit de l'appareil pour l'agent Wazuh",
+    "strategy_perm_audit_file_names": "Noms de fichiers dans le fichier d'audit de l'appareil",
+    "strategy_audit_file_hint": "Les noms des fichiers transférés sont des données personnelles. Les appareils macOS et les appareils Linux autres que NeoDesk Headless ne reçoivent pas encore les deux réglages du fichier d'audit.",
+    "strategy_audit_file_names_needs": "Seules les personnes ayant l'autorisation « Modifier les paramètres du serveur » peuvent modifier « Noms de fichiers dans le fichier d'audit de l'appareil » : ce réglage décide des données personnelles que les appareils écrivent.",
+    "strategy_audit_file_names_forbidden": "Seules les personnes ayant l'autorisation « Modifier les paramètres du serveur » peuvent modifier « Noms de fichiers dans le fichier d'audit de l'appareil »."
   },
   "keys": {
     "download": "Télécharger le fichier de clé",
@@ -12122,7 +12127,12 @@
     "stage_record": "Enregistrement du résultat",
     "stage_recover": "Récupération de l’opération interrompue",
     "stage_waiting": "En attente",
-    "stage_waiting_for_you": "En attente de votre intervention"
+    "stage_waiting_for_you": "En attente de votre intervention",
+    "needs_setup": "Utilisez à nouveau « Créer des utilisateurs Wazuh » pour cette connexion : NeoDesk a besoin d'autorisations dans Wazuh pour les nouveaux fichiers du pack.",
+    "left_out": "Wazuh a laissé de côté ces règles du pack, car une règle propre à Wazuh dont elles dépendent manque sur ce manager :",
+    "left_out_rule": "La règle {rule} a besoin de la règle Wazuh {needs}",
+    "list_warnings": "Ces entrées de neodesk-servers ne correspondent jamais au serveur d'une session : les règles comptent donc les sessions qui passent par elles comme des sessions par un serveur inconnu. Le pack est installé. Écrivez-les ainsi :",
+    "list_warning_entry": "{entry} dans {list} : écrivez {write}"
   },
   "wazuh_agents": {
     "security": "Sécurité",
@@ -12264,6 +12274,8 @@
     "batch_confirm_one": "{count} association confirmée",
     "batch_reject_one": "{count} suggestion rejetée",
     "field_serial_number": "Numéro de série",
+    "audit_file": "Fichier d'audit sur les appareils dont NeoDesk gère l'agent",
+    "audit_file_help": "Sur ces appareils, NeoDesk écrit ses propres événements dans un fichier que l'agent lit, sauf si une règle d'accès le désactive. Les appareils macOS et les appareils Linux autres que NeoDesk Headless ne le reçoivent pas encore.",
     "no_connection": "Aucune connexion à Wazuh n'est configurée.",
     "set_up_connection": "Configurer la connexion à Wazuh"
   },
