@@ -320,7 +320,7 @@ func (f wazuhAgentFleet) Facts(deviceIDs []string) (map[string]wazuh.FleetFacts,
 	out := make(map[string]wazuh.FleetFacts, len(facts))
 	for id, fact := range facts {
 		out[id] = wazuh.FleetFacts{Capable: slices.Contains(fact.Capabilities, api.WazuhAgentCapability), Capabilities: fact.Capabilities,
-			Restriction: fact.Restriction, Key: fact.Key}
+			Restriction: fact.Restriction, Key: fact.Key, Product: fact.Product, Companion: fact.Companion}
 	}
 	return out, nil
 }

@@ -11981,7 +11981,7 @@
     "wazuh_pack_in_work": "Uruchomienie pakietu treści pracuje na tym połączeniu albo musi jeszcze przywrócić wcześniejsze pliki. Poczekaj, aż się zakończy.",
     "wazuh_connection_off": "To połączenie z Wazuh jest wyłączone. Najpierw je włącz.",
     "wazuh_agent_os_unsupported": "NeoDesk nie ma pakietu agenta Wazuh dla systemu tego urządzenia.",
-    "wazuh_agent_client_too_old": "Aplikacja NeoDesk na tym urządzeniu nie potrafi zainstalować agenta Wazuh. Na razie NeoDesk instaluje go tylko w systemie Linux, z aktualną aplikacją działającą z pełnymi uprawnieniami.",
+    "wazuh_agent_client_too_old": "Aplikacja NeoDesk na tym urządzeniu nie potrafi zainstalować agenta Wazuh. NeoDesk instaluje go w systemach Linux i Windows, z aktualną aplikacją działającą z pełnymi uprawnieniami.",
     "wazuh_agent_not_managed": "Na tym urządzeniu jest agent Wazuh, którego nie zainstalował NeoDesk. NeoDesk go nie rusza, chyba że poprosisz, aby zarządzał tym agentem.",
     "wazuh_agent_install_busy": "Instalacja agenta Wazuh na tym urządzeniu wciąż czeka lub trwa. Spróbuj ponownie, gdy się zakończy.",
     "wazuh_manager_address_invalid": "Adres managera musi być nazwą hosta lub adresem IP, a port liczbą od 1 do 65535.",
@@ -12010,7 +12010,6 @@
     "neopbx_forbidden_people": "Wyszukiwanie osób wymaga także uprawnienia do wyświetlania kont.",
     "neopbx_token_not_full": "Dzwonienie przez NeoPBX wymaga aplikacji webowej lub tokenu API z pełnym dostępem.",
     "wazuh_rollout_not_stopped": "Wdrażanie nie jest zatrzymane.",
-    "wazuh_rollout_sync_off": "Wdrażanie wymaga synchronizacji agentów tego połączenia. Najpierw ją włącz.",
     "wazuh_rollout_group_missing": "Wazuh nie ma grupy agentów o nazwie {group}.",
     "wazuh_agent_not_managed_here": "To urządzenie nie ma w tym połączeniu agenta Wazuh zarządzanego przez NeoDesk.",
     "wazuh_agent_not_connected": "Agent Wazuh nie jest połączony. Wazuh aktualizuje tylko połączone agenty.",
@@ -12018,7 +12017,10 @@
     "wazuh_agent_upgrade_busy": "Wazuh wciąż aktualizuje tego agenta.",
     "wazuh_agent_managed_already": "NeoDesk już zarządza tym agentem Wazuh.",
     "wazuh_agent_none_linked": "Z urządzeniem nie jest powiązany żaden agent Wazuh z tego połączenia. Najpierw powiąż agenta.",
-    "wazuh_agent_not_reported": "Urządzenie nie zgłasza powiązanego agenta Wazuh jako zainstalowanego. Poczekaj na jego następny raport i spróbuj ponownie."
+    "wazuh_agent_not_reported": "Urządzenie nie zgłasza powiązanego agenta Wazuh jako zainstalowanego. Poczekaj na jego następny raport i spróbuj ponownie.",
+    "wazuh_agents_sync_off": "Instalowanie, przejmowanie i aktualizowanie agentów Wazuh wymaga synchronizacji agentów tego połączenia. Najpierw ją włącz.",
+    "wazuh_sca_policy_none": "NeoDesk nie ma zasad klienta dla tego systemu i produktu albo serwer ID i klucz tej instalacji są nieznane.",
+    "wazuh_agent_registration_pending": "NeoDesk wciąż usuwa swoją wcześniejszą rejestrację tego urządzenia w Wazuh. Spróbuj ponownie za minutę; jeśli to się utrzyma, usuń w Wazuh agenta nazwanego tak jak to urządzenie."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12854,7 +12856,7 @@
     "rollout_stopped": "Zatrzymane. NeoDesk nic nie instaluje, dopóki nie wznowisz wdrażania.",
     "last_run": "Ostatnie uruchomienie: {time}",
     "error_connection_off": "Ostatnie uruchomienie nic nie zrobiło: połączenie jest wyłączone.",
-    "error_sync_off": "Ostatnie uruchomienie nic nie zrobiło: synchronizacja agentów tego połączenia jest wyłączona.",
+    "error_agents_sync_off": "Ostatnie uruchomienie nic nie zrobiło: synchronizacja agentów tego połączenia jest wyłączona.",
     "error_no_fleet": "Ostatnie uruchomienie nic nie zrobiło: ten serwer nie może wysyłać zadań do urządzeń.",
     "error_wazuh_failed": "Ostatnie uruchomienie nic nie zrobiło: Wazuh był nieosiągalny.",
     "error_version_above_manager": "Ostatnie uruchomienie nic nie zrobiło: wersja jest nowsza niż wersja menedżera.",
@@ -12966,6 +12968,32 @@
     "plan_stopped": "Wdrażanie jest zatrzymane: tak wyglądałoby uruchomienie po wznowieniu.",
     "plan_off": "Wdrażanie jest wyłączone: tak wyglądałoby uruchomienie po włączeniu.",
     "read_only": "Zmiana wdrażania wymaga uprawnień server.config i org.manage_devices.",
-    "code_wazuh_unreadable": "Nie udało się odczytać Wazuh, aby sprawdzić klucz agenta. NeoDesk próbuje ponownie."
+    "code_wazuh_unreadable": "Nie udało się odczytać Wazuh, aby sprawdzić klucz agenta. NeoDesk próbuje ponownie.",
+    "needs_agents_sync": "Instalowanie, przejmowanie i aktualizowanie agenta wymaga synchronizacji agentów tego połączenia.",
+    "agents_sync_link": "Włącz synchronizację agentów",
+    "code_policy": "Urządzenie ma inne zasady klienta NeoDesk, niż powinno mieć.",
+    "job_manage": "zaktualizować część konfiguracji agenta należącą do NeoDesk",
+    "code_registration_pending": "NeoDesk wciąż usuwał swoją wcześniejszą rejestrację urządzenia w Wazuh; następne uruchomienie spróbuje ponownie."
+  },
+  "wazuh_policy": {
+    "title": "Kontrola klienta NeoDesk",
+    "switch": "Sprawdzaj ustawienia klienta NeoDesk za pomocą Wazuh",
+    "switch_help": "Zadanie agenta umieszcza na urządzeniach z Linuksem i Windows obok agenta zasady kontroli konfiguracji. Wazuh sprawdza wtedy, czy NeoDesk na urządzeniu używa serwera ID, przekaźnika i klucza tej instalacji, nie wpuszcza nikogo stałym hasłem tam, gdzie zasady dostępu urządzenia wyłączają dostęp nienadzorowany, i nie jest starszy niż wersja minimalna. Wyniki pojawiają się w kontrolach konfiguracji urządzenia.",
+    "min_version": "Minimalna wersja klienta",
+    "min_version_help": "Trzy liczby, na przykład 1.6.0. Puste: bez kontroli wersji.",
+    "left_out": "Kontrole pominięte w zasadach",
+    "warn_id_server_unset": "Serwer ID: ta instalacja nie ma ustawionego publicznego serwera ID.",
+    "warn_id_server_invalid": "Serwer ID: publiczny serwer ID nie jest nazwą hosta ani adresem IPv4.",
+    "warn_relay_invalid": "Przekaźnik: publiczny przekaźnik nie jest nazwą hosta ani adresem IPv4.",
+    "warn_key_unset": "Klucz: nie można odczytać klucza publicznego tej instalacji.",
+    "warn_key_invalid": "Klucz: klucz publiczny nie jest kluczem, który przyjmują klienci.",
+    "warn_min_version_invalid": "Wersja: wersja minimalna nie składa się z trzech liczb.",
+    "warn_other": "Jedna kontrola została pominięta, bo jedna z wartości tej instalacji do niej nie pasuje.",
+    "download_title": "Zasady dla agentów, którymi NeoDesk nie zarządza",
+    "download_help": "Pobierz zasady i wskaż je w pliku ossec.conf agenta. Nie zawierają kontroli dostępu nienadzorowanego, która wymaga zasad dostępu urządzenia.",
+    "os": "System",
+    "product": "Produkt",
+    "download": "Pobierz zasady",
+    "rollout_only": "Urządzenia dostają zmienione zasady tylko przez wdrażanie agentów tego połączenia, dopóki jest włączone. Zainstalowanie lub przejęcie agenta na jednym urządzeniu umieszcza zasady w takiej postaci, jaką mają w tej chwili."
   }
 }

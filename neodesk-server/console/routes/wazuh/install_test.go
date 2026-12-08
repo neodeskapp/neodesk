@@ -74,7 +74,7 @@ func TestInstallAgentRouteChecksBeforeRegistering(t *testing.T) {
 	if res := admin.Do("POST", path, body); res.Status != http.StatusConflict || !strings.Contains(res.Body, `"code":"os_unsupported"`) {
 		t.Errorf("FreeBSD: %d %s", res.Status, res.Body)
 	}
-	// Windows and macOS wait for their clients to announce the job (W70)
+	// A Windows or macOS device whose client doesn't announce the job
 	for _, os := range []string{"macOS 15", "Windows 11"} {
 		exec(`UPDATE peers SET os = '` + os + `' WHERE id = '123456789'`)
 		if res := admin.Do("POST", path, body); res.Status != http.StatusConflict || !strings.Contains(res.Body, `"code":"client_too_old"`) {

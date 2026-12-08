@@ -11851,7 +11851,7 @@
     "wazuh_pack_in_work": "Uma execução do pacote de conteúdo está trabalhando nesta conexão ou ainda precisa repor arquivos anteriores. Aguarde até terminar.",
     "wazuh_connection_off": "Esta ligação ao Wazuh está desativada. Ative-a primeiro.",
     "wazuh_agent_os_unsupported": "O NeoDesk não tem nenhum pacote do agente Wazuh para o sistema deste dispositivo.",
-    "wazuh_agent_client_too_old": "A aplicação NeoDesk deste dispositivo não consegue instalar o agente Wazuh. Por agora, o NeoDesk só o instala em Linux, com uma aplicação atual que corra com todos os direitos.",
+    "wazuh_agent_client_too_old": "A aplicação NeoDesk deste dispositivo não consegue instalar o agente Wazuh. O NeoDesk instala-o em Linux e Windows, com uma aplicação atual que corra com todos os direitos.",
     "wazuh_agent_not_managed": "Este dispositivo tem um agente Wazuh que o NeoDesk não instalou. O NeoDesk não lhe toca, a menos que lhe peça para gerir esse agente.",
     "wazuh_agent_install_busy": "Uma instalação do agente Wazuh neste dispositivo ainda está à espera ou em curso. Tente de novo quando terminar.",
     "wazuh_manager_address_invalid": "O endereço do manager tem de ser um nome de anfitrião ou um endereço IP, e a porta um número de 1 a 65535.",
@@ -11880,7 +11880,6 @@
     "neopbx_forbidden_people": "Procurar pessoas também requer a permissão para ver contas.",
     "neopbx_token_not_full": "Ligar através do NeoPBX requer a aplicação web ou um token de API com acesso total.",
     "wazuh_rollout_not_stopped": "A implementação não está parada.",
-    "wazuh_rollout_sync_off": "Uma implementação precisa da sincronização de agentes da ligação. Ative-a primeiro.",
     "wazuh_rollout_group_missing": "O Wazuh não tem nenhum grupo de agentes chamado {group}.",
     "wazuh_agent_not_managed_here": "Este dispositivo não tem, nesta ligação, nenhum agente Wazuh gerido pelo NeoDesk.",
     "wazuh_agent_not_connected": "O agente Wazuh não está ligado. O Wazuh só atualiza agentes ligados.",
@@ -11888,7 +11887,10 @@
     "wazuh_agent_upgrade_busy": "O Wazuh ainda está a atualizar este agente.",
     "wazuh_agent_managed_already": "O NeoDesk já gere este agente Wazuh.",
     "wazuh_agent_none_linked": "Nenhum agente Wazuh desta ligação está associado ao dispositivo. Associe primeiro o agente.",
-    "wazuh_agent_not_reported": "O dispositivo não indica o agente Wazuh associado como instalado. Aguarde o próximo relatório e tente novamente."
+    "wazuh_agent_not_reported": "O dispositivo não indica o agente Wazuh associado como instalado. Aguarde o próximo relatório e tente novamente.",
+    "wazuh_agents_sync_off": "Instalar, assumir e atualizar agentes Wazuh precisa da sincronização de agentes da ligação. Ative-a primeiro.",
+    "wazuh_sca_policy_none": "O NeoDesk não tem política de cliente para este sistema e produto, ou o servidor de ID e a chave desta instalação não são conhecidos.",
+    "wazuh_agent_registration_pending": "O NeoDesk ainda está a remover o registo anterior deste dispositivo no Wazuh. Tente de novo dentro de um minuto; se continuar, elimine no Wazuh o agente com o nome deste dispositivo."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12715,7 +12717,7 @@
     "rollout_stopped": "Parada. O NeoDesk não instala nada até você retomar a implementação.",
     "last_run": "Última execução: {time}",
     "error_connection_off": "A última execução não fez nada: a ligação está desativada.",
-    "error_sync_off": "A última execução não fez nada: a sincronização de agentes da ligação está desativada.",
+    "error_agents_sync_off": "A última execução não fez nada: a sincronização de agentes da ligação está desativada.",
     "error_no_fleet": "A última execução não fez nada: este servidor não consegue enviar tarefas para os dispositivos.",
     "error_wazuh_failed": "A última execução não fez nada: não foi possível contactar o Wazuh.",
     "error_version_above_manager": "A última execução não fez nada: a versão é mais recente do que a do gestor.",
@@ -12827,6 +12829,32 @@
     "plan_stopped": "A implementação está parada: isto é o que uma execução faria quando você a retomar.",
     "plan_off": "A implementação está desativada: isto é o que uma execução faria quando você a ativar.",
     "read_only": "Alterar a implementação exige as permissões server.config e org.manage_devices.",
-    "code_wazuh_unreadable": "Não foi possível ler o Wazuh para verificar a chave do agente. O NeoDesk tenta novamente."
+    "code_wazuh_unreadable": "Não foi possível ler o Wazuh para verificar a chave do agente. O NeoDesk tenta novamente.",
+    "needs_agents_sync": "Instalar, assumir e atualizar o agente precisa da sincronização de agentes da ligação.",
+    "agents_sync_link": "Ativar a sincronização de agentes",
+    "code_policy": "O dispositivo tem uma política do cliente NeoDesk diferente da que deveria ter.",
+    "job_manage": "atualizar a parte do NeoDesk na configuração do agente",
+    "code_registration_pending": "O NeoDesk ainda estava a remover o registo anterior do dispositivo no Wazuh; a próxima execução tenta de novo."
+  },
+  "wazuh_policy": {
+    "title": "Verificação do cliente NeoDesk",
+    "switch": "Verificar as definições do cliente NeoDesk com o Wazuh",
+    "switch_help": "A tarefa do agente coloca uma política de verificações de configuração junto ao agente em dispositivos Linux e Windows. O Wazuh verifica então que o NeoDesk no dispositivo usa o servidor de ID, o relay e a chave desta instalação, não deixa ninguém entrar com uma palavra-passe permanente onde a política de acesso do dispositivo desliga o acesso não assistido, e não é mais antigo do que a versão mínima. Os resultados aparecem nas verificações de configuração do dispositivo.",
+    "min_version": "Versão mínima do cliente",
+    "min_version_help": "Três números, como 1.6.0. Vazio: sem verificação da versão.",
+    "left_out": "Verificações deixadas fora da política",
+    "warn_id_server_unset": "Servidor de ID: esta instalação não tem um servidor de ID público definido.",
+    "warn_id_server_invalid": "Servidor de ID: o servidor de ID público não é um nome de anfitrião nem um endereço IPv4.",
+    "warn_relay_invalid": "Relay: o relay público não é um nome de anfitrião nem um endereço IPv4.",
+    "warn_key_unset": "Chave: não é possível ler a chave pública desta instalação.",
+    "warn_key_invalid": "Chave: a chave pública não é uma chave que os clientes aceitem.",
+    "warn_min_version_invalid": "Versão: a versão mínima não são três números.",
+    "warn_other": "Uma verificação ficou de fora porque um dos valores desta instalação não lhe serve.",
+    "download_title": "Política para agentes que o NeoDesk não gere",
+    "download_help": "Transfira a política e indique-a no ossec.conf do agente. Não tem a verificação do acesso não assistido, que precisa da política de acesso de um dispositivo.",
+    "os": "Sistema",
+    "product": "Produto",
+    "download": "Transferir política",
+    "rollout_only": "Os dispositivos só recebem uma política alterada através da implementação de agentes da ligação enquanto está ativa. Instalar ou assumir o agente num dispositivo coloca a política como está nesse momento."
   }
 }

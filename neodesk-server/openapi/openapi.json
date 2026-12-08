@@ -25514,6 +25514,136 @@
     }
    }
   },
+  "/api/integrations/wazuh/connections/{id}/sca-policy": {
+   "get": {
+    "operationId": "wazuhClientPolicy",
+    "summary": "Download the NeoDesk client's configuration-check policy",
+    "description": "The configuration-check (SCA) policy NeoDesk generates for the NeoDesk client, as YAML, for an agent NeoDesk doesn't manage: put it next to the agent's ossec.conf and name it in an <sca><policies><policy> element (contrib/wazuh/README.md). It checks this installation's ID server, relay and key and, with a minimum client version on the connection, the client's version (on Linux only with format); it has no unattended-access check, which needs a device's access policy. Its checks carry the ids 950000 to 950099.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "os",
+      "in": "query",
+      "required": false,
+      "description": "windows (default) or linux",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "windows",
+        "linux"
+       ]
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "description": "neodesk-desktop (default), neodesk-companion (Windows only) or neodesk-headless",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "neodesk-desktop",
+        "neodesk-companion",
+        "neodesk-headless"
+       ]
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "deb or rpm: the package manager a Linux policy's version check asks; without it a Linux policy has no version check",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "deb",
+        "rpm"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The policy file, named neodesk-client-<8 hex digits>.yml in Content-Disposition",
+      "content": {
+       "application/yaml": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No policy for this system and product, or none of this installation's ID server, relay and key is known (code no_policy); a connection whose organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server, or the server can't open the stored passwords because the key file for integrations could not be loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh sca-policy"
+   }
+  },
   "/api/integrations/wazuh/connections/{id}/pack": {
    "get": {
     "operationId": "wazuhPackStatus",
@@ -131227,6 +131357,10 @@
        }
       ],
       "description": "The linked agent's last upgrade through Wazuh's upgrade module; null for none"
+     },
+     "agents_sync": {
+      "type": "boolean",
+      "description": "Whether the connection's agents sync is on: without it install, manage and upgrade are refused (agents_sync_off)"
      }
     },
     "required": [
@@ -131244,7 +131378,8 @@
      "updated_at",
      "left_in_wazuh",
      "rollout",
-     "upgrade"
+     "upgrade",
+     "agents_sync"
     ]
    },
    "WazuhRolloutStop": {
@@ -133481,6 +133616,21 @@
       "type": "string",
       "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
      },
+     "sca_policy": {
+      "type": "boolean",
+      "description": "The agent job places NeoDesk's configuration-check policy for the NeoDesk client next to the agent (Check the NeoDesk client's settings with Wazuh); off by default"
+     },
+     "client_min_version": {
+      "type": "string",
+      "description": "The client version the policy's version check asks for, X.Y.Z; empty leaves the check out"
+     },
+     "sca_policy_warnings": {
+      "type": "array",
+      "description": "The policy's checks left out because a value of this installation doesn't fit their pattern: id_server_unset, id_server_invalid, relay_invalid, key_unset, key_invalid, min_version_invalid. Empty while the switch is off",
+      "items": {
+       "type": "string"
+      }
+     },
      "audit_file": {
       "type": "boolean",
       "description": "Devices whose Wazuh agent NeoDesk registered through this connection write the device audit file the agent reads (nd-audit-file), unless an access rule sets it; not on macOS or Linux other than NeoDesk Headless yet. Off by default"
@@ -133522,7 +133672,10 @@
      "updated_at",
      "pack_base_rule_id",
      "agent_group",
-     "audit_file"
+     "audit_file",
+     "sca_policy",
+     "client_min_version",
+     "sca_policy_warnings"
     ]
    },
    "WazuhConnectionInput": {
@@ -133622,6 +133775,14 @@
      "agent_group": {
       "type": "string",
       "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
+     },
+     "sca_policy": {
+      "type": "boolean",
+      "description": "The agent job places NeoDesk's configuration-check policy for the NeoDesk client next to the agent (Check the NeoDesk client's settings with Wazuh); off by default"
+     },
+     "client_min_version": {
+      "type": "string",
+      "description": "The client version the policy's version check asks for, X.Y.Z; empty leaves the check out"
      },
      "audit_file": {
       "type": "boolean",

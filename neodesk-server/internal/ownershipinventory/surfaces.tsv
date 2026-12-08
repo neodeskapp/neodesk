@@ -448,6 +448,7 @@ console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries	cons
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/pack	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/sca-policy	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/rollout	console/routes/wazuh/rollout.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/rollout/devices	console/routes/wazuh/rollout.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/rollout/dry-run	console/routes/wazuh/rollout.go	platform

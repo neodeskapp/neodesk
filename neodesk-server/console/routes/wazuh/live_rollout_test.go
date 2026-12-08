@@ -19,7 +19,7 @@ import (
 
 // liveDevices are the devices of the rollout's live steps, by id, with
 // their host names (the console's device lookup answers them).
-var liveDevices = map[string]string{"990000013": "nd-upgrade-01", "990000014": "nd-adopt-01"}
+var liveDevices = map[string]string{"990000013": "nd-upgrade-01", "990000014": "nd-adopt-01", "990000015": "nd-policy-01"}
 
 // liveRollout runs the steps of plan part C4 against the manager of
 // TestLiveAgentInstall, with agents in containers of their own on its
@@ -64,13 +64,9 @@ func (lv *liveRollout) install(device, host, container string, version core.Vers
 	if _, err := lv.db.Exec(ctx, `INSERT INTO peers (id, hostname, ip, os) VALUES (?, ?, '', 'Linux')`, device, host); err != nil {
 		t.Fatal(err)
 	}
-	var res routetest.Answer
-	for deadline := time.Now().Add(time.Minute); ; time.Sleep(3 * time.Second) {
-		res = lv.a.Do("POST", "/api/devices/"+device+"/wazuh/agent", `{"connection_id":"`+lv.conn+`"}`)
-		if res.Status != http.StatusBadGateway || time.Now().After(deadline) {
-			break
-		}
-	}
+	res := installRetrying(t, func() routetest.Answer {
+		return lv.a.Do("POST", "/api/devices/"+device+"/wazuh/agent", `{"connection_id":"`+lv.conn+`"}`)
+	})
 	var out struct {
 		AgentState core.AgentJobView `json:"agent_state"`
 	}
@@ -95,6 +91,24 @@ func (lv *liveRollout) install(device, host, container string, version core.Vers
 		t.Fatal(err)
 	}
 	return agent
+}
+
+// installRetrying asks for an install until it is no answer an admin
+// would try again after: Wazuh failing for a moment (502), or NeoDesk
+// still removing its own earlier registration of the device
+// (registration_pending), for at most a minute. Every answer it tries
+// again after is logged, so a run shows what failed.
+func installRetrying(t *testing.T, do func() routetest.Answer) routetest.Answer {
+	t.Helper()
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(3 * time.Second) {
+		res := do()
+		again := res.Status == http.StatusBadGateway ||
+			(res.Status == http.StatusConflict && strings.Contains(res.Body, `"code":"`+core.CodeRegistrationPending+`"`))
+		if !again || time.Now().After(deadline) {
+			return res
+		}
+		t.Logf("install answered %d, trying again: %s", res.Status, res.Body)
+	}
 }
 
 // sync runs the connection's agent sync, waiting for one in work.
@@ -325,5 +339,97 @@ func (lv *liveRollout) adopt(t *testing.T) {
 	}
 	if got := auditActions(lv.w, "wazuh_agent_manage_"); len(got) != 2 {
 		t.Errorf("audit %q", got)
+	}
+}
+
+// The NeoDesk client's policy as NeoDesk generates it is accepted by a
+// real agent of the manager's version (#995): placed next to ossec.conf
+// and named in a second <sca> element, as the client's job does, the
+// agent lists it with all its checks, and the checks read the files of
+// NeoDesk Headless on Ubuntu. The container is a stand-in without a
+// NeoDesk client: the test writes Headless's install-time file and
+// options file as the client keeps them, and installs an empty package
+// neodesk-headless 1.7.0 for the version check (minimum 1.6.0) to read
+// with dpkg-query.
+func (lv *liveRollout) policy(t *testing.T) {
+	lv.t = t
+	device, container := "990000015", "policy-01"
+	servers := core.ClientServers{IDServer: "desk.example.com", Relay: "relay.example.com:21117", Key: "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="}
+	p, err := core.GeneratePolicy(servers, "1.6.0", core.PolicyTarget{OS: "linux", Product: core.ProductHeadless, Format: "deb"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	agent := lv.install(device, "nd-policy-01", container, lv.version)
+	lv.upSh("server=desk.example.com:21116\nkey="+servers.Key+"\n", "device-file", container, "/etc/neodesk/neodesk-install.txt")
+	lv.upSh("rendezvous_server = 'desk.example.com:21116'\n\n[options]\nrelay-server = 'relay.example.com:21117'\n", "device-file", container,
+		"/root/.config/neodeskdesktop/NeoDesk Desktop2.toml")
+	pkg := exec.Command("docker", "exec", lv.env["WAZUH_PREFIX"]+"-device-"+container, "bash", "-c", `set -e
+		mkdir -p /tmp/nd-pkg/DEBIAN
+		printf '%s\n' 'Package: neodesk-headless' 'Version: 1.7.0' 'Architecture: all' 'Maintainer: test <test@example.invalid>' 'Description: stand-in' > /tmp/nd-pkg/DEBIAN/control
+		dpkg-deb --build /tmp/nd-pkg /tmp/nd-pkg.deb >/dev/null && dpkg -i /tmp/nd-pkg.deb >/dev/null`)
+	if out, err := pkg.CombinedOutput(); err != nil {
+		t.Fatalf("the stand-in package: %v\n%s", err, out)
+	}
+	lv.upSh(p.Content, "device-agent-policy", container, p.Name)
+
+	// The agent's first scan of the policy reaches the manager within a
+	// few minutes of the restart
+	type summary struct {
+		PolicyID string `json:"policy_id"`
+		Total    int    `json:"total_checks"`
+		Pass     int    `json:"pass"`
+		Fail     int    `json:"fail"`
+		Invalid  int    `json:"invalid"`
+	}
+	var listed struct {
+		Data struct {
+			Items []summary `json:"affected_items"`
+		} `json:"data"`
+	}
+	type check struct {
+		ID     int    `json:"id"`
+		Result string `json:"result"`
+		Reason string `json:"reason"`
+	}
+	var checks struct {
+		Data struct {
+			Items []check `json:"affected_items"`
+		} `json:"data"`
+	}
+	// Wazuh 4.10.5 lists the summary before the checks' rows: both are
+	// read until the checks are all there
+	var got *summary
+	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(10 * time.Second) {
+		got = nil
+		_ = json.Unmarshal(lv.wz.api("GET", "/sca/"+agent, nil), &listed)
+		for i, s := range listed.Data.Items {
+			if s.PolicyID == core.SCAPolicyID && s.Pass+s.Fail+s.Invalid == s.Total && s.Total > 0 {
+				got = &listed.Data.Items[i]
+			}
+		}
+		checks.Data.Items = nil
+		if got != nil {
+			_ = json.Unmarshal(lv.wz.api("GET", "/sca/"+agent+"/checks/"+core.SCAPolicyID+"?limit=100", nil), &checks)
+			if len(checks.Data.Items) == got.Total {
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the agent doesn't list the policy with its checks: %+v, %d checks", listed.Data.Items, len(checks.Data.Items))
+		}
+	}
+	results := map[int]string{}
+	for _, c := range checks.Data.Items {
+		results[c.ID] = c.Result
+		t.Logf("Wazuh %s: check %d %s %s", lv.version, c.ID, c.Result, c.Reason)
+	}
+	want := map[int]string{950001: "passed", 950002: "passed", 950003: "passed", 950005: "passed"}
+	for id, result := range want {
+		if results[id] != result {
+			t.Errorf("check %d: %q, want %s", id, results[id], result)
+		}
+	}
+	if got.Total != len(want) || got.Invalid != 0 || len(results) != len(want) {
+		t.Errorf("the agent lists %+v with %d checks", *got, len(results))
 	}
 }

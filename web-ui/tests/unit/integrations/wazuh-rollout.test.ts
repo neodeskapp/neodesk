@@ -32,6 +32,7 @@ function job(over: Partial<AgentJobState> = {}): AgentJobState {
 		updated_at: 0,
 		rollout: null,
 		upgrade: null,
+		agents_sync: true,
 		...over
 	};
 }
@@ -93,6 +94,25 @@ describe('the actions on a device agent', () => {
 			key: 'wazuh_rollout.code_wazuh_unreadable'
 		});
 		expect(words.code_wazuh_unreadable).toBeTruthy();
+		// A job the rollout queued for a running agent whose client policy
+		// differs says so
+		expect(
+			agentReason(
+				job({
+					state: 'installing',
+					rollout: {
+						state: 'installing',
+						reason: 'policy',
+						wait: '',
+						attempts: 0,
+						next_try_at: 0,
+						updated_at: 0
+					}
+				})
+			)
+		).toEqual({ key: 'wazuh_rollout.code_policy' });
+		expect(words.code_policy).toBeTruthy();
+		expect(words.job_manage).toBeTruthy();
 		expect(agentReason(job({ state: 'installing' }))).toBeNull();
 		expect(agentReason(job({ state: 'connected' }))).toBeNull();
 	});

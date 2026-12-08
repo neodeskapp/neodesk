@@ -3959,7 +3959,7 @@
      "help": "the manager's agent port, 1514 when left out"
     }
    ],
-   "description": "The device needs a NeoDesk client that lists wazuh_agent_v1, runs on Linux with full rights (NeoDesk Headless) and takes fleet tasks. The task waits a day for the device; devices wazuh shows its state under agent_states.",
+   "description": "The device needs a NeoDesk client that lists wazuh_agent_v1, runs on Linux or Windows with full rights and takes fleet tasks, and the connection's agents sync must be on (agents_sync_off otherwise). With the connection's sca_policy on, the task carries NeoDesk's policy for the NeoDesk client. The task waits a day for the device; devices wazuh shows its state under agent_states.",
    "permission": "device.security_view and org.manage_devices",
    "examples": [
     "neodesk devices wazuh-install 123456789 --connection wzc_0f6c…"
@@ -12862,7 +12862,7 @@
    "examples": [
     "neodesk wazuh create -f name=Wazuh -f api_url=https://wazuh.example.com:55000 -f indexer_url=https://wazuh.example.com:9200 -f ca_certs=\"$(cat root-ca.pem)\""
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) sync (agents, alerts, vulnerabilities, sca, inventory) agent_group (a Wazuh group: the agent sync reads only its agents; for an organization's connection on a shared manager) and audit_file (true: devices whose agent NeoDesk installed write the device audit file; off by default). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) sync (agents, alerts, vulnerabilities, sca, inventory) agent_group (a Wazuh group: the agent sync reads only its agents; for an organization's connection on a shared manager), audit_file (true: devices whose agent NeoDesk installed write the device audit file; off by default), sca_policy (true: the agent job places NeoDesk's policy for the NeoDesk client) and client_min_version (X.Y.Z: the policy's version check; empty for none). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
    "permission": "server.config"
   },
   {
@@ -12890,7 +12890,7 @@
    "examples": [
     "neodesk wazuh update <id> -F min_level=10"
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30), pack_base_rule_id (the rule id the content pack starts at, 117000; 100000 to 119001), sync (agents, alerts, vulnerabilities, sca, inventory) agent_group (a Wazuh group: the agent sync reads only its agents; for an organization's connection on a shared manager) and audit_file (true: devices whose agent NeoDesk installed write the device audit file; off by default). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30), pack_base_rule_id (the rule id the content pack starts at, 117000; 100000 to 119001), sync (agents, alerts, vulnerabilities, sca, inventory) agent_group (a Wazuh group: the agent sync reads only its agents; for an organization's connection on a shared manager), audit_file (true: devices whose agent NeoDesk installed write the device audit file; off by default), sca_policy (true: the agent job places NeoDesk's policy for the NeoDesk client) and client_min_version (X.Y.Z: the policy's version check; empty for none). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
    "permission": "server.config"
   },
   {
@@ -13087,6 +13087,42 @@
     }
    ],
    "description": "Schedules a heartbeat and returns the pending state. Run wazuh events-show to read the result in last_loopback. Writes wazuh_events_tested to the audit log.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh sca-policy",
+   "summary": "Print the NeoDesk client's configuration-check policy of a connection, for a Wazuh agent NeoDesk doesn't manage.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/sca-policy",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "os",
+     "in": "query",
+     "type": "string",
+     "help": "windows (default) or linux"
+    },
+    {
+     "name": "product",
+     "in": "query",
+     "type": "string",
+     "help": "neodesk-desktop (default), neodesk-companion (Windows only) or neodesk-headless"
+    },
+    {
+     "name": "format",
+     "in": "query",
+     "type": "string",
+     "help": "deb or rpm: the package manager of a Linux policy's version check (none without it)"
+    }
+   ],
+   "description": "The YAML file the agent job places when the connection's sca_policy is on, without the unattended-access check (it needs a device's access policy). Save it with --output next to the agent's ossec.conf and name it in an <sca><policies><policy> element (contrib/wazuh/README.md).",
+   "examples": [
+    "neodesk wazuh sca-policy wzc_0f6c… --os linux --product neodesk-headless --format deb"
+   ],
    "permission": "server.config"
   },
   {

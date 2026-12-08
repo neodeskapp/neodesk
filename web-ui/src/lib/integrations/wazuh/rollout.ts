@@ -44,6 +44,9 @@ export function agentReason(s: AgentJobState): { key: string } | null {
 	if (s.rollout?.state === 'not_in_scope' && s.rollout.reason)
 		return { key: `wazuh_rollout.reason_${s.rollout.reason}` };
 	if (s.state === 'failed' && s.code) return { key: codeKey(s.code) };
+	// A job the rollout queued for an agent that runs: its NeoDesk client
+	// policy is not the one it should have
+	if (s.state === 'installing' && s.rollout?.reason === 'policy') return { key: 'wazuh_rollout.code_policy' };
 	// An open job that waits, e.g. for Wazuh to check a manage answer
 	if (s.state === 'installing' && s.code) return { key: codeKey(s.code) };
 	return null;

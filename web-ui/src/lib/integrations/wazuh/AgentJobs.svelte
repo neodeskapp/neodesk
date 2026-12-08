@@ -14,6 +14,8 @@
 	import Button from '#lib/ui/Button.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import Notice from '#lib/ui/Notice.svelte';
+	import { link } from '#lib/nav.ts';
+	import { needsAgentsSync } from './client-policy.ts';
 	import { agentActions as actions, agentReason, waitReason } from './rollout.ts';
 
 	let { id, states, onchange }: { id: string; states: AgentJobState[]; onchange: () => void } = $props();
@@ -21,6 +23,9 @@
 	let busy = $state('');
 	let error = $state('');
 	const allowed = $derived(can('org.manage_devices'));
+	// The connection's page, at its agents sync switch
+	const syncHref = (s: AgentJobState) =>
+		link(`/settings?tab=integrations&wazuhConnection=${encodeURIComponent(s.connection_id)}#wazuh-agents`);
 
 	function reason(s: AgentJobState): string {
 		const why = agentReason(s);
@@ -85,13 +90,19 @@
 		{:else if s.rollout?.next_try_at}
 			<p class="note">{t('wazuh_rollout.next_try', { time: formatDateTime(s.rollout.next_try_at) })}</p>
 		{/if}
+		{#if allowed && actions(s).some((action) => needsAgentsSync(s, action))}
+			<p class="note">
+				{t('wazuh_rollout.needs_agents_sync')}
+				{#if can('server.config')}<a href={syncHref(s)}>{t('wazuh_rollout.agents_sync_link')}</a>{/if}
+			</p>
+		{/if}
 		{#if allowed && actions(s).length}
 			<div class="buttons">
 				{#each actions(s) as action (action)}
 					<Button
 						size="sm"
 						variant={action === 'remove' ? 'danger' : undefined}
-						disabled={!!busy}
+						disabled={!!busy || needsAgentsSync(s, action)}
 						busy={busy === `${s.connection_id}:${action}`}
 						onclick={() => act(s, action)}>{t(`wazuh_rollout.action_${action}`)}</Button
 					>

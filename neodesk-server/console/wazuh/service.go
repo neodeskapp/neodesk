@@ -58,6 +58,9 @@ type Options struct {
 	// Fields keeps the device fields a connection keeps (fields.go); nil:
 	// connections keep none.
 	Fields *devicefields.Service
+	// ClientServers are this installation's servers as clients get them,
+	// for the NeoDesk client's policy (sca_policy.go); nil: none known.
+	ClientServers func(ctx context.Context) ClientServers
 }
 
 // Service keeps the connections and makes their clients.
@@ -107,11 +110,20 @@ type Service struct {
 	stateCache        stateListCache
 	// raiser decides on imported alerts (SetAlertRaiser)
 	raiser AlertRaiser
+	// readBackWait replaces the wait between reads of a new registration
+	// (tests)
+	readBackWait func(time.Duration)
+	// beforeAgentInsert runs in storeAgentRow just before its insert:
+	// tests store the row there as a sync would
+	beforeAgentInsert func(ctx context.Context, q store.Querier, a *AgentRow)
+	// servers are this installation's servers as last read (sca_policy.go)
+	servers serversCache
 	// packages are the agent packages read of each version
 	// (agent_packages.go); fetchPackageFile replaces the download of
-	// Wazuh's files in tests.
+	// Wazuh's files in tests, packageSize the read of a package's size.
 	packages         packageCache
 	fetchPackageFile func(ctx context.Context, url string, max int64) ([]byte, error)
+	packageSize      func(ctx context.Context, url string) (int64, error)
 	// fleet queues the wazuh_agent tasks (SetAgentFleet); nil: none
 	fleet AgentFleet
 	// syncAfterAnswer replaces the sync a device's answer starts, and
@@ -344,7 +356,12 @@ type Input struct {
 	// AuditFile has the devices whose agent NeoDesk registered through the
 	// connection write the device audit file.
 	AuditFile *bool `json:"audit_file"`
-	Sync      *struct {
+	// SCAPolicy has the agent job place NeoDesk's configuration-check
+	// policy for the NeoDesk client; ClientMinVersion is the version its
+	// check asks for (X.Y.Z, "" for none).
+	SCAPolicy        *bool   `json:"sca_policy"`
+	ClientMinVersion *string `json:"client_min_version"`
+	Sync             *struct {
 		Agents          *bool `json:"agents"`
 		Alerts          *bool `json:"alerts"`
 		Vulnerabilities *bool `json:"vulnerabilities"`
@@ -355,25 +372,31 @@ type Input struct {
 
 // View is a connection as the routes answer it: the passwords masked.
 type View struct {
-	ID              string       `json:"id"`
-	Scope           string       `json:"scope"`
-	OrgID           string       `json:"org_id"`
-	Name            string       `json:"name"`
-	Enabled         bool         `json:"enabled"`
-	APIURL          string       `json:"api_url"`
-	APIUser         string       `json:"api_user"`
-	APIPassword     string       `json:"api_password"`
-	IndexerURL      string       `json:"indexer_url"`
-	IndexerUser     string       `json:"indexer_user"`
-	IndexerPassword string       `json:"indexer_password"`
-	CACerts         string       `json:"ca_certs"`
-	DashboardURL    string       `json:"dashboard_url"`
-	MinLevel        int          `json:"min_level"`
-	AgentGroup      string       `json:"agent_group"`
-	AuditFile       bool         `json:"audit_file"`
-	Sync            SyncSwitches `json:"sync"`
-	Budget          int          `json:"request_budget_count"`
-	PackBase        int          `json:"pack_base_rule_id"`
+	ID              string `json:"id"`
+	Scope           string `json:"scope"`
+	OrgID           string `json:"org_id"`
+	Name            string `json:"name"`
+	Enabled         bool   `json:"enabled"`
+	APIURL          string `json:"api_url"`
+	APIUser         string `json:"api_user"`
+	APIPassword     string `json:"api_password"`
+	IndexerURL      string `json:"indexer_url"`
+	IndexerUser     string `json:"indexer_user"`
+	IndexerPassword string `json:"indexer_password"`
+	CACerts         string `json:"ca_certs"`
+	DashboardURL    string `json:"dashboard_url"`
+	MinLevel        int    `json:"min_level"`
+	AgentGroup      string `json:"agent_group"`
+	AuditFile       bool   `json:"audit_file"`
+	SCAPolicy       bool   `json:"sca_policy"`
+	// ClientMinVersion is the client version the policy asks for, "" none;
+	// SCAPolicyWarnings name the policy's checks left out because a value
+	// of this installation doesn't fit their pattern
+	ClientMinVersion  string       `json:"client_min_version"`
+	SCAPolicyWarnings []string     `json:"sca_policy_warnings"`
+	Sync              SyncSwitches `json:"sync"`
+	Budget            int          `json:"request_budget_count"`
+	PackBase          int          `json:"pack_base_rule_id"`
 	// Version and ClusterName are what the last test found; "" before.
 	Version     string `json:"version"`
 	ClusterName string `json:"cluster_name"`
@@ -400,7 +423,8 @@ func (s *Service) ViewOf(ctx context.Context, c *Connection) View {
 		ID: c.ID, Scope: c.Scope, OrgID: c.OrgID, Name: c.Name, Enabled: c.Enabled, APIURL: c.APIURL, APIUser: c.APIUser,
 		APIPassword: integrations.Masked(c.APIPasswordSealed), IndexerURL: c.IndexerURL, IndexerUser: c.IndexerUser,
 		IndexerPassword: integrations.Masked(c.IndexerPasswordSealed), CACerts: c.CACerts, DashboardURL: c.DashboardURL,
-		MinLevel: c.MinLevel, AgentGroup: c.AgentGroup, AuditFile: c.AuditFile, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
+		MinLevel: c.MinLevel, AgentGroup: c.AgentGroup, AuditFile: c.AuditFile, SCAPolicy: c.SCAPolicy, ClientMinVersion: c.ClientMinVersion,
+		SCAPolicyWarnings: s.policyWarnings(ctx, c), Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
 		DetectedAt: httpx.MilliTime(c.DetectedMS), LastTestAt: httpx.MilliTime(c.LastTestMS), LastTestOK: c.LastTestOK,
 		SetupObjects: c.Owned, SetupRunning: c.ClaimToken != "" && c.ClaimUntilMS > s.o.Now().UnixMilli(),
 		Orphaned:  s.orgMissing(ctx, c),
@@ -622,6 +646,17 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 		}
 	}
 	flag("audit_file", &c.AuditFile, in.AuditFile)
+	flag("sca_policy", &c.SCAPolicy, in.SCAPolicy)
+	if in.ClientMinVersion != nil {
+		v := strings.TrimSpace(*in.ClientMinVersion)
+		if !ValidMinVersion(v) {
+			return nil, invalid("client_min_version", "The minimum client version is three numbers, such as 1.6.0, or empty.")
+		}
+		if v != c.ClientMinVersion {
+			c.ClientMinVersion = v
+			changed = append(changed, "client_min_version")
+		}
+	}
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
 		flag("sync.alerts", &c.Sync.Alerts, in.Sync.Alerts)
@@ -695,8 +730,9 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection,
 	if err := insertConnection(ctx, s.o.DB, c); err != nil {
 		return nil, err
 	}
-	if c.AgentGroup != "" || c.AuditFile {
-		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ?, audit_file = ? WHERE id = ?`, c.AgentGroup, boolInt(c.AuditFile), c.ID); err != nil {
+	if c.AgentGroup != "" || c.AuditFile || c.SCAPolicy || c.ClientMinVersion != "" {
+		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ?, audit_file = ?, sca_policy = ?, client_min_version = ? WHERE id = ?`,
+			c.AgentGroup, boolInt(c.AuditFile), boolInt(c.SCAPolicy), c.ClientMinVersion, c.ID); err != nil {
 			return nil, err
 		}
 	}
@@ -753,6 +789,14 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		if off || repoint {
 			if err := s.clearFields(ctx, tx, c.ID); err != nil {
 				return fmt.Errorf("wazuh: the kept device fields can't be cleared: %w", err)
+			}
+		}
+		// The client policy switched on or off, or another minimum version:
+		// every device may need a job, so a running rollout's stop judges
+		// anew from now, like a change of its version (W86, W93)
+		if contains(changed, "sca_policy") || contains(changed, "client_min_version") {
+			if _, err := tx.Exec(ctx, `UPDATE wazuh_rollouts SET started_ms = ? WHERE connection_id = ? AND state = ?`, now, c.ID, RolloutRunning); err != nil {
+				return err
 			}
 		}
 		var reset []string

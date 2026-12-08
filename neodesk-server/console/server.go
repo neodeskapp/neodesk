@@ -748,6 +748,16 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: getenv("WAZUH_FILE_GID"), FileLease: lease(kit.LeaseWazuhFile), SyncLease: lease(kit.LeaseWazuhSync),
 		RolloutLease: lease(kit.LeaseWazuhRollout),
 		Fields:       s.deps.DeviceFields,
+		// The servers the NeoDesk client's policy checks: what clients are
+		// given without a request's host; none when only the default
+		// "localhost" is left
+		ClientServers: func(ctx context.Context) wazuh.ClientServers {
+			ep := s.deps.ServerInfo.ResolveRustDeskEndpoints(nil, "")
+			if ep.Sources.Host == serverinfo.SourceDefault {
+				return wazuh.ClientServers{Key: string(s.deps.ServerInfo.ResolvePublicKey(ctx))}
+			}
+			return wazuh.ClientServers{IDServer: ep.Host, Relay: ep.Relay, Key: string(s.deps.ServerInfo.ResolvePublicKey(ctx))}
+		},
 		Audit: func(ctx context.Context, action, details string) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")

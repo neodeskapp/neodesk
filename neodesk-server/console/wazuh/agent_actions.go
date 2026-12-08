@@ -125,6 +125,9 @@ type ActionRequest struct {
 	PublicURL string
 	// Wave is the rollout run that asks (0: a person)
 	Wave int64
+	// policy: a rollout's manage of an agent NeoDesk manages as an
+	// adoption already, to place the policy it should have
+	policy bool
 }
 
 // RemoveAgent has the device uninstall the agent NeoDesk manages; Wazuh's
@@ -150,6 +153,8 @@ type actionJob struct {
 	Packages   []AgentPackage    `json:"packages,omitempty"`
 	Labels     map[string]string `json:"labels,omitempty"`
 	AuditFile  *bool             `json:"audit_file,omitempty"`
+	// SCAPolicy is the NeoDesk client's policy manage places
+	SCAPolicy *ClientPolicy `json:"sca_policy,omitempty"`
 }
 
 // queueAction checks the device and its agent for the action, reserves
@@ -164,6 +169,10 @@ func (s *Service) queueAction(ctx context.Context, req ActionRequest, action str
 	}
 	if !c.Enabled {
 		return nil, ErrConnectionOff
+	}
+	// A removal works without the sync: it only takes the agent away
+	if action != ActionRemove && !c.Sync.Agents {
+		return nil, ErrAgentsSyncOff
 	}
 	d, err := s.visibleDevice(ctx, c, req.DeviceID)
 	if err != nil {
@@ -195,7 +204,7 @@ func (s *Service) queueAction(ctx context.Context, req ActionRequest, action str
 		if len(linked) != 1 || !linkFits(c, map[string]device{d.ID: d}, linked[0]) {
 			return nil, ErrNoLinkedAgent
 		}
-		if _, err := s.managedAgent(ctx, c, d); err == nil {
+		if _, err := s.managedAgent(ctx, c, d); err == nil && !req.policy {
 			return nil, ErrAgentManagedAlready
 		}
 		a = linked[0]
@@ -268,6 +277,7 @@ func (s *Service) queueAction(ctx context.Context, req ActionRequest, action str
 			if d.OrgID != "" {
 				job.Labels["neodesk.org"] = labelValue(d.OrgID)
 			}
+			job.SCAPolicy = s.devicePolicy(ctx, c, d.ID, d.OrgID, osText)
 		}
 	}
 	raw, err := json.Marshal(job)

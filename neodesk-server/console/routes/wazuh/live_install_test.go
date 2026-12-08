@@ -80,14 +80,10 @@ func TestLiveAgentInstall(t *testing.T) {
 	})
 
 	// Right after the setup Wazuh can answer with the old permissions for
-	// a moment (seen in CI): try for at most a minute
-	var res routetest.Answer
-	for deadline := time.Now().Add(time.Minute); ; time.Sleep(3 * time.Second) {
-		res = a.Do("POST", "/api/devices/"+device+"/wazuh/agent", `{"connection_id":"`+made.ID+`","manager_address":"wazuh.example.lan"}`)
-		if res.Status != http.StatusBadGateway || time.Now().After(deadline) {
-			break
-		}
-	}
+	// a moment (seen in CI): try for at most a minute, as an admin would
+	res := installRetrying(t, func() routetest.Answer {
+		return a.Do("POST", "/api/devices/"+device+"/wazuh/agent", `{"connection_id":"`+made.ID+`","manager_address":"wazuh.example.lan"}`)
+	})
 	var out struct {
 		AgentState core.AgentJobView `json:"agent_state"`
 	}
@@ -303,4 +299,5 @@ func TestLiveAgentInstall(t *testing.T) {
 	t.Run("upgrade", lv.upgrade)
 	t.Run("remove", lv.remove)
 	t.Run("adopt", lv.adopt)
+	t.Run("policy", lv.policy)
 }

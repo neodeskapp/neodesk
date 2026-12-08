@@ -142,7 +142,7 @@ func TestRolloutRoutes(t *testing.T) {
 	var other view
 	data(t, admin.Do("POST", base, `{"name":"Other","api_url":"https://wazuh.example.org:55000"}`), &other)
 	if res := admin.Do("PATCH", base+"/"+other.ID+"/rollout", `{"enabled":true}`); res.Status != http.StatusConflict ||
-		!strings.Contains(res.Body, `"sync_off"`) {
+		!strings.Contains(res.Body, `"agents_sync_off"`) {
 		t.Errorf("without the sync: %d %s", res.Status, res.Body)
 	}
 }

@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { ApiError, api, TimeMsOr0, wrapped, type RequestOptions } from './client.ts';
+import { ApiError, api, clientMessages, TimeMsOr0, wrapped, type RequestOptions } from './client.ts';
 import { Delivery } from './forwarding.ts';
 import { deviceAlerts } from './wazuh-alerts.ts';
 import { deviceState, stateSyncs } from './wazuh-state.ts';
@@ -138,6 +138,9 @@ const connection = v.object({
 	agent_group: text,
 	// Devices whose agent NeoDesk installed write the device audit file
 	audit_file: v.optional(flag, false),
+	sca_policy: v.optional(flag, false),
+	client_min_version: v.optional(text, ''),
+	sca_policy_warnings: v.optional(texts, []),
 	api_url: text,
 	api_user: text,
 	api_password: v.pipe(
@@ -263,6 +266,8 @@ export type ConnectionInput = Partial<
 			| 'name'
 			| 'agent_group'
 			| 'audit_file'
+			| 'sca_policy'
+			| 'client_min_version'
 			| 'scope'
 			| 'org_id'
 			| 'api_url'
@@ -400,7 +405,8 @@ const agentJobState = v.object({
 	requested_at: TimeMsOr0,
 	updated_at: TimeMsOr0,
 	rollout: v.optional(v.nullable(deviceRollout), null),
-	upgrade: v.optional(v.nullable(agentUpgrade), null)
+	upgrade: v.optional(v.nullable(agentUpgrade), null),
+	agents_sync: v.optional(flag, true)
 });
 export type AgentJobState = v.InferOutput<typeof agentJobState>;
 const deviceAgents = v.object({
@@ -637,4 +643,47 @@ export function setKeptFields(id: string, add: string[], release: string[], expe
 		method: 'POST',
 		body: { keys: add, release_keys: release, expected_keys: expected }
 	});
+}
+
+/** The systems and products the NeoDesk client's policy is made for */
+export const policySystems = ['windows', 'linux'] as const;
+export const policyProducts = ['neodesk-desktop', 'neodesk-companion', 'neodesk-headless'] as const;
+export type PolicySystem = (typeof policySystems)[number];
+export type PolicyProduct = (typeof policyProducts)[number];
+
+/**
+ * The NeoDesk client's configuration-check policy of a connection for an
+ * agent NeoDesk doesn't manage, as a file: its name from
+ * Content-Disposition. Errors arrive as JSON.
+ */
+export async function downloadClientPolicy(
+	id: string,
+	os: PolicySystem,
+	product: PolicyProduct
+): Promise<{ blob: Blob; filename: string }> {
+	const query = new URLSearchParams({ os, product });
+	let res: Response;
+	try {
+		res = await fetch(`${connectionPath(id)}/sca-policy?${query}`, { credentials: 'same-origin' });
+	} catch {
+		throw new ApiError(clientMessages.network, 0);
+	}
+	if (!res.ok) {
+		let body: unknown = null;
+		try {
+			body = await res.json();
+		} catch {
+			/* not JSON */
+		}
+		const message =
+			res.status === 403
+				? clientMessages.permission
+				: body && typeof body === 'object' && typeof (body as { error?: unknown }).error === 'string'
+					? (body as { error: string }).error
+					: clientMessages.failed.replace('{status}', String(res.status));
+		throw new ApiError(message, res.status);
+	}
+	const blob = await res.blob();
+	const match = (res.headers.get('Content-Disposition') ?? '').match(/filename="?([^";]+)"?/i);
+	return { blob, filename: match?.[1] || 'neodesk-client.yml' };
 }

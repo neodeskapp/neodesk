@@ -188,8 +188,8 @@ func (h *handlers) rolloutRefused(w http.ResponseWriter, r *http.Request, err er
 		return false
 	case errors.Is(err, core.ErrRolloutNotStopped):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_rollout_not_stopped", nil), "not_stopped")
-	case errors.Is(err, core.ErrRolloutSyncOff):
-		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_rollout_sync_off", nil), "sync_off")
+	case errors.Is(err, core.ErrAgentsSyncOff):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agents_sync_off", nil), core.CodeAgentsSyncOff)
 	case errors.Is(err, core.ErrGroupMissing):
 		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_rollout_group_missing", kit.Vars("group", core.MissingGroup(err))), "invalid_groups")
 	default:

@@ -17,6 +17,7 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import States from '#lib/ui/States.svelte';
 	import AgentsSection from './AgentsSection.svelte';
+	import ClientPolicySection from './ClientPolicySection.svelte';
 	import AlertImportSection from './AlertImportSection.svelte';
 	import EventsSection from './EventsSection.svelte';
 	import PackSection from './PackSection.svelte';
@@ -237,6 +238,13 @@
 			<States kind="loading" />
 		{/if}
 		<AgentsSection
+			{connection}
+			onchange={() => {
+				onchange();
+				void loadConnection(false);
+			}}
+		/>
+		<ClientPolicySection
 			{connection}
 			onchange={() => {
 				onchange();

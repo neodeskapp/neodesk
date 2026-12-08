@@ -11851,7 +11851,7 @@
     "wazuh_pack_in_work": "Een run van het inhoudspakket werkt aan deze verbinding of moet nog eerdere bestanden terugzetten. Wacht tot die klaar is.",
     "wazuh_connection_off": "Deze Wazuh-verbinding staat uit. Zet hem eerst aan.",
     "wazuh_agent_os_unsupported": "NeoDesk heeft geen pakket van de Wazuh-agent voor het systeem van dit apparaat.",
-    "wazuh_agent_client_too_old": "De NeoDesk-app op dit apparaat kan de Wazuh-agent niet installeren. Voorlopig installeert NeoDesk hem alleen op Linux, met een actuele app die met volledige rechten draait.",
+    "wazuh_agent_client_too_old": "De NeoDesk-app op dit apparaat kan de Wazuh-agent niet installeren. NeoDesk installeert hem op Linux en Windows, met een actuele app die met volledige rechten draait.",
     "wazuh_agent_not_managed": "Op dit apparaat staat een Wazuh-agent die NeoDesk niet heeft geïnstalleerd. NeoDesk laat hem met rust, tenzij je vraagt die agent te beheren.",
     "wazuh_agent_install_busy": "Een installatie van de Wazuh-agent op dit apparaat wacht nog of loopt nog. Probeer het opnieuw als die klaar is.",
     "wazuh_manager_address_invalid": "Het adres van de manager moet een hostnaam of een IP-adres zijn, en de poort een getal van 1 tot 65535.",
@@ -11880,7 +11880,6 @@
     "neopbx_forbidden_people": "Voor het opzoeken van personen is ook de machtiging nodig om accounts te zien.",
     "neopbx_token_not_full": "Bellen via NeoPBX kan alleen in de webapp of met een API-token met volledige toegang.",
     "wazuh_rollout_not_stopped": "De uitrol is niet gestopt.",
-    "wazuh_rollout_sync_off": "Een uitrol heeft de synchronisatie van agents van de verbinding nodig. Zet die eerst aan.",
     "wazuh_rollout_group_missing": "Wazuh heeft geen agentgroep met de naam {group}.",
     "wazuh_agent_not_managed_here": "Dit apparaat heeft via deze verbinding geen Wazuh-agent die NeoDesk beheert.",
     "wazuh_agent_not_connected": "De Wazuh-agent is niet verbonden. Wazuh upgradet alleen verbonden agents.",
@@ -11888,7 +11887,10 @@
     "wazuh_agent_upgrade_busy": "Wazuh is deze agent nog aan het upgraden.",
     "wazuh_agent_managed_already": "NeoDesk beheert deze Wazuh-agent al.",
     "wazuh_agent_none_linked": "Er is geen Wazuh-agent van deze verbinding aan het apparaat gekoppeld. Koppel eerst de agent.",
-    "wazuh_agent_not_reported": "Het apparaat meldt de gekoppelde Wazuh-agent niet als geïnstalleerd. Wacht op de volgende melding en probeer het dan opnieuw."
+    "wazuh_agent_not_reported": "Het apparaat meldt de gekoppelde Wazuh-agent niet als geïnstalleerd. Wacht op de volgende melding en probeer het dan opnieuw.",
+    "wazuh_agents_sync_off": "Wazuh-agents installeren, overnemen en bijwerken heeft de synchronisatie van agents van de verbinding nodig. Zet die eerst aan.",
+    "wazuh_sca_policy_none": "NeoDesk heeft geen clientbeleid voor dit systeem en product, of de ID-server en sleutel van deze installatie zijn niet bekend.",
+    "wazuh_agent_registration_pending": "NeoDesk is zijn eerdere registratie van dit apparaat in Wazuh nog aan het verwijderen. Probeer het over een minuut opnieuw; blijft dit zo, verwijder dan in Wazuh de agent met de naam van dit apparaat."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12715,7 +12717,7 @@
     "rollout_stopped": "Gestopt. NeoDesk installeert niets tot je de uitrol hervat.",
     "last_run": "Laatste ronde: {time}",
     "error_connection_off": "De laatste ronde deed niets: de verbinding staat uit.",
-    "error_sync_off": "De laatste ronde deed niets: de synchronisatie van agents van de verbinding staat uit.",
+    "error_agents_sync_off": "De laatste ronde deed niets: de synchronisatie van agents van de verbinding staat uit.",
     "error_no_fleet": "De laatste ronde deed niets: deze server kan geen taken naar apparaten sturen.",
     "error_wazuh_failed": "De laatste ronde deed niets: Wazuh was niet bereikbaar.",
     "error_version_above_manager": "De laatste ronde deed niets: de versie is nieuwer dan die van de manager.",
@@ -12827,6 +12829,32 @@
     "plan_stopped": "De uitrol is gestopt: dit zou een run doen zodra je hem hervat.",
     "plan_off": "De uitrol staat uit: dit zou een run doen zodra je hem inschakelt.",
     "read_only": "Voor het wijzigen van de uitrol zijn de rechten server.config en org.manage_devices nodig.",
-    "code_wazuh_unreadable": "Wazuh kon niet worden gelezen om de sleutel van de agent te controleren. NeoDesk probeert het opnieuw."
+    "code_wazuh_unreadable": "Wazuh kon niet worden gelezen om de sleutel van de agent te controleren. NeoDesk probeert het opnieuw.",
+    "needs_agents_sync": "De agent installeren, overnemen en bijwerken heeft de synchronisatie van agents van de verbinding nodig.",
+    "agents_sync_link": "Synchronisatie van agents aanzetten",
+    "code_policy": "Het apparaat heeft een ander beleid voor de NeoDesk-client dan het zou moeten hebben.",
+    "job_manage": "het deel van NeoDesk in de configuratie van de agent bijwerken",
+    "code_registration_pending": "NeoDesk was zijn eerdere registratie van het apparaat in Wazuh nog aan het verwijderen; de volgende ronde probeert het opnieuw."
+  },
+  "wazuh_policy": {
+    "title": "Controle van de NeoDesk-client",
+    "switch": "Instellingen van de NeoDesk-client met Wazuh controleren",
+    "switch_help": "De agenttaak zet op Linux- en Windows-apparaten een beleid voor configuratiecontroles naast de agent. Wazuh controleert dan of NeoDesk op het apparaat de ID-server, relay en sleutel van deze installatie gebruikt, niemand binnenlaat met een vast wachtwoord waar het toegangsbeleid van het apparaat onbeheerde toegang uitzet, en niet ouder is dan de minimumversie. De resultaten staan in de configuratiecontroles van het apparaat.",
+    "min_version": "Minimale clientversie",
+    "min_version_help": "Drie getallen, zoals 1.6.0. Leeg: geen versiecontrole.",
+    "left_out": "Controles die uit het beleid zijn weggelaten",
+    "warn_id_server_unset": "ID-server: voor deze installatie is geen openbare ID-server ingesteld.",
+    "warn_id_server_invalid": "ID-server: de openbare ID-server is geen hostnaam en geen IPv4-adres.",
+    "warn_relay_invalid": "Relay: de openbare relay is geen hostnaam en geen IPv4-adres.",
+    "warn_key_unset": "Sleutel: de openbare sleutel van deze installatie kan niet worden gelezen.",
+    "warn_key_invalid": "Sleutel: de openbare sleutel is geen sleutel die clients aannemen.",
+    "warn_min_version_invalid": "Versie: de minimumversie bestaat niet uit drie getallen.",
+    "warn_other": "Een controle is weggelaten omdat een van de waarden van deze installatie er niet bij past.",
+    "download_title": "Beleid voor agents die NeoDesk niet beheert",
+    "download_help": "Download het beleid en noem het in de ossec.conf van de agent. Het heeft geen controle van onbeheerde toegang, die het toegangsbeleid van een apparaat nodig heeft.",
+    "os": "Systeem",
+    "product": "Product",
+    "download": "Beleid downloaden",
+    "rollout_only": "Apparaten krijgen een gewijzigd beleid alleen via de uitrol van agents van de verbinding, zolang die aanstaat. De agent op één apparaat installeren of overnemen zet het beleid neer zoals het op dat moment is."
   }
 }

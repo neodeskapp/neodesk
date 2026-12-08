@@ -62,6 +62,12 @@ type rolloutFacts struct {
 	Upgrade *upgradeRow
 	// Adopted: NeoDesk manages the linked agent as an adoption
 	Adopted bool
+	// WantPolicy is the name of the NeoDesk client's policy the device
+	// should have, "" for none (sca_policy.go); PolicyKnown is false in a
+	// run that can't read this installation's servers, which judges no
+	// policy
+	WantPolicy  string
+	PolicyKnown bool
 }
 
 // verdict is a device's state in the rollout and what the run does.
@@ -92,8 +98,18 @@ var lifecycleCodes = map[string]bool{"left_scope": true, "device_deleted": true,
 	"device_rekeyed": true, "connection_deleted": true, "connection_off": true, "connection_changed": true}
 
 // backoffCounts reports whether an install that ended with code makes
-// the device wait before the next one.
-func backoffCounts(code string) bool { return !lifecycleCodes[code] && !unmanagedCodes[code] }
+// the device wait before the next one. busy is no failure: another job
+// held the device (on the device or still open here), and the next run
+// tries again (W93)
+func backoffCounts(code string) bool {
+	return !lifecycleCodes[code] && !unmanagedCodes[code] && !retryNextRun[code]
+}
+
+// retryNextRun are ends that are no failure of the device: another job
+// held it (busy), or NeoDesk's own earlier registration still waits for
+// its removal in Wazuh (registration_pending). The next run tries again;
+// neither backs off nor counts for the stop (W93).
+var retryNextRun = map[string]bool{"busy": true, CodeRegistrationPending: true}
 
 // failureCounts reports whether an install that ended with code is a
 // failure for the rollout's stop: not a lifecycle end, not an agent
@@ -225,6 +241,19 @@ func judgeDevice(f rolloutFacts, want Version, now, since int64) verdict {
 					needs("ensure")
 				default:
 					needs("upgrade")
+				}
+				return v
+			}
+			// The device names another policy than it should have, in a
+			// report newer than its last job: ensure places the right one,
+			// manage for an adopted agent (whose upgrades go through
+			// Wazuh and which gets no ensure)
+			if policyDiffers(f) {
+				v.Reason = ReasonPolicy
+				if f.Adopted && a.RegisteredDeviceID != f.ID {
+					needs(ActionManage)
+				} else {
+					needs("ensure")
 				}
 				return v
 			}
@@ -439,7 +468,7 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 	case !c.Enabled:
 		return fail("connection_off")
 	case !c.Sync.Agents:
-		return fail("sync_off")
+		return fail(CodeAgentsSyncOff)
 	case s.fleet == nil:
 		return fail("no_fleet")
 	}
@@ -596,22 +625,30 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 			}
 		}
 	}
-	// The upgrade job of adopted agents
+	// The upgrade job of adopted agents, and manage for an adopted agent
+	// whose policy differs
 	for _, i := range order {
 		v := &verdicts[i]
-		if v.Action != jobUpgrade {
+		if v.Action != jobUpgrade && v.Action != ActionManage {
 			continue
 		}
 		job := PlannedJob{DeviceID: v.DeviceID, Action: v.Action, State: v.State, Reason: v.Reason}
 		if !dry {
-			_, err := s.queueAction(ctx, ActionRequest{ConnectionID: c.ID, DeviceID: v.DeviceID, Account: r.RunAs, Wave: r.wave}, ActionUpgrade)
+			action, reason := ActionUpgrade, "upgrade"
+			if v.Action == ActionManage {
+				action, reason = ActionManage, ReasonPolicy
+			}
+			_, err := s.queueAction(ctx, ActionRequest{ConnectionID: c.ID, DeviceID: v.DeviceID, Account: r.RunAs, Wave: r.wave,
+				PublicURL: s.publicURL(), policy: v.Action == ActionManage}, action)
 			if code := refusalCode(err); code != "" {
 				job.Code = code
-				v.Track.Attempts++
-				v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				if !retryNextRun[code] {
+					v.Track.Attempts++
+					v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				}
 				v.State, v.Reason = AgentFailed, code
 			} else {
-				v.State, v.Reason = AgentInstalling, "upgrade"
+				v.State, v.Reason = AgentInstalling, reason
 			}
 		}
 		plan.QueueCount++
@@ -631,8 +668,10 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 			code := s.queueRolloutJob(ctx, c, r, v, &info, want, groups)
 			if code != "" {
 				job.Code = code
-				v.Track.Attempts++
-				v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				if !retryNextRun[code] {
+					v.Track.Attempts++
+					v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				}
 				v.Track.LastCode = code
 				// The failed job the install left is counted here: the next
 				// run's judgement doesn't count it a second time
@@ -758,6 +797,8 @@ func refusalCode(err error) string {
 		return "busy"
 	case errors.Is(err, ErrManagerAddress):
 		return "invalid_manager_address"
+	case errors.Is(err, ErrRegistrationPending):
+		return CodeRegistrationPending
 	case errors.Is(err, ErrAgentNameTaken):
 		return "agent_name_taken"
 	case errors.As(err, &restricted):
@@ -889,8 +930,14 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 	if err != nil {
 		return nil, err
 	}
+	orgIDs := make([]string, len(facts))
+	for i := range facts {
+		orgIDs[i] = facts[i].OrgID
+	}
+	policies, policyKnown := s.policyNames(ctx, c, ids, orgIDs, osTexts, fleet)
 	for i := range facts {
 		f, ff := &facts[i], fleet[facts[i].ID]
+		f.WantPolicy, f.PolicyKnown = policies[f.ID], policyKnown
 		switch {
 		case osFamily(osTexts[i]) == "":
 			f.NotInScope = ReasonNoPackage

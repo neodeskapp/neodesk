@@ -109,11 +109,16 @@ func (s *Server) FleetRestriction(deviceID string) string {
 
 // WazuhFleetFact is what the Wazuh rollout reads of a device: the
 // capabilities its client announced, why it takes no fleet task ("" when
-// it takes them) and the signing key the server pinned.
+// it takes them), the signing key the server pinned and its product.
 type WazuhFleetFact struct {
 	Capabilities []string
 	Restriction  string
 	Key          []byte
+	// Product is the product SKU of the device's verified identity, ""
+	// when it named none; Companion is its "companion": the installed
+	// Companion (companion=Y from the MSI's install-time file)
+	Product   string
+	Companion bool
 }
 
 // WazuhFleetFacts reads the facts of many devices with a few reads of
@@ -150,7 +155,11 @@ func (s *Server) WazuhFleetFacts(deviceIDs []string) (map[string]WazuhFleetFact,
 	out := make(map[string]WazuhFleetFact, len(deviceIDs))
 	for _, id := range deviceIDs {
 		identity := identities[id]
-		f := WazuhFleetFact{Capabilities: identity.Capabilities,
+		product, companion := identity.ProductSKU, identity.Companion != nil && *identity.Companion
+		if companion {
+			product = companionSKU
+		}
+		f := WazuhFleetFact{Capabilities: identity.Capabilities, Product: product, Companion: companion,
 			Restriction: restrictionOf(identity, func() *db.TelemetrySnapshot { return reported[id] })}
 		if p := peers[id]; p != nil && len(p.PK) > 0 {
 			f.Key = append([]byte(nil), p.PK...)

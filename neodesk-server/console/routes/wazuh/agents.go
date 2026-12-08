@@ -641,6 +641,8 @@ func (h *handlers) installRefused(w http.ResponseWriter, r *http.Request, err er
 		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.integrations_not_available_server", nil))
 	case errors.Is(err, core.ErrConnectionOff):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_connection_off", nil), "connection_off")
+	case errors.Is(err, core.ErrAgentsSyncOff):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agents_sync_off", nil), core.CodeAgentsSyncOff)
 	case errors.Is(err, core.ErrAgentOSUnsupported):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_os_unsupported", nil), "os_unsupported")
 	case errors.Is(err, core.ErrClientTooOld):
@@ -653,6 +655,8 @@ func (h *handlers) installRefused(w http.ResponseWriter, r *http.Request, err er
 		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_manager_address_invalid", nil), "invalid_manager_address")
 	case errors.Is(err, core.ErrManagerVersionUnset):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_manager_version_unknown", nil), "manager_version_unknown")
+	case errors.Is(err, core.ErrRegistrationPending):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_registration_pending", nil), core.CodeRegistrationPending)
 	case errors.Is(err, core.ErrAgentNameTaken):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_name_taken", nil), "agent_name_taken")
 	case errors.Is(err, core.ErrNoAgentPackage):

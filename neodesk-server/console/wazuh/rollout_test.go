@@ -968,7 +968,7 @@ func TestRolloutSettingsVersionAndGroups(t *testing.T) {
 		// The sync switched off: the rollout says so and queues nothing
 		b.exec(`UPDATE wazuh_connections SET sync_agents = 0 WHERE id = ?`, b.c.ID)
 		b.exec(`DELETE FROM wazuh_agent_jobs`)
-		if plan := b.run(); plan.Error != "sync_off" || len(plan.Queue) != 0 {
+		if plan := b.run(); plan.Error != "agents_sync_off" || len(plan.Queue) != 0 {
 			t.Errorf("sync off: %+v", plan)
 		}
 		if _, err := b.s.UpdateRollout(ctx, b.c.ID, RolloutInput{Enabled: ptr(false)}, "admin"); err != nil {

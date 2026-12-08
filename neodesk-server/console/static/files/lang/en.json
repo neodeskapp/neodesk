@@ -11851,7 +11851,7 @@
         "wazuh_pack_in_work": "A run of the content pack is working on this connection, or still has files of before to put back. Wait until it has ended.",
         "wazuh_connection_off": "This Wazuh connection is switched off. Switch it on first.",
         "wazuh_agent_os_unsupported": "NeoDesk has no Wazuh agent package for this device's system.",
-        "wazuh_agent_client_too_old": "NeoDesk on this device can't install the Wazuh agent. So far NeoDesk installs it only on Linux, with a current version that runs with full rights.",
+        "wazuh_agent_client_too_old": "NeoDesk on this device can't install the Wazuh agent. NeoDesk installs it on Linux and Windows, with a current version that runs with full rights.",
         "wazuh_agent_not_managed": "This device has a Wazuh agent that NeoDesk didn't install. NeoDesk leaves it alone unless you ask it to manage that agent.",
         "wazuh_agent_install_busy": "An install of the Wazuh agent on this device is still waiting or running. Try again when it has ended.",
         "wazuh_manager_address_invalid": "The manager address must be a host name or an IP address, and the port a number from 1 to 65535.",
@@ -11880,7 +11880,6 @@
         "neopbx_forbidden_people": "Looking up people needs the permission to see accounts too.",
         "neopbx_token_not_full": "Calling through NeoPBX needs the web app or an API token with full access.",
         "wazuh_rollout_not_stopped": "The rollout is not stopped.",
-        "wazuh_rollout_sync_off": "A rollout needs the connection's agent sync. Switch it on first.",
         "wazuh_rollout_group_missing": "Wazuh has no agent group named {group}.",
         "wazuh_agent_not_managed_here": "This device has no Wazuh agent that NeoDesk manages on this connection.",
         "wazuh_agent_not_connected": "The Wazuh agent is not connected. Wazuh upgrades only connected agents.",
@@ -11888,7 +11887,10 @@
         "wazuh_agent_upgrade_busy": "Wazuh is still upgrading this agent.",
         "wazuh_agent_managed_already": "NeoDesk manages this Wazuh agent already.",
         "wazuh_agent_none_linked": "No Wazuh agent of this connection is linked to the device. Link the agent first.",
-        "wazuh_agent_not_reported": "The device doesn't report the linked Wazuh agent as installed. Wait for its next report, then try again."
+        "wazuh_agent_not_reported": "The device doesn't report the linked Wazuh agent as installed. Wait for its next report, then try again.",
+        "wazuh_agents_sync_off": "Installing, taking over and upgrading Wazuh agents needs the connection's agent sync. Switch it on first.",
+        "wazuh_sca_policy_none": "NeoDesk has no client policy for this system and product, or this installation's ID server and key aren't known.",
+        "wazuh_agent_registration_pending": "NeoDesk is still removing its earlier registration of this device in Wazuh. Try again in a minute; if this stays, delete the agent named after this device in Wazuh."
     },
     "wazuh": {
         "title": "Wazuh",
@@ -12715,7 +12717,7 @@
         "rollout_stopped": "Stopped. NeoDesk installs nothing until you resume the rollout.",
         "last_run": "Last run: {time}",
         "error_connection_off": "The last run did nothing: the connection is off.",
-        "error_sync_off": "The last run did nothing: the connection's agent sync is off.",
+        "error_agents_sync_off": "The last run did nothing: the connection's agent sync is off.",
         "error_no_fleet": "The last run did nothing: this server can't send tasks to devices.",
         "error_wazuh_failed": "The last run did nothing: Wazuh couldn't be reached.",
         "error_version_above_manager": "The last run did nothing: the version is newer than the manager's.",
@@ -12827,6 +12829,32 @@
         "plan_stopped": "The rollout is stopped: this is what a run would do once you resume it.",
         "plan_off": "The rollout is off: this is what a run would do once you switch it on.",
         "read_only": "Changing the rollout needs the permissions server.config and org.manage_devices.",
-        "code_wazuh_unreadable": "Wazuh couldn't be read to check the agent's key. NeoDesk tries again."
+        "code_wazuh_unreadable": "Wazuh couldn't be read to check the agent's key. NeoDesk tries again.",
+        "needs_agents_sync": "Installing, taking over and upgrading the agent needs the connection's agent sync.",
+        "agents_sync_link": "Switch on the agent sync",
+        "code_policy": "The device has another NeoDesk client policy than it should.",
+        "job_manage": "update NeoDesk's part of the agent's configuration",
+        "code_registration_pending": "NeoDesk was still removing its earlier registration of the device in Wazuh; the next run tries again."
+    },
+    "wazuh_policy": {
+        "title": "NeoDesk client check",
+        "switch": "Check the NeoDesk client's settings with Wazuh",
+        "switch_help": "The agent job places a configuration-check policy next to the agent on Linux and Windows devices. Wazuh then checks that NeoDesk on the device uses this installation's ID server, relay and key, lets nobody in by a permanent password where the device's access policy switches unattended access off, and is not older than the minimum version. The results show in the device's configuration checks.",
+        "min_version": "Minimum client version",
+        "min_version_help": "Three numbers, such as 1.6.0. Empty: no version check.",
+        "left_out": "Checks left out of the policy",
+        "warn_id_server_unset": "ID server: this installation has no public ID server set.",
+        "warn_id_server_invalid": "ID server: the public ID server is not a host name or an IPv4 address.",
+        "warn_relay_invalid": "Relay: the public relay is not a host name or an IPv4 address.",
+        "warn_key_unset": "Key: this installation's public key can't be read.",
+        "warn_key_invalid": "Key: the public key is not a key clients take.",
+        "warn_min_version_invalid": "Version: the minimum version is not three numbers.",
+        "warn_other": "A check is left out because one of this installation's values doesn't fit it.",
+        "download_title": "Policy for agents NeoDesk doesn't manage",
+        "download_help": "Download the policy and name it in the agent's ossec.conf. It has no check of unattended access, which needs a device's access policy.",
+        "os": "System",
+        "product": "Product",
+        "download": "Download policy",
+        "rollout_only": "Devices get a changed policy only through the connection's agent rollout while it is on. Installing or managing the agent on one device places the policy as it is at that moment."
     }
 }
