@@ -1032,3 +1032,38 @@ func samePermissions(body string, want map[string]string) bool {
 	}
 	return reflect.DeepEqual(answer.Data.Strategy.Permissions, want)
 }
+
+// Changing whether the device audit file names transferred files needs
+// server.config as well as device.edit: it decides which personal data the
+// devices write (W88). The rule's other settings, and a change that keeps
+// the file names setting as it is, need device.edit alone.
+func TestAuditFileNamesNeedServerConfig(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w, _ := world(t, db, nil, nil)
+		operator, admin := w.As("operator"), w.As("admin")
+		if got := operator.Do("POST", "/api/panel/strategies", `{"name":"Names","permissions":{"nd-audit-file-names":"Y"}}`); got.Status != http.StatusForbidden {
+			t.Fatalf("operator sets file names: %d %s", got.Status, got.Body)
+		}
+		if got := operator.Do("POST", "/api/panel/strategies", `{"name":"File","permissions":{"nd-audit-file":"Y"}}`); got.Status != http.StatusOK {
+			t.Fatalf("operator sets the audit file: %d %s", got.Status, got.Body)
+		}
+		created := admin.Do("POST", "/api/panel/strategies", `{"name":"Names","permissions":{"nd-audit-file-names":"Y"}}`)
+		m := strategyGUIDField.FindStringSubmatch(created.Body)
+		if created.Status != http.StatusOK || m == nil {
+			t.Fatalf("admin sets file names: %d %s", created.Status, created.Body)
+		}
+		path := "/api/panel/strategies/" + m[1]
+		if got := operator.Do("PATCH", path, `{"permissions":{"nd-audit-file-names":"Y","enable-tunnel":"N"}}`); got.Status != http.StatusOK {
+			t.Fatalf("operator keeps file names and changes another setting: %d %s", got.Status, got.Body)
+		}
+		if got := operator.Do("PATCH", path, `{"name":"Renamed"}`); got.Status != http.StatusOK {
+			t.Fatalf("operator renames the rule: %d %s", got.Status, got.Body)
+		}
+		if got := operator.Do("PATCH", path, `{"permissions":{"enable-tunnel":"N"}}`); got.Status != http.StatusForbidden {
+			t.Fatalf("operator drops file names: %d %s", got.Status, got.Body)
+		}
+		if got := admin.Do("GET", path, ""); !samePermissions(got.Body, map[string]string{"nd-audit-file-names": "Y", "enable-tunnel": "N"}) {
+			t.Errorf("the refused change was written: %s", got.Body)
+		}
+	})
+}

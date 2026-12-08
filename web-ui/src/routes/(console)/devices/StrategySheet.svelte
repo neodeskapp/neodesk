@@ -35,6 +35,9 @@
 	}: { rule: Strategy | null; groups: DeviceGroup[]; onclose: () => void; onsaved: () => void } = $props();
 
 	const uid = $props.id();
+	// Which personal data the devices write: needs the server settings
+	// permission as well (W88)
+	const AUDIT_FILE_NAMES = 'nd-audit-file-names';
 	let userGroups = $state.raw<UserGroup[]>([]);
 
 	$effect(() => {
@@ -144,12 +147,16 @@
 							labelledby="{uid}-{p.key}-name"
 							options={choices}
 							value={form.values.permissions[p.key] ?? ''}
+							disabled={p.key === AUDIT_FILE_NAMES && !can('server.config')}
 							onchange={(v) => (form.values.permissions[p.key] = v as Choice)}
 						/>
 					</div>
 				{/each}
 			</div>
 			<p class="hint" data-testid="audit-file-hint">{t('devices.strategy_audit_file_hint')}</p>
+			{#if !can('server.config')}
+				<p class="hint" data-testid="audit-file-names-hint">{t('devices.strategy_audit_file_names_needs')}</p>
+			{/if}
 		</FormSection>
 		<div class="enabled">
 			<Checkbox

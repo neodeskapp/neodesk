@@ -45473,7 +45473,7 @@
    "post": {
     "operationId": "strategiesCreate",
     "summary": "Make a strategy: settings pushed to desktop clients",
-    "description": "Strategies apply to RustDesk clients: the server hands the features to the devices the strategy is given to. An account limited to some devices can only bind a strategy to a device group open to it, and to no user group.",
+    "description": "Strategies apply to RustDesk clients: the server hands the features to the devices the strategy is given to. An account limited to some devices can only bind a strategy to a device group open to it, and to no user group. Setting or changing nd-audit-file-names, which writes the names of transferred files into the device audit file, needs server.config as well (403 without it).",
     "tags": [
      "strategies"
     ],
@@ -45947,7 +45947,7 @@
    "patch": {
     "operationId": "strategiesUpdate",
     "summary": "Change a strategy",
-    "description": "Changes the fields in the body; the others keep their value. permissions replaces the whole set. An account limited to some devices can only change a strategy whose assignments and device group it may all see, binds it only to a device group open to it, and cannot change its user group.",
+    "description": "Changes the fields in the body; the others keep their value. permissions replaces the whole set. An account limited to some devices can only change a strategy whose assignments and device group it may all see, binds it only to a device group open to it, and cannot change its user group. Setting or changing nd-audit-file-names, which writes the names of transferred files into the device audit file, needs server.config as well (403 without it).",
     "tags": [
      "strategies"
     ],
