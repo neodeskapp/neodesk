@@ -2,6 +2,7 @@ package wazuh_test
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -36,6 +37,11 @@ type fakeAgent struct {
 	ID, Name, Group string
 }
 
+// fakeHost is the host name a fake manager answers GET / with: by
+// default every fake says the same, as one manager under two addresses
+// would; a test that needs distinct managers numbers them.
+var fakeHost = func() string { return "wazuh.manager" }
+
 // fakeManager is a Wazuh API that answers the recorded answers of
 // testdata/v4 and lists its own agents, by group when asked.
 func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
@@ -46,6 +52,7 @@ func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
 		"GET /cluster/status":              "cluster_status",
 		"GET /security/users/me/policies":  "me_policies",
 	}
+	host := fakeHost()
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodGet && r.URL.Path == "/agents" {
@@ -83,12 +90,12 @@ func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
 		}
 		_ = json.Unmarshal(raw, &rec)
 		w.WriteHeader(rec.Status)
+		body := rec.Body
 		var text string
 		if json.Unmarshal(rec.Body, &text) == nil {
-			_, _ = w.Write([]byte(text))
-			return
+			body = []byte(text)
 		}
-		_, _ = w.Write(rec.Body)
+		_, _ = w.Write(bytes.ReplaceAll(body, []byte("wazuh.manager"), []byte(host)))
 	}))
 	t.Cleanup(srv.Close)
 	return srv
@@ -99,16 +106,19 @@ func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
 // every kind this build keeps. Acme's admin is e2e_operator, Globex's
 // e2e_viewer; both roles get every permission a Wazuh route asks for.
 type orgWorld struct {
-	w          *routetest.World
-	a, b       string // the connections of Acme and Globex
-	server     string // a connection of the server
-	sharedURL  string // the shared manager's API address
-	sharedCA   string // and its certificate
-	deliveryB  string
-	shared     bool
-	adminA     *routetest.Agent
-	adminB     *routetest.Agent
-	superAdmin *routetest.Agent
+	w         *routetest.World
+	a, b      string // the connections of Acme and Globex
+	server    string // a connection of the server
+	sharedURL string // the shared manager's API address
+	sharedCA  string // and its certificate
+	// sharedAgents are the shared manager's agents; a test may move one
+	// to another group
+	sharedAgents []fakeAgent
+	deliveryB    string
+	shared       bool
+	adminA       *routetest.Agent
+	adminB       *routetest.Agent
+	superAdmin   *routetest.Agent
 }
 
 // orgPermissions are the permissions the organizations' admins get.
@@ -167,8 +177,9 @@ func newOrgWorld(t *testing.T, shared bool) *orgWorld {
 	if shared {
 		// One manager for both, a group per organization, and an agent in
 		// neither group
-		srv := fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", "neodesk-acme"},
-			{"002", "globex-pc", "neodesk-globex"}, {"003", "loose-pc", "default"}})
+		o.sharedAgents = []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", "neodesk-acme"},
+			{"002", "globex-pc", "neodesk-globex"}, {"003", "loose-pc", "default"}}
+		srv := fakeManager(t, o.sharedAgents)
 		o.sharedURL, o.sharedCA = srv.URL, caOf(srv)
 		o.a = make(srv, map[string]any{"name": "Acme Wazuh", "scope": "organization", "org_id": "acme", "agent_group": "neodesk-acme"})
 		o.b = make(srv, map[string]any{"name": "Globex Wazuh", "scope": "organization", "org_id": "globex", "agent_group": "neodesk-globex"})
@@ -756,7 +767,7 @@ func TestAnOrganizationsRoleIsNarrowedToItsGroup(t *testing.T) {
 			t.Errorf("Acme's role acts on every agent or group: %s", p)
 		}
 		// Nothing that changes the manager for the others on it
-		for _, action := range []string{"rules:", "decoders:", "lists:", "logtest:", "manager:restart", "event:ingest"} {
+		for _, action := range []string{"rules:", "decoders:", "lists:", "logtest:", "manager:restart", "event:ingest", "manager:read", "cluster:read"} {
 			if strings.HasPrefix(p, action) {
 				t.Errorf("Acme's one-group role changes the manager: %s", p)
 			}
@@ -1032,6 +1043,94 @@ func TestOneManagerUnderTwoNames(t *testing.T) {
 	}
 	if msg := sync(o.b); !strings.Contains(msg, "Another connection reads the agent group neodesk-acme") {
 		t.Errorf("one manager under two names: %q", msg)
+	}
+}
+
+// What a connection's manager said of itself goes with its proof (W98): a
+// connection that moved to another manager no longer ties itself to the
+// old one, also after a sync proved its new address without reading the
+// manager's name and certificate.
+func TestAMovedConnectionLeavesItsOldManager(t *testing.T) {
+	o := newOrgWorld(t, false)
+	sync := func(conn string) string {
+		var res core.SyncResult
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/sync", "{}"), &res)
+		return res.Error
+	}
+	// Both on "one manager" by what the fakes say of themselves, Globex's
+	// on Acme's group: Globex's (the newer) stops
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.b, `{"agent_group":"neodesk-acme"}`), nil)
+	for _, conn := range []string{o.a, o.b} {
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/test", "{}"), nil)
+	}
+	if msg := sync(o.b); msg == "" {
+		t.Fatal("two connections on one group of one manager both read")
+	}
+	// Acme's moves to another manager and proves it there by a sync
+	other := fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", "neodesk-acme"}})
+	raw, _ := json.Marshal(map[string]any{"api_url": other.URL, "ca_certs": caOf(other), "api_user": "neodesk", "api_password": "Api-Passw0rd-2."})
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.a, string(raw)), nil)
+	if msg := sync(o.a); msg != "" {
+		t.Fatalf("Acme's sync on its new manager: %s", msg)
+	}
+	if msg := sync(o.b); msg != "" {
+		t.Errorf("Acme's connection still stops Globex's on the manager it left: %s", msg)
+	}
+}
+
+// An agent that left its organization's group is not used from the first
+// sync that misses it (W94): its device shows it no more, before the
+// link ends at the second miss.
+func TestAnAgentThatLeftTheGroupIsNotUsed(t *testing.T) {
+	o := newOrgWorld(t, true)
+	var device struct {
+		Agents []struct {
+			AgentID string `json:"agent_id"`
+		} `json:"agents"`
+	}
+	data(t, o.superAdmin.Do("GET", "/api/devices/"+acmeDevice+"/wazuh", ""), &device)
+	if len(device.Agents) != 1 {
+		t.Fatalf("Acme's device before: %+v", device.Agents)
+	}
+	o.sharedAgents[1].Group = "neodesk-globex"
+	var res core.SyncResult
+	data(t, o.superAdmin.Do("POST", base+"/"+o.a+"/sync", "{}"), &res)
+	data(t, o.superAdmin.Do("GET", "/api/devices/"+acmeDevice+"/wazuh", ""), &device)
+	if len(device.Agents) != 0 {
+		t.Errorf("an agent that left Acme's group still shows on Acme's device: %+v", device.Agents)
+	}
+}
+
+// Each address proves itself (W98): Acme's older connection, a whole
+// manager, names the server connection's (and then Globex's) indexer with
+// a made-up login and proves itself again through its own API. The
+// victim's sync and pack go on, and Acme's admin hears nothing of it.
+func TestAMadeUpIndexerLoginTiesNothing(t *testing.T) {
+	// Three managers, each its own
+	n := 0
+	fakeHost = func() string { n++; return fmt.Sprintf("manager-%d.example", n) }
+	t.Cleanup(func() { fakeHost = func() string { return "wazuh.manager" } })
+	o := newOrgWorld(t, false)
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.a, `{"whole_manager":true}`), nil)
+	for _, victim := range []string{o.server, o.b} {
+		// The victim reads its indexer for real (its login worked there)
+		if _, err := o.w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET indexer_url = 'https://idx-victim.example.org:9200',
+			indexer_proven_ms = 1, state_manager = 'wazuh.manager' WHERE id = ?`, victim); err != nil {
+			t.Fatal(err)
+		}
+		data(t, o.adminA.Do("PATCH", base+"/"+o.a, `{"indexer_url":"https://idx-victim.example.org:9200","indexer_user":"x","indexer_password":"Made-up-1!"}`), nil)
+		var res core.SyncResult
+		data(t, o.adminA.Do("POST", base+"/"+o.a+"/sync", "{}"), &res)
+		if res.Error != "" {
+			t.Errorf("Acme's own sync hears about %s: %s", victim, res.Error)
+		}
+		data(t, o.superAdmin.Do("POST", base+"/"+victim+"/sync", "{}"), &res)
+		if res.Error != "" {
+			t.Errorf("%s stopped by a made-up indexer login: %s", victim, res.Error)
+		}
+		if res := o.superAdmin.Do("POST", base+"/"+victim+"/pack/install", "{}"); strings.Contains(res.Body, "pack_elsewhere") || strings.Contains(res.Body, "manager_shared") {
+			t.Errorf("%s's pack refused: %s", victim, res.Body)
+		}
 	}
 }
 

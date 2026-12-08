@@ -182,7 +182,6 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, s.ViewOf(r.Context(), c))
 }
 
-
 // indexerChange reports whether an input sets the indexer's address or
 // login.
 func indexerChange(in core.Input, c *core.Connection) bool {
@@ -536,7 +535,15 @@ func (h *handlers) mayChangeManager(w http.ResponseWriter, r *http.Request, s *c
 	if h.refused(w, r, err) {
 		return false
 	}
-	if len(others) > 0 {
+	// The newer connection yields: only an older one on the manager
+	// makes it shared for this one
+	older := 0
+	for _, o := range others {
+		if core.MadeBefore(o, c) {
+			older++
+		}
+	}
+	if older > 0 {
 		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_manager_shared", nil), "manager_shared")
 		return false
 	}

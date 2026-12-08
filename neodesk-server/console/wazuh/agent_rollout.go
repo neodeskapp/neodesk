@@ -667,6 +667,20 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	if rep, at, ok := s.deviceReportAt(ctx, d.ID); ok && rep.Installed && !rep.Managed && at.After(s.lastInstallEnd(ctx, c.ID, d.ID)) {
 		return nil, ErrAgentNotManaged
 	}
+	// Nor does it replace an agent another connection manages on the
+	// device (a device of two organizations, W98): the device reports an
+	// agent NeoDesk registered or took over through another connection
+	if rep, _, ok := s.deviceReportAt(ctx, d.ID); ok && rep.Installed && rep.Managed && rep.AgentID != "" {
+		var n int
+		if err := s.o.DB.QueryRow(ctx, `SELECT (SELECT COUNT(*) FROM wazuh_registrations WHERE device_id = ? AND agent_id = ? AND connection_id <> ?)
+			+ (SELECT COUNT(*) FROM wazuh_adoptions WHERE device_id = ? AND agent_id = ? AND connection_id <> ?)`,
+			d.ID, rep.AgentID, c.ID, d.ID, rep.AgentID, c.ID).Scan(&n); err != nil {
+			return nil, err
+		}
+		if n > 0 {
+			return nil, ErrAgentManagedAlready
+		}
+	}
 	address := req.ManagerAddress
 	if address == "" {
 		address = managerHost(c.APIURL)

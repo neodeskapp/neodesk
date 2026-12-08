@@ -721,10 +721,16 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 			changed = append(changed, "agent_group")
 		}
 	}
-	// Another address or login has proven nothing yet (shared.go)
-	for _, f := range []string{"api_url", "api_user", "api_password", "indexer_url", "indexer_user", "indexer_password"} {
+	// Another address or login has proven nothing yet, and what the
+	// manager said of itself goes with the proof (shared.go, W98)
+	for _, f := range []string{"api_url", "api_user", "api_password"} {
 		if contains(changed, f) {
-			c.ProvenMS = 0
+			c.ProvenMS, c.ManagerHost, c.APICertSHA256 = 0, "", ""
+		}
+	}
+	for _, f := range []string{"indexer_url", "indexer_user", "indexer_password"} {
+		if contains(changed, f) {
+			c.IndexerProvenMS = 0
 		}
 	}
 	if in.Sync != nil {

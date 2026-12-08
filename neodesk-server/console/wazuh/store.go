@@ -176,6 +176,9 @@ var addedColumns = []struct{ name, definition string }{
 	// When the connection last signed in under its own login (a test or
 	// an agent sync); 0 until then and after its address or login changed
 	{"proven_ms", "BIGINT NOT NULL DEFAULT 0"},
+	// When its indexer login last worked: the connection counts by its
+	// indexer address only from then (W98)
+	{"indexer_proven_ms", "BIGINT NOT NULL DEFAULT 0"},
 }
 
 // Ensure creates the table when it is missing and adds the columns a
@@ -294,6 +297,9 @@ type Connection struct {
 	// its own login, 0 before and after its address or login changed: only
 	// a proven connection counts for the one-manager rules (shared.go)
 	ProvenMS int64
+	// IndexerProvenMS is the same for its indexer login: the connection
+	// counts by its indexer address only once that login worked there
+	IndexerProvenMS int64
 	// InventoryGen moves on when the API address or the agent group
 	// changes: a sync that started under another generation writes
 	// nothing.
@@ -369,7 +375,7 @@ const columns = `id, scope, org_id, name, enabled, api_url, api_user, api_passwo
 	setup_objects, api_password_pending, indexer_password_pending, setup_claim_token, setup_claim_until_ms, org_missing_since_ms,
 	pack_base, pack_state, pack_run, pack_snapshot, pack_audit, revision, created_by, created_ms, updated_ms`
 
-const connectionSelectColumns = columns + `, event_settings, event_loopback, agent_group, inventory_gen, state_manager, audit_file, sca_policy, client_min_version, whole_manager, manager_host, api_cert_sha256, proven_ms`
+const connectionSelectColumns = columns + `, event_settings, event_loopback, agent_group, inventory_gen, state_manager, audit_file, sca_policy, client_min_version, whole_manager, manager_host, api_cert_sha256, proven_ms, indexer_proven_ms`
 
 type scanner interface{ Scan(dest ...any) error }
 
@@ -382,7 +388,7 @@ func scanConnection(row scanner) (*Connection, error) {
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
 		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
 		&owned, &c.APIPasswordPending, &c.IndexerPasswordPending, &c.ClaimToken, &c.ClaimUntilMS, &c.OrgMissingSinceMS,
-		&c.PackBase, &c.packStateJSON, &c.packRunJSON, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON, &c.AgentGroup, &c.InventoryGen, &c.StateManager, &auditFile, &scaPolicy, &c.ClientMinVersion, &whole, &c.ManagerHost, &c.APICertSHA256, &c.ProvenMS)
+		&c.PackBase, &c.packStateJSON, &c.packRunJSON, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON, &c.AgentGroup, &c.InventoryGen, &c.StateManager, &auditFile, &scaPolicy, &c.ClientMinVersion, &whole, &c.ManagerHost, &c.APICertSHA256, &c.ProvenMS, &c.IndexerProvenMS)
 	if err != nil {
 		return nil, err
 	}
@@ -529,10 +535,10 @@ func updateSettingsIn(ctx context.Context, db *store.DB, q store.Querier, c *Con
 	err := affected(q.Exec(ctx, `UPDATE wazuh_connections SET name = ?, enabled = ?, api_url = ?, api_user = ?,
 		api_password_sealed = ?, indexer_url = ?, indexer_user = ?, indexer_password_sealed = ?, ca_certs = ?, dashboard_url = ?,
 		min_level = ?, sync_agents = ?, sync_alerts = ?, sync_vulnerabilities = ?, sync_sca = ?, sync_inventory = ?,
-		request_budget = ?, pack_base = ?, agent_group = ?, audit_file = ?, sca_policy = ?, client_min_version = ?, whole_manager = ?, proven_ms = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db)+cond,
+		request_budget = ?, pack_base = ?, agent_group = ?, audit_file = ?, sca_policy = ?, client_min_version = ?, whole_manager = ?, proven_ms = ?, indexer_proven_ms = ?, manager_host = ?, api_cert_sha256 = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db)+cond,
 		c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL, c.IndexerUser,
 		c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents), boolInt(c.Sync.Alerts),
-		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.PackBase, c.AgentGroup, boolInt(c.AuditFile), boolInt(c.SCAPolicy), c.ClientMinVersion, boolInt(c.WholeManager), c.ProvenMS, c.UpdatedMS, c.ID,
+		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.PackBase, c.AgentGroup, boolInt(c.AuditFile), boolInt(c.SCAPolicy), c.ClientMinVersion, boolInt(c.WholeManager), c.ProvenMS, c.IndexerProvenMS, c.ManagerHost, c.APICertSHA256, c.UpdatedMS, c.ID,
 		c.Revision))
 	if err == nil {
 		c.Revision++
@@ -544,8 +550,8 @@ func updateSettingsIn(ctx context.Context, db *store.DB, q store.Querier, c *Con
 // revision the test started from.
 func updateFindings(ctx context.Context, q store.Querier, c *Connection) error {
 	return affected(q.Exec(ctx, `UPDATE wazuh_connections SET version = ?, cluster_name = ?, detected_ms = ?, last_test_ms = ?,
-		last_test_ok = ?, last_test = ?, manager_host = ?, api_cert_sha256 = ?, proven_ms = ? WHERE id = ? AND revision = ?`,
-		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.ManagerHost, c.APICertSHA256, c.ProvenMS, c.ID, c.Revision))
+		last_test_ok = ?, last_test = ?, manager_host = ?, api_cert_sha256 = ?, proven_ms = ?, indexer_proven_ms = ? WHERE id = ? AND revision = ?`,
+		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.ManagerHost, c.APICertSHA256, c.ProvenMS, c.IndexerProvenMS, c.ID, c.Revision))
 }
 
 // saveSetup writes what a running setup or removal did: its suffix, its

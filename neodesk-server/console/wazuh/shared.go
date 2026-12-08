@@ -53,18 +53,22 @@ func endpointOf(raw string) string {
 }
 
 // OnOneManager reports whether two connections read one Wazuh manager.
+// Each address counts only once both connections' logins worked there
+// (W98): a made-up login never ties two connections together, and no
+// refusal tells an address another connection uses.
 func OnOneManager(a, b *Connection) bool {
 	if a == nil || b == nil || a.ID == b.ID {
 		return false
 	}
-	if api := endpointOf(a.APIURL); api != "" && api == endpointOf(b.APIURL) {
+	apiProven := a.ProvenMS > 0 && b.ProvenMS > 0
+	if api := endpointOf(a.APIURL); apiProven && api != "" && api == endpointOf(b.APIURL) {
 		return true
 	}
-	if a.ManagerHost != "" && a.ManagerHost == b.ManagerHost && a.APICertSHA256 != "" && a.APICertSHA256 == b.APICertSHA256 {
+	if apiProven && a.ManagerHost != "" && a.ManagerHost == b.ManagerHost && a.APICertSHA256 != "" && a.APICertSHA256 == b.APICertSHA256 {
 		return true
 	}
 	idx := endpointOf(a.IndexerURL)
-	return idx != "" && idx == endpointOf(b.IndexerURL) &&
+	return a.IndexerProvenMS > 0 && b.IndexerProvenMS > 0 && idx != "" && idx == endpointOf(b.IndexerURL) &&
 		(a.StateManager == "" || b.StateManager == "" || a.StateManager == b.StateManager)
 }
 
@@ -79,12 +83,15 @@ func (s *Service) SharingManager(ctx context.Context, c *Connection) ([]*Connect
 	}
 	var out []*Connection
 	for _, o := range all {
-		if o.Enabled && o.ProvenMS > 0 && OnOneManager(c, o) {
+		if o.Enabled && OnOneManager(c, o) {
 			out = append(out, o)
 		}
 	}
 	return out, nil
 }
+
+// MadeBefore is madeBefore for the routes.
+func MadeBefore(o, c *Connection) bool { return madeBefore(o, c) }
 
 // madeBefore reports whether o was made before c: in a clash on one manager
 // the newer connection stops, never the older.
@@ -131,7 +138,11 @@ func (s *Service) packElsewhere(ctx context.Context, c *Connection) (bool, error
 		return false, err
 	}
 	for _, o := range others {
-		// Installed, waiting for a restart, or a run in work
+		// The newer connection yields: an older one's pack, installed,
+		// waiting for a restart, or in work
+		if !madeBefore(o, c) {
+			continue
+		}
 		if !o.Pack.IsEmpty() || (o.PackRun != nil && o.PackRun.End == nil) {
 			return true, nil
 		}

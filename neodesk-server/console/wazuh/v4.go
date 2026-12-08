@@ -420,7 +420,8 @@ func (c *v4) Roles(v Version, group string) Roles { return v4RolesFor("<suffix>"
 // narrowPermissions narrows the actions on every agent and every group to
 // one group; group "" leaves them as they are. A one-group role can't
 // change the manager for the others on it: it has no rule, decoder or
-// list actions, no logtest, no restart and no event ingest (W94). The
+// list actions, no logtest, no restart, no event ingest (W94) and no
+// reading of the manager or the cluster's nodes (W98). The
 // content pack and the API event mode on such a manager are a server
 // administrator's.
 func narrowPermissions(perms []Permission, group string) []Permission {
@@ -445,7 +446,7 @@ func narrowPermissions(perms []Permission, group string) []Permission {
 	// group's agents too (Wazuh refuses it otherwise, 4.14.11 and 4.10.5)
 	return append(out, Permission{Action: "agent:modify_group", Resource: "agent:group:default",
 		Purpose: "Put an agent NeoDesk registered, which starts in the default group, into the organization's group",
-		Note: defaultGroupNote})
+		Note:    defaultGroupNote})
 }
 
 // defaultGroupNote is said next to the one-group role's action on the
@@ -460,7 +461,11 @@ func managesManager(action string) bool {
 			return true
 		}
 	}
-	return action == "manager:restart" || action == "event:ingest"
+	// Nor does it read the manager itself: its logs and configuration
+	// name every organization's agents (W98). Without cluster:read the
+	// connection shows no cluster or node name; the version comes from the
+	// API's root, which needs no permission
+	return action == "manager:restart" || action == "event:ingest" || action == "manager:read" || action == "cluster:read"
 }
 
 func (c *v4) PatternAvailable(p IndexPattern, v Version) (bool, string) {

@@ -109,10 +109,18 @@ func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 	}
 	c.LastTestMS, c.LastTestOK = now.UnixMilli(), res.OK
 	// Signed in under its own login: the connection counts on its manager
+	// The identity read in this test counts only with its proof
+	c.ProvenMS, c.IndexerProvenMS = 0, 0
 	for _, st := range res.Stages {
 		if st.ID == StageAPILogin && st.State == StateOK {
 			c.ProvenMS = now.UnixMilli()
 		}
+		if st.ID == StageIndexerLogin && st.State == StateOK {
+			c.IndexerProvenMS = now.UnixMilli()
+		}
+	}
+	if c.ProvenMS == 0 {
+		c.ManagerHost, c.APICertSHA256 = "", ""
 	}
 	res.Stored = true
 	raw, err := json.Marshal(res)
