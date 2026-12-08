@@ -1,0 +1,119 @@
+# Once a week, the newest Wazuh 5 release candidate (or release): the
+# newest 5.x tag that Wazuh's manager and indexer images both have on
+# Docker Hub, started by .github/test-wazuh/next.sh, and every read-only
+# call of NeoDesk's Wazuh client against it, through the 4.x client on
+# purpose and through the Wazuh 5 one (TestLiveWazuhNext). The table goes
+# into the job's summary and an artifact. When it differs from
+# .github/test-wazuh/next-baseline.tsv, the one issue "Wazuh 5 release
+# candidate check" gets it, found by its marker; when 5.0.0 is out, the
+# issue says so first.
+#
+# Nothing starts this on a push or a pull request, so it never blocks a
+# merge. It fails only when the check itself can't run: no image, a
+# fixture that doesn't start, a test that can't make its calls.
+name: Wazuh next
+
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: wazuh-next-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Wazuh 5 release candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: neodesk-server/go.mod
+          cache-dependency-path: neodesk-server/go.sum
+
+      - name: Find the newest Wazuh 5 images
+        id: find
+        run: .github/test-wazuh/next.sh find | tee -a "$GITHUB_OUTPUT"
+
+      - name: Start the manager and the indexer
+        env:
+          TAG: ${{ steps.find.outputs.tag }}
+        run: .github/test-wazuh/next.sh start "$TAG" "$RUNNER_TEMP/wazuh-next"
+
+      - name: Make the read-only calls
+        working-directory: neodesk-server
+        env:
+          NEODESK_WAZUH_NEXT_ENV: ${{ runner.temp }}/wazuh-next/env
+          NEODESK_WAZUH_NEXT_TABLE: ${{ runner.temp }}/wazuh-next.tsv
+        run: go test ./console/wazuh/ -run '^TestLiveWazuhNext$' -count=1 -v -timeout 20m
+
+      - name: Compare with the baseline
+        id: report
+        env:
+          TAG: ${{ steps.find.outputs.tag }}
+          RELEASE: ${{ steps.find.outputs.release }}
+          GITHUB_TAG: ${{ steps.find.outputs.github }}
+        run: |
+          code=0
+          .github/test-wazuh/next.sh report "$RUNNER_TEMP/wazuh-next.tsv" .github/test-wazuh/next-baseline.tsv \
+            "$TAG" "$RELEASE" "$GITHUB_TAG" > "$RUNNER_TEMP/wazuh-next.md" || code=$?
+          case "$code" in
+            0) echo "changed=true" >> "$GITHUB_OUTPUT" ;;
+            3) echo "changed=false" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
+          cat "$RUNNER_TEMP/wazuh-next.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: wazuh-next-${{ steps.find.outputs.tag }}
+          path: |
+            ${{ runner.temp }}/wazuh-next.tsv
+            ${{ runner.temp }}/wazuh-next.md
+
+      # Only the runs on main write the issue: a run on a branch shows its
+      # table in the summary
+      - name: Open or update the issue
+        if: steps.report.outputs.changed == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Wazuh 5 release candidate check"
+          marker='<!-- neodesk:wazuh-next-check -->'
+          body="$RUNNER_TEMP/wazuh-next.md"
+          found=$(gh issue list --state all --limit 1000 --json number,state,body \
+            --jq "map(select(.body | contains(\"$marker\"))) | sort_by(.number) | first | select(. != null) | \"\(.number) \(.state)\"")
+          if [ -z "$found" ]; then
+            gh issue create --title "$title" --body-file "$body"
+            exit 0
+          fi
+          read -r number state <<<"$found"
+          if [ "$(gh issue view "$number" --json body --jq .body)" = "$(cat "$body")" ]; then
+            echo "Issue #$number already shows this table"
+            exit 0
+          fi
+          gh issue edit "$number" --body-file "$body"
+          if [ "$state" = CLOSED ]; then
+            gh issue reopen "$number"
+          fi
+          gh issue comment "$number" --body "The table changed: $RUN"
+
+      - name: Wazuh's logs
+        if: failure()
+        run: .github/test-wazuh/next.sh logs
+
+      # Containers, the network and the folder with the run's keys and
+      # passwords, also when the start failed half way
+      - name: Remove Wazuh
+        if: always()
+        run: .github/test-wazuh/next.sh stop "$RUNNER_TEMP/wazuh-next"
