@@ -43,6 +43,12 @@
 #      with agents of its own; with Wazuh's Windows security rules left out
 #      (rule_exclude) the rules on them never answer, the rest load and
 #      pass;
+#    - a real agent of Wazuh's image reads the device audit file at the
+#      app's Linux path (agent-check.sh): a direct session raises 117094 on
+#      that agent through the device decoder, a session through an unknown
+#      ID server 117908, a session and then gpasswd 117915; the output holds
+#      no agent key. Wazuh has agent images only for some versions; the
+#      check fails when no version had one;
 #    - every sequence of the correlation rules goes through logtest, each
 #      in a session of its own, as a JSON line and in a syslog frame, with
 #      the lists each needs written for it and put back after, and the
@@ -131,7 +137,7 @@ echo "Checking the pack and dashboard scripts with shellcheck"
 shellcheck_image=koalaman/shellcheck:v0.10.0
 shellcheck_digest=sha256:2097951f02e735b613f4a34de20c40f937a6c8f18ecb170612c88c34517221fb
 docker run --rm --name "$run-shellcheck" --network none --mount "type=bind,source=$repo,target=/mnt,readonly" \
-    "$shellcheck_image@$shellcheck_digest" /mnt/contrib/wazuh/{install,check}.sh \
+    "$shellcheck_image@$shellcheck_digest" /mnt/contrib/wazuh/{install,check,agent-check}.sh \
     /mnt/contrib/wazuh/dashboards/{import,check}.sh /mnt/.github/test-wazuh/up.sh || fail "shellcheck"
 
 echo "Running the installer's own tests"
@@ -390,6 +396,7 @@ os.symlink("variant", os.path.join(out, "linked-folder"))
 PY
 
 first=yes
+agent_checked=()
 for i in "${!versions[@]}"; do
     v="${versions[$i]}"
     started=$SECONDS
@@ -490,6 +497,15 @@ sys.exit(1 if bad else 0)' || fail "$v: Wazuh's API (PUT /lists/files) would ref
     docker exec "$c" cp -p /tmp/ossec.conf.endpoint "$conf"
     docker exec "$c" /var/ossec/bin/wazuh-control restart >/dev/null 2>&1 || true
     ready "$c" 180 || fail "$v: the manager didn't come back after the endpoint checks"
+
+    echo "  a real agent reading the device audit file"
+    agent_status=0
+    bash "$here/agent-check.sh" "$c" "$v" "$c" || agent_status=$?
+    case "$agent_status" in
+        0) agent_checked+=("$v") ;;
+        2) ;;
+        *) fail "$v: the device audit file through a real agent" ;;
+    esac
 
     echo "  correlation rules replaced by a site's own: other hours and days, one switched off, a short time frame"
     docker exec "$c" "$py" /neodesk/overrides.py --pack /neodesk/pack || fail "$v: the correlation rules with a site's overrides"
@@ -661,6 +677,8 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     docker rm -f -v "$c" >/dev/null 2>&1 || true
     echo "  Wazuh $v took $((SECONDS - started))s"
 done
+
+[ "${#agent_checked[@]}" -gt 0 ] || fail "no version had a Wazuh agent image: the device audit file never went through a real agent"
 
 echo "Installing Playwright and headless Chromium for both dashboard checks"
 export WZ_DASH_PYTHON="$tmp/dashboard-browser/bin/python"
