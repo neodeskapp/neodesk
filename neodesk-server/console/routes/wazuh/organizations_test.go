@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -827,6 +828,110 @@ func TestOneManagerForTwoOrganizations(t *testing.T) {
 	}
 	if res := sync(o.a); !strings.Contains(res.Error, "A connection of the server reads this Wazuh manager") {
 		t.Errorf("Acme's connection beside the server's: %+v", res)
+	}
+}
+
+// An organization's connection reads one group, or, when a server-wide
+// account says this Wazuh serves only that organization, every agent of
+// the manager (a customer's own Wazuh has its agents in default). An
+// organization's admin makes neither choice, and names no other group.
+func TestOneGroupOrTheWholeManager(t *testing.T) {
+	o := newOrgWorld(t, false)
+	conn := base + "/" + o.a
+	for _, body := range []string{`{"whole_manager":true}`, `{"agent_group":"neodesk-globex"}`, `{"agent_group":"default"}`} {
+		if res := o.adminA.Do("PATCH", conn, body); res.Status != http.StatusForbidden {
+			t.Errorf("Acme's admin sets %s: %d %s", body, res.Status, res.Body)
+		}
+	}
+	made := `{"name":"x","api_url":"https://wazuh.example:55000","api_user":"u","api_password":"p","scope":"organization","org_id":"acme"`
+	for _, extra := range []string{`,"whole_manager":true}`, `,"agent_group":"neodesk-globex"}`} {
+		if res := o.adminA.Do("POST", base, made+extra); res.Status != http.StatusForbidden {
+			t.Errorf("Acme's admin makes a connection with %s: %d %s", extra, res.Status, res.Body)
+		}
+	}
+	list := func() []string {
+		var agents struct {
+			Agents []core.AgentView `json:"agents"`
+		}
+		data(t, o.superAdmin.Do("GET", conn+"/agents", ""), &agents)
+		var names []string
+		for _, a := range agents.Agents {
+			names = append(names, a.Name)
+		}
+		sort.Strings(names)
+		return names
+	}
+	if got := strings.Join(list(), ","); got != "acme-pc" {
+		t.Fatalf("Acme's group: %s", got)
+	}
+	var v struct {
+		AgentGroup   string `json:"agent_group"`
+		WholeManager bool   `json:"whole_manager"`
+	}
+	data(t, o.superAdmin.Do("PATCH", conn, `{"whole_manager":true}`), &v)
+	if !v.WholeManager || v.AgentGroup != "" {
+		t.Fatalf("the whole manager: %+v", v)
+	}
+	var sync core.SyncResult
+	data(t, o.superAdmin.Do("POST", conn+"/sync", "{}"), &sync)
+	if got := strings.Join(list(), ","); sync.Error != "" || got != "acme-old,acme-pc,wazuh.manager" {
+		t.Errorf("the whole manager lists %s (%s)", got, sync.Error)
+	}
+	var roles core.Roles
+	data(t, o.superAdmin.Do("GET", "/api/integrations/wazuh/roles?connection_id="+o.a, ""), &roles)
+	full := false
+	for _, p := range roles.API.Permissions {
+		full = full || p.Resource == "agent:id:*"
+	}
+	if !full {
+		t.Error("a whole manager's connection gets the narrowed role")
+	}
+	// Back to one group: the default again
+	data(t, o.superAdmin.Do("PATCH", conn, `{"whole_manager":false}`), &v)
+	if v.WholeManager || v.AgentGroup != "neodesk-acme" {
+		t.Errorf("back to one group: %+v", v)
+	}
+}
+
+// A whole manager is no other connection's: on the shared manager,
+// Globex's connection stops once Acme's reads the whole of it.
+func TestAWholeManagerSharesWithNoOne(t *testing.T) {
+	o := newOrgWorld(t, true)
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.a, `{"whole_manager":true}`), nil)
+	var res core.SyncResult
+	data(t, o.superAdmin.Do("POST", base+"/"+o.b+"/sync", "{}"), &res)
+	if !strings.Contains(res.Error, "serves only one organization") || strings.Contains(res.Error, "Acme") {
+		t.Errorf("Globex beside a whole manager: %+v", res)
+	}
+	data(t, o.superAdmin.Do("POST", base+"/"+o.a+"/sync", "{}"), &res)
+	if res.Error != "" {
+		t.Errorf("the whole manager's own sync: %s", res.Error)
+	}
+}
+
+// One manager reached under two addresses is one manager once both
+// connections heard what it says of itself: its host name and its API
+// certificate (the fake managers share both).
+func TestOneManagerUnderTwoNames(t *testing.T) {
+	o := newOrgWorld(t, false)
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.b, `{"agent_group":"neodesk-acme"}`), nil)
+	sync := func(conn string) string {
+		var res core.SyncResult
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/sync", "{}"), &res)
+		return res.Error
+	}
+	if msg := sync(o.b); msg != "" {
+		t.Fatalf("two addresses, nothing heard yet: %s", msg)
+	}
+	for _, conn := range []string{o.a, o.b} {
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/test", "{}"), nil)
+	}
+	var host, cert string
+	if err := o.w.DB.QueryRow(context.Background(), `SELECT manager_host, api_cert_sha256 FROM wazuh_connections WHERE id = ?`, o.b).Scan(&host, &cert); err != nil || host == "" || len(cert) != 64 {
+		t.Fatalf("what the manager said of itself: %q %q (%v)", host, cert, err)
+	}
+	if msg := sync(o.b); !strings.Contains(msg, "Another connection reads the agent group neodesk-acme") {
+		t.Errorf("one manager under two names: %q", msg)
 	}
 }
 

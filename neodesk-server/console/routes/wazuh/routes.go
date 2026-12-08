@@ -182,6 +182,14 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, s.ViewOf(r.Context(), c))
 }
 
+// The refusals of this layer in English; the console layer translates
+// them (api_errors).
+const (
+	wholeManagerServerOnly = "Only an account that manages the whole server decides that a Wazuh serves one organization only."
+	agentGroupServerOnly   = "An organization's connection reads its organization's own group; only an account that manages the whole server names another."
+	managerShared          = "Another connection reads this Wazuh manager: what changes it for everyone, like the content pack, is for an account that manages the whole server."
+)
+
 // mayCreate holds a new connection to the account's reach: one of the
 // server only for a server-wide account, one of an organization for an
 // account that reaches it. An organization the account doesn't reach is
@@ -190,6 +198,16 @@ func (h *handlers) mayCreate(w http.ResponseWriter, r *http.Request, in core.Inp
 	x, ok := h.reach(w, r)
 	if !ok {
 		return false
+	}
+	if in.WholeManager != nil && *in.WholeManager && !x.ServerWide() {
+		kit.FailCode(w, r, http.StatusForbidden, wholeManagerServerOnly, "whole_manager_server_only")
+		return false
+	}
+	if in.AgentGroup != nil && !x.ServerWide() && in.OrgID != nil {
+		if g := strings.TrimSpace(*in.AgentGroup); g != "" && g != core.OrgGroupName(strings.TrimSpace(*in.OrgID)) {
+			kit.FailCode(w, r, http.StatusForbidden, agentGroupServerOnly, "agent_group_server_only")
+			return false
+		}
 	}
 	if in.Scope == nil || strings.TrimSpace(*in.Scope) != core.ScopeOrganization {
 		if ok, _ := x.Allow(r.Context(), Request{Platform: true, Permission: Permission}); ok {
@@ -277,6 +295,24 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	before := c.ClientMinVersion
+	// Whether this Wazuh serves only the organization is a server-wide
+	// account's call: it gives the connection the full role and every
+	// agent of the manager
+	x, ok := h.reach(w, r)
+	if !ok {
+		return
+	}
+	if in.WholeManager != nil && *in.WholeManager != c.WholeManager && !x.ServerWide() {
+		kit.FailCode(w, r, http.StatusForbidden, wholeManagerServerOnly, "whole_manager_server_only")
+		return
+	}
+	// The group too: another group could be another organization's
+	if in.AgentGroup != nil && strings.TrimSpace(*in.AgentGroup) != c.AgentGroup && !x.ServerWide() {
+		if g := strings.TrimSpace(*in.AgentGroup); g != "" && g != core.OrgGroupName(c.OrgID) {
+			kit.FailCode(w, r, http.StatusForbidden, agentGroupServerOnly, "agent_group_server_only")
+			return
+		}
+	}
 	after, changes, err := s.Update(r.Context(), c.ID, in)
 	if h.refused(w, r, err) {
 		return
@@ -472,7 +508,11 @@ func (h *handlers) packStatus(w http.ResponseWriter, r *http.Request) {
 // another connection reads the same manager: an organization's admin
 // changes only a manager its organization has to itself.
 func (h *handlers) mayChangeManager(w http.ResponseWriter, r *http.Request, s *core.Service, c *core.Connection) bool {
-	if ReachOf(h.d, r).ServerWide() {
+	x, ok := h.reach(w, r)
+	if !ok {
+		return false
+	}
+	if x.ServerWide() {
 		return true
 	}
 	others, err := s.SharingManager(r.Context(), c)
@@ -480,7 +520,7 @@ func (h *handlers) mayChangeManager(w http.ResponseWriter, r *http.Request, s *c
 		return false
 	}
 	if len(others) > 0 {
-		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil), "manager_shared")
+		kit.FailCode(w, r, http.StatusForbidden, managerShared, "manager_shared")
 		return false
 	}
 	return true

@@ -1,8 +1,11 @@
 package wazuh_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -300,5 +303,85 @@ func TestLiveAgents(t *testing.T) {
 	data(t, a.Do("GET", acme+"/agents", ""), &list)
 	if len(list.Agents) != 1 || list.Agents[0].AgentID != live.AgentID {
 		t.Errorf("Acme's agents: %+v", list.Agents)
+	}
+
+	// What an install through Acme's connection does with the narrowed
+	// role: register an agent (it lands in default) and put it into
+	// Acme's group. Done as the setup's user, whose password the test
+	// sets for this last step.
+	var users struct {
+		Data struct {
+			Items []item `json:"affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(wz.api("GET", "/security/users?limit=500", nil), &users)
+	uid := 0
+	for _, u := range users.Data.Items {
+		if u.Username == c.APIUser {
+			uid = u.ID
+		}
+	}
+	if uid == 0 {
+		t.Fatalf("the setup's user %s is not in Wazuh", c.APIUser)
+	}
+	const narrowPassword = "Nd-Live-Narrow-7x!"
+	wz.api("PUT", fmt.Sprintf("/security/users/%d", uid), map[string]string{"password": narrowPassword})
+	as := func(method, path string, body any, token string) (int, []byte) {
+		var rd io.Reader
+		if body != nil {
+			raw, _ := json.Marshal(body)
+			rd = bytes.NewReader(raw)
+		}
+		req, _ := http.NewRequest(method, env["WAZUH_API_URL"]+path, rd)
+		req.Header.Set("Content-Type", "application/json")
+		if token == "" {
+			req.SetBasicAuth(c.APIUser, narrowPassword)
+		} else {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		res, err := wz.http.Do(req)
+		if err != nil {
+			t.Fatalf("%s %s: no answer", method, path)
+		}
+		defer res.Body.Close()
+		out, _ := io.ReadAll(res.Body)
+		return res.StatusCode, out
+	}
+	var token string
+	for deadline := time.Now().Add(30 * time.Second); ; time.Sleep(time.Second) {
+		status, out := as("POST", "/security/user/authenticate", nil, "")
+		var tok struct {
+			Data struct{ Token string } `json:"data"`
+		}
+		_ = json.Unmarshal(out, &tok)
+		if token = tok.Data.Token; status == 200 && token != "" || time.Now().After(deadline) {
+			break
+		}
+	}
+	if token == "" {
+		t.Fatal("the narrowed user can't sign in")
+	}
+	status, got := as("POST", "/agents", map[string]string{"name": "nd-org-new-01"}, token)
+	var made2 struct {
+		Data struct {
+			ID string `json:"id"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(got, &made2)
+	if status != 200 || made2.Data.ID == "" {
+		t.Fatalf("the narrowed role registers an agent: status %d", status)
+	}
+	status, got = as("PUT", "/agents/"+made2.Data.ID+"/group/neodesk-acme", nil, token)
+	var answer struct {
+		Error int `json:"error"`
+		Data  struct {
+			Failed int `json:"total_failed_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(got, &answer)
+	t.Logf("Wazuh %s: the narrowed role puts a new agent (in default) into its group: status %d, error %d, failed items %d",
+		version, status, answer.Error, answer.Data.Failed)
+	if status != 200 || answer.Error != 0 || answer.Data.Failed != 0 {
+		t.Errorf("the narrowed role can't put a new agent into its group: status %d, error %d, failed %d", status, answer.Error, answer.Data.Failed)
 	}
 }

@@ -237,10 +237,12 @@ type EventReceipt struct {
 // Info is what the API says about the server. Names that aren't ones
 // Wazuh allows are left out; Hidden says which.
 type Info struct {
-	Version  Version  `json:"-"`
-	Hostname string   `json:"hostname"`
-	Cluster  Cluster  `json:"cluster"`
-	Hidden   []string `json:"-"`
+	Version  Version `json:"-"`
+	Hostname string  `json:"hostname"`
+	// CertSHA256 is the fingerprint of the API's certificate.
+	CertSHA256 string   `json:"-"`
+	Cluster    Cluster  `json:"cluster"`
+	Hidden     []string `json:"-"`
 }
 
 // Cluster is whether Wazuh runs as a cluster, and its name and the

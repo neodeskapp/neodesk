@@ -87,7 +87,9 @@ func (s *Service) refreshStateManager(readCtx, dbCtx context.Context, cl Client,
 			return err
 		}
 		c.Version, c.ClusterName = info.Version.String(), info.Cluster.Name
-		_, err := tx.Exec(dbCtx, `UPDATE wazuh_connections SET version = ?, cluster_name = ? WHERE id = ?`, c.Version, c.ClusterName, c.ID)
+		c.ManagerHost, c.APICertSHA256 = info.Hostname, info.CertSHA256
+		_, err := tx.Exec(dbCtx, `UPDATE wazuh_connections SET version = ?, cluster_name = ?, manager_host = ?, api_cert_sha256 = ? WHERE id = ?`,
+			c.Version, c.ClusterName, c.ManagerHost, c.APICertSHA256, c.ID)
 		return err
 	})
 	if err == nil {

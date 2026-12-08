@@ -3,8 +3,10 @@ package wazuh
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
@@ -147,6 +149,19 @@ type endpoint struct {
 	metrics    *metrics
 	// sent counts the requests this endpoint sent
 	sent atomic.Int64
+	// cert is the SHA-256 of the certificate the server last showed, in
+	// hex: what the manager says of itself besides its name (shared.go)
+	cert atomic.Value
+}
+
+// certFingerprint is the SHA-256 of the certificate the endpoint's server
+// last showed, "" before an answer.
+func (e *endpoint) certFingerprint() string {
+	if e == nil {
+		return ""
+	}
+	s, _ := e.cert.Load().(string)
+	return s
 }
 
 // newEndpoint checks the address (https, allowed by the guard) and makes
@@ -248,6 +263,10 @@ func (e *endpoint) sendBefore(ctx context.Context, method, path string, query ur
 		return nil, &RequestError{Target: e.target, Kind: KindUnreachable, Message: plainNetError(err)}
 	}
 	defer res.Body.Close()
+	if res.TLS != nil && len(res.TLS.PeerCertificates) > 0 {
+		sum := sha256.Sum256(res.TLS.PeerCertificates[0].Raw)
+		e.cert.Store(hex.EncodeToString(sum[:]))
+	}
 	if res.StatusCode >= 300 && res.StatusCode < 400 {
 		e.metrics.request(e.connection, e.target, ResultFailed)
 		return nil, &RequestError{Target: e.target, Kind: KindRedirect, Status: res.StatusCode,

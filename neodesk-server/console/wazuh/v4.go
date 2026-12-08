@@ -850,6 +850,7 @@ func rootInfo(v Version, host string) Info {
 // host name host: the cluster comes on top.
 func (c *v4) infoAfterRoot(ctx context.Context, v Version, host string) (Info, error) {
 	info := rootInfo(v, host)
+	info.CertSHA256 = c.api.certFingerprint()
 	// The cluster: without cluster:status it stays unknown, which the
 	// permission stage of the test names
 	if env, err := c.call(ctx, http.MethodGet, "/cluster/status", nil, nil, false); err == nil {

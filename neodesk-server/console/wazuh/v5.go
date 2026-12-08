@@ -66,7 +66,7 @@ func (c *v5) Capabilities(v Version) []Capability {
 }
 
 // Roles is empty: NeoDesk's users on Wazuh 5 are not known yet.
-func (c *v5) Roles(Version) Roles { return Roles{Notes: []string{}} }
+func (c *v5) Roles(Version, string) Roles { return Roles{Notes: []string{}} }
 
 func (c *v5) PatternAvailable(IndexPattern, Version) (bool, string) {
 	return false, notInWazuh5(TargetIndexer).Error()

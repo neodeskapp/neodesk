@@ -206,7 +206,7 @@ type AlertPollResult struct {
 
 // alertImportOn reports whether a connection's alerts are read.
 func alertImportOn(c *Connection) bool {
-	return c.Enabled && c.Sync.Alerts && hasIndexerLogin(c) && (c.Scope != ScopeOrganization || (c.Sync.Agents && c.AgentGroup != ""))
+	return c.Enabled && c.Sync.Alerts && hasIndexerLogin(c) && (c.Scope != ScopeOrganization || (c.Sync.Agents && (c.AgentGroup != "" || c.WholeManager)))
 }
 
 // alertSource is the manager or the cluster whose alerts the connection

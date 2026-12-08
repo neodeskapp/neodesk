@@ -1,20 +1,33 @@
 package wazuh
 
 // Two connections on one Wazuh manager: an MSP's shared Wazuh with a
-// connection per organization. NeoDesk tells them by address: two
-// connections whose API addresses name the same host and port talk to
-// one manager; two whose indexer addresses do, and whose manager name
-// (the one Wazuh puts on its alerts, Connection.StateManager) is the
-// same or not known yet, read one stream of alerts. A manager reached
-// under two different names is not seen as one.
+// connection per organization. NeoDesk tells one manager by its address
+// and by what it says of itself:
+//   - two connections whose API addresses name the same host and port;
+//   - two whose manager answered GET / with the same host name and showed
+//     the same API certificate (ManagerHost, APICertSHA256, read at the
+//     test and at each state read), whatever name each reached it by;
+//   - two whose indexer addresses match, with the same manager name on
+//     the alerts (StateManager) or that name not known yet: they read one
+//     stream of alerts.
+//
+// A load balancer in front of two managers makes them one address: they
+// count as one manager, so the stricter rules apply and neither
+// organization reads the other's agents through it. Two managers that
+// share a certificate (a wildcard one) are told apart by their host
+// names.
 //
 // On one manager:
-//   - each organization's connection reads its own agent group (every
-//     organization's connection reads one, neodesk-<organization id> by
-//     default), and no two connections read the same group;
+//   - an organization's connection reads its own agent group by default
+//     (neodesk-<organization id>), and no two connections read the same
+//     group;
 //   - a connection of the server and an organization's connection don't
 //     share a manager: the server's would show and import the
 //     organization's agents a second time;
+//   - an organization's connection that reads the whole manager (a
+//     Wazuh that serves only that organization, set by a server-wide
+//     account) shares it with no other connection: any other on it
+//     stops;
 //   - one connection installs the content pack, which changes the
 //     manager for everyone on it; the others are told it is installed
 //     through another connection.
@@ -47,6 +60,9 @@ func OnOneManager(a, b *Connection) bool {
 	if api := endpointOf(a.APIURL); api != "" && api == endpointOf(b.APIURL) {
 		return true
 	}
+	if a.ManagerHost != "" && a.ManagerHost == b.ManagerHost && a.APICertSHA256 != "" && a.APICertSHA256 == b.APICertSHA256 {
+		return true
+	}
 	idx := endpointOf(a.IndexerURL)
 	return idx != "" && idx == endpointOf(b.IndexerURL) &&
 		(a.StateManager == "" || b.StateManager == "" || a.StateManager == b.StateManager)
@@ -77,6 +93,10 @@ func (s *Service) sharedRefusal(ctx context.Context, c *Connection) (string, err
 	}
 	for _, o := range others {
 		switch {
+		case o.WholeManager && (!c.WholeManager || o.CreatedMS <= c.CreatedMS):
+			return "This Wazuh manager serves only one organization through another connection: no other connection may read it.", nil
+		case c.WholeManager:
+			// The other connection is the one that stops
 		case c.Scope == ScopeServer && o.Scope == ScopeOrganization:
 			return "An organization's connection reads this Wazuh manager: a connection of the server would show its agents a second time. Read the manager through the organizations' connections only.", nil
 		case c.Scope == ScopeOrganization && o.Scope == ScopeServer:
