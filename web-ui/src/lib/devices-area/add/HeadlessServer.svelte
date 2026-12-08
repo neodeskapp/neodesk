@@ -156,7 +156,7 @@
 		<p class="hint">
 			{tf(
 				'headless.add_token_hint',
-				'Make a token for many computers under Device tokens and put it in place of <token>.'
+				'Make a token for many computers under Install, Device tokens and put it in place of <token>.'
 			)}
 		</p>
 		<CodeBlock

@@ -925,7 +925,7 @@
     "enrollment_tag_picker": "從現有設備標籤中選擇標籤",
     "enrollment_tag_picker_hint": "核准裝置時，可從裝置頁面使用的標籤清單中選擇標籤，也可以手動輸入。",
     "enrollment_open_requests": "前往「設備」、「等待加入」",
-    "enrollment_mode_link": "在設備令牌中變更",
+    "enrollment_mode_link": "在「安裝」、「設備令牌」中變更",
     "enrollment_pending_count": "{count} 個待處理註冊請求",
     "ldap_title": "目錄",
     "ldap_desc": "配置通過 LDAP 或 Active Directory 進行的外部身份驗證。用戶將能夠使用其域憑據登錄。",
@@ -1951,7 +1951,7 @@
       "note": "裝置連線時是否需要此伺服器的金鑰，與 RustDesk 伺服器相同。",
       "effect": "對下一次連線生效。已開啟的工作階段維持不變。",
       "require_label": "要求伺服器金鑰",
-      "require_help": "沒有此伺服器金鑰的裝置無法連線。透過邀請連結或用戶端設定設定的裝置已有金鑰。",
+      "require_help": "沒有此伺服器金鑰的裝置無法連線。透過邀請連結或在「安裝」、「手動設定」中設定的裝置已有金鑰。",
       "off_hint": "沒有此伺服器金鑰的裝置仍可連線。",
       "off_count": "自 {since} 起未帶金鑰連線的裝置：{count}。",
       "turn_on": "要求金鑰",
@@ -3381,7 +3381,7 @@
     "bulk_choose_role": "選擇角色",
     "bulk_org_label": "組織",
     "bulk_choose_org": "選擇組織",
-    "bulk_no_orgs": "尚無組織。請先在「組織」下建立一個。",
+    "bulk_no_orgs": "尚無組織。請先在「人員」、「組織」下建立一個。",
     "bulk_role_menu": "變更角色…",
     "bulk_role_title": "變更角色",
     "bulk_role_effect": "這些帳戶將獲得新角色。其工作階段和存取權杖會結束，因此需要重新登入。",
@@ -6028,7 +6028,7 @@
     "billing_for_org": "已指派給組織",
     "billing_for_group": "已指派給裝置群組 {name}",
     "billing_package": "計費方案",
-    "settings_tab_note": "目前適用於此組織的內容。每個值在設定它的地方變更：策略在「策略」頁面，共用通訊錄在「通訊錄」分頁。",
+    "settings_tab_note": "目前適用於此組織的內容。每個值在設定它的地方變更：策略在「規則」、「策略」頁面，共用通訊錄在「通訊錄」分頁。",
     "settings_tab_lead": "目前適用於此組織的設定，以及在哪裡變更。",
     "policies_group_desc": "此組織的裝置上遠端工作階段如何運作。",
     "policies_group_effect": "裝置下次向伺服器要求策略時取得變更。",
@@ -10123,7 +10123,7 @@
       "invalid_group": "此資料夾不存在。",
       "no_release": "沒有適用於此處理器的安裝程式。請在 Companion 分頁中匯入發行版。",
       "server_error": "伺服器發生錯誤。請再試一次。",
-      "token_full": "此大量部署令牌允許的電腦都已加入。請在設備令牌中提高上限，或建立新令牌。"
+      "token_full": "此大量部署令牌允許的電腦都已加入。請在「安裝」、「設備令牌」中提高上限，或建立新令牌。"
     },
     "create_rollout": "建立大量部署令牌"
   },
@@ -10333,7 +10333,7 @@
     "add_make_link": "建立邀請連結",
     "add_link_hint": "此連結可用一次,有效 24 小時。",
     "add_many_servers": "多台伺服器:部署權杖",
-    "add_token_hint": "在裝置權杖中為多台電腦建立權杖,並取代 <token>。",
+    "add_token_hint": "在「安裝」、「設備令牌」中為多台電腦建立權杖,並取代 <token>。",
     "no_shell_permission": "你的帳戶無法在此裝置上開啟 Shell。"
   },
   "security_alerts": {

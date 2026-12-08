@@ -1029,7 +1029,7 @@
     "enrollment_tag_picker": "Scegli i tag tra quelli già usati sui dispositivi",
     "enrollment_tag_picker_hint": "Quando si approva un dispositivo, i suoi tag si possono scegliere dall'elenco usato nella pagina Dispositivi oppure digitare.",
     "enrollment_open_requests": "Vai a Dispositivi, In attesa di unirsi",
-    "enrollment_mode_link": "Cambiala in Token di accesso",
+    "enrollment_mode_link": "Cambiala in Installa, Token di accesso",
     "enrollment_pending_count": "{count} dispositivi sono in attesa di approvazione.",
     "tab_email": "Email",
     "email": {
@@ -1947,7 +1947,7 @@
       "note": "Se i dispositivi hanno bisogno della chiave di questo server per connettersi, come su un server RustDesk.",
       "effect": "Si applica alla prossima connessione. Le sessioni aperte restano.",
       "require_label": "Richiedi la chiave del server",
-      "require_help": "I dispositivi senza la chiave di questo server non possono connettersi. I dispositivi configurati con un link di invito o con Configurazione del client hanno la chiave.",
+      "require_help": "I dispositivi senza la chiave di questo server non possono connettersi. I dispositivi configurati con un link di invito o in Installa, Configurazione manuale hanno la chiave.",
       "off_hint": "I dispositivi senza la chiave di questo server possono ancora connettersi.",
       "off_count": "Dispositivi connessi senza di essa dal {since}: {count}.",
       "turn_on": "Richiedi la chiave",
@@ -3360,7 +3360,7 @@
     "bulk_choose_role": "Scegli un ruolo",
     "bulk_org_label": "Organizzazione",
     "bulk_choose_org": "Scegli un'organizzazione",
-    "bulk_no_orgs": "Non ci sono ancora organizzazioni. Creane prima una in Organizzazioni.",
+    "bulk_no_orgs": "Non ci sono ancora organizzazioni. Creane prima una in Persone, Organizzazioni.",
     "bulk_role_menu": "Cambia ruolo…",
     "bulk_role_title": "Cambia ruolo",
     "bulk_role_effect": "Gli account ricevono il nuovo ruolo. Le loro sessioni e i token di accesso terminano, quindi accedono di nuovo.",
@@ -5657,7 +5657,7 @@
     "billing_for_org": "Assegnato all'organizzazione",
     "billing_for_group": "Assegnato al gruppo di dispositivi {name}",
     "billing_package": "Pacchetto di fatturazione",
-    "settings_tab_note": "Cosa si applica ora a questa organizzazione. Ogni valore si cambia dove è impostato: i criteri nella pagina Criteri, la rubrica condivisa nella scheda Rubrica.",
+    "settings_tab_note": "Cosa si applica ora a questa organizzazione. Ogni valore si cambia dove è impostato: i criteri nella pagina Regole, Criteri, la rubrica condivisa nella scheda Rubrica.",
     "settings_tab_lead": "Cosa vale ora per questa organizzazione e dove cambiarlo.",
     "policies_group_desc": "Come funzionano le sessioni remote sui dispositivi di questa organizzazione.",
     "policies_group_effect": "I dispositivi ricevono una modifica la prossima volta che chiedono al server il loro criterio.",
@@ -10119,7 +10119,7 @@
       "invalid_group": "Questa cartella non esiste.",
       "no_release": "Non esiste un programma di installazione per questo processore. Importa una versione nella scheda Companion.",
       "server_error": "Qualcosa è andato storto sul server. Riprova.",
-      "token_full": "Si sono uniti tutti i computer consentiti da questo token di distribuzione. Aumenta il limite in Token di accesso o creane uno nuovo."
+      "token_full": "Si sono uniti tutti i computer consentiti da questo token di distribuzione. Aumenta il limite in Installa, Token di accesso o creane uno nuovo."
     },
     "create_rollout": "Crea token di distribuzione"
   },
@@ -10329,7 +10329,7 @@
     "add_make_link": "Crea un link di invito",
     "add_link_hint": "Il link funziona una volta, per 24 ore.",
     "add_many_servers": "Molti server: un token di distribuzione",
-    "add_token_hint": "Crea un token per molti computer in Token dei dispositivi e mettilo al posto di <token>.",
+    "add_token_hint": "Crea un token per molti computer in Installa, Token di accesso e mettilo al posto di <token>.",
     "no_shell_permission": "Il tuo account non può aprire una shell su questo dispositivo."
   },
   "security_alerts": {

@@ -1018,7 +1018,7 @@
     "enrollment_tag_picker": "Velg tagger fra eksisterende enhetstagger",
     "enrollment_tag_picker_hint": "Når en enhet godkjennes, kan taggene velges fra listen på Enheter-siden eller skrives inn.",
     "enrollment_open_requests": "Gå til Enheter, Venter på å bli med",
-    "enrollment_mode_link": "Endre den under Enhetstokens",
+    "enrollment_mode_link": "Endre den under Installer, Enhetstokens",
     "enrollment_pending_count": "{count} ventende registreringsforespørsel(er)",
     "connection_mode_compose_error": "Fant ikke miljøseksjonen for serveren i docker-compose.yml",
     "advanced_restart_console": "Start webkonsolltjenesten på nytt (f.eks. systemctl restart neodesk-console) for at endringer i .env skal tre i kraft.",
@@ -1953,7 +1953,7 @@
       "note": "Om enheter trenger denne serverens nøkkel for å koble til, som på en RustDesk-server.",
       "effect": "Gjelder neste tilkobling. Åpne økter blir værende.",
       "require_label": "Krev servernøkkelen",
-      "require_help": "Enheter uten denne serverens nøkkel kan ikke koble til. Enheter som er satt opp med en invitasjonslenke eller Klientoppsett, har nøkkelen.",
+      "require_help": "Enheter uten denne serverens nøkkel kan ikke koble til. Enheter som er satt opp med en invitasjonslenke eller under Installer, Manuelt oppsett, har nøkkelen.",
       "off_hint": "Enheter uten denne serverens nøkkel kan fortsatt koble til.",
       "off_count": "Enheter som har koblet til uten den siden {since}: {count}.",
       "turn_on": "Krev nøkkelen",
@@ -3366,7 +3366,7 @@
     "bulk_choose_role": "Velg en rolle",
     "bulk_org_label": "Organisasjon",
     "bulk_choose_org": "Velg en organisasjon",
-    "bulk_no_orgs": "Det finnes ingen organisasjoner ennå. Opprett en under Organisasjoner først.",
+    "bulk_no_orgs": "Det finnes ingen organisasjoner ennå. Opprett en under Personer, Organisasjoner først.",
     "bulk_role_menu": "Endre rolle…",
     "bulk_role_title": "Endre rolle",
     "bulk_role_effect": "Kontoene får den nye rollen. Øktene og tilgangstokenene deres avsluttes, så de logger på igjen.",
@@ -5663,7 +5663,7 @@
     "billing_for_org": "Tilordnet organisasjonen",
     "billing_for_group": "Tilordnet enhetsgruppen {name}",
     "billing_package": "Faktureringspakke",
-    "settings_tab_note": "Det som gjelder for denne organisasjonen nå. Hver verdi endres der den er satt: retningslinjer på siden Retningslinjer, den delte adresseboken på fanen Adressebok.",
+    "settings_tab_note": "Det som gjelder for denne organisasjonen nå. Hver verdi endres der den er satt: retningslinjer på siden Regler, Retningslinjer, den delte adresseboken på fanen Adressebok.",
     "settings_tab_lead": "Hva som gjelder for denne organisasjonen nå, og hvor det endres.",
     "policies_group_desc": "Hvordan fjernøkter virker på enhetene til denne organisasjonen.",
     "policies_group_effect": "Enhetene får en endring neste gang de ber serveren om retningslinjen sin.",
@@ -10125,7 +10125,7 @@
       "invalid_group": "Denne mappen finnes ikke.",
       "no_release": "Det finnes ikke noe installasjonsprogram for denne prosessoren. Importer en utgivelse i fanen Companion.",
       "server_error": "Noe gikk galt på serveren. Prøv igjen.",
-      "token_full": "Alle datamaskinene dette utrullingstokenet tillater, har blitt med. Øk grensen under Enhetstokens eller opprett et nytt."
+      "token_full": "Alle datamaskinene dette utrullingstokenet tillater, har blitt med. Øk grensen under Installer, Enhetstokens eller opprett et nytt."
     },
     "create_rollout": "Opprett utrullingstoken"
   },
@@ -10335,7 +10335,7 @@
     "add_make_link": "Lag en invitasjonslenke",
     "add_link_hint": "Lenken virker én gang, i 24 timer.",
     "add_many_servers": "Mange servere: et utrullingstoken",
-    "add_token_hint": "Lag et token for mange datamaskiner under Enhetstokener og sett det inn i stedet for <token>.",
+    "add_token_hint": "Lag et token for mange datamaskiner under Installer, Enhetstokens og sett det inn i stedet for <token>.",
     "no_shell_permission": "Kontoen din kan ikke åpne et skall på denne enheten."
   },
   "security_alerts": {

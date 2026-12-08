@@ -1018,7 +1018,7 @@
     "enrollment_tag_picker": "Välj taggar från befintliga enhetstaggar",
     "enrollment_tag_picker_hint": "När en enhet godkänns kan dess taggar väljas från listan på sidan Enheter eller skrivas in.",
     "enrollment_open_requests": "Gå till Enheter, Väntar på att ansluta",
-    "enrollment_mode_link": "Ändra det under Enhetstokens",
+    "enrollment_mode_link": "Ändra det under Installera, Enhetstokens",
     "enrollment_pending_count": "{count} väntande registreringsförfrågan/förfrågningar",
     "connection_mode_compose_error": "Det gick inte att hitta serverns miljöavsnitt i docker-compose.yml",
     "advanced_restart_console": "Starta om webbkonsolens tjänst (t.ex. systemctl restart neodesk-console) för att .env-ändringarna ska börja gälla.",
@@ -1953,7 +1953,7 @@
       "note": "Om enheter behöver den här serverns nyckel för att ansluta, som på en RustDesk-server.",
       "effect": "Gäller nästa anslutning. Öppna sessioner finns kvar.",
       "require_label": "Kräv servernyckeln",
-      "require_help": "Enheter utan den här serverns nyckel kan inte ansluta. Enheter som har konfigurerats med en inbjudningslänk eller Klientinställning har nyckeln.",
+      "require_help": "Enheter utan den här serverns nyckel kan inte ansluta. Enheter som har konfigurerats med en inbjudningslänk eller under Installera, Manuell konfiguration har nyckeln.",
       "off_hint": "Enheter utan den här serverns nyckel kan fortfarande ansluta.",
       "off_count": "Enheter som har anslutit utan den sedan {since}: {count}.",
       "turn_on": "Kräv nyckeln",
@@ -3366,7 +3366,7 @@
     "bulk_choose_role": "Välj en roll",
     "bulk_org_label": "Organisation",
     "bulk_choose_org": "Välj en organisation",
-    "bulk_no_orgs": "Det finns inga organisationer än. Skapa först en under Organisationer.",
+    "bulk_no_orgs": "Det finns inga organisationer än. Skapa först en under Personer, Organisationer.",
     "bulk_role_menu": "Ändra roll…",
     "bulk_role_title": "Ändra roll",
     "bulk_role_effect": "Kontona får den nya rollen. Deras sessioner och åtkomsttokens avslutas, så de loggar in igen.",
@@ -5663,7 +5663,7 @@
     "billing_for_org": "Tilldelat organisationen",
     "billing_for_group": "Tilldelat enhetsgruppen {name}",
     "billing_package": "Faktureringspaket",
-    "settings_tab_note": "Det som gäller för den här organisationen nu. Varje värde ändras där det är satt: policyer på sidan Policyer, den delade adressboken på fliken Adressbok.",
+    "settings_tab_note": "Det som gäller för den här organisationen nu. Varje värde ändras där det är satt: policyer på sidan Regler, Policyer, den delade adressboken på fliken Adressbok.",
     "settings_tab_lead": "Vad som gäller för den här organisationen nu, och var det ändras.",
     "policies_group_desc": "Hur fjärrsessioner fungerar på den här organisationens enheter.",
     "policies_group_effect": "Enheterna får en ändring nästa gång de ber servern om sin policy.",
@@ -10125,7 +10125,7 @@
       "invalid_group": "Den här mappen finns inte.",
       "no_release": "Det finns inget installationsprogram för den här processorn. Importera en version på fliken Companion.",
       "server_error": "Något gick fel på servern. Försök igen.",
-      "token_full": "Alla datorer som den här utrullningstoken tillåter har anslutit. Höj gränsen under Enhetstokens eller skapa en ny."
+      "token_full": "Alla datorer som den här utrullningstoken tillåter har anslutit. Höj gränsen under Installera, Enhetstokens eller skapa en ny."
     },
     "create_rollout": "Skapa utrullningstoken"
   },
@@ -10335,7 +10335,7 @@
     "add_make_link": "Skapa en inbjudningslänk",
     "add_link_hint": "Länken fungerar en gång, i 24 timmar.",
     "add_many_servers": "Många servrar: en utrullningstoken",
-    "add_token_hint": "Skapa en token för många datorer under Enhetstokens och sätt in den i stället för <token>.",
+    "add_token_hint": "Skapa en token för många datorer under Installera, Enhetstokens och sätt in den i stället för <token>.",
     "no_shell_permission": "Ditt konto kan inte öppna ett skal på den här enheten."
   },
   "security_alerts": {

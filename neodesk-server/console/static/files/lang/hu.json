@@ -1018,7 +1018,7 @@
     "enrollment_tag_picker": "Válasszon meglévő eszközcímkékből",
     "enrollment_tag_picker_hint": "Eszköz jóváhagyásakor a címkéi az Eszközök oldalon használt listából választhatók, vagy beírhatók.",
     "enrollment_open_requests": "Ugrás ide: Eszközök, Csatlakozásra vár",
-    "enrollment_mode_link": "Módosítás az Eszköztokenek oldalon",
+    "enrollment_mode_link": "Módosítás itt: Telepítés, Eszköztokenek",
     "enrollment_pending_count": "{count} függőben lévő regisztrációs kérés",
     "connection_mode_compose_error": "Nem található a szerver környezeti szakasza a docker-compose.yml fájlban",
     "advanced_restart_console": "Indítsa újra a webkonzol szolgáltatást (pl. systemctl restart neodesk-console), hogy a .env módosításai életbe lépjenek.",
@@ -1953,7 +1953,7 @@
       "note": "Kell-e az eszközöknek ennek a szervernek a kulcsa a csatlakozáshoz, mint egy RustDesk-szerveren.",
       "effect": "A következő kapcsolatra érvényes. A nyitott munkamenetek maradnak.",
       "require_label": "Szerverkulcs megkövetelése",
-      "require_help": "Az ennek a szervernek a kulcsa nélküli eszközök nem tudnak csatlakozni. A meghívólinkkel vagy a Kliens beállítása oldalon beállított eszközöknél megvan a kulcs.",
+      "require_help": "Az ennek a szervernek a kulcsa nélküli eszközök nem tudnak csatlakozni. A meghívólinkkel vagy a(z) Telepítés, Kézi beállítás alatt beállított eszközöknél megvan a kulcs.",
       "off_hint": "Az ennek a szervernek a kulcsa nélküli eszközök továbbra is csatlakozhatnak.",
       "off_count": "Eszközök, amelyek {since} óta nélküle csatlakoztak: {count}.",
       "turn_on": "Kulcs megkövetelése",
@@ -3366,7 +3366,7 @@
     "bulk_choose_role": "Válasszon szerepkört",
     "bulk_org_label": "Szervezet",
     "bulk_choose_org": "Válasszon szervezetet",
-    "bulk_no_orgs": "Még nincsenek szervezetek. Előbb hozzon létre egyet a Szervezetek alatt.",
+    "bulk_no_orgs": "Még nincsenek szervezetek. Előbb hozzon létre egyet a Személyek, Szervezetek alatt.",
     "bulk_role_menu": "Szerepkör módosítása…",
     "bulk_role_title": "Szerepkör módosítása",
     "bulk_role_effect": "A fiókok megkapják az új szerepkört. A munkameneteik és hozzáférési tokenjeik véget érnek, így újra be kell jelentkezniük.",
@@ -5663,7 +5663,7 @@
     "billing_for_org": "A szervezethez rendelve",
     "billing_for_group": "A(z) {name} eszközcsoporthoz rendelve",
     "billing_package": "Számlázási csomag",
-    "settings_tab_note": "Ami most erre a szervezetre érvényes. Minden érték ott módosítható, ahol be van állítva: az irányelvek az Irányelvek oldalon, a közös címjegyzék a Címjegyzék lapon.",
+    "settings_tab_note": "Ami most erre a szervezetre érvényes. Minden érték ott módosítható, ahol be van állítva: az irányelvek a(z) Szabályok, Irányelvek alatt, a közös címjegyzék a Címjegyzék lapon.",
     "settings_tab_lead": "Mi vonatkozik most erre a szervezetre, és hol lehet módosítani.",
     "policies_group_desc": "Hogyan működnek a távoli munkamenetek a szervezet eszközein.",
     "policies_group_effect": "Az eszközök akkor kapják meg a módosítást, amikor legközelebb lekérik a szervertől az irányelvüket.",
@@ -10125,7 +10125,7 @@
       "invalid_group": "Ez a mappa nem létezik.",
       "no_release": "Ehhez a processzorhoz nincs telepítő. Importáljon egy kiadást a Companion lapon.",
       "server_error": "Hiba történt a szerveren. Próbálja újra.",
-      "token_full": "Ennek a telepítési tokennek minden engedélyezett számítógépe csatlakozott. Emelje a korlátját az Eszköztokenek között, vagy hozzon létre újat."
+      "token_full": "Ennek a telepítési tokennek minden engedélyezett számítógépe csatlakozott. Emelje a korlátját a(z) Telepítés, Eszköztokenek alatt, vagy hozzon létre újat."
     },
     "create_rollout": "Telepítési token létrehozása"
   },
@@ -10335,7 +10335,7 @@
     "add_make_link": "Meghívó hivatkozás létrehozása",
     "add_link_hint": "A hivatkozás egyszer működik, 24 óráig.",
     "add_many_servers": "Sok szerver: telepítési token",
-    "add_token_hint": "Hozzon létre tokent sok számítógéphez az Eszköztokenek alatt, és írja be a <token> helyére.",
+    "add_token_hint": "Hozzon létre tokent sok számítógéphez a(z) Telepítés, Eszköztokenek alatt, és írja be a <token> helyére.",
     "no_shell_permission": "A fiókod nem nyithat shellt ezen az eszközön."
   },
   "security_alerts": {

@@ -1018,7 +1018,7 @@
     "enrollment_tag_picker": "Valitse tunnisteet olemassa olevista laitetunnisteista",
     "enrollment_tag_picker_hint": "Kun laite hyväksytään, sen tunnisteet voi valita Laitteet-sivun listasta tai kirjoittaa.",
     "enrollment_open_requests": "Siirry kohtaan Laitteet, Odottaa liittymistä",
-    "enrollment_mode_link": "Muuta sitä kohdassa Laitteen tunnukset",
+    "enrollment_mode_link": "Muuta sitä kohdassa Asenna, Laitteen tunnukset",
     "enrollment_pending_count": "{count} odottava rekisteröintipyyntö",
     "connection_mode_compose_error": "Palvelimen ympäristöosiota ei löytynyt tiedostosta docker-compose.yml",
     "advanced_restart_console": "Käynnistä verkkokonsolin palvelu uudelleen (esim. systemctl restart neodesk-console), jotta .env-muutokset tulevat voimaan.",
@@ -1953,7 +1953,7 @@
       "note": "Tarvitsevatko laitteet tämän palvelimen avaimen yhdistääkseen, kuten RustDesk-palvelimella.",
       "effect": "Koskee seuraavaa yhteyttä. Avoimet istunnot pysyvät.",
       "require_label": "Vaadi palvelimen avain",
-      "require_help": "Laitteet ilman tämän palvelimen avainta eivät voi yhdistää. Kutsulinkillä tai Asiakasohjelman asetuksissa määritetyillä laitteilla on avain.",
+      "require_help": "Laitteet ilman tämän palvelimen avainta eivät voi yhdistää. Kutsulinkillä tai kohdassa Asenna, Manuaalinen asennus määritetyillä laitteilla on avain.",
       "off_hint": "Laitteet ilman tämän palvelimen avainta voivat yhä yhdistää.",
       "off_count": "Laitteet, jotka ovat yhdistäneet ilman sitä {since} jälkeen: {count}.",
       "turn_on": "Vaadi avain",
@@ -3366,7 +3366,7 @@
     "bulk_choose_role": "Valitse rooli",
     "bulk_org_label": "Organisaatio",
     "bulk_choose_org": "Valitse organisaatio",
-    "bulk_no_orgs": "Organisaatioita ei ole vielä. Luo ensin organisaatio kohdassa Organisaatiot.",
+    "bulk_no_orgs": "Organisaatioita ei ole vielä. Luo ensin organisaatio kohdassa Henkilöt, Organisaatiot.",
     "bulk_role_menu": "Vaihda rooli…",
     "bulk_role_title": "Vaihda rooli",
     "bulk_role_effect": "Tilit saavat uuden roolin. Niiden istunnot ja käyttötunnukset päättyvät, joten ne kirjautuvat uudelleen.",
@@ -5663,7 +5663,7 @@
     "billing_for_org": "Määritetty organisaatiolle",
     "billing_for_group": "Määritetty laiteryhmälle {name}",
     "billing_package": "Laskutuspaketti",
-    "settings_tab_note": "Mitä tähän organisaatioon nyt sovelletaan. Jokainen arvo muutetaan siellä, missä se asetetaan: käytännöt Käytännöt-sivulla, jaettu osoitekirja Osoitekirja-välilehdellä.",
+    "settings_tab_note": "Mitä tähän organisaatioon nyt sovelletaan. Jokainen arvo muutetaan siellä, missä se asetetaan: käytännöt Säännöt, Käytännöt-sivulla, jaettu osoitekirja Osoitekirja-välilehdellä.",
     "settings_tab_lead": "Mitä tähän organisaatioon nyt sovelletaan ja missä sitä muutetaan.",
     "policies_group_desc": "Miten etäistunnot toimivat tämän organisaation laitteilla.",
     "policies_group_effect": "Laitteet saavat muutoksen, kun ne seuraavan kerran pyytävät palvelimelta käytäntöään.",
@@ -10125,7 +10125,7 @@
       "invalid_group": "Tätä kansiota ei ole.",
       "no_release": "Tälle suorittimelle ei ole asennusohjelmaa. Tuo julkaisu välilehdellä Companion.",
       "server_error": "Palvelimella meni jokin pieleen. Yritä uudelleen.",
-      "token_full": "Kaikki tämän käyttöönottotunnuksen sallimat tietokoneet ovat liittyneet. Nosta rajaa Laitteen tunnukset -sivulla tai luo uusi."
+      "token_full": "Kaikki tämän käyttöönottotunnuksen sallimat tietokoneet ovat liittyneet. Nosta rajaa Asenna, Laitteen tunnukset -sivulla tai luo uusi."
     },
     "create_rollout": "Luo käyttöönottotunnus"
   },
@@ -10335,7 +10335,7 @@
     "add_make_link": "Luo kutsulinkki",
     "add_link_hint": "Linkki toimii kerran, 24 tunnin ajan.",
     "add_many_servers": "Monta palvelinta: käyttöönottotunnus",
-    "add_token_hint": "Luo laitetunnuksissa tunnus monelle tietokoneelle ja laita se kohdan <token> tilalle.",
+    "add_token_hint": "Luo kohdassa Asenna, Laitteen tunnukset tunnus monelle tietokoneelle ja laita se kohdan <token> tilalle.",
     "no_shell_permission": "Tilisi ei voi avata komentotulkkia tällä laitteella."
   },
   "security_alerts": {

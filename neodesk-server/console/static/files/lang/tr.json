@@ -1035,7 +1035,7 @@
     "enrollment_tag_picker": "Mevcut cihaz etiketlerinden etiket seç",
     "enrollment_tag_picker_hint": "Bir cihaz onaylanırken etiketleri Cihazlar sayfasındaki listeden seçilebilir veya yazılabilir.",
     "enrollment_open_requests": "Cihazlar, Katılmayı bekliyor sayfasına git",
-    "enrollment_mode_link": "Cihaz Jetonları'nda değiştirin",
+    "enrollment_mode_link": "Kurulum, Cihaz Jetonları'nda değiştirin",
     "enrollment_pending_count": "{count} bekleyen kayıt isteği",
     "tab_email": "Email",
     "email": {
@@ -1953,7 +1953,7 @@
       "note": "Cihazların bağlanmak için bu sunucunun anahtarına ihtiyaç duyup duymadığı, bir RustDesk sunucusunda olduğu gibi.",
       "effect": "Bir sonraki bağlantı için geçerlidir. Açık oturumlar kalır.",
       "require_label": "Sunucu anahtarını zorunlu kıl",
-      "require_help": "Bu sunucunun anahtarı olmayan cihazlar bağlanamaz. Davet bağlantısıyla veya İstemci kurulumuyla kurulan cihazlarda anahtar vardır.",
+      "require_help": "Bu sunucunun anahtarı olmayan cihazlar bağlanamaz. Davet bağlantısıyla veya Kurulum, Elle kurulum altında kurulan cihazlarda anahtar vardır.",
       "off_hint": "Bu sunucunun anahtarı olmayan cihazlar hâlâ bağlanabilir.",
       "off_count": "{since} tarihinden beri anahtar olmadan bağlanan cihazlar: {count}.",
       "turn_on": "Anahtarı zorunlu kıl",
@@ -3366,7 +3366,7 @@
     "bulk_choose_role": "Bir rol seçin",
     "bulk_org_label": "Organizasyon",
     "bulk_choose_org": "Bir organizasyon seçin",
-    "bulk_no_orgs": "Henüz organizasyon yok. Önce Organizasyonlar altında bir tane oluşturun.",
+    "bulk_no_orgs": "Henüz organizasyon yok. Önce Kişiler, Organizasyonlar altında bir tane oluşturun.",
     "bulk_role_menu": "Rolü değiştir…",
     "bulk_role_title": "Rolü değiştir",
     "bulk_role_effect": "Hesaplar yeni rolü alır. Oturumları ve erişim jetonları sona erer, bu yüzden yeniden oturum açarlar.",
@@ -5663,7 +5663,7 @@
     "billing_for_org": "Kuruluşa atandı",
     "billing_for_group": "{name} cihaz grubuna atandı",
     "billing_package": "Faturalandırma paketi",
-    "settings_tab_note": "Bu kuruluş için şu an geçerli olanlar. Her değer ayarlandığı yerde değiştirilir: politikalar Politikalar sayfasında, paylaşılan adres defteri Adres defteri sekmesinde.",
+    "settings_tab_note": "Bu kuruluş için şu an geçerli olanlar. Her değer ayarlandığı yerde değiştirilir: politikalar Kurallar, Politikalar sayfasında, paylaşılan adres defteri Adres defteri sekmesinde.",
     "settings_tab_lead": "Bu organizasyon için şu anda neyin geçerli olduğu ve nerede değiştirileceği.",
     "policies_group_desc": "Bu kuruluşun cihazlarında uzak oturumların nasıl çalıştığı.",
     "policies_group_effect": "Cihazlar, politikalarını sunucudan bir sonraki istediklerinde değişikliği alır.",
@@ -10125,7 +10125,7 @@
       "invalid_group": "Bu klasör yok.",
       "no_release": "Bu işlemci için yükleyici yok. Companion sekmesinde bir sürüm içe aktarın.",
       "server_error": "Sunucuda bir sorun oluştu. Yeniden deneyin.",
-      "token_full": "Bu dağıtım jetonunun izin verdiği tüm bilgisayarlar katıldı. Sınırını Cihaz Jetonları altında yükseltin veya yeni bir jeton oluşturun."
+      "token_full": "Bu dağıtım jetonunun izin verdiği tüm bilgisayarlar katıldı. Sınırını Kurulum, Cihaz Jetonları altında yükseltin veya yeni bir jeton oluşturun."
     },
     "create_rollout": "Dağıtım jetonu oluştur"
   },
@@ -10335,7 +10335,7 @@
     "add_make_link": "Davet bağlantısı oluştur",
     "add_link_hint": "Bağlantı bir kez, 24 saat boyunca çalışır.",
     "add_many_servers": "Çok sayıda sunucu: dağıtım belirteci",
-    "add_token_hint": "Cihaz belirteçleri altında çok sayıda bilgisayar için bir belirteç oluşturun ve <token> yerine koyun.",
+    "add_token_hint": "Kurulum, Cihaz Jetonları altında çok sayıda bilgisayar için bir belirteç oluşturun ve <token> yerine koyun.",
     "no_shell_permission": "Hesabınız bu cihazda kabuk açamaz."
   },
   "security_alerts": {

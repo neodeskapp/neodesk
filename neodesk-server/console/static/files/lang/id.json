@@ -1035,7 +1035,7 @@
     "enrollment_tag_picker": "Pilih tag dari tag perangkat yang ada",
     "enrollment_tag_picker_hint": "Saat perangkat disetujui, tagnya dapat dipilih dari daftar di halaman Perangkat atau diketik.",
     "enrollment_open_requests": "Buka Perangkat, Menunggu bergabung",
-    "enrollment_mode_link": "Ubah di Token Perangkat",
+    "enrollment_mode_link": "Ubah di Pasang, Token Perangkat",
     "enrollment_pending_count": "{count} permintaan pendaftaran tertunda",
     "tab_email": "Email",
     "email": {
@@ -1953,7 +1953,7 @@
       "note": "Apakah perangkat memerlukan kunci server ini untuk terhubung, seperti pada server RustDesk.",
       "effect": "Berlaku untuk koneksi berikutnya. Sesi yang terbuka tetap berjalan.",
       "require_label": "Wajibkan kunci server",
-      "require_help": "Perangkat tanpa kunci server ini tidak dapat terhubung. Perangkat yang disiapkan dengan tautan undangan atau Pengaturan klien sudah memiliki kuncinya.",
+      "require_help": "Perangkat tanpa kunci server ini tidak dapat terhubung. Perangkat yang disiapkan dengan tautan undangan atau di Pasang, Penyiapan manual sudah memiliki kuncinya.",
       "off_hint": "Perangkat tanpa kunci server ini masih dapat terhubung.",
       "off_count": "Perangkat yang terhubung tanpa kunci ini sejak {since}: {count}.",
       "turn_on": "Wajibkan kunci",
@@ -3366,7 +3366,7 @@
     "bulk_choose_role": "Pilih peran",
     "bulk_org_label": "Organisasi",
     "bulk_choose_org": "Pilih organisasi",
-    "bulk_no_orgs": "Belum ada organisasi. Buat satu di Organisasi terlebih dahulu.",
+    "bulk_no_orgs": "Belum ada organisasi. Buat satu di Orang, Organisasi terlebih dahulu.",
     "bulk_role_menu": "Ubah peran…",
     "bulk_role_title": "Ubah peran",
     "bulk_role_effect": "Akun mendapat peran baru. Sesi dan token aksesnya berakhir, jadi mereka masuk lagi.",
@@ -5663,7 +5663,7 @@
     "billing_for_org": "Ditetapkan ke organisasi",
     "billing_for_group": "Ditetapkan ke grup perangkat {name}",
     "billing_package": "Paket penagihan",
-    "settings_tab_note": "Yang berlaku untuk organisasi ini sekarang. Setiap nilai diubah di tempat ia diatur: kebijakan di halaman Kebijakan, buku alamat bersama di tab Buku alamat.",
+    "settings_tab_note": "Yang berlaku untuk organisasi ini sekarang. Setiap nilai diubah di tempat ia diatur: kebijakan di halaman Aturan, Kebijakan, buku alamat bersama di tab Buku alamat.",
     "settings_tab_lead": "Apa yang berlaku untuk organisasi ini sekarang, dan tempat mengubahnya.",
     "policies_group_desc": "Cara sesi jarak jauh bekerja di perangkat organisasi ini.",
     "policies_group_effect": "Perangkat mendapat perubahan saat berikutnya meminta kebijakannya ke server.",
@@ -10125,7 +10125,7 @@
       "invalid_group": "Folder ini tidak ada.",
       "no_release": "Tidak ada penginstal untuk prosesor ini. Impor rilis di tab Companion.",
       "server_error": "Terjadi masalah di server. Coba lagi.",
-      "token_full": "Semua komputer yang diizinkan token peluncuran ini sudah bergabung. Naikkan batasnya di Token Perangkat atau buat yang baru."
+      "token_full": "Semua komputer yang diizinkan token peluncuran ini sudah bergabung. Naikkan batasnya di Pasang, Token Perangkat atau buat yang baru."
     },
     "create_rollout": "Buat token peluncuran"
   },
@@ -10335,7 +10335,7 @@
     "add_make_link": "Buat tautan undangan",
     "add_link_hint": "Tautan berlaku sekali, selama 24 jam.",
     "add_many_servers": "Banyak server: token peluncuran",
-    "add_token_hint": "Buat token untuk banyak komputer di Token perangkat lalu taruh di tempat <token>.",
+    "add_token_hint": "Buat token untuk banyak komputer di Pasang, Token Perangkat lalu taruh di tempat <token>.",
     "no_shell_permission": "Akun Anda tidak dapat membuka shell di perangkat ini."
   },
   "security_alerts": {

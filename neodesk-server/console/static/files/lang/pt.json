@@ -1029,7 +1029,7 @@
     "enrollment_tag_picker": "Escolher etiquetas entre as já usadas nos dispositivos",
     "enrollment_tag_picker_hint": "Ao aprovar um dispositivo, as etiquetas podem ser escolhidas na lista da página Dispositivos ou escritas.",
     "enrollment_open_requests": "Ir para Dispositivos, Aguardando entrada",
-    "enrollment_mode_link": "Altere-o em Tokens de acesso",
+    "enrollment_mode_link": "Altere-o em Instalar, Tokens de acesso",
     "enrollment_pending_count": "{count} dispositivos aguardam aprovação.",
     "tab_email": "Email",
     "email": {
@@ -1947,7 +1947,7 @@
       "note": "Se os dispositivos precisam da chave deste servidor para se conectar, como num servidor RustDesk.",
       "effect": "Aplica-se à próxima conexão. As sessões abertas ficam.",
       "require_label": "Exigir a chave do servidor",
-      "require_help": "Os dispositivos sem a chave deste servidor não podem se conectar. Os dispositivos configurados com um link de convite ou com Configuração do cliente têm a chave.",
+      "require_help": "Os dispositivos sem a chave deste servidor não podem se conectar. Os dispositivos configurados com um link de convite ou em Instalar, Configuração manual têm a chave.",
       "off_hint": "Os dispositivos sem a chave deste servidor ainda podem se conectar.",
       "off_count": "Dispositivos que se conectaram sem ela desde {since}: {count}.",
       "turn_on": "Exigir a chave",
@@ -3360,7 +3360,7 @@
     "bulk_choose_role": "Escolha uma função",
     "bulk_org_label": "Organização",
     "bulk_choose_org": "Escolha uma organização",
-    "bulk_no_orgs": "Ainda não há organizações. Crie primeiro uma em Organizações.",
+    "bulk_no_orgs": "Ainda não há organizações. Crie primeiro uma em Pessoas, Organizações.",
     "bulk_role_menu": "Alterar função…",
     "bulk_role_title": "Alterar função",
     "bulk_role_effect": "As contas recebem a nova função. As suas sessões e tokens de acesso terminam, por isso iniciam sessão de novo.",
@@ -5657,7 +5657,7 @@
     "billing_for_org": "Atribuído à organização",
     "billing_for_group": "Atribuído ao grupo de dispositivos {name}",
     "billing_package": "Pacote de faturação",
-    "settings_tab_note": "O que se aplica agora a esta organização. Cada valor altera-se onde é definido: as políticas na página Políticas, o livro de endereços partilhado no separador Livro de endereços.",
+    "settings_tab_note": "O que se aplica agora a esta organização. Cada valor altera-se onde é definido: as políticas na página Regras, Políticas, o livro de endereços partilhado no separador Livro de endereços.",
     "settings_tab_lead": "O que se aplica agora a esta organização e onde o alterar.",
     "policies_group_desc": "Como funcionam as sessões remotas nos dispositivos desta organização.",
     "policies_group_effect": "Os dispositivos recebem uma alteração da próxima vez que pedirem a política ao servidor.",
@@ -10119,7 +10119,7 @@
       "invalid_group": "Esta pasta não existe.",
       "no_release": "Não há instalador para este processador. Importe uma versão no separador Companion.",
       "server_error": "Algo correu mal no servidor. Tente novamente.",
-      "token_full": "Já se juntaram todos os computadores que este token de implementação permite. Aumente o limite em Tokens de acesso ou crie um novo."
+      "token_full": "Já se juntaram todos os computadores que este token de implementação permite. Aumente o limite em Instalar, Tokens de acesso ou crie um novo."
     },
     "create_rollout": "Criar token de implementação"
   },
@@ -10329,7 +10329,7 @@
     "add_make_link": "Criar um link de convite",
     "add_link_hint": "O link funciona uma vez, por 24 horas.",
     "add_many_servers": "Muitos servidores: um token de implantação",
-    "add_token_hint": "Crie um token para muitos computadores em Tokens de dispositivo e coloque-o no lugar de <token>.",
+    "add_token_hint": "Crie um token para muitos computadores em Instalar, Tokens de acesso e coloque-o no lugar de <token>.",
     "no_shell_permission": "Sua conta não pode abrir um shell neste dispositivo."
   },
   "security_alerts": {

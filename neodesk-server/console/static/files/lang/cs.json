@@ -1031,7 +1031,7 @@
     "enrollment_tag_picker": "Vybírat štítky z existujících štítků zařízení",
     "enrollment_tag_picker_hint": "Při schvalování zařízení lze štítky vybrat ze seznamu na stránce Zařízení nebo je napsat.",
     "enrollment_open_requests": "Přejít do části Zařízení, Čeká na připojení",
-    "enrollment_mode_link": "Změňte ho v Tokenech zařízení",
+    "enrollment_mode_link": "Změňte ho v části Instalace, Tokeny zařízení",
     "enrollment_pending_count": "Na schválení čeká {count} zařízení.",
     "tab_email": "Email",
     "email": {
@@ -1949,7 +1949,7 @@
       "note": "Zda zařízení potřebují k připojení klíč tohoto serveru, jako u serveru RustDesk.",
       "effect": "Platí pro další připojení. Otevřené relace zůstanou.",
       "require_label": "Vyžadovat klíč serveru",
-      "require_help": "Zařízení bez klíče tohoto serveru se nemohou připojit. Zařízení nastavená pozvánkou nebo v Nastavení klienta klíč mají.",
+      "require_help": "Zařízení bez klíče tohoto serveru se nemohou připojit. Zařízení nastavená pozvánkou nebo v části Instalace, Ruční nastavení klíč mají.",
       "off_hint": "Zařízení bez klíče tohoto serveru se stále mohou připojit.",
       "off_count": "Zařízení, která se bez něj připojila od {since}: {count}.",
       "turn_on": "Vyžadovat klíč",
@@ -3372,7 +3372,7 @@
     "bulk_choose_role": "Vyberte roli",
     "bulk_org_label": "Organizace",
     "bulk_choose_org": "Vyberte organizaci",
-    "bulk_no_orgs": "Zatím nejsou žádné organizace. Nejdřív nějakou vytvořte v části Organizace.",
+    "bulk_no_orgs": "Zatím nejsou žádné organizace. Nejdřív nějakou vytvořte v části Lidé, Organizace.",
     "bulk_role_menu": "Změnit roli…",
     "bulk_role_title": "Změnit roli",
     "bulk_role_effect": "Účty dostanou novou roli. Jejich relace a přístupové tokeny skončí, takže se přihlásí znovu.",
@@ -5702,7 +5702,7 @@
     "billing_for_org": "Přiřazeno organizaci",
     "billing_for_group": "Přiřazeno skupině zařízení {name}",
     "billing_package": "Fakturační balíček",
-    "settings_tab_note": "Co teď pro tuto organizaci platí. Každá hodnota se mění tam, kde je nastavena: politiky na stránce Politiky, sdílený adresář na kartě Adresář.",
+    "settings_tab_note": "Co teď pro tuto organizaci platí. Každá hodnota se mění tam, kde je nastavena: politiky na stránce Pravidla, Politiky, sdílený adresář na kartě Adresář.",
     "settings_tab_lead": "Co pro tuto organizaci teď platí a kde to změnit.",
     "policies_group_desc": "Jak fungují vzdálené relace na zařízeních této organizace.",
     "policies_group_effect": "Zařízení dostanou změnu, až příště požádají server o svou politiku.",
@@ -10171,7 +10171,7 @@
       "invalid_group": "Tato složka neexistuje.",
       "no_release": "Pro tento procesor neexistuje instalátor. Importujte vydání na kartě Companion.",
       "server_error": "Na serveru se něco pokazilo. Zkuste to znovu.",
-      "token_full": "Připojily se už všechny počítače, které tento token pro hromadné nasazení povoluje. Zvyšte jeho limit v Tokenech zařízení nebo vytvořte nový."
+      "token_full": "Připojily se už všechny počítače, které tento token pro hromadné nasazení povoluje. Zvyšte jeho limit v části Instalace, Tokeny zařízení nebo vytvořte nový."
     },
     "create_rollout": "Vytvořit token pro hromadné nasazení"
   },
@@ -10381,7 +10381,7 @@
     "add_make_link": "Vytvořit odkaz s pozvánkou",
     "add_link_hint": "Odkaz funguje jednou, 24 hodin.",
     "add_many_servers": "Mnoho serverů: token pro nasazení",
-    "add_token_hint": "V Tokenech zařízení vytvořte token pro mnoho počítačů a vložte ho místo <token>.",
+    "add_token_hint": "V části Instalace, Tokeny zařízení vytvořte token pro mnoho počítačů a vložte ho místo <token>.",
     "no_shell_permission": "Váš účet nemůže na tomto zařízení otevřít shell."
   },
   "security_alerts": {

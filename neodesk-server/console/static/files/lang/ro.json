@@ -1020,7 +1020,7 @@
     "enrollment_tag_picker": "Alegeți din etichetele de dispozitive existente",
     "enrollment_tag_picker_hint": "La aprobarea unui dispozitiv, etichetele sale pot fi alese din lista folosită pe pagina Dispozitive sau tastate.",
     "enrollment_open_requests": "Mergeți la Dispozitive, În așteptare pentru alăturare",
-    "enrollment_mode_link": "Schimbați-l în Jetoane de dispozitiv",
+    "enrollment_mode_link": "Schimbați-l în Instalare, Jetoane de dispozitiv",
     "enrollment_pending_count": "{count} cerere(i) de înregistrare în așteptare",
     "connection_mode_compose_error": "Secțiunea de mediu a serverului nu a fost găsită în docker-compose.yml",
     "advanced_restart_console": "Reporniți serviciul consolei web (de ex. systemctl restart neodesk-console) pentru ca modificările din .env să intre în vigoare.",
@@ -1955,7 +1955,7 @@
       "note": "Dacă dispozitivele au nevoie de cheia acestui server pentru a se conecta, ca la un server RustDesk.",
       "effect": "Se aplică următoarei conexiuni. Sesiunile deschise rămân.",
       "require_label": "Solicită cheia serverului",
-      "require_help": "Dispozitivele fără cheia acestui server nu se pot conecta. Dispozitivele configurate cu un link de invitație sau din Configurarea clientului au cheia.",
+      "require_help": "Dispozitivele fără cheia acestui server nu se pot conecta. Dispozitivele configurate cu un link de invitație sau din Instalare, Configurare manuală au cheia.",
       "off_hint": "Dispozitivele fără cheia acestui server se pot conecta în continuare.",
       "off_count": "Dispozitive care s-au conectat fără ea din {since}: {count}.",
       "turn_on": "Solicită cheia",
@@ -3378,7 +3378,7 @@
     "bulk_choose_role": "Alegeți un rol",
     "bulk_org_label": "Organizație",
     "bulk_choose_org": "Alegeți o organizație",
-    "bulk_no_orgs": "Încă nu există organizații. Creați mai întâi una la Organizații.",
+    "bulk_no_orgs": "Încă nu există organizații. Creați mai întâi una la Persoane, Organizații.",
     "bulk_role_menu": "Schimbați rolul…",
     "bulk_role_title": "Schimbați rolul",
     "bulk_role_effect": "Conturile primesc noul rol. Sesiunile și jetoanele de acces se încheie, deci se conectează din nou.",
@@ -5708,7 +5708,7 @@
     "billing_for_org": "Atribuit organizației",
     "billing_for_group": "Atribuit grupului de dispozitive {name}",
     "billing_package": "Pachet de facturare",
-    "settings_tab_note": "Ce se aplică acum acestei organizații. Fiecare valoare se modifică acolo unde este setată: politicile pe pagina Politici, agenda de adrese comună în fila Agendă de adrese.",
+    "settings_tab_note": "Ce se aplică acum acestei organizații. Fiecare valoare se modifică acolo unde este setată: politicile pe pagina Reguli, Politici, agenda de adrese comună în fila Agendă de adrese.",
     "settings_tab_lead": "Ce se aplică acum acestei organizații și unde se schimbă.",
     "policies_group_desc": "Cum funcționează sesiunile la distanță pe dispozitivele acestei organizații.",
     "policies_group_effect": "Dispozitivele primesc o modificare data viitoare când cer serverului politica lor.",
@@ -10177,7 +10177,7 @@
       "invalid_group": "Acest folder nu există.",
       "no_release": "Nu există program de instalare pentru acest procesor. Importați o versiune în fila Companion.",
       "server_error": "Ceva nu a mers pe server. Încercați din nou.",
-      "token_full": "S-au alăturat toate computerele permise de acest jeton de implementare. Măriți-i limita în Jetoane de dispozitiv sau creați unul nou."
+      "token_full": "S-au alăturat toate computerele permise de acest jeton de implementare. Măriți-i limita în Instalare, Jetoane de dispozitiv sau creați unul nou."
     },
     "create_rollout": "Creați jeton de implementare"
   },
@@ -10387,7 +10387,7 @@
     "add_make_link": "Creează un link de invitație",
     "add_link_hint": "Linkul funcționează o dată, timp de 24 de ore.",
     "add_many_servers": "Multe servere: un token de implementare",
-    "add_token_hint": "Creați un token pentru multe computere la Tokenuri dispozitiv și puneți-l în locul <token>.",
+    "add_token_hint": "Creați un token pentru multe computere la Instalare, Jetoane de dispozitiv și puneți-l în locul <token>.",
     "no_shell_permission": "Contul tău nu poate deschide un shell pe acest dispozitiv."
   },
   "security_alerts": {

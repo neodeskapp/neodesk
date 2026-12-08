@@ -986,7 +986,7 @@
         "enrollment_tag_picker": "Pick tags from existing device tags",
         "enrollment_tag_picker_hint": "When a device is approved, its tags can be picked from the list used on the Devices page as well as typed.",
         "enrollment_open_requests": "Go to Devices, Waiting to join",
-        "enrollment_mode_link": "Change it on Device tokens",
+        "enrollment_mode_link": "Change it under Install, Device tokens",
         "enrollment_pending_count": "{count} devices are waiting for approval.",
         "ldap_title": "Directory",
         "client_sessions_title": "RustDesk client sessions",
@@ -1951,7 +1951,7 @@
             "note": "Whether devices need this server's key to connect, as on a RustDesk server.",
             "effect": "Applies to the next connection. Sessions that are open stay.",
             "require_label": "Require the server key",
-            "require_help": "Devices without this server's key can't connect. Devices set up with an invite link or Client setup have the key.",
+            "require_help": "Devices without this server's key can't connect. Devices set up with an invite link or under Install, Manual setup have the key.",
             "off_hint": "Devices without this server's key can still connect.",
             "off_count": "Devices that connected without it since {since}: {count}.",
             "turn_on": "Require the key",
@@ -2969,7 +2969,7 @@
         "set_password": "Set password",
         "password_reset_named": "New password set for {username}.",
         "deleted_named": "Deleted {username}.",
-        "no_orgs_exist": "There are no organizations yet. Create one under Organizations.",
+        "no_orgs_exist": "There are no organizations yet. Create one under People, Organizations.",
         "add_to_org": "Add to an organization",
         "organization": "Organization",
         "add_to_org_button": "Add to organization",
@@ -3381,7 +3381,7 @@
         "bulk_choose_role": "Choose a role",
         "bulk_org_label": "Organization",
         "bulk_choose_org": "Choose an organization",
-        "bulk_no_orgs": "There are no organizations yet. Create one under Organizations first.",
+        "bulk_no_orgs": "There are no organizations yet. Create one under People, Organizations first.",
         "bulk_role_menu": "Change role…",
         "bulk_role_title": "Change role",
         "bulk_role_effect": "The accounts get the new role. Their sessions and access tokens end, so they sign in again.",
@@ -6070,7 +6070,7 @@
         "billing_for_org": "Assigned to the organization",
         "billing_for_group": "Assigned to device group {name}",
         "billing_package": "Billing package",
-        "settings_tab_note": "What applies to this organization now. Each value is changed where it is set: policies on the Policies page, the shared address book on the Address book tab.",
+        "settings_tab_note": "What applies to this organization now. Each value is changed where it is set: policies under Rules, Policies, the shared address book on the Address book tab.",
         "settings_tab_lead": "What applies to this organization now, and where to change it.",
         "policies_group_desc": "How remote sessions work on this organization’s devices.",
         "policies_group_effect": "Devices get a change the next time they ask the server for their policy.",
@@ -10119,7 +10119,7 @@
             "invalid_group": "This folder does not exist.",
             "no_release": "There is no installer for this processor. Import a release on the Companion tab.",
             "server_error": "Something went wrong on the server. Try again.",
-            "token_full": "All the computers this rollout token allows have joined. Raise its limit under Device tokens or create a new one."
+            "token_full": "All the computers this rollout token allows have joined. Raise its limit under Install, Device tokens or create a new one."
         },
         "create_rollout": "Create rollout token"
     },
@@ -10329,7 +10329,7 @@
         "add_make_link": "Make an invite link",
         "add_link_hint": "The link works once, for 24 hours.",
         "add_many_servers": "Many servers: a rollout token",
-        "add_token_hint": "Make a token for many computers under Device tokens and put it in place of <token>.",
+        "add_token_hint": "Make a token for many computers under Install, Device tokens and put it in place of <token>.",
         "no_shell_permission": "Your account can't open a shell on this device."
     },
     "security_alerts": {

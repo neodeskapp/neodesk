@@ -1035,7 +1035,7 @@
     "enrollment_tag_picker": "Chọn thẻ từ thẻ thiết bị hiện có",
     "enrollment_tag_picker_hint": "Khi duyệt một thiết bị, có thể chọn thẻ của nó từ danh sách trên trang Thiết bị hoặc gõ tay.",
     "enrollment_open_requests": "Đi tới Thiết bị, Đang chờ tham gia",
-    "enrollment_mode_link": "Thay đổi trong Mã thông báo thiết bị",
+    "enrollment_mode_link": "Thay đổi trong Cài đặt, Mã thông báo thiết bị",
     "enrollment_pending_count": "{count} yêu cầu đăng ký đang chờ",
     "tab_email": "Email",
     "email": {
@@ -1953,7 +1953,7 @@
       "note": "Thiết bị có cần khóa của máy chủ này để kết nối hay không, giống như trên máy chủ RustDesk.",
       "effect": "Áp dụng cho kết nối tiếp theo. Các phiên đang mở vẫn giữ nguyên.",
       "require_label": "Yêu cầu khóa máy chủ",
-      "require_help": "Thiết bị không có khóa của máy chủ này không thể kết nối. Thiết bị được thiết lập bằng liên kết mời hoặc Thiết lập ứng dụng khách đã có khóa.",
+      "require_help": "Thiết bị không có khóa của máy chủ này không thể kết nối. Thiết bị được thiết lập bằng liên kết mời hoặc trong Cài đặt, Thiết lập thủ công đã có khóa.",
       "off_hint": "Thiết bị không có khóa của máy chủ này vẫn có thể kết nối.",
       "off_count": "Thiết bị đã kết nối không có khóa này kể từ {since}: {count}.",
       "turn_on": "Yêu cầu khóa",
@@ -3366,7 +3366,7 @@
     "bulk_choose_role": "Chọn vai trò",
     "bulk_org_label": "Tổ chức",
     "bulk_choose_org": "Chọn tổ chức",
-    "bulk_no_orgs": "Chưa có tổ chức nào. Hãy tạo một tổ chức trong Tổ chức trước.",
+    "bulk_no_orgs": "Chưa có tổ chức nào. Hãy tạo một tổ chức trong Thành viên, Tổ chức trước.",
     "bulk_role_menu": "Đổi vai trò…",
     "bulk_role_title": "Đổi vai trò",
     "bulk_role_effect": "Các tài khoản nhận vai trò mới. Phiên và mã truy cập của họ kết thúc nên họ phải đăng nhập lại.",
@@ -5663,7 +5663,7 @@
     "billing_for_org": "Đã gán cho tổ chức",
     "billing_for_group": "Đã gán cho nhóm thiết bị {name}",
     "billing_package": "Gói thanh toán",
-    "settings_tab_note": "Những gì đang áp dụng cho tổ chức này. Mỗi giá trị được đổi ở nơi nó được đặt: chính sách ở trang Chính sách, sổ địa chỉ chung ở tab Sổ địa chỉ.",
+    "settings_tab_note": "Những gì đang áp dụng cho tổ chức này. Mỗi giá trị được đổi ở nơi nó được đặt: chính sách ở trang Quy tắc, Chính sách, sổ địa chỉ chung ở tab Sổ địa chỉ.",
     "settings_tab_lead": "Những gì đang áp dụng cho tổ chức này và nơi thay đổi.",
     "policies_group_desc": "Cách phiên từ xa hoạt động trên thiết bị của tổ chức này.",
     "policies_group_effect": "Thiết bị nhận thay đổi vào lần tiếp theo chúng hỏi máy chủ về chính sách.",
@@ -10125,7 +10125,7 @@
       "invalid_group": "Thư mục này không tồn tại.",
       "no_release": "Không có bộ cài cho bộ xử lý này. Hãy nhập một bản phát hành trong thẻ Companion.",
       "server_error": "Đã xảy ra sự cố trên máy chủ. Hãy thử lại.",
-      "token_full": "Tất cả máy tính mà mã triển khai này cho phép đã tham gia. Hãy tăng giới hạn trong Mã thông báo thiết bị hoặc tạo mã mới."
+      "token_full": "Tất cả máy tính mà mã triển khai này cho phép đã tham gia. Hãy tăng giới hạn trong Cài đặt, Mã thông báo thiết bị hoặc tạo mã mới."
     },
     "create_rollout": "Tạo mã thông báo triển khai"
   },
@@ -10335,7 +10335,7 @@
     "add_make_link": "Tạo liên kết mời",
     "add_link_hint": "Liên kết dùng được một lần, trong 24 giờ.",
     "add_many_servers": "Nhiều máy chủ: mã triển khai",
-    "add_token_hint": "Tạo mã cho nhiều máy tính trong Mã thiết bị và đặt vào chỗ <token>.",
+    "add_token_hint": "Tạo mã cho nhiều máy tính trong Cài đặt, Mã thông báo thiết bị và đặt vào chỗ <token>.",
     "no_shell_permission": "Tài khoản của bạn không thể mở shell trên thiết bị này."
   },
   "security_alerts": {

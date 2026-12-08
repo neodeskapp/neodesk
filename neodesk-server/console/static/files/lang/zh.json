@@ -1029,7 +1029,7 @@
     "enrollment_tag_picker": "从现有设备标签中选择标签",
     "enrollment_tag_picker_hint": "批准设备时，可从设备页面使用的标签列表中选择标签，也可以手动输入。",
     "enrollment_open_requests": "前往“设备”、“等待加入”",
-    "enrollment_mode_link": "在设备令牌中更改",
+    "enrollment_mode_link": "在“安装”、“设备令牌”中更改",
     "enrollment_pending_count": "{count} 个待处理注册请求",
     "tab_email": "电子邮件",
     "email": {
@@ -1947,7 +1947,7 @@
       "note": "设备连接时是否需要此服务器的密钥，与 RustDesk 服务器相同。",
       "effect": "对下一次连接生效。已打开的会话保持不变。",
       "require_label": "要求服务器密钥",
-      "require_help": "没有此服务器密钥的设备无法连接。通过邀请链接或客户端设置配置的设备已有密钥。",
+      "require_help": "没有此服务器密钥的设备无法连接。通过邀请链接或在“安装”、“手动设置”中配置的设备已有密钥。",
       "off_hint": "没有此服务器密钥的设备仍可连接。",
       "off_count": "自 {since} 起未带密钥连接的设备：{count}。",
       "turn_on": "要求密钥",
@@ -3360,7 +3360,7 @@
     "bulk_choose_role": "选择角色",
     "bulk_org_label": "组织",
     "bulk_choose_org": "选择组织",
-    "bulk_no_orgs": "还没有组织。请先在“组织”下创建一个。",
+    "bulk_no_orgs": "还没有组织。请先在“人员”、“组织”下创建一个。",
     "bulk_role_menu": "更改角色…",
     "bulk_role_title": "更改角色",
     "bulk_role_effect": "这些账户将获得新角色。其会话和访问令牌会结束，因此需要重新登录。",
@@ -6007,7 +6007,7 @@
     "billing_for_org": "已分配给组织",
     "billing_for_group": "已分配给设备组 {name}",
     "billing_package": "计费套餐",
-    "settings_tab_note": "当前适用于此组织的内容。每个值在设置它的地方更改：策略在“策略”页面，共享通讯录在“通讯录”标签页。",
+    "settings_tab_note": "当前适用于此组织的内容。每个值在设置它的地方更改：策略在“规则”、“策略”页面，共享通讯录在“通讯录”标签页。",
     "settings_tab_lead": "当前适用于此组织的设置，以及在哪里更改。",
     "policies_group_desc": "此组织的设备上远程会话如何工作。",
     "policies_group_effect": "设备下次向服务器请求策略时获得更改。",
@@ -10119,7 +10119,7 @@
       "invalid_group": "此文件夹不存在。",
       "no_release": "没有适用于此处理器的安装程序。请在 Companion 选项卡中导入发行版。",
       "server_error": "服务器出错了。请重试。",
-      "token_full": "此批量部署令牌允许的电脑都已加入。请在设备令牌中提高上限，或创建新令牌。"
+      "token_full": "此批量部署令牌允许的电脑都已加入。请在“安装”、“设备令牌”中提高上限，或创建新令牌。"
     },
     "create_rollout": "创建批量部署令牌"
   },
@@ -10329,7 +10329,7 @@
     "add_make_link": "创建邀请链接",
     "add_link_hint": "该链接可用一次,有效期 24 小时。",
     "add_many_servers": "多台服务器:部署令牌",
-    "add_token_hint": "在设备令牌中为多台计算机创建令牌,并替换 <token>。",
+    "add_token_hint": "在“安装”、“设备令牌”中为多台计算机创建令牌,并替换 <token>。",
     "no_shell_permission": "你的账户无法在此设备上打开 Shell。"
   },
   "security_alerts": {

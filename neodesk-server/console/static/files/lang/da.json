@@ -1023,7 +1023,7 @@
     "enrollment_tag_picker": "Vælg tags fra eksisterende enhedstags",
     "enrollment_tag_picker_hint": "Når en enhed godkendes, kan dens tags vælges fra listen på siden Enheder eller skrives.",
     "enrollment_open_requests": "Gå til Enheder, Venter på at deltage",
-    "enrollment_mode_link": "Skift den under Enhedstokens",
+    "enrollment_mode_link": "Skift den under Installer, Enhedstokens",
     "enrollment_pending_count": "{count} ventende tilmeldingsanmodning(er)",
     "connection_mode_compose_error": "Kunne ikke finde serverens miljøsektion i docker-compose.yml",
     "advanced_file_console-env": "Konsolmiljø (.env)",
@@ -1953,7 +1953,7 @@
       "note": "Om enheder skal have denne servers nøgle for at oprette forbindelse, som på en RustDesk-server.",
       "effect": "Gælder for den næste forbindelse. Åbne sessioner bliver.",
       "require_label": "Kræv servernøglen",
-      "require_help": "Enheder uden denne servers nøgle kan ikke oprette forbindelse. Enheder, der er sat op med et invitationslink eller Klientopsætning, har nøglen.",
+      "require_help": "Enheder uden denne servers nøgle kan ikke oprette forbindelse. Enheder, der er sat op med et invitationslink eller under Installer, Manuel opsætning, har nøglen.",
       "off_hint": "Enheder uden denne servers nøgle kan stadig oprette forbindelse.",
       "off_count": "Enheder, der har oprettet forbindelse uden den siden {since}: {count}.",
       "turn_on": "Kræv nøglen",
@@ -3366,7 +3366,7 @@
     "bulk_choose_role": "Vælg en rolle",
     "bulk_org_label": "Organisation",
     "bulk_choose_org": "Vælg en organisation",
-    "bulk_no_orgs": "Der er ingen organisationer endnu. Opret først en under Organisationer.",
+    "bulk_no_orgs": "Der er ingen organisationer endnu. Opret først en under Personer, Organisationer.",
     "bulk_role_menu": "Skift rolle…",
     "bulk_role_title": "Skift rolle",
     "bulk_role_effect": "Kontiene får den nye rolle. Deres sessioner og adgangstokens afsluttes, så de skal logge ind igen.",
@@ -5663,7 +5663,7 @@
     "billing_for_org": "Tildelt organisationen",
     "billing_for_group": "Tildelt enhedsgruppen {name}",
     "billing_package": "Faktureringspakke",
-    "settings_tab_note": "Det, der gælder for denne organisation nu. Hver værdi ændres der, hvor den er sat: politikker på siden Politikker, den delte adressebog på fanen Adressebog.",
+    "settings_tab_note": "Det, der gælder for denne organisation nu. Hver værdi ændres der, hvor den er sat: politikker på siden Regler, Politikker, den delte adressebog på fanen Adressebog.",
     "settings_tab_lead": "Hvad der gælder for denne organisation nu, og hvor det ændres.",
     "policies_group_desc": "Hvordan fjernsessioner virker på denne organisations enheder.",
     "policies_group_effect": "Enheder får en ændring, næste gang de beder serveren om deres politik.",
@@ -10125,7 +10125,7 @@
       "invalid_group": "Denne mappe findes ikke.",
       "no_release": "Der er intet installationsprogram til denne processor. Importér en udgave på fanen Companion.",
       "server_error": "Der gik noget galt på serveren. Prøv igen.",
-      "token_full": "Alle de computere, dette udrulningstoken tillader, har tilsluttet sig. Hæv grænsen under Enhedstokens eller opret et nyt."
+      "token_full": "Alle de computere, dette udrulningstoken tillader, har tilsluttet sig. Hæv grænsen under Installer, Enhedstokens eller opret et nyt."
     },
     "create_rollout": "Opret udrulningstoken"
   },
@@ -10335,7 +10335,7 @@
     "add_make_link": "Opret et invitationslink",
     "add_link_hint": "Linket virker én gang i 24 timer.",
     "add_many_servers": "Mange servere: et udrulningstoken",
-    "add_token_hint": "Opret et token til mange computere under Enhedstokens, og sæt det ind i stedet for <token>.",
+    "add_token_hint": "Opret et token til mange computere under Installer, Enhedstokens, og sæt det ind i stedet for <token>.",
     "no_shell_permission": "Din konto kan ikke åbne en shell på denne enhed."
   },
   "security_alerts": {

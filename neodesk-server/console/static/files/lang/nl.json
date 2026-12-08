@@ -1029,7 +1029,7 @@
     "enrollment_tag_picker": "Tags kiezen uit bestaande apparaattags",
     "enrollment_tag_picker_hint": "Bij het goedkeuren van een apparaat kunnen de tags uit de lijst van de pagina Apparaten worden gekozen of worden getypt.",
     "enrollment_open_requests": "Naar Apparaten, Wacht op toelating",
-    "enrollment_mode_link": "Wijzig het onder Toegangstokens",
+    "enrollment_mode_link": "Wijzig het onder Installeren, Toegangstokens",
     "enrollment_pending_count": "{count} apparaten wachten op goedkeuring.",
     "tab_email": "Email",
     "email": {
@@ -1947,7 +1947,7 @@
       "note": "Of apparaten de sleutel van deze server nodig hebben om verbinding te maken, zoals bij een RustDesk-server.",
       "effect": "Geldt voor de volgende verbinding. Open sessies blijven.",
       "require_label": "Serversleutel vereisen",
-      "require_help": "Apparaten zonder de sleutel van deze server kunnen geen verbinding maken. Apparaten die met een uitnodigingslink of via Clientinstellingen zijn ingesteld, hebben de sleutel.",
+      "require_help": "Apparaten zonder de sleutel van deze server kunnen geen verbinding maken. Apparaten die met een uitnodigingslink of onder Installeren, Handmatig instellen zijn ingesteld, hebben de sleutel.",
       "off_hint": "Apparaten zonder de sleutel van deze server kunnen nog steeds verbinding maken.",
       "off_count": "Apparaten die sinds {since} zonder sleutel verbinding maakten: {count}.",
       "turn_on": "Sleutel vereisen",
@@ -3360,7 +3360,7 @@
     "bulk_choose_role": "Kies een rol",
     "bulk_org_label": "Organisatie",
     "bulk_choose_org": "Kies een organisatie",
-    "bulk_no_orgs": "Er zijn nog geen organisaties. Maak er eerst een aan onder Organisaties.",
+    "bulk_no_orgs": "Er zijn nog geen organisaties. Maak er eerst een aan onder Personen, Organisaties.",
     "bulk_role_menu": "Rol wijzigen…",
     "bulk_role_title": "Rol wijzigen",
     "bulk_role_effect": "De accounts krijgen de nieuwe rol. Hun sessies en toegangstokens eindigen, dus ze melden zich opnieuw aan.",
@@ -5657,7 +5657,7 @@
     "billing_for_org": "Toegewezen aan de organisatie",
     "billing_for_group": "Toegewezen aan apparaatgroep {name}",
     "billing_package": "Factureringspakket",
-    "settings_tab_note": "Wat nu voor deze organisatie geldt. Elke waarde wijzigt u waar die wordt ingesteld: beleid op de pagina Beleid, het gedeelde adresboek op het tabblad Adresboek.",
+    "settings_tab_note": "Wat nu voor deze organisatie geldt. Elke waarde wijzigt u waar die wordt ingesteld: beleid op de pagina Regels, Beleid, het gedeelde adresboek op het tabblad Adresboek.",
     "settings_tab_lead": "Wat nu voor deze organisatie geldt en waar u het wijzigt.",
     "policies_group_desc": "Hoe externe sessies werken op de apparaten van deze organisatie.",
     "policies_group_effect": "Apparaten krijgen een wijziging de volgende keer dat ze de server om hun beleid vragen.",
@@ -10119,7 +10119,7 @@
       "invalid_group": "Deze map bestaat niet.",
       "no_release": "Er is geen installatieprogramma voor deze processor. Importeer een release op het tabblad Companion.",
       "server_error": "Er ging iets mis op de server. Probeer het opnieuw.",
-      "token_full": "Alle computers die dit uitroltoken toestaat, hebben zich aangesloten. Verhoog de limiet onder Toegangstokens of maak een nieuw token."
+      "token_full": "Alle computers die dit uitroltoken toestaat, hebben zich aangesloten. Verhoog de limiet onder Installeren, Toegangstokens of maak een nieuw token."
     },
     "create_rollout": "Uitroltoken maken"
   },
@@ -10329,7 +10329,7 @@
     "add_make_link": "Uitnodigingslink maken",
     "add_link_hint": "De link werkt één keer, 24 uur lang.",
     "add_many_servers": "Veel servers: een uitroltoken",
-    "add_token_hint": "Maak onder Apparaattokens een token voor veel computers en zet het op de plaats van <token>.",
+    "add_token_hint": "Maak onder Installeren, Toegangstokens een token voor veel computers en zet het op de plaats van <token>.",
     "no_shell_permission": "Je account kan op dit apparaat geen shell openen."
   },
   "security_alerts": {

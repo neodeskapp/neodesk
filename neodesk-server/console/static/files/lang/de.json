@@ -1029,7 +1029,7 @@
     "enrollment_tag_picker": "Tags aus vorhandenen Geräte-Tags auswählen",
     "enrollment_tag_picker_hint": "Beim Genehmigen eines Geräts lassen sich seine Tags aus der Liste der Geräteseite auswählen oder eintippen.",
     "enrollment_open_requests": "Zu Geräte, Warten auf Beitritt",
-    "enrollment_mode_link": "Unter Gerätetokens ändern",
+    "enrollment_mode_link": "Unter Installieren, Gerätetokens ändern",
     "enrollment_pending_count": "{count} Geräte warten auf Freigabe.",
     "tab_email": "E-Mail",
     "email": {
@@ -1947,7 +1947,7 @@
       "note": "Ob Geräte den Schlüssel dieses Servers zum Verbinden brauchen, wie bei einem RustDesk-Server.",
       "effect": "Gilt ab der nächsten Verbindung. Offene Sitzungen bleiben.",
       "require_label": "Server-Schlüssel verlangen",
-      "require_help": "Geräte ohne den Schlüssel dieses Servers können sich nicht verbinden. Geräte, die mit einem Einladungslink oder in der Client-Einrichtung eingerichtet wurden, haben den Schlüssel.",
+      "require_help": "Geräte ohne den Schlüssel dieses Servers können sich nicht verbinden. Geräte, die mit einem Einladungslink oder unter Installieren, Manuelle Einrichtung eingerichtet wurden, haben den Schlüssel.",
       "off_hint": "Geräte ohne den Schlüssel dieses Servers können sich weiterhin verbinden.",
       "off_count": "Geräte, die sich seit {since} ohne ihn verbunden haben: {count}.",
       "turn_on": "Schlüssel verlangen",
@@ -2895,7 +2895,7 @@
     "set_password": "Passwort festlegen",
     "password_reset_named": "Neues Passwort für {username} festgelegt.",
     "deleted_named": "{username} gelöscht.",
-    "no_orgs_exist": "Es gibt noch keine Organisationen. Erstelle eine unter Organisationen.",
+    "no_orgs_exist": "Es gibt noch keine Organisationen. Erstelle eine unter Personen, Organisationen.",
     "add_to_org": "Zu einer Organisation hinzufügen",
     "organization": "Organisation",
     "add_to_org_button": "Zur Organisation hinzufügen",
@@ -3360,7 +3360,7 @@
     "bulk_choose_role": "Rolle wählen",
     "bulk_org_label": "Organisation",
     "bulk_choose_org": "Organisation wählen",
-    "bulk_no_orgs": "Es gibt noch keine Organisationen. Leg zuerst unter Organisationen eine an.",
+    "bulk_no_orgs": "Es gibt noch keine Organisationen. Leg zuerst unter Personen, Organisationen eine an.",
     "bulk_role_menu": "Rolle ändern…",
     "bulk_role_title": "Rolle ändern",
     "bulk_role_effect": "Die Konten bekommen die neue Rolle. Ihre Sitzungen und Zugriffstoken enden, sie melden sich neu an.",
@@ -5657,7 +5657,7 @@
     "billing_for_org": "Der Organisation zugewiesen",
     "billing_for_group": "Der Gerätegruppe {name} zugewiesen",
     "billing_package": "Abrechnungspaket",
-    "settings_tab_note": "Was jetzt für diese Organisation gilt. Jeder Wert wird dort geändert, wo er festgelegt ist: Richtlinien auf der Seite Richtlinien, das gemeinsame Adressbuch im Tab Adressbuch.",
+    "settings_tab_note": "Was jetzt für diese Organisation gilt. Jeder Wert wird dort geändert, wo er festgelegt ist: Richtlinien unter Regeln, Richtlinien, das gemeinsame Adressbuch im Tab Adressbuch.",
     "settings_tab_lead": "Was jetzt für diese Organisation gilt und wo du es änderst.",
     "policies_group_desc": "Wie Fernsitzungen auf den Geräten dieser Organisation ablaufen.",
     "policies_group_effect": "Geräte bekommen eine Änderung, wenn sie den Server das nächste Mal nach ihrer Richtlinie fragen.",
@@ -10119,7 +10119,7 @@
       "invalid_group": "Diesen Ordner gibt es nicht.",
       "no_release": "Für diesen Prozessor gibt es kein Installationsprogramm. Importiere eine Version auf dem Tab Companion.",
       "server_error": "Auf dem Server ist etwas schiefgegangen. Versuche es noch einmal.",
-      "token_full": "Alle Computer, die dieses Rollout-Token erlaubt, sind beigetreten. Erhöhe die Grenze unter Gerätetoken oder erstelle ein neues."
+      "token_full": "Alle Computer, die dieses Rollout-Token erlaubt, sind beigetreten. Erhöhe die Grenze unter Installieren, Gerätetokens oder erstelle ein neues."
     },
     "create_rollout": "Rollout-Token erstellen"
   },
@@ -10329,7 +10329,7 @@
     "add_make_link": "Einladungslink erstellen",
     "add_link_hint": "Der Link funktioniert einmal, 24 Stunden lang.",
     "add_many_servers": "Viele Server: ein Rollout-Token",
-    "add_token_hint": "Erstelle unter Gerätetokens ein Token für viele Computer und setze es anstelle von <token> ein.",
+    "add_token_hint": "Erstelle unter Installieren, Gerätetokens ein Token für viele Computer und setze es anstelle von <token> ein.",
     "no_shell_permission": "Dein Konto kann auf diesem Gerät keine Shell öffnen."
   },
   "security_alerts": {

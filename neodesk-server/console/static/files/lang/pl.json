@@ -925,7 +925,7 @@
     "enrollment_tag_picker": "Wybór tagów z listy istniejących",
     "enrollment_tag_picker_hint": "Umożliwia wybór tagów z listy używanej na stronie Urządzenia zamiast samego wpisywania.",
     "enrollment_open_requests": "Przejdź do sekcji Urządzenia, Oczekujące na dołączenie",
-    "enrollment_mode_link": "Zmień go w Tokenach urządzeń",
+    "enrollment_mode_link": "Zmień go w sekcji Instaluj, Tokeny urządzeń",
     "enrollment_pending_count": "{count} oczekujących żądań rejestracji",
     "ldap_title": "Katalog",
     "ldap_desc": "Skonfiguruj zewnętrzne uwierzytelnianie przez LDAP lub Active Directory. Użytkownicy będą mogli logować się za pomocą poświadczeń domenowych.",
@@ -1951,7 +1951,7 @@
       "note": "Czy urządzenia potrzebują klucza tego serwera, aby się połączyć, tak jak na serwerze RustDesk.",
       "effect": "Dotyczy następnego połączenia. Otwarte sesje zostają.",
       "require_label": "Wymagaj klucza serwera",
-      "require_help": "Urządzenia bez klucza tego serwera nie mogą się połączyć. Urządzenia skonfigurowane linkiem z zaproszeniem lub w Konfiguracji klienta mają klucz.",
+      "require_help": "Urządzenia bez klucza tego serwera nie mogą się połączyć. Urządzenia skonfigurowane linkiem z zaproszeniem lub w sekcji Instaluj, Konfiguracja ręczna mają klucz.",
       "off_hint": "Urządzenia bez klucza tego serwera nadal mogą się łączyć.",
       "off_count": "Urządzenia, które połączyły się bez niego od {since}: {count}.",
       "turn_on": "Wymagaj klucza",
@@ -3401,7 +3401,7 @@
     "bulk_choose_role": "Wybierz rolę",
     "bulk_org_label": "Organizacja",
     "bulk_choose_org": "Wybierz organizację",
-    "bulk_no_orgs": "Nie ma jeszcze organizacji. Najpierw utwórz ją w Organizacje.",
+    "bulk_no_orgs": "Nie ma jeszcze organizacji. Najpierw utwórz ją w Osoby, Organizacje.",
     "bulk_role_menu": "Zmień rolę…",
     "bulk_role_title": "Zmień rolę",
     "bulk_role_effect": "Konta dostają nową rolę. Ich sesje i tokeny dostępu się kończą, więc logują się ponownie.",
@@ -6114,7 +6114,7 @@
     "billing_for_org": "Przypisano do organizacji",
     "billing_for_group": "Przypisano do grupy urządzeń {name}",
     "billing_package": "Pakiet rozliczeniowy",
-    "settings_tab_note": "Co teraz dotyczy tej organizacji. Każdą wartość zmienia się tam, gdzie jest ustawiona: polityki na stronie Polityki, wspólną książkę adresową na karcie Książka adresowa.",
+    "settings_tab_note": "Co teraz dotyczy tej organizacji. Każdą wartość zmienia się tam, gdzie jest ustawiona: polityki na stronie Reguły, Polityki, wspólną książkę adresową na karcie Książka adresowa.",
     "settings_tab_lead": "Co obecnie dotyczy tej organizacji i gdzie to zmienić.",
     "policies_group_desc": "Jak działają sesje zdalne na urządzeniach tej organizacji.",
     "policies_group_effect": "Urządzenia dostają zmianę, gdy następnym razem poproszą serwer o swoją politykę.",
@@ -10223,7 +10223,7 @@
       "invalid_group": "Ten folder nie istnieje.",
       "no_release": "Nie ma instalatora dla tego procesora. Zaimportuj wydanie na karcie Companion.",
       "server_error": "Coś poszło nie tak na serwerze. Spróbuj ponownie.",
-      "token_full": "Dołączyły już wszystkie komputery, na które pozwala ten token wdrożeniowy. Zwiększ jego limit w Tokenach urządzeń albo utwórz nowy."
+      "token_full": "Dołączyły już wszystkie komputery, na które pozwala ten token wdrożeniowy. Zwiększ jego limit w sekcji Instaluj, Tokeny urządzeń albo utwórz nowy."
     },
     "create_rollout": "Utwórz token wdrożeniowy"
   },
@@ -10433,7 +10433,7 @@
     "add_make_link": "Utwórz link z zaproszeniem",
     "add_link_hint": "Link działa raz, przez 24 godziny.",
     "add_many_servers": "Wiele serwerów: token wdrożeniowy",
-    "add_token_hint": "Utwórz token dla wielu komputerów w Tokenach urządzeń i wstaw go w miejsce <token>.",
+    "add_token_hint": "Utwórz token dla wielu komputerów w sekcji Instaluj, Tokeny urządzeń i wstaw go w miejsce <token>.",
     "no_shell_permission": "Twoje konto nie może otworzyć powłoki na tym urządzeniu."
   },
   "security_alerts": {
