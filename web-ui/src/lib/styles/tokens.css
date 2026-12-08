@@ -203,6 +203,11 @@
 	}
 }
 
+/* The shell draws no bottom bar for this account or page (Shell.svelte) */
+:root[data-no-bottom-nav] {
+	--bottom-nav-h: 0px;
+}
+
 @media (max-width: 1099px) {
 	:root {
 		--page-pad: var(--space-5);
