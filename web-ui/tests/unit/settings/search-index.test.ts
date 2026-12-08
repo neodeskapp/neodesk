@@ -151,9 +151,9 @@ describe('settingEntries', () => {
 		expect(forwarding(['audit.view'])).toBe(0);
 		expect(forwarding(['server.config', 'audit.view'])).toBeGreaterThan(0);
 		expect(placeAllowed('audit-forwarding', { can: (p) => p === 'server.config' })).toBe(false);
-		expect(placeAllowed('audit-forwarding', { can: (p) => p === 'server.config' || p === 'audit.view' })).toBe(
-			true
-		);
+		expect(
+			placeAllowed('audit-forwarding', { can: (p) => p === 'server.config' || p === 'audit.view' })
+		).toBe(true);
 	});
 
 	test('your password and two-factor sign-in are on Your account, for every account', () => {
