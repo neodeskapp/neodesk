@@ -3,6 +3,7 @@
 	import type { StateListTarget } from '#lib/api/wazuh-state.ts';
 	import AgentAlerts from '#lib/integrations/wazuh/AgentAlerts.svelte';
 	import AgentDeviceState from '#lib/integrations/wazuh/AgentDeviceState.svelte';
+	import AgentJobs from '#lib/integrations/wazuh/AgentJobs.svelte';
 	import DeviceAlertsList from '#lib/integrations/wazuh/DeviceAlertsList.svelte';
 	import DeviceStateList from '#lib/integrations/wazuh/DeviceStateList.svelte';
 	import { stillLinked } from '#lib/integrations/wazuh/device-state.ts';
@@ -18,10 +19,17 @@
 	let {
 		id,
 		agents,
+		states = [],
 		onreview,
 		onreload
-	}: { id: string; agents: DeviceAgents['agents']; onreview: (href: string) => void; onreload: () => void } =
-		$props();
+	}: {
+		id: string;
+		agents: DeviceAgents['agents'];
+		/** The device's agent per connection: its jobs and rollout state */
+		states?: DeviceAgents['agent_states'];
+		onreview: (href: string) => void;
+		onreload: () => void;
+	} = $props();
 	type Agent = DeviceAgents['agents'][number];
 	let list = $state.raw<{ target: StateListTarget; label?: string; opener: HTMLElement }>();
 	/** The open list of a linked agent's imported alerts */
@@ -85,6 +93,9 @@
 	/>
 {/if}
 <div class="summary" hidden={!!list || !!alertList} tabindex="-1" bind:this={summary}>
+	{#if states.length}
+		<AgentJobs {id} {states} onchange={onreload} />
+	{/if}
 	{#if !agents.length}
 		<div class="unlinked">
 			<p>{t('wazuh_agents.no_link')}</p>

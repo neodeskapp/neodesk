@@ -1,0 +1,118 @@
+<!--
+  The device's Wazuh agent on each connection that sees the device (the
+  device route's agent_states): its state, why it failed or is not in a
+  rollout, the last upgrade, and the actions that apply. Install, upgrade,
+  remove and manage need org.manage_devices besides the Security tab's
+  device.security_view; each asks first and says what happens on the
+  device.
+-->
+<script lang="ts">
+	import { agentAction, type AgentAction, type AgentJobState } from '#lib/api/wazuh.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { can } from '#lib/state/session.svelte.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import { confirm } from '#lib/ui/dialogs.svelte.ts';
+	import Notice from '#lib/ui/Notice.svelte';
+	import { agentActions as actions, agentReason } from './rollout.ts';
+
+	let { id, states, onchange }: { id: string; states: AgentJobState[]; onchange: () => void } = $props();
+
+	let busy = $state('');
+	let error = $state('');
+	const allowed = $derived(can('org.manage_devices'));
+
+	function reason(s: AgentJobState): string {
+		const why = agentReason(s);
+		return why ? t(why.key, why.params) : '';
+	}
+
+	async function act(s: AgentJobState, action: AgentAction) {
+		const ok = await confirm({
+			title: t(`wazuh_rollout.confirm_${action}_title`),
+			message: t(`wazuh_rollout.confirm_${action}`, { connection: s.connection_name }),
+			items:
+				action === 'manage'
+					? [
+							t('wazuh_rollout.manage_labels'),
+							t('wazuh_rollout.manage_enrolment'),
+							t('wazuh_rollout.manage_audit_file')
+						]
+					: undefined,
+			after: action === 'manage' ? t('wazuh_rollout.manage_after') : undefined,
+			confirmLabel: t(`wazuh_rollout.action_${action}`),
+			danger: action === 'remove'
+		});
+		if (!ok) return;
+		busy = `${s.connection_id}:${action}`;
+		error = '';
+		try {
+			await agentAction(id, action, s.connection_id);
+			onchange();
+		} catch (err) {
+			error = err instanceof Error ? err.message : t('errors.server_error');
+		} finally {
+			busy = '';
+		}
+	}
+</script>
+
+{#each states as s (s.connection_id)}
+	{@const why = reason(s)}
+	<section class="agent-job" aria-label={t('wazuh_rollout.agent_on', { connection: s.connection_name })}>
+		<h3>{t('wazuh_rollout.agent_on', { connection: s.connection_name })}</h3>
+		<p class="state">
+			{t(`wazuh_rollout.state_${s.state}`)}{#if s.version && s.state !== 'missing'}<span class="note"
+					>{s.version}</span
+				>{/if}
+		</p>
+		{#if why}<p class="note">{why}</p>{/if}
+		{#if s.upgrade}
+			<p class="note">
+				{t(`wazuh_rollout.upgrade_${s.upgrade.state}`, { version: s.upgrade.to_version })}
+			</p>
+		{/if}
+		{#if s.rollout?.next_try_at}
+			<p class="note">{t('wazuh_rollout.next_try', { time: formatDateTime(s.rollout.next_try_at) })}</p>
+		{/if}
+		{#if allowed && actions(s).length}
+			<div class="buttons">
+				{#each actions(s) as action (action)}
+					<Button
+						size="sm"
+						variant={action === 'remove' ? 'danger' : undefined}
+						disabled={!!busy}
+						busy={busy === `${s.connection_id}:${action}`}
+						onclick={() => act(s, action)}>{t(`wazuh_rollout.action_${action}`)}</Button
+					>
+				{/each}
+			</div>
+		{/if}
+	</section>
+{/each}
+{#if error}<Notice tone="danger" message={error} />{/if}
+
+<style>
+	.agent-job {
+		display: grid;
+		gap: var(--space-2);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	h3 {
+		margin: 0;
+		font-size: var(--text-md);
+	}
+	p {
+		margin: 0;
+	}
+	.note {
+		display: block;
+		color: var(--text-secondary);
+	}
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+</style>

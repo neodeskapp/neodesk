@@ -31,6 +31,7 @@
   values come with each device.
 -->
 <script lang="ts">
+	import { rolloutStates, type RolloutState } from '#lib/api/wazuh.ts';
 	import { createRawSnippet, tick, untrack } from 'svelte';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
@@ -179,6 +180,7 @@
 			devices = list.devices;
 			wazuhPresetAvailable = !!list.wazuh_agent_presets;
 			wazuhCriticalAvailable = !!list.wazuh_critical_preset;
+			rolloutAvailable = !!list.wazuh_rollout;
 			loadError = null;
 			loaded = true;
 			held.loaded(from);
@@ -309,6 +311,11 @@
 			: readJsonPref<string[]>(PREF_FIELD_COLUMNS, []).filter((x) => typeof x === 'string')
 	);
 	let wazuhPresetAvailable = $state(false);
+	/** Some device carries its state in a Wazuh agent rollout: the list filters by it */
+	let rolloutAvailable = $state(false);
+	const rolloutInURL = urlParams.get('wazuhRollout');
+	let rolloutFilter = $state<RolloutState | ''>(rolloutStates.find((state) => state === rolloutInURL) ?? '');
+	const activeRollout = $derived(rolloutAvailable ? rolloutFilter : '');
 	let wazuhCriticalAvailable = $state(false);
 	const availablePresets = $derived(
 		wazuhAgentPresets.filter((preset) =>
@@ -368,7 +375,9 @@
 	const filters = $derived<Filters>({ query, status, scope, tags: tagFilter, showDeleted });
 	const filtered = $derived(
 		filterByFields(filterDevices(devices, filters, groups, textOf), fieldConds, fieldDefs).filter(
-			(device) => !activeWazuhPreset || device.wazuh_agent_presets?.includes(activeWazuhPreset)
+			(device) =>
+				(!activeWazuhPreset || device.wazuh_agent_presets?.includes(activeWazuhPreset)) &&
+				(!activeRollout || device.wazuh_rollout_state === activeRollout)
 		)
 	);
 	/** The field filters wait for the fields, so the list doesn't show everything first */
@@ -446,6 +455,8 @@
 		});
 		if (wazuhPreset) next.searchParams.set('wazuhAgent', wazuhPreset);
 		else next.searchParams.delete('wazuhAgent');
+		if (rolloutFilter) next.searchParams.set('wazuhRollout', rolloutFilter);
+		else next.searchParams.delete('wazuhRollout');
 		untrack(() => {
 			if (next.href === location.href) return;
 			/* eslint-disable-next-line svelte/no-navigation-without-resolve -- this page's own URL */
@@ -1041,6 +1052,22 @@
 						{/each}
 					</MenuButton>
 				{/if}
+				{#if rolloutAvailable}
+					<MenuButton
+						label={activeRollout ? t(`wazuh_rollout.state_${activeRollout}`) : t('wazuh_rollout.filter')}
+						align="end"
+					>
+						{#if rolloutFilter}<MenuItem onselect={() => (rolloutFilter = '')}
+								>{t('wazuh_agents.all')}</MenuItem
+							>{/if}
+						{#each rolloutStates as state (state)}
+							<MenuItem
+								icon={rolloutFilter === state ? 'check' : undefined}
+								onselect={() => (rolloutFilter = state)}>{t(`wazuh_rollout.state_${state}`)}</MenuItem
+							>
+						{/each}
+					</MenuButton>
+				{/if}
 				<ColumnChooser
 					{columns}
 					onchange={setColumn}
@@ -1083,7 +1110,7 @@
 			{#if loaded && !loadError && wazuhPreset && !activeWazuhPreset}
 				<p role="status">{t('wazuh_agents.preset_unavailable')}</p>
 			{/if}
-			{#if selected.length || (loaded && (isFiltered(filters) || fieldConds.length > 0 || activeWazuhPreset))}
+			{#if selected.length || (loaded && (isFiltered(filters) || fieldConds.length > 0 || activeWazuhPreset || activeRollout))}
 				<div class="list-head" role="status">
 					{#if selected.length}
 						<CountLine
