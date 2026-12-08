@@ -106,9 +106,10 @@ func TestAgentRoutes(t *testing.T) {
 		Requests  int  `json:"request_count"`
 	}
 	data(t, admin.Do("POST", conn+"/sync", "{}"), &res)
-	// the sign-in, one page of agents and the labels of the one
-	// connected agent; the label is a suggestion, nothing is linked
-	if !res.Complete || res.Agents != 3 || res.Linked != 0 || res.Suggested != 2 || res.Requests != 3 {
+	// the sign-in, the API's root for the version, one page of agents and
+	// the labels of the one connected agent; the label is a suggestion,
+	// nothing is linked
+	if !res.Complete || res.Agents != 3 || res.Linked != 0 || res.Suggested != 2 || res.Requests != 4 {
 		t.Errorf("sync: %+v", res)
 	}
 	var list struct {
