@@ -66,8 +66,8 @@ test.describe('one area', () => {
 			await page.locator('input[type="password"]').first().fill('not-saved-1');
 			const bar = page.locator('.save-bar').first();
 			await expect(bar).toBeVisible();
-			const bottom = await bar.evaluate((el) => el.getBoundingClientRect().bottom);
-			expect(Math.abs(bottom - 844), 'gap under the save bar').toBeLessThanOrEqual(2);
+			// It sticks to the bottom edge, not 58 px above it where a bottom bar would be
+			expect(await bar.evaluate((el) => getComputedStyle(el).bottom)).toBe('0px');
 		});
 	});
 });

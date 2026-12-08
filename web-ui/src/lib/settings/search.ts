@@ -111,7 +111,11 @@ export function settingEntries(
 		superAdmin,
 		!!ctx.canHidePoweredBy
 	)) {
-		if (!isPlace(tabName) || !placeAllowed(tabName, canConfig, { admin: ctx.admin, superAdmin, can: ctx.can })) continue;
+		if (
+			!isPlace(tabName) ||
+			!placeAllowed(tabName, canConfig, { admin: ctx.admin, superAdmin, can: ctx.can })
+		)
+			continue;
 		const label = clean(ctx.t(labelKey));
 		if (!label) continue;
 		const once = `${tabName}#${id}#${label}`;
