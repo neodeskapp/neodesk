@@ -195,7 +195,7 @@ func (h *handlers) mayCreate(w http.ResponseWriter, r *http.Request, in core.Inp
 		if ok, _ := x.Allow(r.Context(), Request{Platform: true, Permission: Permission}); ok {
 			return true
 		}
-		kit.FailCode(w, r, http.StatusForbidden, "Only an account that manages the whole server makes a connection of the server.", "server_scope_server_only")
+		h.refused(w, r, &core.InvalidError{Field: "scope", Message: "An organization's admin makes connections of its own organizations: choose the scope organization."})
 		return false
 	}
 	org := ""

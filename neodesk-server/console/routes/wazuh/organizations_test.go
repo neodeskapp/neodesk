@@ -466,7 +466,7 @@ func (o *orgWorld) checkLists(t *testing.T) {
 
 	// Making a connection: only of its own organization
 	made := `{"name":"x","api_url":"https://wazuh.example:55000","api_user":"u","api_password":"p"`
-	if res := o.adminA.Do("POST", base, made+`}`); res.Status != http.StatusForbidden {
+	if res := o.adminA.Do("POST", base, made+`}`); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "invalid_scope") {
 		t.Errorf("Acme's admin makes a connection of the server: %d %s", res.Status, res.Body)
 	}
 	if res := o.adminA.Do("POST", base, made+`,"scope":"organization","org_id":"globex"}`); res.Status != http.StatusBadRequest ||
