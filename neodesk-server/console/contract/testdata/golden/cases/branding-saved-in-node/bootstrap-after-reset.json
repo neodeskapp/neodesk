@@ -710,7 +710,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=4a43f226669cbf75"
+      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
      },
      "nav": [
       {
@@ -736,36 +736,6 @@
          "keywords": "computers peers machines connect",
          "page": "devices",
          "text": "All devices"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/devices/add",
-         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
-         "page": "devices-add",
-         "text": "Add computers"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/inventory",
-         "keywords": "hardware software",
-         "page": "inventory",
-         "text": "Inventory"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/network",
-         "keywords": "ping monitor latency targets",
-         "page": "network",
-         "text": "Network monitoring"
         },
         {
          "core": false,
@@ -816,43 +786,6 @@
         }
        ],
        "text": "Support"
-      },
-      {
-       "icon": "settings",
-       "id": "settings",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings",
-         "keywords": "settings relay address public endpoints connection strategy",
-         "page": "settings:general",
-         "text": "General"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=branding",
-         "keywords": "appearance theme colours colors fonts dark mode",
-         "page": "settings:branding",
-         "text": "Appearance"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=brand",
-         "keywords": "branding brand logo name sign-in page download page client app white label",
-         "page": "settings:brand",
-         "text": "Branding"
-        }
-       ],
-       "text": "Settings"
       }
      ],
      "palettes": {
@@ -1284,7 +1217,7 @@
        "activity": "read",
        "agents": "read",
        "automation": "none",
-       "cdap": "read",
+       "cdap": "none",
        "chat": "write",
        "commercialization": "none",
        "cross-platform": "read",
@@ -1604,7 +1537,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=4a43f226669cbf75"
+      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
      },
      "nav": [
       {
@@ -1630,16 +1563,6 @@
          "keywords": "computers peers machines connect",
          "page": "devices",
          "text": "All devices"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/devices/add",
-         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
-         "page": "devices-add",
-         "text": "Add computers"
         },
         {
          "core": false,
@@ -1680,16 +1603,6 @@
          "keywords": "address books shared contacts computers app members",
          "page": "address-books",
          "text": "Address books"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/cdap",
-         "keywords": "cdap iot scada sensors gateway",
-         "page": "cdap",
-         "text": "IoT devices"
         }
        ],
        "text": "Devices"
@@ -1777,43 +1690,6 @@
         }
        ],
        "text": "Activity"
-      },
-      {
-       "icon": "settings",
-       "id": "settings",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings",
-         "keywords": "settings relay address public endpoints connection strategy",
-         "page": "settings:general",
-         "text": "General"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=branding",
-         "keywords": "appearance theme colours colors fonts dark mode",
-         "page": "settings:branding",
-         "text": "Appearance"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=brand",
-         "keywords": "branding brand logo name sign-in page download page client app white label",
-         "page": "settings:brand",
-         "text": "Branding"
-        }
-       ],
-       "text": "Settings"
       }
      ],
      "palettes": {
@@ -1874,8 +1750,7 @@
       "metrics.view",
       "remote_target.view",
       "chat.support",
-      "chat.team",
-      "cdap.view"
+      "chat.team"
      ],
      "server_time_zone": "UTC",
      "sessionPolicy": {
@@ -2247,10 +2122,10 @@
        }
       ],
       "sections": {
-       "activity": "read",
+       "activity": "none",
        "agents": "write",
        "automation": "none",
-       "cdap": "write",
+       "cdap": "none",
        "chat": "write",
        "commercialization": "write",
        "cross-platform": "write",
@@ -2258,20 +2133,20 @@
        "dataguard": "read",
        "devices": "write",
        "files": "write",
-       "fleet": "write",
+       "fleet": "none",
        "folders": "write",
        "guests": "write",
        "help-requests": "write",
        "languages": "none",
        "network": "read",
-       "organizations": "write",
+       "organizations": "none",
        "permissions": "none",
        "registrations": "none",
        "remote": "write",
-       "reports": "write",
+       "reports": "none",
        "resource-control": "none",
        "scaling": "none",
-       "security-audit": "read",
+       "security-audit": "none",
        "server-attestation": "none",
        "server-management": "none",
        "settings": "none",
@@ -2280,7 +2155,7 @@
        "team-chat": "write",
        "tickets": "write",
        "toolkit": "write",
-       "users": "read"
+       "users": "none"
       }
      },
      "appVersion": "<version>",
@@ -2570,7 +2445,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=4a43f226669cbf75"
+      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
      },
      "nav": [
       {
@@ -2602,40 +2477,10 @@
          "countId": null,
          "external": false,
          "group": "",
-         "href": "/devices/add",
-         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
-         "page": "devices-add",
-         "text": "Add computers"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
          "href": "/remote/sessions",
          "keywords": "web client browser remote control sessions",
          "page": "remote",
          "text": "Remote sessions"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/inventory",
-         "keywords": "hardware software",
-         "page": "inventory",
-         "text": "Inventory"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/network",
-         "keywords": "ping monitor latency targets",
-         "page": "network",
-         "text": "Network monitoring"
         },
         {
          "core": false,
@@ -2656,26 +2501,6 @@
          "keywords": "address books shared contacts computers app members",
          "page": "address-books",
          "text": "Address books"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/fleet",
-         "keywords": "fleet bulk tasks workflows compliance",
-         "page": "fleet",
-         "text": "Fleet tasks"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/cdap",
-         "keywords": "cdap iot scada sensors gateway",
-         "page": "cdap",
-         "text": "IoT devices"
         }
        ],
        "text": "Devices"
@@ -2736,137 +2561,6 @@
         }
        ],
        "text": "Support"
-      },
-      {
-       "icon": "group",
-       "id": "people",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/users",
-         "keywords": "accounts people operators",
-         "page": "users",
-         "text": "Users"
-        }
-       ],
-       "text": "People"
-      },
-      {
-       "icon": "history",
-       "id": "activity",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/security-audit",
-         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
-         "page": "security-audit",
-         "text": "Audit log"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/security-checks",
-         "keywords": "security checks hardening vulnerabilities",
-         "page": "security-checks",
-         "text": "Security checks"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/activity",
-         "keywords": "app usage activity monitoring",
-         "page": "activity",
-         "text": "App usage"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/reports",
-         "keywords": "reports export trends",
-         "page": "reports",
-         "text": "Reports"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/billing",
-         "keywords": "billing commercialization packages contracts sessions minutes work reports",
-         "page": "billing",
-         "text": "Billing"
-        }
-       ],
-       "text": "Activity"
-      },
-      {
-       "icon": "settings",
-       "id": "settings",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings",
-         "keywords": "settings relay address public endpoints connection strategy",
-         "page": "settings:general",
-         "text": "General"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=branding",
-         "keywords": "appearance theme colours colors fonts dark mode",
-         "page": "settings:branding",
-         "text": "Appearance"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=brand",
-         "keywords": "branding brand logo name sign-in page download page client app white label",
-         "page": "settings:brand",
-         "text": "Branding"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=device-fields",
-         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
-         "page": "settings:device-fields",
-         "text": "Device fields"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Developer tools",
-         "href": "/cdap-studio",
-         "keywords": "sdk studio flows widgets",
-         "page": "cdap-studio",
-         "text": "Flow builder"
-        }
-       ],
-       "text": "Settings"
       }
      ],
      "palettes": {
@@ -2926,12 +2620,7 @@
       "device.view",
       "device.connect",
       "device.connection_mode",
-      "org.manage_devices",
-      "billing.view",
       "billing.reports",
-      "audit.view",
-      "user.view",
-      "metrics.view",
       "remote_target.view",
       "remote_target.connect",
       "remote_target.test",
@@ -2939,8 +2628,6 @@
       "chat.support",
       "chat.team",
       "chat.assign",
-      "cdap.view",
-      "cdap.command",
       "mesh.power",
       "device.fields_edit"
      ],
@@ -3637,7 +3324,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=4a43f226669cbf75"
+      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
      },
      "nav": [
       {

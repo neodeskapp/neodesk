@@ -359,7 +359,7 @@
        "activity": "read",
        "agents": "read",
        "automation": "none",
-       "cdap": "read",
+       "cdap": "none",
        "chat": "write",
        "commercialization": "none",
        "cross-platform": "read",
@@ -679,7 +679,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=bca1ee79ec077daa"
+      "stringsUrl": "/api/console/strings/ar?v=1157a98e7f47ab02"
      },
      "nav": [
       {
@@ -705,16 +705,6 @@
          "keywords": "computers peers machines connect",
          "page": "devices",
          "text": "جميع الأجهزة"
-        },
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/devices/add",
-         "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
-         "page": "devices-add",
-         "text": "إضافة أجهزة كمبيوتر"
         },
         {
          "core": false,
@@ -755,16 +745,6 @@
          "keywords": "address books shared contacts computers app members",
          "page": "address-books",
          "text": "دفاتر العناوين"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/cdap",
-         "keywords": "cdap iot scada sensors gateway",
-         "page": "cdap",
-         "text": "أجهزة إنترنت الأشياء"
         }
        ],
        "text": "الأجهزة"
@@ -852,43 +832,6 @@
         }
        ],
        "text": "النشاط"
-      },
-      {
-       "icon": "settings",
-       "id": "settings",
-       "pages": [
-        {
-         "core": true,
-         "countId": null,
-         "external": false,
-         "group": "وحدة التحكم",
-         "href": "/settings",
-         "keywords": "settings relay address public endpoints connection strategy",
-         "page": "settings:general",
-         "text": "عام"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "وحدة التحكم",
-         "href": "/settings?tab=branding",
-         "keywords": "appearance theme colours colors fonts dark mode",
-         "page": "settings:branding",
-         "text": "المظهر"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "وحدة التحكم",
-         "href": "/settings?tab=brand",
-         "keywords": "branding brand logo name sign-in page download page client app white label",
-         "page": "settings:brand",
-         "text": "العلامة التجارية"
-        }
-       ],
-       "text": "إعدادات"
       }
      ],
      "palettes": {
@@ -949,8 +892,7 @@
       "metrics.view",
       "remote_target.view",
       "chat.support",
-      "chat.team",
-      "cdap.view"
+      "chat.team"
      ],
      "server_time_zone": "UTC",
      "sessionPolicy": {
@@ -1645,7 +1587,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=bca1ee79ec077daa"
+      "stringsUrl": "/api/console/strings/ar?v=1157a98e7f47ab02"
      },
      "nav": [
       {
