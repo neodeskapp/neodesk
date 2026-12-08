@@ -86,17 +86,17 @@ func init() { rolloutTables = append(rolloutTables, upgradeTables...) }
 
 // upgradeRow is an agent's last upgrade.
 type upgradeRow struct {
-	ConnectionID, AgentID       string
-	RegisteredMS                int64
-	DeviceID, OrgID             string
-	FromVersion, ToVersion      string
-	TaskID                      int64
-	State, Code                 string
-	Wave                        int64
+	ConnectionID, AgentID  string
+	RegisteredMS           int64
+	DeviceID, OrgID        string
+	FromVersion, ToVersion string
+	TaskID                 int64
+	State, Code            string
+	Wave                   int64
 	// Tries counts the upgrades to ToVersion asked in a row
-	Tries                       int
-	RequestedBy                 string
-	RequestedMS, UpdatedMS      int64
+	Tries                  int
+	RequestedBy            string
+	RequestedMS, UpdatedMS int64
 }
 
 const upgradeColumns = `connection_id, agent_id, registered_ms, device_id, COALESCE(org_id, ''), from_version, to_version, task_id, state, code,
@@ -143,10 +143,23 @@ type upgradeTarget struct {
 
 // upgradeAgents asks Wazuh to upgrade the agents to version, in batches,
 // and records each: a task Wazuh made is queued, an agent it refused is
-// failed with Wazuh's number. It answers the code of each agent that
-// failed at once (by agent id), and writes one audit entry per batch.
+// failed with Wazuh's number. Each agent is read again first: one that is
+// no longer linked to its device, or no longer managed by NeoDesk
+// through it, is not asked for (agent_not_managed). It answers the code
+// of each agent that failed at once (by agent id), and writes one audit
+// entry per batch.
 func (s *Service) upgradeAgents(ctx context.Context, c *Connection, cl Client, version Version, targets []upgradeTarget, by string, wave int64) (map[string]string, error) {
 	failed := map[string]string{}
+	s.expireReports(ctx, c.ID)
+	kept := targets[:0:0]
+	for _, t := range targets {
+		if s.stillManaged(ctx, c, t) {
+			kept = append(kept, t)
+		} else {
+			failed[t.agent.AgentID] = "agent_not_managed"
+		}
+	}
+	targets = kept
 	sort.Slice(targets, func(i, j int) bool { return targets[i].agent.AgentID < targets[j].agent.AgentID })
 	for start := 0; start < len(targets); start += MaxUpgradeBatch {
 		batch := targets[start:min(start+MaxUpgradeBatch, len(targets))]
@@ -286,9 +299,10 @@ func (s *Service) UpgradeAgent(ctx context.Context, req UpgradeRequest) (*AgentJ
 }
 
 // managedAgent is the live agent linked to the device that NeoDesk
-// manages: one it registered for the device, one the device reports with
-// the key NeoDesk issued, or one NeoDesk installed there.
+// manages (managedThrough). A device's report counts only while it is
+// fresh (W74).
 func (s *Service) managedAgent(ctx context.Context, c *Connection, d device) (*AgentRow, error) {
+	s.expireReports(ctx, c.ID)
 	linked, err := loadAgents(ctx, s.o.DB, `connection_id = ? AND device_id = ? AND gone_ms = 0`, c.ID, d.ID)
 	if err != nil {
 		return nil, err
@@ -296,14 +310,31 @@ func (s *Service) managedAgent(ctx context.Context, c *Connection, d device) (*A
 	if len(linked) != 1 || !linkFits(c, map[string]device{d.ID: d}, linked[0]) {
 		return nil, ErrNoManagedAgent
 	}
-	a := linked[0]
-	if a.RegisteredDeviceID == d.ID || a.ReportedDeviceID == d.ID {
-		return a, nil
-	}
-	if j, err := loadJob(ctx, s.o.DB, c.ID, d.ID); err == nil && j != nil && j.State == AgentInstalled && j.AgentID == a.AgentID {
+	if a := linked[0]; s.managedThrough(ctx, c, a, d.ID) {
 		return a, nil
 	}
 	return nil, ErrNoManagedAgent
+}
+
+// managedThrough reports whether NeoDesk manages the agent through the
+// device: it registered the agent for the device, the device reports it
+// with the key NeoDesk issued, or NeoDesk installed it there.
+func (s *Service) managedThrough(ctx context.Context, c *Connection, a *AgentRow, deviceID string) bool {
+	if a.RegisteredDeviceID == deviceID || a.ReportedDeviceID == deviceID {
+		return true
+	}
+	j, err := loadJob(ctx, s.o.DB, c.ID, deviceID)
+	return err == nil && j != nil && j.State == AgentInstalled && j.AgentID == a.AgentID
+}
+
+// stillManaged reads an upgrade's agent again: still the same live
+// registration, linked to the device, managed through it.
+func (s *Service) stillManaged(ctx context.Context, c *Connection, t upgradeTarget) bool {
+	a, err := loadAgent(ctx, s.o.DB, c.ID, t.agent.AgentID)
+	if err != nil || a.GoneMS != 0 || a.DeviceID != t.device || a.RegisteredMS != t.agent.RegisteredMS {
+		return false
+	}
+	return s.managedThrough(ctx, c, a, t.device)
 }
 
 // FollowUpgrades reads the tasks of every connection's open upgrades;

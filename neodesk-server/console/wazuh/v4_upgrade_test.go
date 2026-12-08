@@ -82,4 +82,3 @@ func TestV4GroupsAndUpgradesAsRecorded(t *testing.T) {
 		}
 	}
 }
-

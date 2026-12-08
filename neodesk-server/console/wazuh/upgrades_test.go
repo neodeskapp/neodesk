@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -227,6 +228,46 @@ func TestUpgradeAgentByHand(t *testing.T) {
 		b.exec(`UPDATE wazuh_agents SET status = 'disconnected' WHERE connection_id = ? AND device_id = ?`, b.c.ID, dev(2))
 		if _, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(2)}); !errors.Is(err, ErrAgentNotActive) {
 			t.Errorf("disconnected: %v", err)
+		}
+	})
+}
+
+// An upgrade is asked only for an agent that is, read again right before
+// Wazuh is asked, still linked to its device and managed through it; a
+// device's report proves an agent NeoDesk's for 26 hours only (W74).
+func TestUpgradeChecksTheLinkAgainAndTheReportsAge(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 2)
+		ctx := t.Context()
+		b.on(RolloutInput{})
+		b.installAll("4.14.10")
+		cl, _ := b.s.clientFor(b.c)
+		// The run read the agent of device 1; a person unlinked it since
+		read := b.agent(b.c, b.job(dev(1)).AgentID)
+		b.exec(`UPDATE wazuh_agents SET device_id = '', link_kind = '' WHERE connection_id = ? AND agent_id = ?`, b.c.ID, read.AgentID)
+		failed, err := b.s.upgradeAgents(ctx, b.c, cl, Version{4, 14, 11}, []upgradeTarget{{agent: read, device: dev(1), orgID: "acme"}}, "", 1)
+		if err != nil || failed[read.AgentID] != "agent_not_managed" || len(b.f.up.batches) != 0 {
+			t.Fatalf("an unlinked agent: %v %v, batches %v", failed, err, b.f.up.batches)
+		}
+		// Device 2's agent is NeoDesk's only by the device's report
+		a2 := b.job(dev(2)).AgentID
+		b.exec(`DELETE FROM wazuh_agent_jobs WHERE connection_id = ? AND device_id = ?`, b.c.ID, dev(2))
+		b.exec(`UPDATE wazuh_agents SET registered_device_id = '', reported_device_id = ?, link_kind = 'reported' WHERE connection_id = ? AND agent_id = ?`,
+			dev(2), b.c.ID, a2)
+		report := func(age time.Duration) {
+			b.exec(`DELETE FROM device_telemetry_snapshots WHERE device_id = ?`, dev(2))
+			b.exec(`INSERT INTO device_telemetry_snapshots (device_id, kind, payload, received_at) VALUES (?, 'wazuh_agent', '{}', ?)`, dev(2),
+				b.now.Add(-age).UTC().Format("2006-01-02 15:04:05"))
+		}
+		req := UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(2), Account: "admin"}
+		report(time.Hour)
+		if view, err := b.s.UpgradeAgent(ctx, req); err != nil || view.Upgrade == nil || view.Upgrade.State != UpgradeQueued {
+			t.Fatalf("a report of an hour ago: %+v %v", view, err)
+		}
+		b.exec(`DELETE FROM wazuh_upgrades`)
+		report(27 * time.Hour)
+		if _, err := b.s.UpgradeAgent(ctx, req); !errors.Is(err, ErrNoManagedAgent) {
+			t.Errorf("a report of 27 hours ago: %v", err)
 		}
 	})
 }
