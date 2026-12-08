@@ -102,16 +102,16 @@ describe('switching the rollout on', () => {
 		await fireEvent.click(button);
 		await fireEvent.click(button);
 		expect(api.dryRun).toHaveBeenCalledTimes(1);
-		expect(api.dryRun.mock.calls[0][1]).toMatchObject({ enabled: true, scope: 'all' });
+		expect(api.dryRun.mock.calls[0]?.[1]).toMatchObject({ enabled: true, scope: 'all' });
 		expect(dialogs.confirm).not.toHaveBeenCalled();
 		answer(plan);
 		await waitFor(() => expect(dialogs.confirm).toHaveBeenCalledTimes(1));
-		const asked = dialogs.confirm.mock.calls[0][0] as { message: string; items: string[] };
+		const asked = dialogs.confirm.mock.calls[0]?.[0] as { message: string; items: string[] };
 		expect(asked.message).toContain('wazuh_rollout.confirm_on');
 		expect(asked.message).toContain('wazuh_rollout.confirm_out_of_scope');
 		expect(asked.items).toEqual(['wazuh_rollout.reason_count']);
 		await waitFor(() => expect(api.update).toHaveBeenCalledTimes(1));
-		expect(api.update.mock.calls[0][1]).toMatchObject({ enabled: true });
+		expect(api.update.mock.calls[0]?.[1]).toMatchObject({ enabled: true });
 		expect(api.dryRun).toHaveBeenCalledTimes(1);
 	});
 
