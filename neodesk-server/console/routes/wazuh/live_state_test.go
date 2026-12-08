@@ -196,14 +196,14 @@ func liveSCANoScanYet(t *testing.T, env map[string]string, db *store.DB, a *rout
 		t.Fatalf("register an agent that never connects: %v", err)
 	}
 	var synced core.SyncResult
-	data(t, a.Do("POST", conn+"/sync", "{}"), &synced)
+	data(t, whenFree(func() routetest.Answer { return a.Do("POST", conn+"/sync", "{}") }), &synced)
 	if !synced.Complete || synced.Error != "" {
 		t.Fatalf("agent sync: %+v", synced)
 	}
 	var linked core.AgentView
 	data(t, a.Do("PUT", conn+"/agents/"+added.Data.ID+"/link", fmt.Sprintf(`{"device_id":%q}`, device)), &linked)
 	var read core.SyncResult
-	data(t, a.Do("POST", conn+"/sca/read", "{}"), &read)
+	data(t, whenFree(func() routetest.Answer { return a.Do("POST", conn+"/sca/read", "{}") }), &read)
 	if read.Error != "" {
 		t.Fatalf("read on request: %+v", read)
 	}
@@ -287,4 +287,16 @@ func checkLiveStateMappings(t *testing.T, env map[string]string, version core.Ve
 		}
 		check("wazuh-states-inventory-"+kind+"-*", expected)
 	}
+}
+
+// whenFree makes a call again while the connection answers 409: the
+// server's own scheduler runs its syncs in the same ten-second slots, and
+// a call on request that meets one is told to try again.
+func whenFree(call func() routetest.Answer) routetest.Answer {
+	res := call()
+	for wait := 0; res.Status == http.StatusConflict && wait < 12; wait++ {
+		time.Sleep(5 * time.Second)
+		res = call()
+	}
+	return res
 }
