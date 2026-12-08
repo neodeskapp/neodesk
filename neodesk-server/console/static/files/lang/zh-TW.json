@@ -3511,7 +3511,8 @@
     "token_deleted": "{hint}，之後已刪除",
     "can_device_security_view": "可以檢視裝置的安全資料",
     "can_device_respond": "可以結束工作階段、鎖定裝置並向裝置傳送訊息",
-    "can_device_isolate": "可以將裝置與網路隔離"
+    "can_device_isolate": "可以將裝置與網路隔離",
+    "can_wazuh_manage": "可以管理所屬組織的 Wazuh 連線"
   },
   "folders": {
     "title": "資料夾",
@@ -5572,7 +5573,9 @@
     "perm_device_respond": "結束工作階段、鎖定裝置並傳送訊息",
     "help_device_respond": "在該帳戶可管理的裝置上：結束進行中的工作階段，封鎖和重新允許新的工作階段，鎖定螢幕，並向已登入的使用者顯示訊息。",
     "perm_device_isolate": "將裝置與網路隔離",
-    "help_device_isolate": "在該帳戶可管理的裝置上：將裝置與網路中斷，NeoDesk 伺服器、其中繼、裝置的 Wazuh 管理器和名稱解析除外，並可再次解除。"
+    "help_device_isolate": "在該帳戶可管理的裝置上：將裝置與網路中斷，NeoDesk 伺服器、其中繼、裝置的 Wazuh 管理器和名稱解析除外，並可再次解除。",
+    "perm_wazuh_manage": "管理 Wazuh 連線",
+    "help_wazuh_manage": "帳戶所屬組織的 Wazuh 連線：新增、變更、測試和刪除連線，連結代理程式，並設定代理程式的部署和傳送到 Wazuh 的事件。不會開放其他伺服器設定。整個伺服器的連線仍需要變更伺服器設定的權限。"
   },
   "tokens": {
     "title": "設備令牌",

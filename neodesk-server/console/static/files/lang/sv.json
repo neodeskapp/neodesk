@@ -3496,7 +3496,8 @@
     "token_deleted": "{hint}, borttagen sedan dess",
     "can_device_security_view": "Kan se enheters säkerhetsdata",
     "can_device_respond": "Kan avsluta sessioner, låsa enheter och skicka meddelanden till dem",
-    "can_device_isolate": "Kan isolera enheter från nätverket"
+    "can_device_isolate": "Kan isolera enheter från nätverket",
+    "can_wazuh_manage": "Kan hantera Wazuh-anslutningarna i sina organisationer"
   },
   "folders": {
     "title": "Mappar",
@@ -7723,7 +7724,9 @@
     "perm_device_respond": "Avsluta sessioner, låsa enheter och skicka meddelanden",
     "help_device_respond": "På de enheter kontot får hantera: avsluta pågående sessioner, blockera och tillåta nya sessioner igen, låsa skärmen och visa den inloggade användaren ett meddelande.",
     "perm_device_isolate": "Isolera enheter från nätverket",
-    "help_device_isolate": "På de enheter kontot får hantera: koppla bort enheten från nätverket utom NeoDesk-servern, dess reläer, enhetens Wazuh-manager och namnuppslag, och släppa den igen."
+    "help_device_isolate": "På de enheter kontot får hantera: koppla bort enheten från nätverket utom NeoDesk-servern, dess reläer, enhetens Wazuh-manager och namnuppslag, och släppa den igen.",
+    "perm_wazuh_manage": "Hantera Wazuh-anslutningar",
+    "help_wazuh_manage": "Wazuh-anslutningarna i de organisationer kontot är medlem i: lägga till, ändra, testa och ta bort dem, länka agenter och ställa in utrullningen av agenter och händelserna som skickas till Wazuh. Öppnar inga andra serverinställningar. En anslutning för hela servern kräver fortfarande behörigheten att ändra serverinställningar."
   },
   "notifications": {
     "title": "Aviseringar",

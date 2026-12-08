@@ -3490,7 +3490,8 @@
     "token_deleted": "{hint}，之后已删除",
     "can_device_security_view": "可以查看设备的安全数据",
     "can_device_respond": "可以结束会话、锁定设备并向设备发送消息",
-    "can_device_isolate": "可以将设备与网络隔离"
+    "can_device_isolate": "可以将设备与网络隔离",
+    "can_wazuh_manage": "可以管理所属组织的 Wazuh 连接"
   },
   "folders": {
     "title": "文件夹",
@@ -5551,7 +5552,9 @@
     "perm_device_respond": "结束会话、锁定设备并发送消息",
     "help_device_respond": "在该账户可管理的设备上：结束正在进行的会话，阻止和重新允许新会话，锁定屏幕，并向已登录的用户显示消息。",
     "perm_device_isolate": "将设备与网络隔离",
-    "help_device_isolate": "在该账户可管理的设备上：将设备与网络断开，NeoDesk 服务器、其中继、设备的 Wazuh 管理器和域名解析除外，并可再次解除。"
+    "help_device_isolate": "在该账户可管理的设备上：将设备与网络断开，NeoDesk 服务器、其中继、设备的 Wazuh 管理器和域名解析除外，并可再次解除。",
+    "perm_wazuh_manage": "管理 Wazuh 连接",
+    "help_wazuh_manage": "账户所属组织的 Wazuh 连接：添加、更改、测试和删除连接，关联代理，并设置代理的部署和发送到 Wazuh 的事件。不会开放其他服务器设置。整个服务器的连接仍然需要更改服务器设置的权限。"
   },
   "tokens": {
     "title": "设备令牌",

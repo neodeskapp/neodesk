@@ -3496,7 +3496,8 @@
     "token_deleted": "{hint}, sonradan silindi",
     "can_device_security_view": "Cihazların güvenlik verilerini görebilir",
     "can_device_respond": "Oturumları sonlandırabilir, cihazları kilitleyebilir ve cihazlara mesaj gönderebilir",
-    "can_device_isolate": "Cihazları ağdan yalıtabilir"
+    "can_device_isolate": "Cihazları ağdan yalıtabilir",
+    "can_wazuh_manage": "Kendi kuruluşlarının Wazuh bağlantılarını yönetebilir"
   },
   "folders": {
     "title": "Klasörler",
@@ -7723,7 +7724,9 @@
     "perm_device_respond": "Oturumları sonlandırma, cihazları kilitleme ve mesaj gönderme",
     "help_device_respond": "Hesabın yönetebildiği cihazlarda: süren oturumları sonlandırma, yeni oturumları engelleme ve yeniden izin verme, ekranı kilitleme ve oturum açmış kullanıcıya mesaj gösterme.",
     "perm_device_isolate": "Cihazları ağdan yalıtma",
-    "help_device_isolate": "Hesabın yönetebildiği cihazlarda: cihazı NeoDesk sunucusu, onun aktarıcıları, cihazın Wazuh yöneticisi ve ad çözümleme dışında ağdan koparma ve yeniden serbest bırakma."
+    "help_device_isolate": "Hesabın yönetebildiği cihazlarda: cihazı NeoDesk sunucusu, onun aktarıcıları, cihazın Wazuh yöneticisi ve ad çözümleme dışında ağdan koparma ve yeniden serbest bırakma.",
+    "perm_wazuh_manage": "Wazuh bağlantılarını yönetme",
+    "help_wazuh_manage": "Hesabın üyesi olduğu kuruluşların Wazuh bağlantıları: eklemek, değiştirmek, test etmek ve silmek, ajanları bağlamak, ajan dağıtımını ve Wazuh'a gönderilen olayları ayarlamak. Başka hiçbir sunucu ayarını açmaz. Tüm sunucunun bağlantısı için yine sunucu ayarlarını değiştirme izni gerekir."
   },
   "notifications": {
     "title": "Bildirimler",

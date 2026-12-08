@@ -3496,7 +3496,8 @@
     "token_deleted": "{hint}, sau đó đã bị xóa",
     "can_device_security_view": "Có thể xem dữ liệu bảo mật của thiết bị",
     "can_device_respond": "Có thể kết thúc phiên, khóa thiết bị và gửi tin nhắn đến thiết bị",
-    "can_device_isolate": "Có thể cô lập thiết bị khỏi mạng"
+    "can_device_isolate": "Có thể cô lập thiết bị khỏi mạng",
+    "can_wazuh_manage": "Có thể quản lý các kết nối Wazuh của tổ chức mình"
   },
   "folders": {
     "title": "Thư mục",
@@ -7723,7 +7724,9 @@
     "perm_device_respond": "Kết thúc phiên, khóa thiết bị và gửi tin nhắn",
     "help_device_respond": "Trên các thiết bị mà tài khoản được quản lý: kết thúc các phiên đang chạy, chặn và cho phép lại phiên mới, khóa màn hình và hiển thị tin nhắn cho người dùng đang đăng nhập.",
     "perm_device_isolate": "Cô lập thiết bị khỏi mạng",
-    "help_device_isolate": "Trên các thiết bị mà tài khoản được quản lý: ngắt thiết bị khỏi mạng, trừ máy chủ NeoDesk, các relay của nó, trình quản lý Wazuh của thiết bị và phân giải tên, rồi giải phóng lại."
+    "help_device_isolate": "Trên các thiết bị mà tài khoản được quản lý: ngắt thiết bị khỏi mạng, trừ máy chủ NeoDesk, các relay của nó, trình quản lý Wazuh của thiết bị và phân giải tên, rồi giải phóng lại.",
+    "perm_wazuh_manage": "Quản lý kết nối Wazuh",
+    "help_wazuh_manage": "Các kết nối Wazuh của những tổ chức mà tài khoản là thành viên: thêm, thay đổi, kiểm tra và xóa, liên kết tác tử, thiết lập việc triển khai tác tử và các sự kiện gửi đến Wazuh. Không mở cài đặt máy chủ nào khác. Kết nối của toàn bộ máy chủ vẫn cần quyền thay đổi cài đặt máy chủ."
   },
   "notifications": {
     "title": "Thông báo",

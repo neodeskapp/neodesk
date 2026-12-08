@@ -3511,7 +3511,8 @@
     "token_deleted": "{hint}, supprimé depuis",
     "can_device_security_view": "Peut voir les données de sécurité des appareils",
     "can_device_respond": "Peut mettre fin aux sessions, verrouiller les appareils et leur envoyer des messages",
-    "can_device_isolate": "Peut isoler des appareils du réseau"
+    "can_device_isolate": "Peut isoler des appareils du réseau",
+    "can_wazuh_manage": "Peut gérer les connexions Wazuh de ses organisations"
   },
   "folders": {
     "title": "Dossiers",
@@ -5572,7 +5573,9 @@
     "perm_device_respond": "Mettre fin aux sessions, verrouiller les appareils et envoyer des messages",
     "help_device_respond": "Sur les appareils que le compte peut gérer : mettre fin aux sessions en cours, bloquer puis autoriser à nouveau les nouvelles sessions, verrouiller l'écran et afficher un message à l'utilisateur connecté.",
     "perm_device_isolate": "Isoler des appareils du réseau",
-    "help_device_isolate": "Sur les appareils que le compte peut gérer : couper l'appareil du réseau sauf du serveur NeoDesk, de ses relais, du gestionnaire Wazuh de l'appareil et de la résolution de noms, puis le libérer."
+    "help_device_isolate": "Sur les appareils que le compte peut gérer : couper l'appareil du réseau sauf du serveur NeoDesk, de ses relais, du gestionnaire Wazuh de l'appareil et de la résolution de noms, puis le libérer.",
+    "perm_wazuh_manage": "Gérer les connexions Wazuh",
+    "help_wazuh_manage": "Les connexions Wazuh des organisations dont le compte est membre : les ajouter, les modifier, les tester et les supprimer, lier des agents, et configurer le déploiement des agents et les événements envoyés à Wazuh. N'ouvre aucun autre paramètre du serveur. Une connexion de tout le serveur nécessite toujours l'autorisation de modifier les paramètres du serveur."
   },
   "tokens": {
     "title": "Jetons d'appareil",

@@ -3490,7 +3490,8 @@
     "token_deleted": "{hint}, 이후 삭제됨",
     "can_device_security_view": "기기의 보안 데이터를 볼 수 있음",
     "can_device_respond": "세션을 종료하고 장치를 잠그고 장치에 메시지를 보낼 수 있음",
-    "can_device_isolate": "장치를 네트워크에서 격리할 수 있음"
+    "can_device_isolate": "장치를 네트워크에서 격리할 수 있음",
+    "can_wazuh_manage": "소속 조직의 Wazuh 연결을 관리할 수 있음"
   },
   "folders": {
     "title": "폴더",
@@ -7717,7 +7718,9 @@
     "perm_device_respond": "세션 종료, 장치 잠금 및 메시지 보내기",
     "help_device_respond": "계정이 관리할 수 있는 장치에서 실행 중인 세션을 종료하고, 새 세션을 차단하거나 다시 허용하고, 화면을 잠그고, 로그인한 사용자에게 메시지를 표시합니다.",
     "perm_device_isolate": "장치를 네트워크에서 격리",
-    "help_device_isolate": "계정이 관리할 수 있는 장치에서 NeoDesk 서버, 해당 릴레이, 장치의 Wazuh 관리자 및 이름 확인을 제외한 네트워크에서 장치를 분리하고 다시 해제합니다."
+    "help_device_isolate": "계정이 관리할 수 있는 장치에서 NeoDesk 서버, 해당 릴레이, 장치의 Wazuh 관리자 및 이름 확인을 제외한 네트워크에서 장치를 분리하고 다시 해제합니다.",
+    "perm_wazuh_manage": "Wazuh 연결 관리",
+    "help_wazuh_manage": "계정이 구성원인 조직의 Wazuh 연결: 추가, 변경, 테스트, 삭제, 에이전트 연결, 에이전트 배포와 Wazuh로 보내는 이벤트 설정. 다른 서버 설정은 열지 않습니다. 서버 전체의 연결에는 여전히 서버 설정 변경 권한이 필요합니다."
   },
   "notifications": {
     "title": "알림",

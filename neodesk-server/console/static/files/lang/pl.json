@@ -3553,7 +3553,8 @@
     "token_deleted": "{hint}, od tego czasu usunięty",
     "can_device_security_view": "Może widzieć dane bezpieczeństwa urządzeń",
     "can_device_respond": "Może kończyć sesje, blokować urządzenia i wysyłać do nich wiadomości",
-    "can_device_isolate": "Może izolować urządzenia od sieci"
+    "can_device_isolate": "Może izolować urządzenia od sieci",
+    "can_wazuh_manage": "Może zarządzać połączeniami z Wazuh swoich organizacji"
   },
   "folders": {
     "title": "Foldery",
@@ -5638,7 +5639,9 @@
     "perm_device_respond": "Kończenie sesji, blokowanie urządzeń i wysyłanie wiadomości",
     "help_device_respond": "Na urządzeniach, którymi konto może zarządzać: kończenie trwających sesji, blokowanie i ponowne zezwalanie na nowe sesje, blokowanie ekranu i wyświetlanie wiadomości zalogowanemu użytkownikowi.",
     "perm_device_isolate": "Izolowanie urządzeń od sieci",
-    "help_device_isolate": "Na urządzeniach, którymi konto może zarządzać: odcięcie urządzenia od sieci z wyjątkiem serwera NeoDesk, jego przekaźników, menedżera Wazuh urządzenia i rozwiązywania nazw, a następnie ponowne zwolnienie."
+    "help_device_isolate": "Na urządzeniach, którymi konto może zarządzać: odcięcie urządzenia od sieci z wyjątkiem serwera NeoDesk, jego przekaźników, menedżera Wazuh urządzenia i rozwiązywania nazw, a następnie ponowne zwolnienie.",
+    "perm_wazuh_manage": "Zarządzanie połączeniami z Wazuh",
+    "help_wazuh_manage": "Połączenia z Wazuh organizacji, których członkiem jest konto: dodawanie, zmiana, testowanie i usuwanie, łączenie agentów oraz konfigurowanie wdrażania agentów i zdarzeń wysyłanych do Wazuh. Nie otwiera żadnych innych ustawień serwera. Połączenie całego serwera nadal wymaga uprawnienia do zmiany ustawień serwera."
   },
   "tokens": {
     "title": "Tokeny urządzeń",

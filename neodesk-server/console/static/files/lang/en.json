@@ -3511,7 +3511,8 @@
         "token_deleted": "{hint}, deleted since",
         "can_device_security_view": "Can see the security data of devices",
         "can_device_respond": "Can end sessions, lock and message devices",
-        "can_device_isolate": "Can isolate devices from the network"
+        "can_device_isolate": "Can isolate devices from the network",
+        "can_wazuh_manage": "Can manage the Wazuh connections of its organizations"
     },
     "folders": {
         "title": "Folders",
@@ -5614,7 +5615,9 @@
         "perm_device_respond": "End sessions, lock and message devices",
         "help_device_respond": "On the devices the account may manage: end running sessions, block and allow new sessions, lock the screen and show the signed-in user a message.",
         "perm_device_isolate": "Isolate devices from the network",
-        "help_device_isolate": "On the devices the account may manage: cut the device off from the network except the NeoDesk server, its relays, the device's Wazuh manager and name resolution, and release it again."
+        "help_device_isolate": "On the devices the account may manage: cut the device off from the network except the NeoDesk server, its relays, the device's Wazuh manager and name resolution, and release it again.",
+        "perm_wazuh_manage": "Manage Wazuh connections",
+        "help_wazuh_manage": "The Wazuh connections of the organizations the account is a member of: add, change, test and delete them, link agents, and set up the agent rollout and the events sent to Wazuh. Opens no other server setting. A connection of the whole server still needs the permission to change server settings."
     },
     "tokens": {
         "title": "Device Tokens",

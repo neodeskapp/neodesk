@@ -182,7 +182,8 @@
        "user.impersonate",
        "user.personal_data",
        "user.security",
-       "user.view"
+       "user.view",
+       "wazuh.manage"
       ],
       "permissions": [
        "device.view",
@@ -351,7 +352,8 @@
        "user.impersonate",
        "user.personal_data",
        "user.security",
-       "user.view"
+       "user.view",
+       "wazuh.manage"
       ],
       "permissions": [
        "device.view",
@@ -476,7 +478,8 @@
        "user.impersonate",
        "user.personal_data",
        "user.security",
-       "user.view"
+       "user.view",
+       "wazuh.manage"
       ],
       "permissions": [
        "device.view",
@@ -547,7 +550,8 @@
        "audit.verify",
        "device.security_view",
        "device.respond",
-       "device.isolate"
+       "device.isolate",
+       "wazuh.manage"
       ]
      },
      "success": true

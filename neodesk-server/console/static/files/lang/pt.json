@@ -3490,7 +3490,8 @@
     "token_deleted": "{hint}, entretanto eliminado",
     "can_device_security_view": "Pode ver os dados de segurança dos dispositivos",
     "can_device_respond": "Pode encerrar sessões, bloquear dispositivos e enviar mensagens para eles",
-    "can_device_isolate": "Pode isolar dispositivos da rede"
+    "can_device_isolate": "Pode isolar dispositivos da rede",
+    "can_wazuh_manage": "Pode gerenciar as conexões do Wazuh das suas organizações"
   },
   "folders": {
     "title": "Pastas",
@@ -7717,7 +7718,9 @@
     "perm_device_respond": "Encerrar sessões, bloquear dispositivos e enviar mensagens",
     "help_device_respond": "Nos dispositivos que a conta pode gerir: encerrar as sessões em curso, bloquear e voltar a permitir novas sessões, bloquear o ecrã e mostrar uma mensagem ao utilizador com sessão iniciada.",
     "perm_device_isolate": "Isolar dispositivos da rede",
-    "help_device_isolate": "Nos dispositivos que a conta pode gerir: desligar o dispositivo da rede, exceto do servidor NeoDesk, dos seus relays, do gestor Wazuh do dispositivo e da resolução de nomes, e voltar a libertá-lo."
+    "help_device_isolate": "Nos dispositivos que a conta pode gerir: desligar o dispositivo da rede, exceto do servidor NeoDesk, dos seus relays, do gestor Wazuh do dispositivo e da resolução de nomes, e voltar a libertá-lo.",
+    "perm_wazuh_manage": "Gerenciar as conexões do Wazuh",
+    "help_wazuh_manage": "As conexões do Wazuh das organizações de que a conta é membro: adicioná-las, alterá-las, testá-las e excluí-las, vincular agentes e configurar a implementação de agentes e os eventos enviados ao Wazuh. Não abre nenhuma outra configuração do servidor. Uma conexão do servidor inteiro continua exigindo a permissão para alterar as configurações do servidor."
   },
   "notifications": {
     "title": "Notificações",

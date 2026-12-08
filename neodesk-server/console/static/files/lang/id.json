@@ -3496,7 +3496,8 @@
     "token_deleted": "{hint}, sudah dihapus",
     "can_device_security_view": "Dapat melihat data keamanan perangkat",
     "can_device_respond": "Dapat mengakhiri sesi, mengunci perangkat, dan mengirim pesan ke perangkat",
-    "can_device_isolate": "Dapat mengisolasi perangkat dari jaringan"
+    "can_device_isolate": "Dapat mengisolasi perangkat dari jaringan",
+    "can_wazuh_manage": "Dapat mengelola koneksi Wazuh milik organisasinya"
   },
   "folders": {
     "title": "Folder",
@@ -7723,7 +7724,9 @@
     "perm_device_respond": "Mengakhiri sesi, mengunci perangkat, dan mengirim pesan",
     "help_device_respond": "Pada perangkat yang boleh dikelola akun: mengakhiri sesi yang berjalan, memblokir dan mengizinkan kembali sesi baru, mengunci layar, dan menampilkan pesan kepada pengguna yang masuk.",
     "perm_device_isolate": "Mengisolasi perangkat dari jaringan",
-    "help_device_isolate": "Pada perangkat yang boleh dikelola akun: memutus perangkat dari jaringan kecuali server NeoDesk, relay-nya, manajer Wazuh perangkat, dan resolusi nama, lalu melepasnya kembali."
+    "help_device_isolate": "Pada perangkat yang boleh dikelola akun: memutus perangkat dari jaringan kecuali server NeoDesk, relay-nya, manajer Wazuh perangkat, dan resolusi nama, lalu melepasnya kembali.",
+    "perm_wazuh_manage": "Kelola koneksi Wazuh",
+    "help_wazuh_manage": "Koneksi Wazuh milik organisasi tempat akun menjadi anggota: menambah, mengubah, menguji, dan menghapusnya, menautkan agen, serta mengatur peluncuran agen dan peristiwa yang dikirim ke Wazuh. Tidak membuka pengaturan server lainnya. Koneksi untuk seluruh server tetap memerlukan izin untuk mengubah pengaturan server."
   },
   "notifications": {
     "title": "Pemberitahuan",

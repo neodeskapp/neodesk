@@ -3513,7 +3513,8 @@
     "token_deleted": "{hint}, mezitím smazán",
     "can_device_security_view": "Může vidět bezpečnostní data zařízení",
     "can_device_respond": "Může ukončovat relace, zamykat zařízení a posílat na ně zprávy",
-    "can_device_isolate": "Může izolovat zařízení od sítě"
+    "can_device_isolate": "Může izolovat zařízení od sítě",
+    "can_wazuh_manage": "Může spravovat připojení k Wazuh svých organizací"
   },
   "folders": {
     "title": "Složky",
@@ -7765,7 +7766,9 @@
     "perm_device_respond": "Ukončovat relace, zamykat zařízení a posílat zprávy",
     "help_device_respond": "Na zařízeních, která účet smí spravovat: ukončit běžící relace, blokovat a znovu povolit nové relace, zamknout obrazovku a zobrazit přihlášenému uživateli zprávu.",
     "perm_device_isolate": "Izolovat zařízení od sítě",
-    "help_device_isolate": "Na zařízeních, která účet smí spravovat: odpojit zařízení od sítě kromě serveru NeoDesk, jeho relé, správce Wazuh zařízení a překladu názvů, a znovu ho uvolnit."
+    "help_device_isolate": "Na zařízeních, která účet smí spravovat: odpojit zařízení od sítě kromě serveru NeoDesk, jeho relé, správce Wazuh zařízení a překladu názvů, a znovu ho uvolnit.",
+    "perm_wazuh_manage": "Spravovat připojení k Wazuh",
+    "help_wazuh_manage": "Připojení k Wazuh organizací, jejichž je účet členem: přidávat, měnit, testovat a mazat je, propojovat agenty a nastavovat zavádění agentů a události odesílané do Wazuh. Neotevírá žádné jiné nastavení serveru. Připojení celého serveru stále potřebuje oprávnění měnit nastavení serveru."
   },
   "notifications": {
     "title": "Oznámení",
