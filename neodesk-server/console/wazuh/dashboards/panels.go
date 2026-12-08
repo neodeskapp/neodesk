@@ -192,7 +192,13 @@ func boards() []board {
 		{field: actor, label: "Account", width: 92},
 	}
 	console := column{field: link, label: "Console", width: 132}
-	latestCorrelations := append(slices.Clone(correlationColumns),
+	// The endpoint alerts add the agent's column: Rule and Device keep
+	// about the share of the table they had without it
+	latestCorrelations := append([]column{
+		{field: ruleDescription, label: "Rule", width: 620},
+		{field: device, label: "Device", width: 150},
+		{field: actor, label: "Account", width: 92},
+	},
 		column{field: address, label: "Address", width: 100},
 		column{field: "neodesk.session.from_ip", label: "Session IP", width: 100},
 		column{field: agentName, label: "Agent", width: 100},
