@@ -252,7 +252,26 @@ func (s *Service) Client(c *Connection) (Client, error) {
 
 // Roles is what NeoDesk's users need on Wazuh, from the client of the
 // newest version NeoDesk knows: the setup makes it, the test checks it.
-func (s *Service) Roles() Roles { return newestClient().Roles(v4ReloadSince) }
+func (s *Service) Roles() Roles { return newestClient().Roles(v4ReloadSince, "") }
+
+// RolesFor is the role a connection's users need: an organization's
+// connection's narrowed to its agent group.
+func (s *Service) RolesFor(c *Connection) Roles {
+	v, ok := ParseVersion(c.Version)
+	if !ok {
+		v = v4ReloadSince
+	}
+	return newestClient().Roles(v, RoleGroup(c))
+}
+
+// RoleGroup is the agent group a connection's role is narrowed to: an
+// organization's connection's group, "" for a connection of the server.
+func RoleGroup(c *Connection) string {
+	if c.Scope == ScopeOrganization {
+		return c.AgentGroup
+	}
+	return ""
+}
 
 // privateClient signs in afresh and keeps its token to itself: the test
 // sees the role as it is now, and the setup's admin login is never mixed
@@ -662,6 +681,14 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 			c.ClientMinVersion = v
 			changed = append(changed, "client_min_version")
 		}
+	}
+	// An organization's connection reads the agents of one group, so that
+	// on a manager it shares it never lists another organization's
+	if c.Scope == ScopeOrganization && c.AgentGroup == "" {
+		if !creating {
+			return nil, invalid("agent_group", "An organization's connection reads the agents of one Wazuh group: name the group, "+OrgGroupName(c.OrgID)+" by default.")
+		}
+		c.AgentGroup = OrgGroupName(c.OrgID)
 	}
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)

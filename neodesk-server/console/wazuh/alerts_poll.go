@@ -323,6 +323,15 @@ func (s *Service) pollAlerts(wazuhCtx, dbCtx context.Context, c *Connection, run
 			res.Error = err.Error()
 		}
 	}
+	// A manager two connections may not share imports nothing: the same
+	// alert would come into one device twice
+	if refusal, err := s.sharedRefusal(dbCtx, c); err != nil || refusal != "" {
+		if err == nil {
+			err = errors.New(refusal)
+		}
+		fail(err)
+		return res
+	}
 	st, feed, err := s.alertSettings(dbCtx, s.o.DB, c.ID)
 	if err != nil {
 		fail(err)

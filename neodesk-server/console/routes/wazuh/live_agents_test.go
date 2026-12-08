@@ -203,4 +203,102 @@ func TestLiveAgents(t *testing.T) {
 	if len(list.Agents) != 1 || list.Agents[0].AgentID != live.AgentID {
 		t.Errorf("the group's agents: %+v", list.Agents)
 	}
+
+	// An organization's connection: its setup makes a user whose role
+	// acts on the agents of its group (neodesk-acme) only, the test
+	// passes against that user, and the sync reads that group. The
+	// server's connections leave the manager first: an organization's
+	// connection doesn't share one with them.
+	for _, c := range []string{conn, grouped} {
+		data(t, a.Do("DELETE", c, "{}"), nil)
+	}
+	for _, q := range []string{`INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme')`,
+		`INSERT INTO org_devices (org_id, device_id) VALUES ('acme', '` + labelled + `')`} {
+		if _, err := db.Exec(context.Background(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wz.api("POST", "/groups", map[string]string{"group_id": "neodesk-acme"})
+	wz.api("PUT", "/agents/"+live.AgentID+"/group/neodesk-acme", nil)
+	body, _ := json.Marshal(map[string]any{"name": "Acme " + version.String(), "scope": "organization", "org_id": "acme",
+		"api_url": env["WAZUH_API_URL"], "ca_certs": env["CA"], "sync": map[string]bool{"agents": true}})
+	var made struct {
+		ID         string `json:"id"`
+		AgentGroup string `json:"agent_group"`
+	}
+	data(t, a.Do("POST", base, string(body)), &made)
+	if made.AgentGroup != "neodesk-acme" {
+		t.Fatalf("Acme's connection reads %q", made.AgentGroup)
+	}
+	acme := base + "/" + made.ID
+	login, _ := json.Marshal(map[string]string{"api_user": env["WAZUH_API_ADMIN_USER"], "api_password": env["WAZUH_API_ADMIN_PASSWORD"]})
+	var setup core.SetupResult
+	data(t, a.Do("POST", acme+"/setup", string(login)), &setup)
+	if !setup.OK {
+		t.Fatalf("Acme's setup: %s", setup.Error)
+	}
+	c, err := w.Server.Deps().Wazuh.Connection(t.Context(), made.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var policies struct {
+		Data struct {
+			Items []item `json:"affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(wz.api("GET", "/security/policies?limit=500", nil), &policies)
+	granted := map[string]bool{}
+	for _, p := range policies.Data.Items {
+		if strings.HasPrefix(p.Name, c.APIUser+"-") {
+			for _, act := range p.Policy.Actions {
+				for _, r := range p.Policy.Resources {
+					granted[act+" on "+r] = true
+				}
+			}
+		}
+	}
+	for _, want := range []string{"agent:read on agent:group:neodesk-acme", "agent:upgrade on agent:group:neodesk-acme",
+		"group:read on group:id:neodesk-acme"} {
+		if !granted[want] {
+			t.Errorf("Acme's role in Wazuh lacks %s", want)
+		}
+	}
+	for g := range granted {
+		if strings.HasSuffix(g, " on agent:id:*") || strings.HasSuffix(g, " on group:id:*") {
+			t.Errorf("Acme's role in Wazuh acts on every agent or group: %s", g)
+		}
+	}
+	// The test against the narrowed user: every permission it checks is
+	// there, on the group, and the role is no wider
+	deadline := time.Now().Add(30 * time.Second)
+	var tested liveResult
+	for {
+		tested = liveResult{}
+		data(t, a.Do("POST", acme+"/test", "{}"), &tested)
+		if len(tested.Missing) == 0 || time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(time.Second)
+	}
+	states, _ := stageStates(tested)
+	onGroup := 0
+	for k, v := range states {
+		if strings.HasPrefix(k, "api.permission ") && v != "ok" {
+			t.Errorf("Acme's test: %s is %s", k, v)
+		}
+		if strings.HasPrefix(k, "api.permission ") && strings.HasSuffix(k, " on agent:group:neodesk-acme") {
+			onGroup++
+		}
+	}
+	if onGroup < 5 || states["api.role_scope"] != "ok" || len(tested.Missing) != 0 {
+		t.Errorf("Acme's test on %s: %d permissions on the group, role scope %q, missing %v", version, onGroup, states["api.role_scope"], tested.Missing)
+	}
+	res = syncUntil(acme, func(r core.SyncResult) bool { return r.Complete && r.Agents == 1 })
+	if res.Error != "" || !res.Complete || res.Agents != 1 {
+		t.Fatalf("Acme's sync: %+v", res)
+	}
+	data(t, a.Do("GET", acme+"/agents", ""), &list)
+	if len(list.Agents) != 1 || list.Agents[0].AgentID != live.AgentID {
+		t.Errorf("Acme's agents: %+v", list.Agents)
+	}
 }

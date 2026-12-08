@@ -179,7 +179,7 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 		res.add(Stage{ID: StageAPIVersion, State: StateSkipped, Message: "The API user could not sign in."})
 	}
 
-	roles := client.Roles(version)
+	roles := client.Roles(version, RoleGroup(c))
 	if version.IsZero() {
 		for _, p := range roles.API.Permissions {
 			res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateSkipped, Message: "The version is not known."})

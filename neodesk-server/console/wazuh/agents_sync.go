@@ -290,6 +290,14 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 			return res
 		}
 	}
+	// On a manager other connections read, only what is this one's
+	if refusal, err := s.sharedRefusal(dbCtx, c); err != nil || refusal != "" {
+		res.Error = refusal
+		if err != nil {
+			res.Error = err.Error()
+		}
+		return res
+	}
 	seen, complete, err := listAgents(wazuhCtx, cl, c.AgentGroup, res)
 	if err != nil {
 		res.Error = err.Error()

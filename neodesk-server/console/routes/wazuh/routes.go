@@ -14,7 +14,7 @@
 //	DELETE /api/integrations/wazuh/connections/{id}         optional {api_user, api_password, indexer_user, indexer_password}: remove the setup's objects from Wazuh first
 //	POST   /api/integrations/wazuh/connections/{id}/test    every stage, every missing permission and unreadable index
 //	POST   /api/integrations/wazuh/connections/{id}/setup   {api_user, api_password, indexer_user, indexer_password} of a Wazuh admin
-//	GET    /api/integrations/wazuh/roles                    the API role and indexer role NeoDesk's users need
+//	GET    /api/integrations/wazuh/roles                    the API role and indexer role NeoDesk's users need; ?connection_id= those of one connection
 //	GET    /api/integrations/wazuh/connections/{id}/pack           the content pack: shipped, installed, the run in work or the last one; ?live=true reads the files on the manager
 //	POST   /api/integrations/wazuh/connections/{id}/pack/install   start an install or update of the pack: 202 with the run
 //	POST   /api/integrations/wazuh/connections/{id}/pack/uninstall start the removal of the pack's rule and decoder files: 202 with the run
@@ -396,6 +396,15 @@ func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) roles(w http.ResponseWriter, r *http.Request) {
+	// With a connection, the role of that connection: an organization's
+	// is narrowed to its agent group
+	if id := r.URL.Query().Get("connection_id"); id != "" {
+		s, c, ok := h.connectionWith(w, r, id, Permission)
+		if ok {
+			kit.OK(w, r, s.RolesFor(c))
+		}
+		return
+	}
 	s, ok := h.svc(w, r)
 	if !ok {
 		return
@@ -412,6 +421,10 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 		return false
 	}
 	if h.agentRefused(w, r, err) {
+		return true
+	}
+	if errors.Is(err, core.ErrPackElsewhere) {
+		kit.FailCode(w, r, http.StatusConflict, core.ErrPackElsewhere.Message, "pack_elsewhere")
 		return true
 	}
 	if bad, ok := core.IsInvalid(err); ok {
@@ -454,6 +467,25 @@ func (h *handlers) packStatus(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, st)
 }
 
+// mayChangeManager holds what changes a Wazuh manager for every
+// connection on it (the content pack) to a server-wide account when
+// another connection reads the same manager: an organization's admin
+// changes only a manager its organization has to itself.
+func (h *handlers) mayChangeManager(w http.ResponseWriter, r *http.Request, s *core.Service, c *core.Connection) bool {
+	if ReachOf(h.d, r).ServerWide() {
+		return true
+	}
+	others, err := s.SharingManager(r.Context(), c)
+	if h.refused(w, r, err) {
+		return false
+	}
+	if len(others) > 0 {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil), "manager_shared")
+		return false
+	}
+	return true
+}
+
 // runActor is who starts a run, captured from the request: the run goes
 // on when its request ends, and writes its audit entry as them.
 func runActor(r *http.Request) core.RunActor {
@@ -478,7 +510,7 @@ func (h *handlers) noFields(w http.ResponseWriter, r *http.Request) bool {
 
 func (h *handlers) packInstall(w http.ResponseWriter, r *http.Request) {
 	s, c, ok := h.connection(w, r)
-	if !ok || !h.noFields(w, r) {
+	if !ok || !h.noFields(w, r) || !h.mayChangeManager(w, r, s, c) {
 		return
 	}
 	run, err := s.StartPackInstall(r.Context(), c.ID, runActor(r))
@@ -490,7 +522,7 @@ func (h *handlers) packInstall(w http.ResponseWriter, r *http.Request) {
 
 func (h *handlers) packUninstall(w http.ResponseWriter, r *http.Request) {
 	s, c, ok := h.connection(w, r)
-	if !ok || !h.noFields(w, r) {
+	if !ok || !h.noFields(w, r) || !h.mayChangeManager(w, r, s, c) {
 		return
 	}
 	run, err := s.StartPackUninstall(r.Context(), c.ID, runActor(r))

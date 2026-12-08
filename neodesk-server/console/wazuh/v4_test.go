@@ -34,7 +34,7 @@ func TestV4ReadsTheRecordedAnswers(t *testing.T) {
 	if grants.Black {
 		t.Error("the recorded server is in the white mode")
 	}
-	for _, p := range c.Roles(info.Version).API.Permissions {
+	for _, p := range c.Roles(info.Version, "").API.Permissions {
 		if ok, _ := grants.Check(p); !ok {
 			t.Errorf("the role's user lacks %s", p)
 		}
@@ -393,5 +393,33 @@ func TestV4AgentPagesGroupsAndTheRequestCount(t *testing.T) {
 	}
 	if _, err := c.Agents(ctx, AgentQuery{Group: "a,b"}); err == nil {
 		t.Error("a group name Wazuh doesn't allow was sent")
+	}
+}
+
+// A role narrowed to an organization's group is checked as such: its
+// own group allows, every agent allows too but is wider than needed,
+// another group doesn't.
+func TestGrantsOfANarrowedRole(t *testing.T) {
+	p := Permission{Action: "agent:read", Resource: "agent:group:neodesk-acme"}
+	grants := func(res string) Grants {
+		return Grants{Actions: map[string]map[string]string{"agent:read": {res: "allow"}}}
+	}
+	for res, want := range map[string]bool{"agent:group:neodesk-acme": true, "agent:id:*": true, "agent:group:*": true,
+		"agent:group:neodesk-globex": false, "agent:id:001": false} {
+		if ok, _ := grants(res).Check(p); ok != want {
+			t.Errorf("%s allows the group: %v, want %v", res, ok, want)
+		}
+	}
+	if w := grants("agent:id:*").Wider(p); len(w) != 1 || w[0] != "agent:id:*" {
+		t.Errorf("every agent is wider than the group: %v", w)
+	}
+	if w := grants("agent:group:neodesk-acme").Wider(p); len(w) != 0 {
+		t.Errorf("the group itself is not wider: %v", w)
+	}
+	roles := v4RolesFor("x", V(4, 14, 11), "neodesk-acme")
+	for _, perm := range roles.API.Permissions {
+		if perm.Resource == "agent:id:*" || perm.Resource == "group:id:*" {
+			t.Errorf("the narrowed role names %s", perm)
+		}
 	}
 }

@@ -1,0 +1,109 @@
+package wazuh
+
+// Two connections on one Wazuh manager: an MSP's shared Wazuh with a
+// connection per organization. NeoDesk tells them by address: two
+// connections whose API addresses name the same host and port talk to
+// one manager; two whose indexer addresses do, and whose manager name
+// (the one Wazuh puts on its alerts, Connection.StateManager) is the
+// same or not known yet, read one stream of alerts. A manager reached
+// under two different names is not seen as one.
+//
+// On one manager:
+//   - each organization's connection reads its own agent group (every
+//     organization's connection reads one, neodesk-<organization id> by
+//     default), and no two connections read the same group;
+//   - a connection of the server and an organization's connection don't
+//     share a manager: the server's would show and import the
+//     organization's agents a second time;
+//   - one connection installs the content pack, which changes the
+//     manager for everyone on it; the others are told it is installed
+//     through another connection.
+
+import (
+	"context"
+	"net"
+	"net/url"
+	"strings"
+)
+
+// endpointOf is the host and port of an address, "" for none.
+func endpointOf(raw string) string {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Host == "" {
+		return ""
+	}
+	host, port := strings.ToLower(u.Hostname()), u.Port()
+	if port == "" {
+		port = map[string]string{"https": "443", "http": "80"}[u.Scheme]
+	}
+	return net.JoinHostPort(host, port)
+}
+
+// OnOneManager reports whether two connections read one Wazuh manager.
+func OnOneManager(a, b *Connection) bool {
+	if a == nil || b == nil || a.ID == b.ID {
+		return false
+	}
+	if api := endpointOf(a.APIURL); api != "" && api == endpointOf(b.APIURL) {
+		return true
+	}
+	idx := endpointOf(a.IndexerURL)
+	return idx != "" && idx == endpointOf(b.IndexerURL) &&
+		(a.StateManager == "" || b.StateManager == "" || a.StateManager == b.StateManager)
+}
+
+// SharingManager lists the other connections on c's manager.
+func (s *Service) SharingManager(ctx context.Context, c *Connection) ([]*Connection, error) {
+	all, err := listConnections(ctx, s.o.DB)
+	if err != nil {
+		return nil, err
+	}
+	var out []*Connection
+	for _, o := range all {
+		if OnOneManager(c, o) {
+			out = append(out, o)
+		}
+	}
+	return out, nil
+}
+
+// sharedRefusal says why c may not read its manager while others share
+// it, "" when it may. The words name no other connection: it may be
+// another organization's.
+func (s *Service) sharedRefusal(ctx context.Context, c *Connection) (string, error) {
+	others, err := s.SharingManager(ctx, c)
+	if err != nil {
+		return "", err
+	}
+	for _, o := range others {
+		switch {
+		case c.Scope == ScopeServer && o.Scope == ScopeOrganization:
+			return "An organization's connection reads this Wazuh manager: a connection of the server would show its agents a second time. Read the manager through the organizations' connections only.", nil
+		case c.Scope == ScopeOrganization && o.Scope == ScopeServer:
+			return "A connection of the server reads this Wazuh manager: an organization's connection would show its agents a second time. Ask a server administrator to remove the server's connection.", nil
+		case c.Scope == ScopeOrganization && o.Scope == ScopeOrganization && c.AgentGroup == o.AgentGroup && o.CreatedMS <= c.CreatedMS:
+			return "Another connection reads the agent group " + c.AgentGroup + " on this Wazuh manager: give this connection its organization's own group.", nil
+		}
+	}
+	return "", nil
+}
+
+// ErrPackElsewhere refuses a pack install or removal through a connection
+// whose manager has the pack through another connection.
+var ErrPackElsewhere = &InvalidError{Field: "pack", Message: "The content pack on this Wazuh manager is installed through another connection: it changes the manager for every connection on it, so only that connection installs, updates or removes it."}
+
+// packElsewhere reports whether another connection on c's manager has the
+// content pack installed, or a run of it in work.
+func (s *Service) packElsewhere(ctx context.Context, c *Connection) (bool, error) {
+	others, err := s.SharingManager(ctx, c)
+	if err != nil {
+		return false, err
+	}
+	for _, o := range others {
+		// Installed, waiting for a restart, or a run in work
+		if !o.Pack.IsEmpty() || (o.PackRun != nil && o.PackRun.End == nil) {
+			return true, nil
+		}
+	}
+	return false, nil
+}

@@ -30,7 +30,7 @@ type Client interface {
 	// and why not where it can't.
 	Capabilities(v Version) []Capability
 	// Roles is what NeoDesk's API and indexer users need on version v.
-	Roles(v Version) Roles
+	Roles(v Version, group string) Roles
 	// PatternAvailable says whether version v has an index pattern's
 	// indices, and why not.
 	PatternAvailable(p IndexPattern, v Version) (bool, string)
@@ -281,6 +281,10 @@ func (g Grants) Check(p Permission) (ok bool, denied []string) {
 			effect = rules[p.Resource[:i]+":*"]
 		}
 	}
+	// Every agent includes the agents of one group
+	if effect == "" && strings.HasPrefix(p.Resource, "agent:group:") {
+		effect = rules["agent:id:*"]
+	}
 	if effect == "" {
 		effect = rules["*:*:*"]
 	}
@@ -304,7 +308,11 @@ func (g Grants) Wider(p Permission) []string {
 		return nil
 	}
 	var out []string
-	for _, res := range []string{p.Resource[:i] + ":*", "*:*:*"} {
+	wider := []string{p.Resource[:i] + ":*", "*:*:*"}
+	if strings.HasPrefix(p.Resource, "agent:group:") {
+		wider = append(wider, "agent:id:*")
+	}
+	for _, res := range wider {
 		if g.Actions[p.Action][res] == "allow" {
 			out = append(out, res)
 		}
@@ -431,7 +439,9 @@ func (a AdminLogin) Half() string {
 type SetupPlan struct {
 	Version Version
 	// Suffix names the connection's objects: neodesk-<suffix>.
-	Suffix          string
+	Suffix string
+	// Group narrows the role to one agent group (RoleGroup).
+	Group           string
 	APIPassword     string
 	IndexerPassword string
 	Owned           Owned

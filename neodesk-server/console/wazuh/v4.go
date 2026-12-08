@@ -187,6 +187,7 @@ func fileKindOfDir(dir string) (FileKind, bool) {
 // the setup calls them neodesk-<suffix>-<key>.
 var v4PolicyKeys = map[string]string{
 	"agent:id":     "agents",
+	"agent:group":  "agents",
 	"group:id":     "groups",
 	"rule:file":    "rules",
 	"decoder:file": "decoders",
@@ -248,8 +249,15 @@ func V4Roles() Roles { return v4Roles("<suffix>", v4ReloadSince) }
 
 // v4Roles is the role for a manager of version v (manager:restart only
 // from 4.13; an unknown version doesn't get it).
-func v4Roles(suffix string, v Version) Roles {
-	perms := v4Permissions(v)
+func v4Roles(suffix string, v Version) Roles { return v4RolesFor(suffix, v, "") }
+
+// v4RolesFor is v4Roles narrowed to one agent group: an organization's
+// connection acts on the agents of its group only (RoleGroup). Wazuh
+// takes agent:group:<name> for every action on agents, and the group's
+// own id for the actions on groups. Registering an agent and making a
+// group can't be narrowed in Wazuh.
+func v4RolesFor(suffix string, v Version, group string) Roles {
+	perms := narrowPermissions(v4Permissions(v), group)
 	role := APIRole{Name: ObjectName(suffix, ""), Permissions: perms}
 	// One policy per kind of resource, in the order the kinds first
 	// appear, with every action and resource of that kind
@@ -407,7 +415,26 @@ func (c *v4) Capabilities(v Version) []Capability {
 	return out
 }
 
-func (c *v4) Roles(v Version) Roles { return v4Roles("<suffix>", v) }
+func (c *v4) Roles(v Version, group string) Roles { return v4RolesFor("<suffix>", v, group) }
+
+// narrowPermissions narrows the actions on every agent and every group to
+// one group; group "" leaves them as they are.
+func narrowPermissions(perms []Permission, group string) []Permission {
+	if group == "" {
+		return perms
+	}
+	out := make([]Permission, len(perms))
+	for i, p := range perms {
+		switch p.Resource {
+		case "agent:id:*":
+			p.Resource = "agent:group:" + group
+		case "group:id:*":
+			p.Resource = "group:id:" + group
+		}
+		out[i] = p
+	}
+	return out
+}
 
 func (c *v4) PatternAvailable(p IndexPattern, v Version) (bool, string) {
 	if v.IsZero() || v.AtLeast(p.since) {
@@ -1561,7 +1588,7 @@ func (c *v4) indexerExists(ctx context.Context, kind, name string) (bool, error)
 }
 
 func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record Recorder) ([]SetupStep, error) {
-	roles := v4Roles(plan.Suffix, plan.Version)
+	roles := v4RolesFor(plan.Suffix, plan.Version, plan.Group)
 	owned := plan.Owned
 	var steps []SetupStep
 	add := func(target, what, done string, err error) {
@@ -1603,7 +1630,7 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 		}
 		if plan.Version.IsZero() {
 			plan.Version = v
-			roles = v4Roles(plan.Suffix, v)
+			roles = v4RolesFor(plan.Suffix, v, plan.Group)
 		}
 		if err := api.knowsRole(ctx, roles.API); err != nil {
 			return fail(TargetAPI, "role "+roles.API.Name, err)

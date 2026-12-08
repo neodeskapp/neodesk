@@ -522,6 +522,11 @@ func (s *Service) startPack(ctx context.Context, id, op string, who RunActor) (*
 	if s.orgMissing(ctx, c) {
 		return nil, errOrgGone
 	}
+	if elsewhere, err := s.packElsewhere(ctx, c); err != nil {
+		return nil, err
+	} else if elsewhere {
+		return nil, ErrPackElsewhere
+	}
 	token, err := newToken()
 	if err != nil {
 		return nil, err
