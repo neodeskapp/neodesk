@@ -152,11 +152,17 @@ func judgeDevice(f rolloutFacts, want Version, now, since int64) verdict {
 		return v
 	}
 	// A person removed the agent: the rollout leaves the device alone
-	// until someone installs it again by hand
-	if j != nil && j.Action == ActionRemove && (j.open() || j.State == AgentRemoved) {
-		v.State, v.Reason = AgentNotInScope, "removed"
-		if j.open() {
-			v.State, v.Reason = AgentRemoving, ""
+	// until someone installs it again by hand. A removal the device
+	// didn't confirm stays a removal: the install never repairs that
+	// agent
+	if j != nil && j.Action == ActionRemove {
+		switch {
+		case j.open():
+			v.State = AgentRemoving
+		case j.State == AgentRemoved:
+			v.State, v.Reason = AgentNotInScope, ReasonRemoved
+		default:
+			v.State, v.Reason = AgentNotInScope, ReasonRemovalFailed
 		}
 		return v
 	}
@@ -596,7 +602,7 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 		if v.Action != jobUpgrade {
 			continue
 		}
-		job := PlannedJob{DeviceID: v.DeviceID, DeviceName: names[v.DeviceID], Action: v.Action, State: v.State, Reason: v.Reason}
+		job := PlannedJob{DeviceID: v.DeviceID, Action: v.Action, State: v.State, Reason: v.Reason}
 		if !dry {
 			_, err := s.queueAction(ctx, ActionRequest{ConnectionID: c.ID, DeviceID: v.DeviceID, Account: r.RunAs, Wave: r.wave}, ActionUpgrade)
 			if code := refusalCode(err); code != "" {
@@ -608,6 +614,7 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 				v.State, v.Reason = AgentInstalling, "upgrade"
 			}
 		}
+		plan.QueueCount++
 		if len(plan.Queue) < maxPlanList {
 			plan.Queue = append(plan.Queue, job)
 		}
@@ -935,6 +942,23 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 	for _, u := range upgrades {
 		byAgent[u.AgentID] = u
 	}
+	// The connection's adoptions, read once: an adoption holds for its
+	// device row and its registration
+	adoptions := map[string]bool{}
+	arows, err := s.o.DB.Query(ctx, `SELECT agent_id, registered_ms, device_id, device_key FROM wazuh_adoptions WHERE connection_id = ?`, c.ID)
+	if err != nil {
+		return nil, err
+	}
+	for arows.Next() {
+		var agent, deviceID, key string
+		var registered int64
+		if err := arows.Scan(&agent, &registered, &deviceID, &key); err != nil {
+			arows.Close()
+			return nil, err
+		}
+		adoptions[fmt.Sprintf("%s|%d|%s|%s", agent, registered, deviceID, key)] = true
+	}
+	arows.Close()
 	for i := range facts {
 		f := &facts[i]
 		f.Job, f.Agent = jobs[f.ID], agents[f.ID]
@@ -942,9 +966,7 @@ func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, a
 			f.Saved, f.Track = d, d.Track
 		}
 		if f.Agent != nil {
-			if f.Adopted, err = s.adopted(ctx, s.o.DB, c, f.Agent, f.device); err != nil {
-				return nil, err
-			}
+			f.Adopted = adoptions[fmt.Sprintf("%s|%d|%s|%s", f.Agent.AgentID, f.Agent.RegisteredMS, f.ID, f.Key)]
 			if u := byAgent[f.Agent.AgentID]; u != nil && u.RegisteredMS == f.Agent.RegisteredMS {
 				f.Upgrade = u
 			}

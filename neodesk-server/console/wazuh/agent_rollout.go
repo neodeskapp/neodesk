@@ -596,7 +596,9 @@ func loadJob(ctx context.Context, q store.Querier, connID, deviceID string) (*jo
 func (j *jobRow) queueing() bool { return j.State == jobReserved || j.State == jobRegistered }
 
 // open reports whether a job still waits or runs.
-func (j *jobRow) open() bool { return j.queueing() || j.State == AgentInstalling || j.State == AgentRemoving }
+func (j *jobRow) open() bool {
+	return j.queueing() || j.State == AgentInstalling || j.State == AgentRemoving
+}
 
 // running reports whether a job's task waits for its device or runs.
 func (j *jobRow) running() bool { return j.State == AgentInstalling || j.State == AgentRemoving }
@@ -1356,8 +1358,8 @@ type agentResult struct {
 		Installed *bool  `json:"installed"`
 		AgentID   string `json:"agent_id"`
 		KeyFP     string `json:"key_fp"`
-		Version string `json:"version"`
-		State   string `json:"state"`
+		Version   string `json:"version"`
+		State     string `json:"state"`
 	} `json:"wazuh_agent"`
 }
 

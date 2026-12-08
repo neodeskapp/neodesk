@@ -10,7 +10,7 @@ import (
 )
 
 // agentActions are the device actions on an agent the routes take.
-var agentActions = []string{"upgrade"}
+var agentActions = []string{"upgrade", "remove", "manage"}
 
 // Each action on a device's agent needs device.security_view,
 // org.manage_devices and access to the device, and each guard refuses on

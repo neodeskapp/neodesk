@@ -18,7 +18,7 @@ type installFleet struct {
 }
 
 func (f *installFleet) Capable(string) bool                { return f.capable }
-func (f *installFleet) CapableOf(string, string) bool        { return f.capable }
+func (f *installFleet) CapableOf(string, string) bool      { return f.capable }
 func (f *installFleet) Restriction(string) string          { return "" }
 func (f *installFleet) DeviceKey(id string) []byte         { return []byte("key-" + id) }
 func (f *installFleet) Withdraw(int64, int64, string) bool { return true }

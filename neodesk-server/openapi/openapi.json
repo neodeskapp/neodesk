@@ -131164,7 +131164,7 @@
      },
      "remove_on_delete": {
       "type": "boolean",
-      "description": "Whether deleting a device in NeoDesk removes its agent from Wazuh"
+      "description": "Whether deleting a device in NeoDesk removes its agent from Wazuh: only an agent NeoDesk manages there (registered for it, reported by it within 26 hours, or adopted), only while the rollout isn't off and had the device in its scope at its last run"
      },
      "manager_address": {
       "type": "string",
@@ -131293,7 +131293,7 @@
      },
      "remove_on_delete": {
       "type": "boolean",
-      "description": "Remove a device's agent from Wazuh when the device is deleted"
+      "description": "Whether deleting a device in NeoDesk removes its agent from Wazuh: only an agent NeoDesk manages there (registered for it, reported by it within 26 hours, or adopted), only while the rollout isn't off and had the device in its scope at its last run"
      },
      "manager_address": {
       "type": "string",
@@ -131339,7 +131339,7 @@
      },
      "reason": {
       "type": "string",
-      "description": "not_in_scope: no_package (no agent package for its system), client_cant_install (its NeoDesk client can't install the agent yet), fleet_restricted (it takes no fleet task), account_scope (outside the device scope of the account the rollout runs as), removed (a person removed its agent; the rollout leaves it alone until someone installs it again); failed: the code of the last install; installing: upgrade while Wazuh upgrades the agent; empty otherwise"
+      "description": "not_in_scope: no_package (no agent package for its system), client_cant_install (its NeoDesk client can't install the agent yet), fleet_restricted (it takes no fleet task), account_scope (outside the device scope of the account the rollout runs as), removed (a person removed its agent), removal_failed (a person's removal ended without the device confirming it); the rollout leaves either alone until someone installs the agent again; failed: the code of the last install; installing: upgrade while Wazuh upgrades the agent; empty otherwise"
      },
      "wait": {
       "type": "string",

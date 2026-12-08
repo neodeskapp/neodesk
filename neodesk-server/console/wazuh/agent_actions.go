@@ -56,6 +56,15 @@ const (
 	AgentRemoved  = "removed"
 )
 
+// Why a device the rollout selects is left alone after a person's
+// removal: the agent is gone (ReasonRemoved), or the removal ended
+// without the device's confirmation (ReasonRemovalFailed). Either lasts
+// until someone installs the agent again.
+const (
+	ReasonRemoved       = "removed"
+	ReasonRemovalFailed = "removal_failed"
+)
+
 var adoptionTables = []struct{ sqlite, postgres string }{
 	{`CREATE TABLE IF NOT EXISTS wazuh_adoptions (
 			connection_id TEXT NOT NULL,
@@ -290,6 +299,22 @@ func (s *Service) queueAction(ctx context.Context, req ActionRequest, action str
 // job ends when the answer doesn't say so.
 func (s *Service) actionAnswered(ctx context.Context, j *jobRow, r agentResult, message string) {
 	nowMS := s.o.Now().UnixMilli()
+	switch j.Action {
+	case ActionManage:
+		// The device proves the agent is its own as an install does: by
+		// the fingerprint of the key Wazuh holds for that agent
+		if r.Report.AgentID != j.AgentID || r.Report.KeyFP == "" || r.Report.KeyFP != s.agentKeyFingerprint(ctx, j) {
+			s.endJob(ctx, j.ConnectionID, j.DeviceID, j.Ref, "not_confirmed", "The device's answer doesn't prove the agent is its own.")
+			return
+		}
+	case ActionRemove:
+		// Wazuh's registration goes only while the agent is still linked
+		// to this device and NeoDesk manages it through it
+		if !s.stillLinkedTo(ctx, j) {
+			s.endJob(ctx, j.ConnectionID, j.DeviceID, j.Ref, "agent_not_managed", "The agent is no longer linked to this device or managed through it.")
+			return
+		}
+	}
 	var outcome string
 	err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
 		if err := guardGen(ctx, tx, j.ConnectionID, j.ConnGen); err != nil {
@@ -309,9 +334,6 @@ func (s *Service) actionAnswered(ctx context.Context, j *jobRow, r agentResult, 
 			}
 			outcome = "removed from the device"
 		case ActionManage:
-			if r.Report.AgentID != j.AgentID || r.Report.KeyFP == "" {
-				return errNotConfirmed
-			}
 			var deviceKey string
 			if err := tx.QueryRow(ctx, `SELECT device_key FROM wazuh_agent_jobs WHERE connection_id = ? AND device_id = ? AND ref = ?`,
 				j.ConnectionID, j.DeviceID, j.Ref).Scan(&deviceKey); err != nil {
@@ -359,6 +381,42 @@ func (s *Service) actionAnswered(ctx context.Context, j *jobRow, r agentResult, 
 }
 
 var errNotConfirmed = errors.New("wazuh: the device's answer doesn't confirm the action")
+
+// agentKeyFingerprint is the fingerprint of the key Wazuh holds for the
+// job's agent (GET /agents/{id}/key), "" when it can't be read.
+func (s *Service) agentKeyFingerprint(ctx context.Context, j *jobRow) string {
+	c, err := loadConnection(ctx, s.o.DB, j.ConnectionID)
+	if err != nil {
+		return ""
+	}
+	cl, err := s.clientFor(c)
+	if err != nil {
+		return ""
+	}
+	reg, err := cl.AgentKey(ctx, j.AgentID, j.AgentName)
+	if err != nil || reg.Key == "" {
+		return ""
+	}
+	fp := KeyFingerprint(reg.Key)
+	reg.Key = ""
+	return fp
+}
+
+// stillLinkedTo reads the job's agent again: the same live registration,
+// linked to the job's device row, managed by NeoDesk through it.
+func (s *Service) stillLinkedTo(ctx context.Context, j *jobRow) bool {
+	c, err := loadConnection(ctx, s.o.DB, j.ConnectionID)
+	if err != nil {
+		return false
+	}
+	s.expireReports(ctx, c.ID)
+	a, err := loadAgent(ctx, s.o.DB, c.ID, j.AgentID)
+	if err != nil || a.GoneMS != 0 || a.DeviceID != j.DeviceID || a.RegisteredMS != j.RegisteredMS {
+		return false
+	}
+	d, err := s.visibleDevice(ctx, c, j.DeviceID)
+	return err == nil && d.Key == j.DeviceKey && s.managedThrough(ctx, c, a, d)
+}
 
 // auditAction writes the end of a job action.
 func (s *Service) auditAction(ctx context.Context, j *jobRow, outcome string) {

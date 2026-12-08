@@ -115,9 +115,11 @@ and treats the agent's folder as `ensure` does (below). Only the codes in
    false`, `agent_id` and `key_fp` empty.
 
 The server deletes the agent in Wazuh (`older_than=0s`) only after an `ok`
-whose report says `installed: false`, and only after it read the agent back
-on the same manager with the id, name and registration time it recorded.
-Any other answer ends the job and deletes nothing.
+whose report says `installed: false`, while the agent is still linked to
+that device and managed by NeoDesk through it, and only after it read the
+agent back on the same manager with the id, name and registration time it
+recorded. Any other answer ends the job and deletes nothing; the device
+then stays out of the rollout until someone installs the agent again.
 
 Windows (`msiexec /x` of the Wazuh agent's product code, quiet, then the
 agent's folder) and macOS (`launchctl bootout system/com.wazuh.agent`,
@@ -158,8 +160,10 @@ reinstalling it or enrolling it again.
    `managed: true`, `agent_id`, `key_fp`.
 
 The server records the agent as NeoDesk's (an adoption) only when the
-answer's report names `agent_id` with a `key_fp`; it never registers or
-deletes anything for `manage`. A later `ensure` is not sent for an adopted
+answer's report names `agent_id` with the `key_fp` of the key Wazuh holds
+for that agent (read from Wazuh's API when the answer comes): a device
+that reports another machine's agent can't prove it. The server never
+registers or deletes anything for `manage`. A later `ensure` is not sent for an adopted
 agent: its upgrades go through Wazuh, and through `upgrade` when Wazuh
 can't.
 

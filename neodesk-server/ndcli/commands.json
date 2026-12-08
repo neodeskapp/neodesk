@@ -13519,7 +13519,7 @@
      "in": "body",
      "type": "bool",
      "field": "remove_on_delete",
-     "help": "remove a device's agent from Wazuh when the device is deleted in NeoDesk"
+     "help": "remove a device's agent from Wazuh when the device is deleted in NeoDesk: only an agent NeoDesk manages, while the rollout is on and had the device in scope"
     },
     {
      "name": "manager-address",

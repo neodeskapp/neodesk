@@ -62,6 +62,13 @@ func TestRemoveAgentDeletesItInWazuhOnlyAfterTheDevice(t *testing.T) {
 		if j := b.job(dev(1)); j.State != AgentFailed || j.Code != "not_confirmed" || len(b.f.removed()) != 0 {
 			t.Fatalf("not confirmed: %+v, removed %v", j, b.f.removed())
 		}
+		// A removal the device didn't confirm stays a removal: the
+		// rollout doesn't repair the agent
+		plan := b.run()
+		if st, reason := b.state(dev(1)); st != AgentNotInScope || reason != ReasonRemovalFailed ||
+			slices.ContainsFunc(plan.Queue, func(p PlannedJob) bool { return p.DeviceID == dev(1) }) {
+			t.Fatalf("after an unconfirmed removal: %s %s %+v", st, reason, plan.Queue)
+		}
 		if _, err := b.s.RemoveAgent(ctx, req); err != nil {
 			t.Fatal(err)
 		}
@@ -84,7 +91,7 @@ func TestRemoveAgentDeletesItInWazuhOnlyAfterTheDevice(t *testing.T) {
 		b.sync(b.c)
 		b.next()
 		b.sync(b.c)
-		plan := b.run()
+		plan = b.run()
 		if st, reason := b.state(dev(1)); st != AgentNotInScope || reason != "removed" || slices.ContainsFunc(plan.Queue, func(p PlannedJob) bool { return p.DeviceID == dev(1) }) {
 			t.Errorf("after the removal: %s %s %+v", st, reason, plan.Queue)
 		}
@@ -135,6 +142,12 @@ func TestManageAdoptsAnAgentSomeoneElseInstalled(t *testing.T) {
 			t.Errorf("upgrade before manage: %v", err)
 		}
 		fp := KeyFingerprint(testKeyOf("077"))
+		b.f.mu.Lock()
+		if b.f.reg.keys == nil {
+			b.f.reg.keys = map[string]string{}
+		}
+		b.f.reg.keys["077"] = testKeyOf("077")
+		b.f.mu.Unlock()
 		b.reportAt(dev(1), "077", fp, b.now)
 		b.exec(`UPDATE device_telemetry_snapshots SET payload = `+b.db.Pick("?", "CAST(? AS JSONB)")+` WHERE device_id = ?`,
 			`{"installed":true,"managed":false,"agent_id":"077","key_fp":"`+fp+`"}`, dev(1))
@@ -155,6 +168,20 @@ func TestManageAdoptsAnAgentSomeoneElseInstalled(t *testing.T) {
 		answerAction(b, dev(1), "success", `{"wazuh_agent":{"installed":true,"agent_id":"078","key_fp":"`+fp+`"}}`)
 		if _, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); !errors.Is(err, ErrNoManagedAgent) {
 			t.Errorf("adopted from another agent's answer: %v", err)
+		}
+		// An answer without the fingerprint of the agent's own key, or
+		// with another key's, adopts nothing
+		for _, wrong := range []string{"", KeyFingerprint(testKeyOf("078"))} {
+			if _, err := b.s.ManageAgent(ctx, req); err != nil {
+				t.Fatal(err)
+			}
+			answerAction(b, dev(1), "success", `{"wazuh_agent":{"installed":true,"managed":true,"agent_id":"077","key_fp":"`+wrong+`"}}`)
+			if j := b.job(dev(1)); j.State != AgentFailed || j.Code != "not_confirmed" {
+				t.Errorf("key_fp %q: %+v", wrong, j)
+			}
+			if _, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); !errors.Is(err, ErrNoManagedAgent) {
+				t.Errorf("adopted with key_fp %q: %v", wrong, err)
+			}
 		}
 		if _, err := b.s.ManageAgent(ctx, req); err != nil {
 			t.Fatal(err)
@@ -195,6 +222,77 @@ func TestManageAdoptsAnAgentSomeoneElseInstalled(t *testing.T) {
 		// And removal applies
 		if _, err := b.s.RemoveAgent(ctx, ActionRequest{ConnectionID: b.c.ID, DeviceID: dev(1)}); err != nil {
 			t.Errorf("remove an adopted agent: %v", err)
+		}
+	})
+}
+
+// A device that reports another machine's agent can't have NeoDesk
+// manage it: the answer must carry the fingerprint of that agent's own
+// key, which only the machine that runs it has. Neither removal nor
+// upgrade then applies to that agent through the device.
+func TestManageRefusesADeviceThatClaimsAnotherMachinesAgent(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 2)
+		ctx := t.Context()
+		b.on(RolloutInput{})
+		b.installAll("4.14.10")
+		theirs := b.job(dev(1)).AgentID
+		// Device 2 is made to claim device 1's agent: a person links it
+		// there, device 2 reports it
+		b.exec(`DELETE FROM wazuh_agent_jobs WHERE device_id = ?`, dev(2))
+		b.exec(`UPDATE wazuh_agents SET device_id = '', link_kind = '' WHERE connection_id = ? AND device_id = ?`, b.c.ID, dev(2))
+		b.exec(`UPDATE wazuh_agents SET device_id = ?, link_kind = 'manual' WHERE connection_id = ? AND agent_id = ?`, dev(2), b.c.ID, theirs)
+		forged := KeyFingerprint(testKeyOf("999"))
+		b.reportAt(dev(2), theirs, forged, b.now)
+		b.exec(`UPDATE device_telemetry_snapshots SET payload = `+b.db.Pick("?", "CAST(? AS JSONB)")+` WHERE device_id = ?`,
+			`{"installed":true,"managed":false,"agent_id":"`+theirs+`","key_fp":"`+forged+`"}`, dev(2))
+		req := ActionRequest{ConnectionID: b.c.ID, DeviceID: dev(2), Account: "admin"}
+		if _, err := b.s.ManageAgent(ctx, req); err != nil {
+			t.Fatal(err)
+		}
+		answerAction(b, dev(2), "success", `{"wazuh_agent":{"installed":true,"managed":true,"agent_id":"`+theirs+`","key_fp":"`+forged+`"}}`)
+		if j := b.job(dev(2)); j.State != AgentFailed || j.Code != "not_confirmed" {
+			t.Fatalf("manage: %+v", j)
+		}
+		var n int
+		_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_adoptions`).Scan(&n)
+		if n != 0 {
+			t.Errorf("%d adoptions", n)
+		}
+		if _, err := b.s.RemoveAgent(ctx, req); !errors.Is(err, ErrNoManagedAgent) {
+			t.Errorf("remove through the device: %v", err)
+		}
+		if _, err := b.s.UpgradeAgent(ctx, UpgradeRequest{ConnectionID: b.c.ID, DeviceID: dev(2)}); !errors.Is(err, ErrNoManagedAgent) {
+			t.Errorf("upgrade through the device: %v", err)
+		}
+		if len(b.f.removed()) != 0 || len(b.f.up.batches) != 0 {
+			t.Errorf("Wazuh was asked: removed %v, upgrades %v", b.f.removed(), b.f.up.batches)
+		}
+	})
+}
+
+// Wazuh's registration goes only while the agent is still linked to the
+// device that removed it and managed through it: an agent a person
+// unlinked meanwhile stays.
+func TestRemovalChecksTheLinkAgainBeforeWazuhDeletes(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 2)
+		ctx := t.Context()
+		b.on(RolloutInput{})
+		b.installAll("4.14.11")
+		agent := b.job(dev(1)).AgentID
+		if _, err := b.s.RemoveAgent(ctx, ActionRequest{ConnectionID: b.c.ID, DeviceID: dev(1), Account: "admin"}); err != nil {
+			t.Fatal(err)
+		}
+		b.exec(`UPDATE wazuh_agents SET device_id = '', link_kind = '' WHERE connection_id = ? AND agent_id = ?`, b.c.ID, agent)
+		answerAction(b, dev(1), "success", `{"changes":["removed"],"wazuh_agent":{"installed":false}}`)
+		if j := b.job(dev(1)); j.State != AgentFailed || j.Code != "agent_not_managed" {
+			t.Errorf("job %+v", j)
+		}
+		var n int
+		_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_removals WHERE connection_id = ? AND agent_id = ?`, b.c.ID, agent).Scan(&n)
+		if n != 0 || len(b.f.removed()) != 0 {
+			t.Errorf("noted %d, removed %v", n, b.f.removed())
 		}
 	})
 }

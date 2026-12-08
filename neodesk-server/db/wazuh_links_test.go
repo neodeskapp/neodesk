@@ -1,6 +1,7 @@
 package db
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -433,13 +434,13 @@ func TestDeviceLifecycleEndsWazuhInstalls(t *testing.T) {
 	})
 }
 
-// Deleting a device notes the agents NeoDesk manages on it for removal
-// from Wazuh, with their whole identity, on the connections whose agent
-// rollout removes an agent with its device: one NeoDesk registered for
-// the device and one a person had NeoDesk manage (an adoption). An agent
-// a person only linked, and one on a connection whose rollout keeps
-// agents, are left. The device's adoptions go with it; a changed id
-// takes them along.
+// Deleting a device notes for removal from Wazuh the agents NeoDesk
+// manages on it (registered for it, reported by it within 26 hours,
+// adopted there), on the connections whose rollout isn't off, removes
+// agents with their devices and had the device in scope. It never touches
+// an agent of a rollout that is off, of a device outside the rollout's
+// scope, or one NeoDesk doesn't manage (a person's link, a stale report).
+// The adoptions of the device go, and follow a changed id.
 func TestDeletingADeviceRemovesItsAgentsWhenTheRolloutSaysSo(t *testing.T) {
 	panelGroupStores(t, func(t *testing.T, database Database) {
 		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
@@ -447,7 +448,8 @@ func TestDeletingADeviceRemovesItsAgentsWhenTheRolloutSaysSo(t *testing.T) {
 			suffix = suffix[len(suffix)-20:]
 		}
 		dev := func(n string) string { return "wr" + n + suffix }
-		on, off := "wzc_on"+suffix, "wzc_off"+suffix
+		on, off, idle := "wzc_on"+suffix, "wzc_off"+suffix, "wzc_idle"+suffix
+		_, pg := database.(*PostgresDB)
 		for _, q := range []string{
 			`CREATE TABLE IF NOT EXISTS wazuh_connections (id TEXT PRIMARY KEY, org_id TEXT)`,
 			`CREATE TABLE IF NOT EXISTS wazuh_agents (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, org_id TEXT,
@@ -456,6 +458,8 @@ func TestDeletingADeviceRemovesItsAgentsWhenTheRolloutSaysSo(t *testing.T) {
 				label_device_id TEXT NOT NULL DEFAULT '', rev BIGINT NOT NULL DEFAULT 1, first_seen_ms BIGINT NOT NULL DEFAULT 0,
 				last_seen_ms BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (connection_id, agent_id))`,
 			`CREATE TABLE IF NOT EXISTS wazuh_rollouts (connection_id TEXT PRIMARY KEY, remove_on_delete INTEGER NOT NULL DEFAULT 0)`,
+			`CREATE TABLE IF NOT EXISTS wazuh_rollout_devices (connection_id TEXT NOT NULL, device_id TEXT NOT NULL, state TEXT NOT NULL DEFAULT '',
+				PRIMARY KEY (connection_id, device_id))`,
 			`CREATE TABLE IF NOT EXISTS wazuh_adoptions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL,
 				PRIMARY KEY (connection_id, agent_id))`,
 			`CREATE TABLE IF NOT EXISTS wazuh_removals (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, registered_ms BIGINT NOT NULL,
@@ -469,46 +473,80 @@ func TestDeletingADeviceRemovesItsAgentsWhenTheRolloutSaysSo(t *testing.T) {
 		// another test made the tables of
 		for _, c := range [][2]string{{"wazuh_connections", "inventory_gen BIGINT NOT NULL DEFAULT 1"},
 			{"wazuh_connections", "cluster_name TEXT NOT NULL DEFAULT ''"}, {"wazuh_agents", "name TEXT NOT NULL DEFAULT ''"},
-			{"wazuh_agents", "registered_ms BIGINT NOT NULL DEFAULT 0"}, {"wazuh_agents", "gone_ms BIGINT NOT NULL DEFAULT 0"}} {
-			if _, ok := database.(*PostgresDB); ok {
+			{"wazuh_agents", "registered_ms BIGINT NOT NULL DEFAULT 0"}, {"wazuh_agents", "gone_ms BIGINT NOT NULL DEFAULT 0"},
+			{"wazuh_rollouts", "state TEXT NOT NULL DEFAULT 'running'"}, {"wazuh_adoptions", "registered_ms BIGINT NOT NULL DEFAULT 0"}} {
+			if pg {
 				wazuhExec(t, database, `ALTER TABLE `+c[0]+` ADD COLUMN IF NOT EXISTS `+c[1])
-			} else {
-				wazuhExec(t, database, `ALTER TABLE `+c[0]+` ADD COLUMN `+c[1])
+			} else if _, err := database.(*SQLiteDB).db.Exec(`ALTER TABLE ` + c[0] + ` ADD COLUMN ` + c[1]); err != nil &&
+				!strings.Contains(err.Error(), "duplicate column") {
+				t.Fatal(err)
 			}
 		}
-		wazuhExec(t, database, `INSERT INTO wazuh_connections (id, inventory_gen, cluster_name) VALUES ($1, 4, 'cluster-a'), ($2, 1, 'cluster-b')`, on, off)
-		wazuhExec(t, database, `INSERT INTO wazuh_rollouts (connection_id, remove_on_delete) VALUES ($1, 1), ($2, 0)`, on, off)
-		agent := func(conn, id, d, registered string) {
-			wazuhExec(t, database, `INSERT INTO wazuh_agents (connection_id, agent_id, name, registered_ms, device_id, link_kind, registered_device_id)
-				VALUES ($1, $2, $3, 1700, $4, 'manual', $5)`, conn, id, "n"+id, d, registered)
+		wazuhExec(t, database, `INSERT INTO wazuh_connections (id, inventory_gen, cluster_name) VALUES ($1, 4, 'cluster-a'), ($2, 1, 'cluster-b'),
+			($3, 1, 'cluster-c')`, on, off, idle)
+		wazuhExec(t, database, `INSERT INTO wazuh_rollouts (connection_id, remove_on_delete, state) VALUES ($1, 1, 'running'), ($2, 0, 'running'),
+			($3, 1, 'off')`, on, off, idle)
+		agent := func(conn, id, d, registered, reported string) {
+			wazuhExec(t, database, `INSERT INTO wazuh_agents (connection_id, agent_id, name, registered_ms, device_id, link_kind, registered_device_id,
+				reported_device_id) VALUES ($1, $2, $3, 1700, $4, 'manual', $5, $6)`, conn, id, "n"+id, d, registered, reported)
 		}
-		for _, n := range []string{"1", "2", "3", "4"} {
+		inScope := func(conn, d, state string) {
+			wazuhExec(t, database, `INSERT INTO wazuh_rollout_devices (connection_id, device_id, state) VALUES ($1, $2, $3)`, conn, d, state)
+		}
+		report := func(d string, hours int) {
+			at := fmt.Sprintf("datetime('now', '-%d hours')", hours)
+			if pg {
+				at = fmt.Sprintf("NOW() - INTERVAL '%d hours'", hours)
+			}
+			wazuhExec(t, database, `INSERT INTO device_telemetry_snapshots (device_id, kind, payload, received_at) VALUES ($1, 'wazuh_agent', '{}', `+at+`)`, d)
+		}
+		for _, n := range []string{"1", "2", "3", "4", "5", "6", "7", "8"} {
 			if err := database.UpsertPeer(&Peer{ID: dev(n), UUID: "u" + dev(n)}); err != nil {
 				t.Fatal(err)
 			}
 		}
-		agent(on, "101", dev("1"), dev("1"))
-		agent(off, "201", dev("1"), dev("1"))
-		agent(on, "102", dev("2"), "")
-		wazuhExec(t, database, `INSERT INTO wazuh_adoptions (connection_id, agent_id, device_id) VALUES ($1, '102', $2), ($1, '104', $3)`, on, dev("2"), dev("4"))
-		agent(on, "103", dev("3"), "")
-		for _, n := range []string{"1", "2", "3"} {
+		// Noted: registered, adopted, reported an hour ago
+		agent(on, "101", dev("1"), dev("1"), "")
+		inScope(on, dev("1"), "connected")
+		agent(on, "102", dev("2"), "", "")
+		inScope(on, dev("2"), "connected")
+		wazuhExec(t, database, `INSERT INTO wazuh_adoptions (connection_id, agent_id, device_id, registered_ms) VALUES ($1, '102', $2, 1700),
+			($1, '104', $3, 1700)`, on, dev("2"), dev("4"))
+		agent(on, "107", dev("7"), "", dev("7"))
+		inScope(on, dev("7"), "connected")
+		report(dev("7"), 1)
+		// Not noted: a rollout that doesn't remove agents, a rollout that
+		// is off, a person's link to an agent NeoDesk doesn't manage, a
+		// device outside the rollout's scope, a report of 30 hours ago
+		agent(off, "201", dev("1"), dev("1"), "")
+		inScope(off, dev("1"), "connected")
+		agent(idle, "301", dev("1"), dev("1"), "")
+		inScope(idle, dev("1"), "connected")
+		agent(on, "103", dev("3"), "", "")
+		inScope(on, dev("3"), "unmanaged")
+		agent(on, "105", dev("5"), dev("5"), "")
+		inScope(on, dev("5"), "not_in_scope")
+		agent(on, "106", dev("6"), dev("6"), "")
+		agent(on, "108", dev("8"), "", dev("8"))
+		inScope(on, dev("8"), "connected")
+		report(dev("8"), 30)
+		for _, n := range []string{"1", "2", "3", "5", "6", "7", "8"} {
 			if err := database.DeletePeer(dev(n)); err != nil {
 				t.Fatal(err)
 			}
 		}
 		noted := wazuhRow(t, database, `SELECT COALESCE(STRING_AGG(agent_id || ':' || conn_gen || ':' || manager || ':' || agent_name || ':' || manual, ','), '')
-			FROM (SELECT * FROM wazuh_removals WHERE connection_id IN ($1, $2) AND reason = 'device_deleted' ORDER BY agent_id) r`, on, off)
-		if noted != "101:4:cluster-a:n101:0,102:4:cluster-a:n102:0" {
+			FROM (SELECT * FROM wazuh_removals WHERE connection_id IN ($1, $2, $3) AND reason = 'device_deleted' ORDER BY agent_id) r`, on, off, idle)
+		if noted != "101:4:cluster-a:n101:0,102:4:cluster-a:n102:0,107:4:cluster-a:n107:0" {
 			t.Errorf("noted for removal: %q", noted)
 		}
 		if got := wazuhRow(t, database, `SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_adoptions WHERE device_id = $1`, dev("2")); got != "0" {
 			t.Errorf("the deleted device's adoptions: %s", got)
 		}
-		if err := database.ChangePeerID(dev("4"), dev("5"), "test"); err != nil {
+		if err := database.ChangePeerID(dev("4"), dev("9"), "test"); err != nil {
 			t.Fatal(err)
 		}
-		if got := wazuhRow(t, database, `SELECT device_id FROM wazuh_adoptions WHERE agent_id = '104' AND connection_id = $1`, on); got != dev("5") {
+		if got := wazuhRow(t, database, `SELECT device_id FROM wazuh_adoptions WHERE agent_id = '104' AND connection_id = $1`, on); got != dev("9") {
 			t.Errorf("the adoption after the id changed: %s", got)
 		}
 	})
