@@ -88,6 +88,12 @@ describe('the actions on a device agent', () => {
 		});
 		expect(words.code_hash_mismatch).toBeTruthy();
 		expect(codeKey('Bad Code!')).toBe('wazuh_rollout.code_other');
+		// An open job that waits says why
+		expect(agentReason(job({ state: 'installing', code: 'wazuh_unreadable' }))).toEqual({
+			key: 'wazuh_rollout.code_wazuh_unreadable'
+		});
+		expect(words.code_wazuh_unreadable).toBeTruthy();
+		expect(agentReason(job({ state: 'installing' }))).toBeNull();
 		expect(agentReason(job({ state: 'connected' }))).toBeNull();
 	});
 

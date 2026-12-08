@@ -44,6 +44,8 @@ export function agentReason(s: AgentJobState): { key: string } | null {
 	if (s.rollout?.state === 'not_in_scope' && s.rollout.reason)
 		return { key: `wazuh_rollout.reason_${s.rollout.reason}` };
 	if (s.state === 'failed' && s.code) return { key: codeKey(s.code) };
+	// An open job that waits, e.g. for Wazuh to check a manage answer
+	if (s.state === 'installing' && s.code) return { key: codeKey(s.code) };
 	return null;
 }
 

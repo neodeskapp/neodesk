@@ -155,11 +155,13 @@
 		});
 	}
 
+	/** Saves, after the confirmation when the change asks for one; the buttons stay busy from the first click on */
 	async function save(body: RolloutInput) {
-		error = '';
-		if (!(await confirmed(body))) return;
+		if (busy) return;
 		busy = true;
+		error = '';
 		try {
+			if (!(await confirmed(body))) return;
 			fill(await updateRollout(connection.id, body));
 			plan = undefined;
 		} catch (err) {
