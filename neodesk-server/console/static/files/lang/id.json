@@ -6572,7 +6572,7 @@
     "node_release": "Akhiri isolasi",
     "node_wazuh_ar": "Respons aktif Wazuh",
     "node_response_hint": "Berjalan sebagai akun alur kerja, yang perlu izin di setiap eksekusi. Perangkat yang tidak mampu akan dilewati.",
-    "node_isolate_hint": "Hanya selama isolasi otomatis aktif (Otomatisasi, Respons), dalam batasnya, tidak pernah di host NeoDesk atau Wazuh sendiri.",
+    "node_isolate_hint": "Hanya selama isolasi otomatis aktif (Aturan, Peringatan dan otomatisasi, Respons), dalam batasnya, tidak pernah di host NeoDesk atau Wazuh sendiri.",
     "node_wazuh_ar_hint": "Meminta manajer Wazuh menjalankan restart-wazuh di agen perangkat, dalam batas isolasi otomatis. Wazuh tidak mengakhiri perintah lain yang dikirim NeoDesk: jalankan secara manual dari tab Keamanan perangkat.",
     "prop_devices": "Perangkat",
     "prop_response_devices_hint": "Kosong: perangkat yang mencapai langkah ini; dalam eksekusi yang dimulai peringatan, perangkat peringatan itu.",

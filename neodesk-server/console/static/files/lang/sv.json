@@ -6572,7 +6572,7 @@
     "node_release": "Avsluta isoleringen",
     "node_wazuh_ar": "Aktiv respons från Wazuh",
     "node_response_hint": "Körs som arbetsflödets konto, som måste ha behörigheten vid varje körning. En enhet som inte klarar det hoppas över.",
-    "node_isolate_hint": "Bara medan automatisk isolering är på (Automatisering, Responser), inom dess gränser, aldrig på NeoDesks eller Wazuhs egna värdar.",
+    "node_isolate_hint": "Bara medan automatisk isolering är på (Regler, Larm och automatisering, Responser), inom dess gränser, aldrig på NeoDesks eller Wazuhs egna värdar.",
     "node_wazuh_ar_hint": "Låter Wazuh-managern köra restart-wazuh på enhetens agent, inom gränserna för automatisk isolering. Wazuh avslutar inte de andra kommandon som NeoDesk skickar: kör dem för hand på enhetens flik Säkerhet.",
     "prop_devices": "Enheter",
     "prop_response_devices_hint": "Tomt: enheterna som når det här steget; i en körning som ett larm startade, larmets enhet.",

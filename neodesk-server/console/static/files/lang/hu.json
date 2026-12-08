@@ -6572,7 +6572,7 @@
     "node_release": "Elkülönítés megszüntetése",
     "node_wazuh_ar": "Wazuh aktív válasz",
     "node_response_hint": "A munkafolyamat fiókjával fut, amelynek minden futtatáskor rendelkeznie kell a jogosultsággal. Az ezt nem tudó eszköz kimarad.",
-    "node_isolate_hint": "Csak amíg az automatikus elkülönítés be van kapcsolva (Automatizálás, Válaszok), a korlátain belül, soha nem a NeoDesk vagy a Wazuh saját gépein.",
+    "node_isolate_hint": "Csak amíg az automatikus elkülönítés be van kapcsolva (Szabályok, Riasztások és automatizálás, Válaszok), a korlátain belül, soha nem a NeoDesk vagy a Wazuh saját gépein.",
     "node_wazuh_ar_hint": "A Wazuh-kezelővel lefuttatja a restart-wazuh parancsot az eszköz ügynökén, az automatikus elkülönítés korlátain belül. A NeoDesk által küldött többi parancsot a Wazuh nem fejezi be: ezeket kézzel futtassa az eszköz Biztonság lapján.",
     "prop_devices": "Eszközök",
     "prop_response_devices_hint": "Üres: a lépéshez eljutó eszközök; riasztás által indított futtatásnál a riasztás eszköze.",

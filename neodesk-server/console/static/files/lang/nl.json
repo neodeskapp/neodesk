@@ -6566,7 +6566,7 @@
     "node_release": "Isolatie beëindigen",
     "node_wazuh_ar": "Actieve respons van Wazuh",
     "node_response_hint": "Draait als het account van de workflow, dat bij elke uitvoering de bevoegdheid nodig heeft. Een apparaat dat het niet kan, wordt overgeslagen.",
-    "node_isolate_hint": "Alleen zolang automatische isolatie aan staat (Automatisering, Reacties), binnen de limieten, nooit op de hosts van NeoDesk of Wazuh.",
+    "node_isolate_hint": "Alleen zolang automatische isolatie aan staat (Regels, Waarschuwingen en automatisering, Reacties), binnen de limieten, nooit op de hosts van NeoDesk of Wazuh.",
     "node_wazuh_ar_hint": "Laat de Wazuh-manager restart-wazuh uitvoeren op de agent van het apparaat, binnen de limieten van automatische isolatie. Wazuh beëindigt de andere opdrachten die NeoDesk stuurt niet: voer die handmatig uit op het tabblad Beveiliging van het apparaat.",
     "prop_devices": "Apparaten",
     "prop_response_devices_hint": "Leeg: de apparaten die deze stap bereiken; bij een uitvoering die een waarschuwing startte, het apparaat van de waarschuwing.",

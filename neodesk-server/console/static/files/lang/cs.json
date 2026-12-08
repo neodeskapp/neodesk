@@ -6613,7 +6613,7 @@
     "node_release": "Ukončit izolaci",
     "node_wazuh_ar": "Aktivní reakce Wazuh",
     "node_response_hint": "Běží jako účet pracovního postupu, který při každém spuštění potřebuje oprávnění. Zařízení, které to nedokáže, se přeskočí.",
-    "node_isolate_hint": "Jen dokud je automatická izolace zapnutá (Automatizace, Reakce), v rámci jejích limitů, nikdy na hostitelích NeoDesk nebo Wazuh.",
+    "node_isolate_hint": "Jen dokud je automatická izolace zapnutá (Pravidla, Upozornění a automatizace, Reakce), v rámci jejích limitů, nikdy na hostitelích NeoDesk nebo Wazuh.",
     "node_wazuh_ar_hint": "Nechá správce Wazuh spustit restart-wazuh na agentovi zařízení, v rámci limitů automatické izolace. Ostatní příkazy, které NeoDesk pošle, Wazuh neukončí: spouštějte je ručně na kartě Zabezpečení zařízení.",
     "prop_devices": "Zařízení",
     "prop_response_devices_hint": "Prázdné: zařízení, která dojdou k tomuto kroku; při spuštění vyvolaném upozorněním zařízení upozornění.",

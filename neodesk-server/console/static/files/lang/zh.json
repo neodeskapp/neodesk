@@ -6916,7 +6916,7 @@
     "node_release": "结束隔离",
     "node_wazuh_ar": "Wazuh 主动响应",
     "node_response_hint": "以工作流的帐户运行，该帐户每次运行时都需要权限。无法执行的设备会被跳过。",
-    "node_isolate_hint": "仅在自动隔离开启时（自动化，响应）在其上限内执行，绝不作用于 NeoDesk 或 Wazuh 自己的主机。",
+    "node_isolate_hint": "仅在自动隔离开启时（“规则”、“警报与自动化”、“响应”）在其上限内执行，绝不作用于 NeoDesk 或 Wazuh 自己的主机。",
     "node_wazuh_ar_hint": "让 Wazuh 管理器在设备的代理上运行 restart-wazuh，受自动隔离的上限限制。Wazuh 不会结束 NeoDesk 发送的其他命令：请从设备的“安全”选项卡手动运行。",
     "prop_devices": "设备",
     "prop_response_devices_hint": "留空：到达此步骤的设备；在由警报启动的运行中，为警报的设备。",

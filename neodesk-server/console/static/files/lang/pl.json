@@ -7027,7 +7027,7 @@
     "node_release": "Zakończ izolację",
     "node_wazuh_ar": "Aktywna odpowiedź Wazuh",
     "node_response_hint": "Działa jako konto przepływu pracy, które przy każdym uruchomieniu musi mieć uprawnienie. Urządzenie, które tego nie potrafi, jest pomijane.",
-    "node_isolate_hint": "Tylko gdy automatyczna izolacja jest włączona (Automatyzacja, Reakcje), w ramach jej limitów, nigdy na hostach NeoDesk ani Wazuh.",
+    "node_isolate_hint": "Tylko gdy automatyczna izolacja jest włączona (Reguły, Alerty i automatyzacja, Reakcje), w ramach jej limitów, nigdy na hostach NeoDesk ani Wazuh.",
     "node_wazuh_ar_hint": "Zleca menedżerowi Wazuh uruchomienie restart-wazuh na agencie urządzenia, w limitach automatycznej izolacji. Innych poleceń wysłanych przez NeoDesk Wazuh nie kończy: uruchamiaj je ręcznie na karcie Bezpieczeństwo urządzenia.",
     "prop_devices": "Urządzenia",
     "prop_response_devices_hint": "Puste: urządzenia, które docierają do tego kroku; w uruchomieniu wywołanym alertem urządzenie alertu.",

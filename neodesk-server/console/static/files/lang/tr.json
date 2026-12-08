@@ -6572,7 +6572,7 @@
     "node_release": "Yalıtımı sonlandır",
     "node_wazuh_ar": "Wazuh aktif yanıtı",
     "node_response_hint": "İş akışının hesabıyla çalışır; bu hesap her çalıştırmada izne sahip olmalıdır. Bunu yapamayan cihaz atlanır.",
-    "node_isolate_hint": "Yalnızca otomatik yalıtım açıkken (Otomasyon, Yanıtlar), sınırları içinde, asla NeoDesk veya Wazuh'un kendi sunucularında değil.",
+    "node_isolate_hint": "Yalnızca otomatik yalıtım açıkken (Kurallar, Uyarılar ve otomasyon, Yanıtlar), sınırları içinde, asla NeoDesk veya Wazuh'un kendi sunucularında değil.",
     "node_wazuh_ar_hint": "Otomatik yalıtım sınırları içinde Wazuh yöneticisine cihazın ajanında restart-wazuh çalıştırtır. NeoDesk'in gönderdiği diğer komutları Wazuh sonlandırmaz: bunları cihazın Güvenlik sekmesinden elle çalıştırın.",
     "prop_devices": "Cihazlar",
     "prop_response_devices_hint": "Boş: bu adıma ulaşan cihazlar; bir uyarının başlattığı çalıştırmada uyarının cihazı.",

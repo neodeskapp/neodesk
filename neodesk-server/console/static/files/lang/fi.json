@@ -6572,7 +6572,7 @@
     "node_release": "Lopeta eristäminen",
     "node_wazuh_ar": "Wazuhin aktiivinen vaste",
     "node_response_hint": "Ajetaan työnkulun tilillä, jolla on oltava oikeus jokaisella ajokerralla. Laite, joka ei pysty siihen, ohitetaan.",
-    "node_isolate_hint": "Vain kun automaattinen eristäminen on käytössä (Automaatio, Vasteet), sen rajoissa, ei koskaan NeoDeskin tai Wazuhin omilla palvelimilla.",
+    "node_isolate_hint": "Vain kun automaattinen eristäminen on käytössä (Säännöt, Hälytykset ja automaatio, Vasteet), sen rajoissa, ei koskaan NeoDeskin tai Wazuhin omilla palvelimilla.",
     "node_wazuh_ar_hint": "Antaa Wazuh-hallintapalvelimen suorittaa restart-wazuh laitteen agentilla automaattisen eristyksen rajoissa. Wazuh ei lopeta muita NeoDeskin lähettämiä komentoja: suorita ne käsin laitteen Tietoturva-välilehdeltä.",
     "prop_devices": "Laitteet",
     "prop_response_devices_hint": "Tyhjä: laitteet, jotka tulevat tähän vaiheeseen; hälytyksen käynnistämässä ajossa hälytyksen laite.",

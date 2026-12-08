@@ -6566,7 +6566,7 @@
     "node_release": "Terminar el aislamiento",
     "node_wazuh_ar": "Respuesta activa de Wazuh",
     "node_response_hint": "Se ejecuta con la cuenta del flujo de trabajo, que necesita el permiso en cada ejecución. Un dispositivo que no puede hacerlo se omite.",
-    "node_isolate_hint": "Solo mientras el aislamiento automático está activado (Automatización, Respuestas), dentro de sus límites, nunca en los hosts de NeoDesk o de Wazuh.",
+    "node_isolate_hint": "Solo mientras el aislamiento automático está activado (Reglas, Alertas y automatización, Respuestas), dentro de sus límites, nunca en los hosts de NeoDesk o de Wazuh.",
     "node_wazuh_ar_hint": "Hace que el administrador de Wazuh ejecute restart-wazuh en el agente del dispositivo, dentro de los límites del aislamiento automático. Wazuh no termina los demás comandos que envía NeoDesk: ejecútelos a mano desde la pestaña Seguridad del dispositivo.",
     "prop_devices": "Dispositivos",
     "prop_response_devices_hint": "Vacío: los dispositivos que llegan a este paso; en una ejecución iniciada por una alerta, el dispositivo de la alerta.",

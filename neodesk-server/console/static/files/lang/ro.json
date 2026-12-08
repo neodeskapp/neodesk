@@ -6619,7 +6619,7 @@
     "node_release": "Încheie izolarea",
     "node_wazuh_ar": "Răspuns activ Wazuh",
     "node_response_hint": "Rulează cu contul fluxului de lucru, care are nevoie de permisiune la fiecare rulare. Un dispozitiv care nu poate este omis.",
-    "node_isolate_hint": "Doar cât timp izolarea automată este pornită (Automatizare, Răspunsuri), în limitele ei, niciodată pe gazdele NeoDesk sau Wazuh.",
+    "node_isolate_hint": "Doar cât timp izolarea automată este pornită (Reguli, Alerte și automatizare, Răspunsuri), în limitele ei, niciodată pe gazdele NeoDesk sau Wazuh.",
     "node_wazuh_ar_hint": "Face ca managerul Wazuh să ruleze restart-wazuh pe agentul dispozitivului, în limitele izolării automate. Wazuh nu încheie celelalte comenzi trimise de NeoDesk: rulați-le manual din fila Securitate a dispozitivului.",
     "prop_devices": "Dispozitive",
     "prop_response_devices_hint": "Gol: dispozitivele care ajung la acest pas; într-o rulare pornită de o alertă, dispozitivul alertei.",

@@ -6572,7 +6572,7 @@
     "node_release": "Kết thúc cách ly",
     "node_wazuh_ar": "Phản hồi chủ động của Wazuh",
     "node_response_hint": "Chạy bằng tài khoản của quy trình, tài khoản này cần quyền ở mỗi lần chạy. Thiết bị không làm được sẽ bị bỏ qua.",
-    "node_isolate_hint": "Chỉ khi cách ly tự động đang bật (Tự động hóa, Phản hồi), trong giới hạn của nó, không bao giờ trên máy chủ của NeoDesk hoặc Wazuh.",
+    "node_isolate_hint": "Chỉ khi cách ly tự động đang bật (Quy tắc, Cảnh báo và tự động hóa, Phản hồi), trong giới hạn của nó, không bao giờ trên máy chủ của NeoDesk hoặc Wazuh.",
     "node_wazuh_ar_hint": "Cho trình quản lý Wazuh chạy restart-wazuh trên tác nhân của thiết bị, trong giới hạn cách ly tự động. Wazuh không kết thúc các lệnh khác mà NeoDesk gửi: hãy chạy chúng thủ công từ thẻ Bảo mật của thiết bị.",
     "prop_devices": "Thiết bị",
     "prop_response_devices_hint": "Để trống: các thiết bị đến bước này; trong lần chạy do cảnh báo khởi động, là thiết bị của cảnh báo.",

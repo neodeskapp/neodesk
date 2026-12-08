@@ -6566,7 +6566,7 @@
     "node_release": "Isolierung beenden",
     "node_wazuh_ar": "Aktive Reaktion von Wazuh",
     "node_response_hint": "Läuft als das Konto des Workflows, das bei jedem Lauf die Berechtigung braucht. Ein Gerät, das es nicht kann, wird übersprungen.",
-    "node_isolate_hint": "Nur solange die automatische Isolierung an ist (Automatisierung, Reaktionen), innerhalb ihrer Obergrenzen, nie auf den Hosts von NeoDesk oder Wazuh.",
+    "node_isolate_hint": "Nur solange die automatische Isolierung an ist (Regeln, Warnungen und Automatisierung, Reaktionen), innerhalb ihrer Obergrenzen, nie auf den Hosts von NeoDesk oder Wazuh.",
     "node_wazuh_ar_hint": "Lässt den Wazuh-Manager restart-wazuh auf dem Agenten des Geräts ausführen, innerhalb der Obergrenzen der automatischen Isolierung. Die anderen Befehle, die NeoDesk sendet, beendet Wazuh nicht: Führe sie von Hand im Sicherheits-Tab des Geräts aus.",
     "prop_devices": "Geräte",
     "prop_response_devices_hint": "Leer: die Geräte, die diesen Schritt erreichen; bei einem Lauf, den ein Alarm gestartet hat, das Gerät des Alarms.",

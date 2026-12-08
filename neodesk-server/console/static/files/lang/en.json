@@ -6982,7 +6982,7 @@
         "node_release": "End the isolation",
         "node_wazuh_ar": "Wazuh active response",
         "node_response_hint": "Runs as the workflow's account, which needs the permission at every run. A device that can't do it is skipped.",
-        "node_isolate_hint": "Only while automatic isolation is on (Automation, Responses), within its caps, never on NeoDesk's or Wazuh's own hosts.",
+        "node_isolate_hint": "Only while automatic isolation is on (Rules, Alerts and automation, Responses), within its caps, never on NeoDesk's or Wazuh's own hosts.",
         "node_wazuh_ar_hint": "Has the Wazuh manager run restart-wazuh on the device's agent, within the caps of automatic isolation. Wazuh doesn't end the other commands NeoDesk sends: run those by hand from the device's Security tab.",
         "prop_devices": "Devices",
         "prop_response_devices_hint": "Empty: the devices that reach this step; in a run an alert started, the alert's device.",

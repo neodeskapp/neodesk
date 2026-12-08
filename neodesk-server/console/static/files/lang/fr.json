@@ -6937,7 +6937,7 @@
     "node_release": "Mettre fin à l'isolement",
     "node_wazuh_ar": "Réponse active de Wazuh",
     "node_response_hint": "S'exécute avec le compte du workflow, qui doit avoir l'autorisation à chaque exécution. Un appareil qui ne peut pas le faire est ignoré.",
-    "node_isolate_hint": "Uniquement si l'isolement automatique est activé (Automatisation, Réponses), dans ses limites, jamais sur les hôtes de NeoDesk ou de Wazuh.",
+    "node_isolate_hint": "Uniquement si l'isolement automatique est activé (Règles, Alertes et automatisation, Réponses), dans ses limites, jamais sur les hôtes de NeoDesk ou de Wazuh.",
     "node_wazuh_ar_hint": "Fait exécuter restart-wazuh par le gestionnaire Wazuh sur l'agent de l'appareil, dans les plafonds de l'isolement automatique. Wazuh ne met pas fin aux autres commandes envoyées par NeoDesk : exécutez-les à la main depuis l'onglet Sécurité de l'appareil.",
     "prop_devices": "Appareils",
     "prop_response_devices_hint": "Vide : les appareils qui atteignent cette étape ; lors d'une exécution lancée par une alerte, l'appareil de l'alerte.",
