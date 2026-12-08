@@ -12911,7 +12911,9 @@
     "read_only": "Pentru a modifica implementarea ai nevoie de permisiunile server.config și org.manage_devices.",
     "code_wazuh_unreadable": "Wazuh nu a putut fi citit pentru a verifica cheia agentului. NeoDesk încearcă din nou.",
     "needs_agents_sync": "Instalarea, preluarea și actualizarea agentului au nevoie de sincronizarea agenților conexiunii.",
-    "agents_sync_link": "Activează sincronizarea agenților"
+    "agents_sync_link": "Activează sincronizarea agenților",
+    "code_policy": "Dispozitivul are o altă politică a clientului NeoDesk decât ar trebui să aibă.",
+    "job_manage": "actualizează partea NeoDesk din configurarea agentului"
   },
   "wazuh_policy": {
     "title": "Verificarea clientului NeoDesk",
@@ -12931,6 +12933,7 @@
     "download_help": "Descarcă politica și numește-o în fișierul ossec.conf al agentului. Nu are verificarea accesului nesupravegheat, care are nevoie de politica de acces a unui dispozitiv.",
     "os": "Sistem",
     "product": "Produs",
-    "download": "Descarcă politica"
+    "download": "Descarcă politica",
+    "rollout_only": "Dispozitivele primesc o politică modificată doar prin implementarea agenților conexiunii, cât timp este activată. Instalarea sau preluarea agentului pe un dispozitiv pune politica așa cum este în acel moment."
   }
 }

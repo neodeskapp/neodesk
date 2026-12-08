@@ -12836,7 +12836,9 @@
     "read_only": "Käyttöönoton muuttaminen vaatii oikeudet server.config ja org.manage_devices.",
     "code_wazuh_unreadable": "Wazuhia ei voitu lukea agentin avaimen tarkistamiseksi. NeoDesk yrittää uudelleen.",
     "needs_agents_sync": "Agentin asentaminen, haltuunotto ja päivittäminen tarvitsee yhteyden agenttien synkronoinnin.",
-    "agents_sync_link": "Ota agenttien synkronointi käyttöön"
+    "agents_sync_link": "Ota agenttien synkronointi käyttöön",
+    "code_policy": "Laitteella on eri NeoDesk-asiakasohjelman käytäntö kuin sillä pitäisi olla.",
+    "job_manage": "päivitä NeoDeskin osa agentin määrityksistä"
   },
   "wazuh_policy": {
     "title": "NeoDesk-asiakasohjelman tarkistus",
@@ -12856,6 +12858,7 @@
     "download_help": "Lataa käytäntö ja nimeä se agentin ossec.conf-tiedostossa. Siinä ei ole valvomattoman käytön tarkistusta, joka tarvitsee laitteen käyttöoikeuskäytännön.",
     "os": "Järjestelmä",
     "product": "Tuote",
-    "download": "Lataa käytäntö"
+    "download": "Lataa käytäntö",
+    "rollout_only": "Laitteet saavat muuttuneen käytännön vain yhteyden agenttien käyttöönoton kautta, kun se on päällä. Agentin asentaminen tai haltuunotto yhdellä laitteella sijoittaa käytännön sellaisena kuin se sillä hetkellä on."
   }
 }

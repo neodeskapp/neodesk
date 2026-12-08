@@ -12836,7 +12836,9 @@
     "read_only": "Mengubah peluncuran memerlukan izin server.config dan org.manage_devices.",
     "code_wazuh_unreadable": "Wazuh tidak dapat dibaca untuk memeriksa kunci agen. NeoDesk mencoba lagi.",
     "needs_agents_sync": "Memasang, mengambil alih, dan meningkatkan agen memerlukan sinkronisasi agen pada koneksi.",
-    "agents_sync_link": "Aktifkan sinkronisasi agen"
+    "agents_sync_link": "Aktifkan sinkronisasi agen",
+    "code_policy": "Perangkat punya kebijakan klien NeoDesk yang berbeda dari yang seharusnya.",
+    "job_manage": "perbarui bagian NeoDesk dari konfigurasi agen"
   },
   "wazuh_policy": {
     "title": "Pemeriksaan klien NeoDesk",
@@ -12856,6 +12858,7 @@
     "download_help": "Unduh kebijakan dan sebutkan di ossec.conf agen. Kebijakan ini tidak memeriksa akses tanpa pengawasan, yang memerlukan kebijakan akses perangkat.",
     "os": "Sistem",
     "product": "Produk",
-    "download": "Unduh kebijakan"
+    "download": "Unduh kebijakan",
+    "rollout_only": "Perangkat mendapat kebijakan yang berubah hanya lewat peluncuran agen pada koneksi selama peluncuran itu aktif. Memasang atau mengambil alih agen di satu perangkat menaruh kebijakan seperti adanya saat itu."
   }
 }

@@ -12830,7 +12830,9 @@
     "read_only": "Zum Ändern der Verteilung brauchst du die Berechtigungen server.config und org.manage_devices.",
     "code_wazuh_unreadable": "Wazuh konnte nicht gelesen werden, um den Schlüssel des Agenten zu prüfen. NeoDesk versucht es erneut.",
     "needs_agents_sync": "Den Agenten zu installieren, zu übernehmen und zu aktualisieren braucht den Abgleich der Agenten dieser Verbindung.",
-    "agents_sync_link": "Abgleich der Agenten einschalten"
+    "agents_sync_link": "Abgleich der Agenten einschalten",
+    "code_policy": "Das Gerät hat eine andere Richtlinie für den NeoDesk-Client, als es haben sollte.",
+    "job_manage": "NeoDesks Teil der Agentenkonfiguration aktualisieren"
   },
   "wazuh_policy": {
     "title": "Prüfung des NeoDesk-Clients",
@@ -12850,6 +12852,7 @@
     "download_help": "Lade die Richtlinie herunter und trage sie in die ossec.conf des Agenten ein. Eine Prüfung des unbeaufsichtigten Zugriffs fehlt darin, denn dafür braucht es die Zugriffsrichtlinie eines Geräts.",
     "os": "System",
     "product": "Produkt",
-    "download": "Richtlinie herunterladen"
+    "download": "Richtlinie herunterladen",
+    "rollout_only": "Geräte bekommen eine geänderte Richtlinie nur über die Verteilung der Agenten dieser Verbindung, solange sie eingeschaltet ist. Wenn du den Agenten auf einem Gerät installierst oder übernimmst, legt NeoDesk die Richtlinie so ab, wie sie in diesem Moment ist."
   }
 }

@@ -12904,7 +12904,9 @@
     "read_only": "Ke změně zavádění jsou potřeba oprávnění server.config a org.manage_devices.",
     "code_wazuh_unreadable": "Wazuh se nepodařilo přečíst kvůli kontrole klíče agenta. NeoDesk to zkusí znovu.",
     "needs_agents_sync": "Instalace, převzetí a aktualizace agenta potřebuje synchronizaci agentů tohoto připojení.",
-    "agents_sync_link": "Zapnout synchronizaci agentů"
+    "agents_sync_link": "Zapnout synchronizaci agentů",
+    "code_policy": "Zařízení má jinou zásadu klienta NeoDesk, než by mělo mít.",
+    "job_manage": "aktualizovat část konfigurace agenta, kterou spravuje NeoDesk"
   },
   "wazuh_policy": {
     "title": "Kontrola klienta NeoDesk",
@@ -12924,6 +12926,7 @@
     "download_help": "Stáhněte zásadu a uveďte ji v souboru ossec.conf agenta. Nemá kontrolu bezobslužného přístupu, která potřebuje zásadu přístupu zařízení.",
     "os": "Systém",
     "product": "Produkt",
-    "download": "Stáhnout zásadu"
+    "download": "Stáhnout zásadu",
+    "rollout_only": "Zařízení dostanou změněnou zásadu jen přes zavádění agentů tohoto připojení, dokud je zapnuté. Instalace nebo převzetí agenta na jednom zařízení umístí zásadu tak, jak je v tu chvíli."
   }
 }

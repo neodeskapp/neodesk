@@ -12830,7 +12830,9 @@
     "read_only": "Voor het wijzigen van de uitrol zijn de rechten server.config en org.manage_devices nodig.",
     "code_wazuh_unreadable": "Wazuh kon niet worden gelezen om de sleutel van de agent te controleren. NeoDesk probeert het opnieuw.",
     "needs_agents_sync": "De agent installeren, overnemen en bijwerken heeft de synchronisatie van agents van de verbinding nodig.",
-    "agents_sync_link": "Synchronisatie van agents aanzetten"
+    "agents_sync_link": "Synchronisatie van agents aanzetten",
+    "code_policy": "Het apparaat heeft een ander beleid voor de NeoDesk-client dan het zou moeten hebben.",
+    "job_manage": "het deel van NeoDesk in de configuratie van de agent bijwerken"
   },
   "wazuh_policy": {
     "title": "Controle van de NeoDesk-client",
@@ -12850,6 +12852,7 @@
     "download_help": "Download het beleid en noem het in de ossec.conf van de agent. Het heeft geen controle van onbeheerde toegang, die het toegangsbeleid van een apparaat nodig heeft.",
     "os": "Systeem",
     "product": "Product",
-    "download": "Beleid downloaden"
+    "download": "Beleid downloaden",
+    "rollout_only": "Apparaten krijgen een gewijzigd beleid alleen via de uitrol van agents van de verbinding, zolang die aanstaat. De agent op één apparaat installeren of overnemen zet het beleid neer zoals het op dat moment is."
   }
 }

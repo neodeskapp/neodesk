@@ -12830,7 +12830,9 @@
     "read_only": "更改部署需要 server.config 和 org.manage_devices 权限。",
     "code_wazuh_unreadable": "无法读取 Wazuh 以检查代理的密钥。NeoDesk 会重试。",
     "needs_agents_sync": "安装、接管和升级代理需要此连接的代理同步。",
-    "agents_sync_link": "开启代理同步"
+    "agents_sync_link": "开启代理同步",
+    "code_policy": "设备上的 NeoDesk 客户端策略与应有的不同。",
+    "job_manage": "更新代理配置中属于 NeoDesk 的部分"
   },
   "wazuh_policy": {
     "title": "NeoDesk 客户端检查",
@@ -12850,6 +12852,7 @@
     "download_help": "下载策略，并在代理的 ossec.conf 中指定它。其中没有无人值守访问的检查，因为那需要设备的访问策略。",
     "os": "系统",
     "product": "产品",
-    "download": "下载策略"
+    "download": "下载策略",
+    "rollout_only": "设备只有在此连接的代理部署开启时，才会通过部署得到更改后的策略。在单个设备上安装或接管代理时，会放置当时的策略。"
   }
 }

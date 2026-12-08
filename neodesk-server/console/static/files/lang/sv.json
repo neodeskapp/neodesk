@@ -12836,7 +12836,9 @@
     "read_only": "Att ändra utrullningen kräver behörigheterna server.config och org.manage_devices.",
     "code_wazuh_unreadable": "Wazuh kunde inte läsas för att kontrollera agentens nyckel. NeoDesk försöker igen.",
     "needs_agents_sync": "Att installera, ta över och uppgradera agenten behöver anslutningens synkronisering av agenter.",
-    "agents_sync_link": "Slå på synkronisering av agenter"
+    "agents_sync_link": "Slå på synkronisering av agenter",
+    "code_policy": "Enheten har en annan policy för NeoDesk-klienten än den ska ha.",
+    "job_manage": "uppdatera NeoDesks del av agentens konfiguration"
   },
   "wazuh_policy": {
     "title": "Kontroll av NeoDesk-klienten",
@@ -12856,6 +12858,7 @@
     "download_help": "Hämta policyn och ange den i agentens ossec.conf. Den har ingen kontroll av obevakad åtkomst, som behöver en enhets åtkomstpolicy.",
     "os": "System",
     "product": "Produkt",
-    "download": "Hämta policy"
+    "download": "Hämta policy",
+    "rollout_only": "Enheter får en ändrad policy bara genom anslutningens utrullning av agenter medan den är på. Att installera eller ta över agenten på en enhet lägger policyn som den är just då."
   }
 }

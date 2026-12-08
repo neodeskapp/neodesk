@@ -12830,7 +12830,9 @@
     "read_only": "배포를 변경하려면 server.config 및 org.manage_devices 권한이 필요합니다.",
     "code_wazuh_unreadable": "에이전트 키를 확인하려고 Wazuh를 읽지 못했습니다. NeoDesk가 다시 시도합니다.",
     "needs_agents_sync": "에이전트를 설치하고 관리를 넘겨받고 업그레이드하려면 연결의 에이전트 동기화가 필요합니다.",
-    "agents_sync_link": "에이전트 동기화 켜기"
+    "agents_sync_link": "에이전트 동기화 켜기",
+    "code_policy": "기기의 NeoDesk 클라이언트 정책이 있어야 할 정책과 다릅니다.",
+    "job_manage": "에이전트 구성 중 NeoDesk 부분 업데이트"
   },
   "wazuh_policy": {
     "title": "NeoDesk 클라이언트 검사",
@@ -12850,6 +12852,7 @@
     "download_help": "정책을 내려받아 에이전트의 ossec.conf에 지정하세요. 무인 액세스 검사는 없습니다. 그 검사에는 기기의 액세스 정책이 필요합니다.",
     "os": "시스템",
     "product": "제품",
-    "download": "정책 다운로드"
+    "download": "정책 다운로드",
+    "rollout_only": "변경된 정책은 연결의 에이전트 배포가 켜져 있는 동안에만 기기에 전달됩니다. 기기 한 대에서 에이전트를 설치하거나 관리를 넘겨받으면 그 시점의 정책을 둡니다."
   }
 }

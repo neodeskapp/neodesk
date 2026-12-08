@@ -12836,7 +12836,9 @@
     "read_only": "A telepítési terv módosításához a server.config és az org.manage_devices jogosultság kell.",
     "code_wazuh_unreadable": "A Wazuh nem volt olvasható az ügynök kulcsának ellenőrzéséhez. A NeoDesk újra megpróbálja.",
     "needs_agents_sync": "Az ügynök telepítéséhez, átvételéhez és frissítéséhez kell a kapcsolat ügynök-szinkronizálása.",
-    "agents_sync_link": "Ügynök-szinkronizálás bekapcsolása"
+    "agents_sync_link": "Ügynök-szinkronizálás bekapcsolása",
+    "code_policy": "Az eszközön más NeoDesk kliens-szabályzat van, mint aminek lennie kellene.",
+    "job_manage": "az ügynök konfigurációjának NeoDesk-részét frissíteni"
   },
   "wazuh_policy": {
     "title": "A NeoDesk kliens ellenőrzése",
@@ -12856,6 +12858,7 @@
     "download_help": "Töltsd le a szabályzatot, és add meg az ügynök ossec.conf fájljában. Nincs benne a felügyelet nélküli hozzáférés ellenőrzése, mert az egy eszköz hozzáférési szabályzatát igényli.",
     "os": "Rendszer",
     "product": "Termék",
-    "download": "Szabályzat letöltése"
+    "download": "Szabályzat letöltése",
+    "rollout_only": "Az eszközök a módosított szabályzatot csak a kapcsolat ügynöktelepítésén keresztül kapják meg, amíg az be van kapcsolva. Ha egy eszközön telepíted vagy átveszed az ügynököt, a szabályzat az akkori állapotában kerül oda."
   }
 }

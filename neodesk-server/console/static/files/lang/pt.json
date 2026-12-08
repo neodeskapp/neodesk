@@ -12830,7 +12830,9 @@
     "read_only": "Alterar a implementação exige as permissões server.config e org.manage_devices.",
     "code_wazuh_unreadable": "Não foi possível ler o Wazuh para verificar a chave do agente. O NeoDesk tenta novamente.",
     "needs_agents_sync": "Instalar, assumir e atualizar o agente precisa da sincronização de agentes da ligação.",
-    "agents_sync_link": "Ativar a sincronização de agentes"
+    "agents_sync_link": "Ativar a sincronização de agentes",
+    "code_policy": "O dispositivo tem uma política do cliente NeoDesk diferente da que deveria ter.",
+    "job_manage": "atualizar a parte do NeoDesk na configuração do agente"
   },
   "wazuh_policy": {
     "title": "Verificação do cliente NeoDesk",
@@ -12850,6 +12852,7 @@
     "download_help": "Transfira a política e indique-a no ossec.conf do agente. Não tem a verificação do acesso não assistido, que precisa da política de acesso de um dispositivo.",
     "os": "Sistema",
     "product": "Produto",
-    "download": "Transferir política"
+    "download": "Transferir política",
+    "rollout_only": "Os dispositivos só recebem uma política alterada através da implementação de agentes da ligação enquanto está ativa. Instalar ou assumir o agente num dispositivo coloca a política como está nesse momento."
   }
 }

@@ -12830,7 +12830,9 @@
         "read_only": "Changing the rollout needs the permissions server.config and org.manage_devices.",
         "code_wazuh_unreadable": "Wazuh couldn't be read to check the agent's key. NeoDesk tries again.",
         "needs_agents_sync": "Installing, taking over and upgrading the agent needs the connection's agent sync.",
-        "agents_sync_link": "Switch on the agent sync"
+        "agents_sync_link": "Switch on the agent sync",
+        "code_policy": "The device has another NeoDesk client policy than it should.",
+        "job_manage": "update NeoDesk's part of the agent's configuration"
     },
     "wazuh_policy": {
         "title": "NeoDesk client check",
@@ -12850,6 +12852,7 @@
         "download_help": "Download the policy and name it in the agent's ossec.conf. It has no check of unattended access, which needs a device's access policy.",
         "os": "System",
         "product": "Product",
-        "download": "Download policy"
+        "download": "Download policy",
+        "rollout_only": "Devices get a changed policy only through the connection's agent rollout while it is on. Installing or managing the agent on one device places the policy as it is at that moment."
     }
 }

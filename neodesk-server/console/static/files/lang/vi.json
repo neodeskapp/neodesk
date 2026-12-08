@@ -12836,7 +12836,9 @@
     "read_only": "Muốn thay đổi việc triển khai cần quyền server.config và org.manage_devices.",
     "code_wazuh_unreadable": "Không đọc được Wazuh để kiểm tra khóa của agent. NeoDesk sẽ thử lại.",
     "needs_agents_sync": "Việc cài, tiếp quản và nâng cấp agent cần đồng bộ agent của kết nối.",
-    "agents_sync_link": "Bật đồng bộ agent"
+    "agents_sync_link": "Bật đồng bộ agent",
+    "code_policy": "Thiết bị có chính sách máy khách NeoDesk khác với chính sách nó nên có.",
+    "job_manage": "cập nhật phần của NeoDesk trong cấu hình agent"
   },
   "wazuh_policy": {
     "title": "Kiểm tra máy khách NeoDesk",
@@ -12856,6 +12858,7 @@
     "download_help": "Tải chính sách xuống và ghi tên nó trong ossec.conf của agent. Chính sách không có kiểm tra truy cập không giám sát, vì việc đó cần chính sách truy cập của một thiết bị.",
     "os": "Hệ thống",
     "product": "Sản phẩm",
-    "download": "Tải chính sách"
+    "download": "Tải chính sách",
+    "rollout_only": "Thiết bị chỉ nhận chính sách đã thay đổi qua việc triển khai agent của kết nối khi nó đang bật. Cài hoặc tiếp quản agent trên một thiết bị sẽ đặt chính sách như nó đang có ở thời điểm đó."
   }
 }

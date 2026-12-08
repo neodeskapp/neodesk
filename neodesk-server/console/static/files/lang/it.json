@@ -12830,7 +12830,9 @@
     "read_only": "Per modificare la distribuzione servono le autorizzazioni server.config e org.manage_devices.",
     "code_wazuh_unreadable": "Non è stato possibile leggere Wazuh per verificare la chiave dell'agente. NeoDesk riprova.",
     "needs_agents_sync": "Installare, prendere in carico e aggiornare l'agente richiede la sincronizzazione degli agenti della connessione.",
-    "agents_sync_link": "Attiva la sincronizzazione degli agenti"
+    "agents_sync_link": "Attiva la sincronizzazione degli agenti",
+    "code_policy": "Il dispositivo ha una policy del client NeoDesk diversa da quella che dovrebbe avere.",
+    "job_manage": "aggiornare la parte di NeoDesk nella configurazione dell'agente"
   },
   "wazuh_policy": {
     "title": "Controllo del client NeoDesk",
@@ -12850,6 +12852,7 @@
     "download_help": "Scarica la policy e indicala nel file ossec.conf dell'agente. Non ha il controllo dell'accesso non presidiato, che richiede la policy di accesso di un dispositivo.",
     "os": "Sistema",
     "product": "Prodotto",
-    "download": "Scarica la policy"
+    "download": "Scarica la policy",
+    "rollout_only": "I dispositivi ricevono una policy modificata solo tramite la distribuzione degli agenti della connessione, finché è attiva. Installare o prendere in carico l'agente su un dispositivo vi mette la policy così com'è in quel momento."
   }
 }

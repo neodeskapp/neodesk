@@ -12836,7 +12836,9 @@
     "read_only": "Dağıtımı değiştirmek için server.config ve org.manage_devices izinleri gerekir.",
     "code_wazuh_unreadable": "Ajanın anahtarını denetlemek için Wazuh okunamadı. NeoDesk yeniden deniyor.",
     "needs_agents_sync": "Ajanı kurmak, yönetimini devralmak ve yükseltmek bağlantının ajan eşitlemesini gerektirir.",
-    "agents_sync_link": "Ajan eşitlemesini aç"
+    "agents_sync_link": "Ajan eşitlemesini aç",
+    "code_policy": "Cihazda olması gerekenden farklı bir NeoDesk istemci ilkesi var.",
+    "job_manage": "ajanın yapılandırmasındaki NeoDesk bölümünü güncelle"
   },
   "wazuh_policy": {
     "title": "NeoDesk istemcisi denetimi",
@@ -12856,6 +12858,7 @@
     "download_help": "İlkeyi indirin ve ajanın ossec.conf dosyasında adını verin. İlkede gözetimsiz erişim kontrolü yoktur; bu kontrol bir cihazın erişim ilkesini gerektirir.",
     "os": "Sistem",
     "product": "Ürün",
-    "download": "İlkeyi indir"
+    "download": "İlkeyi indir",
+    "rollout_only": "Cihazlar değişen ilkeyi yalnızca bağlantının ajan dağıtımı açıkken bu dağıtım üzerinden alır. Tek bir cihazda ajanı kurmak veya yönetimini devralmak, ilkeyi o anki haliyle yerleştirir."
   }
 }

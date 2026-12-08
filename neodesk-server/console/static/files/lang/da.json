@@ -12836,7 +12836,9 @@
     "read_only": "Det kræver tilladelserne server.config og org.manage_devices at ændre udrulningen.",
     "code_wazuh_unreadable": "Wazuh kunne ikke læses for at kontrollere agentens nøgle. NeoDesk prøver igen.",
     "needs_agents_sync": "Installation, overtagelse og opgradering af agenten kræver forbindelsens synkronisering af agenter.",
-    "agents_sync_link": "Slå synkronisering af agenter til"
+    "agents_sync_link": "Slå synkronisering af agenter til",
+    "code_policy": "Enheden har en anden politik for NeoDesk-klienten, end den skal have.",
+    "job_manage": "opdatere NeoDesks del af agentens konfiguration"
   },
   "wazuh_policy": {
     "title": "Kontrol af NeoDesk-klienten",
@@ -12856,6 +12858,7 @@
     "download_help": "Hent politikken, og angiv den i agentens ossec.conf. Den har intet tjek af uovervåget adgang, som kræver en enheds adgangspolitik.",
     "os": "System",
     "product": "Produkt",
-    "download": "Hent politik"
+    "download": "Hent politik",
+    "rollout_only": "Enheder får en ændret politik kun gennem forbindelsens udrulning af agenter, mens den er slået til. Installation eller overtagelse af agenten på én enhed lægger politikken, som den er i det øjeblik."
   }
 }

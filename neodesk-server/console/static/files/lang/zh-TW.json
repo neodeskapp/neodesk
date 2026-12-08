@@ -12834,7 +12834,9 @@
     "read_only": "變更部署需要 server.config 和 org.manage_devices 權限。",
     "code_wazuh_unreadable": "無法讀取 Wazuh 以檢查代理程式的金鑰。NeoDesk 會重試。",
     "needs_agents_sync": "安裝、接管和升級代理程式需要此連線的代理程式同步。",
-    "agents_sync_link": "開啟代理程式同步"
+    "agents_sync_link": "開啟代理程式同步",
+    "code_policy": "裝置上的 NeoDesk 用戶端原則與應有的不同。",
+    "job_manage": "更新代理程式組態中屬於 NeoDesk 的部分"
   },
   "wazuh_policy": {
     "title": "NeoDesk 用戶端檢查",
@@ -12854,6 +12856,7 @@
     "download_help": "下載原則，並在代理程式的 ossec.conf 中指定它。其中沒有無人值守存取的檢查，因為那需要裝置的存取原則。",
     "os": "系統",
     "product": "產品",
-    "download": "下載原則"
+    "download": "下載原則",
+    "rollout_only": "裝置只有在此連線的代理程式部署開啟時，才會透過部署取得變更後的原則。在單一裝置上安裝或接管代理程式時，會放置當下的原則。"
   }
 }
