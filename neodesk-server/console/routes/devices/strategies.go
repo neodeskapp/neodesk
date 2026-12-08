@@ -33,6 +33,11 @@ var strategyPermissionKeys = []string{
 	"enable-remote-restart",
 	"enable-block-input",
 	"enable-privacy-mode",
+	// The device audit file for the Wazuh agent on the device, and the
+	// file names in it; the server holds both back from macOS and Linux
+	// desktops (api/device_audit_options.go)
+	"nd-audit-file",
+	"nd-audit-file-names",
 }
 
 // badRequest is a validation failure of a rule's payload: 400 with its

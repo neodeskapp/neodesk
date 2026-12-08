@@ -127,6 +127,8 @@ const connection = v.object({
 		inventory: v.optional(flag, false)
 	}),
 	agent_group: text,
+	// Devices whose agent NeoDesk installed write the device audit file
+	audit_file: v.optional(flag, false),
 	api_url: text,
 	api_user: text,
 	api_password: v.pipe(
@@ -251,6 +253,7 @@ export type ConnectionInput = Partial<
 			Connection,
 			| 'name'
 			| 'agent_group'
+			| 'audit_file'
 			| 'scope'
 			| 'org_id'
 			| 'api_url'

@@ -737,6 +737,10 @@ type Database interface {
 	// the account's sign-in (a new password, two-factor sign-in); none
 	// where the web console never made its table.
 	AccountSignInRules(userID int64) (AccountSignInRules, error)
+	// WazuhAuditFileWanted reports whether NeoDesk registered the device's
+	// Wazuh agent through a connection whose switch for the device audit
+	// file is on (the console's wazuh_registrations and wazuh_connections).
+	WazuhAuditFileWanted(deviceID string) (bool, error)
 	// UpdateUserFromProvider stores the email address and display name a
 	// directory or single sign-on gave at sign-in in the web console's
 	// profile columns; an empty value leaves its column as it is.

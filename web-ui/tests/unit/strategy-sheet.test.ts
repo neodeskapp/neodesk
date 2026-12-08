@@ -98,7 +98,7 @@ describe('client settings', () => {
 		render(StrategySheet, { rule, groups: [], onclose: vi.fn(), onsaved });
 
 		const names = [...document.querySelectorAll('.perm-name')].map((n) => n.textContent?.trim());
-		expect(names.slice(-2)).toEqual([
+		expect(names.slice(-4, -2)).toEqual([
 			'devices.strategy_perm_block_input',
 			'devices.strategy_perm_privacy_mode'
 		]);
@@ -123,6 +123,31 @@ describe('client settings', () => {
 		expect((posted.at(-1)?.body as { permissions: unknown }).permissions).toEqual({
 			'enable-block-input': 'N',
 			'enable-privacy-mode': 'N'
+		});
+	});
+
+	test('the two audit file settings come last, with the sentence on personal data and the held-back systems', async () => {
+		const rule = { guid: 'r2', name: 'Audit', enabled: true, permissions: {} } as unknown as Strategy;
+		const onsaved = vi.fn();
+		render(StrategySheet, { rule, groups: [], onclose: vi.fn(), onsaved });
+
+		const names = [...document.querySelectorAll('.perm-name')].map((n) => n.textContent?.trim());
+		expect(names.slice(-2)).toEqual([
+			'devices.strategy_perm_audit_file',
+			'devices.strategy_perm_audit_file_names'
+		]);
+		expect(screen.getByTestId('audit-file-hint').textContent).toBe('devices.strategy_audit_file_hint');
+
+		const file = screen.getByRole('radiogroup', { name: 'devices.strategy_perm_audit_file' });
+		const names_ = screen.getByRole('radiogroup', { name: 'devices.strategy_perm_audit_file_names' });
+		expect(within(file).getAllByRole('radio')[0]).toBeChecked();
+		await userEvent.click(within(file).getByLabelText('devices.strategy_perm_allow'));
+		await userEvent.click(within(names_).getByLabelText('devices.strategy_perm_deny'));
+		await userEvent.click(screen.getByRole('button', { name: 'actions.save' }));
+		await waitFor(() => expect(onsaved).toHaveBeenCalledTimes(1));
+		expect((posted.at(-1)?.body as { permissions: unknown }).permissions).toEqual({
+			'nd-audit-file': 'Y',
+			'nd-audit-file-names': 'N'
 		});
 	});
 });

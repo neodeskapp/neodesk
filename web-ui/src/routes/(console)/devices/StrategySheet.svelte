@@ -149,6 +149,7 @@
 					</div>
 				{/each}
 			</div>
+			<p class="hint" data-testid="audit-file-hint">{t('devices.strategy_audit_file_hint')}</p>
 		</FormSection>
 		<div class="enabled">
 			<Checkbox

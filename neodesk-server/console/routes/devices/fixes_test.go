@@ -952,7 +952,7 @@ func TestStrategyStoresPrivacyModeAndBlockInput(t *testing.T) {
 		if created.Status != http.StatusOK || m == nil || !samePermissions(created.Body, map[string]string{"enable-privacy-mode": "Y", "enable-block-input": "Y"}) {
 			t.Fatalf("create: %d %s", created.Status, created.Body)
 		}
-		if !strings.Contains(created.Body, `"enable-block-input","enable-privacy-mode"]`) {
+		if !strings.Contains(created.Body, `"enable-block-input","enable-privacy-mode",`) {
 			t.Errorf("permission_keys leave privacy mode out: %s", created.Body)
 		}
 		path := "/api/panel/strategies/" + m[1]

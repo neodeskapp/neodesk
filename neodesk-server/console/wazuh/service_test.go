@@ -373,3 +373,36 @@ func TestAgentSyncIsOffForNewConnectionsAndKeptOnUpgrade(t *testing.T) {
 		}
 	})
 }
+
+// The switch for the device audit file is off on a new connection, is
+// stored on both databases when switched on and off again, and shows in
+// the view; a connection made with it on keeps it.
+func TestTheAuditFileSwitchIsStored(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		s := testService(t, db)
+		ctx := t.Context()
+		c, err := s.Create(ctx, Input{Name: ptr("Wazuh"), APIURL: ptr("https://wazuh.example.org:55000")}, "admin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := s.Connection(ctx, c.ID); got.AuditFile || s.ViewOf(ctx, got).AuditFile {
+			t.Fatal("a new connection has the audit file switch on")
+		}
+		for _, on := range []bool{true, false} {
+			_, changed, err := s.Update(ctx, c.ID, Input{AuditFile: ptr(on)})
+			if err != nil || !contains(changed, "audit_file") {
+				t.Fatalf("switch to %v: %v %v", on, changed, err)
+			}
+			if got, _ := s.Connection(ctx, c.ID); got.AuditFile != on || s.ViewOf(ctx, got).AuditFile != on {
+				t.Errorf("stored %v, want %v", got.AuditFile, on)
+			}
+		}
+		made, err := s.Create(ctx, Input{Name: ptr("Other"), APIURL: ptr("https://wazuh2.example.org:55000"), AuditFile: ptr(true)}, "admin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := s.Connection(ctx, made.ID); !got.AuditFile {
+			t.Error("a connection made with the switch on lost it")
+		}
+	})
+}

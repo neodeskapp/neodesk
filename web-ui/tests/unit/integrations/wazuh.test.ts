@@ -54,6 +54,7 @@ const saved: Connection = {
 	enabled: true,
 	sync: { agents: true, alerts: false, vulnerabilities: false, sca: false, inventory: false },
 	agent_group: '',
+	audit_file: false,
 	api_url: 'https://wazuh.example.com:55000',
 	api_user: 'reader',
 	api_password: true,
