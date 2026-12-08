@@ -142,7 +142,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -679,7 +679,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=4659c541d180f45c"
+      "stringsUrl": "/api/console/strings/de?v=af9e068a8ae3ce1e"
      },
      "nav": [
       {
@@ -1050,7 +1050,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -1280,7 +1280,7 @@
        "guests": "write",
        "help-requests": "write",
        "languages": "none",
-       "network": "read",
+       "network": "none",
        "organizations": "none",
        "permissions": "none",
        "registrations": "none",
@@ -1587,7 +1587,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=4659c541d180f45c"
+      "stringsUrl": "/api/console/strings/de?v=af9e068a8ae3ce1e"
      },
      "nav": [
       {
@@ -1929,7 +1929,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -2466,7 +2466,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=4659c541d180f45c"
+      "stringsUrl": "/api/console/strings/de?v=af9e068a8ae3ce1e"
      },
      "nav": [
       {
@@ -3098,7 +3098,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -3635,7 +3635,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=4659c541d180f45c"
+      "stringsUrl": "/api/console/strings/de?v=af9e068a8ae3ce1e"
      },
      "nav": [
       {

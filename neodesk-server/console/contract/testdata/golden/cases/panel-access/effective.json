@@ -200,8 +200,8 @@
         "source": "role"
        },
        "network": {
-        "access": "read",
-        "role_ceiling": "read",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "organizations": {
@@ -712,8 +712,8 @@
         "source": "role"
        },
        "network": {
-        "access": "read",
-        "role_ceiling": "read",
+        "access": "none",
+        "role_ceiling": "none",
         "source": "role"
        },
        "organizations": {

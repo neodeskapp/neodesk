@@ -142,7 +142,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -679,7 +679,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=1157a98e7f47ab02"
+      "stringsUrl": "/api/console/strings/ar?v=c876d9a0dca4f14e"
      },
      "nav": [
       {
@@ -1050,7 +1050,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -1587,7 +1587,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=1157a98e7f47ab02"
+      "stringsUrl": "/api/console/strings/ar?v=c876d9a0dca4f14e"
      },
      "nav": [
       {

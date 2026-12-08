@@ -6894,7 +6894,7 @@
       "help_device_connection_mode": "在一般連線和僅傳入連線之間切換裝置。",
       "help_device_delete": "從清單中移除裝置，並還原已移除的裝置。",
       "help_device_edit": "變更裝置的名稱、備註、標籤和資料夾。",
-      "help_device_fields_edit": "為一台或多台裝置設定和清除裝置欄位的值。擁有伺服器層級角色，或身為組織的擁有者或管理員時，也可定義其欄位。",
+      "help_device_fields_edit": "為一台或多台裝置設定和清除裝置欄位的值。擁有伺服器層級角色或「變更伺服器設定」權限時，也可定義伺服器與每個組織的欄位。",
       "help_device_fields_restricted": "檢視標示為受限的欄位（如合約價格或內部備註）及其值。",
       "help_device_isolate": "在該帳戶可管理的裝置上：將裝置與網路中斷，NeoDesk 伺服器、其中繼、裝置的 Wazuh 管理器和名稱解析除外，並可再次解除。",
       "help_device_password_set": "從主控台為一台或多台電腦設定、產生和移除永久密碼，以及更換密碼的原則。",

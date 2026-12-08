@@ -317,7 +317,7 @@
         "group": "operations",
         "key": "network",
         "label": "Network",
-        "readPermission": "device.view",
+        "readPermission": "metrics.view",
         "writePermission": "server.config"
        },
        {

@@ -174,7 +174,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -404,7 +404,7 @@
        "guests": "write",
        "help-requests": "read",
        "languages": "none",
-       "network": "read",
+       "network": "none",
        "organizations": "none",
        "permissions": "none",
        "registrations": "none",
@@ -711,7 +711,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
+      "stringsUrl": "/api/console/strings/en?v=8ab7f513dd1475b0"
      },
      "nav": [
       {
@@ -1001,7 +1001,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -1538,7 +1538,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
+      "stringsUrl": "/api/console/strings/en?v=8ab7f513dd1475b0"
      },
      "nav": [
       {
@@ -1909,7 +1909,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -2139,7 +2139,7 @@
        "guests": "write",
        "help-requests": "write",
        "languages": "none",
-       "network": "read",
+       "network": "none",
        "organizations": "none",
        "permissions": "none",
        "registrations": "none",
@@ -2446,7 +2446,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
+      "stringsUrl": "/api/console/strings/en?v=8ab7f513dd1475b0"
      },
      "nav": [
       {
@@ -2788,7 +2788,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -3325,7 +3325,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
+      "stringsUrl": "/api/console/strings/en?v=8ab7f513dd1475b0"
      },
      "nav": [
       {
@@ -3957,7 +3957,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -4494,7 +4494,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
+      "stringsUrl": "/api/console/strings/en?v=8ab7f513dd1475b0"
      },
      "nav": [
       {
@@ -5159,7 +5159,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -5696,7 +5696,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
+      "stringsUrl": "/api/console/strings/en?v=8ab7f513dd1475b0"
      },
      "nav": [
       {
@@ -6547,7 +6547,7 @@
        },
        {
         "key": "network",
-        "read": "device.view",
+        "read": "metrics.view",
         "write": "server.config"
        },
        {
@@ -7084,7 +7084,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=12797ad3bc687917"
+      "stringsUrl": "/api/console/strings/en?v=8ab7f513dd1475b0"
      },
      "nav": [
       {
