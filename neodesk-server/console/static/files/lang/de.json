@@ -2639,7 +2639,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: Verteilung des Agenten fortgesetzt",
     "action_wazuh_rollout_stopped": "Wazuh: Verteilung des Agenten nach fehlgeschlagenen Installationen angehalten",
     "action_wazuh_agent_upgrade_requested": "Wazuh: Aktualisierung des Agenten angefordert",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: Aktualisierung des Agenten beendet"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: Aktualisierung des Agenten beendet",
+    "action_wazuh_agent_remove_requested": "Wazuh: Entfernen des Agenten von einem Gerät angefordert",
+    "action_wazuh_agent_remove_finished": "Wazuh: Entfernen des Agenten von einem Gerät beendet",
+    "action_wazuh_agent_manage_requested": "Wazuh: Verwaltung eines Agenten auf einem Gerät durch NeoDesk angefordert",
+    "action_wazuh_agent_manage_finished": "Wazuh: Übernahme eines Agenten auf einem Gerät durch NeoDesk beendet"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11880,10 @@
     "wazuh_agent_not_managed_here": "Dieses Gerät hat über diese Verbindung keinen Wazuh-Agenten, den NeoDesk verwaltet.",
     "wazuh_agent_not_connected": "Der Wazuh-Agent ist nicht verbunden. Wazuh aktualisiert nur verbundene Agenten.",
     "wazuh_agent_up_to_date": "Der Wazuh-Agent hat schon die Version, die die Verteilung vorsieht, oder die des Managers.",
-    "wazuh_agent_upgrade_busy": "Wazuh aktualisiert diesen Agenten noch."
+    "wazuh_agent_upgrade_busy": "Wazuh aktualisiert diesen Agenten noch.",
+    "wazuh_agent_managed_already": "NeoDesk verwaltet diesen Wazuh-Agenten schon.",
+    "wazuh_agent_none_linked": "Mit dem Gerät ist kein Wazuh-Agent dieser Verbindung verknüpft. Verknüpfe zuerst den Agenten.",
+    "wazuh_agent_not_reported": "Das Gerät meldet den verknüpften Wazuh-Agenten nicht als installiert. Warte auf seine nächste Meldung und versuche es dann erneut."
   },
   "wazuh": {
     "title": "Wazuh",

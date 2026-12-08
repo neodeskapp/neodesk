@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: agentin käyttöönottoa jatkettu",
     "action_wazuh_rollout_stopped": "Wazuh: agentin käyttöönotto pysähtyi epäonnistuneiden asennusten jälkeen",
     "action_wazuh_agent_upgrade_requested": "Wazuh: agentin päivitystä pyydetty",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: agentin päivitys päättyi"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: agentin päivitys päättyi",
+    "action_wazuh_agent_remove_requested": "Wazuh: agentin poistoa laitteelta pyydetty",
+    "action_wazuh_agent_remove_finished": "Wazuh: agentin poisto laitteelta päättyi",
+    "action_wazuh_agent_manage_requested": "Wazuh: NeoDeskiä pyydetty hallinnoimaan laitteen agenttia",
+    "action_wazuh_agent_manage_finished": "Wazuh: laitteen agentin siirto NeoDeskin hallintaan päättyi"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "Tällä laitteella ei ole tässä yhteydessä Wazuh-agenttia, jota NeoDesk hallinnoi.",
     "wazuh_agent_not_connected": "Wazuh-agentti ei ole yhteydessä. Wazuh päivittää vain yhteydessä olevia agentteja.",
     "wazuh_agent_up_to_date": "Wazuh-agentilla on jo käyttöönoton haluama versio tai managerin versio.",
-    "wazuh_agent_upgrade_busy": "Wazuh päivittää vielä tätä agenttia."
+    "wazuh_agent_upgrade_busy": "Wazuh päivittää vielä tätä agenttia.",
+    "wazuh_agent_managed_already": "NeoDesk hallinnoi jo tätä Wazuh-agenttia.",
+    "wazuh_agent_none_linked": "Laitteeseen ei ole liitetty tämän yhteyden Wazuh-agenttia. Liitä agentti ensin.",
+    "wazuh_agent_not_reported": "Laite ei ilmoita liitettyä Wazuh-agenttia asennetuksi. Odota sen seuraavaa raporttia ja yritä sitten uudelleen."
   },
   "wazuh": {
     "title": "Wazuh",

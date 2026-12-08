@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: กลับมาติดตั้งเอเจนต์แบบทยอยต่อ",
     "action_wazuh_rollout_stopped": "Wazuh: หยุดการติดตั้งเอเจนต์แบบทยอยหลังการติดตั้งล้มเหลว",
     "action_wazuh_agent_upgrade_requested": "Wazuh: ขออัปเกรดเอเจนต์",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: การอัปเกรดเอเจนต์สิ้นสุดแล้ว"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: การอัปเกรดเอเจนต์สิ้นสุดแล้ว",
+    "action_wazuh_agent_remove_requested": "Wazuh: ขอนำเอเจนต์ออกจากอุปกรณ์",
+    "action_wazuh_agent_remove_finished": "Wazuh: การนำเอเจนต์ออกจากอุปกรณ์สิ้นสุดแล้ว",
+    "action_wazuh_agent_manage_requested": "Wazuh: ขอให้ NeoDesk จัดการเอเจนต์บนอุปกรณ์",
+    "action_wazuh_agent_manage_finished": "Wazuh: การที่ NeoDesk รับช่วงจัดการเอเจนต์บนอุปกรณ์สิ้นสุดแล้ว"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "อุปกรณ์นี้ไม่มีเอเจนต์ Wazuh ที่ NeoDesk จัดการอยู่ในการเชื่อมต่อนี้",
     "wazuh_agent_not_connected": "เอเจนต์ Wazuh ไม่ได้เชื่อมต่ออยู่ Wazuh อัปเกรดได้เฉพาะเอเจนต์ที่เชื่อมต่ออยู่",
     "wazuh_agent_up_to_date": "เอเจนต์ Wazuh มีเวอร์ชันที่การติดตั้งแบบทยอยต้องการ หรือเวอร์ชันของแมเนเจอร์อยู่แล้ว",
-    "wazuh_agent_upgrade_busy": "Wazuh ยังอัปเกรดเอเจนต์นี้อยู่"
+    "wazuh_agent_upgrade_busy": "Wazuh ยังอัปเกรดเอเจนต์นี้อยู่",
+    "wazuh_agent_managed_already": "NeoDesk จัดการเอเจนต์ Wazuh นี้อยู่แล้ว",
+    "wazuh_agent_none_linked": "ไม่มีเอเจนต์ Wazuh ของการเชื่อมต่อนี้ที่ลิงก์กับอุปกรณ์ ให้ลิงก์เอเจนต์ก่อน",
+    "wazuh_agent_not_reported": "อุปกรณ์ไม่ได้รายงานว่าติดตั้งเอเจนต์ Wazuh ที่ลิงก์ไว้ ให้รอรายงานครั้งถัดไป แล้วลองอีกครั้ง"
   },
   "wazuh": {
     "title": "Wazuh",

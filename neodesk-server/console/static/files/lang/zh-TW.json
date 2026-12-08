@@ -2643,7 +2643,11 @@
     "action_wazuh_rollout_resumed": "Wazuh：代理程式部署已繼續",
     "action_wazuh_rollout_stopped": "Wazuh：安裝失敗後代理程式部署已停止",
     "action_wazuh_agent_upgrade_requested": "Wazuh：已要求升級代理程式",
-    "action_wazuh_agent_upgrade_finished": "Wazuh：代理程式升級已結束"
+    "action_wazuh_agent_upgrade_finished": "Wazuh：代理程式升級已結束",
+    "action_wazuh_agent_remove_requested": "Wazuh：已要求從裝置移除代理程式",
+    "action_wazuh_agent_remove_finished": "Wazuh：從裝置移除代理程式已結束",
+    "action_wazuh_agent_manage_requested": "Wazuh：已要求由 NeoDesk 管理裝置上的代理程式",
+    "action_wazuh_agent_manage_finished": "Wazuh：NeoDesk 接管裝置上的代理程式已結束"
   },
   "generator": {
     "errors": {
@@ -11880,7 +11884,10 @@
     "wazuh_agent_not_managed_here": "此裝置在這個連線上沒有由 NeoDesk 管理的 Wazuh 代理程式。",
     "wazuh_agent_not_connected": "Wazuh 代理程式未連線。Wazuh 只會升級已連線的代理程式。",
     "wazuh_agent_up_to_date": "Wazuh 代理程式已是部署指定的版本或管理器的版本。",
-    "wazuh_agent_upgrade_busy": "Wazuh 仍在升級此代理程式。"
+    "wazuh_agent_upgrade_busy": "Wazuh 仍在升級此代理程式。",
+    "wazuh_agent_managed_already": "NeoDesk 已在管理此 Wazuh 代理程式。",
+    "wazuh_agent_none_linked": "此連線沒有任何 Wazuh 代理程式連結到該裝置。請先連結代理程式。",
+    "wazuh_agent_not_reported": "裝置未回報已連結的 Wazuh 代理程式已安裝。請等候下一次回報後再試。"
   },
   "wazuh": {
     "title": "Wazuh",

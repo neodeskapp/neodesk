@@ -2639,7 +2639,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: implementação do agente retomada",
     "action_wazuh_rollout_stopped": "Wazuh: implementação do agente parada após instalações falhadas",
     "action_wazuh_agent_upgrade_requested": "Wazuh: atualização do agente pedida",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: atualização do agente terminada"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: atualização do agente terminada",
+    "action_wazuh_agent_remove_requested": "Wazuh: remoção do agente de um dispositivo pedida",
+    "action_wazuh_agent_remove_finished": "Wazuh: remoção do agente de um dispositivo terminada",
+    "action_wazuh_agent_manage_requested": "Wazuh: pedido ao NeoDesk para gerir um agente num dispositivo",
+    "action_wazuh_agent_manage_finished": "Wazuh: passagem de um agente num dispositivo para a gestão do NeoDesk terminada"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11880,10 @@
     "wazuh_agent_not_managed_here": "Este dispositivo não tem, nesta ligação, nenhum agente Wazuh gerido pelo NeoDesk.",
     "wazuh_agent_not_connected": "O agente Wazuh não está ligado. O Wazuh só atualiza agentes ligados.",
     "wazuh_agent_up_to_date": "O agente Wazuh já tem a versão que a implementação pede, ou a do gestor.",
-    "wazuh_agent_upgrade_busy": "O Wazuh ainda está a atualizar este agente."
+    "wazuh_agent_upgrade_busy": "O Wazuh ainda está a atualizar este agente.",
+    "wazuh_agent_managed_already": "O NeoDesk já gere este agente Wazuh.",
+    "wazuh_agent_none_linked": "Nenhum agente Wazuh desta ligação está associado ao dispositivo. Associe primeiro o agente.",
+    "wazuh_agent_not_reported": "O dispositivo não indica o agente Wazuh associado como instalado. Aguarde o próximo relatório e tente novamente."
   },
   "wazuh": {
     "title": "Wazuh",

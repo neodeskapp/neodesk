@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: az ügynök telepítése folytatódik",
     "action_wazuh_rollout_stopped": "Wazuh: az ügynök telepítése sikertelen telepítések után leállt",
     "action_wazuh_agent_upgrade_requested": "Wazuh: ügynökfrissítés kérve",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: az ügynökfrissítés véget ért"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: az ügynökfrissítés véget ért",
+    "action_wazuh_agent_remove_requested": "Wazuh: ügynök eltávolítása egy eszközről kérve",
+    "action_wazuh_agent_remove_finished": "Wazuh: az ügynök eltávolítása egy eszközről véget ért",
+    "action_wazuh_agent_manage_requested": "Wazuh: egy eszköz ügynökének NeoDesk általi kezelése kérve",
+    "action_wazuh_agent_manage_finished": "Wazuh: egy eszköz ügynökének NeoDesk általi átvétele véget ért"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "Ezen az eszközön nincs olyan Wazuh-ügynök ezen a kapcsolaton, amelyet a NeoDesk kezel.",
     "wazuh_agent_not_connected": "A Wazuh-ügynök nincs csatlakozva. A Wazuh csak csatlakozott ügynököket frissít.",
     "wazuh_agent_up_to_date": "A Wazuh-ügynöknek már megvan a telepítés által kért verziója, vagy a kezelőé.",
-    "wazuh_agent_upgrade_busy": "A Wazuh még frissíti ezt az ügynököt."
+    "wazuh_agent_upgrade_busy": "A Wazuh még frissíti ezt az ügynököt.",
+    "wazuh_agent_managed_already": "A NeoDesk már kezeli ezt a Wazuh-ügynököt.",
+    "wazuh_agent_none_linked": "Ehhez az eszközhöz nincs ennek a kapcsolatnak Wazuh-ügynöke társítva. Előbb társítsd az ügynököt.",
+    "wazuh_agent_not_reported": "Az eszköz nem jelzi telepítettként a társított Wazuh-ügynököt. Várd meg a következő jelentését, aztán próbáld újra."
   },
   "wazuh": {
     "title": "Wazuh",

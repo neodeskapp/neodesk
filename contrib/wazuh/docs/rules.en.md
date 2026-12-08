@@ -490,3 +490,7 @@
 | 117735 | 7 | `audit.entry` | `wazuh_rollout_stopped` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | – | – |
 | 117736 | 5 | `audit.entry` | `wazuh_agent_upgrade_requested` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
 | 117737 | 3 | `audit.entry` | `wazuh_agent_upgrade_finished` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | – | – |
+| 117738 | 5 | `audit.entry` | `wazuh_agent_remove_requested` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117739 | 5 | `audit.entry` | `wazuh_agent_remove_finished` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | – | – |
+| 117740 | 5 | `audit.entry` | `wazuh_agent_manage_requested` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117741 | 3 | `audit.entry` | `wazuh_agent_manage_finished` | `neodesk`, `neodesk_fleet`, `neodesk_audit_chain` | – | – |

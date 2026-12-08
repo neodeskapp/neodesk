@@ -2652,7 +2652,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: تم استئناف نشر الوكيل",
     "action_wazuh_rollout_stopped": "Wazuh: توقف نشر الوكيل بعد فشل عمليات تثبيت",
     "action_wazuh_agent_upgrade_requested": "Wazuh: طُلبت ترقية الوكيل",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: انتهت ترقية الوكيل"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: انتهت ترقية الوكيل",
+    "action_wazuh_agent_remove_requested": "Wazuh: طُلبت إزالة الوكيل من جهاز",
+    "action_wazuh_agent_remove_finished": "Wazuh: انتهت إزالة الوكيل من جهاز",
+    "action_wazuh_agent_manage_requested": "Wazuh: طُلب من NeoDesk إدارة وكيل على جهاز",
+    "action_wazuh_agent_manage_finished": "Wazuh: انتهى تولي NeoDesk إدارة وكيل على جهاز"
   },
   "generator": {
     "errors": {
@@ -12096,7 +12100,10 @@
     "wazuh_agent_not_managed_here": "لا يوجد على هذا الجهاز وكيل Wazuh تديره NeoDesk في هذا الاتصال.",
     "wazuh_agent_not_connected": "وكيل Wazuh غير متصل. لا يرقّي Wazuh إلا الوكلاء المتصلين.",
     "wazuh_agent_up_to_date": "وكيل Wazuh لديه بالفعل الإصدار الذي يريده النشر، أو إصدار المدير.",
-    "wazuh_agent_upgrade_busy": "ما زال Wazuh يرقّي هذا الوكيل."
+    "wazuh_agent_upgrade_busy": "ما زال Wazuh يرقّي هذا الوكيل.",
+    "wazuh_agent_managed_already": "تدير NeoDesk وكيل Wazuh هذا بالفعل.",
+    "wazuh_agent_none_linked": "لا يوجد وكيل Wazuh من هذا الاتصال مرتبط بالجهاز. اربط الوكيل أولًا.",
+    "wazuh_agent_not_reported": "لا يُبلغ الجهاز عن وكيل Wazuh المرتبط بوصفه مثبتًا. انتظر تقريره التالي، ثم حاول مرة أخرى."
   },
   "wazuh": {
     "title": "Wazuh",

@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: utrulling av agent gjenopptatt",
     "action_wazuh_rollout_stopped": "Wazuh: utrulling av agent stoppet etter mislykkede installasjoner",
     "action_wazuh_agent_upgrade_requested": "Wazuh: oppgradering av agent forespurt",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: oppgradering av agent avsluttet"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: oppgradering av agent avsluttet",
+    "action_wazuh_agent_remove_requested": "Wazuh: fjerning av agent fra en enhet forespurt",
+    "action_wazuh_agent_remove_finished": "Wazuh: fjerning av agent fra en enhet avsluttet",
+    "action_wazuh_agent_manage_requested": "Wazuh: NeoDesk bedt om å administrere en agent på en enhet",
+    "action_wazuh_agent_manage_finished": "Wazuh: NeoDesks overtakelse av en agent på en enhet avsluttet"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "Denne enheten har ingen Wazuh-agent som NeoDesk administrerer på denne tilkoblingen.",
     "wazuh_agent_not_connected": "Wazuh-agenten er ikke tilkoblet. Wazuh oppgraderer bare tilkoblede agenter.",
     "wazuh_agent_up_to_date": "Wazuh-agenten har allerede versjonen utrullingen vil ha, eller managerens.",
-    "wazuh_agent_upgrade_busy": "Wazuh oppgraderer fortsatt denne agenten."
+    "wazuh_agent_upgrade_busy": "Wazuh oppgraderer fortsatt denne agenten.",
+    "wazuh_agent_managed_already": "NeoDesk administrerer allerede denne Wazuh-agenten.",
+    "wazuh_agent_none_linked": "Ingen Wazuh-agent fra denne tilkoblingen er knyttet til enheten. Knytt agenten først.",
+    "wazuh_agent_not_reported": "Enheten melder ikke den tilknyttede Wazuh-agenten som installert. Vent på neste rapport, og prøv igjen."
   },
   "wazuh": {
     "title": "Wazuh",
