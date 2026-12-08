@@ -95,7 +95,12 @@
 
 <FormSection title={t('wazuh_policy.title')} id="wazuh-client-policy">
 	<form onsubmit={save}>
-		<Switch label={t('wazuh_policy.switch')} hint={t('wazuh_policy.switch_help')} bind:checked={enabled} {disabled} />
+		<Switch
+			label={t('wazuh_policy.switch')}
+			hint={t('wazuh_policy.switch_help')}
+			bind:checked={enabled}
+			{disabled}
+		/>
 		<Field label={t('wazuh_policy.min_version')} hint={t('wazuh_policy.min_version_help')} width="short">
 			{#snippet children(f)}<Input {...f} bind:value={minVersion} placeholder="1.6.0" {disabled} />{/snippet}
 		</Field>
@@ -118,7 +123,9 @@
 		<Field label={t('wazuh_policy.product')} width="medium">
 			{#snippet children(f)}<Select {...f} options={productOptions} bind:value={product} />{/snippet}
 		</Field>
-		<Button size="sm" onclick={() => void download()} disabled={busy || saved.orphaned}>{t('wazuh_policy.download')}</Button>
+		<Button size="sm" onclick={() => void download()} disabled={busy || saved.orphaned}
+			>{t('wazuh_policy.download')}</Button
+		>
 	</div>
 	{#if downloadError}<Notice tone="danger" message={downloadError} />{/if}
 </FormSection>

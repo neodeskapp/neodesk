@@ -25,7 +25,9 @@ const known = new Set([
  */
 export function policyWarningKeys(c: Pick<Connection, 'sca_policy' | 'sca_policy_warnings'>): string[] {
 	if (!c.sca_policy) return [];
-	return c.sca_policy_warnings.map((w) => (known.has(w) ? `wazuh_policy.warn_${w}` : 'wazuh_policy.warn_other'));
+	return c.sca_policy_warnings.map((w) =>
+		known.has(w) ? `wazuh_policy.warn_${w}` : 'wazuh_policy.warn_other'
+	);
 }
 
 /** Whether the agent's install, takeover and upgrade wait for the connection's agents sync */

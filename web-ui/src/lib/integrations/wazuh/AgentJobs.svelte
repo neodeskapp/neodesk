@@ -92,8 +92,8 @@
 		{/if}
 		{#if allowed && actions(s).some((action) => needsAgentsSync(s, action))}
 			<p class="note">
-				{t('wazuh_rollout.needs_agents_sync')}{#if can('server.config')}
-					<a href={syncHref(s)}>{t('wazuh_rollout.agents_sync_link')}</a>{/if}
+				{t('wazuh_rollout.needs_agents_sync')}
+				{#if can('server.config')}<a href={syncHref(s)}>{t('wazuh_rollout.agents_sync_link')}</a>{/if}
 			</p>
 		{/if}
 		{#if allowed && actions(s).length}
