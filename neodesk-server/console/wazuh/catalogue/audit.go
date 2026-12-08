@@ -553,4 +553,8 @@ var auditRows = []def{
 	row(742, "device_response_dry_run", Response, 3, tNone, "Automatic response action recorded as a dry run"),
 	row(743, "device_response_capped", Response, 10, tChange, "Automatic action stopped by its cap"),
 	row(744, "response_fence_changed", Admin, 8, tConfig, "Automatic isolation switched on or off, or the caps of automatic actions changed"),
+	row(742, "device_response_dry_run", Response, 3, tNone, "Automatic response action recorded as a dry run"),
+	row(743, "device_response_capped", Response, 10, tChange, "Automatic isolation stopped by its cap"),
+	row(744, "response_fence_changed", Admin, 8, tConfig, "Automatic isolation switched on or off, or its caps changed"),
+	row(745, "wazuh_active_response_requested", Response, 8, tChange, "Wazuh active response run on a device's agent"),
 }

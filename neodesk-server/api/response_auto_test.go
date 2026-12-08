@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -593,5 +594,92 @@ func TestATokenRunsOnlyTheStepsItMayTake(t *testing.T) {
 	// The account's own session runs them
 	if st, out := callAs(t, d.srv, session, http.MethodPost, "/api/fleet/workflows/"+id+"/execute", `{"dry_run":false}`); st != http.StatusOK || issued() != 2 {
 		t.Fatalf("the saved workflow in alice's session: %d %s, %d issued", st, out, issued())
+	}
+}
+
+// A workflow's step "Wazuh active response": saved only by an account
+// that may isolate, run as that account through the console's Wazuh
+// service with its command and fields, recorded but not sent in a dry
+// run, refused once the account lost the permission, skipped for a
+// device without a linked agent.
+func TestWorkflowWazuhActiveResponseStep(t *testing.T) {
+	d := newResponseDevice(t)
+	mayIsolate(d.srv)
+	type call struct {
+		device, command string
+		fields          map[string]string
+	}
+	var calls []call
+	skip := false
+	d.srv.SetWazuhActiveResponse(func(_ context.Context, device, command string, fields map[string]string) (bool, error) {
+		if skip {
+			return true, errors.New("not_linked")
+		}
+		calls = append(calls, call{device, command, fields})
+		return false, nil
+	})
+	step := func(dry string) string {
+		return `[{"id":"t1","type":"trigger_event","config":{"min_severity":"info"}},
+			{"id":"s1","type":"action_wazuh_ar","label":"Drop","config":{"command":"firewall-drop","srcip":"192.0.2.7","dry_run":"` + dry + `"}}]`
+	}
+	conns := `[{"from":"t1","to":"s1"}]`
+	as := func(account string) Identity {
+		return Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: account}
+	}
+	if status, out := callAs(t, d.srv, as("bob"), http.MethodPost, "/api/fleet/workflows", `{"name":"W","nodes":`+step("false")+`,"connections":`+conns+`}`); status != http.StatusForbidden {
+		t.Fatalf("save by bob: %d %s", status, out)
+	}
+	status, out := callAs(t, d.srv, as("alice"), http.MethodPost, "/api/fleet/workflows", `{"name":"W","nodes":`+step("false")+`,"connections":`+conns+`}`)
+	if status != http.StatusCreated {
+		t.Fatalf("save by alice: %d %s", status, out)
+	}
+	audited := recordAudit(d.srv)
+	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e1", Severity: "critical", DeviceID: d.id}); err != nil {
+		t.Fatal(err)
+	}
+	if len(calls) != 1 || calls[0].device != d.id || calls[0].command != "firewall-drop" || calls[0].fields["srcip"] != "192.0.2.7" {
+		t.Fatalf("calls %+v", calls)
+	}
+	if e := audited.of("wazuh_active_response_requested"); len(e) != 1 || !strings.Contains(e[0].Details, "status=issued") || e[0].Actor != "alice" {
+		t.Fatalf("audit %+v", e)
+	}
+	// alice loses device.isolate: refused at the next run
+	d.srv.SetFleetPermission(func(_ context.Context, account, _, perm string) (bool, error) {
+		return account == "alice" && perm == auth.PermDeviceRespond, nil
+	})
+	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e2", Severity: "critical", DeviceID: d.id}); err != nil {
+		t.Fatal(err)
+	}
+	if len(calls) != 1 {
+		t.Fatal("ran without device.isolate")
+	}
+	mayIsolate(d.srv)
+	skip = true
+	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e3", Severity: "critical", DeviceID: d.id}); err != nil {
+		t.Fatal(err)
+	}
+	logged, _ := d.srv.db.Response().ListResponseAuto("", "", 10)
+	outcomes := []string{}
+	for _, e := range logged {
+		outcomes = append(outcomes, e.Outcome)
+	}
+	if strings.Join(outcomes, ",") != "skipped,refused,issued" {
+		t.Fatalf("outcomes %v", outcomes)
+	}
+	// A dry run calls nothing
+	skip = false
+	wf := &db.FleetWorkflow{Name: "Dry", Nodes: step("true"), Connections: conns, CreatedBy: "alice"}
+	if err := d.srv.db.Fleet().CreateFleetWorkflow(wf); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e4", Severity: "critical", DeviceID: d.id}); err != nil {
+		t.Fatal(err)
+	}
+	// (the first workflow is at its three runs per device and hour)
+	if len(calls) != 1 {
+		t.Fatalf("a dry run called the Wazuh service: %+v", calls)
+	}
+	if dry, _ := d.srv.db.Response().ListResponseAuto("", db.ResponseAutoDryRun, 10); len(dry) != 1 {
+		t.Fatalf("dry runs %+v", dry)
 	}
 }

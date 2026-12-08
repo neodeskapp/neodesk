@@ -1,0 +1,24 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [],
+   "total_affected_items": 0,
+   "total_failed_items": 1,
+   "failed_items": [
+    {
+     "error": {
+      "code": 1652,
+      "message": "The command used is not defined in the configuration.",
+      "remediation": "Please, visit the official documentation (https://documentation.wazuh.com/4.14/user-manual/capabilities/active-response/how-to-configure.html) to get more information"
+     },
+     "id": [
+      "001"
+     ]
+    }
+   ]
+  },
+  "message": "AR command was not sent to any agent",
+  "error": 1
+ }
+}

@@ -56,6 +56,15 @@ var v4Capabilities = []struct {
 		"Wazuh collects users, services and browser extensions from version 4.14 on."},
 }
 
+// v4CapabilityEnds are the capabilities a later version removed: from
+// that version on they are unavailable, with the reason.
+var v4CapabilityEnds = map[string]struct {
+	before Version
+	reason string
+}{
+	"active_response": {V(5, 0, 0), "Wazuh 5 removed the API of its active response."},
+}
+
 // restartNote is said next to the restart actions: they are broader than
 // what NeoDesk does with them.
 const restartNote = "Only from Wazuh 4.13, where reloading analysisd needs it: Wazuh has no narrower action. NeoDesk never restarts a manager."
@@ -390,6 +399,8 @@ func (c *v4) Capabilities(v Version) []Capability {
 		cp := Capability{ID: k.id, Name: k.name, Since: k.since.String(), Available: v.AtLeast(k.since)}
 		if !cp.Available {
 			cp.Reason = k.reason
+		} else if end, ok := v4CapabilityEnds[k.id]; ok && v.AtLeast(end.before) {
+			cp.Available, cp.Reason = false, end.reason
 		}
 		out = append(out, cp)
 	}

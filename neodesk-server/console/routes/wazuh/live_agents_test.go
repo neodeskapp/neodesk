@@ -172,6 +172,8 @@ func TestLiveAgents(t *testing.T) {
 		t.Errorf("without device.security_view: %d %s", got.Status, got.Body)
 	}
 
+	liveActiveResponse(t, w, labelled, version)
+
 	var cov core.Coverage
 	data(t, a.Do("GET", conn+"/coverage", ""), &cov)
 	if cov.Devices != 2 || cov.DevicesWithoutAgent != 1 || cov.Agents != 3 || cov.AgentsWithoutDevice != 1 || cov.Active != 2 ||

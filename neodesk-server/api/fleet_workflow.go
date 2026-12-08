@@ -27,7 +27,7 @@ var fleetStepTypes = map[string]string{
 	"action_script": "action", "action_install": "action", "action_restart": "action",
 	"action_file_deploy": "action", "action_message": "action",
 	"action_end_sessions": "action", "action_block_sessions": "action", "action_lock": "action",
-	"action_isolate": "action", "action_release": "action",
+	"action_isolate": "action", "action_release": "action", "action_wazuh_ar": "action",
 	"result_log": "result", "result_alert": "result", "result_chain": "result",
 	"transform_parse": "transform", "transform_filter": "transform", "transform_delay": "transform",
 }
@@ -900,6 +900,8 @@ var workflowResponseSteps = map[string]string{
 	"action_lock":           auth.PermDeviceRespond,
 	"action_isolate":        auth.PermDeviceIsolate,
 	"action_release":        auth.PermDeviceIsolate,
+	// Wazuh's stock commands drop traffic, cut routes or disable accounts
+	"action_wazuh_ar": auth.PermDeviceIsolate,
 }
 
 // refuseResponseSteps refuses a workflow whose response steps account

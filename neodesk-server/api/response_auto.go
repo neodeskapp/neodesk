@@ -159,6 +159,7 @@ type ResponseCapAlert struct {
 type autoRuntime struct {
 	fence    atomic.Pointer[func() ResponseFence]
 	capAlert atomic.Pointer[func(ResponseCapAlert)]
+	wazuhAR  atomic.Pointer[WazuhActiveResponse]
 }
 
 // SetResponseFence names who answers the fence (the console's setting);
@@ -456,4 +457,78 @@ func (s *Server) logAutoResponse(e *db.ResponseAutoEntry) {
 		s.responseAudit(ResponseAuditEvent{Actor: e.Account, DeviceID: e.DeviceID, Action: "device_response_requested",
 			Details: auditLine(text, fields...)})
 	}
+}
+
+// WazuhActiveResponse runs a stock command of Wazuh's active response on
+// the device's linked agent (the console's Wazuh service); an error says
+// why not. skipped is true when the device can't take it (no linked
+// agent, a manager without the API), not a failure.
+type WazuhActiveResponse func(ctx context.Context, deviceID, command string, fields map[string]string) (skipped bool, err error)
+
+// SetWazuhActiveResponse names who runs Wazuh's active response for the
+// workflows' step; nil for nobody, which skips the step.
+func (s *Server) SetWazuhActiveResponse(fn WazuhActiveResponse) {
+	if fn == nil {
+		s.auto.wazuhAR.Store(nil)
+		return
+	}
+	s.auto.wazuhAR.Store(&fn)
+}
+
+// RunAutoWazuhAR runs Wazuh's active response by a workflow: the account
+// needs device.isolate at every run, a dry run sends nothing, and every
+// outcome is logged and audited like the other automatic responses.
+func (s *Server) RunAutoWazuhAR(a AutoResponse, command string, fields map[string]string) AutoResult {
+	entry := &db.ResponseAutoEntry{DeviceID: a.DeviceID, Kind: "wazuh_ar:" + command, Source: a.Source, SourceName: a.SourceName,
+		Account: a.Account, Alert: a.Alert}
+	entry.OrgID, _ = s.db.GetDeviceOrgID(a.DeviceID)
+	finish := func(outcome, reason string) AutoResult {
+		entry.Outcome, entry.Reason = outcome, reason
+		if err := s.db.Response().AddResponseAuto(entry); err != nil {
+			log.Printf("[response] the log of automatic responses: %v", err)
+		}
+		fields := []string{"command=" + command, "status=" + outcome, "automatic=" + a.Source, "as=" + a.Account}
+		if a.Alert != "" {
+			fields = append(fields, "alert="+strconv.Quote(a.Alert))
+		}
+		if reason != "" {
+			fields = append(fields, "reason="+strconv.Quote(reason))
+		}
+		if outcome == db.ResponseAutoDryRun {
+			s.responseAudit(ResponseAuditEvent{Actor: a.Account, DeviceID: a.DeviceID, Action: "device_response_dry_run",
+				Details: auditLine("Wazuh active response "+command+" on "+a.DeviceID+" recorded as a dry run", fields...)})
+		} else {
+			s.responseAudit(ResponseAuditEvent{Actor: a.Account, DeviceID: a.DeviceID, Action: "wazuh_active_response_requested",
+				Details: auditLine("Wazuh active response "+command+" on "+a.DeviceID+" by a workflow: "+outcome, fields...)})
+		}
+		return AutoResult{Outcome: outcome, Reason: reason}
+	}
+	may, err := s.fleetAccountHolds(nil, a.Account, auth.PermDeviceIsolate)
+	if err != nil {
+		return finish(db.ResponseAutoRefused, "permission unknown: "+err.Error())
+	}
+	if !may {
+		return finish(db.ResponseAutoRefused, fmt.Sprintf("%s may not take this action (%s)", a.Account, auth.PermDeviceIsolate))
+	}
+	fn := s.auto.wazuhAR.Load()
+	if fn == nil {
+		return finish(db.ResponseAutoSkipped, "this server reads no Wazuh")
+	}
+	if a.DryRun {
+		return finish(db.ResponseAutoDryRun, "")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	skipped, err := (*fn)(ctx, a.DeviceID, command, fields)
+	switch {
+	case skipped:
+		reason := "the device can't run it"
+		if err != nil {
+			reason = err.Error()
+		}
+		return finish(db.ResponseAutoSkipped, reason)
+	case err != nil:
+		return finish(db.ResponseAutoRefused, err.Error())
+	}
+	return finish(db.ResponseAutoIssued, "")
 }

@@ -398,6 +398,8 @@ console-http	GET /api/devices/{id}/wazuh	console/routes/wazuh/agents.go	device
 console-http	GET /api/devices/{id}/wazuh/alerts	console/routes/wazuh/alerts.go	device
 console-http	GET /api/devices/{id}/wazuh/inventory/{kind}	console/routes/wazuh/state.go	device
 console-http	GET /api/devices/{id}/wazuh/sca/{policy}/checks	console/routes/wazuh/state.go	device
+console-http	GET /api/devices/{id}/wazuh/active-response	console/routes/wazuh/active_response.go	device
+console-http	POST /api/devices/{id}/wazuh/active-response	console/routes/wazuh/active_response.go	device
 console-http	GET /api/devices/{id}/wazuh/vulnerabilities	console/routes/wazuh/state.go	device
 console-http	GET /api/docker/containers	console/routes/system/routes.go	platform
 console-http	GET /api/enrollment/history	console/routes/registration/routes.go	history

@@ -1,0 +1,15 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [
+    "001"
+   ],
+   "total_affected_items": 1,
+   "total_failed_items": 0,
+   "failed_items": []
+  },
+  "message": "AR command was sent to all agents",
+  "error": 0
+ }
+}
