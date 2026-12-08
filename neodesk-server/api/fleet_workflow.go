@@ -676,7 +676,7 @@ func (s *Server) runWorkflowFor(r *http.Request, actor string, wf *db.FleetWorkf
 		name = "Workflow"
 	}
 	p.planGraph(name, g, onlyTrigger, 0)
-	if len(p.actions) == 0 && len(p.problems) == 0 {
+	if len(p.actions) == 0 && len(p.problems) == 0 && len(p.responses) == 0 {
 		p.say(0, "Nothing to run: no step after the trigger makes a task.")
 	}
 	var ids []int64

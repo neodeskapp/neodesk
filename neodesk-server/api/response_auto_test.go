@@ -287,7 +287,7 @@ func TestWorkflowIsolateStep(t *testing.T) {
 		t.Fatal(err)
 	}
 	runs, _ = d.srv.db.Fleet().ListFleetWorkflowRuns(saved.ID, 5)
-	if !strings.Contains(runs[0].Output, "Cut off: sent to 1 device ("+d.id+")") {
+	if !strings.Contains(runs[0].Output, "Cut off: sent to 1 device ("+d.id+")") || strings.Contains(runs[0].Output, "Nothing to run") {
 		t.Fatalf("run with the fence on: %s", runs[0].Output)
 	}
 	logged, _ := d.srv.db.Response().ListResponseAuto("workflow:"+strconv.FormatInt(saved.ID, 10), db.ResponseAutoIssued, 5)
