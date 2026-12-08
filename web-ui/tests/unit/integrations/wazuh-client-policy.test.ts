@@ -10,16 +10,16 @@ const goWarnings = [
 	...fs
 		.readFileSync(path.join(server, 'console/wazuh/sca_policy.go'), 'utf8')
 		.matchAll(/\tWarn\w+\s*=\s*"([a-z_]+)"/g)
-].map((m) => m[1]);
+].map((m) => m[1] ?? '');
 
 describe("the NeoDesk client's policy on the connection page", () => {
 	it('names every warning the server sends in words, only while the switch is on', () => {
 		expect(goWarnings.length).toBeGreaterThanOrEqual(6);
 		const keys = policyWarningKeys({ sca_policy: true, sca_policy_warnings: goWarnings });
 		for (const key of keys) {
-			const [group, name] = key.split('.');
+			const [group = '', name = ''] = key.split('.');
 			expect(key).not.toBe('wazuh_policy.warn_other');
-			expect(en[group][name], key).toBeTypeOf('string');
+			expect(en[group]?.[name], key).toBeTypeOf('string');
 		}
 		expect(policyWarningKeys({ sca_policy: false, sca_policy_warnings: goWarnings })).toEqual([]);
 		expect(policyWarningKeys({ sca_policy: true, sca_policy_warnings: ['something_new'] })).toEqual([
