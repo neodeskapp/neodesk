@@ -29,9 +29,9 @@ func wireCodes(t *testing.T) []string {
 				continue
 			}
 			for i, m := range code.FindAllStringSubmatch(line, -1) {
-				// The row's first code is its status; "code", "remove" and
-				// "manage" name the field and the actions in the text
-				if i == 0 || m[1] == "code" || m[1] == "remove" || m[1] == "manage" {
+				// The row's first code is its status; "code" and the
+				// actions name the field and the job in the text
+				if i == 0 || m[1] == "code" || m[1] == "ensure" || m[1] == "remove" || m[1] == "manage" || m[1] == "upgrade" {
 					continue
 				}
 				out = append(out, m[1])

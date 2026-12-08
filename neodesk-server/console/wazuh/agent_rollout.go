@@ -1394,7 +1394,7 @@ var resultCodes = map[string]bool{"invalid_job": true, "unsupported_action": tru
 	"download_failed": true, "download_too_large": true, "hash_mismatch": true, "install_failed": true, "config_failed": true,
 	"keys_failed": true, "service_failed": true, "not_connected": true, "version_unreadable": true, "agent_folder_unsafe": true,
 	"not_elevated": true, "unsupported_os": true, "file_changed": true, "block_changed": true, "rollback_failed": true, "unsupported_type": true, "support_agent_restricted": true, "interrupted": true,
-	"result_lost": true, "uninstall_failed": true, "agent_missing": true}
+	"result_lost": true, "uninstall_failed": true, "agent_missing": true, "busy": true}
 
 // RunAnswered takes a device's answer to its wazuh_agent run and the
 // run's end by a cancel or a timeout. status is the run's state after it

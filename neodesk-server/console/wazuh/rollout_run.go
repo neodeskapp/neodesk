@@ -95,8 +95,12 @@ var lifecycleCodes = map[string]bool{"left_scope": true, "device_deleted": true,
 	"device_rekeyed": true, "connection_deleted": true, "connection_off": true, "connection_changed": true}
 
 // backoffCounts reports whether an install that ended with code makes
-// the device wait before the next one.
-func backoffCounts(code string) bool { return !lifecycleCodes[code] && !unmanagedCodes[code] }
+// the device wait before the next one. busy is no failure: another job
+// held the device (on the device or still open here), and the next run
+// tries again (W93)
+func backoffCounts(code string) bool {
+	return !lifecycleCodes[code] && !unmanagedCodes[code] && code != "busy"
+}
 
 // failureCounts reports whether an install that ended with code is a
 // failure for the rollout's stop: not a lifecycle end, not an agent
@@ -629,8 +633,10 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 				PublicURL: s.publicURL(), policy: v.Action == ActionManage}, action)
 			if code := refusalCode(err); code != "" {
 				job.Code = code
-				v.Track.Attempts++
-				v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				if code != "busy" {
+					v.Track.Attempts++
+					v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				}
 				v.State, v.Reason = AgentFailed, code
 			} else {
 				v.State, v.Reason = AgentInstalling, reason
@@ -653,8 +659,10 @@ func (s *Service) planRollout(ctx context.Context, c *Connection, r *Rollout, dr
 			code := s.queueRolloutJob(ctx, c, r, v, &info, want, groups)
 			if code != "" {
 				job.Code = code
-				v.Track.Attempts++
-				v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				if code != "busy" {
+					v.Track.Attempts++
+					v.Track.NextTryMS = now + backoffAfter(v.Track.Attempts).Milliseconds()
+				}
 				v.Track.LastCode = code
 				// The failed job the install left is counted here: the next
 				// run's judgement doesn't count it a second time
