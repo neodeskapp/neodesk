@@ -89,6 +89,15 @@ func (h *handlers) arRefused(w http.ResponseWriter, r *http.Request, err error) 
 	if err == nil {
 		return false
 	}
+	var fe *core.ARFieldError
+	if errors.As(err, &fe) {
+		vars := kit.Vars("field", fe.Field)
+		if fe.Code == "protected_address" {
+			vars = kit.Vars("field", fe.Field, "whose", kit.T(r, "api_errors.wazuh_ar_whose_"+fe.Reason, nil))
+		}
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_ar_"+fe.Code, vars), fe.Code)
+		return true
+	}
 	var refusal *core.ARRefusal
 	if errors.As(err, &refusal) {
 		kit.FailCode(w, r, http.StatusConflict, refusal.Error(), refusal.State)

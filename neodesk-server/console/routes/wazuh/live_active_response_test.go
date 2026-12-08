@@ -59,6 +59,20 @@ func liveActiveResponse(t *testing.T, w *routetest.World, device string, version
 	if got := a.Do("POST", path, strings.Replace(run, `"confirm":true`, `"confirm":false`, 1)); got.Status != http.StatusBadRequest {
 		t.Errorf("without confirm: %d %s", got.Status, got.Body)
 	}
+	for bad, code := range map[string]string{"127.0.0.1": "invalid_address", "198.51.100.0/24": "invalid_address", "255.255.255.255": "invalid_address"} {
+		got := a.Do("POST", path, strings.Replace(run, addr, bad, 1))
+		if got.Status != http.StatusBadRequest || !strings.Contains(got.Body, `"code":"`+code+`"`) {
+			t.Errorf("Wazuh %s: address %s: %d %s", version, bad, got.Status, got.Body)
+		}
+	}
+	for _, c := range offer.Commands {
+		if c.Name == "firewall-drop" && (c.Executable != "firewall-drop" || !c.Lasting) {
+			t.Errorf("Wazuh %s: firewall-drop offered as %+v", version, c)
+		}
+		if c.Name == "restart-wazuh" && c.Lasting {
+			t.Errorf("Wazuh %s: restart-wazuh offered as lasting", version)
+		}
+	}
 	if got := a.Do("POST", path, run); got.Status != http.StatusAccepted {
 		t.Fatalf("Wazuh %s: run: %d %s", version, got.Status, got.Body)
 	}

@@ -111849,11 +111849,21 @@
             "kind"
            ]
           }
-         }
+         },
+               "executable": {
+                "type": "string",
+                "description": "The program the manager maps the command to, which the agent runs"
+               },
+               "lasting": {
+                "type": "boolean",
+                "description": "The command leaves a state (a firewall rule, a route, a disabled account) that stays until someone undoes it on the device: Wazuh doesn't end a command NeoDesk sends"
+               }
               },
               "required": [
                "name",
-               "fields"
+               "fields",
+               "executable",
+               "lasting"
               ]
              }
             }
@@ -111910,7 +111920,7 @@
    "post": {
     "operationId": "wazuhDeviceRunActiveResponse",
     "summary": "Run a Wazuh active response command on a device's agent",
-    "description": "Runs a stock command the manager offers on the device's linked agent, through the connection's API user (it needs active-response:command, which the connection's setup gives). Needs confirm: true, device.security_view and device.isolate: the commands drop traffic, cut routes or disable accounts. An address must not be loopback, unspecified, multicast, link-local or the Wazuh manager's own; an account not root. Writes wazuh_active_response_requested.",
+    "description": "Runs a stock command the manager offers on the device's linked agent, through the connection's API user (it needs active-response:command, which the connection's setup gives). Needs confirm: true, device.security_view and device.isolate: the commands drop traffic, cut routes or disable accounts. An address must be a single one, not loopback, unspecified, multicast, link-local or broadcast, and none the device needs: the NeoDesk server's own addresses, its API, signal and relay hosts, the relay nodes, the hosts of every Wazuh connection, and the device's own addresses (its public one and those of its network interfaces in the inventory); an account not root. Refusals carry the code invalid_address, protected_address, invalid_user, unknown_command or unknown_field. Wazuh doesn't end a lasting command NeoDesk sends: it stays until someone undoes it on the device. Writes wazuh_active_response_requested.",
     "tags": [
      "wazuh"
     ],

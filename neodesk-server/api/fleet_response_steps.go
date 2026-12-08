@@ -51,8 +51,14 @@ func responseStepProblem(n *wfNode) string {
 	default:
 		return "dry run is true or false"
 	}
-	if n.Type == "action_wazuh_ar" && !wazuhARCommand.MatchString(n.Config["command"]) {
-		return "choose the command Wazuh runs"
+	if n.Type == "action_wazuh_ar" {
+		cmd := n.Config["command"]
+		if !wazuhARCommand.MatchString(cmd) {
+			return "choose the command Wazuh runs"
+		}
+		if !wazuhAROneShot[cmd] {
+			return "Wazuh doesn't end " + cmd + " when NeoDesk sends it: a workflow runs only commands that leave nothing to end (restart-wazuh)"
+		}
 	}
 	if v := n.Config["until_hours"]; v != "" {
 		if n.Type != "action_isolate" && n.Type != "action_block_sessions" {

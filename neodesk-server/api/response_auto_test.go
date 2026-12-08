@@ -597,17 +597,18 @@ func TestATokenRunsOnlyTheStepsItMayTake(t *testing.T) {
 	}
 }
 
-// A workflow's step "Wazuh active response": saved only by an account
-// that may isolate, run as that account through the console's Wazuh
-// service with its command and fields, recorded but not sent in a dry
-// run, refused once the account lost the permission, skipped for a
-// device without a linked agent.
+// A workflow's step "Wazuh active response" goes through the gate of
+// automatic isolation: saved only by an account that may isolate and only
+// with a command that leaves nothing to end (Wazuh doesn't end what
+// NeoDesk sends), run only while automatic isolation is on, counted with
+// the isolations under the fence's caps, never on a protected host,
+// refused once the account lost the permission, skipped for a device
+// without a linked agent; a dry run calls nothing, also with the fence off.
 func TestWorkflowWazuhActiveResponseStep(t *testing.T) {
 	d := newResponseDevice(t)
 	mayIsolate(d.srv)
 	type call struct {
 		device, command string
-		fields          map[string]string
 	}
 	var calls []call
 	skip := false
@@ -615,71 +616,108 @@ func TestWorkflowWazuhActiveResponseStep(t *testing.T) {
 		if skip {
 			return true, errors.New("not_linked")
 		}
-		calls = append(calls, call{device, command, fields})
+		calls = append(calls, call{device, command})
 		return false, nil
 	})
-	step := func(dry string) string {
-		return `[{"id":"t1","type":"trigger_event","config":{"min_severity":"info"}},
-			{"id":"s1","type":"action_wazuh_ar","label":"Drop","config":{"command":"firewall-drop","srcip":"192.0.2.7","dry_run":"` + dry + `"}}]`
+	step := func(command, dry string) string {
+		return `[{"id":"t1","type":"trigger_event","config":{"min_severity":"info","per_hour":"20"}},
+			{"id":"s1","type":"action_wazuh_ar","label":"Restart","config":{"command":"` + command + `","srcip":"192.0.2.7","dry_run":"` + dry + `"}}]`
 	}
 	conns := `[{"from":"t1","to":"s1"}]`
 	as := func(account string) Identity {
 		return Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: account}
 	}
-	if status, out := callAs(t, d.srv, as("bob"), http.MethodPost, "/api/fleet/workflows", `{"name":"W","nodes":`+step("false")+`,"connections":`+conns+`}`); status != http.StatusForbidden {
+	save := func(account, nodes string) (int, string) {
+		return callAs(t, d.srv, as(account), http.MethodPost, "/api/fleet/workflows", `{"name":"W","nodes":`+nodes+`,"connections":`+conns+`}`)
+	}
+	if status, out := save("bob", step("restart-wazuh", "false")); status != http.StatusForbidden {
 		t.Fatalf("save by bob: %d %s", status, out)
 	}
-	status, out := callAs(t, d.srv, as("alice"), http.MethodPost, "/api/fleet/workflows", `{"name":"W","nodes":`+step("false")+`,"connections":`+conns+`}`)
+	if status, out := save("alice", step("firewall-drop", "false")); status != http.StatusBadRequest || !strings.Contains(out, "Wazuh doesn't end firewall-drop") {
+		t.Fatalf("a command that doesn't end: %d %s", status, out)
+	}
+	status, out := save("alice", step("restart-wazuh", "false"))
 	if status != http.StatusCreated {
 		t.Fatalf("save by alice: %d %s", status, out)
 	}
-	audited := recordAudit(d.srv)
-	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e1", Severity: "critical", DeviceID: d.id}); err != nil {
-		t.Fatal(err)
+	event := 0
+	run := func() {
+		t.Helper()
+		event++
+		if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e" + strconv.Itoa(event), Severity: "critical", DeviceID: d.id}); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if len(calls) != 1 || calls[0].device != d.id || calls[0].command != "firewall-drop" || calls[0].fields["srcip"] != "192.0.2.7" {
-		t.Fatalf("calls %+v", calls)
+	last := func() *db.ResponseAutoEntry {
+		t.Helper()
+		logged, _ := d.srv.db.Response().ListResponseAuto("", "", 1)
+		if len(logged) != 1 {
+			t.Fatal("nothing logged")
+		}
+		return logged[0]
+	}
+	// Automatic isolation is off
+	run()
+	if e := last(); len(calls) != 0 || e.Outcome != db.ResponseAutoRefused || !strings.Contains(e.Reason, "switched off") {
+		t.Fatalf("with the fence off: %+v, calls %+v", e, calls)
+	}
+	fenceOn(d.srv, 10, 2)
+	audited := recordAudit(d.srv)
+	run()
+	if len(calls) != 1 || calls[0].device != d.id || calls[0].command != "restart-wazuh" || last().Outcome != db.ResponseAutoIssued {
+		t.Fatalf("calls %+v, last %+v", calls, last())
 	}
 	if e := audited.of("wazuh_active_response_requested"); len(e) != 1 || !strings.Contains(e[0].Details, "status=issued") || e[0].Actor != "alice" {
 		t.Fatalf("audit %+v", e)
 	}
+	// An isolation of the same workflow counts under the same caps
+	if err := d.srv.db.Response().AddResponseAuto(&db.ResponseAutoEntry{DeviceID: "OTHER", Kind: db.ResponseIsolate,
+		Source: last().Source, Outcome: db.ResponseAutoIssued}); err != nil {
+		t.Fatal(err)
+	}
+	run()
+	if e := last(); len(calls) != 1 || e.Outcome != db.ResponseAutoCapped {
+		t.Fatalf("over the cap: %+v, calls %+v", e, calls)
+	}
+	fenceOn(d.srv, 10, 5)
 	// alice loses device.isolate: refused at the next run
 	d.srv.SetFleetPermission(func(_ context.Context, account, _, perm string) (bool, error) {
 		return account == "alice" && perm == auth.PermDeviceRespond, nil
 	})
-	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e2", Severity: "critical", DeviceID: d.id}); err != nil {
-		t.Fatal(err)
-	}
-	if len(calls) != 1 {
-		t.Fatal("ran without device.isolate")
+	run()
+	if e := last(); len(calls) != 1 || e.Outcome != db.ResponseAutoRefused {
+		t.Fatalf("without device.isolate: %+v", e)
 	}
 	mayIsolate(d.srv)
 	skip = true
-	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e3", Severity: "critical", DeviceID: d.id}); err != nil {
+	run()
+	if e := last(); e.Outcome != db.ResponseAutoSkipped {
+		t.Fatalf("no linked agent: %+v", e)
+	}
+	skip = false
+	// Never on a protected host
+	peer, _ := d.srv.db.GetPeer(d.id)
+	peer.Hostname = "wazuh-01"
+	if err := d.srv.db.UpsertPeer(peer); err != nil {
 		t.Fatal(err)
 	}
-	logged, _ := d.srv.db.Response().ListResponseAuto("", "", 10)
-	outcomes := []string{}
-	for _, e := range logged {
-		outcomes = append(outcomes, e.Outcome)
+	d.srv.SetResponseGuard(fakeGuard{"wazuh-01.example.com": "wazuh_manager"})
+	run()
+	if e := last(); len(calls) != 1 || e.Outcome != db.ResponseAutoRefused || !strings.Contains(e.Reason, "protected host: wazuh_manager") {
+		t.Fatalf("a protected host: %+v", e)
 	}
-	if strings.Join(outcomes, ",") != "skipped,refused,issued" {
-		t.Fatalf("outcomes %v", outcomes)
-	}
-	// A dry run calls nothing
-	skip = false
-	wf := &db.FleetWorkflow{Name: "Dry", Nodes: step("true"), Connections: conns, CreatedBy: "alice"}
+	d.srv.SetResponseGuard(nil)
+	// A dry run calls nothing, also with the fence off
+	d.srv.SetResponseFence(nil)
+	wf := &db.FleetWorkflow{Name: "Dry", Nodes: step("restart-wazuh", "true"), Connections: conns, CreatedBy: "alice"}
 	if err := d.srv.db.Fleet().CreateFleetWorkflow(wf); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.srv.StartEventWorkflows(WorkflowEvent{ID: "e4", Severity: "critical", DeviceID: d.id}); err != nil {
-		t.Fatal(err)
-	}
-	// (the first workflow is at its three runs per device and hour)
+	run()
 	if len(calls) != 1 {
 		t.Fatalf("a dry run called the Wazuh service: %+v", calls)
 	}
-	if dry, _ := d.srv.db.Response().ListResponseAuto("", db.ResponseAutoDryRun, 10); len(dry) != 1 {
+	if dry, _ := d.srv.db.Response().ListResponseAuto("workflow:"+strconv.FormatInt(wf.ID, 10), db.ResponseAutoDryRun, 10); len(dry) != 1 {
 		t.Fatalf("dry runs %+v", dry)
 	}
 }

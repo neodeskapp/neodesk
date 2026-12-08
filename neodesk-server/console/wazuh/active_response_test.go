@@ -1,26 +1,71 @@
 package wazuh
 
-import "testing"
+import (
+	"context"
+	"errors"
+	"testing"
 
-// A command's field: an address a firewall rule may name and that isn't
-// the manager's, an account other than root.
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+)
+
+// A command's field: a single address a firewall rule may name and none
+// the device needs, an account other than root.
 func TestActiveResponseFieldsAreChecked(t *testing.T) {
-	c := &Connection{APIURL: "https://10.213.0.10:55000"}
 	addr, user := ARField{Name: "srcip", Kind: "address"}, ARField{Name: "dstuser", Kind: "user"}
-	for _, bad := range []string{"", "127.0.0.1", "::1", "0.0.0.0", "224.0.0.1", "169.254.1.1", "10.213.0.10", "example.com", "192.0.2.1; rm"} {
-		if _, err := checkARField(t.Context(), c, addr, bad); err == nil {
-			t.Errorf("address %q was taken", bad)
+	protected := map[string]string{"10.213.0.10": "wazuh_manager", "203.0.113.5": "neodesk_server", "198.51.100.9": "device_address"}
+	for _, bad := range []string{"", "127.0.0.1", "::1", "0.0.0.0", "224.0.0.1", "169.254.1.1", "255.255.255.255", "198.51.100.0/24",
+		"example.com", "192.0.2.1; rm"} {
+		var fe *ARFieldError
+		if _, err := checkARField(addr, bad, protected); !errors.As(err, &fe) || fe.Code != "invalid_address" {
+			t.Errorf("address %q: %v", bad, err)
 		}
 	}
-	if got, err := checkARField(t.Context(), c, addr, "198.51.100.7"); err != nil || got != "198.51.100.7" {
+	for ip, why := range protected {
+		var fe *ARFieldError
+		if _, err := checkARField(addr, ip, protected); !errors.As(err, &fe) || fe.Code != "protected_address" || fe.Reason != why {
+			t.Errorf("protected %s: %v", ip, err)
+		}
+	}
+	if got, err := checkARField(addr, "198.51.100.7", protected); err != nil || got != "198.51.100.7" {
 		t.Errorf("a plain address: %q %v", got, err)
 	}
 	for _, bad := range []string{"", "root", "a/b", "-rf", "x;y"} {
-		if _, err := checkARField(t.Context(), c, user, bad); err == nil {
+		if _, err := checkARField(user, bad, protected); err == nil {
 			t.Errorf("account %q was taken", bad)
 		}
 	}
-	if _, err := checkARField(t.Context(), c, user, "jdoe"); err != nil {
+	if _, err := checkARField(user, "jdoe", protected); err != nil {
 		t.Errorf("jdoe: %v", err)
+	}
+}
+
+// The protected addresses of a device: the API server's (its own, its
+// endpoints, the relay nodes, the device's public address), the hosts of
+// every Wazuh connection, and the device's interface addresses in its
+// inventory.
+func TestActiveResponseProtectsTheDevicesNeeds(t *testing.T) {
+	db := storetest.Migrated(t)
+	s := New(Options{DB: db})
+	ctx := context.Background()
+	if _, err := db.Exec(ctx, `INSERT INTO device_inventory (device_id, hardware) VALUES (?, ?)`,
+		"D1", `{"network_interfaces":[{"name":"eth0","ip_addresses":["192.168.7.20","fe80::1","10.1.2.3/24"]}]}`); err != nil {
+		t.Fatal(err)
+	}
+	s.SetARProtected(func(device string) map[string]string {
+		if device != "D1" {
+			t.Errorf("asked for %s", device)
+		}
+		return map[string]string{"203.0.113.5": "neodesk_server", "relay.invalid": "relay_host", "198.51.100.9": "device_address"}
+	})
+	got := s.protectedAddresses(ctx, "D1")
+	for ip, why := range map[string]string{"203.0.113.5": "neodesk_server", "198.51.100.9": "device_address", "192.168.7.20": "device_address",
+		"10.1.2.3": "device_address"} {
+		if got[ip] != why {
+			t.Errorf("%s: %q, want %q (all: %v)", ip, got[ip], why, got)
+		}
+	}
+	s.SetARProtected(nil)
+	if got := s.protectedAddresses(ctx, "D1"); got["203.0.113.5"] != "" || got["192.168.7.20"] != "device_address" {
+		t.Errorf("without the API server: %v", got)
 	}
 }

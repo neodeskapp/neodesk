@@ -211,6 +211,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetWazuhAgentJobs(wazuhAgentJobs{w: w})
 		// No device on a Wazuh manager's host is isolated by mistake
 		apiSrv.SetResponseGuard(wazuhResponseGuard{w: w})
+		// Wazuh's active response never takes an address the device needs
+		// to reach the server, its relays or itself
+		w.SetARProtected(apiSrv.ProtectedAddresses)
 		// A workflow's step runs Wazuh's active response on the device's
 		// linked agent
 		apiSrv.SetWazuhActiveResponse(func(ctx context.Context, device, command string, fields map[string]string) (bool, error) {
@@ -233,6 +236,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetWazuhAgentJobs(nil)
 		apiSrv.SetResponseGuard(nil)
 		apiSrv.SetWazuhActiveResponse(nil)
+		if w := srv.Deps().Wazuh; w != nil {
+			w.SetARProtected(nil)
+		}
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
