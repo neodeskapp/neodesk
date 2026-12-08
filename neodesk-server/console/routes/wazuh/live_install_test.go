@@ -303,4 +303,5 @@ func TestLiveAgentInstall(t *testing.T) {
 	t.Run("upgrade", lv.upgrade)
 	t.Run("remove", lv.remove)
 	t.Run("adopt", lv.adopt)
+	t.Run("policy", lv.policy)
 }
