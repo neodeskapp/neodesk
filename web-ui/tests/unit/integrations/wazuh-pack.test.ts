@@ -35,6 +35,7 @@ function status(
 					to_restore: [],
 					needs_setup: false,
 					left_out: [],
+					list_warnings: [],
 					error: ''
 				}
 			: null,
