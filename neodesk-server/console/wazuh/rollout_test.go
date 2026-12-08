@@ -993,7 +993,7 @@ func TestEveryJobCodeHasItsWords(t *testing.T) {
 	if err := json.Unmarshal(raw, &en); err != nil {
 		t.Fatal(err)
 	}
-	codes := []string{"failed", "timeout", "cancelled", "not_picked_up", "not_confirmed", "wazuh_failed", "queue_failed",
+	codes := []string{"failed", "timeout", codeWazuhUnreadable, "cancelled", "not_picked_up", "not_confirmed", "wazuh_failed", "queue_failed",
 		"version_above_manager", "agent_name_taken", "invalid_manager_address", "busy", "client_cant_install", "fleet_restricted", "other"}
 	for _, m := range []map[string]bool{resultCodes, lifecycleCodes, unmanagedCodes} {
 		for code := range m {

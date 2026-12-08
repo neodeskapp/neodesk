@@ -2639,7 +2639,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: uitrol van de agent hervat",
     "action_wazuh_rollout_stopped": "Wazuh: uitrol van de agent gestopt na mislukte installaties",
     "action_wazuh_agent_upgrade_requested": "Wazuh: upgrade van de agent aangevraagd",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: upgrade van de agent beëindigd"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: upgrade van de agent beëindigd",
+    "action_wazuh_agent_remove_requested": "Wazuh: verwijderen van de agent van een apparaat aangevraagd",
+    "action_wazuh_agent_remove_finished": "Wazuh: verwijderen van de agent van een apparaat beëindigd",
+    "action_wazuh_agent_manage_requested": "Wazuh: beheer van een agent op een apparaat door NeoDesk aangevraagd",
+    "action_wazuh_agent_manage_finished": "Wazuh: overname van een agent op een apparaat door NeoDesk beëindigd"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11880,10 @@
     "wazuh_agent_not_managed_here": "Dit apparaat heeft via deze verbinding geen Wazuh-agent die NeoDesk beheert.",
     "wazuh_agent_not_connected": "De Wazuh-agent is niet verbonden. Wazuh upgradet alleen verbonden agents.",
     "wazuh_agent_up_to_date": "De Wazuh-agent heeft al de versie die de uitrol wil, of die van de manager.",
-    "wazuh_agent_upgrade_busy": "Wazuh is deze agent nog aan het upgraden."
+    "wazuh_agent_upgrade_busy": "Wazuh is deze agent nog aan het upgraden.",
+    "wazuh_agent_managed_already": "NeoDesk beheert deze Wazuh-agent al.",
+    "wazuh_agent_none_linked": "Er is geen Wazuh-agent van deze verbinding aan het apparaat gekoppeld. Koppel eerst de agent.",
+    "wazuh_agent_not_reported": "Het apparaat meldt de gekoppelde Wazuh-agent niet als geïnstalleerd. Wacht op de volgende melding en probeer het dan opnieuw."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12704,6 +12711,9 @@
     "code_account_disabled": "Het account waaronder de uitrol draait, is uitgeschakeld.",
     "code_account_no_fleet": "Het account waaronder de uitrol draait, mag geen apparaten meer beheren.",
     "code_other": "Er ging iets anders mis.",
-    "alert_message_account": "De uitrol van de Wazuh-agent van {connection} is gestopt: {reason} Hervat hem op de pagina van de verbinding met een account dat apparaten mag beheren."
+    "alert_message_account": "De uitrol van de Wazuh-agent van {connection} is gestopt: {reason} Hervat hem op de pagina van de verbinding met een account dat apparaten mag beheren.",
+    "code_uninstall_failed": "Het verwijderen van de agent is op het apparaat mislukt.",
+    "code_agent_missing": "Het apparaat heeft geen agent of geen agentsleutel om over te nemen.",
+    "code_wazuh_unreadable": "Wazuh kon niet worden gelezen om de sleutel van de agent te controleren. NeoDesk probeert het opnieuw."
   }
 }

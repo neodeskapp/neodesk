@@ -1200,7 +1200,7 @@ func (pg *PostgresDB) DeletePeer(id string) error {
 	if err := pgEndDeviceTokens(pg.ctx, tx, id); err != nil {
 		return err
 	}
-	if err := pgWazuh(pg.ctx, tx, wazuhDeviceDeleted, id); err != nil {
+	if err := pgWazuh(pg.ctx, tx, wazuhDeviceDeleted, id, time.Now().Add(-wazuhReportFresh)); err != nil {
 		return err
 	}
 	return tx.Commit(pg.ctx)
@@ -1224,7 +1224,7 @@ func (pg *PostgresDB) HardDeletePeer(id string) error {
 	if err := pgEndDeviceTokens(pg.ctx, tx, id); err != nil {
 		return err
 	}
-	if err := pgWazuh(pg.ctx, tx, wazuhDeviceDeleted, id); err != nil {
+	if err := pgWazuh(pg.ctx, tx, wazuhDeviceDeleted, id, time.Now().Add(-wazuhReportFresh)); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(pg.ctx,

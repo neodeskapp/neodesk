@@ -2639,7 +2639,11 @@
     "action_wazuh_rollout_resumed": "Wazuh：代理部署已恢复",
     "action_wazuh_rollout_stopped": "Wazuh：安装失败后代理部署已停止",
     "action_wazuh_agent_upgrade_requested": "Wazuh：已请求升级代理",
-    "action_wazuh_agent_upgrade_finished": "Wazuh：代理升级已结束"
+    "action_wazuh_agent_upgrade_finished": "Wazuh：代理升级已结束",
+    "action_wazuh_agent_remove_requested": "Wazuh：已请求从设备移除代理",
+    "action_wazuh_agent_remove_finished": "Wazuh：从设备移除代理已结束",
+    "action_wazuh_agent_manage_requested": "Wazuh：已请求由 NeoDesk 管理设备上的代理",
+    "action_wazuh_agent_manage_finished": "Wazuh：NeoDesk 接管设备上的代理已结束"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11880,10 @@
     "wazuh_agent_not_managed_here": "此设备在这个连接上没有由 NeoDesk 管理的 Wazuh 代理。",
     "wazuh_agent_not_connected": "Wazuh 代理未连接。Wazuh 只升级已连接的代理。",
     "wazuh_agent_up_to_date": "Wazuh 代理已是部署指定的版本或管理器的版本。",
-    "wazuh_agent_upgrade_busy": "Wazuh 仍在升级此代理。"
+    "wazuh_agent_upgrade_busy": "Wazuh 仍在升级此代理。",
+    "wazuh_agent_managed_already": "NeoDesk 已在管理此 Wazuh 代理。",
+    "wazuh_agent_none_linked": "此连接没有任何 Wazuh 代理关联到该设备。请先关联代理。",
+    "wazuh_agent_not_reported": "设备未报告已关联的 Wazuh 代理已安装。请等待下一次报告后再试。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12704,6 +12711,9 @@
     "code_account_disabled": "运行部署所用的账户已停用。",
     "code_account_no_fleet": "运行部署所用的账户已不能再管理设备。",
     "code_other": "发生了其他错误。",
-    "alert_message_account": "{connection} 的 Wazuh 代理部署已停止：{reason} 请使用可以管理设备的账户在连接页面上恢复部署。"
+    "alert_message_account": "{connection} 的 Wazuh 代理部署已停止：{reason} 请使用可以管理设备的账户在连接页面上恢复部署。",
+    "code_uninstall_failed": "在设备上卸载代理失败。",
+    "code_agent_missing": "设备上没有可接管的代理或代理密钥。",
+    "code_wazuh_unreadable": "无法读取 Wazuh 以检查代理的密钥。NeoDesk 会重试。"
   }
 }

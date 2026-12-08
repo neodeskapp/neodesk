@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: peluncuran agen dilanjutkan",
     "action_wazuh_rollout_stopped": "Wazuh: peluncuran agen berhenti setelah pemasangan gagal",
     "action_wazuh_agent_upgrade_requested": "Wazuh: peningkatan versi agen diminta",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: peningkatan versi agen selesai"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: peningkatan versi agen selesai",
+    "action_wazuh_agent_remove_requested": "Wazuh: penghapusan agen dari perangkat diminta",
+    "action_wazuh_agent_remove_finished": "Wazuh: penghapusan agen dari perangkat selesai",
+    "action_wazuh_agent_manage_requested": "Wazuh: NeoDesk diminta mengelola agen di perangkat",
+    "action_wazuh_agent_manage_finished": "Wazuh: pengambilalihan agen di perangkat oleh NeoDesk selesai"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "Perangkat ini tidak memiliki agen Wazuh yang dikelola NeoDesk pada koneksi ini.",
     "wazuh_agent_not_connected": "Agen Wazuh tidak terhubung. Wazuh hanya meningkatkan versi agen yang terhubung.",
     "wazuh_agent_up_to_date": "Agen Wazuh sudah memiliki versi yang diinginkan peluncuran, atau versi manajer.",
-    "wazuh_agent_upgrade_busy": "Wazuh masih meningkatkan versi agen ini."
+    "wazuh_agent_upgrade_busy": "Wazuh masih meningkatkan versi agen ini.",
+    "wazuh_agent_managed_already": "NeoDesk sudah mengelola agen Wazuh ini.",
+    "wazuh_agent_none_linked": "Tidak ada agen Wazuh dari koneksi ini yang ditautkan ke perangkat. Tautkan agen terlebih dahulu.",
+    "wazuh_agent_not_reported": "Perangkat tidak melaporkan agen Wazuh yang ditautkan sebagai terpasang. Tunggu laporan berikutnya, lalu coba lagi."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12710,6 +12717,9 @@
     "code_account_disabled": "Akun yang menjalankan peluncuran dinonaktifkan.",
     "code_account_no_fleet": "Akun yang menjalankan peluncuran tidak lagi boleh mengelola perangkat.",
     "code_other": "Terjadi kesalahan lain.",
-    "alert_message_account": "Peluncuran agen Wazuh untuk {connection} berhenti: {reason} Lanjutkan di halaman koneksi dengan akun yang boleh mengelola perangkat."
+    "alert_message_account": "Peluncuran agen Wazuh untuk {connection} berhenti: {reason} Lanjutkan di halaman koneksi dengan akun yang boleh mengelola perangkat.",
+    "code_uninstall_failed": "Pencopotan agen gagal di perangkat.",
+    "code_agent_missing": "Perangkat tidak memiliki agen atau kunci agen untuk diambil alih.",
+    "code_wazuh_unreadable": "Wazuh tidak dapat dibaca untuk memeriksa kunci agen. NeoDesk mencoba lagi."
   }
 }

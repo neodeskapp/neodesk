@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: utrullning av agent återupptagen",
     "action_wazuh_rollout_stopped": "Wazuh: utrullning av agent stoppad efter misslyckade installationer",
     "action_wazuh_agent_upgrade_requested": "Wazuh: uppgradering av agent begärd",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: uppgradering av agent avslutad"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: uppgradering av agent avslutad",
+    "action_wazuh_agent_remove_requested": "Wazuh: borttagning av agent från en enhet begärd",
+    "action_wazuh_agent_remove_finished": "Wazuh: borttagning av agent från en enhet avslutad",
+    "action_wazuh_agent_manage_requested": "Wazuh: NeoDesk ombedd att hantera en agent på en enhet",
+    "action_wazuh_agent_manage_finished": "Wazuh: NeoDesks övertagande av en agent på en enhet avslutat"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "Den här enheten har ingen Wazuh-agent som NeoDesk hanterar på den här anslutningen.",
     "wazuh_agent_not_connected": "Wazuh-agenten är inte ansluten. Wazuh uppgraderar bara anslutna agenter.",
     "wazuh_agent_up_to_date": "Wazuh-agenten har redan den version som utrullningen vill ha, eller managerns.",
-    "wazuh_agent_upgrade_busy": "Wazuh uppgraderar fortfarande den här agenten."
+    "wazuh_agent_upgrade_busy": "Wazuh uppgraderar fortfarande den här agenten.",
+    "wazuh_agent_managed_already": "NeoDesk hanterar redan den här Wazuh-agenten.",
+    "wazuh_agent_none_linked": "Ingen Wazuh-agent från den här anslutningen är kopplad till enheten. Koppla agenten först.",
+    "wazuh_agent_not_reported": "Enheten rapporterar inte den kopplade Wazuh-agenten som installerad. Vänta på nästa rapport och försök sedan igen."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12710,6 +12717,9 @@
     "code_account_disabled": "Kontot som utrullningen körs som är inaktiverat.",
     "code_account_no_fleet": "Kontot som utrullningen körs som får inte längre hantera enheter.",
     "code_other": "Något annat gick fel.",
-    "alert_message_account": "Utrullningen av Wazuh-agenten för {connection} har stoppats: {reason} Återuppta den på anslutningens sida med ett konto som får hantera enheter."
+    "alert_message_account": "Utrullningen av Wazuh-agenten för {connection} har stoppats: {reason} Återuppta den på anslutningens sida med ett konto som får hantera enheter.",
+    "code_uninstall_failed": "Avinstallationen av agenten misslyckades på enheten.",
+    "code_agent_missing": "Enheten har ingen agent eller ingen agentnyckel att ta över.",
+    "code_wazuh_unreadable": "Wazuh kunde inte läsas för att kontrollera agentens nyckel. NeoDesk försöker igen."
   }
 }

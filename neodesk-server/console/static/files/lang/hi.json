@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: एजेंट रोलआउट फिर से शुरू किया गया",
     "action_wazuh_rollout_stopped": "Wazuh: विफल इंस्टॉलेशन के बाद एजेंट रोलआउट रुका",
     "action_wazuh_agent_upgrade_requested": "Wazuh: एजेंट अपग्रेड का अनुरोध किया गया",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: एजेंट अपग्रेड समाप्त हुआ"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: एजेंट अपग्रेड समाप्त हुआ",
+    "action_wazuh_agent_remove_requested": "Wazuh: डिवाइस से एजेंट हटाने का अनुरोध किया गया",
+    "action_wazuh_agent_remove_finished": "Wazuh: डिवाइस से एजेंट हटाना समाप्त हुआ",
+    "action_wazuh_agent_manage_requested": "Wazuh: NeoDesk से डिवाइस पर एजेंट प्रबंधित करने का अनुरोध किया गया",
+    "action_wazuh_agent_manage_finished": "Wazuh: NeoDesk द्वारा डिवाइस पर एजेंट संभालना समाप्त हुआ"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "इस कनेक्शन पर इस डिवाइस में ऐसा कोई Wazuh एजेंट नहीं है जिसे NeoDesk प्रबंधित करता हो।",
     "wazuh_agent_not_connected": "Wazuh एजेंट कनेक्टेड नहीं है। Wazuh केवल कनेक्टेड एजेंट अपग्रेड करता है।",
     "wazuh_agent_up_to_date": "Wazuh एजेंट के पास पहले से वह संस्करण है जो रोलआउट चाहता है, या मैनेजर का संस्करण।",
-    "wazuh_agent_upgrade_busy": "Wazuh अभी भी इस एजेंट को अपग्रेड कर रहा है।"
+    "wazuh_agent_upgrade_busy": "Wazuh अभी भी इस एजेंट को अपग्रेड कर रहा है।",
+    "wazuh_agent_managed_already": "NeoDesk पहले से इस Wazuh एजेंट को प्रबंधित करता है।",
+    "wazuh_agent_none_linked": "इस कनेक्शन का कोई Wazuh एजेंट डिवाइस से लिंक नहीं है। पहले एजेंट लिंक करें।",
+    "wazuh_agent_not_reported": "डिवाइस लिंक किए गए Wazuh एजेंट को इंस्टॉल के रूप में रिपोर्ट नहीं करता। उसकी अगली रिपोर्ट का इंतज़ार करें, फिर दोबारा कोशिश करें।"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12710,6 +12717,9 @@
     "code_account_disabled": "जिस खाते से रोलआउट चलता है, वह अक्षम है।",
     "code_account_no_fleet": "जिस खाते से रोलआउट चलता है, वह अब डिवाइस प्रबंधित नहीं कर सकता।",
     "code_other": "कुछ और गलत हो गया।",
-    "alert_message_account": "{connection} का Wazuh एजेंट रोलआउट रुक गया: {reason} कनेक्शन के पेज पर ऐसे खाते से इसे फिर से शुरू करें जो डिवाइस प्रबंधित कर सकता है।"
+    "alert_message_account": "{connection} का Wazuh एजेंट रोलआउट रुक गया: {reason} कनेक्शन के पेज पर ऐसे खाते से इसे फिर से शुरू करें जो डिवाइस प्रबंधित कर सकता है।",
+    "code_uninstall_failed": "डिवाइस पर एजेंट को अनइंस्टॉल करना विफल रहा।",
+    "code_agent_missing": "डिवाइस पर लेने के लिए कोई एजेंट या एजेंट कुंजी नहीं है।",
+    "code_wazuh_unreadable": "एजेंट की कुंजी जांचने के लिए Wazuh को पढ़ा नहीं जा सका। NeoDesk फिर से प्रयास करता है।"
   }
 }

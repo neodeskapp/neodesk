@@ -310,7 +310,7 @@ func (s *Service) managedAgent(ctx context.Context, c *Connection, d device) (*A
 	if len(linked) != 1 || !linkFits(c, map[string]device{d.ID: d}, linked[0]) {
 		return nil, ErrNoManagedAgent
 	}
-	if a := linked[0]; s.managedThrough(ctx, c, a, d.ID) {
+	if a := linked[0]; s.managedThrough(ctx, c, a, d) {
 		return a, nil
 	}
 	return nil, ErrNoManagedAgent
@@ -318,13 +318,18 @@ func (s *Service) managedAgent(ctx context.Context, c *Connection, d device) (*A
 
 // managedThrough reports whether NeoDesk manages the agent through the
 // device: it registered the agent for the device, the device reports it
-// with the key NeoDesk issued, or NeoDesk installed it there.
-func (s *Service) managedThrough(ctx context.Context, c *Connection, a *AgentRow, deviceID string) bool {
-	if a.RegisteredDeviceID == deviceID || a.ReportedDeviceID == deviceID {
+// with the key NeoDesk issued, NeoDesk installed it there, or a person
+// had NeoDesk manage it there (an adoption of that device row and that
+// registration).
+func (s *Service) managedThrough(ctx context.Context, c *Connection, a *AgentRow, d device) bool {
+	if a.RegisteredDeviceID == d.ID || a.ReportedDeviceID == d.ID {
 		return true
 	}
-	j, err := loadJob(ctx, s.o.DB, c.ID, deviceID)
-	return err == nil && j != nil && j.State == AgentInstalled && j.AgentID == a.AgentID
+	if j, err := loadJob(ctx, s.o.DB, c.ID, d.ID); err == nil && j != nil && j.State == AgentInstalled && j.AgentID == a.AgentID {
+		return true
+	}
+	ok, err := s.adopted(ctx, s.o.DB, c, a, d)
+	return err == nil && ok
 }
 
 // stillManaged reads an upgrade's agent again: still the same live
@@ -334,7 +339,8 @@ func (s *Service) stillManaged(ctx context.Context, c *Connection, t upgradeTarg
 	if err != nil || a.GoneMS != 0 || a.DeviceID != t.device || a.RegisteredMS != t.agent.RegisteredMS {
 		return false
 	}
-	return s.managedThrough(ctx, c, a, t.device)
+	d, err := s.visibleDevice(ctx, c, t.device)
+	return err == nil && s.managedThrough(ctx, c, a, d)
 }
 
 // FollowUpgrades reads the tasks of every connection's open upgrades;

@@ -700,7 +700,7 @@ const MaxRolloutDevices = 500
 
 // RolloutStates are the states a rollout's device can have.
 var RolloutStates = []string{AgentMissing, AgentInstalling, AgentInstalled, AgentConnected, AgentDisconnected, AgentOutdated, AgentFailed,
-	AgentUnmanaged, AgentNotInScope}
+	AgentUnmanaged, AgentNotInScope, AgentRemoving}
 
 // RolloutDevices lists a rollout's devices, of one state ("" all), by
 // device id.
@@ -787,7 +787,7 @@ func rolloutRank(state string) int {
 		return 7
 	case AgentMissing:
 		return 6
-	case AgentInstalling, AgentInstalled:
+	case AgentInstalling, AgentInstalled, AgentRemoving:
 		return 5
 	case AgentUnmanaged:
 		return 4

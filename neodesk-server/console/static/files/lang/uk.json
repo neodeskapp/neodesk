@@ -2651,7 +2651,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: розгортання агента відновлено",
     "action_wazuh_rollout_stopped": "Wazuh: розгортання агента зупинено після невдалих встановлень",
     "action_wazuh_agent_upgrade_requested": "Wazuh: запитано оновлення агента",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: оновлення агента завершено"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: оновлення агента завершено",
+    "action_wazuh_agent_remove_requested": "Wazuh: запитано видалення агента з пристрою",
+    "action_wazuh_agent_remove_finished": "Wazuh: видалення агента з пристрою завершено",
+    "action_wazuh_agent_manage_requested": "Wazuh: запитано керування агентом на пристрої через NeoDesk",
+    "action_wazuh_agent_manage_finished": "Wazuh: перехід агента на пристрої під керування NeoDesk завершено"
   },
   "generator": {
     "errors": {
@@ -12040,7 +12044,10 @@
     "wazuh_agent_not_managed_here": "На цьому пристрої немає агента Wazuh, яким NeoDesk керує в цьому з’єднанні.",
     "wazuh_agent_not_connected": "Агент Wazuh не підключений. Wazuh оновлює лише підключених агентів.",
     "wazuh_agent_up_to_date": "Агент Wazuh уже має версію, яку вимагає розгортання, або версію менеджера.",
-    "wazuh_agent_upgrade_busy": "Wazuh ще оновлює цього агента."
+    "wazuh_agent_upgrade_busy": "Wazuh ще оновлює цього агента.",
+    "wazuh_agent_managed_already": "NeoDesk уже керує цим агентом Wazuh.",
+    "wazuh_agent_none_linked": "До пристрою не прив’язано жодного агента Wazuh цього з’єднання. Спочатку прив’яжіть агента.",
+    "wazuh_agent_not_reported": "Пристрій не повідомляє, що прив’язаний агент Wazuh встановлено. Дочекайтеся наступного звіту й спробуйте знову."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12879,6 +12886,9 @@
     "code_account_disabled": "Обліковий запис, від якого працює розгортання, вимкнено.",
     "code_account_no_fleet": "Обліковий запис, від якого працює розгортання, більше не може керувати пристроями.",
     "code_other": "Сталася інша помилка.",
-    "alert_message_account": "Розгортання агента Wazuh для {connection} зупинено: {reason} Відновіть його на сторінці підключення з облікового запису, який може керувати пристроями."
+    "alert_message_account": "Розгортання агента Wazuh для {connection} зупинено: {reason} Відновіть його на сторінці підключення з облікового запису, який може керувати пристроями.",
+    "code_uninstall_failed": "Видалити агента з пристрою не вдалося.",
+    "code_agent_missing": "На пристрої немає агента або ключа агента, який можна перейняти.",
+    "code_wazuh_unreadable": "Не вдалося прочитати Wazuh, щоб перевірити ключ агента. NeoDesk спробує ще раз."
   }
 }

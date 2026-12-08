@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: ajan dağıtımı sürdürüldü",
     "action_wazuh_rollout_stopped": "Wazuh: başarısız kurulumlardan sonra ajan dağıtımı durdu",
     "action_wazuh_agent_upgrade_requested": "Wazuh: ajan yükseltmesi istendi",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: ajan yükseltmesi sona erdi"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: ajan yükseltmesi sona erdi",
+    "action_wazuh_agent_remove_requested": "Wazuh: ajanın bir cihazdan kaldırılması istendi",
+    "action_wazuh_agent_remove_finished": "Wazuh: ajanın bir cihazdan kaldırılması sona erdi",
+    "action_wazuh_agent_manage_requested": "Wazuh: bir cihazdaki ajanın NeoDesk tarafından yönetilmesi istendi",
+    "action_wazuh_agent_manage_finished": "Wazuh: bir cihazdaki ajanın NeoDesk tarafından devralınması sona erdi"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "Bu cihazda, bu bağlantıda NeoDesk'in yönettiği bir Wazuh ajanı yok.",
     "wazuh_agent_not_connected": "Wazuh ajanı bağlı değil. Wazuh yalnızca bağlı ajanları yükseltir.",
     "wazuh_agent_up_to_date": "Wazuh ajanı, dağıtımın istediği sürüme ya da yöneticinin sürümüne zaten sahip.",
-    "wazuh_agent_upgrade_busy": "Wazuh bu ajanı hâlâ yükseltiyor."
+    "wazuh_agent_upgrade_busy": "Wazuh bu ajanı hâlâ yükseltiyor.",
+    "wazuh_agent_managed_already": "NeoDesk bu Wazuh ajanını zaten yönetiyor.",
+    "wazuh_agent_none_linked": "Bu bağlantının hiçbir Wazuh ajanı cihaza bağlı değil. Önce ajanı bağlayın.",
+    "wazuh_agent_not_reported": "Cihaz, bağlı Wazuh ajanını kurulu olarak bildirmiyor. Bir sonraki raporunu bekleyin, sonra yeniden deneyin."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12710,6 +12717,9 @@
     "code_account_disabled": "Dağıtımın çalıştığı hesap devre dışı.",
     "code_account_no_fleet": "Dağıtımın çalıştığı hesap artık cihaz yönetemiyor.",
     "code_other": "Başka bir sorun oluştu.",
-    "alert_message_account": "{connection} için Wazuh ajan dağıtımı durdu: {reason} Dağıtımı bağlantının sayfasında cihaz yönetebilen bir hesapla sürdürün."
+    "alert_message_account": "{connection} için Wazuh ajan dağıtımı durdu: {reason} Dağıtımı bağlantının sayfasında cihaz yönetebilen bir hesapla sürdürün.",
+    "code_uninstall_failed": "Ajanın kaldırılması cihazda başarısız oldu.",
+    "code_agent_missing": "Cihazda devralınacak bir ajan ya da ajan anahtarı yok.",
+    "code_wazuh_unreadable": "Ajanın anahtarını denetlemek için Wazuh okunamadı. NeoDesk yeniden deniyor."
   }
 }

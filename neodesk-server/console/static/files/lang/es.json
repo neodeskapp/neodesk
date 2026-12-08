@@ -2639,7 +2639,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: despliegue del agente reanudado",
     "action_wazuh_rollout_stopped": "Wazuh: despliegue del agente detenido tras instalaciones fallidas",
     "action_wazuh_agent_upgrade_requested": "Wazuh: actualización del agente solicitada",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: actualización del agente terminada"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: actualización del agente terminada",
+    "action_wazuh_agent_remove_requested": "Wazuh: eliminación del agente de un dispositivo solicitada",
+    "action_wazuh_agent_remove_finished": "Wazuh: eliminación del agente de un dispositivo terminada",
+    "action_wazuh_agent_manage_requested": "Wazuh: se pidió a NeoDesk administrar un agente en un dispositivo",
+    "action_wazuh_agent_manage_finished": "Wazuh: NeoDesk terminó de asumir la administración de un agente en un dispositivo"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11880,10 @@
     "wazuh_agent_not_managed_here": "Este dispositivo no tiene ningún agente de Wazuh que NeoDesk administre en esta conexión.",
     "wazuh_agent_not_connected": "El agente de Wazuh no está conectado. Wazuh solo actualiza agentes conectados.",
     "wazuh_agent_up_to_date": "El agente de Wazuh ya tiene la versión que pide el despliegue, o la del gestor.",
-    "wazuh_agent_upgrade_busy": "Wazuh todavía está actualizando este agente."
+    "wazuh_agent_upgrade_busy": "Wazuh todavía está actualizando este agente.",
+    "wazuh_agent_managed_already": "NeoDesk ya administra este agente de Wazuh.",
+    "wazuh_agent_none_linked": "Ningún agente de Wazuh de esta conexión está vinculado al dispositivo. Vincula primero el agente.",
+    "wazuh_agent_not_reported": "El dispositivo no informa de que el agente de Wazuh vinculado esté instalado. Espera a su próximo informe y vuelve a intentarlo."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12704,6 +12711,9 @@
     "code_account_disabled": "La cuenta con la que se ejecuta el despliegue está desactivada.",
     "code_account_no_fleet": "La cuenta con la que se ejecuta el despliegue ya no puede gestionar dispositivos.",
     "code_other": "Ocurrió otro error.",
-    "alert_message_account": "El despliegue del agente de Wazuh de {connection} se detuvo: {reason} Reanúdalo en la página de la conexión con una cuenta que pueda gestionar dispositivos."
+    "alert_message_account": "El despliegue del agente de Wazuh de {connection} se detuvo: {reason} Reanúdalo en la página de la conexión con una cuenta que pueda gestionar dispositivos.",
+    "code_uninstall_failed": "La desinstalación del agente falló en el dispositivo.",
+    "code_agent_missing": "El dispositivo no tiene un agente ni una clave de agente que asumir.",
+    "code_wazuh_unreadable": "No se pudo leer Wazuh para comprobar la clave del agente. NeoDesk lo vuelve a intentar."
   }
 }

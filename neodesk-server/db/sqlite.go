@@ -1288,7 +1288,7 @@ func (s *SQLiteDB) DeletePeer(id string) error {
 	if err := sqliteEndDeviceTokens(tx, id); err != nil {
 		return err
 	}
-	if err := sqliteWazuh(tx, wazuhDeviceDeleted, id); err != nil {
+	if err := sqliteWazuh(tx, wazuhDeviceDeleted, id, time.Now().UTC().Add(-wazuhReportFresh).Format("2006-01-02 15:04:05")); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -1315,7 +1315,7 @@ func (s *SQLiteDB) HardDeletePeer(id string) error {
 	if err := sqliteEndDeviceTokens(tx, id); err != nil {
 		return err
 	}
-	if err := sqliteWazuh(tx, wazuhDeviceDeleted, id); err != nil {
+	if err := sqliteWazuh(tx, wazuhDeviceDeleted, id, time.Now().UTC().Add(-wazuhReportFresh).Format("2006-01-02 15:04:05")); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(

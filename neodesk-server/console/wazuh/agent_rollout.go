@@ -125,6 +125,8 @@ const (
 type AgentFleet interface {
 	// Capable reports whether the device's client takes the task.
 	Capable(deviceID string) bool
+	// CapableOf reports whether the device's client lists capability.
+	CapableOf(deviceID, capability string) bool
 	// Restriction is why the device takes no fleet task, "" if it does.
 	Restriction(deviceID string) string
 	// DeviceKey is the signing key the server pinned for the device.
@@ -594,7 +596,12 @@ func loadJob(ctx context.Context, q store.Querier, connID, deviceID string) (*jo
 func (j *jobRow) queueing() bool { return j.State == jobReserved || j.State == jobRegistered }
 
 // open reports whether a job still waits or runs.
-func (j *jobRow) open() bool { return j.queueing() || j.State == AgentInstalling }
+func (j *jobRow) open() bool {
+	return j.queueing() || j.State == AgentInstalling || j.State == AgentRemoving
+}
+
+// running reports whether a job's task waits for its device or runs.
+func (j *jobRow) running() bool { return j.State == AgentInstalling || j.State == AgentRemoving }
 
 // InstallAgent reserves the device's job, registers its agent and queues
 // its task.
@@ -1042,25 +1049,34 @@ func (s *Service) Enrolment(ctx context.Context, deviceID string, runID int64, r
 		Ref        string `json:"ref"`
 		Action     string `json:"action"`
 	}
-	if json.Unmarshal(raw, &job) != nil || job.Connection == "" || job.Ref == "" || job.Action != "ensure" {
+	if json.Unmarshal(raw, &job) != nil || job.Connection == "" || job.Ref == "" {
+		return nil, EnrolmentWithdraw
+	}
+	switch job.Action {
+	case ActionEnsure, ActionRemove, ActionManage, ActionUpgrade:
+	default:
 		return nil, EnrolmentWithdraw
 	}
 	j, err := loadJob(ctx, s.o.DB, job.Connection, deviceID)
 	if err != nil {
 		return nil, EnrolmentHold
 	}
-	if j == nil || j.Ref != job.Ref {
+	if j == nil || j.Ref != job.Ref || j.Action != job.Action {
 		return nil, EnrolmentWithdraw
 	}
 	if j.RunID == 0 && j.queueing() && s.o.Now().UnixMilli()-j.RequestedMS < queueLimit.Milliseconds() {
 		return nil, EnrolmentHold
 	}
-	if j.RunID != runID || j.State != AgentInstalling {
+	if j.RunID != runID || !j.running() {
 		return nil, EnrolmentWithdraw
 	}
 	if problem := s.bindingProblem(ctx, j, deviceKey); problem != "" {
 		s.endJob(ctx, j.ConnectionID, deviceID, j.Ref, problem, "")
 		return nil, EnrolmentWithdraw
+	}
+	// Only ensure carries a key
+	if j.Action != ActionEnsure {
+		return nil, EnrolmentSend
 	}
 	var sealed string
 	var expires, enrolledRun int64
@@ -1159,7 +1175,7 @@ func (s *Service) endJob(ctx context.Context, connID, deviceID, ref, code, messa
 }
 
 // openJobStates are the states of an install that hasn't ended.
-const openJobStates = `('` + jobReserved + `', '` + jobRegistered + `', '` + AgentInstalling + `')`
+const openJobStates = `('` + jobReserved + `', '` + jobRegistered + `', '` + AgentInstalling + `', '` + AgentRemoving + `')`
 
 // endJobsIn ends, in q's transaction, the open installs of the
 // connection: what ends them (a re-point) ends them in its own
@@ -1338,10 +1354,12 @@ type agentResult struct {
 	Output  string   `json:"output"`
 	Changes []string `json:"changes"`
 	Report  struct {
-		AgentID string `json:"agent_id"`
-		KeyFP   string `json:"key_fp"`
-		Version string `json:"version"`
-		State   string `json:"state"`
+		// Installed is nil when the report doesn't say
+		Installed *bool  `json:"installed"`
+		AgentID   string `json:"agent_id"`
+		KeyFP     string `json:"key_fp"`
+		Version   string `json:"version"`
+		State     string `json:"state"`
 	} `json:"wazuh_agent"`
 }
 
@@ -1351,7 +1369,7 @@ var resultCodes = map[string]bool{"invalid_job": true, "unsupported_action": tru
 	"download_failed": true, "download_too_large": true, "hash_mismatch": true, "install_failed": true, "config_failed": true,
 	"keys_failed": true, "service_failed": true, "not_connected": true, "version_unreadable": true, "agent_folder_unsafe": true,
 	"not_elevated": true, "unsupported_os": true, "file_changed": true, "block_changed": true, "rollback_failed": true, "unsupported_type": true, "support_agent_restricted": true, "interrupted": true,
-	"result_lost": true}
+	"result_lost": true, "uninstall_failed": true, "agent_missing": true}
 
 // RunAnswered takes a device's answer to its wazuh_agent run and the
 // run's end by a cancel or a timeout. status is the run's state after it
@@ -1363,7 +1381,7 @@ func (s *Service) RunAnswered(ctx context.Context, deviceID string, runID int64,
 		return
 	}
 	j, err := scanJob(s.o.DB.QueryRow(ctx, `SELECT `+jobColumns+` FROM wazuh_agent_jobs WHERE run_id = ? AND device_id = ?`, runID, deviceID))
-	if err != nil || j.State != AgentInstalling {
+	if err != nil || !j.running() {
 		return
 	}
 	var r agentResult
@@ -1401,6 +1419,10 @@ func (s *Service) RunAnswered(ctx context.Context, deviceID string, runID int64,
 	// nothing: the install ends as it would have before delivery (W74)
 	if problem := s.bindingProblem(ctx, j, nil); problem != "" {
 		s.endJob(ctx, j.ConnectionID, deviceID, j.Ref, problem, "")
+		return
+	}
+	if j.Action != ActionEnsure {
+		s.actionAnswered(ctx, j, r, message)
 		return
 	}
 	if r.Report.AgentID != j.AgentID || fp == "" || r.Report.KeyFP != fp {
@@ -1503,8 +1525,13 @@ func (s *Service) sweepJobs(ctx context.Context) {
 		}
 	}
 	rows.Close()
+	// Manage answers that wait for Wazuh are checked first and stay open
+	waiting := s.confirmAdoptions(ctx)
 	now := s.o.Now().UnixMilli()
 	for _, j := range jobs {
+		if waiting[j.ConnectionID+"/"+j.DeviceID] {
+			continue
+		}
 		var expires int64
 		_ = s.o.DB.QueryRow(ctx, `SELECT expires_ms FROM wazuh_enrolments WHERE connection_id = ? AND device_id = ? AND ref = ?`,
 			j.ConnectionID, j.DeviceID, j.Ref).Scan(&expires)

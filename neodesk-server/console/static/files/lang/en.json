@@ -2643,7 +2643,11 @@
         "action_wazuh_rollout_resumed": "Wazuh: agent rollout resumed",
         "action_wazuh_rollout_stopped": "Wazuh: agent rollout stopped after failed installs",
         "action_wazuh_agent_upgrade_requested": "Wazuh: agent upgrade requested",
-        "action_wazuh_agent_upgrade_finished": "Wazuh: agent upgrade ended"
+        "action_wazuh_agent_upgrade_finished": "Wazuh: agent upgrade ended",
+        "action_wazuh_agent_remove_requested": "Wazuh: agent removal from a device requested",
+        "action_wazuh_agent_remove_finished": "Wazuh: agent removal from a device ended",
+        "action_wazuh_agent_manage_requested": "Wazuh: NeoDesk asked to manage an agent on a device",
+        "action_wazuh_agent_manage_finished": "Wazuh: NeoDesk taking over an agent on a device ended"
     },
     "generator": {
         "errors": {
@@ -11876,7 +11880,10 @@
         "wazuh_agent_not_managed_here": "This device has no Wazuh agent that NeoDesk manages on this connection.",
         "wazuh_agent_not_connected": "The Wazuh agent is not connected. Wazuh upgrades only connected agents.",
         "wazuh_agent_up_to_date": "The Wazuh agent already has the version the rollout wants, or the manager's.",
-        "wazuh_agent_upgrade_busy": "Wazuh is still upgrading this agent."
+        "wazuh_agent_upgrade_busy": "Wazuh is still upgrading this agent.",
+        "wazuh_agent_managed_already": "NeoDesk manages this Wazuh agent already.",
+        "wazuh_agent_none_linked": "No Wazuh agent of this connection is linked to the device. Link the agent first.",
+        "wazuh_agent_not_reported": "The device doesn't report the linked Wazuh agent as installed. Wait for its next report, then try again."
     },
     "wazuh": {
         "title": "Wazuh",
@@ -12704,6 +12711,9 @@
         "code_account_disabled": "The account the rollout runs as is disabled.",
         "code_account_no_fleet": "The account the rollout runs as can no longer manage devices.",
         "code_other": "Something else went wrong.",
-        "alert_message_account": "The Wazuh agent rollout of {connection} stopped: {reason} Resume it on the connection's page as an account that may manage devices."
+        "alert_message_account": "The Wazuh agent rollout of {connection} stopped: {reason} Resume it on the connection's page as an account that may manage devices.",
+        "code_uninstall_failed": "Uninstalling the agent failed on the device.",
+        "code_agent_missing": "The device has no agent or no agent key to take over.",
+        "code_wazuh_unreadable": "Wazuh couldn't be read to check the agent's key. NeoDesk tries again."
     }
 }

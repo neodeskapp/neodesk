@@ -110,6 +110,8 @@ type fakeRollout struct {
 	// incapable and restricted are devices that differ from the rest
 	incapable  map[string]bool
 	restricted map[string]string
+	// oldActions are devices whose client takes ensure only
+	oldActions map[string]bool
 	// devices are the devices of the queued jobs, in order
 	devices   []string
 	keys      map[string][]byte
@@ -129,6 +131,11 @@ func (f *fakeRollout) Capable(id string) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.capable && !f.incapable[id]
+}
+func (f *fakeRollout) CapableOf(id, capability string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.capable && !f.incapable[id] && !f.oldActions[id]
 }
 func (f *fakeRollout) Restriction(id string) string {
 	f.mu.Lock()

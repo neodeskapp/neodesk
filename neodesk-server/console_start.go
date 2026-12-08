@@ -300,6 +300,10 @@ func (f wazuhAgentFleet) Capable(deviceID string) bool {
 	return f.api.DeviceCapable(deviceID, api.WazuhAgentCapability)
 }
 
+func (f wazuhAgentFleet) CapableOf(deviceID, capability string) bool {
+	return f.api.DeviceCapable(deviceID, capability)
+}
+
 func (f wazuhAgentFleet) Restriction(deviceID string) string { return f.api.FleetRestriction(deviceID) }
 
 func (f wazuhAgentFleet) Queue(account, orgID, deviceID, name string, job json.RawMessage) (int64, int64, error) {

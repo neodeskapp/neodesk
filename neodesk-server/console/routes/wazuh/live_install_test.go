@@ -299,6 +299,8 @@ func TestLiveAgentInstall(t *testing.T) {
 	}
 	agentID = ""
 
-	lv := &liveRollout{t: t, env: env, w: w, a: a, db: db, svc: svc, fleet: fleet, wz: wz, conn: made.ID, version: version}
+	lv := &liveRollout{t: t, root: t, env: env, w: w, a: a, db: db, svc: svc, fleet: fleet, wz: wz, conn: made.ID, version: version}
 	t.Run("upgrade", lv.upgrade)
+	t.Run("remove", lv.remove)
+	t.Run("adopt", lv.adopt)
 }

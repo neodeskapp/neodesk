@@ -846,6 +846,10 @@
       },
       {
        "count": 0,
+       "name": "wazuh_adoptions"
+      },
+      {
+       "count": 0,
        "name": "wazuh_agent_jobs"
       },
       {

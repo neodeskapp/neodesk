@@ -52,7 +52,7 @@ device signed; a heartbeat without one gets no commands. Instead of
 | Field | Type and limits |
 |---|---|
 | `v` | 1. Another number is refused (`invalid_job`). |
-| `action` | `ensure` or `report`. `upgrade` and `remove` are reserved (below); this version answers them `unsupported_action`. |
+| `action` | `ensure` or `report`; `remove`, `manage` and `upgrade` for a client that lists `wazuh_agent_v2` (below). A client without them answers them `unsupported_action`. |
 | `connection` | The connection's id, `[A-Za-z0-9_-]{1,64}`. The client keeps it in its own state (below) and echoes it. |
 | `ref` | The install this job belongs to, `[A-Za-z0-9_-]{1,64}`. The server finds its enrolment by it; the client only echoes it. |
 | `manager.address` | A DNS name (`[A-Za-z0-9.-]`, labels of 1 to 63, at most 253) or an IPv4 or IPv6 address, without brackets. |
@@ -60,33 +60,134 @@ device signed; a heartbeat without one gets no commands. Instead of
 | `manager.protocol` | `tcp` (default) or `udp`. |
 | `manager.version` | The manager's version, `X.Y.Z`. The client installs no package above it. |
 | `packages` | 1 to 8 entries; the client takes the first whose `os`, `arch` and `format` fit this device. |
-| `packages[].os` | `linux`; `windows` and `macos` are accepted in the job and kept for the Windows and macOS parts, which this version doesn't run. The server names no macOS package of Wazuh 4.10.5: the checksums Wazuh publishes for them don't match the files it serves. |
+| `packages[].os` | `linux`; `windows` and `macos` are accepted in the job and kept for those parts, which no client runs yet (no client there lists the capability, so the server sends them nothing). The server names no macOS package of Wazuh 4.10.5: the checksums Wazuh publishes for them don't match the files it serves. |
 | `packages[].arch` | `x86_64`, `aarch64` or `any`. |
-| `packages[].format` | `deb` or `rpm` (`msi` for the Windows part). Linux takes `deb` where dpkg is the package manager, else `rpm`. |
+| `packages[].format` | `deb` or `rpm` (`msi` for Windows, `pkg` for macOS: Wazuh's `intel64` package as `x86_64`, its `arm64` as `aarch64`). Linux takes `deb` where dpkg is the package manager, else `rpm`. |
 | `packages[].version` | `X.Y.Z`, never above `manager.version`. |
 | `packages[].url` | `https://`, at most 2048 characters, no user part. Wazuh's own address, or the https address of a mirror the server's administrator named. |
 | `packages[].sha512` | 128 hex digits. The download is hashed while it is written and nothing runs unless the hash is this one. |
 | `packages[].size` | Optional, bytes. The download stops above it, and above 200 MiB in any case. |
 | `labels` | Exactly the three keys shown. Values up to 256 characters, no control characters and none of `<>&"'`; `neodesk.url` is empty or `https://`. |
 | `audit_file` | Whether the block reads the device audit file (part E). |
-| `take_over` | Optional, `false` when missing. Reserved for taking over an agent NeoDesk doesn't manage (part C4). This version parses it and ignores it: there is no take-over yet, and the server never sends it. |
+| `take_over` | Optional, `false` when missing. Not sent: taking over an agent NeoDesk doesn't manage is the action `manage` (below). A client parses it and ignores it. |
 | `enrolment` | Only in `ensure`, only in the sealed answer. `agent_id` is `[0-9]{3,9}`, `agent_name` `[A-Za-z0-9_.-]{1,128}`, `key` 64 hex digits. An `ensure` without it is refused (`enrolment_missing`). |
 
 `timeout_seconds` bounds the whole job (10 to 3600; the server sends 900).
 Every step runs inside it: the download, the package manager, the service
 commands, the reads of the agent's files and the wait for the connection.
 
-### Reserved actions
+### Remove, manage and upgrade
 
-They will use the same object; this version refuses them.
+A client that takes these three actions lists `wazuh_agent_v2` in its
+capabilities besides `wazuh_agent_v1`; the server sends them only to such a
+client and refuses them before anything is queued for any other
+(`client_too_old`). None of them carries a key or an `enrolment`. Each
+runs within `timeout_seconds` like `ensure`, refuses unless the client
+runs as root on Linux (`not_elevated`, `unsupported_os` as for `ensure`),
+and treats the agent's folder as `ensure` does (below). Only the codes in
+"The answer" end them, plus `uninstall_failed`.
 
-- `upgrade`: `manager` and `packages` as for `ensure`; installs the package
-  over the agent NeoDesk manages when it is older, keeps the block and the
-  keys.
-- `remove`: `{"v": 1, "action": "remove", "connection": "…", "only_managed": true}`;
-  stops and uninstalls the agent (with `only_managed` only one NeoDesk
-  manages) and reports `installed: false`. The server deletes the agent in
-  Wazuh afterwards.
+**`remove`**: the device uninstalls the agent NeoDesk manages.
+
+```json
+"wazuh_agent": {"v": 1, "action": "remove", "connection": "8c0f3a51e2d94b7c",
+  "ref": "3f9c0d7e21b84a6f9e0c5d2b7a1e4f60", "agent_id": "017"}
+```
+
+1. Reads the agent as `report` does, and NeoDesk's state. The agent must be
+   NeoDesk's: a valid record of this `connection` naming `agent_id`, and
+   `client.keys` holding that agent id with a key of the recorded
+   fingerprint. Otherwise status `error`, code `agent_not_managed` (no
+   record, or one of another connection) or `agent_managed_elsewhere` (the
+   record or `client.keys` names another agent or key), nothing changed.
+2. When the agent is gone already (no service, no folder, no package) and
+   the record is valid: the record is removed and the answer is `ok` with
+   `installed: false`.
+3. Stops the service, then uninstalls the package with its configuration:
+   `apt-get purge -y wazuh-agent` (or `dpkg --purge wazuh-agent`), else
+   `dnf remove -y`, `yum remove -y` or `rpm -e wazuh-agent`. Whatever the
+   package left under `/var/ossec` is removed through the folder handles,
+   without following links. NeoDesk's block and its labels go with the
+   configuration. A failure ends the job with `uninstall_failed` and the
+   report as it is then.
+4. Removes `managed.json`.
+5. Answers `ok`, `changes: ["removed"]`, with the report: `installed:
+   false`, `agent_id` and `key_fp` empty.
+
+The server deletes the agent in Wazuh (`older_than=0s`) only after an `ok`
+whose report says `installed: false`, while the agent is still linked to
+that device and managed by NeoDesk through it, and only after it read the
+agent back on the same manager with the id, name and registration time it
+recorded. Any other answer ends the job and deletes nothing; the device
+then stays out of the rollout until someone installs the agent again.
+
+Windows (`msiexec /x` of the Wazuh agent's product code, quiet, then the
+agent's folder) and macOS (`launchctl bootout system/com.wazuh.agent`,
+`/Library/Ossec` removed, `pkgutil --forget com.wazuh.pkg.wazuh-agent`, the
+`wazuh` user and group deleted) follow when their clients announce the job.
+
+**`manage`**: NeoDesk takes over an agent someone else installed, without
+reinstalling it or enrolling it again.
+
+```json
+"wazuh_agent": {"v": 1, "action": "manage", "connection": "8c0f3a51e2d94b7c",
+  "ref": "…", "agent_id": "017",
+  "manager": {"address": "wazuh.example.com", "port": 1514, "protocol": "tcp", "version": "4.14.11"},
+  "labels": {"neodesk.device_id": "123456789", "neodesk.url": "https://…", "neodesk.org": "…"},
+  "audit_file": true}
+```
+
+1. Reads the agent and NeoDesk's state. The agent must be installed, its
+   version readable and not above `manager.version`
+   (`agent_newer_than_manager`), and the first line of `client.keys` must
+   name `agent_id` with a key of 64 hex digits; otherwise `error`,
+   `agent_missing` (no agent or no key) or `agent_managed_elsewhere`
+   (another agent id). A valid NeoDesk record of another connection or
+   agent: `agent_managed_elsewhere`, nothing changed. A record of this
+   connection and agent: the job only checks the block (step 2) and
+   answers.
+2. Writes NeoDesk's block as `ensure` does, with one difference: the
+   block holds no `<client><server>`, so the agent keeps the manager it
+   was installed with. It holds `<enrollment><enabled>no`, the three labels
+   and, with `audit_file`, the device audit file. A block already there
+   that NeoDesk's state doesn't name is `block_changed`, nothing changed.
+3. Restarts the service and waits for `connected` as `ensure` does
+   (`not_connected` otherwise, and the earlier `ossec.conf` is put back).
+4. Writes NeoDesk's state: `connection`, the job's `manager.address` and
+   `manager.port`, `agent_id`, the fingerprint of the key in `client.keys`,
+   the block's digest, `installed: true`. `client.keys` is never written.
+5. Answers `ok`, `changes: ["config", "service"]`, with the report:
+   `managed: true`, `agent_id`, `key_fp`.
+
+The server records the agent as NeoDesk's (an adoption) only when the
+answer's report names `agent_id` with the `key_fp` of the key Wazuh holds
+for that agent (read from Wazuh's API when the answer comes): a device
+that reports another machine's agent can't prove it. When Wazuh can't
+be read at that moment, the job stays open and the server checks again
+every few minutes, for a day at most. The server never registers or
+deletes anything for `manage`. A later `ensure` is not sent for an adopted
+agent: its upgrades go through Wazuh, and through `upgrade` when Wazuh
+can't.
+
+**`upgrade`**: the device installs a newer package over the agent NeoDesk
+manages and keeps its block and keys.
+
+```json
+"wazuh_agent": {"v": 1, "action": "upgrade", "connection": "…", "ref": "…", "agent_id": "017",
+  "manager": {"address": "…", "port": 1514, "protocol": "tcp", "version": "4.14.11"},
+  "packages": [ "…as for ensure…" ]}
+```
+
+1. The agent must be NeoDesk's as for `remove` (same codes).
+2. Picks the package as `ensure` does; never above `manager.version`
+   (`package_newer_than_manager`), never a downgrade (an agent as new or
+   newer answers `ok` with empty `changes`).
+3. Downloads, checks the hash and installs as `ensure` does, then checks
+   that the block's digest and `client.keys` are still the recorded ones
+   (`block_changed`, `file_changed` otherwise) and restarts the service.
+4. Waits for `connected` (`not_connected` otherwise).
+5. Answers `ok`, `changes: ["upgraded", "service"]`, with the report and
+   its new `version`.
 
 ## NeoDesk's own state
 
@@ -284,12 +385,12 @@ members besides `run_id`, `started_at`, `finished_at`:
 | Status | When |
 |---|---|
 | `ok` | Done; for `ensure` the agent is connected. |
-| `error` | `code` says why: `invalid_job`, `unsupported_action`, `no_package`, `package_newer_than_manager`, `agent_newer_than_manager`, `agent_not_managed`, `agent_managed_elsewhere`, `version_unreadable`, `agent_folder_unsafe`, `file_changed`, `block_changed`, `rollback_failed`, `enrolment_missing`, `download_failed`, `download_too_large`, `hash_mismatch`, `install_failed`, `config_failed`, `keys_failed`, `service_failed`, `not_connected`. |
+| `error` | `code` says why: `invalid_job`, `unsupported_action`, `no_package`, `package_newer_than_manager`, `agent_newer_than_manager`, `agent_not_managed`, `agent_managed_elsewhere`, `version_unreadable`, `agent_folder_unsafe`, `file_changed`, `block_changed`, `rollback_failed`, `enrolment_missing`, `download_failed`, `download_too_large`, `hash_mismatch`, `install_failed`, `config_failed`, `keys_failed`, `service_failed`, `not_connected`; for `remove` also `uninstall_failed`, for `manage` `agent_missing`. |
 | `permission_denied` | `not_elevated`. |
 | `unsupported` | `unsupported_os` (Windows and macOS in this version). |
 
 `changes` names what this run changed: `installed`, `upgraded`, `config`,
-`keys`, `service`. `output` is a sentence for the console and never holds a
+`keys`, `service`, `removed`. `output` is a sentence for the console and never holds a
 key, a path of `client.keys`' contents or anything the package manager
 printed about the key.
 

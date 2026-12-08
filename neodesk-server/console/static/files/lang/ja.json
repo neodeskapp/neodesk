@@ -2639,7 +2639,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: エージェントの展開を再開",
     "action_wazuh_rollout_stopped": "Wazuh: インストールの失敗によりエージェントの展開を停止",
     "action_wazuh_agent_upgrade_requested": "Wazuh: エージェントのアップグレードを要求",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: エージェントのアップグレードが終了"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: エージェントのアップグレードが終了",
+    "action_wazuh_agent_remove_requested": "Wazuh: デバイスからのエージェントの削除を要求",
+    "action_wazuh_agent_remove_finished": "Wazuh: デバイスからのエージェントの削除が終了",
+    "action_wazuh_agent_manage_requested": "Wazuh: デバイス上のエージェントの管理を NeoDesk に要求",
+    "action_wazuh_agent_manage_finished": "Wazuh: デバイス上のエージェントの NeoDesk による引き継ぎが終了"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11880,10 @@
     "wazuh_agent_not_managed_here": "このデバイスには、この接続で NeoDesk が管理する Wazuh エージェントがありません。",
     "wazuh_agent_not_connected": "Wazuh エージェントが接続されていません。Wazuh がアップグレードするのは接続中のエージェントだけです。",
     "wazuh_agent_up_to_date": "Wazuh エージェントは、展開で指定したバージョンまたはマネージャーのバージョンになっています。",
-    "wazuh_agent_upgrade_busy": "Wazuh はこのエージェントをまだアップグレード中です。"
+    "wazuh_agent_upgrade_busy": "Wazuh はこのエージェントをまだアップグレード中です。",
+    "wazuh_agent_managed_already": "NeoDesk はこの Wazuh エージェントをすでに管理しています。",
+    "wazuh_agent_none_linked": "この接続の Wazuh エージェントはデバイスにリンクされていません。先にエージェントをリンクしてください。",
+    "wazuh_agent_not_reported": "デバイスはリンクされた Wazuh エージェントをインストール済みと報告していません。次の報告を待ってから、もう一度お試しください。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12704,6 +12711,9 @@
     "code_account_disabled": "展開の実行アカウントは無効になっています。",
     "code_account_no_fleet": "展開の実行アカウントはもうデバイスを管理できません。",
     "code_other": "別の問題が発生しました。",
-    "alert_message_account": "{connection} の Wazuh エージェントの展開が停止しました: {reason} デバイスを管理できるアカウントで、接続のページから再開してください。"
+    "alert_message_account": "{connection} の Wazuh エージェントの展開が停止しました: {reason} デバイスを管理できるアカウントで、接続のページから再開してください。",
+    "code_uninstall_failed": "デバイスでエージェントのアンインストールに失敗しました。",
+    "code_agent_missing": "デバイスに引き継げるエージェントまたはエージェントキーがありません。",
+    "code_wazuh_unreadable": "エージェントのキーを確認するために Wazuh を読み取れませんでした。NeoDesk が再試行します。"
   }
 }

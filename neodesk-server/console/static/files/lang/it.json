@@ -2639,7 +2639,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: distribuzione dell'agente ripresa",
     "action_wazuh_rollout_stopped": "Wazuh: distribuzione dell'agente fermata dopo installazioni non riuscite",
     "action_wazuh_agent_upgrade_requested": "Wazuh: aggiornamento dell'agente richiesto",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: aggiornamento dell'agente terminato"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: aggiornamento dell'agente terminato",
+    "action_wazuh_agent_remove_requested": "Wazuh: rimozione dell'agente da un dispositivo richiesta",
+    "action_wazuh_agent_remove_finished": "Wazuh: rimozione dell'agente da un dispositivo terminata",
+    "action_wazuh_agent_manage_requested": "Wazuh: richiesta a NeoDesk la gestione di un agente su un dispositivo",
+    "action_wazuh_agent_manage_finished": "Wazuh: presa in gestione da parte di NeoDesk di un agente su un dispositivo terminata"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11880,10 @@
     "wazuh_agent_not_managed_here": "Questo dispositivo non ha, su questa connessione, un agente Wazuh gestito da NeoDesk.",
     "wazuh_agent_not_connected": "L'agente Wazuh non è connesso. Wazuh aggiorna solo gli agenti connessi.",
     "wazuh_agent_up_to_date": "L'agente Wazuh ha già la versione voluta dalla distribuzione, o quella del manager.",
-    "wazuh_agent_upgrade_busy": "Wazuh sta ancora aggiornando questo agente."
+    "wazuh_agent_upgrade_busy": "Wazuh sta ancora aggiornando questo agente.",
+    "wazuh_agent_managed_already": "NeoDesk gestisce già questo agente Wazuh.",
+    "wazuh_agent_none_linked": "Nessun agente Wazuh di questa connessione è collegato al dispositivo. Collega prima l'agente.",
+    "wazuh_agent_not_reported": "Il dispositivo non segnala come installato l'agente Wazuh collegato. Attendi il suo prossimo rapporto, poi riprova."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12704,6 +12711,9 @@
     "code_account_disabled": "L'account con cui viene eseguita la distribuzione è disattivato.",
     "code_account_no_fleet": "L'account con cui viene eseguita la distribuzione non può più gestire dispositivi.",
     "code_other": "Si è verificato un altro errore.",
-    "alert_message_account": "La distribuzione dell'agente Wazuh di {connection} si è fermata: {reason} Riprendila nella pagina della connessione con un account che può gestire i dispositivi."
+    "alert_message_account": "La distribuzione dell'agente Wazuh di {connection} si è fermata: {reason} Riprendila nella pagina della connessione con un account che può gestire i dispositivi.",
+    "code_uninstall_failed": "La disinstallazione dell'agente non è riuscita sul dispositivo.",
+    "code_agent_missing": "Il dispositivo non ha un agente o una chiave dell'agente da prendere in carico.",
+    "code_wazuh_unreadable": "Non è stato possibile leggere Wazuh per verificare la chiave dell'agente. NeoDesk riprova."
   }
 }

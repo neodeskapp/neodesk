@@ -606,3 +606,7 @@
 735	audit_action	wazuh_rollout_stopped
 736	audit_action	wazuh_agent_upgrade_requested
 737	audit_action	wazuh_agent_upgrade_finished
+738	audit_action	wazuh_agent_remove_requested
+739	audit_action	wazuh_agent_remove_finished
+740	audit_action	wazuh_agent_manage_requested
+741	audit_action	wazuh_agent_manage_finished

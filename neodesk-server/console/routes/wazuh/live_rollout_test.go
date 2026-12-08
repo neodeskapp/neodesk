@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
@@ -18,14 +19,17 @@ import (
 
 // liveDevices are the devices of the rollout's live steps, by id, with
 // their host names (the console's device lookup answers them).
-var liveDevices = map[string]string{"990000013": "nd-upgrade-01"}
+var liveDevices = map[string]string{"990000013": "nd-upgrade-01", "990000014": "nd-adopt-01"}
 
 // liveRollout runs the steps of plan part C4 against the manager of
 // TestLiveAgentInstall, with agents in containers of their own on its
 // network (.github/test-wazuh/up.sh device-agent): the device side is
 // what NeoDesk's job does there, done by the test.
 type liveRollout struct {
-	t       *testing.T
+	t *testing.T
+	// root is TestLiveAgentInstall: what a step leaves for the next is
+	// cleaned up when the whole test ends
+	root    *testing.T
 	env     map[string]string
 	w       *routetest.World
 	a       *routetest.Agent
@@ -72,7 +76,7 @@ func (lv *liveRollout) install(device, host, container string, version core.Vers
 	}
 	data(t, res, &out)
 	agent := out.AgentState.AgentID
-	t.Cleanup(func() { lv.wz.api("DELETE", "/agents?agents_list="+agent+"&status=all&older_than=0s", nil) })
+	lv.root.Cleanup(func() { lv.wz.api("DELETE", "/agents?agents_list="+agent+"&status=all&older_than=0s", nil) })
 	raw, decision := lv.svc.Enrolment(ctx, device, out.AgentState.RunID, lv.fleet.jobs[len(lv.fleet.jobs)-1], lv.fleet.DeviceKey(device))
 	var e struct {
 		AgentID   string `json:"agent_id"`
@@ -179,5 +183,147 @@ func (lv *liveRollout) upgrade(t *testing.T) {
 	finished := auditActions(lv.w, "wazuh_agent_upgrade_finished")
 	if len(finished) == 0 || !strings.Contains(finished[len(finished)-1], "updated") {
 		t.Errorf("audit %q", finished)
+	}
+}
+
+// gone waits until Wazuh no longer lists the agent.
+func (lv *liveRollout) gone(agent string, within time.Duration) bool {
+	for deadline := time.Now().Add(within); time.Now().Before(deadline); time.Sleep(3 * time.Second) {
+		var listed struct {
+			Data struct {
+				Items []struct {
+					ID string `json:"id"`
+				} `json:"affected_items"`
+			} `json:"data"`
+		}
+		_ = json.Unmarshal(lv.wz.api("GET", "/agents?agents_list="+agent+"&select=id", nil), &listed)
+		if len(listed.Data.Items) == 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// The agent of the upgrade step, removed through the device's Remove
+// action: the device uninstalls it (the container purges the package, as
+// the client's job does), its answer says the agent is gone, and NeoDesk
+// deletes the agent in Wazuh, which no longer lists it.
+func (lv *liveRollout) remove(t *testing.T) {
+	lv.t = t
+	device := "990000013"
+	st := lv.state(device)
+	if st.AgentID == "" {
+		t.Skip("the upgrade step left no agent")
+	}
+	agent := st.AgentID
+	var out struct {
+		AgentState core.AgentJobView `json:"agent_state"`
+	}
+	data(t, lv.a.Do("POST", "/api/devices/"+device+"/wazuh/agent/remove", `{"connection_id":"`+lv.conn+`"}`), &out)
+	if out.AgentState.State != core.AgentRemoving {
+		t.Fatalf("remove: %+v", out.AgentState)
+	}
+	var job struct {
+		Action  string `json:"action"`
+		AgentID string `json:"agent_id"`
+	}
+	if err := json.Unmarshal(lv.fleet.jobs[len(lv.fleet.jobs)-1], &job); err != nil || job.Action != "remove" || job.AgentID != agent {
+		t.Fatalf("job %s", lv.fleet.jobs[len(lv.fleet.jobs)-1])
+	}
+	// Wazuh still has it until the device answered
+	if lv.gone(agent, time.Second) {
+		t.Fatal("the agent left Wazuh before the device confirmed")
+	}
+	lv.upSh("", "device-agent-remove", "upgrade-01")
+	lv.svc.RunAnswered(context.Background(), device, out.AgentState.RunID, "success",
+		json.RawMessage(`{"output":"removed","changes":["removed"],"wazuh_agent":{"installed":false}}`))
+	if !lv.gone(agent, 2*time.Minute) {
+		t.Fatalf("agent %s is still in Wazuh after the device removed it", agent)
+	}
+	if st := lv.state(device); st.State != core.AgentRemoved {
+		t.Errorf("after the removal: %+v", st)
+	}
+	if got := auditActions(lv.w, "wazuh_agent_remove_finished"); len(got) != 1 {
+		t.Errorf("audit %q", got)
+	}
+}
+
+// An agent someone installed by hand (it enrolled through port 1515) is
+// linked to its device by a person and reported by the device; Manage
+// has the device take NeoDesk's block, and the device's answer with the
+// fingerprint of the agent's own key makes it NeoDesk's: the upgrade
+// action then judges its version instead of refusing it, and removal is
+// offered. Its key and registration stay what they were.
+func (lv *liveRollout) adopt(t *testing.T) {
+	lv.t = t
+	ctx := context.Background()
+	device, container := "990000014", "adopt-01"
+	if _, err := lv.db.Exec(ctx, `INSERT INTO peers (id, hostname, ip, os) VALUES (?, 'nd-adopt-01', '', 'Linux')`, device); err != nil {
+		t.Fatal(err)
+	}
+	lv.upSh("", "device-agent", container, lv.version.String())
+	lv.upSh("", "device-agent-enrol", container)
+	// The agent's own key, read where the client reads it; only its
+	// fingerprint leaves this function
+	line, err := exec.Command("docker", "exec", lv.env["WAZUH_PREFIX"]+"-device-"+container, "head", "-1", "/var/ossec/etc/client.keys").Output()
+	if err != nil {
+		t.Fatal("the hand-installed agent has no key")
+	}
+	fields := strings.Fields(string(line))
+	if len(fields) != 4 {
+		t.Fatal("the hand-installed agent's key line is not one NeoDesk reads")
+	}
+	agent, fp := fields[0], core.KeyFingerprint(fields[3])
+	t.Cleanup(func() { lv.wz.api("DELETE", "/agents?agents_list="+agent+"&status=all&older_than=0s", nil) })
+	var registeredBefore httpx.MilliTime
+	for deadline := time.Now().Add(2 * time.Minute); ; time.Sleep(5 * time.Second) {
+		lv.sync()
+		var one core.AgentView
+		if res := lv.a.Do("GET", base+"/"+lv.conn+"/agents/"+agent, ""); res.Status == http.StatusOK {
+			data(t, res, &one)
+			if one.Status == "active" {
+				registeredBefore = one.RegisteredAt
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the hand-installed agent %s is not active", agent)
+		}
+	}
+	if res := lv.a.Do("POST", "/api/devices/"+device+"/wazuh/agent/upgrade", `{"connection_id":"`+lv.conn+`"}`); !strings.Contains(res.Body, `"agent_not_managed"`) {
+		t.Fatalf("before manage, upgrade: %d %s", res.Status, res.Body)
+	}
+	data(t, lv.a.Do("PUT", base+"/"+lv.conn+"/agents/"+agent+"/link", `{"device_id":"`+device+`"}`), nil)
+	report := `{"installed":true,"managed":false,"agent_id":"` + agent + `","key_fp":"` + fp + `","version":"` + lv.version.String() + `"}`
+	if _, err := lv.db.Exec(ctx, `INSERT INTO device_telemetry_snapshots (device_id, kind, payload, received_at) VALUES (?, 'wazuh_agent', ?, CURRENT_TIMESTAMP)`,
+		device, report); err != nil {
+		t.Fatal(err)
+	}
+	var out struct {
+		AgentState core.AgentJobView `json:"agent_state"`
+	}
+	data(t, lv.a.Do("POST", "/api/devices/"+device+"/wazuh/agent/manage", `{"connection_id":"`+lv.conn+`"}`), &out)
+	var job struct {
+		Action  string            `json:"action"`
+		AgentID string            `json:"agent_id"`
+		Labels  map[string]string `json:"labels"`
+	}
+	raw := lv.fleet.jobs[len(lv.fleet.jobs)-1]
+	if err := json.Unmarshal(raw, &job); err != nil || job.Action != "manage" || job.AgentID != agent || job.Labels["neodesk.device_id"] != device ||
+		strings.Contains(string(raw), fields[3]) {
+		t.Fatalf("manage job: %+v", job)
+	}
+	lv.svc.RunAnswered(ctx, device, out.AgentState.RunID, "success", json.RawMessage(`{"output":"managed","changes":["config","service"],
+		"wazuh_agent":{"installed":true,"managed":true,"agent_id":"`+agent+`","key_fp":"`+fp+`","version":"`+lv.version.String()+`"}}`))
+	if res := lv.a.Do("POST", "/api/devices/"+device+"/wazuh/agent/upgrade", `{"connection_id":"`+lv.conn+`"}`); !strings.Contains(res.Body, `"up_to_date"`) {
+		t.Errorf("after manage, upgrade: %d %s", res.Status, res.Body)
+	}
+	var one core.AgentView
+	data(t, lv.a.Do("GET", base+"/"+lv.conn+"/agents/"+agent, ""), &one)
+	if one.RegisteredAt != registeredBefore || one.DeviceID != device {
+		t.Errorf("the adopted agent's registration changed: %+v", one)
+	}
+	if got := auditActions(lv.w, "wazuh_agent_manage_"); len(got) != 2 {
+		t.Errorf("audit %q", got)
 	}
 }

@@ -2645,7 +2645,11 @@
     "action_wazuh_rollout_resumed": "Wazuh: đã tiếp tục triển khai agent",
     "action_wazuh_rollout_stopped": "Wazuh: việc triển khai agent đã dừng sau các lần cài đặt thất bại",
     "action_wazuh_agent_upgrade_requested": "Wazuh: đã yêu cầu nâng cấp agent",
-    "action_wazuh_agent_upgrade_finished": "Wazuh: đã kết thúc nâng cấp agent"
+    "action_wazuh_agent_upgrade_finished": "Wazuh: đã kết thúc nâng cấp agent",
+    "action_wazuh_agent_remove_requested": "Wazuh: đã yêu cầu gỡ agent khỏi thiết bị",
+    "action_wazuh_agent_remove_finished": "Wazuh: đã kết thúc gỡ agent khỏi thiết bị",
+    "action_wazuh_agent_manage_requested": "Wazuh: đã yêu cầu NeoDesk quản lý agent trên thiết bị",
+    "action_wazuh_agent_manage_finished": "Wazuh: đã kết thúc việc NeoDesk tiếp quản agent trên thiết bị"
   },
   "generator": {
     "errors": {
@@ -11882,7 +11886,10 @@
     "wazuh_agent_not_managed_here": "Thiết bị này không có agent Wazuh nào do NeoDesk quản lý trên kết nối này.",
     "wazuh_agent_not_connected": "Agent Wazuh chưa kết nối. Wazuh chỉ nâng cấp các agent đang kết nối.",
     "wazuh_agent_up_to_date": "Agent Wazuh đã có phiên bản mà việc triển khai yêu cầu, hoặc phiên bản của manager.",
-    "wazuh_agent_upgrade_busy": "Wazuh vẫn đang nâng cấp agent này."
+    "wazuh_agent_upgrade_busy": "Wazuh vẫn đang nâng cấp agent này.",
+    "wazuh_agent_managed_already": "NeoDesk đã quản lý agent Wazuh này.",
+    "wazuh_agent_none_linked": "Không có agent Wazuh nào của kết nối này được liên kết với thiết bị. Hãy liên kết agent trước.",
+    "wazuh_agent_not_reported": "Thiết bị không báo cáo agent Wazuh đã liên kết là đã cài đặt. Hãy chờ báo cáo tiếp theo, rồi thử lại."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12710,6 +12717,9 @@
     "code_account_disabled": "Tài khoản dùng để chạy việc triển khai đã bị vô hiệu hóa.",
     "code_account_no_fleet": "Tài khoản dùng để chạy việc triển khai không còn được quản lý thiết bị.",
     "code_other": "Đã xảy ra lỗi khác.",
-    "alert_message_account": "Việc triển khai agent Wazuh của {connection} đã dừng: {reason} Hãy tiếp tục trên trang của kết nối bằng một tài khoản được quản lý thiết bị."
+    "alert_message_account": "Việc triển khai agent Wazuh của {connection} đã dừng: {reason} Hãy tiếp tục trên trang của kết nối bằng một tài khoản được quản lý thiết bị.",
+    "code_uninstall_failed": "Gỡ cài đặt agent trên thiết bị đã thất bại.",
+    "code_agent_missing": "Thiết bị không có agent hoặc khóa agent để tiếp quản.",
+    "code_wazuh_unreadable": "Không đọc được Wazuh để kiểm tra khóa của agent. NeoDesk sẽ thử lại."
   }
 }

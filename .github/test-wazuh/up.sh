@@ -22,6 +22,10 @@
 #                                 start that agent enrolling by itself
 #                                 through the manager's port 1515, as a
 #                                 hand install does
+#   up.sh device-agent-remove <dir> <name>
+#                                 stop that agent and purge its package
+#                                 with its configuration, as NeoDesk's
+#                                 remove does
 #
 # Everything is throwaway: a root CA and the certificates of the manager,
 # the API and the indexer are made here with openssl, and the passwords of
@@ -570,12 +574,19 @@ device_agent_enrol() {
     wait_for "agent $2 enrolled by itself" 300 device_connected "$name"
 }
 
+device_agent_remove() {
+    local name="$prefix-device-$2"
+    docker exec "$name" /var/ossec/bin/wazuh-control stop >/dev/null 2>&1 || true
+    docker exec -e DEBIAN_FRONTEND=noninteractive "$name" bash -c 'apt-get purge -y -qq wazuh-agent >/dev/null 2>&1; rm -rf /var/ossec'
+    echo "up.sh: agent removed from $name"
+}
+
 device_connected() {
     docker exec "$1" grep -q "status='connected'" /var/ossec/var/run/wazuh-agentd.state
 }
 
 case "$cmd" in
-    device-agent | device-agent-keys | device-agent-enrol)
+    device-agent | device-agent-keys | device-agent-enrol | device-agent-remove)
         # the network and prefix of the run that wrote <dir>/env
         prefix="$(sed -n 's/^WAZUH_PREFIX=//p' "${2:?dir}/env")"
         network="$prefix-net"
@@ -587,5 +598,5 @@ case "$cmd" in
     stop) stop "${2:-}" ;;
     logs) logs ;;
     seed-state) start=$SECONDS; seed_state "${2:?dir}" ;;
-    *) echo "up.sh: start, stop, logs, seed-state, device-agent, device-agent-keys or device-agent-enrol" >&2; exit 2 ;;
+    *) echo "up.sh: start, stop, logs, seed-state, device-agent, device-agent-keys, device-agent-enrol or device-agent-remove" >&2; exit 2 ;;
 esac
