@@ -459,7 +459,7 @@ func narrowPermissions(perms []Permission, group string) []Permission {
 
 // defaultGroupNote is said next to the one-group role's action on the
 // default group: what it allows on a Wazuh several organizations share.
-const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group. NeoDesk does it only for an agent it registered for a device, once that agent has connected, and checks afterwards that it moved that agent. Until its first connection a new agent sits in the default group, where the provider's own Wazuh users can see it."
+const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group. A new agent is in no group until its first connection, then in the default group until NeoDesk's next sync moves it into the organization's group only. NeoDesk moves only an agent it registered for a device and checks afterwards that it moved that agent. The setup makes this login for NeoDesk alone and shows it to nobody: a provider who hands such a login to an organization lets it take any agent still in the default group."
 
 // createAgentNote and createGroupNote are said next to the two actions of
 // the one-group role that Wazuh can't narrow to a group.
@@ -1180,6 +1180,20 @@ func (c *v4) AssignAgentGroup(ctx context.Context, id, group string) error {
 	}
 	path := "/agents/" + id + "/group/" + group
 	_, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
+	return err
+}
+
+// SetAgentGroup is PUT /agents/{id}/group/{group}?force_single_group=true:
+// Wazuh replaces the agent's groups with this one (W102), so no other
+// one-group login can take it out of default afterwards.
+func (c *v4) SetAgentGroup(ctx context.Context, id, group string) error {
+	if !agentIDPattern.MatchString(id) || !wazuhName.MatchString(group) {
+		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent or group is not one Wazuh allows"}
+	}
+	q := url.Values{}
+	q.Set("force_single_group", "true")
+	path := "/agents/" + id + "/group/" + group
+	_, err := c.call(ctx, http.MethodPut, path, q, nil, false)
 	return err
 }
 

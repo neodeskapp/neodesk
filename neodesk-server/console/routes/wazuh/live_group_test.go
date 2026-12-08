@@ -79,11 +79,12 @@ func (lv *liveRollout) organization(t *testing.T) {
 		t.Errorf("the device before the move: %+v", st)
 	}
 	// The agent connects with its key (the container took it); the syncs
-	// move it once Wazuh has it in default, the next one lists it
+	// move it once Wazuh has it in default, into Initech's group only
+	// (W102), and the next one lists it
 	moved := false
 	for deadline := time.Now().Add(3 * time.Minute); time.Now().Before(deadline); time.Sleep(5 * time.Second) {
 		org.sync()
-		if slices.Contains(groups(), "neodesk-initech") && listed() {
+		if slices.Equal(groups(), []string{"neodesk-initech"}) && listed() {
 			moved = true
 			break
 		}

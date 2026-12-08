@@ -86,14 +86,18 @@ func (s *Service) groupWaiting(ctx context.Context, connID, deviceID, agentID st
 // is "not yet": the agent hasn't connected. A registration whose install
 // ended without the device taking it, or that waited longer than
 // groupWaitBound, is given up and listed for removal.
-func (s *Service) moveWaitingRegistrations(wazuhCtx, dbCtx context.Context, cl Client, c *Connection, res *SyncResult) {
+//
+// It answers the agents the sync must not store this time: the waiting
+// registrations not checked yet, and the agents taken out again.
+func (s *Service) moveWaitingRegistrations(wazuhCtx, dbCtx context.Context, cl Client, c *Connection, res *SyncResult) map[string]bool {
+	hold := map[string]bool{}
 	group := RoleGroup(c)
 	if group == "" {
-		return
+		return hold
 	}
 	waiting, err := s.waitingRegistrations(dbCtx, c)
 	if err != nil {
-		return
+		return hold
 	}
 	now := s.o.Now()
 	for _, w := range waiting {
@@ -104,7 +108,9 @@ func (s *Service) moveWaitingRegistrations(wazuhCtx, dbCtx context.Context, cl C
 			res.Notes = append(res.Notes, "Agent "+w.agentID+" never connected to Wazuh: NeoDesk stopped waiting to put it into the group "+group+".")
 			continue
 		}
-		if err := cl.AssignAgentGroup(wazuhCtx, w.agentID, group); err != nil {
+		// From here until the check holds, the agent is not stored
+		hold[w.agentID] = true
+		if err := cl.SetAgentGroup(wazuhCtx, w.agentID, group); err != nil {
 			// Before its first connection Wazuh refuses (403, 4000): not yet
 			continue
 		}
@@ -112,12 +118,13 @@ func (s *Service) moveWaitingRegistrations(wazuhCtx, dbCtx context.Context, cl C
 		if err != nil {
 			// Moved but not read: the next sync moves it again (a no-op
 			// in Wazuh) and checks it then; its listing waits for that
-			res.Notes = append(res.Notes, "Agent "+w.agentID+" is in the group "+group+" but couldn't be read back yet.")
+			res.Notes = append(res.Notes, "Agent "+w.agentID+" is in the group "+group+" but couldn't be read back yet: it isn't listed until it is.")
 			continue
 		}
 		if a != nil && a.Name == w.name && a.RegisteredMS >= w.askedMS-registrationSkew.Milliseconds() &&
 			a.RegisteredMS <= w.answeredMS+registrationSkew.Milliseconds() {
 			s.groupJoined(dbCtx, c, w, a.RegisteredMS)
+			delete(hold, w.agentID)
 			continue
 		}
 		// Wazuh gave the id to another agent meanwhile: out of the group
@@ -138,13 +145,20 @@ func (s *Service) moveWaitingRegistrations(wazuhCtx, dbCtx context.Context, cl C
 		}
 		res.Notes = append(res.Notes, msg)
 	}
+	return hold
 }
 
 // givenUp reports whether NeoDesk stops waiting for the registration:
 // the device's install for it ended without success, another install
-// replaced it, or it waited longer than groupWaitBound.
+// replaced it, the device left the connection's organization, or it
+// waited longer than groupWaitBound.
 func (s *Service) givenUp(ctx context.Context, c *Connection, w waitingRegistration, now time.Time) bool {
 	if now.Sub(time.UnixMilli(w.answeredMS)) > groupWaitBound {
+		return true
+	}
+	// (a failed read decides nothing: the next sync asks again)
+	var in int
+	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM org_devices WHERE device_id = ? AND org_id = ?`, w.deviceID, c.OrgID).Scan(&in); err == nil && in == 0 {
 		return true
 	}
 	j, err := loadJob(ctx, s.o.DB, c.ID, w.deviceID)

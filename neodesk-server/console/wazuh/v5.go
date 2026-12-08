@@ -101,6 +101,8 @@ func (c *v5) AssignAgentGroup(context.Context, string, string) error { return no
 
 func (c *v5) RemoveAgentGroup(context.Context, string, string) error { return notInWazuh5(TargetAPI) }
 
+func (c *v5) SetAgentGroup(context.Context, string, string) error { return notInWazuh5(TargetAPI) }
+
 func (c *v5) AgentGroupExists(context.Context, string) (bool, error) {
 	return false, notInWazuh5(TargetAPI)
 }

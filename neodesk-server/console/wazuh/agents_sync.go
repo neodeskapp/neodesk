@@ -310,8 +310,12 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 			return res
 		}
 		// The agents NeoDesk registered that wait for the organization's
-		// group join it once they connected; the next sync lists them
-		s.moveWaitingRegistrations(wazuhCtx, dbCtx, cl, c, res)
+		// group join it once they connected; the next sync lists them. An
+		// agent whose check isn't done, or that was taken out again, is
+		// not stored, also when the group listed it this time
+		for id := range s.moveWaitingRegistrations(wazuhCtx, dbCtx, cl, c, res) {
+			delete(seen, id)
+		}
 	}
 	// On a version NeoDesk doesn't support, what is stored stays as it is:
 	// nothing is marked gone, relinked or suggested

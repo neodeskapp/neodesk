@@ -56,7 +56,7 @@ func TestOnlyTheWaitingRegistrationsLeaveTheDefaultGroup(t *testing.T) {
 					return true
 				}
 				sel, ok := call.Fun.(*ast.SelectorExpr)
-				if !ok || (sel.Sel.Name != "AssignAgentGroup" && sel.Sel.Name != "RemoveAgentGroup") || types(fn) == "v4" || types(fn) == "v5" {
+				if !ok || (sel.Sel.Name != "AssignAgentGroup" && sel.Sel.Name != "SetAgentGroup" && sel.Sel.Name != "RemoveAgentGroup") || types(fn) == "v4" || types(fn) == "v5" {
 					return true
 				}
 				where := fset.Position(call.Pos()).String()

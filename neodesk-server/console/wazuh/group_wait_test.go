@@ -2,6 +2,7 @@ package wazuh
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -89,6 +90,11 @@ func TestAnOrganizationsAgentJoinsItsGroupAfterItsFirstConnection(t *testing.T) 
 		fl.sync(c)
 		if len(f.reg.groups) != 1 || f.reg.groups[0] != agent+":neodesk-acme" || len(f.reg.ungrouped) != 0 {
 			t.Fatalf("moved %v, taken out %v", f.reg.groups, f.reg.ungrouped)
+		}
+		// In its group only: out of default, where another one-group login
+		// could take it (W102)
+		if got := f.groupsOf(agent); len(got) != 1 || got[0] != "neodesk-acme" {
+			t.Errorf("the agent's groups after the move: %v", got)
 		}
 		if w, at := fl.waiting(c, agent); w || at == 0 {
 			t.Errorf("after the move the registration waits %v with time %d", w, at)
@@ -193,6 +199,70 @@ func TestAWaitingRegistrationIsGivenUp(t *testing.T) {
 		}
 		if len(f.reg.groups) != 0 {
 			t.Errorf("moved %v", f.reg.groups)
+		}
+	})
+}
+
+// groupsOf is the fake agent's groups.
+func (f *fakeAgents) groupsOf(id string) []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, a := range f.agents {
+		if a.ID == id {
+			return slices.Clone(a.Groups)
+		}
+	}
+	return nil
+}
+
+// Another agent sits under the noted id, the move works and its read-back
+// fails once: the agent is not stored while its check isn't done, and not
+// after the check took it out again (the review's probe).
+func TestAnUncheckedAgentIsNotStored(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, _ := groupWorld(t, db)
+		ctx := t.Context()
+		view, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001", Account: "admin"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		agent := view.AgentID
+		f.set(Agent{ID: agent, Name: "globex-pc-200000001", Status: "active", Groups: []string{"default"}, DateAdd: fl.now.UTC().Format(time.RFC3339)})
+		f.reg.failIDReads = 1
+		stored := func() int {
+			var n int
+			_ = fl.db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`, c.ID, agent).Scan(&n)
+			return n
+		}
+		for i := 1; i <= 3; i++ {
+			fl.next()
+			fl.sync(c)
+			if n := stored(); n != 0 {
+				t.Errorf("sync %d stored the unchecked agent", i)
+			}
+		}
+		if len(f.reg.ungrouped) != 1 {
+			t.Errorf("taken out %v", f.reg.ungrouped)
+		}
+	})
+}
+
+// A waiting registration of a device that left the organization is given
+// up at the next sync: its agent never joins the old organization's group.
+func TestAWaitingRegistrationEndsWhenItsDeviceLeaves(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, _ := groupWorld(t, db)
+		ctx := t.Context()
+		view, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001", Account: "admin"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		fl.exec(`DELETE FROM org_devices WHERE device_id = '100000001' AND org_id = 'acme'`)
+		f.set(Agent{ID: view.AgentID, Name: "PC-01-100000001", Status: "active", Groups: []string{"default"}, DateAdd: fl.now.UTC().Format(time.RFC3339)})
+		fl.next()
+		fl.sync(c)
+		if w, _ := fl.waiting(c, view.AgentID); w || len(f.reg.groups) != 0 {
+			t.Errorf("still waiting %v, moved %v", w, f.reg.groups)
 		}
 	})
 }
