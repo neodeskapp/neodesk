@@ -37,6 +37,12 @@
 #    - main's pack, installed with main's install.sh, is updated by this
 #      one; a record that can't be saved during that update puts main's
 #      files back and leaves ossec.conf as it was;
+#    - the endpoint rules on Wazuh's own rules go through analysisd's event
+#      socket as the events of agents (endpoint.py): a Windows event, a
+#      Linux log line and a line of the device audit file, each sequence
+#      with agents of its own; with Wazuh's Windows security rules left out
+#      (rule_exclude) the rules on them never answer, the rest load and
+#      pass;
 #    - every sequence of the correlation rules goes through logtest, each
 #      in a session of its own, as a JSON line and in a syslog frame, with
 #      the lists each needs written for it and put back after, and the
@@ -263,7 +269,8 @@ begin_mark='<!-- neodesk-content-pack lists: begin'
 
 # installed <container>: whether a file of the pack is on the manager
 installed() {
-    docker exec "$1" sh -c "test -e $rules/0011-neodesk_rules.xml || test -e $decoders/0011-neodesk_decoders.xml || test -e $rules/0012-neodesk_correlation.xml"
+    docker exec "$1" sh -c "test -e $rules/0011-neodesk_rules.xml || test -e $decoders/0011-neodesk_decoders.xml || test -e $rules/0012-neodesk_correlation.xml ||
+        test -e $rules/1000-neodesk_endpoint.xml || test -e $decoders/0005-neodesk_device_decoders.xml"
 }
 
 # put <container> <path> <text>: write a file in the manager as Wazuh's own
@@ -275,7 +282,7 @@ put() {
 # ossec.conf and the record
 fingerprint() {
     docker exec "$1" sh -c "cd $lists && sha256sum $rules/0011-neodesk_rules.xml $rules/0012-neodesk_correlation.xml \
-        $decoders/0011-neodesk_decoders.xml $pack_lists $conf $record 2>&1" || true
+        $rules/1000-neodesk_endpoint.xml $decoders/0005-neodesk_device_decoders.xml $decoders/0011-neodesk_decoders.xml $pack_lists $conf $record 2>&1" || true
 }
 
 # conf_edit <container> <label> <python expression on text>: change
@@ -432,7 +439,7 @@ for i in "${!versions[@]}"; do
     fi
     ready "$c" 180 || fail "$v: the manager didn't come back after the install"
     grep -q 'pack version [0-9]* is installed' <<<"$out" || fail "$v: install.sh didn't say the pack is installed"
-    docker exec "$c" grep -q '"schema": 2' "$record" || fail "$v: the record isn't of schema 2 after the update"
+    docker exec "$c" grep -q '"schema": 3' "$record" || fail "$v: the record isn't of schema 3 after the update"
     docker exec "$c" grep -qF "$begin_mark" "$conf" || fail "$v: ossec.conf lacks the pack's lines"
     for l in $pack_lists; do
         docker exec "$c" grep -qF "<list>etc/lists/$l</list>" "$conf" || fail "$v: ossec.conf doesn't declare $l"
@@ -457,6 +464,32 @@ sys.exit(1 if bad else 0)' || fail "$v: Wazuh's API (PUT /lists/files) would ref
         --set-lists --threads 4 --quiet || fail "$v: the sequences of the correlation rules through logtest"
     docker exec "$c" "$py" /neodesk/deliver.py --sequences /neodesk/pack/neodesk_sequences.jsonl --rules 900,901,902 \
         --file /var/lib/neodesk/neodesk.json --syslog 127.0.0.1:514 || fail "$v: the sequences of rules 117900 to 117902 through the file and syslog"
+
+    echo "  the endpoint rules through analysisd's event socket, as agents' events"
+    docker exec "$c" "$py" /neodesk/endpoint.py --sequences /neodesk/pack/neodesk_sequences.jsonl ||
+        fail "$v: the endpoint rules through the manager's event socket"
+    echo "  the endpoint rules with Wazuh's Windows security rules left out"
+    docker exec "$c" cp -p "$conf" /tmp/ossec.conf.endpoint
+    docker exec "$c" sed -i '0,/<rule_dir>etc\/rules<\/rule_dir>/s//<rule_dir>etc\/rules<\/rule_dir>\n    <rule_exclude>0580-win-security_rules.xml<\/rule_exclude>/' "$conf"
+    if docker exec "$c" sh -c '/var/ossec/bin/wazuh-analysisd -t >/tmp/analysisd-t.log 2>&1'; then
+        docker exec "$c" grep -q 'Signature ID .60154. not found\|60154' /tmp/analysisd-t.log ||
+            echo "  (wazuh-analysisd -t names no missing rule 60154)"
+        docker exec "$c" /var/ossec/bin/wazuh-control restart >/dev/null 2>&1 || true
+        if ready "$c" 180; then
+            docker exec "$c" "$py" /neodesk/endpoint.py --sequences /neodesk/pack/neodesk_sequences.jsonl --absent 910 ||
+                fail "$v: the endpoint rules with rule 60154 left out"
+            docker exec "$c" "$py" /neodesk/neodesk_pack.py logtest --vectors /neodesk/pack/neodesk_vectors.jsonl --quiet ||
+                fail "$v: the vectors with Wazuh's Windows security rules left out"
+        else
+            fail "$v: the manager didn't come back with Wazuh's Windows security rules left out"
+        fi
+    else
+        docker exec "$c" cat /tmp/analysisd-t.log | grep -v INFO | tail -5
+        fail "$v: wazuh-analysisd -t refuses the pack with Wazuh's Windows security rules left out"
+    fi
+    docker exec "$c" cp -p /tmp/ossec.conf.endpoint "$conf"
+    docker exec "$c" /var/ossec/bin/wazuh-control restart >/dev/null 2>&1 || true
+    ready "$c" 180 || fail "$v: the manager didn't come back after the endpoint checks"
 
     echo "  correlation rules replaced by a site's own: other hours and days, one switched off, a short time frame"
     docker exec "$c" "$py" /neodesk/overrides.py --pack /neodesk/pack || fail "$v: the correlation rules with a site's overrides"

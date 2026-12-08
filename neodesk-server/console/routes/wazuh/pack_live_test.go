@@ -307,7 +307,7 @@ func waitForAPI(t *testing.T, env map[string]string, adm *admin) {
 // TestLiveConnection) install the pack with install.sh.
 func reset(t *testing.T, env map[string]string, adm *admin) {
 	t.Helper()
-	manager(t, env, `cd /var/ossec/etc && rm -f rules/0011-neodesk_rules.xml rules/0012-neodesk_*.xml rules/zz_neodesk_live_site.xml decoders/0011-neodesk_decoders.xml lists/neodesk-* && sed -i '/etc\/lists\/neodesk-/d' ossec.conf`)
+	manager(t, env, `cd /var/ossec/etc && rm -f rules/0011-neodesk_rules.xml rules/0012-neodesk_*.xml rules/1000-neodesk_*.xml rules/zz_neodesk_live_site.xml decoders/0011-neodesk_decoders.xml decoders/0005-neodesk_*.xml lists/neodesk-* && sed -i '/etc\/lists\/neodesk-/d' ossec.conf`)
 	restartByAdmin(t, env, adm)
 }
 

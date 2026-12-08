@@ -52,11 +52,22 @@ type xmlCorrelation struct {
 func TestCorrelationRulesFollowTheCatalogue(t *testing.T) {
 	for _, base := range []int{DefaultBase, 101000} {
 		p := generate(t, base)
+		// The endpoint rules go into a file of their own, which loads
+		// after Wazuh's rule files; every other correlation rule into the
+		// correlation file
 		var parsed xmlCorrelation
-		dec := xml.NewDecoder(bytes.NewReader(file(t, p, CorrelationFile)))
-		dec.Strict = true
-		if err := dec.Decode(&parsed); err != nil || parsed.Name != "neodesk," {
-			t.Fatalf("correlation file: %v, group %q", err, parsed.Name)
+		inFile := map[int]string{}
+		for _, name := range []string{CorrelationFile, EndpointFile} {
+			var one xmlCorrelation
+			dec := xml.NewDecoder(bytes.NewReader(file(t, p, name)))
+			dec.Strict = true
+			if err := dec.Decode(&one); err != nil || one.Name != "neodesk," {
+				t.Fatalf("%s: %v, group %q", name, err, one.Name)
+			}
+			for _, r := range one.Rules {
+				inFile[r.ID] = name
+			}
+			parsed.Rules = append(parsed.Rules, one.Rules...)
 		}
 		byID := map[int]int{}
 		for i, r := range parsed.Rules {
@@ -78,10 +89,16 @@ func TestCorrelationRulesFollowTheCatalogue(t *testing.T) {
 			}
 			r := parsed.Rules[i]
 			what := fmt.Sprintf("rule %d", r.ID)
+			if (inFile[r.ID] == EndpointFile) != c.Endpoint {
+				t.Errorf("%s: in %s, endpoint %v", what, inFile[r.ID], c.Endpoint)
+			}
 			parents, _ := catalogue.Resolve(c.On)
 			var ids []string
 			for _, o := range parents {
 				ids = append(ids, strconv.Itoa(base+o))
+			}
+			for _, id := range c.Stock {
+				ids = append(ids, strconv.Itoa(id))
 			}
 			wantSID, wantGroup := strings.Join(ids, ", "), ""
 			if c.OnGroup != "" {
@@ -201,14 +218,14 @@ func TestListFiles(t *testing.T) {
 			want[ml.Name] = true
 		}
 	}
-	for _, n := range needs[CorrelationFile] {
+	for _, n := range append(append([]string(nil), needs[CorrelationFile]...), needs[EndpointFile]...) {
 		if !want[n] {
-			t.Errorf("the correlation file needs %s, which no rule uses", n)
+			t.Errorf("a rule file needs %s, which no rule uses", n)
 		}
 		delete(want, n)
 	}
-	if len(want) > 0 || len(needs[CorrelationFile]) == 0 {
-		t.Errorf("the correlation file doesn't name the lists %v it needs", want)
+	if len(want) > 0 || len(needs[CorrelationFile]) == 0 || len(needs[EndpointFile]) == 0 {
+		t.Errorf("the correlation and endpoint files don't name the lists %v they need", want)
 	}
 }
 
@@ -245,6 +262,9 @@ func TestSequenceFile(t *testing.T) {
 				}
 			}
 			for _, v := range cases {
+				if st.StockRule != 0 && v.Offset == NoRule {
+					continue // Wazuh's own rule, checked by its id
+				}
 				r, ok := rules[v.Offset]
 				if !ok || v.Level != r.level || strings.Join(v.Groups, ",") != strings.Join(r.groups, ",") ||
 					strings.Join(v.MITRE, ",") != strings.Join(r.mitre, ",") {

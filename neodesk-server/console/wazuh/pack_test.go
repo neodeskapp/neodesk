@@ -902,7 +902,11 @@ func TestTheRoleIsNarrowedToThePacksFiles(t *testing.T) {
 			lists = append(lists, f.Name)
 		}
 	}
-	want = append(want, "decoders:read on decoder:file:0011-neodesk_decoders.xml", "decoders:delete on decoder:file:0011-neodesk_decoders.xml")
+	for _, f := range shipped(t).Files {
+		if f.Dir == "etc/decoders" {
+			want = append(want, "decoders:read on decoder:file:"+f.Name, "decoders:delete on decoder:file:"+f.Name)
+		}
+	}
 	for _, l := range lists {
 		want = append(want, "lists:read on list:file:"+l)
 	}

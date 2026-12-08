@@ -282,7 +282,7 @@ func TestAwkwardRules(t *testing.T) {
 	if err := checkRules(ok); err != nil {
 		t.Fatal(err)
 	}
-	data := rulesXML(ok, 117000, false)
+	data := rulesXML(ok, 117000, RulesFile)
 	parsed := parseRules(t, data)
 	if len(parsed.Rules) != 2 {
 		t.Fatalf("%d rules", len(parsed.Rules))
@@ -401,11 +401,11 @@ func TestMarker(t *testing.T) {
 			if first != Marker {
 				t.Errorf("%s starts with %q", f.Name, first)
 			}
-			if !strings.HasPrefix(f.Name, "0011-neodesk_") {
+			if !strings.HasPrefix(f.Name, "0011-neodesk_") && f.Name != DeviceDecodersFile {
 				t.Errorf("%s doesn't load right after Wazuh's rule templates", f.Name)
 			}
 		}
-		if f.Kind == Correlation && (first != Marker || !strings.HasPrefix(f.Name, "0012-neodesk_")) {
+		if f.Kind == Correlation && (first != Marker || !strings.HasPrefix(f.Name, "0012-neodesk_") && f.Name != EndpointFile) {
 			t.Errorf("%s starts with %q", f.Name, first)
 		}
 		if !Ours(f.Name, f.Data) {
@@ -460,7 +460,8 @@ func TestManifest(t *testing.T) {
 		kind Kind
 		dir  string
 	}
-	wants := []want{{DecodersFile, Decoders, "etc/decoders"}, {RulesFile, Rules, "etc/rules"}, {CorrelationFile, Correlation, "etc/rules"}}
+	wants := []want{{DeviceDecodersFile, Decoders, "etc/decoders"}, {DecodersFile, Decoders, "etc/decoders"}, {RulesFile, Rules, "etc/rules"},
+		{CorrelationFile, Correlation, "etc/rules"}, {EndpointFile, Correlation, "etc/rules"}}
 	for _, l := range catalogue.Lists() {
 		wants = append(wants, want{l.Name, List, "etc/lists"})
 	}
@@ -497,13 +498,13 @@ func TestManifest(t *testing.T) {
 			t.Errorf("manifest list %+v", ml)
 		}
 		for _, id := range ml.UsedBy {
-			if !strings.Contains(string(file(t, p, CorrelationFile)), fmt.Sprintf("<rule id=\"%d\"", id)) {
+			if !strings.Contains(string(file(t, p, CorrelationFile))+string(file(t, p, EndpointFile)), fmt.Sprintf("<rule id=\"%d\"", id)) {
 				t.Errorf("list %s used by %d, which is no correlation rule", l.Name, id)
 			}
 		}
 		used[l.Name] = len(ml.UsedBy) > 0
 	}
-	if !used[catalogue.ListCriticalDevices] || !used[catalogue.ListWorkHours] {
+	if !used[catalogue.ListCriticalDevices] || !used[catalogue.ListWorkHours] || !used[catalogue.ListServers] {
 		t.Errorf("used lists %v", used)
 	}
 	// The manifest has every key of version 4, so the installer in NeoDesk

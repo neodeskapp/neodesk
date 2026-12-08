@@ -62,8 +62,9 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 		case c.Level < 8 && len(c.MITRE) > 0:
 			t.Errorf("%s: MITRE %v below level 8", what, c.MITRE)
 		}
-		// Every counting rule is scoped to one NeoDesk server
-		if (c.Frequency > 0 || c.After != NoParent) && !contains(c.Same, instance) {
+		// Every counting rule is scoped to one NeoDesk server; an endpoint
+		// rule to one Wazuh agent, which Wazuh does by itself
+		if (c.Frequency > 0 || c.After != NoParent) && !c.Endpoint && !contains(c.Same, instance) {
 			t.Errorf("%s: counts without same_field %s", what, instance)
 		}
 		for _, m := range c.MITRE {
@@ -86,8 +87,16 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 			!contains(c.Groups, "neodesk_correlation") {
 			t.Errorf("%s: groups %v", what, c.Groups)
 		}
-		if len(c.On) == 0 {
-			t.Errorf("%s: hangs on nothing", what)
+		if len(c.On) == 0 && len(c.Stock) == 0 || len(c.On) > 0 && len(c.Stock) > 0 {
+			t.Errorf("%s: hangs on nothing, or on rows and Wazuh's rules at once", what)
+		}
+		if len(c.Stock) > 0 && (!c.Endpoint || c.Follows == nil) {
+			t.Errorf("%s: hangs on Wazuh's rules without following a row in the endpoint file", what)
+		}
+		for _, id := range c.Stock {
+			if id < 1 || id >= 100000 {
+				t.Errorf("%s: %d is no id of Wazuh's own ruleset", what, id)
+			}
 		}
 		// A group to hang on is the one the rule counts by, which build
 		// puts on exactly the counted rows; they must be the rows of On
@@ -111,7 +120,11 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 		case !counts && (c.Timeframe != 0 || len(c.Same) > 0 || len(c.Different) > 0):
 			t.Errorf("%s: a time frame or same and different fields without counting", what)
 		}
-		if c.After != NoParent && (c.After >= c.Offset || !offsets[c.After]) {
+		if c.Follows != nil {
+			if r, ok := Lookup(c.Follows.Kind, c.Follows.Key); !ok || r.Offset != c.After || r.Parent == NoParent {
+				t.Errorf("%s: follows %v, not the rule at %d", what, c.Follows, c.After)
+			}
+		} else if c.After != NoParent && (c.After >= c.Offset || !offsets[c.After]) {
 			t.Errorf("%s: follows %d, which is no earlier correlation rule", what, c.After)
 		}
 		if on, _ := Resolve(c.Counts); len(on) > 1 && c.CountGroup == "" {
@@ -123,7 +136,9 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 			}
 		}
 		for _, p := range c.Patterns {
-			if !fields[p.Field] || strings.ContainsAny(p.Pattern, "<>&") || !strings.HasPrefix(p.Pattern, "^") || !strings.HasSuffix(p.Pattern, `\z`) {
+			// a rule on Wazuh's rules matches what Wazuh's decoders decode
+			stockField := len(c.Stock) > 0 && !strings.HasPrefix(p.Field, "neodesk")
+			if !fields[p.Field] && !stockField || strings.ContainsAny(p.Pattern, "<>&") || !strings.HasPrefix(p.Pattern, "^") || !strings.HasSuffix(p.Pattern, `\z`) {
 				t.Errorf("%s: pattern %q on %q", what, p.Pattern, p.Field)
 			}
 			if _, err := regexp.Compile(strings.TrimSuffix(p.Pattern, `\z`) + "$"); err != nil {
@@ -131,7 +146,8 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 			}
 		}
 		for _, l := range c.Lists {
-			if !listed[l.List] || (l.Lookup != MatchKey && l.Lookup != NotMatchKey) || (!fields[l.Field] && l.Field != "integration") {
+			decoded := c.Endpoint && contains(DecodedFields, l.Field)
+			if !listed[l.List] || (l.Lookup != MatchKey && l.Lookup != NotMatchKey) || (!fields[l.Field] && l.Field != "integration" && !decoded) {
 				t.Errorf("%s: list check %+v", what, l)
 			}
 			// A lookup for absence alerts on every event while the list
@@ -184,7 +200,7 @@ func TestCorrelationRulesAreReachable(t *testing.T) {
 					c.Key, c.Level, r.Parent, r.Kind, r.Key, r.Level)
 			}
 		}
-		if len(parents) == 0 {
+		if len(parents) == 0 && len(c.Stock) == 0 {
 			t.Errorf("%s: active, but hangs on no rule", c.Key)
 		}
 	}
@@ -302,8 +318,18 @@ func TestSequences(t *testing.T) {
 				}
 			}
 			for i, st := range s.Steps {
-				if err := Check(st.Event); err != nil {
+				if st.Stock != nil {
+					if !c.Queue || st.Event != nil || st.Agent == "" || (st.Offset == NoParent) == (st.StockRule == 0) {
+						t.Errorf("%s step %d: an agent's own event needs the queue, an agent and one expectation", what, i+1)
+					}
+					if st.Offset == NoParent {
+						continue
+					}
+				} else if err := Check(st.Event); err != nil {
 					t.Errorf("%s step %d: %v", what, i+1, err)
+				}
+				if c.Queue && st.Agent == "" {
+					t.Errorf("%s step %d: no agent", what, i+1)
 				}
 				for _, o := range append([]int{st.Offset}, clockOffsets(st)...) {
 					if _, ok := correlations[o]; !ok && !rules[o] {
@@ -423,6 +449,10 @@ func TestLists(t *testing.T) {
 						continue
 					}
 					k, v, _ := strings.Cut(line, ":")
+					if strings.HasPrefix(line, `"`) {
+						end := strings.Index(line[1:], `"`) + 2
+						k, v = line[:end], line[end+1:]
+					}
 					for _, l := range Lists() {
 						if l.Name == list && (!regexp.MustCompile(l.KeyPattern).MatchString(k) || !regexp.MustCompile(l.ValuePattern).MatchString(v)) {
 							t.Errorf("%s %s: line %q doesn't fit list %s", c.Key, s.Name, line, list)

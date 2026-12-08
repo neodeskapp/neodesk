@@ -16,7 +16,8 @@ Each event goes in twice:
 
 Then it reads the new lines of alerts.json and checks that each event
 raised its rule (id, level, groups, compliance tags, MITRE ids) through
-Wazuh's JSON decoder for the file and the pack's decoder for syslog, and
+Wazuh's JSON decoder (the pack's device decoder for a line of a device
+audit file) for the file and the pack's decoder for syslog, and
 that the decoded data.neodesk is the same both ways. Logtest
 (neodesk_pack.py) checks more cases; this checks that the two ways of
 arrival reach analysisd as logtest assumes.
@@ -232,7 +233,7 @@ def main():
     for way, event_id in sorted(want):
         v = by_id[event_id]
         alerts = got.get((way, event_id))
-        decoder = "json" if way == "file" else "neodesk"
+        decoder = (v.get("decoder") or "json") if way == "file" else "neodesk"
         expected = "rule %d level %d, decoder %s" % (args.base + v["offset"], v["level"], decoder)
         if not alerts:
             failed += 1

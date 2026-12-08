@@ -18,20 +18,26 @@ CI checks every rule on both. Older versions are not supported.
 |---|---|---|
 | `pack/0011-neodesk_rules.xml` | The rules | `/var/ossec/etc/rules/` |
 | `pack/0012-neodesk_correlation.xml` | The correlation rules | `/var/ossec/etc/rules/` |
+| `pack/1000-neodesk_endpoint.xml` | The endpoint rules: on the device audit file and on Wazuh's own rules | `/var/ossec/etc/rules/` |
 | `pack/0011-neodesk_decoders.xml` | A decoder for events that arrive over syslog | `/var/ossec/etc/decoders/` |
+| `pack/0005-neodesk_device_decoders.xml` | A decoder for the lines of the NeoDesk app's device audit file | `/var/ossec/etc/decoders/` |
 | `pack/neodesk-*` | Five lists, each shipped with one placeholder entry | `/var/ossec/etc/lists/`, declared in `ossec.conf` |
 | `pack/neodesk_vectors.jsonl` | Test events, one per line, with the rule each must raise | stays here |
 | `pack/neodesk_sequences.jsonl` | Tests of the correlation rules: events in order, with the rule each must raise | stays here |
 | `pack/manifest.json` | Pack version, rule ids, minimum Wazuh version, the files' hashes | stays here |
 | `install.sh` | Installs, updates and removes the pack | run on the manager |
 | `neodesk_pack.py` | Does the work of `install.sh` with Wazuh's own Python; also sends the test events through logtest on its own | stays here |
-| `check.sh`, `deliver.py`, `overrides.py`, `clock.py`, `test-clock.c`, `check_install.py` | CI's check of the pack on real managers; `check_install.py` holds the faults it injects, `test-clock.c` the clock it moves | stays here, never on a manager |
+| `check.sh`, `deliver.py`, `endpoint.py`, `overrides.py`, `clock.py`, `test-clock.c`, `check_install.py` | CI's check of the pack on real managers; `check_install.py` holds the faults it injects, `test-clock.c` the clock it moves | stays here, never on a manager |
 
 The names start with 0011 and 0012 because Wazuh loads its own rule files
 and yours sorted together by name, and a rule can only hang on a rule
 loaded before it: 0011 comes right after Wazuh's rule templates, the
 correlation rules come after the rules they hang on, and both before your
-files, such as `local_rules.xml`.
+files, such as `local_rules.xml`. The endpoint rules start with 1000:
+they hang on Wazuh's own Windows and Linux rules, so they load after the
+last of Wazuh's files (0999) and still before yours. Decoders load the
+same way: the device decoder starts with 0005 so it takes the lines of a
+device audit file before Wazuh's JSON decoder (0006) does.
 
 The files in `pack/` are generated from NeoDesk's list of events. Don't
 edit them: an update replaces them. The NeoDesk server writes the same
@@ -655,11 +661,88 @@ Wazuh's own `<rule_exclude>` lines:
 `install.sh` notices both: it lists a replaced rule as yours and doesn't
 check its tests, and with the file left out it checks none of them.
 
+## Endpoint rules
+
+The NeoDesk app on a device (Desktop, the Companion, Headless) can write
+its own events to a device audit file that the device's Wazuh agent
+reads: sessions let in or refused, file transfers, terminals, changes to
+unattended access and to the servers. Each line raises its own rule
+(117094 to 117107, `client.*` in the rule table), with
+`neodesk.event.origin` `device`. Add the file to the agent with
+`log_format` `json`:
+
+```xml
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/lib/neodesk-audit/device-audit.json</location>
+</localfile>
+```
+
+The location is `C:\Program Files\NeoDesk Audit\device-audit.json` on
+Windows and `/Library/Logs/NeoDesk Audit/device-audit.json` on macOS. The
+device decoder (`neodesk-device`, in alerts as `decoder.name`) takes these
+lines before Wazuh's JSON decoder, by their first bytes and
+`"origin":"device"`; the server's own events still go to Wazuh's JSON
+decoder. It decodes the line as JSON and adds the host of the session's ID
+server and relay without port or brackets, as `neodesk_hosts.rendezvous`
+and `neodesk_hosts.relay`, so the rules below can look them up in
+`neodesk-servers`. Lines in a syslog frame don't get these two fields.
+
+The rules in `1000-neodesk_endpoint.xml`:
+
+| Id | Level | Raises an alert when | Thresholds | MITRE |
+|---|---|---|---|---|
+| 117908 | 12 | A device lets in a session that came through an ID server whose host isn't in `neodesk-servers` | none | T1219 |
+| 117909 | 12 | A device lets in a relayed session whose relay isn't in `neodesk-servers` | none | T1219 |
+| 117910 | 13 | Wazuh's rule 60154 (a member added to a Windows device's local Administrators group) within 1800 s after the device let in a session, on the same agent | 1800 s | T1098 |
+| 117911 | 13 | Wazuh's rule 2946 (usermod added a user to a group) for sudo, wheel or admin within 1800 s after the device let in a session, on the same agent; Wazuh 4.14 and later | 1800 s; sudo, wheel, admin | T1098 |
+| 117912 | 13 | Wazuh's rule 63103 (Security log cleared) or 63104 (another log cleared) within 1800 s after the device let in a session, on the same agent | 1800 s | T1070.001 |
+| 117913 | 13 | Wazuh's rule 62152, 62157 or 62159 (Defender switched off) within 1800 s after the device let in a session, on the same agent | 1800 s | T1562.001 |
+| 117914 | 13 | Wazuh's rule 67005 (Windows firewall switched off) within 1800 s after the device let in a session, on the same agent | 1800 s | T1562.004 |
+| 117915 | 13 | Wazuh's rule 2960 (gpasswd added a user to a group) for sudo, wheel or admin within 1800 s after the device let in a session, on the same agent | 1800 s; sudo, wheel, admin | T1098 |
+
+117908 and 117909 stay quiet until `neodesk-servers` holds the line
+`neodesk:maintained` next to your hosts. While the list holds only its
+placeholder (or hosts without that line) every session would look like
+one through an unknown server, so the rules wait for someone to keep the
+list. Fill it with every ID server and relay your devices use, by host
+name or address as the devices have it set, without port, in lower case,
+IPv6 in double quotes without brackets:
+
+```
+neodesk:maintained
+desk.example.com:server
+relay-fra.example.com:relay
+"2001:db8::7":relay
+```
+
+Then have Wazuh read it again (see Lists). A direct session to the
+device's own port names no server and raises neither rule; its own rule
+117094 shows it.
+
+117910 to 117915 need Wazuh's own rules they hang on, and what those
+need: the agent reading the Windows Security channel with security group
+management audited (60154), the authentication log on Linux (2946, 2960;
+Wazuh 4.10 has no rule 2946, so 117911 answers only on 4.14 and later),
+the Eventlog provider's events in the Security and System channels (63103,
+63104), Defender's channel (62152, 62157, 62159) and the firewall's
+(67005). Wazuh looks only at the same agent's earlier events, so a
+session on one device and a change on another never add up. When a
+site's ruleset leaves out one of these stock rules (`rule_exclude`),
+Wazuh drops the endpoint rule that hangs on it with a warning (7620), and
+the other rules load as before. Wazuh drops a rule when any one of its
+parents is missing, so each endpoint rule hangs on rules of one of
+Wazuh's files only. Wazuh has no stock rules for a cleared log or
+switched-off protection on Linux and macOS, nor for a new administrator
+on macOS, so these rules don't cover them. Thirty minutes is what someone
+does right after getting in; a change late in a long session is not tied
+to it.
+
 ## Lists
 
 | List | Key | Value | Used by |
 |---|---|---|---|
-| `neodesk-servers` | Host name or address of a NeoDesk server or relay | `server` or `relay` | the rules for the NeoDesk app's own audit file (later) |
+| `neodesk-servers` | Host name or address of a NeoDesk server or relay | `server` or `relay` | 117908, 117909 |
 | `neodesk-critical-devices` | NeoDesk device id | Device name | 117906 |
 | `neodesk-operators` | NeoDesk account id | User name | 117903, when it ships |
 | `neodesk-device-agents` | Wazuh agent id | NeoDesk device id | dashboards and later rules |
@@ -698,16 +781,17 @@ are matched exactly, in the case given: write host names in lower case.
 list (`key_pattern`, `value_pattern`), and keys and values outside them
 are not supported.
 
-`neodesk-operators` is the one list a rule checks for a missing entry. An
-empty list would make every large fleet task look new, so that rule also
-needs the line `neodesk:maintained`, which NeoDesk writes when it keeps the
-list.
+`neodesk-operators` and `neodesk-servers` are the lists rules check for
+a missing entry. An empty list would make every large fleet task look new
+and every session come through an unknown server, so those rules also
+need the line `neodesk:maintained` in the list, which says someone keeps
+it. Until it is there they stay quiet.
 
 ### Lists with NeoDesk's own installer
 
 NeoDesk's installer creates the lists through Wazuh's API where the
-manager has none, and never changes the manager's `ossec.conf`. It installs `0012-neodesk_correlation.xml`,
-the only file that needs lists (`needs_lists` in the manifest), once these
+manager has none, and never changes the manager's `ossec.conf`. It installs `0012-neodesk_correlation.xml`
+and `1000-neodesk_endpoint.xml`, the files that need lists (`needs_lists` in the manifest), once these
 lines are inside the `<ruleset>` section of `/var/ossec/etc/ossec.conf`,
 and shows them until then:
 

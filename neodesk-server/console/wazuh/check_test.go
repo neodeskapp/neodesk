@@ -122,7 +122,7 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 	for _, p := range res.MissingPermissions {
 		missing = append(missing, p.String())
 	}
-	if strings.Join(missing, "; ") != "agent:delete on agent:id:*; agent:upgrade on agent:id:*; rules:delete on rule:file:0011-neodesk_rules.xml; rules:delete on rule:file:0012-neodesk_correlation.xml" ||
+	if strings.Join(missing, "; ") != "agent:delete on agent:id:*; agent:upgrade on agent:id:*; rules:delete on rule:file:0011-neodesk_rules.xml; rules:delete on rule:file:0012-neodesk_correlation.xml; rules:delete on rule:file:1000-neodesk_endpoint.xml" ||
 		strings.Join(res.MissingPermissions[0].Denied, ",") != "agent:id:003" {
 		t.Errorf("missing: %v", missing)
 	}
@@ -148,8 +148,8 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 			failed++
 		}
 	}
-	if failed != 5 {
-		t.Errorf("%d stages failed, want 5", failed)
+	if failed != 6 {
+		t.Errorf("%d stages failed, want 6", failed)
 	}
 	after, _ := s.Connection(t.Context(), c.ID)
 	if after.LastTestOK || after.Version != "4.14.11" {

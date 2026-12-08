@@ -158,8 +158,12 @@ func spotChecks(p *pack.Pack) ([]packCheck, error) {
 // decoders: anything else is "another rule" or "another decoder".
 func judge(ch packCheck, out *LogtestResult, base int) (problem string, site int) {
 	want := "json"
-	if ch.mode == pack.ModeSyslog {
+	switch {
+	case ch.mode == pack.ModeSyslog:
 		want = "neodesk"
+	case ch.v.Decoder != "":
+		// a line of a device audit file: the pack's device decoder
+		want = ch.v.Decoder
 	}
 	ours := func(id int) bool { return id >= base && id < base+catalogue.Size }
 	got := describeAnswer(out, want, ours, ch.v.Groups)
