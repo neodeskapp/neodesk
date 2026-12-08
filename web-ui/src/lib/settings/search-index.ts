@@ -33,6 +33,7 @@ export type IndexRow = readonly [
 	need:
 		| ''
 		| 'server.config'
+		| 'server.config|wazuh.manage'
 		| 'branding.edit'
 		| 'recording.manage'
 		| 'device.password_set'
@@ -2064,7 +2065,14 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'server.config'
 	],
 	['integrations', 'channels-section', 'channels.ui.title', '', ['channels.ui.description'], 'server.config'],
-	['integrations', 'wazuh-section', 'wazuh.title', '', ['wazuh.section_description'], 'server.config'],
+	[
+		'integrations',
+		'wazuh-section',
+		'wazuh.title',
+		'',
+		['wazuh.section_description'],
+		'server.config|wazuh.manage'
+	],
 	['integrations', 'neopbx-section', 'neopbx.title', '', ['neopbx.section_description'], 'server.config'],
 	[
 		'device-fields',

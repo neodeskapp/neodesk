@@ -34,6 +34,8 @@
 	import SettingsBody from '#lib/ui/settings/SettingsBody.svelte';
 
 	const canConfig = can('server.config');
+	// An organization's admin with wazuh.manage gets the Wazuh section only
+	const wazuhOnly = !canConfig && can('wazuh.manage');
 	const targets = new IntegrationTargets();
 
 	$effect(() => {
@@ -46,16 +48,24 @@
 
 	const off = $derived(switchedOff(targets.targets));
 
-	const sections = $derived([
-		{ id: 'webhooks-section', label: tf('webhooks.title', 'Webhooks') },
-		{ id: 'channels-section', label: tf('channels.ui.title', 'Notification channels') },
-		{ id: 'wazuh-section', label: t('wazuh.title') },
-		{ id: 'neopbx-section', label: t('neopbx.title') }
-		// part 3 and 4 add their section's link here
-	]);
+	const sections = $derived(
+		wazuhOnly
+			? [{ id: 'wazuh-section', label: t('wazuh.title') }]
+			: [
+					{ id: 'webhooks-section', label: tf('webhooks.title', 'Webhooks') },
+					{ id: 'channels-section', label: tf('channels.ui.title', 'Notification channels') },
+					{ id: 'wazuh-section', label: t('wazuh.title') },
+					{ id: 'neopbx-section', label: t('neopbx.title') }
+					// part 3 and 4 add their section's link here
+				]
+	);
 </script>
 
-{#if !canConfig}
+{#if wazuhOnly}
+	<SettingsBody saveModel="none" {sections}>
+		<WazuhSection />
+	</SettingsBody>
+{:else if !canConfig}
 	<States message={t('settings.page.admin_only')} />
 {:else}
 	<SettingsBody saveModel="none" {sections}>

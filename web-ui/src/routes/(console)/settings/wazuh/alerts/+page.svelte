@@ -1,6 +1,6 @@
 <!--
   Every alert NeoDesk imported from Wazuh (GET /api/integrations/wazuh/alerts,
-  server.config), newest first, with the route's filters in the address:
+  server.config or wazuh.manage: the connections the account may use), newest first, with the route's filters in the address:
   connection, device, lowest level, Wazuh rule id, rule group, time range,
   about NeoDesk and linked. Also the alerts of agents linked to no device.
 -->
@@ -30,7 +30,8 @@
 	import Select from '#lib/ui/Select.svelte';
 	import States from '#lib/ui/States.svelte';
 
-	const allowed = $derived(can('server.config'));
+	// server.config, or wazuh.manage for the alerts of the account's own connections
+	const allowed = $derived(can('server.config') || can('wazuh.manage'));
 	const filters = $derived(alertFilters(page.url.searchParams));
 	let connections = $state.raw<ConnectionListEntry[]>([]);
 	let list = $state.raw<AlertList>();
