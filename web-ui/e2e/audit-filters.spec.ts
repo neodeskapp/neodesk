@@ -20,7 +20,7 @@ async function nextSearch(page: Page, action: () => Promise<unknown>): Promise<U
 	return new URL(request.url());
 }
 
-const show = (page: Page) => page.locator('#main-content').getByLabel('Show', { exact: true });
+const show = (page: Page) => page.locator('#main-content label.filter select').filter({ visible: true });
 
 test('Back from Server events brings the filtered audit log back', async ({ page }) => {
 	await page.goto(`${UI}/security-audit?type=failed&q=e2e`);
