@@ -522,3 +522,76 @@ func TestWorkflowBlockStepEnds(t *testing.T) {
 		t.Fatalf("until %q, want 2 hours from now", logged[0].Until)
 	}
 }
+
+// A token runs only the response steps its own list allows, on every way
+// to start a run, as on save (W78, W95): its account may take them all.
+// The draft and a saved workflow are refused before they start; a
+// chained workflow's steps are refused as they run; whoever renames a
+// workflow becomes its account, so a rename needs the steps' permissions
+// too; a dry run sends nothing and stays open.
+func TestATokenRunsOnlyTheStepsItMayTake(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen, CapResponseIsolate)
+	d.srv.SetFleetPermission(func(_ context.Context, account, token, perm string) (bool, error) {
+		if token == "tok_narrow" && (perm == auth.PermDeviceIsolate || perm == auth.PermDeviceRespond) {
+			return false, nil
+		}
+		return account == "alice", nil
+	})
+	fenceOn(d.srv, 10, 5)
+	narrow := Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: "alice", Token: "tok_narrow"}
+	session := Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: "alice"}
+	nodes := `[{"id":"t1","type":"trigger_manual","config":{"targets":"` + d.id + `"}},
+		{"id":"s1","type":"action_lock","label":"Lock","config":{"devices":"` + d.id + `"}},
+		{"id":"s2","type":"action_isolate","label":"Cut","config":{"devices":"` + d.id + `","until_hours":"2"}}]`
+	conns := `[{"from":"t1","to":"s1"},{"from":"s1","to":"s2"}]`
+	wf := `{"name":"W","nodes":` + nodes + `,"connections":` + conns + `}`
+	issued := func() int {
+		t.Helper()
+		logged, _ := d.srv.db.Response().ListResponseAuto("", db.ResponseAutoIssued, 50)
+		return len(logged)
+	}
+	if st, out := callAs(t, d.srv, narrow, http.MethodPost, "/api/fleet/workflows", wf); st != http.StatusForbidden {
+		t.Fatalf("save with the narrow token: %d %s", st, out)
+	}
+	// The probe's case: the same steps as a draft
+	st, out := callAs(t, d.srv, narrow, http.MethodPost, "/api/fleet/workflows/draft/execute", `{"dry_run":false,"name":"W","nodes":`+nodes+`,"connections":`+conns+`}`)
+	if st != http.StatusForbidden || !strings.Contains(out, "step_permission") || !strings.Contains(out, "can run a workflow") || issued() != 0 {
+		t.Fatalf("the draft with the narrow token: %d %s, %d issued", st, out, issued())
+	}
+	if st, out := callAs(t, d.srv, narrow, http.MethodPost, "/api/fleet/workflows/draft/execute", `{"dry_run":true,"name":"W","nodes":`+nodes+`,"connections":`+conns+`}`); st != http.StatusOK || issued() != 0 {
+		t.Fatalf("a dry run with the narrow token: %d %s", st, out)
+	}
+	// A workflow the account saved, run with the token
+	st, out = callAs(t, d.srv, session, http.MethodPost, "/api/fleet/workflows", wf)
+	if st != http.StatusCreated {
+		t.Fatalf("save by alice: %d %s", st, out)
+	}
+	var saved struct {
+		ID int64 `json:"id"`
+	}
+	_ = json.Unmarshal([]byte(out), &saved)
+	id := strconv.FormatInt(saved.ID, 10)
+	if st, out := callAs(t, d.srv, narrow, http.MethodPost, "/api/fleet/workflows/"+id+"/execute", `{"dry_run":false}`); st != http.StatusForbidden || issued() != 0 {
+		t.Fatalf("the saved workflow with the narrow token: %d %s, %d issued", st, out, issued())
+	}
+	// A rename makes the editor its account: the token may not
+	if st, out := callAs(t, d.srv, narrow, http.MethodPut, "/api/fleet/workflows/"+id, `{"name":"Renamed"}`); st != http.StatusForbidden {
+		t.Fatalf("a rename with the narrow token: %d %s", st, out)
+	}
+	// A workflow that only chains the saved one: its steps are refused as
+	// they run
+	parent := `{"dry_run":false,"name":"P","nodes":[{"id":"t1","type":"trigger_manual","config":{"targets":"` + d.id + `"}},
+		{"id":"c1","type":"result_chain","config":{"workflow_id":"` + id + `"}}],"connections":[{"from":"t1","to":"c1"}]}`
+	st, out = callAs(t, d.srv, narrow, http.MethodPost, "/api/fleet/workflows/draft/execute", parent)
+	if issued() != 0 {
+		t.Fatalf("the chained steps ran with the narrow token: %d %s", st, out)
+	}
+	refused, _ := d.srv.db.Response().ListResponseAuto("", db.ResponseAutoRefused, 50)
+	if len(refused) != 2 || !strings.Contains(refused[0].Reason, "may not take this action") {
+		t.Fatalf("the chained run %d %s; refused %+v", st, out, refused)
+	}
+	// The account's own session runs them
+	if st, out := callAs(t, d.srv, session, http.MethodPost, "/api/fleet/workflows/"+id+"/execute", `{"dry_run":false}`); st != http.StatusOK || issued() != 2 {
+		t.Fatalf("the saved workflow in alice's session: %d %s, %d issued", st, out, issued())
+	}
+}

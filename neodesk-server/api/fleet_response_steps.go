@@ -126,7 +126,7 @@ func (s *Server) takeWorkflowResponses(actor string, wf *db.FleetWorkflow, name 
 		counts := map[string][]string{}
 		reasons := map[string]string{}
 		for _, device := range r.devices {
-			res := s.RunAutoResponse(AutoResponse{DeviceID: device, Kind: r.kind, Account: account, Source: source,
+			res := s.RunAutoResponse(AutoResponse{req: p.r, DeviceID: device, Kind: r.kind, Account: account, Source: source,
 				SourceName: name, Alert: alert, DryRun: r.dryRun, UntilHours: r.hours})
 			counts[res.Outcome] = append(counts[res.Outcome], device)
 			if res.Reason != "" {

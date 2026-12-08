@@ -796,7 +796,7 @@ func (s *Server) showWorkflowMessages(actor string, wf *db.FleetWorkflow, name s
 		// account's device scope at this moment and the actions' caps
 		shown, cannot := 0, []string{}
 		for _, device := range n.devices {
-			res := s.RunAutoResponse(AutoResponse{DeviceID: device, Kind: db.ResponseMessage, Account: account,
+			res := s.RunAutoResponse(AutoResponse{req: p.r, DeviceID: device, Kind: db.ResponseMessage, Account: account,
 				Source: workflowSource(wf), SourceName: name, Alert: alert, Title: title, Text: text})
 			switch {
 			case res.Outcome == db.ResponseAutoIssued:
@@ -904,7 +904,7 @@ var workflowResponseSteps = map[string]string{
 
 // refuseResponseSteps refuses a workflow whose response steps account
 // may not take, and reports whether it did.
-func (s *Server) refuseResponseSteps(w http.ResponseWriter, r *http.Request, g *wfGraph, account string) bool {
+func (s *Server) refuseResponseSteps(w http.ResponseWriter, r *http.Request, g *wfGraph, account, what string) bool {
 	for _, n := range g.nodes {
 		perm := workflowResponseSteps[n.Type]
 		if perm == "" {
@@ -917,7 +917,7 @@ func (s *Server) refuseResponseSteps(w http.ResponseWriter, r *http.Request, g *
 		}
 		if !ok {
 			writeJSON(w, http.StatusForbidden, map[string]any{"success": false, "code": "step_permission", "permission": perm,
-				"error": "Only an account that may take this response action (" + perm + ") can save a workflow with this step"})
+				"error": "Only an account that may take this response action (" + perm + ") can " + what + " a workflow with this step"})
 			return true
 		}
 	}
@@ -939,6 +939,14 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *
 			return false
 		}
 		wf.Name = name
+	}
+	if body.Nodes == nil && body.Connections == nil && wf.ID != 0 {
+		// Whoever changes a workflow becomes the account it runs as: a
+		// new name alone needs its response steps' permissions too
+		g, err := parseWorkflow(json.RawMessage(wf.Nodes), json.RawMessage(wf.Connections))
+		if err == nil && s.refuseResponseSteps(w, r, g, actorFromCtx(r), "save") {
+			return false
+		}
 	}
 	if body.Nodes != nil || body.Connections != nil || wf.ID == 0 {
 		nodes, conns := body.Nodes, body.Connections
@@ -968,7 +976,7 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *
 		}
 		// The account that saves is the session's or the token's, never
 		// one the body names
-		if s.refuseResponseSteps(w, r, g, actorFromCtx(r)) {
+		if s.refuseResponseSteps(w, r, g, actorFromCtx(r), "save") {
 			return false
 		}
 		wf.Nodes, wf.Connections = string(g.rawNodes), string(g.rawConns)
@@ -1061,8 +1069,13 @@ func (s *Server) handleExecuteFleetWorkflow(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	// The run is the session's or the token's account, never one the body
-	// names: its permissions decide the response steps (W78)
+	// names: its permissions, and a token's own, decide the response steps
+	// (W78, W95). Each step checks them again as it runs, chained
+	// workflows' steps included
 	actor := actorFromCtx(r)
+	if !body.DryRun && s.refuseResponseSteps(w, r, g, actor, "run") {
+		return
+	}
 	output, ids, problems := s.runWorkflow(r, actor, wf, g, "", body.DryRun)
 	if ids == nil {
 		ids = []int64{}

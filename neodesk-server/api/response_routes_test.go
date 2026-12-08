@@ -444,13 +444,14 @@ func TestWorkflowMessagePermissionCantBeWalkedAround(t *testing.T) {
 	}
 	status, out := callAs(t, d.srv, Identity{Username: "apikey:ops", Role: auth.RoleOperator}, http.MethodPost,
 		"/api/fleet/workflows/draft/execute", body)
-	if status != http.StatusOK || !strings.Contains(out, "may not message devices") {
+	// Running needs what saving needs (W95): refused before it starts
+	if status != http.StatusForbidden || !strings.Contains(out, "step_permission") {
 		t.Fatalf("run by an operator's key: %d %s", status, out)
 	}
 	// bob signed in; the body names alice
 	status, out = callAs(t, d.srv, Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: "bob"}, http.MethodPost,
 		"/api/fleet/workflows/draft/execute", body)
-	if status != http.StatusOK || !strings.Contains(out, "bob may not message devices") {
+	if status != http.StatusForbidden || !strings.Contains(out, "step_permission") {
 		t.Fatalf("run by bob naming alice: %d %s", status, out)
 	}
 	if n := len(commandsNamed(t, d.srv.db, d.id, "response.message")); n != 0 {

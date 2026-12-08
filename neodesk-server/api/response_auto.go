@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"slices"
 	"strconv"
 	"strings"
@@ -105,6 +106,10 @@ type AutoResponse struct {
 	// Title and Text of a message
 	Title string
 	Text  string
+	// req is the request that started the run, nil for a run nobody
+	// started by hand (a schedule, an alert): a token's own permissions
+	// count for its run as on save (W95)
+	req *http.Request
 }
 
 // AutoResult is what became of an automatic response: Outcome is one of
@@ -194,7 +199,7 @@ func autoEnd(hours int) time.Time {
 // autoAccountProblem says why account can't take an automatic action on
 // device, "" when it can: an account that is gone, disabled or has lost
 // the fleet, a permission it lacks, a device outside its device scope.
-func (s *Server) autoAccountProblem(account, perm, device string) string {
+func (s *Server) autoAccountProblem(r *http.Request, account, perm, device string) string {
 	allowed, outside, err := s.fleetOutsideScope(account)
 	if err != nil {
 		return err.Error()
@@ -203,7 +208,7 @@ func (s *Server) autoAccountProblem(account, perm, device string) string {
 		// also an account that is gone, disabled or lost the fleet
 		return outside
 	}
-	may, err := s.fleetAccountHolds(nil, account, perm)
+	may, err := s.fleetAccountHolds(r, account, perm)
 	if err != nil {
 		return "permission unknown: " + err.Error()
 	}
@@ -229,7 +234,7 @@ func (s *Server) RunAutoResponse(a AutoResponse) AutoResult {
 	if a.Account == "" {
 		return finish(db.ResponseAutoRefused, "no account to run as")
 	}
-	if problem := s.autoAccountProblem(a.Account, AutoResponsePermission(a.Kind), a.DeviceID); problem != "" {
+	if problem := s.autoAccountProblem(a.req, a.Account, AutoResponsePermission(a.Kind), a.DeviceID); problem != "" {
 		return finish(db.ResponseAutoRefused, problem)
 	}
 	peer, err := s.db.GetPeer(a.DeviceID)
