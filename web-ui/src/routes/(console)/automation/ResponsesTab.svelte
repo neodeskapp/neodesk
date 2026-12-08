@@ -173,11 +173,13 @@
 				</Field>
 			</div>
 			{#if canEdit}
-				<Button
-					disabled={saving || capsInvalid}
-					onclick={() => void save({ per_hour_count: perHour ?? 0, per_source_hour_count: perSource ?? 0 })}
-					>{t('auto_response.save_caps')}</Button
-				>
+				<div class="buttons">
+					<Button
+						disabled={saving || capsInvalid}
+						onclick={() => void save({ per_hour_count: perHour ?? 0, per_source_hour_count: perSource ?? 0 })}
+						>{t('auto_response.save_caps')}</Button
+					>
+				</div>
 				{#if capsInvalid}<p class="error">
 						{t('auto_response.caps_invalid', { max: formatNumber(FENCE_LIMITS.max) })}
 					</p>{/if}
@@ -204,9 +206,11 @@
 					/>{/snippet}
 			</Field>
 			{#if canEdit}
-				<Button disabled={saving || banInvalid} onclick={() => void save({ ban_minutes: banMinutes ?? 0 })}
-					>{t('auto_response.save_ban')}</Button
-				>
+				<div class="buttons">
+					<Button disabled={saving || banInvalid} onclick={() => void save({ ban_minutes: banMinutes ?? 0 })}
+						>{t('auto_response.save_ban')}</Button
+					>
+				</div>
 			{/if}
 		</section>
 	{/if}
@@ -241,6 +245,9 @@
 	.block h3 {
 		margin: 0;
 		font-size: 1rem;
+	}
+	.buttons {
+		display: flex;
 	}
 	.row {
 		display: flex;
