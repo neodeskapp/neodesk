@@ -177,10 +177,11 @@ func (h *handlers) wazuhChange(w http.ResponseWriter, r *http.Request, rule *rec
 		fail(w, r, http.StatusBadRequest, refused)
 		return u, false
 	}
-	// Who changes what the rule matches or acts on, or switches it on,
-	// must hold its actions' permissions and becomes their account;
-	// switching it off or renaming it needs neither
-	if body.Has("wazuh") || (body.Has("enabled") && !turnedOff(jsbind.Of(body.Get("enabled")))) || !u.wasWazuh {
+	// Who changes anything of a rule with actions (what it matches, its
+	// level, its cooldown, its actions) or switches it on must hold its
+	// actions' permissions and becomes their account; switching it off,
+	// renaming it or changing its description needs neither
+	if !u.wasWazuh || !onlyHarmless(body) {
 		if !actionsAllowed(w, r, &part) {
 			return u, false
 		}
@@ -213,13 +214,39 @@ func actionsAllowed(w http.ResponseWriter, r *http.Request, part *alerts.WazuhRu
 		part.ActionsBy = ""
 		return true
 	}
-	for _, a := range part.Actions {
+	if refused := actionsRefusal(r, part.Actions); refused != "" {
+		fail(w, r, http.StatusForbidden, refused)
+		return false
+	}
+	part.ActionsBy = kit.User(r).Username
+	return true
+}
+
+// actionsRefusal says, in the request's language, which action of a rule
+// the request may not take; "" when it may take them all.
+func actionsRefusal(r *http.Request, actions []alerts.RuleAction) string {
+	for _, a := range actions {
 		perm := alerts.RuleActionNames[a.Action]
 		if !kit.HasPermission(r, perm) {
-			fail(w, r, http.StatusForbidden, "Only an account that may take this response action ("+perm+") can save a rule with the action "+a.Action)
+			return kit.T(r, "api_errors.response_action_permission", kit.Vars("action", a.Action, "permission", perm))
+		}
+	}
+	return ""
+}
+
+// onlyHarmless is whether a change only renames a rule, changes its
+// description or switches it off.
+func onlyHarmless(body middleware.JSONObject) bool {
+	for _, key := range body.Keys() {
+		switch key {
+		case "name", "description":
+		case "enabled":
+			if !turnedOff(jsbind.Of(body.Get("enabled"))) {
+				return false
+			}
+		default:
 			return false
 		}
 	}
-	part.ActionsBy = kit.User(r).Username
 	return true
 }

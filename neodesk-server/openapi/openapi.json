@@ -2091,7 +2091,8 @@
         "dry_run",
         "refused",
         "skipped",
-        "capped"
+        "capped",
+        "lifted"
        ]
       }
      },
@@ -2132,12 +2133,22 @@
            "per_source_hour_count": {
             "type": "integer",
             "description": "Automatic isolations of one rule or workflow within an hour, at most per_hour_count, 5 by default"
+           },
+           "actions_per_hour_count": {
+            "type": "integer",
+            "description": "Other automatic actions (end sessions, block, lock, message) of the whole installation within an hour, 1 to 1000, 60 by default"
+           },
+           "actions_per_source_hour_count": {
+            "type": "integer",
+            "description": "Other automatic actions of one rule or workflow within an hour, at most actions_per_hour_count, 20 by default"
            }
           },
           "required": [
            "auto_isolate",
            "per_hour_count",
-           "per_source_hour_count"
+           "per_source_hour_count",
+           "actions_per_hour_count",
+           "actions_per_source_hour_count"
           ]
          },
           "entries": {
@@ -2188,8 +2199,11 @@
                "dry_run",
                "refused",
                "skipped",
-               "capped"
-              ]
+               "capped",
+               "lifted",
+               "claimed"
+              ],
+              "description": "claimed while the action is being counted against the caps, lifted once the server ended an automatic block at its end"
              },
              "reason": {
               "type": "string",
@@ -2253,8 +2267,8 @@
   "/api/automation/response/fence": {
    "put": {
     "operationId": "automationResponseFence",
-    "summary": "Switch automatic isolation on or off and set its caps",
-    "description": "Switching it on needs confirm: true and device.isolate as well: rules and workflows may then cut devices off the network by themselves, within the caps, never a protected host, for at most 24 hours each. Raising a cap while it is on needs device.isolate too; switching it off needs only server.config. When a cap is hit NeoDesk isolates no more devices for the hour, raises an alert and writes device_response_capped. Writes response_fence_changed.",
+    "summary": "Switch automatic isolation on or off and set the caps of automatic actions",
+    "description": "Switching it on needs confirm: true and device.isolate as well: rules and workflows may then cut devices off the network by themselves, within the caps, never a protected host, for at most 24 hours each. Changing any cap needs device.isolate too, whether automatic isolation is on or off; switching it off needs only server.config. Isolations count under per_hour_count and per_source_hour_count; ending sessions, blocking, locking and messages under actions_per_hour_count and actions_per_source_hour_count. When a cap is hit NeoDesk takes no more of those actions for the hour, raises an alert and writes device_response_capped. Writes response_fence_changed.",
     "tags": [
      "automation"
     ],
@@ -2274,6 +2288,16 @@
           "maximum": 1000
          },
          "per_source_hour_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         "actions_per_hour_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         "actions_per_source_hour_count": {
           "type": "integer",
           "minimum": 1,
           "maximum": 1000
@@ -2314,12 +2338,22 @@
            "per_source_hour_count": {
             "type": "integer",
             "description": "Automatic isolations of one rule or workflow within an hour, at most per_hour_count, 5 by default"
+           },
+           "actions_per_hour_count": {
+            "type": "integer",
+            "description": "Other automatic actions (end sessions, block, lock, message) of the whole installation within an hour, 1 to 1000, 60 by default"
+           },
+           "actions_per_source_hour_count": {
+            "type": "integer",
+            "description": "Other automatic actions of one rule or workflow within an hour, at most actions_per_hour_count, 20 by default"
            }
           },
           "required": [
            "auto_isolate",
            "per_hour_count",
-           "per_source_hour_count"
+           "per_source_hour_count",
+           "actions_per_hour_count",
+           "actions_per_source_hour_count"
           ]
          }
          },
@@ -2332,7 +2366,7 @@
       }
      },
      "400": {
-      "description": "A cap out of range, a per_source_hour_count above per_hour_count, or switching on without confirm",
+      "description": "A cap out of range, a per-source cap above its installation cap, or switching on without confirm",
       "content": {
        "application/json": {
         "schema": {

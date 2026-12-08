@@ -13,6 +13,12 @@ const (
 	ResponseAutoRefused = "refused"
 	ResponseAutoSkipped = "skipped"
 	ResponseAutoCapped  = "capped"
+	// ResponseAutoClaimed is an entry written before its action is taken,
+	// so the caps count it; it gets its outcome right after
+	ResponseAutoClaimed = "claimed"
+	// ResponseAutoLifted is a lasting state (a block, a ban) a rule or
+	// workflow set that the server ended at its end
+	ResponseAutoLifted = "lifted"
 )
 
 // ResponseAutoEntry is a line of the log of automatic responses: what a
@@ -110,4 +116,74 @@ func cutText(s string, n int) string {
 		s = s[:len(s)-1]
 	}
 	return s
+}
+
+func (r *responseStore) UpdateResponseAuto(e *ResponseAutoEntry) error {
+	_, err := r.b.exec(`UPDATE device_response_auto SET outcome = ?, reason = ?, action_id = ?, until = ? WHERE id = ?`,
+		e.Outcome, cutText(e.Reason, 300), e.ActionID, e.Until, e.ID)
+	return err
+}
+
+func (r *responseStore) CountResponseAutoGroup(kinds, outcomes []string, source string, since time.Time, upTo int64) (int, error) {
+	if len(kinds) == 0 || len(outcomes) == 0 {
+		return 0, nil
+	}
+	q := `SELECT COUNT(*) FROM device_response_auto WHERE kind IN (` + inList(len(kinds)) + `) AND outcome IN (` + inList(len(outcomes)) +
+		`) AND created_at >= ?`
+	var args []any
+	for _, k := range kinds {
+		args = append(args, k)
+	}
+	for _, o := range outcomes {
+		args = append(args, o)
+	}
+	args = append(args, since.UTC().Format(time.RFC3339Nano))
+	if source != "" {
+		q += ` AND source = ?`
+		args = append(args, source)
+	}
+	if upTo > 0 {
+		q += ` AND id <= ?`
+		args = append(args, upTo)
+	}
+	n := 0
+	err := r.b.each(q, args, func(scan func(dest ...any) error) error { return scan(&n) })
+	return n, err
+}
+
+func (r *responseStore) GetResponseAutoByAction(actionID string) (*ResponseAutoEntry, error) {
+	if actionID == "" {
+		return nil, nil
+	}
+	var out *ResponseAutoEntry
+	err := r.b.each(`SELECT `+responseAutoColumns+` FROM device_response_auto WHERE action_id = ? AND outcome IN ('issued', 'lifted')
+		ORDER BY id DESC LIMIT 1`, []any{actionID}, func(scan func(dest ...any) error) error {
+		e := &ResponseAutoEntry{}
+		if err := scan(&e.ID, &e.CreatedAt, &e.DeviceID, &e.OrgID, &e.Kind, &e.Source, &e.SourceName, &e.Account, &e.Alert,
+			&e.Outcome, &e.Reason, &e.ActionID, &e.Until); err != nil {
+			return err
+		}
+		out = e
+		return nil
+	})
+	return out, err
+}
+
+func (r *responseStore) ListResponseAutoEnded(kind string, now time.Time, limit int) ([]*ResponseAutoEntry, error) {
+	if limit <= 0 {
+		limit = 500
+	}
+	out := []*ResponseAutoEntry{}
+	err := r.b.each(`SELECT `+responseAutoColumns+` FROM device_response_auto WHERE kind = ? AND outcome = 'issued' AND until <> ''
+		AND until <= ? ORDER BY until LIMIT ?`, []any{kind, now.UTC().Format(time.RFC3339), int64(limit)},
+		func(scan func(dest ...any) error) error {
+			e := &ResponseAutoEntry{}
+			if err := scan(&e.ID, &e.CreatedAt, &e.DeviceID, &e.OrgID, &e.Kind, &e.Source, &e.SourceName, &e.Account, &e.Alert,
+				&e.Outcome, &e.Reason, &e.ActionID, &e.Until); err != nil {
+				return err
+			}
+			out = append(out, e)
+			return nil
+		})
+	return out, err
 }

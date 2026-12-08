@@ -12458,7 +12458,7 @@
      "name": "outcome",
      "in": "query",
      "type": "string",
-     "help": "only issued, dry_run, refused, skipped or capped"
+     "help": "only issued, dry_run, refused, skipped, capped or lifted"
     },
     {
      "name": "limit",
@@ -12474,7 +12474,7 @@
   },
   {
    "name": "automation response-fence",
-   "summary": "Switch automatic isolation by rules and workflows on or off, and set its caps per hour.",
+   "summary": "Switch automatic isolation by rules and workflows on or off, and set the caps of automatic actions per hour.",
    "route": "PUT /api/automation/response/fence",
    "flags": [
     {
@@ -12499,13 +12499,27 @@
      "field": "per_source_hour_count"
     },
     {
+     "name": "actions-per-hour",
+     "in": "body",
+     "type": "int",
+     "help": "other automatic actions (end sessions, block, lock, message) of the installation an hour, 1 to 1000",
+     "field": "actions_per_hour_count"
+    },
+    {
+     "name": "actions-per-source-hour",
+     "in": "body",
+     "type": "int",
+     "help": "other automatic actions of one rule or workflow an hour",
+     "field": "actions_per_source_hour_count"
+    },
+    {
      "name": "confirm",
      "in": "body",
      "type": "bool",
      "help": "needed to switch automatic isolation on: devices may then be cut off the network without a person"
     }
    ],
-   "description": "Switching it on, or raising a cap while it is on, needs device.isolate as well.",
+   "description": "Switching it on, or changing any cap, needs device.isolate as well.",
    "permission": "server.config",
    "examples": [
     "neodesk automation response-fence --on --confirm --per-hour 5",

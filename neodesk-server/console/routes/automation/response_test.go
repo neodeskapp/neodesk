@@ -38,10 +38,24 @@ func TestRuleActionsNeedTheirPermission(t *testing.T) {
 		if got := do("server_admin", "PATCH", "/api/automation/rules/1", `{"enabled":false}`); got.Status != 200 {
 			t.Fatalf("a server admin switches it off: %d %s", got.Status, got.Body)
 		}
-		for _, body := range []string{`{"enabled":true}`, `{"wazuh":{"min_level":3}}`} {
-			if got := do("server_admin", "PATCH", "/api/automation/rules/1", body); got.Status != 403 {
+		for _, body := range []string{`{"enabled":true}`, `{"wazuh":{"min_level":3}}`, `{"cooldown_seconds":1}`, `{"severity":"info"}`,
+			`{"scope_device_id":"D1"}`} {
+			if got := do("server_admin", "PATCH", "/api/automation/rules/1", body); got.Status != 403 || !strings.Contains(got.Body, "device.isolate") {
 				t.Fatalf("a server admin with %s: %d %s", body, got.Status, got.Body)
 			}
+		}
+		if got := do("server_admin", "PATCH", "/api/automation/rules/1", `{"name":"Contain hosts","description":"x"}`); got.Status != 200 {
+			t.Fatalf("a server admin renames it: %d %s", got.Status, got.Body)
+		}
+		// Resuming a paused rule with actions needs their permissions too
+		if got := do("admin", "POST", "/api/automation/rules/1/pause", `{"minutes":60}`); got.Status != 200 {
+			t.Fatalf("pause: %d %s", got.Status, got.Body)
+		}
+		if got := do("server_admin", "DELETE", "/api/automation/rules/1/pause", ""); got.Status != 403 || !strings.Contains(got.Body, "device.isolate") {
+			t.Fatalf("a server admin resumes it: %d %s", got.Status, got.Body)
+		}
+		if got := do("admin", "DELETE", "/api/automation/rules/1/pause", ""); got.Status != 200 {
+			t.Fatalf("an admin resumes it: %d %s", got.Status, got.Body)
 		}
 		for _, body := range []string{
 			`{"name":"R","condition_type":"wazuh_alert","wazuh":{"actions":[{"action":"reboot"}]}}`,
@@ -72,7 +86,7 @@ func TestResponseFenceRoute(t *testing.T) {
 			return w.Do(req)
 		}
 		if got := do("admin", "GET", "/api/automation/response", ""); got.Status != 200 ||
-			!strings.Contains(got.Body, `"fence":{"auto_isolate":false,"per_hour_count":10,"per_source_hour_count":5},"entries":[]`) {
+			!strings.Contains(got.Body, `"fence":{"auto_isolate":false,"per_hour_count":10,"per_source_hour_count":5,"actions_per_hour_count":60,"actions_per_source_hour_count":20},"entries":[]`) {
 			t.Fatalf("default: %d %s", got.Status, got.Body)
 		}
 		if got := do("admin", "PUT", "/api/automation/response/fence", `{"auto_isolate":true}`); got.Status != 400 || !strings.Contains(got.Body, "confirm") {
@@ -85,7 +99,7 @@ func TestResponseFenceRoute(t *testing.T) {
 			t.Fatalf("a cap of 0: %d %s", got.Status, got.Body)
 		}
 		got := do("admin", "PUT", "/api/automation/response/fence", `{"auto_isolate":true,"confirm":true,"per_hour_count":4,"per_source_hour_count":2}`)
-		if got.Status != 200 || !strings.Contains(got.Body, `"fence":{"auto_isolate":true,"per_hour_count":4,"per_source_hour_count":2}`) {
+		if got.Status != 200 || !strings.Contains(got.Body, `"fence":{"auto_isolate":true,"per_hour_count":4,"per_source_hour_count":2,"actions_per_hour_count":60`) {
 			t.Fatalf("on: %d %s", got.Status, got.Body)
 		}
 		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"per_hour_count":8}`); got.Status != 403 {
@@ -96,6 +110,28 @@ func TestResponseFenceRoute(t *testing.T) {
 		}
 		if rows := w.Rows("SELECT value FROM settings WHERE key = 'response_auto_isolate'", nil); rows != `[{"value":"false"}]` {
 			t.Fatalf("stored %s", rows)
+		}
+		// Changing a cap needs device.isolate while the fence is off too,
+		// lowering it included
+		for _, body := range []string{`{"per_hour_count":2}`, `{"per_source_hour_count":1}`, `{"actions_per_hour_count":100}`,
+			`{"actions_per_source_hour_count":5}`} {
+			if got := do("server_admin", "PUT", "/api/automation/response/fence", body); got.Status != 403 || !strings.Contains(got.Body, "device.isolate") {
+				t.Fatalf("a server admin with %s while off: %d %s", body, got.Status, got.Body)
+			}
+		}
+		if got := do("admin", "PUT", "/api/automation/response/fence", `{"actions_per_hour_count":30,"actions_per_source_hour_count":40}`); got.Status != 400 {
+			t.Fatalf("a source cap over the installation's: %d %s", got.Status, got.Body)
+		}
+		got = do("admin", "PUT", "/api/automation/response/fence", `{"actions_per_hour_count":30,"actions_per_source_hour_count":3}`)
+		if got.Status != 200 || !strings.Contains(got.Body, `"actions_per_hour_count":30,"actions_per_source_hour_count":3}`) {
+			t.Fatalf("the actions' caps: %d %s", got.Status, got.Body)
+		}
+		// Switching on needs confirm, and holds the stored caps
+		if got := do("admin", "PUT", "/api/automation/response/fence", `{"auto_isolate":true}`); got.Status != 400 || !strings.Contains(got.Body, "4") {
+			t.Fatalf("on without confirm names the caps: %d %s", got.Status, got.Body)
+		}
+		if got := do("admin", "GET", "/api/automation/response?outcome=lifted", ""); got.Status != 200 {
+			t.Fatalf("the lifted entries: %d %s", got.Status, got.Body)
 		}
 		if _, err := db.Exec(t.Context(), `INSERT INTO device_response_auto (created_at, device_id, kind, source, source_name, account, alert, outcome, reason, until)
 			VALUES ('2026-12-08T05:00:00Z', 'D1', 'isolate', 'rule:1', 'Contain', 'alice', 'alert #4', 'dry_run', '', '2026-12-08T09:00:00Z')`); err != nil {

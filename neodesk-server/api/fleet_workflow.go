@@ -689,7 +689,7 @@ func (s *Server) runWorkflowFor(r *http.Request, actor string, wf *db.FleetWorkf
 		return strings.Join(p.lines, "\n"), ids, p.problems
 	}
 	s.sendWorkflowNotices(actor, wf, name, p)
-	s.showWorkflowMessages(actor, name, p)
+	s.showWorkflowMessages(actor, wf, name, p)
 	s.takeWorkflowResponses(actor, wf, name, p)
 	fleet := s.db.Fleet()
 	for _, a := range p.actions {
@@ -765,7 +765,7 @@ func (s *Server) sendWorkflowNotices(actor string, wf *db.FleetWorkflow, name st
 // well (docs/device-response.md 3.3): in a window the signed-in user
 // confirms, titled with the workflow's name. A device whose NeoDesk can't
 // show one is named in the run's lines, and gets nothing.
-func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
+func (s *Server) showWorkflowMessages(actor string, wf *db.FleetWorkflow, name string, p *wfPlan) {
 	account := fleetAccount(actor, "")
 	may, err := s.fleetAccountHolds(p.r, account, auth.PermDeviceRespond)
 	if err != nil || !may {
@@ -780,6 +780,10 @@ func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
 	if r := []rune(title); len(r) > responseTitleMax {
 		title = string(r[:responseTitleMax])
 	}
+	alert := ""
+	if p.event != nil {
+		alert = eventWhat(*p.event)
+	}
 	for _, n := range p.notices {
 		if n.alert || len(n.devices) == 0 {
 			continue
@@ -788,26 +792,20 @@ func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
 		if r := []rune(text); len(r) > responseTextMax {
 			text = string(r[:responseTextMax])
 		}
+		// A message goes through the gate of automatic actions: the
+		// account's device scope at this moment and the actions' caps
 		shown, cannot := 0, []string{}
 		for _, device := range n.devices {
-			if !s.DeviceCapable(device, CapResponseMessage) {
+			res := s.RunAutoResponse(AutoResponse{DeviceID: device, Kind: db.ResponseMessage, Account: account,
+				Source: workflowSource(wf), SourceName: name, Alert: alert, Title: title, Text: text})
+			switch {
+			case res.Outcome == db.ResponseAutoIssued:
+				shown++
+			case res.Outcome == db.ResponseAutoSkipped && strings.HasPrefix(res.Reason, "capability missing"):
 				cannot = append(cannot, device)
-				continue
+			default:
+				p.say(0, "%s: not shown on %s: %s", n.step, device, res.Reason)
 			}
-			action, err := s.IssueResponse(ResponseRequest{DeviceID: device, Kind: db.ResponseMessage, By: account,
-				Title: title, Text: text})
-			if err != nil {
-				cannot = append(cannot, device)
-				continue
-			}
-			shown++
-			fields := []string{"action=message", "action_id=" + action.ActionID, "status=" + action.Status, "workflow=" + name}
-			if strings.HasPrefix(actor, fleetSchedulePrefix) {
-				fields = append(fields, "run=scheduled")
-			}
-			s.responseAudit(ResponseAuditEvent{Actor: account, DeviceID: device, Action: "device_response_requested",
-				Details: auditLine("Response action message on "+device+" requested", fields...)})
-			s.publishResponse("requested", device, db.ResponseMessage, action.ActionID, action.Status, "")
 		}
 		if shown > 0 {
 			p.say(0, "%s: the message is shown on %d devices", n.step, shown)

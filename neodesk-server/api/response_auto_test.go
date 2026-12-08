@@ -100,6 +100,18 @@ func TestAutomaticIsolationAlwaysEnds(t *testing.T) {
 	if len(entries) != 1 || !strings.Contains(entries[0].Details, "action_id="+res.ActionID) || !strings.Contains(entries[0].Details, "until=") {
 		t.Fatalf("audit %+v", entries)
 	}
+	// Without an end of its own, 4 hours
+	d2 := newResponseDevice(t, CapResponseIsolate)
+	mayIsolate(d2.srv)
+	fenceOn(d2.srv, 10, 5)
+	if res := autoIsolate(d2, "rule:7", false); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("isolate: %+v", res)
+	}
+	st, _ = d2.srv.db.Response().GetResponseState(d2.id)
+	until, err = time.Parse(time.RFC3339Nano, st.IsolatedUntil)
+	if err != nil || until.Before(time.Now().Add(4*time.Hour-time.Minute)) || until.After(time.Now().Add(4*time.Hour+time.Minute)) {
+		t.Fatalf("until %q, want 4 hours from now", st.IsolatedUntil)
+	}
 }
 
 // The caps: per rule or workflow, and for the installation; the first
@@ -298,5 +310,190 @@ func TestWorkflowIsolateStep(t *testing.T) {
 	until, _ := time.Parse(time.RFC3339Nano, st.IsolatedUntil)
 	if st == nil || !st.Isolated || until.After(time.Now().Add(2*time.Hour+time.Minute)) {
 		t.Fatalf("state %+v", st)
+	}
+}
+
+// An automatic action runs within the device scope of its account, and a
+// run whose account is gone or disabled says so.
+func TestAutomaticActionStaysInTheAccountsScope(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	mayIsolate(d.srv)
+	var asked []string
+	d.srv.SetFleetScope(fakeFleetScope(&asked))
+	for account, want := range map[string]string{
+		"alice":   `outside the device scope of "alice"`,
+		"dave":    `the account "dave" it runs for is disabled`,
+		"mallory": `the account "mallory" it runs for no longer exists`,
+	} {
+		res := d.srv.RunAutoResponse(AutoResponse{DeviceID: d.id, Kind: db.ResponseLockScreen, Account: account, Source: "rule:7"})
+		if res.Outcome != db.ResponseAutoRefused || res.Reason != want {
+			t.Fatalf("%s: %+v, want %q", account, res, want)
+		}
+	}
+	if list, _ := d.srv.db.Response().ListResponseActions(d.id, 50); len(list) != 0 {
+		t.Fatalf("%d actions sent outside the scope", len(list))
+	}
+	logged, _ := d.srv.db.Response().ListResponseAuto("rule:7", db.ResponseAutoRefused, 10)
+	if len(logged) != 3 {
+		t.Fatalf("log %+v", logged)
+	}
+	// bob sees every device (and may message)
+	if res := d.srv.RunAutoResponse(AutoResponse{DeviceID: d.id, Kind: db.ResponseLockScreen, Account: "bob", Source: "rule:7"}); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("bob: %+v", res)
+	}
+}
+
+// Lock, block, end sessions and message count under the actions' caps,
+// per rule or workflow and for the installation; isolations don't count
+// there.
+func TestAutomaticActionsAreCapped(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	mayIsolate(d.srv)
+	d.srv.SetResponseFence(func() ResponseFence {
+		return ResponseFence{ActionsPerHour: 3, ActionsPerSourceHour: 2}
+	})
+	var alerts []ResponseCapAlert
+	d.srv.SetResponseCapAlert(func(a ResponseCapAlert) { alerts = append(alerts, a) })
+	store := d.srv.db.Response()
+	for _, e := range []*db.ResponseAutoEntry{
+		{DeviceID: "OTHER", Kind: db.ResponseIsolate, Source: "rule:7", Outcome: db.ResponseAutoIssued},
+		{DeviceID: "OTHER", Kind: db.ResponseIsolate, Source: "rule:7", Outcome: db.ResponseAutoIssued},
+		{DeviceID: "OTHER", Kind: db.ResponseMessage, Source: "rule:7", Outcome: db.ResponseAutoIssued},
+	} {
+		if err := store.AddResponseAuto(e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	lock := func(source string) AutoResult {
+		return d.srv.RunAutoResponse(AutoResponse{DeviceID: d.id, Kind: db.ResponseLockScreen, Account: "alice", Source: source,
+			SourceName: "Brute force"})
+	}
+	if res := lock("rule:7"); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("second action of rule 7: %+v", res)
+	}
+	if res := lock("rule:7"); res.Outcome != db.ResponseAutoCapped || !strings.Contains(res.Reason, "took 2 actions within the hour") {
+		t.Fatalf("third action of rule 7: %+v", res)
+	}
+	if res := lock("workflow:3"); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("first action of workflow 3: %+v", res)
+	}
+	if res := lock("workflow:4"); res.Outcome != db.ResponseAutoCapped || !strings.Contains(res.Reason, "the installation's cap") {
+		t.Fatalf("fourth action of the installation: %+v", res)
+	}
+	if len(alerts) != 2 || alerts[0].Group != "actions" || alerts[0].Scope != "source" || alerts[1].Scope != "installation" {
+		t.Fatalf("cap alerts %+v", alerts)
+	}
+}
+
+// A cap holds when many alerts arrive at once: the entries are claimed
+// in the database before they are counted.
+func TestAutomaticCapHoldsUnderParallelRuns(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	mayIsolate(d.srv)
+	d.srv.SetResponseFence(func() ResponseFence { return ResponseFence{ActionsPerHour: 50, ActionsPerSourceHour: 3} })
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	outcomes := map[string]int{}
+	for i := 0; i < 12; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			res := d.srv.RunAutoResponse(AutoResponse{DeviceID: d.id, Kind: db.ResponseLockScreen, Account: "alice", Source: "rule:7"})
+			mu.Lock()
+			outcomes[res.Outcome]++
+			mu.Unlock()
+		}()
+	}
+	wg.Wait()
+	if outcomes[db.ResponseAutoIssued] != 3 || outcomes[db.ResponseAutoCapped] != 9 {
+		t.Fatalf("outcomes %v, want 3 issued and 9 capped", outcomes)
+	}
+}
+
+// An automatic block ends: 4 hours unless said, at most 24, and the
+// server lifts it then, unless a person changed the block since.
+func TestAutomaticBlockEnds(t *testing.T) {
+	d := newResponseDevice(t, CapResponseBlockSessions)
+	mayIsolate(d.srv)
+	res := d.srv.RunAutoResponse(AutoResponse{DeviceID: d.id, Kind: db.ResponseBlockSessions, Account: "alice", Source: "rule:7"})
+	if res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("block: %+v", res)
+	}
+	logged, _ := d.srv.db.Response().ListResponseAuto("rule:7", db.ResponseAutoIssued, 10)
+	if len(logged) != 1 {
+		t.Fatalf("log %+v", logged)
+	}
+	until, err := time.Parse(time.RFC3339, logged[0].Until)
+	if err != nil || until.Before(time.Now().Add(4*time.Hour-time.Minute)) || until.After(time.Now().Add(4*time.Hour+time.Minute)) {
+		t.Fatalf("until %q, want 4 hours from now", logged[0].Until)
+	}
+	d.srv.sweepResponse(time.Now().Add(3 * time.Hour))
+	if st, _ := d.srv.db.Response().GetResponseState(d.id); st == nil || !st.Blocked {
+		t.Fatalf("lifted before its end: %+v", st)
+	}
+	d.srv.sweepResponse(time.Now().Add(4*time.Hour + time.Minute))
+	if st, _ := d.srv.db.Response().GetResponseState(d.id); st == nil || st.Blocked {
+		t.Fatalf("not lifted at its end: %+v", st)
+	}
+	if left, _ := d.srv.db.Response().ListResponseAuto("rule:7", db.ResponseAutoLifted, 10); len(left) != 1 {
+		t.Fatalf("lifted entries %+v", left)
+	}
+
+	// A block a person set since stays
+	d2 := newResponseDevice(t, CapResponseBlockSessions)
+	mayIsolate(d2.srv)
+	res = d2.srv.RunAutoResponse(AutoResponse{DeviceID: d2.id, Kind: db.ResponseBlockSessions, Account: "alice", Source: "rule:7",
+		UntilHours: 99})
+	if res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("block: %+v", res)
+	}
+	if _, err := d2.srv.IssueResponse(ResponseRequest{DeviceID: d2.id, Kind: db.ResponseAllowSessions, By: "carol"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d2.srv.IssueResponse(ResponseRequest{DeviceID: d2.id, Kind: db.ResponseBlockSessions, By: "carol"}); err != nil {
+		t.Fatal(err)
+	}
+	d2.srv.sweepResponse(time.Now().Add(25 * time.Hour))
+	if st, _ := d2.srv.db.Response().GetResponseState(d2.id); st == nil || !st.Blocked || st.BlockedBy != "carol" {
+		t.Fatalf("a person's block was lifted: %+v", st)
+	}
+}
+
+// An automatic release only ends an isolation the same rule or workflow
+// set, never one a person or another rule set.
+func TestAutomaticReleaseOnlyUndoesItsOwnIsolation(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	mayIsolate(d.srv)
+	fenceOn(d.srv, 10, 5)
+	release := func(source string) AutoResult {
+		return d.srv.RunAutoResponse(AutoResponse{DeviceID: d.id, Kind: db.ResponseRelease, Account: "alice", Source: source})
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseIsolate, By: "carol",
+		Until: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if res := release("rule:7"); res.Outcome != db.ResponseAutoSkipped || !strings.Contains(res.Reason, "not set by this rule") {
+		t.Fatalf("release of a person's isolation: %+v", res)
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseRelease, By: "carol"}); err != nil {
+		t.Fatal(err)
+	}
+	if res := autoIsolate(d, "rule:7", false); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("isolate: %+v", res)
+	}
+	if res := release("workflow:3"); res.Outcome != db.ResponseAutoSkipped {
+		t.Fatalf("release by another workflow: %+v", res)
+	}
+	if res := release("rule:7"); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("release by the same rule: %+v", res)
+	}
+}
+
+// A dry run of an isolation works while automatic isolation is off.
+func TestIsolationDryRunWhileTheFenceIsOff(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	mayIsolate(d.srv)
+	if res := autoIsolate(d, "rule:7", true); res.Outcome != db.ResponseAutoDryRun {
+		t.Fatalf("dry run with the fence off: %+v", res)
 	}
 }

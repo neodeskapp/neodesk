@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -16,20 +16,28 @@ import (
 )
 
 // Automatic responses are the response actions a rule or a workflow
-// takes by itself. Every one goes through RunAutoResponse, which holds:
+// takes by itself. Every one goes through RunAutoResponse, one gate:
 //
-//   - the account it runs as must hold the action's permission at that
-//     moment (device.respond, device.isolate for isolate and release);
+//   - the account it runs as must exist, may sign in, hold the action's
+//     permission (device.respond, device.isolate for isolate and release)
+//     and see the device (its device scope) at that moment;
 //   - a device that can't take the action is skipped, not failed;
 //   - automatic isolation is fenced (PLAN D2): off until an
-//     administrator switches it on, capped per hour for the installation
-//     and per rule or workflow, never for a protected host (no override),
-//     always with an end (4 hours unless said, at most 24);
-//   - a dry run records what would have happened and sends nothing;
+//     administrator switches it on, never for a protected host (no
+//     override), always with an end (4 hours unless said, at most 24);
+//   - every action is capped (W87): isolations by the fence's caps, the
+//     other actions (end sessions, block, lock, message) by a second pair;
+//     an entry is claimed in the log first and counted after, so a cap
+//     holds across deliveries at once and across server processes;
+//   - an automatic block ends like an isolation: the server lifts it;
+//   - an automatic release only ends an isolation the same rule or
+//     workflow set, never one a person set;
+//   - a dry run records what would have happened and sends nothing, also
+//     while automatic isolation is off (that is what it is for);
 //   - each outcome is logged (device_response_auto) and audited with the
 //     alert, the rule or workflow and the account.
 
-// ResponseFence is the fence of automatic isolation as the console keeps
+// ResponseFence is the fence of automatic responses as the console keeps
 // it.
 type ResponseFence struct {
 	// AutoIsolate lets rules and workflows isolate devices at all
@@ -38,34 +46,44 @@ type ResponseFence struct {
 	// hour, PerSourceHour those of one rule or workflow
 	PerHour       int
 	PerSourceHour int
+	// ActionsPerHour and ActionsPerSourceHour cap the other automatic
+	// actions the same way
+	ActionsPerHour       int
+	ActionsPerSourceHour int
 }
 
 // The fence's defaults and bounds.
 const (
-	FencePerHourDefault       = 10
-	FencePerSourceHourDefault = 5
-	FencePerHourMax           = 1000
-	// An automatic isolation ends after AutoIsolateHoursDefault unless the
-	// rule or step says otherwise, after AutoIsolateHoursMax at the most
+	FencePerHourDefault              = 10
+	FencePerSourceHourDefault        = 5
+	FenceActionsPerHourDefault       = 60
+	FenceActionsPerSourceHourDefault = 20
+	FencePerHourMax                  = 1000
+	// An automatic isolation or block ends after AutoIsolateHoursDefault
+	// unless the rule or step says otherwise, after AutoIsolateHoursMax at
+	// the most
 	AutoIsolateHoursDefault = 4
 	AutoIsolateHoursMax     = 24
 )
 
 // Normalized gives a fence its defaults and bounds.
 func (f ResponseFence) Normalized() ResponseFence {
-	if f.PerHour < 1 {
-		f.PerHour = FencePerHourDefault
-	}
-	if f.PerHour > FencePerHourMax {
-		f.PerHour = FencePerHourMax
-	}
-	if f.PerSourceHour < 1 {
-		f.PerSourceHour = FencePerSourceHourDefault
-	}
-	if f.PerSourceHour > f.PerHour {
-		f.PerSourceHour = f.PerHour
-	}
+	f.PerHour, f.PerSourceHour = capPair(f.PerHour, f.PerSourceHour, FencePerHourDefault, FencePerSourceHourDefault)
+	f.ActionsPerHour, f.ActionsPerSourceHour = capPair(f.ActionsPerHour, f.ActionsPerSourceHour,
+		FenceActionsPerHourDefault, FenceActionsPerSourceHourDefault)
 	return f
+}
+
+// capPair bounds an installation cap and its per-source cap.
+func capPair(all, own, allDefault, ownDefault int) (int, int) {
+	if all < 1 {
+		all = allDefault
+	}
+	all = min(all, FencePerHourMax)
+	if own < 1 {
+		own = ownDefault
+	}
+	return all, min(own, all)
 }
 
 // AutoResponse is an action a rule or a workflow takes by itself.
@@ -81,7 +99,8 @@ type AutoResponse struct {
 	// Alert names the alert that started it, "" for none
 	Alert  string
 	DryRun bool
-	// UntilHours ends an isolation: 0 for the default, at most 24
+	// UntilHours ends an isolation or a block: 0 for the default, at most
+	// 24
 	UntilHours int
 	// Title and Text of a message
 	Title string
@@ -102,6 +121,14 @@ var autoResponseKinds = map[string]bool{
 	db.ResponseMessage: true, db.ResponseIsolate: true, db.ResponseRelease: true,
 }
 
+// The groups of capped actions: isolating ones count under the fence's
+// caps, the others under the actions' caps. A release is not capped: it
+// only undoes what the same rule or workflow did.
+var (
+	isolatingKinds = []string{db.ResponseIsolate}
+	actionKinds    = []string{db.ResponseEndSessions, db.ResponseBlockSessions, db.ResponseLockScreen, db.ResponseMessage}
+)
+
 // AutoResponsePermission is the permission an automatic action needs.
 func AutoResponsePermission(kind string) string {
 	if kind == db.ResponseIsolate || kind == db.ResponseRelease {
@@ -110,7 +137,7 @@ func AutoResponsePermission(kind string) string {
 	return auth.PermDeviceRespond
 }
 
-// ResponseCapAlert is a cap of automatic isolation that was hit: the
+// ResponseCapAlert is a cap of automatic actions that was hit: the
 // console raises an alert about it.
 type ResponseCapAlert struct {
 	Source     string
@@ -120,13 +147,13 @@ type ResponseCapAlert struct {
 	Scope string
 	Limit int
 	Alert string
+	// Group is "isolation" or "actions"
+	Group string
 }
 
 type autoRuntime struct {
 	fence    atomic.Pointer[func() ResponseFence]
 	capAlert atomic.Pointer[func(ResponseCapAlert)]
-	// mu makes counting and isolating one step in this process
-	mu sync.Mutex
 }
 
 // SetResponseFence names who answers the fence (the console's setting);
@@ -156,6 +183,36 @@ func (s *Server) ResponseFenceNow() ResponseFence {
 	return ResponseFence{}.Normalized()
 }
 
+// autoEnd is the end of an automatic isolation or block.
+func autoEnd(hours int) time.Time {
+	if hours <= 0 {
+		hours = AutoIsolateHoursDefault
+	}
+	return time.Now().Add(time.Duration(min(hours, AutoIsolateHoursMax)) * time.Hour)
+}
+
+// autoAccountProblem says why account can't take an automatic action on
+// device, "" when it can: an account that is gone, disabled or has lost
+// the fleet, a permission it lacks, a device outside its device scope.
+func (s *Server) autoAccountProblem(account, perm, device string) string {
+	allowed, outside, err := s.fleetOutsideScope(account)
+	if err != nil {
+		return err.Error()
+	}
+	if allowed != nil && !allowed(device) {
+		// also an account that is gone, disabled or lost the fleet
+		return outside
+	}
+	may, err := s.fleetAccountHolds(nil, account, perm)
+	if err != nil {
+		return "permission unknown: " + err.Error()
+	}
+	if !may {
+		return fmt.Sprintf("%s may not take this action (%s)", account, perm)
+	}
+	return ""
+}
+
 // RunAutoResponse takes an automatic action on a device, or says why not.
 func (s *Server) RunAutoResponse(a AutoResponse) AutoResult {
 	entry := &db.ResponseAutoEntry{DeviceID: a.DeviceID, Kind: a.Kind, Source: a.Source, SourceName: a.SourceName,
@@ -172,13 +229,8 @@ func (s *Server) RunAutoResponse(a AutoResponse) AutoResult {
 	if a.Account == "" {
 		return finish(db.ResponseAutoRefused, "no account to run as")
 	}
-	perm := AutoResponsePermission(a.Kind)
-	may, err := s.fleetAccountHolds(nil, a.Account, perm)
-	if err != nil {
-		return finish(db.ResponseAutoRefused, "permission unknown: "+err.Error())
-	}
-	if !may {
-		return finish(db.ResponseAutoRefused, fmt.Sprintf("%s may not take this action (%s)", a.Account, perm))
+	if problem := s.autoAccountProblem(a.Account, AutoResponsePermission(a.Kind), a.DeviceID); problem != "" {
+		return finish(db.ResponseAutoRefused, problem)
 	}
 	peer, err := s.db.GetPeer(a.DeviceID)
 	if err != nil || peer == nil {
@@ -188,20 +240,10 @@ func (s *Server) RunAutoResponse(a AutoResponse) AutoResult {
 		return finish(db.ResponseAutoSkipped, "capability missing: "+capability)
 	}
 	req := ResponseRequest{DeviceID: a.DeviceID, Kind: a.Kind, By: a.Account, Title: a.Title, Text: a.Text}
-	if a.Kind == db.ResponseIsolate {
-		hours := a.UntilHours
-		if hours <= 0 {
-			hours = AutoIsolateHoursDefault
-		}
-		if hours > AutoIsolateHoursMax {
-			hours = AutoIsolateHoursMax
-		}
-		req.Until = time.Now().Add(time.Duration(hours) * time.Hour)
+	switch a.Kind {
+	case db.ResponseIsolate:
+		req.Until = autoEnd(a.UntilHours)
 		entry.Until = req.Until.UTC().Format(time.RFC3339)
-		fence := s.ResponseFenceNow()
-		if !fence.AutoIsolate {
-			return finish(db.ResponseAutoRefused, "automatic isolation is switched off on this server")
-		}
 		// No override for an automatic run
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		reasons := s.protectedReasons(ctx, peer)
@@ -209,28 +251,22 @@ func (s *Server) RunAutoResponse(a AutoResponse) AutoResult {
 		if len(reasons) > 0 {
 			return finish(db.ResponseAutoRefused, "protected host: "+strings.Join(reasons, ", "))
 		}
-		if a.DryRun {
-			return finish(db.ResponseAutoDryRun, "")
+		if !a.DryRun && !s.ResponseFenceNow().AutoIsolate {
+			return finish(db.ResponseAutoRefused, "automatic isolation is switched off on this server")
 		}
-		s.auto.mu.Lock()
-		defer s.auto.mu.Unlock()
-		since := time.Now().Add(-time.Hour)
-		all, err := s.db.Response().CountResponseAuto(db.ResponseIsolate, db.ResponseAutoIssued, "", since)
-		if err != nil {
-			return finish(db.ResponseAutoRefused, "the cap can't be counted: "+err.Error())
+	case db.ResponseBlockSessions:
+		// The server lifts an automatic block at its end (liftAutoStates)
+		entry.Until = autoEnd(a.UntilHours).UTC().Format(time.RFC3339)
+	case db.ResponseRelease:
+		if why := s.notOwnIsolation(a); why != "" {
+			return finish(db.ResponseAutoSkipped, why)
 		}
-		own, err := s.db.Response().CountResponseAuto(db.ResponseIsolate, db.ResponseAutoIssued, a.Source, since)
-		if err != nil {
-			return finish(db.ResponseAutoRefused, "the cap can't be counted: "+err.Error())
-		}
-		switch {
-		case all >= fence.PerHour:
-			return s.capped(a, entry, "installation", fence.PerHour)
-		case own >= fence.PerSourceHour:
-			return s.capped(a, entry, "source", fence.PerSourceHour)
-		}
-	} else if a.DryRun {
+	}
+	if a.DryRun {
 		return finish(db.ResponseAutoDryRun, "")
+	}
+	if capped := s.claimUnderCap(a, entry); capped != nil {
+		return *capped
 	}
 	action, err := s.IssueResponse(req)
 	if err != nil {
@@ -256,28 +292,131 @@ func (s *Server) RunAutoResponse(a AutoResponse) AutoResult {
 	return res
 }
 
-// capped refuses an isolation over a cap, and has an alert raised for the
-// first one of the hour per rule or workflow.
-func (s *Server) capped(a AutoResponse, entry *db.ResponseAutoEntry, scope string, limit int) AutoResult {
-	before, _ := s.db.Response().CountResponseAuto(db.ResponseIsolate, db.ResponseAutoCapped, a.Source, time.Now().Add(-time.Hour))
+// notOwnIsolation says why an automatic release doesn't end the device's
+// isolation, "" when it may: only an isolation the same rule or workflow
+// set is ended, never one a person or another rule set.
+func (s *Server) notOwnIsolation(a AutoResponse) string {
+	st, err := s.db.Response().GetResponseState(a.DeviceID)
+	if err != nil {
+		return "the device's state can't be read: " + err.Error()
+	}
+	if st == nil || !st.Isolated {
+		return "the device is not isolated"
+	}
+	set, err := s.db.Response().GetResponseAutoByAction(st.IsolateActionID)
+	if err != nil {
+		return "the isolation's origin can't be read: " + err.Error()
+	}
+	if set == nil || set.Source != a.Source {
+		return "the isolation was not set by this rule or workflow"
+	}
+	return ""
+}
+
+// capGroup is the group an action is capped in, with the caps in force.
+func (s *Server) capGroup(kind string) (kinds []string, all, own int, group string) {
+	f := s.ResponseFenceNow()
+	if slices.Contains(isolatingKinds, kind) {
+		return isolatingKinds, f.PerHour, f.PerSourceHour, "isolation"
+	}
+	if slices.Contains(actionKinds, kind) {
+		return actionKinds, f.ActionsPerHour, f.ActionsPerSourceHour, "actions"
+	}
+	return nil, 0, 0, ""
+}
+
+// claimUnderCap writes the entry as claimed and counts it with those
+// claimed or issued before it, in the database: the caps hold across
+// deliveries at once and across server processes. Over a cap the entry
+// becomes capped (and the first cap hit of the hour per source raises an
+// alert); nil when the action may go ahead.
+func (s *Server) claimUnderCap(a AutoResponse, entry *db.ResponseAutoEntry) *AutoResult {
+	kinds, all, own, group := s.capGroup(a.Kind)
+	if kinds == nil {
+		return nil
+	}
+	store := s.db.Response()
+	entry.Outcome = db.ResponseAutoClaimed
+	if err := store.AddResponseAuto(entry); err != nil {
+		entry.ID = 0
+		res := AutoResult{Outcome: db.ResponseAutoRefused, Reason: "the cap can't be counted: " + err.Error()}
+		entry.Outcome, entry.Reason = res.Outcome, res.Reason
+		s.logAutoResponse(entry)
+		return &res
+	}
+	since := time.Now().Add(-time.Hour)
+	counted := []string{db.ResponseAutoIssued, db.ResponseAutoClaimed}
+	installation, err1 := store.CountResponseAutoGroup(kinds, counted, "", since, entry.ID)
+	source, err2 := store.CountResponseAutoGroup(kinds, counted, a.Source, since, entry.ID)
+	scope, limit := "", 0
+	switch {
+	case err1 != nil || err2 != nil:
+		entry.Outcome, entry.Reason = db.ResponseAutoRefused, "the cap can't be counted"
+		s.logAutoResponse(entry)
+		return &AutoResult{Outcome: entry.Outcome, Reason: entry.Reason}
+	case installation > all:
+		scope, limit = "installation", all
+	case source > own:
+		scope, limit = "source", own
+	default:
+		return nil
+	}
+	before, _ := store.CountResponseAutoGroup(kinds, []string{db.ResponseAutoCapped}, a.Source, since, 0)
+	what := map[string]string{"isolation": "isolated", "actions": "took"}[group]
+	unit := map[string]string{"isolation": "devices", "actions": "actions"}[group]
 	entry.Outcome = db.ResponseAutoCapped
 	if scope == "installation" {
-		entry.Reason = fmt.Sprintf("the installation isolated %d devices by rule or workflow within the hour, its cap", limit)
+		entry.Reason = fmt.Sprintf("rules and workflows %s %d %s within the hour, the installation's cap", what, limit, unit)
 	} else {
-		entry.Reason = fmt.Sprintf("%s isolated %d devices within the hour, its cap", a.SourceName, limit)
+		entry.Reason = fmt.Sprintf("%s %s %d %s within the hour, its cap", a.SourceName, what, limit, unit)
 	}
 	s.logAutoResponse(entry)
 	if before == 0 {
 		if fn := s.auto.capAlert.Load(); fn != nil {
-			(*fn)(ResponseCapAlert{Source: a.Source, SourceName: a.SourceName, DeviceID: a.DeviceID, Scope: scope, Limit: limit, Alert: a.Alert})
+			(*fn)(ResponseCapAlert{Source: a.Source, SourceName: a.SourceName, DeviceID: a.DeviceID, Scope: scope, Limit: limit,
+				Alert: a.Alert, Group: group})
 		}
 	}
-	return AutoResult{Outcome: db.ResponseAutoCapped, Reason: entry.Reason}
+	return &AutoResult{Outcome: db.ResponseAutoCapped, Reason: entry.Reason}
+}
+
+// liftAutoStates ends the automatic blocks whose end passed, when the
+// block in force is still the one the rule or workflow set.
+func (s *Server) liftAutoStates(now time.Time) {
+	store := s.db.Response()
+	ended, err := store.ListResponseAutoEnded(db.ResponseBlockSessions, now, 200)
+	if err != nil {
+		return
+	}
+	for _, e := range ended {
+		st, err := store.GetResponseState(e.DeviceID)
+		if err != nil {
+			continue
+		}
+		if st != nil && st.Blocked && st.BlockActionID == e.ActionID {
+			if _, err := s.IssueResponse(ResponseRequest{DeviceID: e.DeviceID, Kind: db.ResponseAllowSessions, By: "system"}); err != nil &&
+				!errors.Is(err, ErrResponseNoChange) {
+				log.Printf("[response] lifting the automatic block of %s: %v", e.DeviceID, err)
+				continue
+			}
+			s.responseAudit(ResponseAuditEvent{Actor: "", DeviceID: e.DeviceID, Action: "device_response_requested",
+				Details: auditLine("Automatic block on "+e.DeviceID+" ended at its end", "action="+db.ResponseAllowSessions,
+					"automatic="+e.Source, "block_action_id="+e.ActionID)})
+		}
+		e.Outcome = db.ResponseAutoLifted
+		_ = store.UpdateResponseAuto(e)
+	}
 }
 
 // logAutoResponse writes the log line and the audit entry of an outcome.
 func (s *Server) logAutoResponse(e *db.ResponseAutoEntry) {
-	if err := s.db.Response().AddResponseAuto(e); err != nil {
+	var err error
+	if e.ID != 0 {
+		err = s.db.Response().UpdateResponseAuto(e)
+	} else {
+		err = s.db.Response().AddResponseAuto(e)
+	}
+	if err != nil {
 		log.Printf("[response] the log of automatic responses: %v", err)
 	}
 	fields := []string{"action=" + e.Kind, "status=" + e.Outcome, "automatic=" + e.Source, "as=" + e.Account}

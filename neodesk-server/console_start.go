@@ -192,7 +192,8 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	// actions through the API server like workflows do
 	apiSrv.SetResponseFence(func() api.ResponseFence {
 		f := srv.ResponseFence()
-		return api.ResponseFence{AutoIsolate: f.AutoIsolate, PerHour: f.PerHour, PerSourceHour: f.PerSourceHour}
+		return api.ResponseFence{AutoIsolate: f.AutoIsolate, PerHour: f.PerHour, PerSourceHour: f.PerSourceHour,
+			ActionsPerHour: f.ActionsPerHour, ActionsPerSourceHour: f.ActionsPerSourceHour}
 	})
 	apiSrv.SetResponseCapAlert(func(a api.ResponseCapAlert) {
 		srv.ResponseCapHit(a.SourceName, a.Source, a.DeviceID, a.Scope, a.Limit)

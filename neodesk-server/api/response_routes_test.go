@@ -462,3 +462,29 @@ func TestWorkflowMessagePermissionCantBeWalkedAround(t *testing.T) {
 		t.Fatalf("save by an operator's key: %d %s", status, out)
 	}
 }
+
+// A workflow's messages count under the caps of automatic actions: over
+// the workflow's cap the run says so and nothing is shown.
+func TestWorkflowMessageIsCapped(t *testing.T) {
+	d := newResponseDevice(t, CapResponseMessage)
+	d.srv.SetResponseFence(func() ResponseFence { return ResponseFence{ActionsPerHour: 60, ActionsPerSourceHour: 1} })
+	if err := d.srv.db.Response().AddResponseAuto(&db.ResponseAutoEntry{DeviceID: "OTHER", Kind: db.ResponseMessage,
+		Source: "workflow:draft", Outcome: db.ResponseAutoIssued}); err != nil {
+		t.Fatal(err)
+	}
+	d.srv.SetFleetPermission(func(_ context.Context, account, _, perm string) (bool, error) {
+		return account == "alice" && perm == auth.PermDeviceRespond, nil
+	})
+	body := `{"dry_run":false,"name":"Patch night","nodes":[
+		{"id":"n1","type":"trigger_manual","config":{"targets":"` + d.id + `"}},
+		{"id":"n2","type":"action_message","label":"Tell users","config":{"message":"Please save your work."}}
+		],"connections":[{"from":"n1","to":"n2"}]}`
+	status, out := callAs(t, d.srv, Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: "alice"},
+		http.MethodPost, "/api/fleet/workflows/draft/execute", body)
+	if status != http.StatusOK || !strings.Contains(out, "Tell users: not shown on "+d.id+": Patch night took 1 actions within the hour, its cap") {
+		t.Fatalf("run: %d %s", status, out)
+	}
+	if n := len(commandsNamed(t, d.srv.db, d.id, "response.message")); n != 0 {
+		t.Fatalf("%d messages over the cap", n)
+	}
+}

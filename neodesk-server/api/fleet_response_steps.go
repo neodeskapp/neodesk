@@ -102,16 +102,21 @@ func (p *wfPlan) responseStep(n *wfNode, kind string, devices []string, delay, d
 	return devices, delay, false
 }
 
+// workflowSource names a workflow in the log of automatic actions.
+func workflowSource(wf *db.FleetWorkflow) string {
+	if wf == nil || wf.ID <= 0 {
+		return "workflow:draft"
+	}
+	return "workflow:" + strconv.FormatInt(wf.ID, 10)
+}
+
 // takeWorkflowResponses takes the response steps of a run, as the account
 // the run is for.
 func (s *Server) takeWorkflowResponses(actor string, wf *db.FleetWorkflow, name string, p *wfPlan) {
 	if len(p.responses) == 0 {
 		return
 	}
-	source := "workflow:draft"
-	if wf.ID > 0 {
-		source = "workflow:" + strconv.FormatInt(wf.ID, 10)
-	}
+	source := workflowSource(wf)
 	alert := ""
 	if p.event != nil {
 		alert = eventWhat(*p.event)

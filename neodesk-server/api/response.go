@@ -978,6 +978,8 @@ func (s *Server) sweepResponseLifecycle(now time.Time) {
 			}
 		}
 	}
+	// Blocks a rule or workflow set end on time, not with the hourly prune
+	s.liftAutoStates(now)
 	if last := s.response.pruned.Load(); last != 0 && now.Sub(time.Unix(0, last)) < time.Hour {
 		return
 	}

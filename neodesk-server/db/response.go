@@ -186,6 +186,21 @@ type ResponseStore interface {
 	ListResponseAuto(source, outcome string, limit int) ([]*ResponseAutoEntry, error)
 	// DeleteResponseAutoBefore deletes the entries made before before.
 	DeleteResponseAutoBefore(before time.Time) (int64, error)
+	// UpdateResponseAuto writes an entry's outcome, reason, action id and
+	// end.
+	UpdateResponseAuto(e *ResponseAutoEntry) error
+	// CountResponseAutoGroup counts the entries of any of kinds whose
+	// outcome is one of outcomes, made since a time, of one source ("" for
+	// every source), up to and with the entry upTo (0 for all). An entry
+	// claimed first and counted after counts every one claimed before it,
+	// in every process: a cap holds across server processes.
+	CountResponseAutoGroup(kinds, outcomes []string, source string, since time.Time, upTo int64) (int, error)
+	// GetResponseAutoByAction is the issued entry that made a response
+	// action; nil when no rule or workflow made it.
+	GetResponseAutoByAction(actionID string) (*ResponseAutoEntry, error)
+	// ListResponseAutoEnded are the issued entries of kind whose end is at
+	// or before now: what is still in force and should end.
+	ListResponseAutoEnded(kind string, now time.Time, limit int) ([]*ResponseAutoEntry, error)
 }
 
 // Response returns the response tables of the SQLite database.
@@ -265,6 +280,9 @@ func responseSchema(serial, bigint string) []string {
 		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_count ON device_response_auto(kind, outcome, created_at)`,
 		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_source ON device_response_auto(source, id)`,
 		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_device ON device_response_auto(device_id)`,
+		// What has to end: the issued states with an end, by kind
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_ends ON device_response_auto(kind, outcome, until)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_action ON device_response_auto(action_id)`,
 	}
 }
 
