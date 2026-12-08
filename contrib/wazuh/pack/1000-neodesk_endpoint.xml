@@ -18,7 +18,7 @@
     <mitre>
       <id>T1219</id>
     </mitre>
-    <group>neodesk_session,neodesk_correlation,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
+    <group>neodesk_session,neodesk_correlation,neodesk_session_let_in,neodesk_endpoint,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
   <rule id="117909" level="12">
@@ -29,68 +29,87 @@
     <mitre>
       <id>T1219</id>
     </mitre>
-    <group>neodesk_session,neodesk_correlation,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
+    <group>neodesk_session,neodesk_correlation,neodesk_session_let_in,neodesk_endpoint,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <rule id="117916" level="5">
+    <if_sid>117094</if_sid>
+    <field name="neodesk.session.route" type="pcre2">^direct\z</field>
+    <description>NeoDesk: A device let in a direct session to its own port, through no ID server or relay</description>
+    <group>neodesk_session,neodesk_correlation,neodesk_session_let_in,neodesk_endpoint,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AC.17,tsc_CC6.1,</group>
+  </rule>
+
+  <rule id="117917" level="10">
+    <if_sid>117094</if_sid>
+    <field name="neodesk.session.route" type="pcre2">^direct\z</field>
+    <list field="integration" lookup="match_key">etc/lists/neodesk-servers</list>
+    <description>NeoDesk: A device let in a direct session that bypassed the servers in neodesk-servers</description>
+    <mitre>
+      <id>T1219</id>
+    </mitre>
+    <group>neodesk_session,neodesk_correlation,neodesk_session_let_in,neodesk_endpoint,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
   <rule id="117910" level="13" timeframe="1800">
     <if_sid>60154</if_sid>
-    <if_matched_sid>117094</if_matched_sid>
+    <if_matched_group>neodesk_session_let_in</if_matched_group>
+    <field name="win.system.eventID" type="pcre2">^4732\z</field>
     <description>NeoDesk: A member added to the Administrators group of a Windows device soon after a session let in there</description>
     <mitre>
       <id>T1098</id>
     </mitre>
-    <group>neodesk_device,neodesk_correlation,pci_dss_10.2.5,hipaa_164.312.a.1,nist_800_53_AC.2,nist_800_53_AC.6,tsc_CC6.3,</group>
+    <group>neodesk_device,neodesk_correlation,neodesk_endpoint,pci_dss_10.2.5,hipaa_164.312.a.1,nist_800_53_AC.2,nist_800_53_AC.6,tsc_CC6.3,</group>
   </rule>
 
   <rule id="117911" level="13" timeframe="1800">
     <if_sid>2946</if_sid>
-    <if_matched_sid>117094</if_matched_sid>
+    <if_matched_group>neodesk_session_let_in</if_matched_group>
     <field name="group" type="pcre2">^(?:sudo|wheel|admin)\z</field>
     <description>NeoDesk: A user added to an admin group with usermod on a Linux device soon after a session let in there</description>
     <mitre>
       <id>T1098</id>
     </mitre>
-    <group>neodesk_device,neodesk_correlation,pci_dss_10.2.5,hipaa_164.312.a.1,nist_800_53_AC.2,nist_800_53_AC.6,tsc_CC6.3,</group>
+    <group>neodesk_device,neodesk_correlation,neodesk_endpoint,pci_dss_10.2.5,hipaa_164.312.a.1,nist_800_53_AC.2,nist_800_53_AC.6,tsc_CC6.3,</group>
   </rule>
 
   <rule id="117912" level="13" timeframe="1800">
     <if_sid>63103, 63104</if_sid>
-    <if_matched_sid>117094</if_matched_sid>
+    <if_matched_group>neodesk_session_let_in</if_matched_group>
     <description>NeoDesk: A Windows event log cleared on a device soon after a session let in there</description>
     <mitre>
       <id>T1070.001</id>
     </mitre>
-    <group>neodesk_device,neodesk_correlation,pci_dss_10.2.3,hipaa_164.312.b,nist_800_53_AU.9,tsc_CC7.2,</group>
+    <group>neodesk_device,neodesk_correlation,neodesk_endpoint,pci_dss_10.2.3,hipaa_164.312.b,nist_800_53_AU.9,tsc_CC7.2,</group>
   </rule>
 
   <rule id="117913" level="13" timeframe="1800">
     <if_sid>62152, 62157, 62159</if_sid>
-    <if_matched_sid>117094</if_matched_sid>
+    <if_matched_group>neodesk_session_let_in</if_matched_group>
     <description>NeoDesk: Defender protection switched off on a Windows device soon after a session let in there</description>
     <mitre>
       <id>T1562.001</id>
     </mitre>
-    <group>neodesk_device,neodesk_correlation,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
+    <group>neodesk_device,neodesk_correlation,neodesk_endpoint,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
   <rule id="117914" level="13" timeframe="1800">
     <if_sid>67005</if_sid>
-    <if_matched_sid>117094</if_matched_sid>
+    <if_matched_group>neodesk_session_let_in</if_matched_group>
     <description>NeoDesk: The Windows firewall switched off on a device soon after a session let in there</description>
     <mitre>
       <id>T1562.004</id>
     </mitre>
-    <group>neodesk_device,neodesk_correlation,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
+    <group>neodesk_device,neodesk_correlation,neodesk_endpoint,pci_dss_10.2.4,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
   <rule id="117915" level="13" timeframe="1800">
     <if_sid>2960</if_sid>
-    <if_matched_sid>117094</if_matched_sid>
+    <if_matched_group>neodesk_session_let_in</if_matched_group>
     <field name="group" type="pcre2">^(?:sudo|wheel|admin)\z</field>
     <description>NeoDesk: A user added to an admin group with gpasswd on a Linux device soon after a session let in there</description>
     <mitre>
       <id>T1098</id>
     </mitre>
-    <group>neodesk_device,neodesk_correlation,pci_dss_10.2.5,hipaa_164.312.a.1,nist_800_53_AC.2,nist_800_53_AC.6,tsc_CC6.3,</group>
+    <group>neodesk_device,neodesk_correlation,neodesk_endpoint,pci_dss_10.2.5,hipaa_164.312.a.1,nist_800_53_AC.2,nist_800_53_AC.6,tsc_CC6.3,</group>
   </rule>
 </group>

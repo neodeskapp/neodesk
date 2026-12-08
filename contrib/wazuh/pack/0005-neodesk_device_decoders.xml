@@ -10,7 +10,7 @@
   Copyright the NeoDesk authors, AGPL-3.0, https://github.com/neodeskapp/neodesk
 -->
 <decoder name="neodesk-device">
-  <prematch type="pcre2">^\{"integration":"neodesk",.*"origin":"device"</prematch>
+  <prematch type="pcre2">^\{"integration":"neodesk",.*"event":\{[^{}]*"origin":"device"</prematch>
 </decoder>
 
 <decoder name="neodesk-device-json">
@@ -20,12 +20,12 @@
 
 <decoder name="neodesk-device-json">
   <parent>neodesk-device</parent>
-  <regex type="pcre2">"rendezvous_server":"(?|\[([0-9a-f:]+)\]|([^":\[]+))</regex>
+  <regex type="pcre2">"rendezvous_server":"(?:[a-z][a-z0-9+.-]*://)?(?|\[([0-9a-f:]+)\]|([^":/\[]+?))\.?(?=[:"/])</regex>
   <order>neodesk_hosts.rendezvous</order>
 </decoder>
 
 <decoder name="neodesk-device-json">
   <parent>neodesk-device</parent>
-  <regex type="pcre2">"relay_server":"(?|\[([0-9a-f:]+)\]|([^":\[]+))</regex>
+  <regex type="pcre2">"relay_server":"(?:[a-z][a-z0-9+.-]*://)?(?|\[([0-9a-f:]+)\]|([^":/\[]+?))\.?(?=[:"/])</regex>
   <order>neodesk_hosts.relay</order>
 </decoder>

@@ -632,3 +632,5 @@
 913	correlation	device.protection_off_after_session
 914	correlation	device.firewall_off_after_session
 915	correlation	device.gpasswd_after_session
+916	correlation	session.direct
+917	correlation	session.direct_past_the_servers
