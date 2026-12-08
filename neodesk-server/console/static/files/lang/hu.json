@@ -11927,7 +11927,7 @@
     "wazuh_ar_whose_wazuh_manager": "egy Wazuh-kezelő címe",
     "wazuh_ar_whose_device_address": "magának az eszköznek egy címe",
     "response_ban_minutes_invalid": "Érvénytelen ban_minutes: 5 és {max} perc között",
-    "response_ban_confirm": "A tiltás bekapcsolásához confirm: true kell. A tiltás a cím mögötti összes eszközt és asztali klienst {minutes} percig távol tartja a NeoDesktől; a konzolból senkit nem zár ki",
+    "response_ban_confirm": "A tiltás bekapcsolásához confirm: true kell. A tiltás a cím mögötti összes eszközt és NeoDesk Desktop alkalmazást {minutes} percig távol tartja a kiszolgálótól; a konzolból senkit nem zár ki",
     "response_ban_isolate_needed": "A sok sikertelen bejelentkezés utáni tiltást csak olyan fiók kapcsolhatja be vagy módosíthatja a hosszát, amely elkülönítheti az eszközöket (device.isolate)",
     "wazuh_rollout_not_stopped": "A telepítés nincs leállítva.",
     "wazuh_rollout_group_missing": "A Wazuhban nincs {group} nevű ügynökcsoport.",

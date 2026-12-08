@@ -11927,7 +11927,7 @@
     "wazuh_ar_whose_wazuh_manager": "किसी Wazuh मैनेजर का पता",
     "wazuh_ar_whose_device_address": "स्वयं उपकरण का एक पता",
     "response_ban_minutes_invalid": "अमान्य ban_minutes: 5 से {max} मिनट",
-    "response_ban_confirm": "प्रतिबंध चालू करने के लिए confirm: true चाहिए। प्रतिबंध पते के पीछे के हर उपकरण और डेस्कटॉप क्लाइंट को {minutes} मिनट तक NeoDesk से दूर रखता है; यह किसी को कंसोल से बाहर नहीं रखता",
+    "response_ban_confirm": "प्रतिबंध चालू करने के लिए confirm: true चाहिए। प्रतिबंध पते के पीछे के हर उपकरण और NeoDesk Desktop को {minutes} मिनट तक सर्वर से दूर रखता है; यह किसी को कंसोल से बाहर नहीं रखता",
     "response_ban_isolate_needed": "केवल वह खाता जिसे उपकरण अलग करने की अनुमति (device.isolate) है, कई विफल साइन-इन के बाद प्रतिबंध चालू कर सकता है या उसकी अवधि बदल सकता है",
     "wazuh_rollout_not_stopped": "रोलआउट रुका हुआ नहीं है।",
     "wazuh_rollout_group_missing": "Wazuh में {group} नाम का कोई एजेंट समूह नहीं है।",

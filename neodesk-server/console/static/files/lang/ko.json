@@ -11921,7 +11921,7 @@
     "wazuh_ar_whose_wazuh_manager": "Wazuh 관리자의 주소",
     "wazuh_ar_whose_device_address": "장치 자체의 주소",
     "response_ban_minutes_invalid": "잘못된 ban_minutes: 5~{max}분",
-    "response_ban_confirm": "차단을 켜려면 confirm: true가 필요합니다. 차단하면 해당 주소 뒤의 모든 장치와 데스크톱 클라이언트가 {minutes}분 동안 NeoDesk에 연결하지 못합니다. 콘솔 로그인은 막지 않습니다",
+    "response_ban_confirm": "차단을 켜려면 confirm: true가 필요합니다. 차단하면 해당 주소 뒤의 모든 장치와 NeoDesk Desktop이 {minutes}분 동안 서버에 연결하지 못합니다. 콘솔 로그인은 막지 않습니다",
     "response_ban_isolate_needed": "장치를 격리할 수 있는 계정(device.isolate)만 여러 번의 로그인 실패 후 차단을 켜거나 기간을 바꿀 수 있습니다",
     "wazuh_rollout_not_stopped": "배포가 중지된 상태가 아닙니다.",
     "wazuh_rollout_group_missing": "Wazuh에 {group}(이)라는 에이전트 그룹이 없습니다.",

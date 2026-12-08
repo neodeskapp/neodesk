@@ -12051,7 +12051,7 @@
     "wazuh_ar_whose_wazuh_manager": "adres menedżera Wazuh",
     "wazuh_ar_whose_device_address": "adres samego urządzenia",
     "response_ban_minutes_invalid": "Nieprawidłowe ban_minutes: od 5 do {max} minut",
-    "response_ban_confirm": "Włączenie blokady wymaga confirm: true. Blokada odcina od NeoDesk każde urządzenie i klienta pulpitu za tym adresem na {minutes} minut; nikogo nie wyklucza z konsoli",
+    "response_ban_confirm": "Włączenie blokady wymaga confirm: true. Blokada odcina od serwera każde urządzenie i NeoDesk Desktop za tym adresem na {minutes} minut; nikogo nie wyklucza z konsoli",
     "response_ban_isolate_needed": "Tylko konto, które może izolować urządzenia (device.isolate), może włączyć blokadę po wielu nieudanych logowaniach lub zmienić jej czas",
     "wazuh_rollout_not_stopped": "Wdrażanie nie jest zatrzymane.",
     "wazuh_rollout_group_missing": "Wazuh nie ma grupy agentów o nazwie {group}.",

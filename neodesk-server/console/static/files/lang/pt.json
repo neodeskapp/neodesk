@@ -11921,7 +11921,7 @@
     "wazuh_ar_whose_wazuh_manager": "um endereço de um gestor Wazuh",
     "wazuh_ar_whose_device_address": "um endereço do próprio dispositivo",
     "response_ban_minutes_invalid": "ban_minutes inválido: de 5 a {max} minutos",
-    "response_ban_confirm": "Ativar o bloqueio exige confirm: true. Um bloqueio afasta do NeoDesk todos os dispositivos e clientes de ambiente de trabalho por trás do endereço durante {minutes} minutos; não impede ninguém de entrar na consola",
+    "response_ban_confirm": "Ativar o bloqueio exige confirm: true. Um bloqueio afasta do servidor todos os dispositivos e NeoDesk Desktop por trás do endereço durante {minutes} minutos; não impede ninguém de entrar na consola",
     "response_ban_isolate_needed": "Só uma conta que possa isolar dispositivos (device.isolate) pode ativar o bloqueio após muitos inícios de sessão falhados ou alterar a sua duração",
     "wazuh_rollout_not_stopped": "A implementação não está parada.",
     "wazuh_rollout_group_missing": "O Wazuh não tem nenhum grupo de agentes chamado {group}.",

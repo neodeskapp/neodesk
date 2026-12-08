@@ -11927,7 +11927,7 @@
     "wazuh_ar_whose_wazuh_manager": "en adress till en Wazuh-manager",
     "wazuh_ar_whose_device_address": "en adress till själva enheten",
     "response_ban_minutes_invalid": "Ogiltigt ban_minutes: 5 till {max} minuter",
-    "response_ban_confirm": "Att slå på spärren kräver confirm: true. En spärr håller alla enheter och skrivbordsklienter bakom adressen borta från NeoDesk i {minutes} minuter; den stänger inte ute någon från konsolen",
+    "response_ban_confirm": "Att slå på spärren kräver confirm: true. En spärr håller alla enheter och NeoDesk Desktop bakom adressen borta från servern i {minutes} minuter; den stänger inte ute någon från konsolen",
     "response_ban_isolate_needed": "Bara ett konto som får isolera enheter (device.isolate) kan slå på spärren efter många misslyckade inloggningar eller ändra dess längd",
     "wazuh_rollout_not_stopped": "Utrullningen är inte stoppad.",
     "wazuh_rollout_group_missing": "Wazuh har ingen agentgrupp som heter {group}.",

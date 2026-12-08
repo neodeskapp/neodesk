@@ -11921,7 +11921,7 @@
     "wazuh_ar_whose_wazuh_manager": "een adres van een Wazuh-manager",
     "wazuh_ar_whose_device_address": "een adres van het apparaat zelf",
     "response_ban_minutes_invalid": "Ongeldige ban_minutes: 5 tot {max} minuten",
-    "response_ban_confirm": "De blokkade inschakelen vereist confirm: true. Een blokkade houdt elk apparaat en elke desktopclient achter het adres {minutes} minuten van NeoDesk af; niemand wordt uit de console geweerd",
+    "response_ban_confirm": "De blokkade inschakelen vereist confirm: true. Een blokkade houdt elk apparaat en elke NeoDesk Desktop achter het adres {minutes} minuten van de server af; niemand wordt uit de console geweerd",
     "response_ban_isolate_needed": "Alleen een account dat apparaten mag isoleren (device.isolate), kan de blokkade na veel mislukte aanmeldingen inschakelen of de duur ervan wijzigen",
     "wazuh_rollout_not_stopped": "De uitrol is niet gestopt.",
     "wazuh_rollout_group_missing": "Wazuh heeft geen agentgroep met de naam {group}.",

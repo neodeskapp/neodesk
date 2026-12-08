@@ -12141,7 +12141,7 @@
     "wazuh_ar_whose_wazuh_manager": "عنوان لمدير Wazuh",
     "wazuh_ar_whose_device_address": "عنوان للجهاز نفسه",
     "response_ban_minutes_invalid": "قيمة ban_minutes غير صالحة: من 5 إلى {max} دقيقة",
-    "response_ban_confirm": "يتطلب تشغيل الحظر confirm: true. يُبقي الحظر كل جهاز وكل عميل سطح مكتب خلف العنوان بعيدًا عن NeoDesk لمدة {minutes} دقيقة؛ ولا يمنع أحدًا من دخول وحدة التحكم",
+    "response_ban_confirm": "يتطلب تشغيل الحظر confirm: true. يُبقي الحظر كل جهاز وكل NeoDesk Desktop خلف العنوان بعيدًا عن الخادم لمدة {minutes} دقيقة؛ ولا يمنع أحدًا من دخول وحدة التحكم",
     "response_ban_isolate_needed": "لا يمكن تشغيل الحظر بعد محاولات تسجيل دخول فاشلة كثيرة أو تغيير مدته إلا بحساب مسموح له بعزل الأجهزة (device.isolate)",
     "wazuh_rollout_not_stopped": "النشر غير متوقف.",
     "wazuh_rollout_group_missing": "لا توجد في Wazuh مجموعة وكلاء باسم {group}.",

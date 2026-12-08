@@ -11927,7 +11927,7 @@
     "wazuh_ar_whose_wazuh_manager": "ที่อยู่ของตัวจัดการ Wazuh",
     "wazuh_ar_whose_device_address": "ที่อยู่ของตัวอุปกรณ์เอง",
     "response_ban_minutes_invalid": "ban_minutes ไม่ถูกต้อง: 5 ถึง {max} นาที",
-    "response_ban_confirm": "การเปิดการแบนต้องมี confirm: true การแบนจะทำให้ทุกอุปกรณ์และไคลเอนต์เดสก์ท็อปหลังที่อยู่นั้นใช้ NeoDesk ไม่ได้เป็นเวลา {minutes} นาที แต่ไม่ได้กันใครออกจากคอนโซล",
+    "response_ban_confirm": "การเปิดการแบนต้องมี confirm: true การแบนจะทำให้ทุกอุปกรณ์และ NeoDesk Desktop หลังที่อยู่นั้นเชื่อมต่อเซิร์ฟเวอร์ไม่ได้เป็นเวลา {minutes} นาที แต่ไม่ได้กันใครออกจากคอนโซล",
     "response_ban_isolate_needed": "เฉพาะบัญชีที่แยกอุปกรณ์ได้ (device.isolate) เท่านั้นที่เปิดการแบนหลังลงชื่อเข้าใช้ล้มเหลวหลายครั้งหรือเปลี่ยนระยะเวลาได้",
     "wazuh_rollout_not_stopped": "การติดตั้งแบบทยอยไม่ได้หยุดอยู่",
     "wazuh_rollout_group_missing": "Wazuh ไม่มีกลุ่มเอเจนต์ชื่อ {group}",
