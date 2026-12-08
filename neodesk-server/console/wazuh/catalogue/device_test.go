@@ -1,6 +1,8 @@
 package catalogue_test
 
 import (
+	"encoding/json"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -29,7 +31,7 @@ func TestDeviceRowsFollowTheApp(t *testing.T) {
 		case string(r.Category) != e.Category:
 			t.Errorf("%s: row category %s, the app writes %s", e.Type, r.Category, e.Category)
 		}
-		if string(catalogue.Sample(r)) != e.Sample {
+		if !sameLine(t, catalogue.Sample(r), []byte(e.Sample)) {
 			t.Errorf("%s: the row's sample is not the app's line", e.Type)
 		}
 		if err := catalogue.Check([]byte(e.Sample)); err != nil {
@@ -42,6 +44,23 @@ func TestDeviceRowsFollowTheApp(t *testing.T) {
 				r.Key, r.Offset)
 		}
 	}
+}
+
+// sameLine reports whether two event lines hold the same fields and
+// values but for the event's id.
+func sameLine(t *testing.T, a, b []byte) bool {
+	t.Helper()
+	var x, y map[string]any
+	if err := json.Unmarshal(a, &x); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, &y); err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range []map[string]any{x, y} {
+		delete(m["neodesk"].(map[string]any)["event"].(map[string]any), "id")
+	}
+	return reflect.DeepEqual(x, y)
 }
 
 // Every field the app may write is in the field table with the same

@@ -30,8 +30,11 @@ const serverEventsType = "server_events"
 // tests send it to Wazuh and expect the row's rule.
 func Sample(r Row) []byte {
 	if r.Device {
+		// The app's own line, with an event id of the row's own: the
+		// app's samples share one id, and the content job finds each
+		// alert by its event's id
 		if b := deviceSample(r.Key); b != nil {
-			return b
+			return with(b, map[string]any{"neodesk.event.id": fmt.Sprintf("0193a5b0-7e1c-7000-8000-%012d", r.Offset)})
 		}
 		panic("catalogue: no sample line in device-events.json for " + r.Key)
 	}
