@@ -1,8 +1,9 @@
 /**
  * The pack section says in the console's language what a run needs or
  * left out: a setup run again when the connection's Wazuh user lacks the
- * permissions of the pack's newer files, and the rules Wazuh left out
- * because a rule of its own they hang on is missing.
+ * permissions of the pack's newer files, the rules Wazuh left out
+ * because a rule of its own they hang on is missing, and the entries of
+ * neodesk-servers that never match.
  */
 import { cleanup, render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -20,6 +21,7 @@ function run(changes: Record<string, unknown>) {
 		to_restore: [],
 		needs_setup: false,
 		left_out: [],
+		list_warnings: [],
 		error: '',
 		...changes
 	};
@@ -61,11 +63,34 @@ describe('pack notices', () => {
 	});
 
 	test('an install that left rules out names each with the rule it needs', async () => {
-		serve(run({ left_out: [{ rule_id: 117911, needs_rule_id: 2946 }] }));
+		serve(
+			run({
+				left_out: [
+					{ rule_id: 117911, needs_rule_id: 2946 },
+					{ rule_id: 117912, needs_rule_id: 63103 },
+					{ rule_id: 117912, needs_rule_id: 63104 }
+				]
+			})
+		);
 		render(PackSection, { id: 'wzc_1', disabled: false, onbusy: vi.fn() });
 		const box = await screen.findByTestId('pack-left-out');
 		expect(box.textContent).toContain('wazuh_pack.left_out');
-		expect(box.querySelectorAll('li')).toHaveLength(1);
+		expect(box.querySelectorAll('li')).toHaveLength(3);
+	});
+
+	test('an install over neodesk-servers entries that never match names each, and the pack is installed', async () => {
+		serve(
+			run({
+				list_warnings: [
+					{ list: 'neodesk-servers', entry: 'Mixed.Example.org', write: 'mixed.example.org' },
+					{ list: 'neodesk-servers', entry: '2001:0db8:0:0:0:0:0:7', write: '2001:db8::7' }
+				]
+			})
+		);
+		render(PackSection, { id: 'wzc_1', disabled: false, onbusy: vi.fn() });
+		const box = await screen.findByTestId('pack-list-warnings');
+		expect(box.textContent).toContain('wazuh_pack.list_warnings');
+		expect(box.querySelectorAll('li')).toHaveLength(2);
 	});
 
 	test('a run without either shows neither', async () => {
@@ -74,5 +99,6 @@ describe('pack notices', () => {
 		await screen.findAllByText(/wazuh_pack\./);
 		expect(screen.queryByText('wazuh_pack.needs_setup')).toBeNull();
 		expect(screen.queryByTestId('pack-left-out')).toBeNull();
+		expect(screen.queryByTestId('pack-list-warnings')).toBeNull();
 	});
 });

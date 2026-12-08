@@ -68,6 +68,11 @@ const packRun = v.object({
 	needs_setup: v.optional(flag, false),
 	// The pack's rules Wazuh left out, each with Wazuh's rule it needs
 	left_out: v.optional(v.array(v.object({ rule_id: v.number(), needs_rule_id: v.number() })), []),
+	// Entries of neodesk-servers that never match a session's server
+	list_warnings: v.optional(
+		v.array(v.object({ list: v.string(), entry: v.string(), write: v.string() })),
+		[]
+	),
 	error: text
 });
 const packStatus = v.object({
