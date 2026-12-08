@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 	"sort"
 	"strconv"
 	"strings"
@@ -13,7 +12,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 )
 
 // fakeIndexer is a Wazuh indexer's alerts index: it answers Alerts as
@@ -247,6 +249,12 @@ func (r *fakeRaiser) ImportSwitchedOn(context.Context) error {
 }
 
 func (r *fakeRaiser) WorkOf(context.Context, string) (AlertWork, error) { return AlertWork{}, nil }
+
+func (r *fakeRaiser) all() []ImportedAlert {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]ImportedAlert(nil), r.handed...)
+}
 
 func (r *fakeRaiser) ids() []string {
 	r.mu.Lock()
@@ -1032,29 +1040,116 @@ func TestAlertAboutADeviceAuditLineIsNotOwn(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// The session row is level 3
+		if _, _, err := af.s.Update(t.Context(), af.c.ID, Input{MinLevel: ptr(3)}); err != nil {
+			t.Fatal(err)
+		}
 		af.switchOn(0)
 		af.poll()
 		t0 := af.now
-		device := alertDoc(t0.Add(time.Second), "master", "16.1", "000", 12, "117908", "neodesk", "neodesk_session")
-		device.Integration, device.Origin = raw("neodesk"), raw("device")
-		forged := alertDoc(t0.Add(2*time.Second), "master", "16.2", "000", 12, "117909", "neodesk", "neodesk_session")
+		// The session row, and the endpoint rules on it, with the groups the
+		// pack gives them; the endpoint one carries this installation's id
+		session := alertDoc(t0.Add(time.Second), "master", "16.1", "000", 3, "117094", "neodesk", "neodesk_session", catalogue.SessionLetInGroup)
+		session.Integration, session.Origin = raw("neodesk"), raw("device")
+		endpoint := []string{"neodesk", "neodesk_session", catalogue.CorrelationGroup, catalogue.SessionLetInGroup, catalogue.EndpointGroup}
+		forged := alertDoc(t0.Add(2*time.Second), "master", "16.2", "000", 12, "117908", endpoint...)
 		forged.Integration, forged.Instance, forged.Origin = raw("neodesk"), raw(own), raw("device")
-		mine := alertDoc(t0.Add(3*time.Second), "master", "16.3", "000", 10, "117900", "neodesk", "neodesk_signin")
+		relay := alertDoc(t0.Add(3*time.Second), "master", "16.3", "000", 12, "117909", endpoint...)
+		relay.Integration, relay.Origin = raw("neodesk"), raw("device")
+		mine := alertDoc(t0.Add(4*time.Second), "master", "16.4", "000", 10, "117900", "neodesk", "neodesk_signin")
 		mine.Integration, mine.Instance, mine.Origin = raw("neodesk"), raw(own), raw("server")
-		af.idx.add(device, forged, mine)
-		if res := af.poll(); res.New != 3 || res.NeoDesk != 3 {
+		af.idx.add(session, forged, relay, mine)
+		if res := af.poll(); res.New != 4 {
 			t.Fatalf("poll: %+v", res)
 		}
-		if ids := af.raiser.ids(); strings.Join(ids, ",") != "16.1,16.2" {
-			t.Fatalf("handed %v", ids)
+		handed := map[string]bool{}
+		for _, a := range af.raiser.all() {
+			handed[a.AlertID] = a.AboutNeoDesk
+		}
+		if len(handed) != 3 || !handed["16.1"] || handed["16.2"] || handed["16.3"] {
+			t.Fatalf("handed (alert: about NeoDesk) %v; want 16.1 true, 16.2 and 16.3 false, 16.4 kept back as own", handed)
 		}
 		for _, r := range af.rows() {
-			if (r.AlertID == "16.1" || r.AlertID == "16.2") && (r.OwnEvent || !r.AboutNeoDesk) {
-				t.Errorf("device line: %+v", r)
+			if r.AlertID != "16.4" && r.OwnEvent {
+				t.Errorf("device line taken for this installation's own event: %+v", r)
 			}
 		}
 	})
 }
+
+// An imported endpoint detection goes through the import and the alert
+// rules to one NeoDesk alert: the default rule takes it because the
+// import doesn't count it as about NeoDesk, and the session row it
+// follows, which is about NeoDesk, raises nothing.
+func TestImportedEndpointDetectionRaisesOneNeoDeskAlert(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		ctx := t.Context()
+		if err := integrations.Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		engine := alerts.New(alerts.Options{DB: db, Integrations: integrations.New(integrations.Options{DB: db})})
+		af.s.SetAlertRaiser(engineRaiser{e: engine, db: db})
+		if _, _, err := af.s.Update(ctx, af.c.ID, Input{MinLevel: ptr(3)}); err != nil {
+			t.Fatal(err)
+		}
+		af.switchOn(0)
+		af.poll()
+		t0 := af.now
+		session := alertDoc(t0.Add(time.Second), "master", "18.1", "001", 3, "117094", "neodesk", "neodesk_session", catalogue.SessionLetInGroup)
+		session.Integration, session.Origin = raw("neodesk"), raw("device")
+		detection := alertDoc(t0.Add(2*time.Second), "master", "18.2", "001", 12, "117908",
+			"neodesk", "neodesk_session", catalogue.CorrelationGroup, catalogue.SessionLetInGroup, catalogue.EndpointGroup)
+		detection.Integration, detection.Origin = raw("neodesk"), raw("device")
+		af.idx.add(session, detection)
+		if res := af.poll(); res.New != 2 {
+			t.Fatalf("poll: %+v", res)
+		}
+		engine.Wait()
+		rows, err := db.Query(ctx, `SELECT COALESCE(external_id, '') FROM alert_history ORDER BY id`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer rows.Close()
+		var raised []string
+		for rows.Next() {
+			var ext string
+			if err := rows.Scan(&ext); err != nil {
+				t.Fatal(err)
+			}
+			raised = append(raised, ext)
+		}
+		if len(raised) != 1 || !strings.Contains(raised[0], "18.2") {
+			t.Fatalf("raised %v, want one alert for the detection 18.2", raised)
+		}
+	})
+}
+
+// engineRaiser hands imported alerts to the alert rules, as the console
+// does (console/wazuh_alerts.go).
+type engineRaiser struct {
+	e  *alerts.Engine
+	db *store.DB
+}
+
+func (r engineRaiser) RaiseWazuh(ctx context.Context, list []ImportedAlert) (int, map[int64]HeldBack, error) {
+	out := make([]alerts.WazuhAlert, 0, len(list))
+	for _, a := range list {
+		out = append(out, alerts.WazuhAlert{RowID: a.RowID, Feed: a.Feed, ConnectionID: a.ConnectionID, ConnectionName: a.ConnectionName,
+			Manager: a.Manager, AlertID: a.AlertID, TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID,
+			DeviceName: a.DeviceName, OrgID: a.OrgID, Level: a.Level, RuleID: a.RuleID, Description: a.Description, Groups: a.Groups,
+			MITRE: a.MITRE, AboutNeoDesk: a.AboutNeoDesk})
+	}
+	n, _, err := r.e.RaiseWazuhHeld(ctx, out)
+	return n, nil, err
+}
+
+func (r engineRaiser) ImportSwitchedOn(ctx context.Context) error {
+	_, err := alerts.EnsureDefaultWazuhRule(ctx, r.db)
+	return err
+}
+
+func (r engineRaiser) WorkOf(context.Context, string) (AlertWork, error) { return AlertWork{}, nil }
 
 // An endpoint rule's alert is a detection on a device: the import keeps
 // it out of "about NeoDesk", so ordinary Wazuh alert rules and the
@@ -1069,6 +1164,8 @@ func TestEndpointAlertsAreNotAboutNeoDesk(t *testing.T) {
 		{"117094", "neodesk", []string{"neodesk", "neodesk_session", catalogue.SessionLetInGroup}, true},
 		{"117908", "neodesk", []string{"neodesk", "neodesk_session", catalogue.CorrelationGroup, catalogue.SessionLetInGroup, catalogue.EndpointGroup}, false},
 		{"117910", "", []string{"neodesk", "neodesk_device", catalogue.CorrelationGroup, catalogue.EndpointGroup}, false},
+		// A direct session is a detection too (W88)
+		{"117916", "neodesk", []string{"neodesk_session", catalogue.CorrelationGroup, catalogue.SessionLetInGroup, catalogue.EndpointGroup}, false},
 	} {
 		doc := alertDoc(time.Unix(1_765_000_000, 0), "master", "17.1", "001", 12, c.rule, c.groups...)
 		if c.integration != "" {
