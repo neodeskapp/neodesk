@@ -217,11 +217,12 @@ var deletedGroup = fix{
 // recording) are the same on every database shape; later ones carry the
 // shape in front.
 var fixes = map[string]fix{
-	// The user groups list belongs to the folders section: it fills the
-	// folder, group and strategy dialogs of All devices for the accounts
-	// that edit devices, which technicians do without reading Users
-	// (technician role, console menus M8)
-	"14 GET /api/panel/user-groups": {bug: "technician role", answer: is(`{"success":false,"error":"Panel access denied: folders","code":"panel_access_denied"}`)},
+	// The user groups list has no section: it fills the folder, group and
+	// strategy dialogs of All devices for the accounts that edit devices,
+	// which technicians do without reading Users, and user.view or
+	// device.edit decides (technician role, console menus M8). A pro
+	// account meets the console's pro refusal, which ends its session
+	"14 GET /api/panel/user-groups": {bug: "technician role", answer: is(`{"success":false,"error":"Pro accounts can only access the RustDesk desktop client API"}`), endsSessionsOf: []string{"pro"}},
 	"26 GET /api/panel/user-groups": {bug: "technician role", answer: is(`{"success":false,"error":"Permission denied: user.view or device.edit"}`)},
 	"38 GET /api/panel/user-groups": {bug: "technician role", answer: is(`{"success":false,"error":"Permission denied: user.view or device.edit"}`)},
 	// A rename answers the group's members, which Node counted as 0

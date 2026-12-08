@@ -132,6 +132,7 @@ func TestPermissions(t *testing.T) {
 	for path, permission := range map[string]string{"/api/inventory": "metrics.view", "/api/inventory?page=x": "metrics.view", "/api/inventory/D1": "device.view"} {
 		for _, role := range []string{"operator", "guest_issuer", "viewer"} {
 			if role == "viewer" && permission == "metrics.view" {
+				// A viewer without device.view: the devices section's guard, below
 				continue
 			}
 			got := w.Do(replay.Request{Role: role, Path: path})
@@ -150,8 +151,15 @@ func TestPermissions(t *testing.T) {
 			t.Errorf("GET %s signed out: %d %s, want 401 %s", path, got.Status, got.Body, want)
 		}
 	}
+	// The list is a page of the devices section: without device.view the
+	// section's guard refuses it first
+	for _, path := range []string{"/api/inventory", "/api/inventory?page=x"} {
+		if got := w.Do(replay.Request{Role: "viewer", Path: path}); got.Status != 403 || got.Body != `{"success":false,"error":"Panel access denied: devices","code":"panel_access_denied"}` {
+			t.Errorf("GET %s as a viewer without device.view: %d %s, want the devices section's 403", path, got.Status, got.Body)
+		}
+	}
 	for path, status := range map[string]int{"/api/inventory": 200, "/api/inventory?page=x": 400} {
-		for _, role := range []string{"viewer", "global_admin", "server_admin"} {
+		for _, role := range []string{"global_admin", "server_admin"} {
 			if got := w.Do(replay.Request{Role: role, Path: path}); got.Status != status {
 				t.Errorf("GET %s as %s: %d %s, want %d", path, role, got.Status, got.Body, status)
 			}

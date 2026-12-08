@@ -3,7 +3,7 @@ package reports_test
 import (
 	"context"
 	"encoding/json"
-	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"strconv"
 	"strings"
 	"testing"
@@ -218,9 +218,9 @@ func TestRestrictedFieldsStayOutOfReports(t *testing.T) {
 // devices, also for an account that sees every organization, and an
 // account outside the organization can't pick it.
 func TestOrganizationFieldsInReports(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads reports, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "audit.view")
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w, _ := fieldsWorld(t, db, false)
 		for _, role := range []string{"operator", "super_admin"} {

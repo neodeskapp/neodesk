@@ -1447,7 +1447,8 @@
   {
    "name": "branding backgrounds",
    "summary": "List the background pictures.",
-   "route": "GET /api/settings/branding/backgrounds"
+   "route": "GET /api/settings/branding/backgrounds",
+   "permission": "server.config or branding.edit"
   },
   {
    "name": "branding export",
@@ -1491,12 +1492,14 @@
   {
    "name": "branding fonts",
    "summary": "List the fonts the console can use.",
-   "route": "GET /api/settings/fonts"
+   "route": "GET /api/settings/fonts",
+   "permission": "server.config or branding.edit"
   },
   {
    "name": "branding fonts-local",
    "summary": "List the fonts installed on this server.",
-   "route": "GET /api/settings/fonts/local"
+   "route": "GET /api/settings/fonts/local",
+   "permission": "server.config or branding.edit"
   },
   {
    "name": "branding import",
@@ -1612,7 +1615,8 @@
   {
    "name": "branding profiles",
    "summary": "List saved branding profiles.",
-   "route": "GET /api/settings/branding/profiles"
+   "route": "GET /api/settings/branding/profiles",
+   "permission": "server.config or branding.edit"
   },
   {
    "name": "branding reset",
@@ -1632,7 +1636,8 @@
   {
    "name": "branding show",
    "summary": "Show the console's branding settings.",
-   "route": "GET /api/settings/branding"
+   "route": "GET /api/settings/branding",
+   "permission": "server.config or branding.edit"
   },
   {
    "name": "branding theme-apply",
@@ -4701,7 +4706,8 @@
   {
    "name": "generator config",
    "summary": "Show the settings the generator builds with.",
-   "route": "GET /api/generator/config"
+   "route": "GET /api/generator/config",
+   "permission": "enrollment.approve or enrollment.manage"
   },
   {
    "name": "generator defaults",
@@ -4712,6 +4718,7 @@
    "name": "generator generate-config",
    "summary": "Make a client settings file (TOML).",
    "route": "POST /api/generator/generate-config",
+   "permission": "enrollment.approve or enrollment.manage",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
@@ -5230,17 +5237,20 @@
   {
    "name": "keys api",
    "summary": "Show the console's API key, masked. API tokens never see it whole.",
-   "route": "GET /api/keys/api"
+   "route": "GET /api/keys/api",
+   "permission": "server.config or an admin role"
   },
   {
    "name": "keys public",
    "summary": "Show the server's public key, which clients need.",
-   "route": "GET /api/keys/public"
+   "route": "GET /api/keys/public",
+   "permission": "enrollment.approve or enrollment.manage"
   },
   {
    "name": "keys public-download",
    "summary": "Download the server's public key as id_ed25519.pub.",
-   "route": "GET /api/keys/public/download"
+   "route": "GET /api/keys/public/download",
+   "permission": "enrollment.approve or enrollment.manage"
   },
   {
    "name": "keys qr",
@@ -5253,17 +5263,20 @@
      "type": "string",
      "help": "the host to put in the code"
     }
-   ]
+   ],
+   "permission": "enrollment.approve or enrollment.manage"
   },
   {
    "name": "keys qr-legacy",
    "summary": "Show the client settings as a QR code (the older address of keys qr).",
-   "route": "GET /api/keys/qr"
+   "route": "GET /api/keys/qr",
+   "permission": "enrollment.approve or enrollment.manage"
   },
   {
    "name": "keys server-info",
    "summary": "Show the ID server, relay and API addresses clients get.",
-   "route": "GET /api/keys/server-info"
+   "route": "GET /api/keys/server-info",
+   "permission": "server.config or an admin role"
   },
   {
    "name": "languages available",
@@ -8056,7 +8069,8 @@
   {
    "name": "server addresses",
    "summary": "Show the addresses the server gives clients.",
-   "route": "GET /api/settings/server-info"
+   "route": "GET /api/settings/server-info",
+   "permission": "server.config or an admin role"
   },
   {
    "name": "server containers",
@@ -8123,7 +8137,8 @@
   {
    "name": "server info",
    "summary": "Show the versions, the server's status and its paths.",
-   "route": "GET /api/settings/info"
+   "route": "GET /api/settings/info",
+   "permission": "server.config or an admin role"
   },
   {
    "name": "server logs",

@@ -2,7 +2,6 @@ package panelaccess_test
 
 import (
 	"context"
-	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -24,9 +23,6 @@ import (
 // group's routes without the pipeline: the guards then decide by the
 // role's built-in permissions.
 func TestGuards(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
 	db := storetest.Migrated(t)
 	ctx := context.Background()
 	ids := map[string]int64{"admin": 1, "operator": 5, "viewer": 6}
@@ -100,11 +96,13 @@ func TestGuards(t *testing.T) {
 		operator       string // "" when the operator may
 		admin          int    // the status the admin gets past the guards
 	}{
-		{"GET", "/api/panel/access/catalog", view, "", 200},
+		// Technicians don't read Users (no user.view since the role got
+		// the support pages only); everyone reads their own effective policy
+		{"GET", "/api/panel/access/catalog", view, view, 200},
 		{"GET", "/api/panel/access/effective", "", "", 200},
-		{"GET", "/api/panel/access/users/6", view, "", 200},
+		{"GET", "/api/panel/access/users/6", view, view, 200},
 		{"PUT", "/api/panel/access/users/6", edit, edit, 200},
-		{"GET", "/api/panel/access/groups/team-1", view, "", 200},
+		{"GET", "/api/panel/access/groups/team-1", view, view, 200},
 		{"PUT", "/api/panel/access/groups/team-1", edit, edit, 200},
 	} {
 		name := tc.method + " " + tc.target

@@ -1,6 +1,7 @@
 package access
 
 import (
+	"context"
 	"strings"
 	"testing"
 )
@@ -66,20 +67,21 @@ func TestBuiltInRoleNav(t *testing.T) {
 }
 
 // Settings › General shows the server information to the admin roles and
-// the settings to server.config; defining device fields needs an admin
-// role with device.fields_edit.
+// the settings to server.config; defining device fields needs
+// device.fields_edit with an admin role or server.config; Inventory needs
+// metrics.view on a page of the devices section (device.view), Network
+// monitoring metrics.view. The menu is built as the bootstrap builds it:
+// the role's checks and its resolved policy.
 func TestNavSettingsRulesWithRoles(t *testing.T) {
 	sees := func(role string, permissions ...string) map[string]bool {
-		out := map[string]bool{}
-		can := func(p string) bool {
-			for _, have := range permissions {
-				if have == p {
-					return true
-				}
-			}
-			return false
+		s := fakeService(&fakeData{}, &fakeRoles{permissions: map[string][]string{role: permissions}})
+		policy, err := s.ResolveForUser(context.Background(), PolicyUser{ID: 7, Role: role})
+		if err != nil {
+			t.Fatalf("policy of %s: %v", role, err)
 		}
-		for _, section := range BuildNav(NavInput{Can: can, Role: role}).Sections {
+		c := &Context{UserID: 7, HasUser: true, Role: role, Loaded: true, Permissions: newPermissionSet(permissions), Policy: policy}
+		out := map[string]bool{}
+		for _, section := range BuildNav(NavInput{Can: c.HasPermission, Role: role, Allows: PageAllowed(c.Policy)}).Sections {
 			for _, page := range section.Pages {
 				out[page.Page] = true
 			}
@@ -100,7 +102,8 @@ func TestNavSettingsRulesWithRoles(t *testing.T) {
 		{"global_admin", []string{"device.fields_edit"}, "settings:device-fields", true},
 		{"global_admin", nil, "settings:device-fields", false},
 		{"operator", []string{"device.fields_edit"}, "settings:device-fields", false},
-		{"custom_helpdesk", []string{"device.fields_edit", "server.config"}, "settings:device-fields", false},
+		{"custom_helpdesk", []string{"device.fields_edit", "server.config"}, "settings:device-fields", true},
+		{"custom_helpdesk", []string{"server.config"}, "settings:device-fields", false},
 		{"operator", []string{"branding.edit"}, "settings:brand", true},
 		{"operator", []string{"branding.edit"}, "settings:branding", true},
 		{"global_admin", nil, "settings:brand", false},
@@ -108,9 +111,12 @@ func TestNavSettingsRulesWithRoles(t *testing.T) {
 		{"operator", []string{"cdap.view"}, "cdap-studio", false},
 		{"viewer", []string{"enrollment.manage"}, "devices-add", true},
 		{"global_admin", []string{"device.view"}, "devices-add", false},
-		{"viewer", []string{"metrics.view"}, "inventory", true},
+		{"viewer", []string{"device.view", "metrics.view"}, "inventory", true},
+		{"viewer", []string{"metrics.view"}, "inventory", false},
+		{"viewer", []string{"device.view"}, "inventory", false},
 		{"operator", []string{"device.view"}, "inventory", false},
-		{"operator", []string{"device.view"}, "network", false},
+		{"viewer", []string{"metrics.view"}, "network", true},
+		{"operator", []string{"device.view", "device.connect"}, "network", false},
 	} {
 		if got := sees(c.role, c.permissions...)[c.page]; got != c.want {
 			t.Errorf("%s with %v sees %s: %v, want %v", c.role, c.permissions, c.page, got, c.want)

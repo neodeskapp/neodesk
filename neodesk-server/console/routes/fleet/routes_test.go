@@ -2,6 +2,7 @@ package fleet_test
 
 import (
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -110,9 +111,9 @@ func TestRegisteredRoutes(t *testing.T) {
 // is taken only as one text; a list or an object is refused with 400
 // "Invalid <param>" before any call (BUGS.md FL2).
 func TestListFiltersThatAreNoText(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that runs fleet tasks, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "org.manage_devices")
 	w := proxytest.NewWorld(t, register)
 	operator := &proxytest.Account{UserID: 5}
 	operator.User.Username, operator.User.Role = "e2e_operator", "operator"

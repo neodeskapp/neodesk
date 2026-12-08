@@ -2,7 +2,7 @@ package organizations_test
 
 import (
 	"context"
-	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -36,9 +36,9 @@ func exec(t *testing.T, db *store.DB, query string, args ...any) {
 }
 
 func TestPassingOn(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads organizations and manages their devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view", "org.manage_devices")
 	api := routetest.NewAPI()
 	w := routetest.New(t, routetest.Options{API: api})
 	memberOf(t, w.DB, "o1")
@@ -169,9 +169,9 @@ func TestRemoveMember(t *testing.T) {
 }
 
 func TestLinkedGroups(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads organizations and manages their devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view", "org.manage_devices")
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI()
 		api.On("GET /api/peers", 200, `{"peers":[{"id":"A","tags":"lab"},{"id":"B","tags":"office"}]}`)
@@ -204,9 +204,9 @@ func TestLinkedGroups(t *testing.T) {
 // The roster of an organization's users needs user.view on top of
 // org.manage_users.
 func TestRosterNeedsUserView(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads organizations and manages their devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view", "org.manage_devices")
 	api := routetest.NewAPI()
 	api.On("GET /api/org/org-1/users", 200, `[]`)
 	w := routetest.New(t, routetest.Options{API: api, Roles: routetest.Overrides{"operator": {"org.manage_users": true, "user.view": false}}})
@@ -270,9 +270,9 @@ func TestDeleteKeepsTheDeviceGroupWithoutItsTeam(t *testing.T) {
 // org.manage_devices, which server_admin lacks. Nothing reaches the API
 // server for a refused read.
 func TestReadingNeedsUserView(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads organizations and manages their devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view", "org.manage_devices")
 	api := routetest.NewAPI()
 	api.On("GET /api/org", 200, `{"organizations":[]}`)
 	api.On("GET /api/org/o1/peer-credentials", 200, `{"credentials":[]}`)
@@ -300,9 +300,9 @@ func TestReadingNeedsUserView(t *testing.T) {
 // the operator, B is open to all; an id no device has passes, as for the
 // device routes.
 func TestOrganizationDevicesFollowTheDeviceScope(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads organizations and manages their devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view", "org.manage_devices")
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI()
 		api.Fallback = func(c routetest.Call) routetest.Reply {
@@ -356,9 +356,9 @@ func TestOrganizationDevicesFollowTheDeviceScope(t *testing.T) {
 // sets or clears the stored password only of a device it may see. A is in
 // a group closed to the operator, B is open to all.
 func TestPeerCredentialsFollowTheDeviceScope(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads organizations and manages their devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view", "org.manage_devices")
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI()
 		api.Fallback = func(c routetest.Call) routetest.Reply {
@@ -408,9 +408,9 @@ func TestPeerCredentialsFollowTheDeviceScope(t *testing.T) {
 // memberships (none after it leaves), the server-level roles all of them
 // (#523).
 func TestListKeepsToTheAccountsOrganizations(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads organizations and manages their devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view", "org.manage_devices")
 	storetest.Each(t, func(t *testing.T, db *store.DB) {
 		db = storetest.Prepare(t, db, storetest.GoServerFirst)
 		api := routetest.NewAPI()
@@ -448,9 +448,9 @@ func memberOf(t *testing.T, db *store.DB, org string) {
 // nothing reaches the API server; the server-level roles reach every
 // organization (#529).
 func TestOrganizationRoutesKeepToTheAccountsOrganizations(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads organizations and manages their devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "user.view", "org.manage_devices")
 	api := routetest.NewAPI()
 	w := routetest.New(t, routetest.Options{API: api, Roles: routetest.Overrides{"operator": {"org.manage_users": true, "org.edit": true}}})
 	memberOf(t, w.DB, "o1")

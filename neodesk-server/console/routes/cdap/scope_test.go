@@ -2,7 +2,7 @@ package cdap_test
 
 import (
 	"context"
-	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"io"
 	"net/http"
 	"strings"
@@ -68,9 +68,12 @@ func account(id int64, role string) *proxytest.Account {
 // (BUGS RC8). A device in the account's scope, any device for an admin,
 // and an id the device layer does not know go on to the API server.
 func TestDeviceRoutesKeepToTheScope(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that commands IoT devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "cdap.view", "cdap.command")
+	// The viewer here stands for an account that reads IoT devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "viewer", "cdap.view")
 	w := proxytest.NewWorld(t, withScope(t, map[int64][]string{5: {"dev-1"}, 6: {"dev-1"}}))
 	ok := &proxytest.Answer{Status: 200, Type: "application/json", Body: `{"ok":true}`}
 	command := `{"widget_id":"power","action":"set"}`
@@ -137,9 +140,12 @@ func TestDeviceRoutesKeepToTheScope(t *testing.T) {
 // device layer does not know stay, and total counts what is left. An
 // admin gets the API server's lists as they are.
 func TestListsKeepToTheScope(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that commands IoT devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "cdap.view", "cdap.command")
+	// The viewer here stands for an account that reads IoT devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "viewer", "cdap.view")
 	w := proxytest.NewWorld(t, withScope(t, map[int64][]string{5: {"dev-1"}}))
 	devices := &proxytest.Answer{Status: 200, Type: "application/json",
 		Body: `{"devices":[{"id":"dev-1","connected":true},{"id":"dev-2","connected":true},{"id":"gw-9","connected":true}],"total":3}`}
@@ -176,9 +182,9 @@ func TestListsKeepToTheScope(t *testing.T) {
 // admin, who has cdap.terminal, sends the shell command without the
 // manifest being read (BUGS RV159, A96).
 func TestATerminalCommandNeedsCDAPTerminal(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that commands IoT devices, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "cdap.view", "cdap.command")
 	w := proxytest.NewWorld(t, withScope(t, map[int64][]string{5: {"dev-1"}}))
 	manifest := &proxytest.Answer{Status: 200, Type: "application/json",
 		Body: `{"device":{"name":"box"},"widgets":[{"id":"power","type":"toggle"},{"id":"shell","type":" Terminal "}]}`}

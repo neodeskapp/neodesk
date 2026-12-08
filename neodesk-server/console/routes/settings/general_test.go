@@ -143,9 +143,11 @@ func TestGuards(t *testing.T) {
 			res.Body != `{"success":false,"error":"Permission denied: audit.view"}` {
 			t.Errorf("audit without audit.view: %d %s", res.Status, res.Body)
 		}
-		// What every account reads has no panel section (PA3, F1).
+		// The server information has no panel section (PA3, F1) and asks
+		// server.config or an admin role, as Settings › General does: a
+		// viewer is refused, a global admin reads it (round 2, finding 1)
 		for _, path := range []string{"/api/settings/info", "/api/settings/server-info"} {
-			if res := denied.Do("GET", path, ""); res.Status != http.StatusOK {
+			if res := denied.Do("GET", path, ""); res.Status != http.StatusForbidden || res.Body != `{"success":false,"error":"Permission denied: server.config or an admin role"}` {
 				t.Errorf("%s as viewer: %d %s", path, res.Status, res.Body)
 			}
 			if res := allowed.Do("GET", path, ""); res.Status != http.StatusOK {
@@ -498,9 +500,16 @@ func TestInfoAndServerInfo(t *testing.T) {
 		if _, err := db.Exec(context.Background(), `INSERT INTO peer (id, is_deleted, status_online, is_banned) VALUES ('a', `+db.Pick("0, 1, 0", "FALSE, TRUE, FALSE")+`), ('b', `+db.Pick("0, 0, 1", "FALSE, FALSE, TRUE")+`), ('c', `+db.Pick("1, 1, 1", "TRUE, TRUE, TRUE")+`)`); err != nil {
 			t.Fatal(err)
 		}
-		// Every account reads the versions and the server's status (PA3,
-		// F1); the rest is for server.config (BUGS RV98, A83)
-		for _, role := range []string{"viewer", "operator", "global_admin"} {
+		// The admin roles read the versions and the server's status (PA3,
+		// F1, and Settings › General since the technician role got the
+		// support pages only); the rest is for server.config (BUGS RV98,
+		// A83). Viewers and technicians read neither
+		for _, role := range []string{"viewer", "operator"} {
+			if res := s.As(role).Do("GET", "/api/settings/info", ""); res.Status != http.StatusForbidden {
+				t.Errorf("%s: %d %s, want 403", role, res.Status, res.Body)
+			}
+		}
+		for _, role := range []string{"global_admin"} {
 			res := s.As(role).Do("GET", "/api/settings/info", "")
 			if want := `{"success":true,"data":{"app":{"name":"NeoDesk Console","version":"4.5.6"},"goServer":{"status":"running","version":"9.9.9"}}}`; res.Status != http.StatusOK || res.Body != want {
 				t.Errorf("%s: %d %s, want %s", role, res.Status, res.Body, want)

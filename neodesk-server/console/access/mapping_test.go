@@ -265,14 +265,14 @@ func TestOwnProfileIsForEveryAccount(t *testing.T) {
 }
 
 // PA3 (F4): network targets and status are read with metrics.view (the
-// section stays device.view, the routes ask more: Network monitoring is
-// not for technicians) and changed with server.config; the four tools ask device.connect, as the
+// network section reads with it too: Network monitoring is not for
+// technicians) and changed with server.config; the four tools ask device.connect, as the
 // toolkit does. server_admin keeps no tools (DECISIONS A46).
 func TestNetworkReadsAndTools(t *testing.T) {
 	// viewer, operator, guest_issuer, global_admin, server_admin
 	checkRouteCases(t, []routeCase{
-		{"GET", "/api/network/targets", "metrics.view", [5]string{"ok", "route", "route", "ok", "ok"}},
-		{"GET", "/api/network/monitor/status", "metrics.view", [5]string{"ok", "route", "route", "ok", "ok"}},
+		{"GET", "/api/network/targets", "metrics.view", [5]string{"ok", "guard", "guard", "ok", "ok"}},
+		{"GET", "/api/network/monitor/status", "metrics.view", [5]string{"ok", "guard", "guard", "ok", "ok"}},
 		{"POST", "/api/network/targets", "server.config", [5]string{"guard", "guard", "guard", "guard", "ok"}},
 		{"POST", "/api/network/ping", "device.connect", [5]string{"guard", "ok", "guard", "ok", "guard"}},
 		{"POST", "/api/network/resolve", "device.connect", [5]string{"guard", "ok", "guard", "ok", "guard"}},

@@ -2,7 +2,6 @@ package permissions_test
 
 import (
 	"encoding/json"
-	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"reflect"
 	"strings"
 	"testing"
@@ -57,9 +56,6 @@ const requires = `{` +
 	`}`
 
 func TestGuards(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
 	api := routetest.NewAPI()
 	api.On("GET /api/roles", 200, `{"roles":[],"all_permissions":[]}`)
 	api.On("GET /api/roles/operator/permissions", 200, `{"role":"operator","permissions":[]}`)
@@ -74,11 +70,13 @@ func TestGuards(t *testing.T) {
 		allowed              []string
 	}{
 		{"GET", "/api/panel/roles", "",
-			map[string]string{"guest_issuer": `{"success":false,"error":"Permission denied: user.view"}`, "viewer": `{"success":false,"error":"Permission denied: user.view"}`},
-			[]string{"operator", "global_admin", "server_admin", "super_admin", "admin"}},
+			// Technicians don't read the roles (no user.view since the role
+			// got the support pages only)
+			map[string]string{"guest_issuer": `{"success":false,"error":"Permission denied: user.view"}`, "viewer": `{"success":false,"error":"Permission denied: user.view"}`, "operator": `{"success":false,"error":"Permission denied: user.view"}`},
+			[]string{"global_admin", "server_admin", "super_admin", "admin"}},
 		{"GET", "/api/panel/roles/operator/permissions", "",
-			map[string]string{"viewer": `{"success":false,"error":"Permission denied: user.view"}`},
-			[]string{"operator", "admin"}},
+			map[string]string{"viewer": `{"success":false,"error":"Permission denied: user.view"}`, "operator": `{"success":false,"error":"Permission denied: user.view"}`},
+			[]string{"global_admin", "admin"}},
 		{"GET", "/api/panel/role-permissions", "",
 			map[string]string{"operator": `{"success":false,"error":"Permission denied: server.config"}`, "global_admin": `{"success":false,"error":"Permission denied: server.config"}`},
 			[]string{"server_admin", "super_admin", "admin"}},

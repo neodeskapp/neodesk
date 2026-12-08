@@ -161,10 +161,14 @@ describe('settingEntries', () => {
 		expect(ids).not.toContain('branding-profiles');
 		// The client app's branding needs branding.edit
 		expect(ids).not.toContain('client-app-support');
-		// Each tab of the list that a viewer may open still has its settings
-		const tabs = new Set<string>(entries.map((e) => e.place));
-		for (const tab of TABS.filter((x) => tabAllowed(x, { can: viewer })))
-			if (SEARCH_INDEX.some((r) => r[0] === tab && r[5] === '')) expect(tabs.has(tab)).toBe(true);
+		// A viewer opens no tab of Settings: every entry it finds is on a page
+		// of its own (Your account), none on a Settings tab
+		expect(TABS.filter((x) => tabAllowed(x, { can: viewer }))).toEqual([]);
+		expect(entries.filter((e) => (TABS as readonly string[]).includes(e.place))).toEqual([]);
+		expect(new Set(entries.map((e) => e.place))).toEqual(new Set(['account']));
+		// An admin role without server.config finds General's server information there
+		const admin = settingEntries({ t: tOf(en), can: viewer, admin: true });
+		expect(admin.some((e) => e.place === 'general')).toBe(true);
 	});
 
 	test('policy settings are found by the admin roles only, on the Policies page (task 5: "sound")', () => {

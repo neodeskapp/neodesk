@@ -69,8 +69,9 @@ describe('settings tabs in the URL', () => {
 			expect(tabAllowed(tab, { can: only('branding.edit') })).toBe(true);
 		expect(tabAllowed('recordings', { can: only('recording.manage') })).toBe(true);
 		expect(tabAllowed('general', { can: only('branding.edit', 'recording.manage') })).toBe(false);
-		// Defining device fields: an admin role with device.fields_edit
+		// Defining device fields: device.fields_edit with an admin role or server.config
 		expect(tabAllowed('device-fields', { can: only('device.fields_edit'), admin: true })).toBe(true);
+		expect(tabAllowed('device-fields', { can: only('device.fields_edit', 'server.config') })).toBe(true);
 		expect(tabAllowed('device-fields', { can: only('device.fields_edit') })).toBe(false);
 		expect(tabAllowed('device-fields', { can: only('server.config'), admin: true })).toBe(false);
 		expect(anyTabAllowed({ can: only(), admin: true })).toBe(true);

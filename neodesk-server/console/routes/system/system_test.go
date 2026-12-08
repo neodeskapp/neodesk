@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"io"
 	"io/fs"
 	"math"
@@ -122,9 +122,9 @@ var hostDetails = map[string]bool{"/api/logs/recent": true, "/api/database/stats
 // list, and no logs, table counts or containers; the process list is not
 // even read for them. A server admin gets all of it (BUGS RV47, A81).
 func TestHostDetailsNeedServerConfig(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads the server's metrics, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "metrics.view")
 	sh := &shell{outputs: map[string]string{psCommand: psOutput, dfCommand: dfOutput}}
 	s := linuxSite(t, sh, nil)
 	for _, role := range []string{"viewer", "operator", "global_admin"} {

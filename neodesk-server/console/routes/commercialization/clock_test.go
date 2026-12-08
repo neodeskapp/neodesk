@@ -3,7 +3,7 @@ package commercialization_test
 import (
 	"context"
 	"encoding/json"
-	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"os"
 	"path/filepath"
 	"strings"
@@ -243,9 +243,9 @@ func TestEmailConfig(t *testing.T) {
 // nothing of the settings themselves, which the settings route keeps
 // behind server.config (BUGS.md RV93).
 func TestSMTPStatus(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads billing, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "billing.view")
 	w, _, _ := clockWorld(t, false)
 	operator := account(5, "operator")
 	rec, _ := w.Do(proxytest.Request{Path: "/api/panel/commercialization/smtp-status", Session: operator}, nil)
@@ -277,9 +277,9 @@ func TestSMTPStatus(t *testing.T) {
 // TestClockReadsWithEitherPermission pins the guard of the three clock
 // reads: server.config or billing.view.
 func TestClockReadsWithEitherPermission(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that reads billing, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "billing.view")
 	w, _, _ := clockWorld(t, false)
 	ok := &proxytest.Answer{Status: 200, Type: "application/json", Body: `{"synced":true}`}
 	for _, path := range []string{"/api/panel/billing/clock/settings", "/api/panel/billing/clock/detect-timezone", "/api/panel/billing/timesync/status"} {

@@ -3,7 +3,7 @@ package fleet_test
 import (
 	"context"
 	"encoding/json"
-	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/rolegrant"
 	"io"
 	"net/http"
 	"strings"
@@ -48,9 +48,9 @@ func (a *resourcesAPI) take() string {
 // resources and not other's. Admins and global admins reach both, and a
 // path the API server would not be called with still answers 400 (#383).
 func TestFleetResourcesKeepToTheAccountsOrganizations(t *testing.T) {
-	// Node's role table (internal/noderoles): the operator and viewer here
-	// have the rights they had before the technician role was narrowed
-	noderoles.Use(t)
+	// The operator here stands for an account that runs fleet tasks, which the role
+	// lacks by default since the technician role got the support pages only
+	rolegrant.Grant(t, "operator", "org.manage_devices")
 	storetest.Each(t, func(t *testing.T, db *store.DB) {
 		db = storetest.Prepare(t, db, storetest.GoServerFirst)
 		api := &resourcesAPI{}

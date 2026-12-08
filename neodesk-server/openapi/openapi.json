@@ -17960,6 +17960,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      }
     },
+    "x-permission": "enrollment.approve or enrollment.manage",
     "x-command": "neodesk generator config"
    }
   },
@@ -18129,6 +18130,7 @@
       "csrfToken": []
      }
     ],
+    "x-permission": "enrollment.approve or enrollment.manage",
     "x-command": "neodesk generator generate-config"
    }
   },
@@ -27115,6 +27117,7 @@
       }
      }
     },
+    "x-permission": "server.config or an admin role",
     "x-command": "neodesk keys api"
    }
   },
@@ -27174,6 +27177,7 @@
       }
      }
     },
+    "x-permission": "enrollment.approve or enrollment.manage",
     "x-command": "neodesk keys public"
    }
   },
@@ -27213,6 +27217,7 @@
       }
      }
     },
+    "x-permission": "enrollment.approve or enrollment.manage",
     "x-command": "neodesk keys public-download"
    }
   },
@@ -27274,6 +27279,7 @@
       }
      }
     },
+    "x-permission": "enrollment.approve or enrollment.manage",
     "x-command": "neodesk keys qr"
    }
   },
@@ -27335,6 +27341,7 @@
       }
      }
     },
+    "x-permission": "enrollment.approve or enrollment.manage",
     "x-command": "neodesk keys qr-legacy"
    }
   },
@@ -27386,6 +27393,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
+    "x-permission": "server.config or an admin role",
     "x-command": "neodesk keys server-info"
    }
   },
@@ -55126,6 +55134,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      }
     },
+    "x-permission": "server.config or branding.edit",
     "x-command": "neodesk branding show"
    },
    "post": {
@@ -55450,6 +55459,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      }
     },
+    "x-permission": "server.config or branding.edit",
     "x-command": "neodesk branding backgrounds"
    }
   },
@@ -55685,6 +55695,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      }
     },
+    "x-permission": "server.config or branding.edit",
     "x-command": "neodesk branding profiles"
    },
    "post": {
@@ -58343,6 +58354,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      }
     },
+    "x-permission": "server.config or branding.edit",
     "x-command": "neodesk branding fonts"
    }
   },
@@ -58542,6 +58554,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      }
     },
+    "x-permission": "server.config or branding.edit",
     "x-command": "neodesk branding fonts-local"
    }
   },
@@ -59117,6 +59130,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
+    "x-permission": "server.config or an admin role",
     "x-command": "neodesk server info"
    }
   },
@@ -62215,6 +62229,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
+    "x-permission": "server.config or an admin role",
     "x-command": "neodesk server addresses"
    }
   },
