@@ -2636,7 +2636,10 @@
     "action_neopbx_call_started": "NeoPBX: hovor zahájen",
     "action_device_response_requested": "Vyžádána reakce na zařízení",
     "action_device_response_finished": "Reakce na zařízení skončila",
-    "action_wazuh_sca_read": "Wazuh: kontroly konfigurace znovu přečteny"
+    "action_wazuh_sca_read": "Wazuh: kontroly konfigurace znovu přečteny",
+    "action_wazuh_rollout_changed": "Wazuh: zavádění agenta změněno",
+    "action_wazuh_rollout_resumed": "Wazuh: zavádění agenta obnoveno",
+    "action_wazuh_rollout_stopped": "Wazuh: zavádění agenta se zastavilo po neúspěšných instalacích"
   },
   "generator": {
     "errors": {
@@ -11901,8 +11904,8 @@
     "wazuh_pack_busy": "Právě běží jiný běh obsahového balíčku, nebo se vrací běh, který se zastavil v polovině. Zkus to znovu, až skončí.",
     "wazuh_pack_in_work": "Na tomto připojení běží běh obsahového balíčku, nebo ještě musí vrátit dřívější soubory. Počkej, až skončí.",
     "wazuh_connection_off": "Toto připojení k Wazuh je vypnuté. Nejprve ho zapněte.",
-    "wazuh_agent_os_unsupported": "NeoDesk instaluje agenta Wazuh jen na zařízení s Linuxem.",
-    "wazuh_agent_client_too_old": "Aplikace NeoDesk na tomto zařízení neumí nainstalovat agenta Wazuh. Nejprve aplikaci aktualizujte.",
+    "wazuh_agent_os_unsupported": "NeoDesk nemá balíček agenta Wazuh pro systém tohoto zařízení.",
+    "wazuh_agent_client_too_old": "Aplikace NeoDesk na tomto zařízení neumí nainstalovat agenta Wazuh. Zatím ho NeoDesk instaluje jen na Linuxu, s aktuální aplikací spuštěnou s plnými právy.",
     "wazuh_agent_not_managed": "Na tomto zařízení je agent Wazuh, který nenainstaloval NeoDesk. NeoDesk ho nechá být, dokud ho nepožádáte, aby tohoto agenta spravoval.",
     "wazuh_agent_install_busy": "Instalace agenta Wazuh na tomto zařízení stále čeká nebo běží. Zkuste to znovu, až skončí.",
     "wazuh_manager_address_invalid": "Adresa správce musí být název hostitele nebo IP adresa a port číslo od 1 do 65535.",
@@ -11929,7 +11932,10 @@
     "neopbx_bad_answer": "Odpověď NeoPBX nelze přečíst.",
     "neopbx_server_failed": "V NeoPBX došlo k chybě. Zkuste to později.",
     "neopbx_forbidden_people": "Vyhledávání osob vyžaduje také oprávnění zobrazit účty.",
-    "neopbx_token_not_full": "Volání přes NeoPBX vyžaduje webovou aplikaci nebo token API s plným přístupem."
+    "neopbx_token_not_full": "Volání přes NeoPBX vyžaduje webovou aplikaci nebo token API s plným přístupem.",
+    "wazuh_rollout_not_stopped": "Zavádění není zastavené.",
+    "wazuh_rollout_sync_off": "Zavádění potřebuje synchronizaci agentů tohoto připojení. Nejprve ji zapněte.",
+    "wazuh_rollout_group_missing": "Wazuh nemá skupinu agentů s názvem {group}."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12710,5 +12716,9 @@
     "code_unsupported_os": "Systém zařízení to neumí.",
     "code_wrong_device": "Příkaz byl určen pro jiné zařízení.",
     "code_wrong_key": "Příkaz byl vytvořen pro jiný klíč tohoto zařízení."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Zavádění agenta Wazuh se zastavilo",
+    "alert_message": "Zavádění agenta Wazuh u připojení {connection} se zastavilo. Neúspěšné instalace: {failed} z posledních {finished}, nejčastěji {reason}. Odstraňte příčinu a pak zavádění obnovte na stránce připojení."
   }
 }

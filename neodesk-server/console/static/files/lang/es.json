@@ -2634,7 +2634,10 @@
     "action_neopbx_call_started": "NeoPBX: llamada iniciada",
     "action_device_response_requested": "Acción de respuesta solicitada en un dispositivo",
     "action_device_response_finished": "Acción de respuesta en un dispositivo terminada",
-    "action_wazuh_sca_read": "Wazuh: comprobaciones de configuración leídas de nuevo"
+    "action_wazuh_sca_read": "Wazuh: comprobaciones de configuración leídas de nuevo",
+    "action_wazuh_rollout_changed": "Wazuh: despliegue del agente cambiado",
+    "action_wazuh_rollout_resumed": "Wazuh: despliegue del agente reanudado",
+    "action_wazuh_rollout_stopped": "Wazuh: despliegue del agente detenido tras instalaciones fallidas"
   },
   "generator": {
     "errors": {
@@ -11836,8 +11839,8 @@
     "wazuh_pack_busy": "Otra ejecución del paquete de contenido está en curso, o se está restaurando una que se detuvo a medias. Inténtalo de nuevo cuando haya terminado.",
     "wazuh_pack_in_work": "Una ejecución del paquete de contenido está trabajando en esta conexión o aún tiene que restaurar archivos anteriores. Espera a que termine.",
     "wazuh_connection_off": "Esta conexión con Wazuh está desactivada. Actívala primero.",
-    "wazuh_agent_os_unsupported": "NeoDesk solo instala el agente de Wazuh en dispositivos Linux.",
-    "wazuh_agent_client_too_old": "La aplicación NeoDesk de este dispositivo no puede instalar el agente de Wazuh. Actualiza primero la aplicación.",
+    "wazuh_agent_os_unsupported": "NeoDesk no tiene ningún paquete del agente de Wazuh para el sistema de este dispositivo.",
+    "wazuh_agent_client_too_old": "La aplicación NeoDesk de este dispositivo no puede instalar el agente de Wazuh. Por ahora NeoDesk solo lo instala en Linux, con una aplicación actual que se ejecute con todos los permisos.",
     "wazuh_agent_not_managed": "Este dispositivo tiene un agente de Wazuh que no instaló NeoDesk. NeoDesk no lo toca a menos que le pidas que gestione ese agente.",
     "wazuh_agent_install_busy": "Una instalación del agente de Wazuh en este dispositivo sigue en espera o en curso. Inténtalo de nuevo cuando termine.",
     "wazuh_manager_address_invalid": "La dirección del manager debe ser un nombre de host o una dirección IP, y el puerto un número del 1 al 65535.",
@@ -11864,7 +11867,10 @@
     "neopbx_bad_answer": "No se pudo leer la respuesta de NeoPBX.",
     "neopbx_server_failed": "NeoPBX ha fallado. Inténtalo más tarde.",
     "neopbx_forbidden_people": "Buscar personas también requiere el permiso para ver cuentas.",
-    "neopbx_token_not_full": "Llamar a través de NeoPBX requiere la aplicación web o un token de API con acceso completo."
+    "neopbx_token_not_full": "Llamar a través de NeoPBX requiere la aplicación web o un token de API con acceso completo.",
+    "wazuh_rollout_not_stopped": "El despliegue no está detenido.",
+    "wazuh_rollout_sync_off": "Un despliegue necesita la sincronización de agentes de la conexión. Actívala primero.",
+    "wazuh_rollout_group_missing": "Wazuh no tiene ningún grupo de agentes llamado {group}."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12636,5 +12642,9 @@
     "code_unsupported_os": "El sistema del dispositivo no puede hacer esto.",
     "code_wrong_device": "El comando era para otro dispositivo.",
     "code_wrong_key": "El comando se creó para otra clave de este dispositivo."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Despliegue del agente de Wazuh detenido",
+    "alert_message": "El despliegue del agente de Wazuh de {connection} se ha detenido. Instalaciones fallidas: {failed} de las últimas {finished}, la mayoría por {reason}. Corrige la causa y luego reanuda el despliegue en la página de la conexión."
   }
 }

@@ -2640,7 +2640,10 @@
     "action_neopbx_call_started": "NeoPBX: đã bắt đầu cuộc gọi",
     "action_device_response_requested": "Đã yêu cầu hành động phản ứng trên thiết bị",
     "action_device_response_finished": "Hành động phản ứng trên thiết bị đã kết thúc",
-    "action_wazuh_sca_read": "Wazuh: đã đọc lại kiểm tra cấu hình"
+    "action_wazuh_sca_read": "Wazuh: đã đọc lại kiểm tra cấu hình",
+    "action_wazuh_rollout_changed": "Wazuh: đã thay đổi việc triển khai agent",
+    "action_wazuh_rollout_resumed": "Wazuh: đã tiếp tục triển khai agent",
+    "action_wazuh_rollout_stopped": "Wazuh: việc triển khai agent đã dừng sau các lần cài đặt thất bại"
   },
   "generator": {
     "errors": {
@@ -11842,8 +11845,8 @@
     "wazuh_pack_busy": "Một lần chạy khác của gói nội dung đang hoạt động, hoặc một lần chạy dừng giữa chừng đang được khôi phục. Hãy thử lại khi nó kết thúc.",
     "wazuh_pack_in_work": "Một lần chạy của gói nội dung đang hoạt động trên kết nối này, hoặc vẫn phải đặt lại các tệp trước đó. Hãy đợi đến khi nó kết thúc.",
     "wazuh_connection_off": "Kết nối Wazuh này đang tắt. Hãy bật nó trước.",
-    "wazuh_agent_os_unsupported": "NeoDesk chỉ cài agent Wazuh trên thiết bị Linux.",
-    "wazuh_agent_client_too_old": "Ứng dụng NeoDesk trên thiết bị này không cài được agent Wazuh. Hãy cập nhật ứng dụng trước.",
+    "wazuh_agent_os_unsupported": "NeoDesk không có gói agent Wazuh cho hệ điều hành của thiết bị này.",
+    "wazuh_agent_client_too_old": "Ứng dụng NeoDesk trên thiết bị này không cài được agent Wazuh. Hiện NeoDesk chỉ cài nó trên Linux, với ứng dụng mới chạy bằng toàn quyền.",
     "wazuh_agent_not_managed": "Thiết bị này có một agent Wazuh không do NeoDesk cài. NeoDesk để nguyên agent đó, trừ khi bạn yêu cầu NeoDesk quản lý nó.",
     "wazuh_agent_install_busy": "Một lần cài agent Wazuh trên thiết bị này vẫn đang chờ hoặc đang chạy. Hãy thử lại khi nó kết thúc.",
     "wazuh_manager_address_invalid": "Địa chỉ manager phải là tên máy chủ hoặc địa chỉ IP, và cổng là một số từ 1 đến 65535.",
@@ -11870,7 +11873,10 @@
     "neopbx_bad_answer": "Không đọc được câu trả lời của NeoPBX.",
     "neopbx_server_failed": "NeoPBX gặp lỗi. Hãy thử lại sau.",
     "neopbx_forbidden_people": "Tra cứu người cũng cần quyền xem tài khoản.",
-    "neopbx_token_not_full": "Gọi qua NeoPBX cần ứng dụng web hoặc mã API có toàn quyền truy cập."
+    "neopbx_token_not_full": "Gọi qua NeoPBX cần ứng dụng web hoặc mã API có toàn quyền truy cập.",
+    "wazuh_rollout_not_stopped": "Việc triển khai không bị dừng.",
+    "wazuh_rollout_sync_off": "Việc triển khai cần đồng bộ agent của kết nối. Hãy bật nó trước.",
+    "wazuh_rollout_group_missing": "Wazuh không có nhóm agent nào tên là {group}."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12642,5 +12648,9 @@
     "code_unsupported_os": "Hệ thống của thiết bị không làm được việc này.",
     "code_wrong_device": "Lệnh này dành cho thiết bị khác.",
     "code_wrong_key": "Lệnh này được tạo cho một khóa khác của thiết bị này."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Việc triển khai agent Wazuh đã dừng",
+    "alert_message": "Việc triển khai agent Wazuh của {connection} đã dừng. Lần cài đặt thất bại: {failed} trong {finished} lần gần nhất, thường gặp nhất là {reason}. Hãy khắc phục nguyên nhân, rồi tiếp tục triển khai trên trang của kết nối."
   }
 }

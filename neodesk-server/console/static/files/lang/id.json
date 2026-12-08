@@ -2640,7 +2640,10 @@
     "action_neopbx_call_started": "NeoPBX: panggilan dimulai",
     "action_device_response_requested": "Tindakan respons pada perangkat diminta",
     "action_device_response_finished": "Tindakan respons pada perangkat selesai",
-    "action_wazuh_sca_read": "Wazuh: pemeriksaan konfigurasi dibaca ulang"
+    "action_wazuh_sca_read": "Wazuh: pemeriksaan konfigurasi dibaca ulang",
+    "action_wazuh_rollout_changed": "Wazuh: peluncuran agen diubah",
+    "action_wazuh_rollout_resumed": "Wazuh: peluncuran agen dilanjutkan",
+    "action_wazuh_rollout_stopped": "Wazuh: peluncuran agen berhenti setelah pemasangan gagal"
   },
   "generator": {
     "errors": {
@@ -11842,8 +11845,8 @@
     "wazuh_pack_busy": "Proses lain paket konten sedang berjalan, atau proses yang berhenti di tengah jalan sedang dikembalikan. Coba lagi setelah selesai.",
     "wazuh_pack_in_work": "Proses paket konten sedang berjalan pada koneksi ini, atau masih harus mengembalikan berkas sebelumnya. Tunggu hingga selesai.",
     "wazuh_connection_off": "Koneksi Wazuh ini nonaktif. Aktifkan terlebih dahulu.",
-    "wazuh_agent_os_unsupported": "NeoDesk hanya memasang agen Wazuh di perangkat Linux.",
-    "wazuh_agent_client_too_old": "Aplikasi NeoDesk di perangkat ini tidak bisa memasang agen Wazuh. Perbarui aplikasinya terlebih dahulu.",
+    "wazuh_agent_os_unsupported": "NeoDesk tidak memiliki paket agen Wazuh untuk sistem perangkat ini.",
+    "wazuh_agent_client_too_old": "Aplikasi NeoDesk di perangkat ini tidak bisa memasang agen Wazuh. Saat ini NeoDesk hanya memasangnya di Linux, dengan aplikasi terbaru yang berjalan dengan hak penuh.",
     "wazuh_agent_not_managed": "Perangkat ini punya agen Wazuh yang tidak dipasang oleh NeoDesk. NeoDesk membiarkannya kecuali Anda memintanya mengelola agen itu.",
     "wazuh_agent_install_busy": "Pemasangan agen Wazuh di perangkat ini masih menunggu atau berjalan. Coba lagi setelah selesai.",
     "wazuh_manager_address_invalid": "Alamat manager harus berupa nama host atau alamat IP, dan port berupa angka 1 sampai 65535.",
@@ -11870,7 +11873,10 @@
     "neopbx_bad_answer": "Jawaban NeoPBX tidak dapat dibaca.",
     "neopbx_server_failed": "NeoPBX gagal. Coba lagi nanti.",
     "neopbx_forbidden_people": "Mencari orang juga memerlukan izin untuk melihat akun.",
-    "neopbx_token_not_full": "Menelepon lewat NeoPBX memerlukan aplikasi web atau token API dengan akses penuh."
+    "neopbx_token_not_full": "Menelepon lewat NeoPBX memerlukan aplikasi web atau token API dengan akses penuh.",
+    "wazuh_rollout_not_stopped": "Peluncuran tidak sedang berhenti.",
+    "wazuh_rollout_sync_off": "Peluncuran memerlukan sinkronisasi agen pada koneksi. Aktifkan terlebih dahulu.",
+    "wazuh_rollout_group_missing": "Wazuh tidak memiliki grup agen bernama {group}."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12642,5 +12648,9 @@
     "code_unsupported_os": "Sistem perangkat tidak bisa melakukannya.",
     "code_wrong_device": "Perintah itu ditujukan untuk perangkat lain.",
     "code_wrong_key": "Perintah itu dibuat untuk kunci lain perangkat ini."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Peluncuran agen Wazuh berhenti",
+    "alert_message": "Peluncuran agen Wazuh untuk {connection} berhenti. Pemasangan gagal: {failed} dari {finished} terakhir, paling sering {reason}. Perbaiki penyebabnya, lalu lanjutkan peluncuran di halaman koneksi."
   }
 }

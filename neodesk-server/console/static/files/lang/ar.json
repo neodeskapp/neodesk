@@ -2647,7 +2647,10 @@
     "action_neopbx_call_started": "NeoPBX: بدأت مكالمة",
     "action_device_response_requested": "تم طلب إجراء استجابة على جهاز",
     "action_device_response_finished": "انتهى إجراء الاستجابة على جهاز",
-    "action_wazuh_sca_read": "Wazuh: أُعيدت قراءة فحوص التهيئة"
+    "action_wazuh_sca_read": "Wazuh: أُعيدت قراءة فحوص التهيئة",
+    "action_wazuh_rollout_changed": "Wazuh: تم تغيير نشر الوكيل",
+    "action_wazuh_rollout_resumed": "Wazuh: تم استئناف نشر الوكيل",
+    "action_wazuh_rollout_stopped": "Wazuh: توقف نشر الوكيل بعد فشل عمليات تثبيت"
   },
   "generator": {
     "errors": {
@@ -12056,8 +12059,8 @@
     "wazuh_pack_busy": "تعمل الآن عملية أخرى لحزمة المحتوى، أو تُستعاد عملية توقفت في منتصفها. حاول مرة أخرى عندما تنتهي.",
     "wazuh_pack_in_work": "تعمل عملية لحزمة المحتوى على هذا الاتصال، أو لا تزال لديها ملفات سابقة يجب إرجاعها. انتظر حتى تنتهي.",
     "wazuh_connection_off": "اتصال Wazuh هذا متوقف. شغّله أولًا.",
-    "wazuh_agent_os_unsupported": "يثبّت NeoDesk وكيل Wazuh على أجهزة Linux فقط.",
-    "wazuh_agent_client_too_old": "لا يستطيع تطبيق NeoDesk على هذا الجهاز تثبيت وكيل Wazuh. حدّث التطبيق أولًا.",
+    "wazuh_agent_os_unsupported": "لا تملك NeoDesk حزمة وكيل Wazuh لنظام هذا الجهاز.",
+    "wazuh_agent_client_too_old": "لا يستطيع تطبيق NeoDesk على هذا الجهاز تثبيت وكيل Wazuh. حتى الآن تثبّته NeoDesk على Linux فقط، بتطبيق حديث يعمل بكامل الصلاحيات.",
     "wazuh_agent_not_managed": "على هذا الجهاز وكيل Wazuh لم يثبّته NeoDesk. يتركه NeoDesk كما هو ما لم تطلب منه إدارة ذلك الوكيل.",
     "wazuh_agent_install_busy": "لا يزال تثبيت وكيل Wazuh على هذا الجهاز قيد الانتظار أو قيد التشغيل. حاول مرة أخرى بعد انتهائه.",
     "wazuh_manager_address_invalid": "يجب أن يكون عنوان المدير اسم مضيف أو عنوان IP، وأن يكون المنفذ رقمًا من 1 إلى 65535.",
@@ -12084,7 +12087,10 @@
     "neopbx_bad_answer": "تعذّرت قراءة رد NeoPBX.",
     "neopbx_server_failed": "حدث خطأ في NeoPBX. حاول مرة أخرى لاحقًا.",
     "neopbx_forbidden_people": "يتطلب البحث عن الأشخاص أيضًا صلاحية عرض الحسابات.",
-    "neopbx_token_not_full": "يتطلب الاتصال عبر NeoPBX تطبيق الويب أو رمز API بوصول كامل."
+    "neopbx_token_not_full": "يتطلب الاتصال عبر NeoPBX تطبيق الويب أو رمز API بوصول كامل.",
+    "wazuh_rollout_not_stopped": "النشر غير متوقف.",
+    "wazuh_rollout_sync_off": "يحتاج النشر إلى مزامنة الوكلاء في الاتصال. شغّلها أولًا.",
+    "wazuh_rollout_group_missing": "لا توجد في Wazuh مجموعة وكلاء باسم {group}."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12886,5 +12892,9 @@
     "code_unsupported_os": "نظام الجهاز لا يستطيع ذلك.",
     "code_wrong_device": "كان الأمر مخصصًا لجهاز آخر.",
     "code_wrong_key": "أُنشئ الأمر لمفتاح آخر لهذا الجهاز."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "توقف نشر وكيل Wazuh",
+    "alert_message": "توقف نشر وكيل Wazuh في {connection}. عمليات التثبيت الفاشلة: {failed} من آخر {finished}، وأكثر سبب هو {reason}. أصلح السبب، ثم استأنف النشر في صفحة الاتصال."
   }
 }

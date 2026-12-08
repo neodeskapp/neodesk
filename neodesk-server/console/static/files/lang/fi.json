@@ -2640,7 +2640,10 @@
     "action_neopbx_call_started": "NeoPBX: puhelu aloitettu",
     "action_device_response_requested": "Vastatoimea laitteeseen pyydetty",
     "action_device_response_finished": "Vastatoimi laitteessa päättyi",
-    "action_wazuh_sca_read": "Wazuh: määritystarkistukset luettu uudelleen"
+    "action_wazuh_sca_read": "Wazuh: määritystarkistukset luettu uudelleen",
+    "action_wazuh_rollout_changed": "Wazuh: agentin käyttöönottoa muutettu",
+    "action_wazuh_rollout_resumed": "Wazuh: agentin käyttöönottoa jatkettu",
+    "action_wazuh_rollout_stopped": "Wazuh: agentin käyttöönotto pysähtyi epäonnistuneiden asennusten jälkeen"
   },
   "generator": {
     "errors": {
@@ -11842,8 +11845,8 @@
     "wazuh_pack_busy": "Sisältöpaketin toinen ajo on käynnissä, tai kesken pysähtynyttä ajoa palautetaan. Yritä uudelleen, kun se on päättynyt.",
     "wazuh_pack_in_work": "Sisältöpaketin ajo työskentelee tällä yhteydellä tai sen on vielä palautettava aiemmat tiedostot. Odota, kunnes se on päättynyt.",
     "wazuh_connection_off": "Tämä Wazuh-yhteys on pois päältä. Kytke se ensin päälle.",
-    "wazuh_agent_os_unsupported": "NeoDesk asentaa Wazuh-agentin vain Linux-laitteisiin.",
-    "wazuh_agent_client_too_old": "Tämän laitteen NeoDesk-sovellus ei osaa asentaa Wazuh-agenttia. Päivitä sovellus ensin.",
+    "wazuh_agent_os_unsupported": "NeoDeskillä ei ole Wazuh-agentin pakettia tämän laitteen järjestelmälle.",
+    "wazuh_agent_client_too_old": "Tämän laitteen NeoDesk-sovellus ei osaa asentaa Wazuh-agenttia. Toistaiseksi NeoDesk asentaa sen vain Linuxiin, ajantasaisella sovelluksella, joka toimii täysin oikeuksin.",
     "wazuh_agent_not_managed": "Tässä laitteessa on Wazuh-agentti, jota NeoDesk ei asentanut. NeoDesk jättää sen rauhaan, ellet pyydä sitä hallitsemaan agenttia.",
     "wazuh_agent_install_busy": "Wazuh-agentin asennus tähän laitteeseen odottaa tai on käynnissä. Yritä uudelleen, kun se on päättynyt.",
     "wazuh_manager_address_invalid": "Managerin osoitteen on oltava isäntänimi tai IP-osoite ja portin luku väliltä 1–65535.",
@@ -11870,7 +11873,10 @@
     "neopbx_bad_answer": "NeoPBX:n vastausta ei voitu lukea.",
     "neopbx_server_failed": "NeoPBX:ssä tapahtui virhe. Yritä myöhemmin uudelleen.",
     "neopbx_forbidden_people": "Henkilöiden haku vaatii myös oikeuden nähdä tilit.",
-    "neopbx_token_not_full": "Soittaminen NeoPBX:n kautta vaatii verkkosovelluksen tai API-tunnuksen täysillä oikeuksilla."
+    "neopbx_token_not_full": "Soittaminen NeoPBX:n kautta vaatii verkkosovelluksen tai API-tunnuksen täysillä oikeuksilla.",
+    "wazuh_rollout_not_stopped": "Käyttöönotto ei ole pysähtynyt.",
+    "wazuh_rollout_sync_off": "Käyttöönotto tarvitsee yhteyden agenttien synkronoinnin. Ota se ensin käyttöön.",
+    "wazuh_rollout_group_missing": "Wazuhissa ei ole agenttiryhmää nimeltä {group}."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12642,5 +12648,9 @@
     "code_unsupported_os": "Laitteen järjestelmä ei osaa tätä.",
     "code_wrong_device": "Komento oli tarkoitettu toiselle laitteelle.",
     "code_wrong_key": "Komento tehtiin tämän laitteen toiselle avaimelle."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Wazuh-agentin käyttöönotto pysähtyi",
+    "alert_message": "Yhteyden {connection} Wazuh-agentin käyttöönotto pysähtyi. Epäonnistuneet asennukset: {failed} viimeisistä {finished}, useimmiten {reason}. Korjaa syy ja jatka sitten käyttöönottoa yhteyden sivulla."
   }
 }

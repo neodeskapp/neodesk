@@ -2640,7 +2640,10 @@
     "action_neopbx_call_started": "NeoPBX: hívás indítva",
     "action_device_response_requested": "Elhárító intézkedés kérve egy eszközön",
     "action_device_response_finished": "Elhárító intézkedés egy eszközön véget ért",
-    "action_wazuh_sca_read": "Wazuh: konfiguráció-ellenőrzések újra beolvasva"
+    "action_wazuh_sca_read": "Wazuh: konfiguráció-ellenőrzések újra beolvasva",
+    "action_wazuh_rollout_changed": "Wazuh: az ügynök telepítési terve módosult",
+    "action_wazuh_rollout_resumed": "Wazuh: az ügynök telepítése folytatódik",
+    "action_wazuh_rollout_stopped": "Wazuh: az ügynök telepítése sikertelen telepítések után leállt"
   },
   "generator": {
     "errors": {
@@ -11842,8 +11845,8 @@
     "wazuh_pack_busy": "A tartalomcsomag egy másik futása éppen dolgozik, vagy egy félúton leállt futás visszaállítása zajlik. Próbáld újra, ha befejeződött.",
     "wazuh_pack_in_work": "A tartalomcsomag egy futása ezen a kapcsolaton dolgozik, vagy még vissza kell tennie korábbi fájlokat. Várj, amíg befejeződik.",
     "wazuh_connection_off": "Ez a Wazuh-kapcsolat ki van kapcsolva. Előbb kapcsold be.",
-    "wazuh_agent_os_unsupported": "A NeoDesk csak Linux rendszerű eszközökre telepíti a Wazuh-ügynököt.",
-    "wazuh_agent_client_too_old": "Az eszközön lévő NeoDesk alkalmazás nem tudja telepíteni a Wazuh-ügynököt. Előbb frissítsd az alkalmazást.",
+    "wazuh_agent_os_unsupported": "A NeoDesknek nincs Wazuh-ügynökcsomagja ennek az eszköznek a rendszeréhez.",
+    "wazuh_agent_client_too_old": "Az eszközön lévő NeoDesk alkalmazás nem tudja telepíteni a Wazuh-ügynököt. A NeoDesk egyelőre csak Linuxra telepíti, teljes jogokkal futó, friss alkalmazással.",
     "wazuh_agent_not_managed": "Ezen az eszközön van egy Wazuh-ügynök, amelyet nem a NeoDesk telepített. A NeoDesk nem nyúl hozzá, hacsak nem kéred, hogy kezelje ezt az ügynököt.",
     "wazuh_agent_install_busy": "A Wazuh-ügynök egyik telepítése ezen az eszközön még vár vagy fut. Próbáld újra, ha véget ért.",
     "wazuh_manager_address_invalid": "A manager címe csak gépnév vagy IP-cím lehet, a port pedig 1 és 65535 közötti szám.",
@@ -11870,7 +11873,10 @@
     "neopbx_bad_answer": "A NeoPBX válasza nem olvasható.",
     "neopbx_server_failed": "Hiba történt a NeoPBX-ben. Próbálja újra később.",
     "neopbx_forbidden_people": "A személyek kereséséhez a fiókok megtekintésére vonatkozó jogosultság is kell.",
-    "neopbx_token_not_full": "A NeoPBX-en át történő híváshoz a webalkalmazás vagy teljes hozzáférésű API-token kell."
+    "neopbx_token_not_full": "A NeoPBX-en át történő híváshoz a webalkalmazás vagy teljes hozzáférésű API-token kell.",
+    "wazuh_rollout_not_stopped": "A telepítés nincs leállítva.",
+    "wazuh_rollout_sync_off": "A telepítéshez kell a kapcsolat ügynök-szinkronizálása. Előbb kapcsold be.",
+    "wazuh_rollout_group_missing": "A Wazuhban nincs {group} nevű ügynökcsoport."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12642,5 +12648,9 @@
     "code_unsupported_os": "Az eszköz rendszere ezt nem tudja.",
     "code_wrong_device": "A parancs egy másik eszköznek szólt.",
     "code_wrong_key": "A parancs ennek az eszköznek egy másik kulcsához készült."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "A Wazuh-ügynök telepítése leállt",
+    "alert_message": "A(z) {connection} Wazuh-ügynökének telepítése leállt. Sikertelen telepítések: {failed} az utolsó {finished} közül, leggyakrabban {reason}. Hárítsd el az okát, aztán folytasd a telepítést a kapcsolat oldalán."
   }
 }

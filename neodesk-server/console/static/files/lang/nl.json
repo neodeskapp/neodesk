@@ -2634,7 +2634,10 @@
     "action_neopbx_call_started": "NeoPBX: gesprek gestart",
     "action_device_response_requested": "Tegenmaatregel op een apparaat aangevraagd",
     "action_device_response_finished": "Tegenmaatregel op een apparaat beëindigd",
-    "action_wazuh_sca_read": "Wazuh: configuratiecontroles opnieuw gelezen"
+    "action_wazuh_sca_read": "Wazuh: configuratiecontroles opnieuw gelezen",
+    "action_wazuh_rollout_changed": "Wazuh: uitrol van de agent gewijzigd",
+    "action_wazuh_rollout_resumed": "Wazuh: uitrol van de agent hervat",
+    "action_wazuh_rollout_stopped": "Wazuh: uitrol van de agent gestopt na mislukte installaties"
   },
   "generator": {
     "errors": {
@@ -11836,8 +11839,8 @@
     "wazuh_pack_busy": "Er loopt een andere run van het inhoudspakket, of een run die halverwege stopte wordt teruggezet. Probeer het opnieuw als die klaar is.",
     "wazuh_pack_in_work": "Een run van het inhoudspakket werkt aan deze verbinding of moet nog eerdere bestanden terugzetten. Wacht tot die klaar is.",
     "wazuh_connection_off": "Deze Wazuh-verbinding staat uit. Zet hem eerst aan.",
-    "wazuh_agent_os_unsupported": "NeoDesk installeert de Wazuh-agent alleen op Linux-apparaten.",
-    "wazuh_agent_client_too_old": "De NeoDesk-app op dit apparaat kan de Wazuh-agent niet installeren. Werk eerst de app bij.",
+    "wazuh_agent_os_unsupported": "NeoDesk heeft geen pakket van de Wazuh-agent voor het systeem van dit apparaat.",
+    "wazuh_agent_client_too_old": "De NeoDesk-app op dit apparaat kan de Wazuh-agent niet installeren. Voorlopig installeert NeoDesk hem alleen op Linux, met een actuele app die met volledige rechten draait.",
     "wazuh_agent_not_managed": "Op dit apparaat staat een Wazuh-agent die NeoDesk niet heeft geïnstalleerd. NeoDesk laat hem met rust, tenzij je vraagt die agent te beheren.",
     "wazuh_agent_install_busy": "Een installatie van de Wazuh-agent op dit apparaat wacht nog of loopt nog. Probeer het opnieuw als die klaar is.",
     "wazuh_manager_address_invalid": "Het adres van de manager moet een hostnaam of een IP-adres zijn, en de poort een getal van 1 tot 65535.",
@@ -11864,7 +11867,10 @@
     "neopbx_bad_answer": "Het antwoord van NeoPBX kon niet worden gelezen.",
     "neopbx_server_failed": "Er ging iets mis bij NeoPBX. Probeer het later opnieuw.",
     "neopbx_forbidden_people": "Voor het opzoeken van personen is ook de machtiging nodig om accounts te zien.",
-    "neopbx_token_not_full": "Bellen via NeoPBX kan alleen in de webapp of met een API-token met volledige toegang."
+    "neopbx_token_not_full": "Bellen via NeoPBX kan alleen in de webapp of met een API-token met volledige toegang.",
+    "wazuh_rollout_not_stopped": "De uitrol is niet gestopt.",
+    "wazuh_rollout_sync_off": "Een uitrol heeft de synchronisatie van agents van de verbinding nodig. Zet die eerst aan.",
+    "wazuh_rollout_group_missing": "Wazuh heeft geen agentgroep met de naam {group}."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12636,5 +12642,9 @@
     "code_unsupported_os": "Het systeem van het apparaat kan dit niet.",
     "code_wrong_device": "De opdracht was bedoeld voor een ander apparaat.",
     "code_wrong_key": "De opdracht is gemaakt voor een andere sleutel van dit apparaat."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Uitrol van de Wazuh-agent gestopt",
+    "alert_message": "De uitrol van de Wazuh-agent via {connection} is gestopt. Mislukte installaties: {failed} van de laatste {finished}, meestal {reason}. Los de oorzaak op en hervat daarna de uitrol op de pagina van de verbinding."
   }
 }

@@ -2634,7 +2634,10 @@
     "action_neopbx_call_started": "NeoPBX：已发起通话",
     "action_device_response_requested": "已请求对设备执行响应操作",
     "action_device_response_finished": "设备上的响应操作已结束",
-    "action_wazuh_sca_read": "Wazuh：已重新读取配置检查"
+    "action_wazuh_sca_read": "Wazuh：已重新读取配置检查",
+    "action_wazuh_rollout_changed": "Wazuh：代理部署已更改",
+    "action_wazuh_rollout_resumed": "Wazuh：代理部署已恢复",
+    "action_wazuh_rollout_stopped": "Wazuh：安装失败后代理部署已停止"
   },
   "generator": {
     "errors": {
@@ -11836,8 +11839,8 @@
     "wazuh_pack_busy": "内容包的另一次运行正在进行，或正在还原中途停止的运行。请在其结束后重试。",
     "wazuh_pack_in_work": "内容包的运行正在此连接上进行，或仍需放回之前的文件。请等待其结束。",
     "wazuh_connection_off": "此 Wazuh 连接已关闭。请先开启。",
-    "wazuh_agent_os_unsupported": "NeoDesk 只在 Linux 设备上安装 Wazuh 代理。",
-    "wazuh_agent_client_too_old": "此设备上的 NeoDesk 应用无法安装 Wazuh 代理。请先更新应用。",
+    "wazuh_agent_os_unsupported": "NeoDesk 没有适用于此设备系统的 Wazuh 代理软件包。",
+    "wazuh_agent_client_too_old": "此设备上的 NeoDesk 应用无法安装 Wazuh 代理。目前 NeoDesk 只在 Linux 上安装，且需要以完整权限运行的最新应用。",
     "wazuh_agent_not_managed": "此设备上有一个不是由 NeoDesk 安装的 Wazuh 代理。除非你要求 NeoDesk 管理该代理，否则 NeoDesk 不会动它。",
     "wazuh_agent_install_busy": "此设备上的 Wazuh 代理安装仍在等待或运行中。请在结束后再试一次。",
     "wazuh_manager_address_invalid": "管理端地址必须是主机名或 IP 地址，端口必须是 1 到 65535 之间的数字。",
@@ -11864,7 +11867,10 @@
     "neopbx_bad_answer": "无法读取 NeoPBX 的响应。",
     "neopbx_server_failed": "NeoPBX 出错。请稍后再试。",
     "neopbx_forbidden_people": "查询人员还需要查看账号的权限。",
-    "neopbx_token_not_full": "通过 NeoPBX 拨号需要使用网页应用或具有完全访问权限的 API 令牌。"
+    "neopbx_token_not_full": "通过 NeoPBX 拨号需要使用网页应用或具有完全访问权限的 API 令牌。",
+    "wazuh_rollout_not_stopped": "部署未停止。",
+    "wazuh_rollout_sync_off": "部署需要此连接的代理同步。请先开启。",
+    "wazuh_rollout_group_missing": "Wazuh 中没有名为 {group} 的代理组。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12636,5 +12642,9 @@
     "code_unsupported_os": "设备的系统无法执行此操作。",
     "code_wrong_device": "该命令是发给另一台设备的。",
     "code_wrong_key": "该命令是为此设备的另一个密钥创建的。"
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Wazuh 代理部署已停止",
+    "alert_message": "{connection} 的 Wazuh 代理部署已停止。安装失败：最近 {finished} 次中有 {failed} 次，最常见原因是 {reason}。请先排除原因，再到连接页面恢复部署。"
   }
 }

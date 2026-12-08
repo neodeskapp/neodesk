@@ -2640,7 +2640,10 @@
     "action_neopbx_call_started": "NeoPBX: कॉल शुरू की गई",
     "action_device_response_requested": "किसी डिवाइस पर प्रतिक्रिया कार्रवाई का अनुरोध किया गया",
     "action_device_response_finished": "किसी डिवाइस पर प्रतिक्रिया कार्रवाई समाप्त हुई",
-    "action_wazuh_sca_read": "Wazuh: कॉन्फ़िगरेशन जाँचें फिर से पढ़ी गईं"
+    "action_wazuh_sca_read": "Wazuh: कॉन्फ़िगरेशन जाँचें फिर से पढ़ी गईं",
+    "action_wazuh_rollout_changed": "Wazuh: एजेंट रोलआउट बदला गया",
+    "action_wazuh_rollout_resumed": "Wazuh: एजेंट रोलआउट फिर से शुरू किया गया",
+    "action_wazuh_rollout_stopped": "Wazuh: विफल इंस्टॉलेशन के बाद एजेंट रोलआउट रुका"
   },
   "generator": {
     "errors": {
@@ -11842,8 +11845,8 @@
     "wazuh_pack_busy": "कंटेंट पैक का एक और रन चल रहा है, या बीच में रुका एक रन वापस किया जा रहा है। उसके खत्म होने पर फिर से कोशिश करें।",
     "wazuh_pack_in_work": "इस कनेक्शन पर कंटेंट पैक का एक रन चल रहा है, या उसे अभी पहले की फ़ाइलें वापस रखनी हैं। उसके खत्म होने तक प्रतीक्षा करें।",
     "wazuh_connection_off": "यह Wazuh कनेक्शन बंद है। पहले इसे चालू करें।",
-    "wazuh_agent_os_unsupported": "NeoDesk Wazuh एजेंट केवल Linux डिवाइस पर इंस्टॉल करता है।",
-    "wazuh_agent_client_too_old": "इस डिवाइस का NeoDesk ऐप Wazuh एजेंट इंस्टॉल नहीं कर सकता। पहले ऐप को अपडेट करें।",
+    "wazuh_agent_os_unsupported": "इस डिवाइस के सिस्टम के लिए NeoDesk के पास Wazuh एजेंट पैकेज नहीं है।",
+    "wazuh_agent_client_too_old": "इस डिवाइस का NeoDesk ऐप Wazuh एजेंट इंस्टॉल नहीं कर सकता। अभी NeoDesk इसे केवल Linux पर इंस्टॉल करता है, पूरे अधिकारों के साथ चलने वाले नए ऐप से।",
     "wazuh_agent_not_managed": "इस डिवाइस पर एक Wazuh एजेंट है जिसे NeoDesk ने इंस्टॉल नहीं किया। जब तक आप NeoDesk से उस एजेंट को प्रबंधित करने को न कहें, वह उसे नहीं छूता।",
     "wazuh_agent_install_busy": "इस डिवाइस पर Wazuh एजेंट का एक इंस्टॉलेशन अभी प्रतीक्षा में है या चल रहा है। उसके समाप्त होने पर फिर से कोशिश करें।",
     "wazuh_manager_address_invalid": "मैनेजर का पता होस्ट नाम या IP पता होना चाहिए, और पोर्ट 1 से 65535 तक की संख्या।",
@@ -11870,7 +11873,10 @@
     "neopbx_bad_answer": "NeoPBX का उत्तर पढ़ा नहीं जा सका।",
     "neopbx_server_failed": "NeoPBX में त्रुटि हुई। बाद में फिर से कोशिश करें।",
     "neopbx_forbidden_people": "लोगों को खोजने के लिए खाते देखने की अनुमति भी चाहिए।",
-    "neopbx_token_not_full": "NeoPBX से कॉल करने के लिए वेब ऐप या पूरी पहुँच वाला API टोकन चाहिए।"
+    "neopbx_token_not_full": "NeoPBX से कॉल करने के लिए वेब ऐप या पूरी पहुँच वाला API टोकन चाहिए।",
+    "wazuh_rollout_not_stopped": "रोलआउट रुका हुआ नहीं है।",
+    "wazuh_rollout_sync_off": "रोलआउट को कनेक्शन का एजेंट सिंक चाहिए। पहले उसे चालू करें।",
+    "wazuh_rollout_group_missing": "Wazuh में {group} नाम का कोई एजेंट समूह नहीं है।"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12642,5 +12648,9 @@
     "code_unsupported_os": "डिवाइस का सिस्टम यह नहीं कर सकता।",
     "code_wrong_device": "कमांड किसी दूसरे डिवाइस के लिए थी।",
     "code_wrong_key": "कमांड इस डिवाइस की किसी दूसरी कुंजी के लिए बनाई गई थी।"
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Wazuh एजेंट रोलआउट रुका",
+    "alert_message": "{connection} का Wazuh एजेंट रोलआउट रुक गया। विफल इंस्टॉलेशन: पिछले {finished} में से {failed}, सबसे अधिक {reason}। कारण ठीक करें, फिर कनेक्शन के पेज पर रोलआउट फिर से शुरू करें।"
   }
 }

@@ -2640,7 +2640,10 @@
     "action_neopbx_call_started": "NeoPBX: arama başlatıldı",
     "action_device_response_requested": "Bir cihazda müdahale eylemi istendi",
     "action_device_response_finished": "Bir cihazdaki müdahale eylemi sona erdi",
-    "action_wazuh_sca_read": "Wazuh: yapılandırma kontrolleri yeniden okundu"
+    "action_wazuh_sca_read": "Wazuh: yapılandırma kontrolleri yeniden okundu",
+    "action_wazuh_rollout_changed": "Wazuh: ajan dağıtımı değiştirildi",
+    "action_wazuh_rollout_resumed": "Wazuh: ajan dağıtımı sürdürüldü",
+    "action_wazuh_rollout_stopped": "Wazuh: başarısız kurulumlardan sonra ajan dağıtımı durdu"
   },
   "generator": {
     "errors": {
@@ -11842,8 +11845,8 @@
     "wazuh_pack_busy": "İçerik paketinin başka bir çalıştırması sürüyor veya yarıda kalan bir çalıştırma geri alınıyor. Bittiğinde tekrar dene.",
     "wazuh_pack_in_work": "Bu bağlantıda içerik paketinin bir çalıştırması sürüyor veya hâlâ önceki dosyaları geri koyması gerekiyor. Bitene kadar bekle.",
     "wazuh_connection_off": "Bu Wazuh bağlantısı kapalı. Önce açın.",
-    "wazuh_agent_os_unsupported": "NeoDesk, Wazuh ajanını yalnızca Linux cihazlara kurar.",
-    "wazuh_agent_client_too_old": "Bu cihazdaki NeoDesk uygulaması Wazuh ajanını kuramıyor. Önce uygulamayı güncelleyin.",
+    "wazuh_agent_os_unsupported": "NeoDesk'te bu cihazın sistemi için bir Wazuh ajan paketi yok.",
+    "wazuh_agent_client_too_old": "Bu cihazdaki NeoDesk uygulaması Wazuh ajanını kuramıyor. NeoDesk şimdilik ajanı yalnızca Linux'ta, tam yetkiyle çalışan güncel bir uygulamayla kuruyor.",
     "wazuh_agent_not_managed": "Bu cihazda NeoDesk'in kurmadığı bir Wazuh ajanı var. O ajanı yönetmesini istemediğiniz sürece NeoDesk ona dokunmaz.",
     "wazuh_agent_install_busy": "Bu cihazdaki bir Wazuh ajanı kurulumu hâlâ bekliyor veya çalışıyor. Bittiğinde yeniden deneyin.",
     "wazuh_manager_address_invalid": "Manager adresi bir ana makine adı veya IP adresi, bağlantı noktası ise 1 ile 65535 arasında bir sayı olmalıdır.",
@@ -11870,7 +11873,10 @@
     "neopbx_bad_answer": "NeoPBX'in yanıtı okunamadı.",
     "neopbx_server_failed": "NeoPBX'te hata oluştu. Daha sonra tekrar deneyin.",
     "neopbx_forbidden_people": "Kişileri aramak için hesapları görme izni de gerekir.",
-    "neopbx_token_not_full": "NeoPBX üzerinden arama yapmak için web uygulaması veya tam erişimli bir API belirteci gerekir."
+    "neopbx_token_not_full": "NeoPBX üzerinden arama yapmak için web uygulaması veya tam erişimli bir API belirteci gerekir.",
+    "wazuh_rollout_not_stopped": "Dağıtım durdurulmuş değil.",
+    "wazuh_rollout_sync_off": "Dağıtım, bağlantının ajan eşitlemesini gerektirir. Önce onu açın.",
+    "wazuh_rollout_group_missing": "Wazuh'ta {group} adlı bir ajan grubu yok."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12642,5 +12648,9 @@
     "code_unsupported_os": "Cihazın sistemi bunu yapamaz.",
     "code_wrong_device": "Komut başka bir cihaz içindi.",
     "code_wrong_key": "Komut bu cihazın başka bir anahtarı için oluşturuldu."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Wazuh ajan dağıtımı durdu",
+    "alert_message": "{connection} için Wazuh ajan dağıtımı durdu. Başarısız kurulumlar: son {finished} kurulumdan {failed} tanesi, en çok {reason}. Nedeni giderin, ardından dağıtımı bağlantının sayfasında sürdürün."
   }
 }

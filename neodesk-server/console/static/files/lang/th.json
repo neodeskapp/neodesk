@@ -2640,7 +2640,10 @@
     "action_neopbx_call_started": "NeoPBX: เริ่มการโทร",
     "action_device_response_requested": "ขอการดำเนินการตอบสนองบนอุปกรณ์แล้ว",
     "action_device_response_finished": "การดำเนินการตอบสนองบนอุปกรณ์สิ้นสุดแล้ว",
-    "action_wazuh_sca_read": "Wazuh: อ่านการตรวจสอบการกำหนดค่าอีกครั้ง"
+    "action_wazuh_sca_read": "Wazuh: อ่านการตรวจสอบการกำหนดค่าอีกครั้ง",
+    "action_wazuh_rollout_changed": "Wazuh: เปลี่ยนการติดตั้งเอเจนต์แบบทยอย",
+    "action_wazuh_rollout_resumed": "Wazuh: กลับมาติดตั้งเอเจนต์แบบทยอยต่อ",
+    "action_wazuh_rollout_stopped": "Wazuh: หยุดการติดตั้งเอเจนต์แบบทยอยหลังการติดตั้งล้มเหลว"
   },
   "generator": {
     "errors": {
@@ -11842,8 +11845,8 @@
     "wazuh_pack_busy": "มีการรันแพ็กเนื้อหาอีกรายการกำลังทำงาน หรือกำลังคืนค่ารายการที่หยุดกลางคัน ลองอีกครั้งเมื่อเสร็จแล้ว",
     "wazuh_pack_in_work": "มีการรันแพ็กเนื้อหากำลังทำงานกับการเชื่อมต่อนี้ หรือยังต้องคืนไฟล์ก่อนหน้า รอจนกว่าจะเสร็จ",
     "wazuh_connection_off": "การเชื่อมต่อ Wazuh นี้ปิดอยู่ ให้เปิดก่อน",
-    "wazuh_agent_os_unsupported": "NeoDesk ติดตั้งเอเจนต์ Wazuh บนอุปกรณ์ Linux เท่านั้น",
-    "wazuh_agent_client_too_old": "แอป NeoDesk บนอุปกรณ์นี้ติดตั้งเอเจนต์ Wazuh ไม่ได้ ให้อัปเดตแอปก่อน",
+    "wazuh_agent_os_unsupported": "NeoDesk ไม่มีแพ็กเกจเอเจนต์ Wazuh สำหรับระบบของอุปกรณ์นี้",
+    "wazuh_agent_client_too_old": "แอป NeoDesk บนอุปกรณ์นี้ติดตั้งเอเจนต์ Wazuh ไม่ได้ ขณะนี้ NeoDesk ติดตั้งได้เฉพาะบน Linux ด้วยแอปเวอร์ชันปัจจุบันที่ทำงานด้วยสิทธิ์เต็ม",
     "wazuh_agent_not_managed": "อุปกรณ์นี้มีเอเจนต์ Wazuh ที่ NeoDesk ไม่ได้ติดตั้ง NeoDesk จะไม่แตะต้องเอเจนต์นั้น เว้นแต่คุณสั่งให้ NeoDesk จัดการเอเจนต์นั้น",
     "wazuh_agent_install_busy": "การติดตั้งเอเจนต์ Wazuh บนอุปกรณ์นี้ยังรออยู่หรือกำลังทำงาน ลองอีกครั้งเมื่อเสร็จสิ้น",
     "wazuh_manager_address_invalid": "ที่อยู่ของ manager ต้องเป็นชื่อโฮสต์หรือที่อยู่ IP และพอร์ตต้องเป็นตัวเลขตั้งแต่ 1 ถึง 65535",
@@ -11870,7 +11873,10 @@
     "neopbx_bad_answer": "ไม่สามารถอ่านคำตอบของ NeoPBX ได้",
     "neopbx_server_failed": "NeoPBX เกิดข้อผิดพลาด ลองอีกครั้งภายหลัง",
     "neopbx_forbidden_people": "การค้นหาบุคคลต้องมีสิทธิ์ดูบัญชีด้วย",
-    "neopbx_token_not_full": "การโทรผ่าน NeoPBX ต้องใช้เว็บแอปหรือโทเค็น API ที่มีสิทธิ์เข้าถึงเต็มรูปแบบ"
+    "neopbx_token_not_full": "การโทรผ่าน NeoPBX ต้องใช้เว็บแอปหรือโทเค็น API ที่มีสิทธิ์เข้าถึงเต็มรูปแบบ",
+    "wazuh_rollout_not_stopped": "การติดตั้งแบบทยอยไม่ได้หยุดอยู่",
+    "wazuh_rollout_sync_off": "การติดตั้งแบบทยอยต้องใช้การซิงก์เอเจนต์ของการเชื่อมต่อ ให้เปิดก่อน",
+    "wazuh_rollout_group_missing": "Wazuh ไม่มีกลุ่มเอเจนต์ชื่อ {group}"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12642,5 +12648,9 @@
     "code_unsupported_os": "ระบบของอุปกรณ์ทำสิ่งนี้ไม่ได้",
     "code_wrong_device": "คำสั่งนี้มีไว้สำหรับอุปกรณ์อื่น",
     "code_wrong_key": "คำสั่งนี้สร้างขึ้นสำหรับคีย์อื่นของอุปกรณ์นี้"
+  },
+  "wazuh_rollout": {
+    "alert_rule": "การติดตั้งเอเจนต์ Wazuh แบบทยอยหยุดแล้ว",
+    "alert_message": "การติดตั้งเอเจนต์ Wazuh แบบทยอยของ {connection} หยุดแล้ว การติดตั้งที่ล้มเหลว: {failed} จาก {finished} ครั้งล่าสุด ส่วนใหญ่เป็น {reason} ให้แก้สาเหตุ แล้วจึงกลับมาติดตั้งต่อในหน้าของการเชื่อมต่อ"
   }
 }

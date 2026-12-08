@@ -2640,7 +2640,10 @@
     "action_neopbx_call_started": "NeoPBX: samtale startet",
     "action_device_response_requested": "Mottiltak på en enhet bedt om",
     "action_device_response_finished": "Mottiltak på en enhet avsluttet",
-    "action_wazuh_sca_read": "Wazuh: konfigurasjonskontroller lest på nytt"
+    "action_wazuh_sca_read": "Wazuh: konfigurasjonskontroller lest på nytt",
+    "action_wazuh_rollout_changed": "Wazuh: utrulling av agent endret",
+    "action_wazuh_rollout_resumed": "Wazuh: utrulling av agent gjenopptatt",
+    "action_wazuh_rollout_stopped": "Wazuh: utrulling av agent stoppet etter mislykkede installasjoner"
   },
   "generator": {
     "errors": {
@@ -11842,8 +11845,8 @@
     "wazuh_pack_busy": "En annen kjøring av innholdspakken pågår, eller en som stoppet halvveis blir satt tilbake. Prøv igjen når den er ferdig.",
     "wazuh_pack_in_work": "En kjøring av innholdspakken arbeider på denne tilkoblingen eller må fortsatt legge tilbake tidligere filer. Vent til den er ferdig.",
     "wazuh_connection_off": "Denne Wazuh-tilkoblingen er slått av. Slå den på først.",
-    "wazuh_agent_os_unsupported": "NeoDesk installerer Wazuh-agenten bare på Linux-enheter.",
-    "wazuh_agent_client_too_old": "NeoDesk-appen på denne enheten kan ikke installere Wazuh-agenten. Oppdater appen først.",
+    "wazuh_agent_os_unsupported": "NeoDesk har ingen Wazuh-agentpakke for systemet på denne enheten.",
+    "wazuh_agent_client_too_old": "NeoDesk-appen på denne enheten kan ikke installere Wazuh-agenten. Foreløpig installerer NeoDesk den bare på Linux, med en oppdatert app som kjører med fulle rettigheter.",
     "wazuh_agent_not_managed": "Denne enheten har en Wazuh-agent som NeoDesk ikke har installert. NeoDesk lar den være i fred med mindre du ber den administrere agenten.",
     "wazuh_agent_install_busy": "En installasjon av Wazuh-agenten på denne enheten venter eller kjører fortsatt. Prøv igjen når den er ferdig.",
     "wazuh_manager_address_invalid": "Managerens adresse må være et vertsnavn eller en IP-adresse, og porten et tall fra 1 til 65535.",
@@ -11870,7 +11873,10 @@
     "neopbx_bad_answer": "Svaret fra NeoPBX kunne ikke leses.",
     "neopbx_server_failed": "NeoPBX feilet. Prøv igjen senere.",
     "neopbx_forbidden_people": "Oppslag av personer krever også tillatelse til å se kontoer.",
-    "neopbx_token_not_full": "Å ringe via NeoPBX krever webappen eller et API-token med full tilgang."
+    "neopbx_token_not_full": "Å ringe via NeoPBX krever webappen eller et API-token med full tilgang.",
+    "wazuh_rollout_not_stopped": "Utrullingen er ikke stoppet.",
+    "wazuh_rollout_sync_off": "En utrulling trenger tilkoblingens synkronisering av agenter. Slå den på først.",
+    "wazuh_rollout_group_missing": "Wazuh har ingen agentgruppe som heter {group}."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12642,5 +12648,9 @@
     "code_unsupported_os": "Enhetens system kan ikke dette.",
     "code_wrong_device": "Kommandoen var ment for en annen enhet.",
     "code_wrong_key": "Kommandoen ble laget for en annen nøkkel på denne enheten."
+  },
+  "wazuh_rollout": {
+    "alert_rule": "Utrulling av Wazuh-agent stoppet",
+    "alert_message": "Utrullingen av Wazuh-agenten for {connection} har stoppet. Mislykkede installasjoner: {failed} av de siste {finished}, oftest {reason}. Rett årsaken, og gjenoppta deretter utrullingen på siden til tilkoblingen."
   }
 }
