@@ -396,6 +396,38 @@ func TestRolloutRetriesAfterAResumeDontStopItAgain(t *testing.T) {
 	})
 }
 
+// An agent that is NeoDesk's only by its device's report counts as the
+// device's managed agent while the report is fresh, not after 26 hours
+// (W74).
+func TestRolloutTakesAReportForTwentySixHours(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 1)
+		b.on(RolloutInput{})
+		b.run()
+		b.succeed(dev(1))
+		b.connectAll()
+		agent := b.job(dev(1)).AgentID
+		b.exec(`DELETE FROM wazuh_agent_jobs WHERE connection_id = ?`, b.c.ID)
+		b.exec(`UPDATE wazuh_agents SET registered_device_id = '', reported_device_id = ?, link_kind = 'reported' WHERE connection_id = ? AND agent_id = ?`,
+			dev(1), b.c.ID, agent)
+		report := func(age time.Duration) {
+			b.exec(`DELETE FROM device_telemetry_snapshots WHERE device_id = ?`, dev(1))
+			b.exec(`INSERT INTO device_telemetry_snapshots (device_id, kind, payload, received_at) VALUES (?, 'wazuh_agent', '{}', ?)`, dev(1),
+				b.now.Add(-age).UTC().Format("2006-01-02 15:04:05"))
+		}
+		report(time.Hour)
+		b.run()
+		if st, _ := b.state(dev(1)); st != AgentConnected {
+			t.Fatalf("a report of an hour ago: %s", st)
+		}
+		report(27 * time.Hour)
+		b.run()
+		if st, _ := b.state(dev(1)); st == AgentConnected {
+			t.Errorf("a report of 27 hours ago still proves the agent: %s", st)
+		}
+	})
+}
+
 // The stop's threshold is a tenth: one failure of ten doesn't stop a
 // rollout, two of eleven do.
 func TestRolloutStopsAboveATenthNotAtIt(t *testing.T) {

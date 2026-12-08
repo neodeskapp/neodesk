@@ -682,6 +682,8 @@ func (s *Service) openJobs(ctx context.Context, connID string) ([]*jobRow, error
 // the account the rollout runs as (nil for all). Every read covers all
 // devices at once or in sets, none is made per device.
 func (s *Service) rolloutFacts(ctx context.Context, c *Connection, r *Rollout, allowed func(string) bool) ([]rolloutFacts, error) {
+	// A device's report proves its agent for ReportFresh only (W74)
+	s.expireReports(ctx, c.ID)
 	cond, args := scopeCondition(c)
 	switch r.Scope {
 	case RolloutScopeOrganization:
