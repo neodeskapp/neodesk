@@ -45,7 +45,9 @@ const policy = v.object({
 	pass_count: count,
 	fail_count: count,
 	not_applicable_count: count,
-	last_scan_at: TimeMsOr0
+	last_scan_at: TimeMsOr0,
+	/** SHA-256 of the policy file as Wazuh lists it, '' when Wazuh doesn't say */
+	file_hash: v.optional(text, '')
 });
 const check = v.object({
 	id: count,
@@ -86,6 +88,13 @@ export const deviceState = v.object({
 	sca_at: TimeMsOr0,
 	/** While Wazuh has no scan result, or NeoDesk hasn't read one yet: when NeoDesk asks again */
 	sca_next_at: v.optional(TimeMsOr0, null),
+	/** The NeoDesk client's policy file the device's report says NeoDesk placed, '' none */
+	sca_policy_file: v.optional(text, ''),
+	/**
+	 * Where that policy's results stand in Wazuh, told apart by the file hash
+	 * Wazuh lists: '' when that can't be told
+	 */
+	sca_policy_results: v.optional(v.picklist(['', 'current', 'earlier', 'not_listed']), ''),
 	sca: v.nullable(
 		v.object({
 			score: maybeCount,

@@ -4,7 +4,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Time from '#lib/ui/Time.svelte';
-	import { inventoryCounts, stateView } from './device-state.ts';
+	import { clientPolicyWaiting, earlierClientPolicy, inventoryCounts, stateView } from './device-state.ts';
 
 	let {
 		state,
@@ -27,6 +27,7 @@
 	const scaView = $derived(stateView(state.sca_state, admin));
 	const invView = $derived(stateView(state.inventory_state, admin));
 	const counts = $derived(inv ? inventoryCounts(inv, platform) : []);
+	const policyWaiting = $derived(clientPolicyWaiting(state));
 </script>
 
 {#if vulnView !== 'hidden' && (vulnView !== 'data' || vuln)}
@@ -75,7 +76,10 @@
 						<dd aria-describedby="{uid}-score-help"><strong>{formatPercent(sca.score)}</strong></dd>
 					</div>
 				</dl>
-				<p id="{uid}-score-help">{t('wazuh_state.score_help')}</p>
+				<p id="{uid}-score-help">
+					{t('wazuh_state.score_help')}
+					{#if state.sca_policy_results === 'earlier'}{t('wazuh_state.score_without_earlier')}{/if}
+				</p>
 			{/if}
 			{#each sca.policies as policy (policy.id)}
 				<div class="policy">
@@ -86,6 +90,9 @@
 							onopen({ kind: 'sca', policy: policy.id }, e.currentTarget, policy.name || policy.id)}
 						>{policy.name || policy.id}</Button
 					>
+					{#if earlierClientPolicy(state, policy.id)}
+						<p class="earlier">{t('wazuh_state.client_policy_earlier')}</p>
+					{/if}
 					<dl class="facts">
 						<div>
 							<dt>{t('wazuh_state.score')}</dt>
@@ -111,8 +118,10 @@
 				</div>
 			{/each}
 			{#if sca.policies_truncated}<p>{t('wazuh_state.policies_truncated')}</p>{/if}
+			{#if policyWaiting}<p title={state.sca_policy_file}>{t('wazuh_state.client_policy_waiting')}</p>{/if}
 		{:else if scaView === 'no_scan' && state.sca_next_at}
 			<p>{t('wazuh_state.sca_no_scan_next', { time: formatDateTime(state.sca_next_at) })}</p>
+			{#if policyWaiting}<p title={state.sca_policy_file}>{t('wazuh_state.client_policy_waiting')}</p>{/if}
 		{:else if scaView === 'awaiting_sync' && state.sca_next_at}
 			<p>{t('wazuh_state.sca_awaiting_next', { time: formatDateTime(state.sca_next_at) })}</p>
 		{:else if scaView !== 'data'}
@@ -224,6 +233,9 @@
 	}
 	.policy {
 		justify-items: start;
+	}
+	.policy .earlier {
+		font-style: italic;
 	}
 	.policy :global(button) {
 		white-space: normal;

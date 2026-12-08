@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { stateStatuses } from '#lib/api/wazuh-state.ts';
 import { addable, defaultBoard, visibleTo } from '#lib/dashboard/model.ts';
 import {
+	clientPolicyWaiting,
+	earlierClientPolicy,
 	fieldChanges,
 	fieldConfirmation,
 	inventoryCounts,
@@ -13,6 +15,28 @@ import {
 } from '#lib/integrations/wazuh/device-state.ts';
 
 describe('Wazuh device state', () => {
+	it("says NeoDesk's policy waits for the agent's next scan only while Wazuh lists none or an earlier version", () => {
+		const file = 'neodesk-client-440fb9ec.yml';
+		const states = ['', 'current', 'earlier', 'not_listed'] as const;
+		expect(states.map((r) => clientPolicyWaiting({ sca_policy_file: file, sca_policy_results: r }))).toEqual([
+			false,
+			false,
+			true,
+			true
+		]);
+		expect(clientPolicyWaiting({ sca_policy_file: '', sca_policy_results: 'not_listed' })).toBe(false);
+	});
+
+	it("marks only NeoDesk's own policy as an earlier version's results", () => {
+		const earlier = {
+			sca_policy_file: 'neodesk-client-440fb9ec.yml',
+			sca_policy_results: 'earlier' as const
+		};
+		expect(earlierClientPolicy(earlier, 'neodesk_client')).toBe(true);
+		expect(earlierClientPolicy(earlier, 'cis_ubuntu24-04')).toBe(false);
+		expect(earlierClientPolicy({ ...earlier, sca_policy_results: 'current' }, 'neodesk_client')).toBe(false);
+	});
+
 	it('gives each server state exactly one view and reserves setup instructions for administrators', () => {
 		const views = stateStatuses.map((status) => stateView(status, true));
 		expect(views).toEqual([

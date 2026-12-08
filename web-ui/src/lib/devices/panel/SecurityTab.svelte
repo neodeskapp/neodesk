@@ -6,7 +6,7 @@
 	import AgentJobs from '#lib/integrations/wazuh/AgentJobs.svelte';
 	import DeviceAlertsList from '#lib/integrations/wazuh/DeviceAlertsList.svelte';
 	import DeviceStateList from '#lib/integrations/wazuh/DeviceStateList.svelte';
-	import { stillLinked } from '#lib/integrations/wazuh/device-state.ts';
+	import { earlierClientPolicy, stillLinked } from '#lib/integrations/wazuh/device-state.ts';
 	import type { DeviceAgents } from '#lib/api/wazuh.ts';
 	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import AgentStatus from '#lib/integrations/wazuh/AgentStatus.svelte';
@@ -62,6 +62,14 @@
 		if (opener?.isConnected) opener.focus();
 		else summary?.focus();
 	}
+	// The list of an earlier version's results says so in its title
+	function scaListLabel(agent: Agent, policyID: string, label?: string) {
+		const name =
+			agent.state?.sca?.policies.find((policy) => policy.id === policyID)?.name || label || policyID;
+		return agent.state && earlierClientPolicy(agent.state, policyID)
+			? t('wazuh_state.client_policy_earlier_label', { name })
+			: name;
+	}
 	const reviewHref = $derived(link(agentsHref('', { view: 'suggestions', device: id })));
 </script>
 
@@ -78,11 +86,7 @@
 	<DeviceStateList
 		{id}
 		target={list.target}
-		label={list.target.kind === 'sca'
-			? source.state?.sca?.policies.find(
-					(policy) => list?.target.kind === 'sca' && policy.id === list.target.policy
-				)?.name || list.label
-			: list.label}
+		label={list.target.kind === 'sca' ? scaListLabel(source, list.target.policy, list.label) : list.label}
 		connection={source.connection_id}
 		{connections}
 		{admin}
