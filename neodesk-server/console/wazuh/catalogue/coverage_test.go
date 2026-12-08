@@ -175,6 +175,9 @@ func TestNoRowForWhatIsGone(t *testing.T) {
 	labelled := labelledActions(t)
 	for _, r := range catalogue.Rows() {
 		switch {
+		case r.Device:
+			// the app writes these; TestDeviceRowsFollowTheApp holds them
+			// to its list
 		case r.Kind == catalogue.Event && src.eventTypes[r.Key] == nil:
 			t.Errorf("event type %s has a row but the code doesn't name it: delete the row; its offset %d stays in the ledger",
 				r.Key, r.Offset)

@@ -24,6 +24,7 @@ const (
 	CaseForeign  = "foreign"    // another integration's event: none of the pack's rules
 	CaseTag      = "syslog_tag" // a syslog program name other than neodesk, or with a pid
 	CaseNUL      = "nul"        // a value with a NUL in it, which Wazuh's decoder cuts there
+	CaseForged   = "forged"     // a device line that didn't come from the device audit file: its category's rule
 )
 
 // The ways a vector is sent: as the JSON line, and in an RFC 3164 frame.
@@ -55,6 +56,9 @@ type Vector struct {
 	// AnyDecoder: the decoder that takes the line is not checked, for a
 	// line no decoder of the pack is meant to take.
 	AnyDecoder bool `json:"any_decoder,omitempty"`
+	// Location is where the line comes from when sent as JSON, when not
+	// NeoDesk's own event file: the device audit file for a line of it.
+	Location string `json:"location,omitempty"`
 	// Event is the line to send, JSON without the newline.
 	Event string `json:"event"`
 }
@@ -239,7 +243,52 @@ func buildVectors(rules []rule) ([]Vector, error) {
 	}
 	out = append(out, expect(Vector{Name: fmt.Sprintf("%s %s with a NUL and more after it", audit.Kind, audit.Key), Case: CaseNUL,
 		Event: ev}, r))
-	return ownActors(out)
+
+	// A device line that didn't come from the device audit file reaches
+	// its category's rule and no device row: a local user can send one
+	// to syslog under the tag neodesk, or have an agent read it from
+	// another file.
+	for _, row := range rows {
+		if !row.Device || row.Parent == catalogue.NoParent {
+			continue
+		}
+		cat, err := at(categoryRule[row.Category])
+		if err != nil {
+			return nil, err
+		}
+		line := string(catalogue.Sample(row))
+		out = append(out,
+			expect(Vector{Name: fmt.Sprintf("%s %s in a syslog frame (logger -t neodesk)", row.Kind, row.Key), Case: CaseForged,
+				Modes: []string{ModeSyslog}, Event: line}, cat),
+			expect(Vector{Name: fmt.Sprintf("%s %s from another file", row.Kind, row.Key), Case: CaseForged,
+				Modes: []string{ModeJSON}, Location: "/var/log/otherapp/app.json", Event: line}, cat))
+		break
+	}
+	out, err = ownActors(out)
+	if err != nil {
+		return nil, err
+	}
+	// A line of the device audit file is read from the file only: as
+	// JSON, from the file's path
+	for i := range out {
+		if out[i].Location == "" && len(out[i].Modes) == 0 && deviceLine(out[i].Event) {
+			out[i].Location, out[i].Modes = catalogue.DeviceAuditPath, []string{ModeJSON}
+		}
+	}
+	return out, nil
+}
+
+// deviceLine reports whether an event line is one of the device audit
+// file: neodesk.event.origin is device.
+func deviceLine(event string) bool {
+	var e struct {
+		NeoDesk struct {
+			Event struct {
+				Origin string `json:"origin"`
+			} `json:"event"`
+		} `json:"neodesk"`
+	}
+	return json.Unmarshal([]byte(event), &e) == nil && e.NeoDesk.Event.Origin == "device"
 }
 
 // ownActors gives every vector an acting account and address of its own.

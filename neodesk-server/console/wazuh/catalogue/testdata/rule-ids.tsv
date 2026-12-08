@@ -610,3 +610,17 @@
 739	audit_action	wazuh_agent_remove_finished
 740	audit_action	wazuh_agent_manage_requested
 741	audit_action	wazuh_agent_manage_finished
+94	event	client.session.started
+95	event	client.session.ended
+96	event	client.session.refused
+97	event	client.file_transfer
+98	event	client.terminal.opened
+99	event	client.terminal.closed
+100	event	client.elevation
+101	event	client.unattended_changed
+102	event	client.server_changed
+103	event	client.audit_changed
+104	event	client.service.started
+105	event	client.service.stopped
+106	event	client.response.released
+107	event	client.audit.dropped

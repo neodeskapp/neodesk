@@ -111,10 +111,15 @@ func cleanAlert(doc AlertDoc, ownInstance string) (a cleanedAlert, ok bool) {
 	a.Data = boundData(doc.Data)
 	// The loop guard: an alert about an event NeoDesk sent. The rule
 	// group alone says so too (a site's rule may hang on ours without
-	// the field); the installation id says whose event it was
+	// the field); the installation id says whose event it was. A line of
+	// a device's own audit file (origin device) is about NeoDesk too, and
+	// never this installation's own event: the server never sends it, so
+	// it can't come back through the event target, and an installation
+	// id written into such a line on the device must not silence it
 	integration, _ := jsonText(doc.Integration)
+	origin, _ := jsonText(doc.Origin)
 	a.AboutNeoDesk = integration == "neodesk" || contains(a.Groups, "neodesk")
-	if instance, ok := jsonText(doc.Instance); ok && a.AboutNeoDesk && ownInstance != "" && instance == ownInstance {
+	if instance, ok := jsonText(doc.Instance); ok && a.AboutNeoDesk && ownInstance != "" && instance == ownInstance && origin != "device" {
 		a.OwnEvent = true
 	}
 	return a, true

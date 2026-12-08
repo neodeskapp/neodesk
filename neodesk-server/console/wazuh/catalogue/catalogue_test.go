@@ -218,10 +218,11 @@ var knownTags = map[string][]string{
 }
 
 // Tags that only fit one kind of event, and the rows that may carry them:
-// 10.2.6 marks the start and stop of an audit log, 10.2.1 needs access to
+// 10.2.6 marks the start and stop of an audit log (the server events log,
+// and the device audit file switched on or off), 10.2.1 needs access to
 // cardholder data, which no NeoDesk event shows.
 var narrowTags = map[string][]string{
-	"10.2.6": {"server_start", "server_stop"},
+	"10.2.6": {"server_start", "server_stop", "client.audit_changed"},
 	"10.2.1": {},
 }
 

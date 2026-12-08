@@ -248,6 +248,14 @@ type Row struct {
 	// connection_denied), "" when none does. The content pack writes one
 	// rule for the incident: the event type's.
 	CarriedBy string
+	// Device marks an event type the NeoDesk app writes to the device
+	// audit file (neodesk.event.origin device), not the server: its
+	// sample is the app's own (DeviceEvents).
+	Device bool
+	// Location, when set, is a PCRE2 pattern the event's location must
+	// match (Wazuh's <location>): a device row takes only lines the agent
+	// read from the device audit file (DeviceAuditLocation).
+	Location string
 }
 
 func (r Row) clone() Row {
@@ -308,8 +316,11 @@ func Vectors() []Vector {
 var all, byKey = build()
 
 func build() ([]Row, map[Kind]map[string]Row) {
-	rows := make([]Row, 0, len(eventRows)+len(auditRows))
+	rows := make([]Row, 0, len(eventRows)+len(deviceRows)+len(auditRows))
 	for _, d := range eventRows {
+		rows = append(rows, d.row(Event, nil))
+	}
+	for _, d := range deviceRows {
 		rows = append(rows, d.row(Event, nil))
 	}
 	idx := map[Kind]map[string]Row{Event: {}, AuditAction: {}}
@@ -341,6 +352,20 @@ type def struct {
 	target     bool // About
 	noUser     bool // Anonymous
 	carried    string
+	fromDevice bool     // Device
+	groups     []string // groups beyond neodesk and neodesk_<category>
+}
+
+// device marks an event type of the device audit file.
+func (d def) device() def {
+	d.fromDevice = true
+	return d
+}
+
+// alsoIn puts the row's rule into more Wazuh groups than its category's.
+func (d def) alsoIn(groups ...string) def {
+	d.groups = append(append([]string(nil), d.groups...), groups...)
+	return d
 }
 
 // about marks an action whose entries always name the account they are
@@ -387,7 +412,10 @@ func (d def) historic() def {
 func (d def) row(k Kind, types map[string]Row) Row {
 	r := Row{Offset: d.offset, Key: d.key, Kind: k, Category: d.category, Level: d.level,
 		Description: d.desc, MITRE: d.mitre, Compliance: d.tags, Historical: d.historical, About: d.target, Anonymous: d.noUser,
-		CarriedBy: d.carried}
+		CarriedBy: d.carried, Device: d.fromDevice}
+	if d.fromDevice {
+		r.Location = DeviceAuditLocation
+	}
 	switch {
 	case k == Event && d.key == auditEntry:
 		r.Type, r.Parent = d.key, RootOffset
@@ -407,7 +435,7 @@ func (d def) row(k Kind, types map[string]Row) Row {
 		}
 		r.Match = []Predicate{{Field: "neodesk.audit.action", Value: d.key}}
 	}
-	r.Groups = []string{"neodesk", "neodesk_" + string(d.category)}
+	r.Groups = append([]string{"neodesk", "neodesk_" + string(d.category)}, d.groups...)
 	switch {
 	case r.Type == "signin.succeeded":
 		r.Groups = append(r.Groups, "authentication_success")

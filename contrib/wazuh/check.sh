@@ -180,8 +180,9 @@ else
 fi
 
 # What runs in the manager before Wazuh starts: no vulnerability feed
-# (gigabytes nothing here reads), a syslog receiver and a file the
-# manager reads with log_format json, for deliver.py
+# (gigabytes nothing here reads), a syslog receiver and two files the
+# manager reads with log_format json (NeoDesk's own and the device audit
+# file), for deliver.py
 mkdir -p "$tmp/scripts"
 cat > "$tmp/scripts/10-neodesk-pack.sh" <<'EOF'
 #!/bin/bash
@@ -189,8 +190,8 @@ set -e
 sed -i '/<vulnerability-detection>/,/<\/vulnerability-detection>/ s|<enabled>yes</enabled>|<enabled>no</enabled>|' /var/ossec/etc/ossec.conf
 # Four logtest sessions side by side: the sequences take a session each
 sed -i '/<rule_test>/,/<\/rule_test>/ s|<threads>1</threads>|<threads>4</threads>|' /var/ossec/etc/ossec.conf
-mkdir -p /var/lib/neodesk
-touch /var/lib/neodesk/neodesk.json
+mkdir -p /var/lib/neodesk /var/lib/neodesk-audit
+touch /var/lib/neodesk/neodesk.json /var/lib/neodesk-audit/device-audit.json
 cat >> /var/ossec/etc/ossec.conf <<'XML'
 <ossec_config>
   <remote>
@@ -202,6 +203,10 @@ cat >> /var/ossec/etc/ossec.conf <<'XML'
   <localfile>
     <log_format>json</log_format>
     <location>/var/lib/neodesk/neodesk.json</location>
+  </localfile>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/lib/neodesk-audit/device-audit.json</location>
   </localfile>
 </ossec_config>
 XML

@@ -161,6 +161,8 @@ def main():
     p.add_argument("--base", type=int, default=117000)
     p.add_argument("--file", required=True, help="the file the manager reads with log_format json")
     p.add_argument("--syslog", required=True, help="host:port of the manager's TCP syslog receiver")
+    p.add_argument("--device-file", default="/var/lib/neodesk-audit/device-audit.json",
+                   help="the device audit file the manager reads with log_format json, for the vectors that name it")
     p.add_argument("--timeout", type=float, default=120)
     p.add_argument("--max-failures", type=int, default=40, help="print at most this many failures")
     args = p.parse_args()
@@ -183,15 +185,25 @@ def main():
 
     start = os.path.getsize(ALERTS) if os.path.exists(ALERTS) else 0
     began = time.monotonic()
-    with open(args.file, "a", encoding="utf-8") as f:
-        for v in vectors:
-            f.write(v["event"] + "\n")
+    # A line of the device audit file comes only from that file
+    def file_of(v):
+        return args.device_file if v.get("location") else args.file
+
+    def ways(v):
+        modes = v.get("modes") or ["json", "syslog"]
+        return [w for w, m in (("file", "json"), ("syslog", "syslog")) if m in modes]
+    for path in sorted({file_of(v) for v in vectors}):
+        with open(path, "a", encoding="utf-8") as f:
+            for v in vectors:
+                if file_of(v) == path and "file" in ways(v):
+                    f.write(v["event"] + "\n")
     host, port = args.syslog.rsplit(":", 1)
     with socket.create_connection((host, int(port)), timeout=30) as s:
         for v in vectors:
-            s.sendall((FRAME + v["event"] + "\n").encode())
+            if "syslog" in ways(v):
+                s.sendall((FRAME + v["event"] + "\n").encode())
 
-    want = {(way, i) for i in by_id for way in ("file", "syslog")}
+    want = {(way, i) for i, v in by_id.items() for way in ways(v)}
     got = {}
     pos = start
     rest = b""
@@ -212,7 +224,7 @@ def main():
             event_id = a.get("data", {}).get("neodesk", {}).get("event", {}).get("id")
             if event_id not in by_id:
                 continue
-            way = "file" if a.get("location") == args.file else "syslog"
+            way = "file" if a.get("location") in (args.file, args.device_file) else "syslog"
             got.setdefault((way, event_id), []).append(a)
 
     failed = 0

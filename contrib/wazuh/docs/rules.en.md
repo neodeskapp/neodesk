@@ -57,6 +57,20 @@
 | 117091 | 3 | `security.join_request_waiting` | – | `neodesk`, `neodesk_security` | `nist_800_53_CM.8`, `tsc_CC6.1` | – |
 | 117092 | 7 | `security.device_token_refused` | – | `neodesk`, `neodesk_security` | `pci_dss_10.2.4`, `hipaa_164.312.b`, `nist_800_53_SI.4`, `tsc_CC7.2` | – |
 | 117093 | 3 | `integration.heartbeat` | – | `neodesk`, `neodesk_integration` | – | – |
+| 117094 | 3 | `client.session.started` | – | `neodesk`, `neodesk_session` | `gdpr_IV_32.2`, `hipaa_164.312.b`, `nist_800_53_AC.17`, `tsc_CC6.1` | – |
+| 117095 | 3 | `client.session.ended` | – | `neodesk`, `neodesk_session` | `gdpr_IV_32.2`, `hipaa_164.312.b`, `nist_800_53_AC.17`, `tsc_CC6.1` | – |
+| 117096 | 5 | `client.session.refused` | – | `neodesk`, `neodesk_session` | `pci_dss_10.2.4`, `hipaa_164.312.b`, `nist_800_53_SI.4`, `tsc_CC7.2` | – |
+| 117097 | 3 | `client.file_transfer` | – | `neodesk`, `neodesk_session` | `gdpr_IV_32.2`, `hipaa_164.312.b`, `tsc_CC6.1` | – |
+| 117098 | 3 | `client.terminal.opened` | – | `neodesk`, `neodesk_session` | `gdpr_IV_32.2`, `hipaa_164.312.b`, `nist_800_53_AC.17`, `tsc_CC6.1` | – |
+| 117099 | 3 | `client.terminal.closed` | – | `neodesk`, `neodesk_session` | `gdpr_IV_32.2`, `hipaa_164.312.b`, `nist_800_53_AC.17`, `tsc_CC6.1` | – |
+| 117100 | 5 | `client.elevation` | – | `neodesk`, `neodesk_session` | `pci_dss_10.2.5`, `hipaa_164.312.a.1`, `nist_800_53_AC.2`, `nist_800_53_AC.6`, `tsc_CC6.3` | – |
+| 117101 | 7 | `client.unattended_changed` | – | `neodesk`, `neodesk_device` | `pci_dss_10.2.5`, `hipaa_164.312.d`, `nist_800_53_IA.5`, `tsc_CC6.1` | – |
+| 117102 | 7 | `client.server_changed` | – | `neodesk`, `neodesk_device` | `hipaa_164.312.a.1`, `nist_800_53_AC.3`, `tsc_CC6.1` | – |
+| 117103 | 7 | `client.audit_changed` | – | `neodesk`, `neodesk_device` | `pci_dss_10.2.6`, `hipaa_164.312.b`, `tsc_CC7.2` | – |
+| 117104 | 3 | `client.service.started` | – | `neodesk`, `neodesk_device` | `hipaa_164.312.b`, `nist_800_53_AU.2` | – |
+| 117105 | 3 | `client.service.stopped` | – | `neodesk`, `neodesk_device` | `hipaa_164.312.b`, `nist_800_53_AU.2` | – |
+| 117106 | 8 | `client.response.released` | – | `neodesk`, `neodesk_device`, `neodesk_response` | `hipaa_164.312.a.1`, `nist_800_53_AC.3`, `tsc_CC6.1` | `T1562` |
+| 117107 | 5 | `client.audit.dropped` | – | `neodesk`, `neodesk_device` | `pci_dss_10.2.3`, `hipaa_164.312.b`, `nist_800_53_AU.9`, `tsc_CC7.2` | – |
 | 117200 | 7 | `audit.entry` | `2fa_disable` | `neodesk`, `neodesk_signin`, `neodesk_audit_chain` | `pci_dss_10.2.5`, `hipaa_164.312.d`, `nist_800_53_IA.5`, `tsc_CC6.1` | – |
 | 117201 | 3 | `audit.entry` | `2fa_enable` | `neodesk`, `neodesk_signin`, `neodesk_audit_chain` | `pci_dss_10.2.5`, `hipaa_164.312.d`, `nist_800_53_IA.5`, `tsc_CC6.1` | – |
 | 117202 | 3 | `audit.entry` | `User_logged_in` | `neodesk`, `neodesk_signin`, `neodesk_audit_chain` | `pci_dss_10.2.5`, `gdpr_IV_32.2`, `hipaa_164.312.b`, `hipaa_164.312.d`, `nist_800_53_AU.2`, `tsc_CC6.1` | – |

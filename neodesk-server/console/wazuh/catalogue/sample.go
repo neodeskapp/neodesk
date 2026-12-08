@@ -25,9 +25,19 @@ const serverEventsType = "server_events"
 // the field table's form, filled with made-up values: an event type as
 // the event queue builds it, an action of the audit log as the audit
 // feed sends it (with its place in the hash chain), an action of the
-// server events with its action and details only. The content pack's
+// server events with its action and details only; an event of the device
+// audit file as the app's own sample line. The content pack's
 // tests send it to Wazuh and expect the row's rule.
 func Sample(r Row) []byte {
+	if r.Device {
+		// The app's own line, with an event id of the row's own: the
+		// app's samples share one id, and the content job finds each
+		// alert by its event's id
+		if b := deviceSample(r.Key); b != nil {
+			return with(b, map[string]any{"neodesk.event.id": fmt.Sprintf("0193a5b0-7e1c-7000-8000-%012d", r.Offset)})
+		}
+		panic("catalogue: no sample line in device-events.json for " + r.Key)
+	}
 	action := strings.ReplaceAll(r.Key, ".", "_")
 	if r.Kind == AuditAction {
 		action = r.Key

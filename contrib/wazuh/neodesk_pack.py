@@ -1090,10 +1090,12 @@ def check_answer(v, out, base, decoder, site):
     return "want %s; Wazuh answered %s" % (expected(v, base, decoder), describe(rule, got_decoder)), None
 
 
-def send(session, event, mode, program=None):
-    """One event through a logtest session; (answer, decoder expected)."""
+def send(session, event, mode, program=None, location=None):
+    """One event through a logtest session; (answer, decoder expected).
+    location is the file a JSON line comes from when not NeoDesk's own
+    (a vector's location: the device audit file for a line of it)."""
     if mode == "json":
-        return session.process(event, "json", "/var/lib/neodesk/wazuh/neodesk.json"), "json"
+        return session.process(event, "json", location or "/var/lib/neodesk/wazuh/neodesk.json"), "json"
     line = SYSLOG_HEADER + (program or "neodesk") + ": " + event
     return session.process(line, "syslog", "198.51.100.10"), "neodesk"
 
@@ -1118,7 +1120,7 @@ def run_logtest(wazuh, vectors_data, base, modes, quiet, max_failures):
                 if v.get("modes") and m not in v["modes"]:
                     continue
                 total += 1
-                out, decoder = send(session, v["event"], m, v.get("program"))
+                out, decoder = send(session, v["event"], m, v.get("program"), v.get("location"))
                 problem, override = check_answer(v, out, base, decoder, site)
                 if override:
                     overrides.append((m, v["name"], override, base + v["offset"]))

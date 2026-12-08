@@ -23,6 +23,9 @@ type rule struct {
 	compliance catalogue.Compliance
 	mitre      []string
 
+	// location is a PCRE2 pattern the event's location must match
+	location string
+
 	// The correlation rules' parts (catalogue.CorrelationRow): a rule of
 	// the correlation file hangs on parents, not parent.
 	correlation bool
@@ -89,7 +92,7 @@ func catalogueRules() []rule {
 		if r.Parent == catalogue.NoParent {
 			continue
 		}
-		out = append(out, rule{offset: r.Offset, parent: r.Parent, level: r.Level, match: r.Match,
+		out = append(out, rule{offset: r.Offset, parent: r.Parent, level: r.Level, match: r.Match, location: r.Location,
 			description: "NeoDesk: " + r.Description, groups: r.Groups, compliance: r.Compliance, mitre: r.MITRE})
 	}
 	return out
@@ -181,6 +184,9 @@ func checkRules(rules []rule) error {
 					return fmt.Errorf("%s: value %q of %s is not ASCII", where, p.Value, p.Field)
 				}
 			}
+		}
+		if strings.ContainsAny(r.location, "<>&") {
+			return fmt.Errorf("%s: location pattern %q", where, r.location)
 		}
 		if len(r.groups) == 0 || r.groups[0] != "neodesk" {
 			return fmt.Errorf("%s: groups %v don't start with neodesk", where, r.groups)
@@ -355,6 +361,9 @@ func rulesXML(all []rule, base int, correlation bool) []byte {
 		fmt.Fprintf(&b, "  <rule id=\"%d\" level=\"%d\">\n", base+r.offset, r.level)
 		if r.parent != catalogue.NoParent {
 			fmt.Fprintf(&b, "    <if_sid>%d</if_sid>\n", base+r.parent)
+		}
+		if r.location != "" {
+			fmt.Fprintf(&b, "    <location type=\"pcre2\">%s</location>\n", r.location)
 		}
 		for _, p := range r.match {
 			negate := ""
