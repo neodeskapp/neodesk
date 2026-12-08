@@ -109,9 +109,10 @@ type Service struct {
 	raiser AlertRaiser
 	// packages are the agent packages read of each version
 	// (agent_packages.go); fetchPackageFile replaces the download of
-	// Wazuh's files in tests.
+	// Wazuh's files in tests, packageSize the read of a package's size.
 	packages         packageCache
 	fetchPackageFile func(ctx context.Context, url string, max int64) ([]byte, error)
+	packageSize      func(ctx context.Context, url string) (int64, error)
 	// fleet queues the wazuh_agent tasks (SetAgentFleet); nil: none
 	fleet AgentFleet
 	// syncAfterAnswer replaces the sync a device's answer starts, and

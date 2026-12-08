@@ -37,6 +37,16 @@ import (
 // A package whose hash the server could not read is not named, and the
 // device can't install that version.
 //
+// What Wazuh's checksum files look like (read on 2026-12-08 for 4.14.11
+// and 4.10.5): one line, the SHA-512 in hex, two spaces and the name the
+// file was hashed under, which is the package's own name for the deb and
+// rpm packages and for the 4.14.11 pkg, "dist/<name>" for the 4.14.11
+// MSI, "/tmp/<name>" for the 4.10.5 MSI and a build machine's path for
+// the 4.10.5 pkg. So the last part of that path must be the package's
+// name (checksumOf). The checksum files carry no size: the size of a
+// package hashed there comes from Wazuh's answer to a HEAD request for
+// the package itself (packageSizeOf), and stays out when that fails.
+//
 // A server without a way to packages.wazuh.com names its packages by
 // hand in <data dir>/wazuh/agent-packages.json, a list of
 // {"os", "arch", "format", "version", "url", "sha512", "size"}: the
@@ -234,7 +244,9 @@ func (s *Service) readPackages(ctx context.Context, v Version) []AgentPackage {
 			}
 		}
 		if hash == "" {
-			hash = s.readChecksum(ctx, v, f.file)
+			if hash = s.readChecksum(ctx, v, f.file); hash != "" {
+				size = s.packageSizeOf(ctx, f.URL)
+			}
 		}
 		if hash == "" {
 			continue
@@ -320,6 +332,43 @@ func (s *Service) fetch(ctx context.Context, rawURL string, max int64) ([]byte, 
 	return body, nil
 }
 
+// packageSizeOf is the size Wazuh answers for a package's HEAD request,
+// over https to packagesHost on every hop; 0 when it can't be read. The
+// size only bounds the device's download: the hash is the check.
+func (s *Service) packageSizeOf(ctx context.Context, rawURL string) int64 {
+	if s.packageSize != nil || s.fetchPackageFile != nil {
+		if s.packageSize == nil {
+			return 0
+		}
+		n, err := s.packageSize(ctx, rawURL)
+		if err != nil || n <= 0 {
+			return 0
+		}
+		return n
+	}
+	if u, err := url.Parse(rawURL); err != nil || packagesHop(u) != nil {
+		return 0
+	}
+	if _, err := s.o.Guard().CheckURL(rawURL); err != nil {
+		return 0
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, rawURL, nil)
+	if err != nil {
+		return 0
+	}
+	client := s.o.Guard().HTTPClient(30 * time.Second)
+	client.CheckRedirect = pinRedirects(client.CheckRedirect)
+	res, err := client.Do(req)
+	if err != nil {
+		return 0
+	}
+	_ = res.Body.Close()
+	if res.StatusCode != http.StatusOK || res.Request.URL.Scheme != "https" || res.Request.URL.Hostname() != packagesHost || res.ContentLength <= 0 {
+		return 0
+	}
+	return res.ContentLength
+}
+
 // readChecksum reads "<sha512>  <file>" of Wazuh's checksum file.
 func (s *Service) readChecksum(ctx context.Context, v Version, file string) string {
 	body, err := s.fetch(ctx, packagesBase+"checksums/wazuh/"+v.String()+"/"+file+".sha512", maxChecksumFile)
@@ -329,10 +378,16 @@ func (s *Service) readChecksum(ctx context.Context, v Version, file string) stri
 	return checksumOf(body, file)
 }
 
-// checksumOf reads a checksum file of one line for file.
+// checksumOf reads a checksum file of one line for file: one hash and
+// one name, the name's last part (after a slash or a backslash) exactly
+// file. Wazuh writes the MSI's name with a path ("dist/…", "/tmp/…").
 func checksumOf(body []byte, file string) string {
 	fields := strings.Fields(string(body))
-	if len(fields) != 2 || strings.TrimPrefix(fields[1], "*") != file {
+	if len(fields) != 2 {
+		return ""
+	}
+	name := strings.TrimPrefix(fields[1], "*")
+	if name[strings.LastIndexAny(name, `/\`)+1:] != file {
 		return ""
 	}
 	hash := strings.ToLower(fields[0])
