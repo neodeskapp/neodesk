@@ -308,7 +308,7 @@
 					{/snippet}
 				</Field>
 			{/each}
-			{#if !indexerOpen}<p class="note">{t('api_errors.wazuh_indexer_server_only')}</p>{/if}
+			{#if !indexerOpen}<p class="note indexer-note">{t('api_errors.wazuh_indexer_server_only')}</p>{/if}
 			<Field label={t('wazuh.dashboard_address')} error={form.errors.dashboard_url}>
 				{#snippet children(field)}
 					<Input
@@ -428,5 +428,8 @@
 	}
 	.scope-note {
 		margin-block-start: var(--space-1);
+	}
+	.indexer-note {
+		margin-block: var(--space-2) var(--space-4);
 	}
 </style>
