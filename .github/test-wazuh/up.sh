@@ -10,6 +10,18 @@
 #                                 neodesk.device_id, and write <dir>/env
 #   up.sh stop <dir>              remove the containers, the network and <dir>
 #   up.sh logs <dir>              print the containers' logs
+#   up.sh device-agent <dir> <name> <version>
+#                                 install the agent package of <version> in
+#                                 a container <prefix>-device-<name> on the
+#                                 network, without starting or enrolling it
+#   up.sh device-agent-keys <dir> <name>
+#                                 write the client.keys line read from
+#                                 stdin into that agent, with enrolment
+#                                 off, as NeoDesk's job does, and start it
+#   up.sh device-agent-enrol <dir> <name>
+#                                 start that agent enrolling by itself
+#                                 through the manager's port 1515, as a
+#                                 hand install does
 #
 # Everything is throwaway: a root CA and the certificates of the manager,
 # the API and the indexer are made here with openssl, and the passwords of
@@ -67,6 +79,7 @@ logs() {
 stop() {
     local dir="$1"
     docker rm -f -v "$agent" "$dashboard" "$worker" "$manager" "$indexer" >/dev/null 2>&1 || true
+    docker ps -aq --filter "name=^$prefix-device-" | xargs -r docker rm -f -v >/dev/null 2>&1 || true
     docker network rm "$network" >/dev/null 2>&1 || true
     if [ -n "$dir" ] && [ -f "$dir/.wz-up" ]; then
         rm -rf "$dir"
@@ -499,6 +512,8 @@ EOF
         echo "WAZUH_API_ADMIN_PASSWORD=$api_password"
         echo "WAZUH_INDEXER_ADMIN_USER=admin"
         echo "WAZUH_INDEXER_ADMIN_PASSWORD=$indexer_password"
+        echo "WAZUH_PREFIX=$prefix"
+        echo "WAZUH_SUBNET=$subnet"
         if [[ -n "$with_dashboard" ]]; then
             echo "WAZUH_DASHBOARD_URL=https://$dashboard_ip:5601"
         fi
@@ -522,10 +537,55 @@ EOF
     echo "up.sh: Wazuh $version is up; settings in $dir/env"
 }
 
+# device_agent installs the agent package of a version in a container of
+# its own on the test network (an Ubuntu 22.04 like the CI runner), with
+# the manager's address, without starting it: the live tests enrol it
+# with NeoDesk's key (device_agent_keys) or by itself (device_agent_enrol).
+device_agent() {
+    local name="$prefix-device-$2" version="$3"
+    docker rm -f -v "$name" >/dev/null 2>&1 || true
+    docker run -d --init --name "$name" --hostname "$2" --network "$network" ubuntu:22.04 sleep infinity >/dev/null
+    docker exec -e DEBIAN_FRONTEND=noninteractive "$name" bash -c '
+        set -e
+        apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null
+        curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg
+        echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
+        apt-get update -qq
+        WAZUH_MANAGER='"$manager_ip"' apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null 2>&1'
+    echo "up.sh: agent $version installed in $name"
+}
+
+device_agent_keys() {
+    local name="$prefix-device-$2"
+    # The key comes on stdin and goes into the file only: never on a
+    # command line, never printed
+    docker exec -i "$name" bash -c 'umask 027; cat > /var/ossec/etc/client.keys && chown root:wazuh /var/ossec/etc/client.keys'
+    docker exec "$name" /var/ossec/bin/wazuh-control start >/dev/null 2>&1 || true
+    wait_for "agent $2 with NeoDesk's key" 300 device_connected "$name"
+}
+
+device_agent_enrol() {
+    local name="$prefix-device-$2"
+    docker exec "$name" /var/ossec/bin/wazuh-control start >/dev/null 2>&1 || true
+    wait_for "agent $2 enrolled by itself" 300 device_connected "$name"
+}
+
+device_connected() {
+    docker exec "$1" grep -q "status='connected'" /var/ossec/var/run/wazuh-agentd.state
+}
+
 case "$cmd" in
+    device-agent | device-agent-keys | device-agent-enrol)
+        # the network and prefix of the run that wrote <dir>/env
+        prefix="$(sed -n 's/^WAZUH_PREFIX=//p' "${2:?dir}/env")"
+        network="$prefix-net"
+        manager_ip="$(sed -n 's|^WAZUH_API_URL=https://\(.*\):55000$|\1|p' "$2/env")"
+        start=$SECONDS
+        "${cmd//-/_}" "$2" "${3:?name}" "${4:-}"
+        ;;
     start) start "${2:?version}" "${3:?dir}" "${@:4}" ;;
     stop) stop "${2:-}" ;;
     logs) logs ;;
     seed-state) start=$SECONDS; seed_state "${2:?dir}" ;;
-    *) echo "up.sh: start, stop, logs or seed-state" >&2; exit 2 ;;
+    *) echo "up.sh: start, stop, logs, seed-state, device-agent, device-agent-keys or device-agent-enrol" >&2; exit 2 ;;
 esac

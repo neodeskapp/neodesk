@@ -1,0 +1,13 @@
+{
+ "status": 400,
+ "body": {
+  "title": "Bad Request",
+  "detail": "Upgrading an agent to a version higher than the manager requires the force flag",
+  "dapi_errors": {
+   "node01": {
+    "error": "Upgrading an agent to a version higher than the manager requires the force flag"
+   }
+  },
+  "error": 1823
+ }
+}

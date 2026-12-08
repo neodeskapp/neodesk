@@ -2637,7 +2637,9 @@
     "action_wazuh_sca_read": "Wazuh: configuratiecontroles opnieuw gelezen",
     "action_wazuh_rollout_changed": "Wazuh: uitrol van de agent gewijzigd",
     "action_wazuh_rollout_resumed": "Wazuh: uitrol van de agent hervat",
-    "action_wazuh_rollout_stopped": "Wazuh: uitrol van de agent gestopt na mislukte installaties"
+    "action_wazuh_rollout_stopped": "Wazuh: uitrol van de agent gestopt na mislukte installaties",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: upgrade van de agent aangevraagd",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: upgrade van de agent beëindigd"
   },
   "generator": {
     "errors": {
@@ -11870,7 +11872,11 @@
     "neopbx_token_not_full": "Bellen via NeoPBX kan alleen in de webapp of met een API-token met volledige toegang.",
     "wazuh_rollout_not_stopped": "De uitrol is niet gestopt.",
     "wazuh_rollout_sync_off": "Een uitrol heeft de synchronisatie van agents van de verbinding nodig. Zet die eerst aan.",
-    "wazuh_rollout_group_missing": "Wazuh heeft geen agentgroep met de naam {group}."
+    "wazuh_rollout_group_missing": "Wazuh heeft geen agentgroep met de naam {group}.",
+    "wazuh_agent_not_managed_here": "Dit apparaat heeft via deze verbinding geen Wazuh-agent die NeoDesk beheert.",
+    "wazuh_agent_not_connected": "De Wazuh-agent is niet verbonden. Wazuh upgradet alleen verbonden agents.",
+    "wazuh_agent_up_to_date": "De Wazuh-agent heeft al de versie die de uitrol wil, of die van de manager.",
+    "wazuh_agent_upgrade_busy": "Wazuh is deze agent nog aan het upgraden."
   },
   "wazuh": {
     "title": "Wazuh",

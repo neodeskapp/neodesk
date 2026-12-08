@@ -3966,6 +3966,29 @@
    ]
   },
   {
+   "name": "devices wazuh-upgrade",
+   "summary": "Have Wazuh upgrade the agent NeoDesk manages on a device, to the rollout's version or the manager's.",
+   "route": "POST /api/devices/{id}/wazuh/agent/upgrade",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection",
+     "in": "body",
+     "type": "string",
+     "field": "connection_id",
+     "help": "the Wazuh connection of the agent (see wazuh list)",
+     "required": true
+    }
+   ],
+   "description": "Wazuh's upgrade module sends the agent its package; the agent must be connected and NeoDesk must manage it. devices wazuh shows the upgrade under agent_states.",
+   "permission": "device.security_view and org.manage_devices"
+  },
+  {
    "name": "devices wazuh-inventory",
    "summary": "Read a page of inventory from Wazuh.",
    "route": "GET /api/devices/{id}/wazuh/inventory/{kind}",

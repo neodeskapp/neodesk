@@ -2643,7 +2643,9 @@
     "action_wazuh_sca_read": "Wazuh: pemeriksaan konfigurasi dibaca ulang",
     "action_wazuh_rollout_changed": "Wazuh: peluncuran agen diubah",
     "action_wazuh_rollout_resumed": "Wazuh: peluncuran agen dilanjutkan",
-    "action_wazuh_rollout_stopped": "Wazuh: peluncuran agen berhenti setelah pemasangan gagal"
+    "action_wazuh_rollout_stopped": "Wazuh: peluncuran agen berhenti setelah pemasangan gagal",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: peningkatan versi agen diminta",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: peningkatan versi agen selesai"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11878,11 @@
     "neopbx_token_not_full": "Menelepon lewat NeoPBX memerlukan aplikasi web atau token API dengan akses penuh.",
     "wazuh_rollout_not_stopped": "Peluncuran tidak sedang berhenti.",
     "wazuh_rollout_sync_off": "Peluncuran memerlukan sinkronisasi agen pada koneksi. Aktifkan terlebih dahulu.",
-    "wazuh_rollout_group_missing": "Wazuh tidak memiliki grup agen bernama {group}."
+    "wazuh_rollout_group_missing": "Wazuh tidak memiliki grup agen bernama {group}.",
+    "wazuh_agent_not_managed_here": "Perangkat ini tidak memiliki agen Wazuh yang dikelola NeoDesk pada koneksi ini.",
+    "wazuh_agent_not_connected": "Agen Wazuh tidak terhubung. Wazuh hanya meningkatkan versi agen yang terhubung.",
+    "wazuh_agent_up_to_date": "Agen Wazuh sudah memiliki versi yang diinginkan peluncuran, atau versi manajer.",
+    "wazuh_agent_upgrade_busy": "Wazuh masih meningkatkan versi agen ini."
   },
   "wazuh": {
     "title": "Wazuh",

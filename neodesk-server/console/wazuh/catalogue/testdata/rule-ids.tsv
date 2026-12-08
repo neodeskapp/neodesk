@@ -604,3 +604,5 @@
 733	audit_action	wazuh_rollout_changed
 734	audit_action	wazuh_rollout_resumed
 735	audit_action	wazuh_rollout_stopped
+736	audit_action	wazuh_agent_upgrade_requested
+737	audit_action	wazuh_agent_upgrade_finished

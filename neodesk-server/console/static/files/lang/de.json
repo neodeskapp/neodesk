@@ -2637,7 +2637,9 @@
     "action_wazuh_sca_read": "Wazuh: Konfigurationsprüfungen erneut gelesen",
     "action_wazuh_rollout_changed": "Wazuh: Verteilung des Agenten geändert",
     "action_wazuh_rollout_resumed": "Wazuh: Verteilung des Agenten fortgesetzt",
-    "action_wazuh_rollout_stopped": "Wazuh: Verteilung des Agenten nach fehlgeschlagenen Installationen angehalten"
+    "action_wazuh_rollout_stopped": "Wazuh: Verteilung des Agenten nach fehlgeschlagenen Installationen angehalten",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: Aktualisierung des Agenten angefordert",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: Aktualisierung des Agenten beendet"
   },
   "generator": {
     "errors": {
@@ -11870,7 +11872,11 @@
     "neopbx_token_not_full": "Anrufe über NeoPBX gehen nur in der Web-App oder mit einem API-Token mit Vollzugriff.",
     "wazuh_rollout_not_stopped": "Die Verteilung ist nicht angehalten.",
     "wazuh_rollout_sync_off": "Eine Verteilung braucht den Abgleich der Agenten dieser Verbindung. Schalte ihn zuerst ein.",
-    "wazuh_rollout_group_missing": "Wazuh hat keine Agentengruppe namens {group}."
+    "wazuh_rollout_group_missing": "Wazuh hat keine Agentengruppe namens {group}.",
+    "wazuh_agent_not_managed_here": "Dieses Gerät hat über diese Verbindung keinen Wazuh-Agenten, den NeoDesk verwaltet.",
+    "wazuh_agent_not_connected": "Der Wazuh-Agent ist nicht verbunden. Wazuh aktualisiert nur verbundene Agenten.",
+    "wazuh_agent_up_to_date": "Der Wazuh-Agent hat schon die Version, die die Verteilung vorsieht, oder die des Managers.",
+    "wazuh_agent_upgrade_busy": "Wazuh aktualisiert diesen Agenten noch."
   },
   "wazuh": {
     "title": "Wazuh",

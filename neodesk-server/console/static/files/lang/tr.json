@@ -2643,7 +2643,9 @@
     "action_wazuh_sca_read": "Wazuh: yapılandırma kontrolleri yeniden okundu",
     "action_wazuh_rollout_changed": "Wazuh: ajan dağıtımı değiştirildi",
     "action_wazuh_rollout_resumed": "Wazuh: ajan dağıtımı sürdürüldü",
-    "action_wazuh_rollout_stopped": "Wazuh: başarısız kurulumlardan sonra ajan dağıtımı durdu"
+    "action_wazuh_rollout_stopped": "Wazuh: başarısız kurulumlardan sonra ajan dağıtımı durdu",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: ajan yükseltmesi istendi",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: ajan yükseltmesi sona erdi"
   },
   "generator": {
     "errors": {
@@ -11876,7 +11878,11 @@
     "neopbx_token_not_full": "NeoPBX üzerinden arama yapmak için web uygulaması veya tam erişimli bir API belirteci gerekir.",
     "wazuh_rollout_not_stopped": "Dağıtım durdurulmuş değil.",
     "wazuh_rollout_sync_off": "Dağıtım, bağlantının ajan eşitlemesini gerektirir. Önce onu açın.",
-    "wazuh_rollout_group_missing": "Wazuh'ta {group} adlı bir ajan grubu yok."
+    "wazuh_rollout_group_missing": "Wazuh'ta {group} adlı bir ajan grubu yok.",
+    "wazuh_agent_not_managed_here": "Bu cihazda, bu bağlantıda NeoDesk'in yönettiği bir Wazuh ajanı yok.",
+    "wazuh_agent_not_connected": "Wazuh ajanı bağlı değil. Wazuh yalnızca bağlı ajanları yükseltir.",
+    "wazuh_agent_up_to_date": "Wazuh ajanı, dağıtımın istediği sürüme ya da yöneticinin sürümüne zaten sahip.",
+    "wazuh_agent_upgrade_busy": "Wazuh bu ajanı hâlâ yükseltiyor."
   },
   "wazuh": {
     "title": "Wazuh",

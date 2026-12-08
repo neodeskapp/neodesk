@@ -1,0 +1,24 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [],
+   "total_affected_items": 0,
+   "total_failed_items": 1,
+   "failed_items": [
+    {
+     "error": {
+      "code": 1707,
+      "message": "Cannot send request, agent is not active",
+      "remediation": "Please, check non-active agents connection and try again. Visit https://documentation.wazuh.com/4.14/user-manual/registering/index.html and https://documentation.wazuh.com/4.14/user-manual/agents/agent-connection.html to obtain more information on registering and connecting agents"
+     },
+     "id": [
+      "002"
+     ]
+    }
+   ]
+  },
+  "message": "No upgrade task was returned",
+  "error": 1
+ }
+}

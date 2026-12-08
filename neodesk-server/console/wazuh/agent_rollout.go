@@ -376,6 +376,9 @@ type AgentJobView struct {
 	// Rollout is the device in the connection's rollout as its last run
 	// saw it; nil when the rollout is off or doesn't select the device
 	Rollout *DeviceRollout `json:"rollout"`
+	// Upgrade is the last upgrade of the linked agent through Wazuh's
+	// upgrade module; nil for none
+	Upgrade *UpgradeView `json:"upgrade"`
 }
 
 // DeviceRollout is a device's state in a rollout: Reason says why it is
@@ -1601,6 +1604,9 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 					v.State = AgentDisconnected
 				}
 			}
+		}
+		if v.Upgrade, err = deviceUpgrade(ctx, s.o.DB, c.ID, deviceID, v.AgentID); err != nil {
+			return nil, err
 		}
 		out = append(out, v)
 	}

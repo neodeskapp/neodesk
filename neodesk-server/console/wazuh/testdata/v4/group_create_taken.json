@@ -1,0 +1,14 @@
+{
+ "status": 400,
+ "body": {
+  "title": "Bad Request",
+  "detail": "The group already exists: neodesk-acme",
+  "remediation": "Please, use another group ID",
+  "dapi_errors": {
+   "node01": {
+    "error": "The group already exists: neodesk-acme"
+   }
+  },
+  "error": 1711
+ }
+}

@@ -59,6 +59,12 @@ type Client interface {
 	// CreateAgentGroup makes an agent group; one that exists already is
 	// no error.
 	CreateAgentGroup(ctx context.Context, group string) error
+	// UpgradeAgents has Wazuh upgrade agents to version through its own
+	// upgrade module: a task for each agent it took, the refusal of each
+	// it didn't (at most MaxUpgradeBatch agents).
+	UpgradeAgents(ctx context.Context, ids []string, version Version) ([]UpgradeTask, error)
+	// UpgradeResults reads the last upgrade task of each agent.
+	UpgradeResults(ctx context.Context, ids []string) ([]UpgradeResult, error)
 	// RemoveAgent deletes an agent in Wazuh, whatever its state and age.
 	RemoveAgent(ctx context.Context, id string) error
 
@@ -628,3 +634,36 @@ type Registration struct {
 
 // ErrAgentNameTaken is a registration under a name Wazuh has already.
 var ErrAgentNameTaken = errors.New("wazuh: an agent of that name exists")
+
+// MaxUpgradeBatch is how many agents one upgrade request names.
+const MaxUpgradeBatch = 100
+
+// UpgradeTask is Wazuh's answer to an upgrade for one agent: the task it
+// made, or Refused with Wazuh's error number when it made none.
+type UpgradeTask struct {
+	AgentID string
+	TaskID  int64
+	Refused int
+}
+
+// The states of an upgrade task, as NeoDesk names them.
+const (
+	UpgradeQueued   = "queued"
+	UpgradeRunning  = "running"
+	UpgradeUpdated  = "updated"
+	UpgradeFailed   = "failed"
+	UpgradeTimedOut = "timeout"
+	// UpgradeUnknown: the agent can't report the result (Wazuh's legacy
+	// upgrade); the next sync's version tells
+	UpgradeUnknown = "unknown"
+)
+
+// UpgradeResult is an agent's last upgrade task.
+type UpgradeResult struct {
+	AgentID string
+	TaskID  int64
+	// State is one of the Upgrade* states
+	State string
+	// Missing: Wazuh has no task for the agent (Wazuh's error number)
+	Missing int
+}

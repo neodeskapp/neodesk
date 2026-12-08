@@ -464,7 +464,7 @@ func forgetAgents(ctx context.Context, q store.Querier, connID string) error {
 // agents: called when the connection is deleted.
 func forgetConnectionRows(ctx context.Context, q store.Querier, connID string) {
 	for _, t := range []string{"wazuh_agents", "wazuh_link_suggestions", "wazuh_syncs", "wazuh_enrolments", "wazuh_agent_jobs",
-		"wazuh_registrations", "wazuh_removals", "wazuh_rollouts", "wazuh_rollout_devices"} {
+		"wazuh_registrations", "wazuh_removals", "wazuh_rollouts", "wazuh_rollout_devices", "wazuh_upgrades"} {
 		_, _ = q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID)
 	}
 	forgetAlerts(ctx, q, connID)

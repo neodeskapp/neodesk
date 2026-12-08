@@ -49,6 +49,9 @@ func TestLiveAgentInstall(t *testing.T) {
 		if c.Target == "/api/peers/990000012" {
 			return routetest.Reply{Status: 200, Body: `{"id":"990000012","hostname":"nd-install-02"}`}
 		}
+		if id, ok := strings.CutPrefix(c.Target, "/api/peers/"); ok && liveDevices[id] != "" {
+			return routetest.Reply{Status: 200, Body: `{"id":"` + id + `","hostname":"` + liveDevices[id] + `"}`}
+		}
 		return routetest.Reply{Status: 404, Body: `{"error":"not found"}`}
 	}
 	w := routetest.New(t, routetest.Options{DB: db, API: api})
@@ -295,4 +298,7 @@ func TestLiveAgentInstall(t *testing.T) {
 		t.Errorf("the agent is still there: %+v", listed.Data.Items)
 	}
 	agentID = ""
+
+	lv := &liveRollout{t: t, env: env, w: w, a: a, db: db, svc: svc, fleet: fleet, wz: wz, conn: made.ID, version: version}
+	t.Run("upgrade", lv.upgrade)
 }

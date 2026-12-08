@@ -2650,7 +2650,9 @@
     "action_wazuh_sca_read": "Wazuh: أُعيدت قراءة فحوص التهيئة",
     "action_wazuh_rollout_changed": "Wazuh: تم تغيير نشر الوكيل",
     "action_wazuh_rollout_resumed": "Wazuh: تم استئناف نشر الوكيل",
-    "action_wazuh_rollout_stopped": "Wazuh: توقف نشر الوكيل بعد فشل عمليات تثبيت"
+    "action_wazuh_rollout_stopped": "Wazuh: توقف نشر الوكيل بعد فشل عمليات تثبيت",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: طُلبت ترقية الوكيل",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: انتهت ترقية الوكيل"
   },
   "generator": {
     "errors": {
@@ -12090,7 +12092,11 @@
     "neopbx_token_not_full": "يتطلب الاتصال عبر NeoPBX تطبيق الويب أو رمز API بوصول كامل.",
     "wazuh_rollout_not_stopped": "النشر غير متوقف.",
     "wazuh_rollout_sync_off": "يحتاج النشر إلى مزامنة الوكلاء في الاتصال. شغّلها أولًا.",
-    "wazuh_rollout_group_missing": "لا توجد في Wazuh مجموعة وكلاء باسم {group}."
+    "wazuh_rollout_group_missing": "لا توجد في Wazuh مجموعة وكلاء باسم {group}.",
+    "wazuh_agent_not_managed_here": "لا يوجد على هذا الجهاز وكيل Wazuh تديره NeoDesk في هذا الاتصال.",
+    "wazuh_agent_not_connected": "وكيل Wazuh غير متصل. لا يرقّي Wazuh إلا الوكلاء المتصلين.",
+    "wazuh_agent_up_to_date": "وكيل Wazuh لديه بالفعل الإصدار الذي يريده النشر، أو إصدار المدير.",
+    "wazuh_agent_upgrade_busy": "ما زال Wazuh يرقّي هذا الوكيل."
   },
   "wazuh": {
     "title": "Wazuh",

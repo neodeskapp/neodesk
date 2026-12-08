@@ -2637,7 +2637,9 @@
     "action_wazuh_sca_read": "Wazuh: comprobaciones de configuración leídas de nuevo",
     "action_wazuh_rollout_changed": "Wazuh: despliegue del agente cambiado",
     "action_wazuh_rollout_resumed": "Wazuh: despliegue del agente reanudado",
-    "action_wazuh_rollout_stopped": "Wazuh: despliegue del agente detenido tras instalaciones fallidas"
+    "action_wazuh_rollout_stopped": "Wazuh: despliegue del agente detenido tras instalaciones fallidas",
+    "action_wazuh_agent_upgrade_requested": "Wazuh: actualización del agente solicitada",
+    "action_wazuh_agent_upgrade_finished": "Wazuh: actualización del agente terminada"
   },
   "generator": {
     "errors": {
@@ -11870,7 +11872,11 @@
     "neopbx_token_not_full": "Llamar a través de NeoPBX requiere la aplicación web o un token de API con acceso completo.",
     "wazuh_rollout_not_stopped": "El despliegue no está detenido.",
     "wazuh_rollout_sync_off": "Un despliegue necesita la sincronización de agentes de la conexión. Actívala primero.",
-    "wazuh_rollout_group_missing": "Wazuh no tiene ningún grupo de agentes llamado {group}."
+    "wazuh_rollout_group_missing": "Wazuh no tiene ningún grupo de agentes llamado {group}.",
+    "wazuh_agent_not_managed_here": "Este dispositivo no tiene ningún agente de Wazuh que NeoDesk administre en esta conexión.",
+    "wazuh_agent_not_connected": "El agente de Wazuh no está conectado. Wazuh solo actualiza agentes conectados.",
+    "wazuh_agent_up_to_date": "El agente de Wazuh ya tiene la versión que pide el despliegue, o la del gestor.",
+    "wazuh_agent_upgrade_busy": "Wazuh todavía está actualizando este agente."
   },
   "wazuh": {
     "title": "Wazuh",
