@@ -12,7 +12,7 @@ v4	IndexerHealth	answers	GET /_cluster/health 200: 1 node
 v4	FindEvent	answers	POST /wazuh-alerts-*/_search 200
 v4	ReadIndex alerts	answers	GET /wazuh-alerts-*,wazuh-alerts-4.x-neodesk-access-check/_search 200: readable true, indices false
 v4	ReadIndex vulnerabilities	answers	GET /wazuh-states-vulnerabilities-*,wazuh-states-vulnerabilities-neodesk-access-check/_search 200: readable true, indices false
-v4	ReadIndex inventory	answers	GET /wazuh-states-inventory-*,wazuh-states-inventory-neodesk-access-check/_search 200: readable true, indices true
+v4	ReadIndex inventory	answers	GET /wazuh-states-inventory-*,wazuh-states-inventory-neodesk-access-check/_search 200: readable true
 v4	Alerts	answers	POST /wazuh-alerts-*/_search 200
 v4	VulnerabilitySummary	differs	POST /wazuh-states-vulnerabilities-*/_search 200: no matching state index exists in Wazuh
 v4	SCASummary	gone	GET /sca/001 404 (Not Found)

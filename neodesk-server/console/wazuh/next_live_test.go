@@ -100,9 +100,11 @@ var nextCalls = []nextCall{
 		_, err := cl.FindEvent(ctx, "", now.Add(-time.Hour), now)
 		return "", err
 	}},
-	{"ReadIndex alerts", func(ctx context.Context, cl Client, _ nextTarget) (string, error) { return readIndex(ctx, cl, 0) }},
-	{"ReadIndex vulnerabilities", func(ctx context.Context, cl Client, _ nextTarget) (string, error) { return readIndex(ctx, cl, 1) }},
-	{"ReadIndex inventory", func(ctx context.Context, cl Client, _ nextTarget) (string, error) { return readIndex(ctx, cl, 2) }},
+	{"ReadIndex alerts", func(ctx context.Context, cl Client, _ nextTarget) (string, error) { return readIndex(ctx, cl, 0, true) }},
+	{"ReadIndex vulnerabilities", func(ctx context.Context, cl Client, _ nextTarget) (string, error) { return readIndex(ctx, cl, 1, true) }},
+	{"ReadIndex inventory", func(ctx context.Context, cl Client, _ nextTarget) (string, error) {
+		return readIndex(ctx, cl, 2, false)
+	}},
 	{"Alerts", func(ctx context.Context, cl Client, n nextTarget) (string, error) {
 		now := time.Now()
 		_, err := cl.Alerts(ctx, AlertQuery{From: now.Add(-24 * time.Hour), To: now, Manager: n.manager, Size: 10, MinLevel: 3})
@@ -158,8 +160,15 @@ var nextWrites = []string{
 	"Supported", "Untested", "Capabilities", "Roles", "PatternAvailable", "ManagerAgent", "DeviceStateAvailable", "CanReload",
 }
 
-func readIndex(ctx context.Context, cl Client, i int) (string, error) {
+// readIndex notes whether the pattern is readable and, with indices,
+// whether an index matches it. 5.0's indexer makes its inventory indices
+// while its setup plugin starts (.wazuh-setup-status), which the fixture
+// doesn't wait for: whether they exist yet depends on timing.
+func readIndex(ctx context.Context, cl Client, i int, indices bool) (string, error) {
 	acc, err := cl.ReadIndex(ctx, v4IndexPatterns[i])
+	if !indices {
+		return fmt.Sprintf("readable %v", acc.Readable), err
+	}
 	return fmt.Sprintf("readable %v, indices %v", acc.Readable, acc.Indices), err
 }
 
