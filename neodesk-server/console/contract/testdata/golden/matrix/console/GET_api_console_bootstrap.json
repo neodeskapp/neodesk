@@ -436,7 +436,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "63468c48cfa790fe4acc8b99e34f4f6b47605c84e270cc5dbb6a76dfb9d7d4b1ba06337fc4b37ec759f98274b6a688c32b551b76baf6c943bdd2938c7427b0c8",
+     "csrfToken": "4c74d013eee3ee05f203b389d582105dd6f6b1e0a270544a756febe9b4ded11116857e57f6e5164ef16d0ced7d07bedd9fb6ab0ebe983262cba8d00b6c1615ad",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -705,7 +705,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=74c90e06f27a4d08"
+      "stringsUrl": "/api/console/strings/en?v=5f49fdd74df9de72"
      },
      "nav": [
       {
@@ -1262,7 +1262,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "0a2f8ddbebf8694425f38aa396ce5c92e246d813deda0841f4cc0e5e50e030594e4055a5d6e9b3868b53abf8da07bba808b2aee9cb4e2fa0a3185e2da933e9f3",
+     "csrfToken": "0d2cd47d45f8cdae3f97279fbe58d5e295e5125af372088d67636533e0ceb43ecf8b3b44047d8a3bc8488832b39f329038398d18cf5193510a617e91fbb1de80",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -1531,7 +1531,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=74c90e06f27a4d08"
+      "stringsUrl": "/api/console/strings/en?v=5f49fdd74df9de72"
      },
      "nav": [
       {
@@ -2187,7 +2187,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "1de5d65e048db7ffb5e1ab7fab69bcd44059bb27eb679106df4612a6c5c2b4bf9e4eebbec9f1f95aaf0b0264974646e30216d87d783c9086585146889516abc0",
+     "csrfToken": "3a79cf4b5b4b2ec556560bd952023fc35794f57f8e88e26773360067fe4aa91a5612e0eab2840c95f81da20c3de46e900b4ed5e45191445bb8bcc267261fd1b5",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -2456,7 +2456,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=74c90e06f27a4d08"
+      "stringsUrl": "/api/console/strings/en?v=5f49fdd74df9de72"
      },
      "nav": [
       {
@@ -3073,7 +3073,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "a601e43e34bca19d993b5ae3c392b8d51f02db5c5545ec73f256490564c82683ef585c4c460576e500df59ebcd5a602edb1c6a15fa958c660abb316eba5beefb",
+     "csrfToken": "b5a50e9adb5f7182ce3e7f07a263750b9c200e61f772e624fd81ceb5b2e2f574e7b360235827e32a558fc32783aa5220f98ab13c43c986d4aa8ca4f42204166a",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -3342,7 +3342,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=74c90e06f27a4d08"
+      "stringsUrl": "/api/console/strings/en?v=5f49fdd74df9de72"
      },
      "nav": [
       {
@@ -4343,7 +4343,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "7b9a30f4a2187cab82107ac0d0d3598d6c178cb0e5c9eafc2c90091df31919b88f3983831a638c3c864e87a2ea5de37196ed7797a2ee60f60c0ac5a304b05372",
+     "csrfToken": "2e828d01b08ca58cb56c793bf747e49a8b7d71b4e8ccf3163be72c17041c7d481742176b11aea9ecabfa365f83b4026c9e6824c7e52d29138945421ca4ef110e",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -4612,7 +4612,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=74c90e06f27a4d08"
+      "stringsUrl": "/api/console/strings/en?v=5f49fdd74df9de72"
      },
      "nav": [
       {
@@ -5609,7 +5609,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "f8a8b2914a46e8d14655e30ab6d68130d0c4331e4b87871f913cf838725428fe130c8a43f689ba95c984df662172bb90812251a971a5c9dac6cdab6032c9fc83",
+     "csrfToken": "5904b8e034bdb9c7917747022e0bfe8654c7980338361d4f31da481098c0575c87b100ba2aacf8edad8abdd1374e04ee141945ac963bf2a80e61b7d58d6ab941",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -5878,7 +5878,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=74c90e06f27a4d08"
+      "stringsUrl": "/api/console/strings/en?v=5f49fdd74df9de72"
      },
      "nav": [
       {
@@ -7107,7 +7107,7 @@
       "showPoweredBy": true,
       "themeMode": "system"
      },
-     "csrfToken": "b3c0f773a3e6e2f0b9b4b9ac66f2d6e996d05ccfd0c206adeb62a13bbfba512e7d8b442238b588331f5bad2191d0c496193fa3d2a473833c0d953a37aa3ded8f",
+     "csrfToken": "f58c38a75e741033e0cfc3117db76223bd138df941a39256ddbbb56222b9be9d0945c9b3fe9138025b825dba4a7c6e8c141ef2a6bdc57e7755d7d4e0974ba5e7",
      "emergencyMode": false,
      "formats_locales": [
       "en-GB",
@@ -7376,7 +7376,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=74c90e06f27a4d08"
+      "stringsUrl": "/api/console/strings/en?v=5f49fdd74df9de72"
      },
      "nav": [
       {
