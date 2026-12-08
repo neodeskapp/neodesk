@@ -460,7 +460,7 @@ var correlationRows = []CorrelationRow{
 		},
 		After:   NoParent,
 		Catches: "A NeoDesk or RustDesk-family client that reached the device through an ID server of someone else: the device's own audit file names the ID server that brought the session, and it isn't one of the hosts in neodesk-servers. The device decoder takes the host without its port.",
-		Misses:  "Nothing while neodesk-servers lacks the line neodesk:maintained: an empty list would make every session unknown, so the rule stays quiet until someone keeps the list. Direct sessions to the device's own port name no server (rule 117094 shows them). Lines that arrive in a syslog frame instead of from the file have no decoded host.",
+		Misses:  "Nothing while neodesk-servers lacks the line neodesk:maintained: an empty list would make every session unknown, so the rule stays quiet until someone keeps the list. Direct sessions to the device's own port name no server: rules 916 and 917 show them. A line from syslog or another file than the device audit file raises no device rule, so none of these.",
 	},
 	{
 		Offset: 909, Key: "session.unknown_relay", Category: Session, Level: 12, Endpoint: true, Groups: []string{SessionLetInGroup},

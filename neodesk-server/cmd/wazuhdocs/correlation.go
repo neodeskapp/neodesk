@@ -48,8 +48,8 @@ var correlationNotes = map[string]correlationNote{
 	"session.unknown_id_server": {
 		wording{"A session the device let in that came through an ID server whose host is not in `neodesk-servers`. The host comes from the device audit file, without its port.",
 			"Eine Sitzung, die das Gerät zugelassen hat und die über einen ID-Server kam, dessen Host nicht in `neodesk-servers` steht. Der Host stammt aus der Audit-Datei des Geräts, ohne Port."},
-		wording{"Nothing until the list holds the line `neodesk:maintained`. Direct sessions to the device's own port and lines that arrive in a syslog frame.",
-			"Nichts, solange die Liste die Zeile `neodesk:maintained` nicht enthält. Direkte Sitzungen an den Port des Geräts und Zeilen, die in einem Syslog-Rahmen ankommen."},
+		wording{"Nothing until the list holds the line `neodesk:maintained`. Direct sessions to the device's own port, which raise 117916 and 117917.",
+			"Nichts, solange die Liste die Zeile `neodesk:maintained` nicht enthält. Direkte Sitzungen an den Port des Geräts, die 117916 und 117917 auslösen."},
 	},
 	"session.unknown_relay": {
 		wording{"A relayed session the device let in whose relay is not in `neodesk-servers`, also when the ID server is listed.",
