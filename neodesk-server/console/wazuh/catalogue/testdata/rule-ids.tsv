@@ -624,3 +624,11 @@
 105	event	client.service.stopped
 106	event	client.response.released
 107	event	client.audit.dropped
+908	correlation	session.unknown_id_server
+909	correlation	session.unknown_relay
+910	correlation	device.admin_after_session
+911	correlation	device.sudo_after_session
+912	correlation	device.log_cleared_after_session
+913	correlation	device.protection_off_after_session
+914	correlation	device.firewall_off_after_session
+915	correlation	device.gpasswd_after_session
