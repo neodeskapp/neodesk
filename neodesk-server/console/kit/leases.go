@@ -65,6 +65,9 @@ const (
 	// LeaseWazuhSync: reading Wazuh's agents into NeoDesk and linking
 	// them to devices (wazuh.Service.RunAgentSync); later the alerts
 	LeaseWazuhSync = "wazuh-sync"
+	// LeaseWazuhRollout: the agent rollouts' runs, which queue agent jobs
+	// (wazuh.Service.RunRollouts)
+	LeaseWazuhRollout = "wazuh-rollout"
 	// LeaseCompanionImport: the automatic import of new Companion releases
 	// and the rebuild of embedded profiles it starts (companionupdates)
 	LeaseCompanionImport = "companion-import"

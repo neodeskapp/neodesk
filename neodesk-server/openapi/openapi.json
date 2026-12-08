@@ -9644,6 +9644,10 @@
             "wazuh_agent_presets": {
              "type": "boolean",
              "description": "True when the account can use the Wazuh agent list presets."
+            },
+            "wazuh_rollout": {
+             "type": "boolean",
+             "description": "Some device carries wazuh_rollout_state: the list can be filtered by it"
             }
            },
            "required": [
@@ -23390,6 +23394,582 @@
     ],
     "x-permission": "server.config",
     "x-command": "neodesk wazuh coverage"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/rollout": {
+   "get": {
+    "operationId": "wazuhRollout",
+    "summary": "Show a connection's agent rollout",
+    "description": "The settings, the state, the stop and the devices counted by state as the last run saw them. A connection whose rollout nobody changed answers the default: off, every device the connection serves, the manager's version.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhRollout"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The connection's organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh rollout"
+   },
+   "patch": {
+    "operationId": "wazuhUpdateRollout",
+    "summary": "Change a connection's agent rollout",
+    "description": "Switched on, it runs every 15 minutes: it queues the agent job (as WazuhInstallAgent does) for the devices in scope that differ from what it wants, only for devices that are online and at most 50 of the connection's jobs at a time, and tries a failed device again after 1, 4, 12, then every 24 hours. Only devices whose system has an agent package and whose NeoDesk client announces the job are in scope. When more than a tenth of its last 50 finished installs failed, once ten finished, it stops, raises an alert and waits to be resumed. Writes wazuh_rollout_changed with what changed.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WazuhRolloutInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhRollout"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A setting is not valid (code invalid_<field>: scope, scope_org_id, scope_group_id, version, groups, manager_address, manager_port; invalid_groups also for a group Wazuh doesn't have), or the connection's organization no longer exists",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The connection's agent sync is off (code sync_off): a rollout needs it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config and org.manage_devices",
+    "x-command": "neodesk wazuh rollout-set"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/rollout/resume": {
+   "post": {
+    "operationId": "wazuhResumeRollout",
+    "summary": "Start a stopped agent rollout again",
+    "description": "Clears the stop, judges its installs afresh from now on and lets the devices that waited after a failure be tried at the next run, within a minute. Writes wazuh_rollout_resumed.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Resumed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhRollout"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The connection's organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The rollout is not stopped (code not_stopped)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config and org.manage_devices",
+    "x-command": "neodesk wazuh rollout-resume"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/rollout/dry-run": {
+   "get": {
+    "operationId": "wazuhRolloutDryRun",
+    "summary": "Show what the rollout's next run would do",
+    "description": "Judges every device the rollout selects as a run would, now, and lists the jobs it would queue and the devices that wait, without queueing, registering or writing anything. Asks Wazuh for the manager's version.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhRolloutPlan"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The connection's organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh rollout-dry-run"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/rollout/devices": {
+   "get": {
+    "operationId": "wazuhRolloutDevices",
+    "summary": "List the devices of an agent rollout",
+    "description": "The devices the rollout selects, with their state as its last run saw them, by device ID.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "description": "Only devices in this state",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "missing",
+        "installing",
+        "installed",
+        "connected",
+        "disconnected",
+        "outdated",
+        "failed",
+        "unmanaged",
+        "not_in_scope"
+       ]
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "Skip this many",
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "How many, 1 to 500 (default 50)",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhRolloutDevices"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A query parameter is not valid (code invalid_state or invalid_limit), or the connection's organization no longer exists",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh rollout-devices"
    }
   },
   "/api/integrations/wazuh/connections/{id}/suggestions": {
@@ -119374,6 +119954,21 @@
        ]
       },
       "description": "Wazuh agent presets this device matches, from the stored state fields of active connections."
+     },
+     "wazuh_rollout_state": {
+      "type": "string",
+      "enum": [
+       "missing",
+       "installing",
+       "installed",
+       "connected",
+       "disconnected",
+       "outdated",
+       "failed",
+       "unmanaged",
+       "not_in_scope"
+      ],
+      "description": "The device's state in the Wazuh agent rollouts that are switched on and select it, as their last runs saw it (the one that needs the most attention when several do); only for accounts with device.security_view, left out otherwise"
      }
     }
    },
@@ -129852,6 +130447,7 @@
       "enum": [
        "missing",
        "installing",
+       "installed",
        "connected",
        "disconnected",
        "outdated",
@@ -129953,6 +130549,17 @@
         "noted_at"
        ]
       }
+     },
+     "rollout": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhDeviceRollout"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The device in the connection's agent rollout as its last run saw it; null when the rollout is off or doesn't select the device"
      }
     },
     "required": [
@@ -129968,7 +130575,531 @@
      "requested_by",
      "requested_at",
      "updated_at",
-     "left_in_wazuh"
+     "left_in_wazuh",
+     "rollout"
+    ]
+   },
+   "WazuhRolloutStop": {
+    "type": "object",
+    "description": "Why a rollout stopped",
+    "properties": {
+     "at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When it stopped (RFC 3339)"
+     },
+     "failed_count": {
+      "type": "integer",
+      "description": "How many of the finished installs it looked at failed"
+     },
+     "finished_count": {
+      "type": "integer",
+      "description": "How many finished installs it looked at: the last 50 since the rollout was switched on or resumed, without those a change around the device ended, cancels and devices that never fetched the job"
+     },
+     "code": {
+      "type": "string",
+      "description": "The commonest reason of the failures (the device's code or the server's, as in WazuhAgentState.code)"
+     },
+     "code_count": {
+      "type": "integer",
+      "description": "How many failed with it"
+     }
+    },
+    "required": [
+     "at",
+     "failed_count",
+     "finished_count",
+     "code",
+     "code_count"
+    ]
+   },
+   "WazuhRollout": {
+    "type": "object",
+    "description": "A connection's agent rollout: which devices NeoDesk keeps a Wazuh agent on, in which version and groups",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "off",
+       "running",
+       "stopped"
+      ],
+      "description": "off: queues nothing; running: runs every 15 minutes; stopped: more than a tenth of its finished installs failed, it waits to be resumed"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "all",
+       "organization",
+       "group"
+      ],
+      "description": "all: every device the connection serves; organization: the devices of scope_org_id; group: the members of the device group scope_group_id (within the connection's organization for an organization's connection)"
+     },
+     "scope_org_id": {
+      "type": "string",
+      "description": "The organization of scope organization; empty otherwise"
+     },
+     "scope_group_id": {
+      "type": "integer",
+      "description": "The device group of scope group; 0 otherwise"
+     },
+     "version": {
+      "type": "string",
+      "description": "The agent version it installs, never above the manager's; empty: the manager's own"
+     },
+     "org_groups": {
+      "type": "boolean",
+      "description": "Puts each new agent into the Wazuh group neodesk-<organization ID>, made when missing"
+     },
+     "groups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Further Wazuh groups new agents are put into"
+     },
+     "remove_on_delete": {
+      "type": "boolean",
+      "description": "Whether deleting a device in NeoDesk removes its agent from Wazuh"
+     },
+     "manager_address": {
+      "type": "string",
+      "description": "Where agents connect; empty: the host of the connection's API address"
+     },
+     "manager_port": {
+      "type": "integer",
+      "description": "The manager's agent port; 0: 1514"
+     },
+     "run_as": {
+      "type": "string",
+      "description": "The account the jobs run for: who switched the rollout on; their device scope holds"
+     },
+     "started_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When it was switched on or last resumed (RFC 3339); null before"
+     },
+     "last_run_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When its last run ended (RFC 3339); null before the first"
+     },
+     "last_error": {
+      "type": "string",
+      "description": "Why the last run queued nothing at all: connection_off, sync_off, no_fleet, wazuh_failed, version_above_manager; empty when it ran"
+     },
+     "stop": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhRolloutStop"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Why it stopped; null while it isn't stopped"
+     },
+     "counts": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "description": "The devices it selects by state, as its last run saw them"
+     },
+     "updated_by": {
+      "type": "string",
+      "description": "Who changed it last"
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When it was changed last (RFC 3339); null before"
+     }
+    },
+    "required": [
+     "connection_id",
+     "state",
+     "scope",
+     "scope_org_id",
+     "scope_group_id",
+     "version",
+     "org_groups",
+     "groups",
+     "remove_on_delete",
+     "manager_address",
+     "manager_port",
+     "run_as",
+     "started_at",
+     "last_run_at",
+     "last_error",
+     "stop",
+     "counts",
+     "updated_by",
+     "updated_at"
+    ]
+   },
+   "WazuhRolloutInput": {
+    "type": "object",
+    "description": "What to change; a member left out stays as it is",
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "description": "true switches a rollout that is off on (its jobs run as you, its stop judges afresh); false switches it off (jobs in work finish)"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "all",
+       "organization",
+       "group"
+      ],
+      "description": "Which devices"
+     },
+     "scope_org_id": {
+      "type": "string",
+      "description": "The organization, with scope organization"
+     },
+     "scope_group_id": {
+      "type": "integer",
+      "description": "The device group, with scope group"
+     },
+     "version": {
+      "type": "string",
+      "description": "X.Y.Z, never above the manager's; empty: the manager's own"
+     },
+     "org_groups": {
+      "type": "boolean",
+      "description": "Put each new agent into neodesk-<organization ID>"
+     },
+     "groups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Further Wazuh groups, at most 10; each must exist in Wazuh"
+     },
+     "remove_on_delete": {
+      "type": "boolean",
+      "description": "Remove a device's agent from Wazuh when the device is deleted"
+     },
+     "manager_address": {
+      "type": "string",
+      "description": "Where agents connect"
+     },
+     "manager_port": {
+      "type": "integer",
+      "description": "The manager's agent port, 0 for 1514"
+     }
+    }
+   },
+   "WazuhRolloutDevice": {
+    "type": "object",
+    "description": "A device of a rollout as its last run saw it",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device"
+     },
+     "device_name": {
+      "type": "string",
+      "description": "Its name"
+     },
+     "org_id": {
+      "type": "string",
+      "description": "Its organization; empty for none"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "missing",
+       "installing",
+       "installed",
+       "connected",
+       "disconnected",
+       "outdated",
+       "failed",
+       "unmanaged",
+       "not_in_scope"
+      ],
+      "description": "missing: no agent and no install; installing: its job waits or runs; installed: the device installed the agent and no sync of Wazuh has seen it connected since; connected and disconnected: what Wazuh says of the agent NeoDesk manages; outdated: connected, but older than the version the rollout wants; failed: the last install failed (reason); unmanaged: an agent NeoDesk didn't install, left as it is; not_in_scope: selected, but NeoDesk can't install there (reason)"
+     },
+     "reason": {
+      "type": "string",
+      "description": "not_in_scope: no_package (no agent package for its system), client_cant_install (its NeoDesk client can't install the agent yet), fleet_restricted (it takes no fleet task); failed: the code of the last install; empty otherwise"
+     },
+     "agent_id": {
+      "type": "string",
+      "description": "Its linked agent's ID; empty for none"
+     },
+     "version": {
+      "type": "string",
+      "description": "Its linked agent's version; empty for none"
+     },
+     "attempts": {
+      "type": "integer",
+      "description": "Failed installs in a row; the next waits 1, 4, 12, then 24 hours"
+     },
+     "next_try_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When a failed device is tried again (RFC 3339); null when it isn't waiting"
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When the run wrote this (RFC 3339)"
+     }
+    },
+    "required": [
+     "device_id",
+     "device_name",
+     "org_id",
+     "state",
+     "reason",
+     "agent_id",
+     "version",
+     "attempts",
+     "next_try_at",
+     "updated_at"
+    ]
+   },
+   "WazuhRolloutDevices": {
+    "type": "object",
+    "description": "A page of a rollout's devices",
+    "properties": {
+     "devices": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WazuhRolloutDevice"
+      },
+      "description": "The page, by device ID"
+     },
+     "total": {
+      "type": "integer",
+      "description": "How many match"
+     },
+     "counts": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "description": "All the rollout's devices by state"
+     }
+    },
+    "required": [
+     "devices",
+     "total",
+     "counts"
+    ]
+   },
+   "WazuhRolloutJob": {
+    "type": "object",
+    "description": "A device's job in a plan",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device"
+     },
+     "device_name": {
+      "type": "string",
+      "description": "Its name"
+     },
+     "action": {
+      "type": "string",
+      "description": "The job: ensure (install, or put right)"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "missing",
+       "installing",
+       "installed",
+       "connected",
+       "disconnected",
+       "outdated",
+       "failed",
+       "unmanaged",
+       "not_in_scope"
+      ],
+      "description": "Its state before the job"
+     },
+     "reason": {
+      "type": "string",
+      "description": "Why it failed last, when it did"
+     },
+     "wait": {
+      "type": "string",
+      "description": "Why it waits: offline (the device isn't online), backoff (after a failure), slots (50 jobs wait or run); empty for a job that goes"
+     },
+     "code": {
+      "type": "string",
+      "description": "Why the run couldn't queue it (as WazuhAgentState.code, or agent_not_managed, client_cant_install, no_package, busy); empty when queued"
+     }
+    },
+    "required": [
+     "device_id",
+     "device_name",
+     "action",
+     "state",
+     "reason",
+     "wait",
+     "code"
+    ]
+   },
+   "WazuhRolloutPlan": {
+    "type": "object",
+    "description": "What a run of the rollout would do now (a dry run)",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "dry_run": {
+      "type": "boolean",
+      "description": "true: nothing was queued or written"
+     },
+     "stopped": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhRolloutStop"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The stop a run found; null in a dry run"
+     },
+     "error": {
+      "type": "string",
+      "description": "Why nothing would be queued at all (as WazuhRollout.last_error); empty otherwise"
+     },
+     "running": {
+      "type": "integer",
+      "description": "How many of the connection's agent jobs wait or run"
+     },
+     "slots": {
+      "type": "integer",
+      "description": "How many more may start"
+     },
+     "queue": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WazuhRolloutJob"
+      },
+      "description": "The devices that would get a job, at most 200"
+     },
+     "waiting": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WazuhRolloutJob"
+      },
+      "description": "The devices that differ but wait, at most 200"
+     },
+     "counts": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "description": "The selected devices by state"
+     },
+     "ended": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Devices whose rollout job would end because they left the scope"
+     },
+     "wave": {
+      "type": "integer",
+      "description": "The number of the rollout's last run that queued jobs"
+     }
+    },
+    "required": [
+     "connection_id",
+     "dry_run",
+     "stopped",
+     "error",
+     "running",
+     "slots",
+     "queue",
+     "waiting",
+     "counts",
+     "ended",
+     "wave"
+    ]
+   },
+   "WazuhDeviceRollout": {
+    "type": "object",
+    "description": "A device's state in a connection's agent rollout",
+    "properties": {
+     "state": {
+      "type": "string",
+      "enum": [
+       "missing",
+       "installing",
+       "installed",
+       "connected",
+       "disconnected",
+       "outdated",
+       "failed",
+       "unmanaged",
+       "not_in_scope"
+      ],
+      "description": "missing: no agent and no install; installing: its job waits or runs; installed: the device installed the agent and no sync of Wazuh has seen it connected since; connected and disconnected: what Wazuh says of the agent NeoDesk manages; outdated: connected, but older than the version the rollout wants; failed: the last install failed (reason); unmanaged: an agent NeoDesk didn't install, left as it is; not_in_scope: selected, but NeoDesk can't install there (reason)"
+     },
+     "reason": {
+      "type": "string",
+      "description": "Why it is not in scope, or why its last install failed (as WazuhRolloutDevice.reason)"
+     },
+     "attempts": {
+      "type": "integer",
+      "description": "Failed installs in a row"
+     },
+     "next_try_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When it is tried again after a failure (RFC 3339); null when it isn't waiting"
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When the rollout's run judged it (RFC 3339)"
+     }
+    },
+    "required": [
+     "state",
+     "reason",
+     "attempts",
+     "next_try_at",
+     "updated_at"
     ]
    },
    "WazuhOrgCoverage": {

@@ -106,6 +106,11 @@ type fakeRollout struct {
 	mu        sync.Mutex
 	capable   bool
 	restrict  string
+	// incapable and restricted are devices that differ from the rest
+	incapable  map[string]bool
+	restricted map[string]string
+	// devices are the devices of the queued jobs, in order
+	devices []string
 	keys      map[string][]byte
 	jobs      []json.RawMessage
 	queueErr  error
@@ -113,8 +118,19 @@ type fakeRollout struct {
 	withdrawn []int64
 }
 
-func (f *fakeRollout) Capable(string) bool       { return f.capable }
-func (f *fakeRollout) Restriction(string) string { return f.restrict }
+func (f *fakeRollout) Capable(id string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.capable && !f.incapable[id]
+}
+func (f *fakeRollout) Restriction(id string) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if r := f.restricted[id]; r != "" {
+		return r
+	}
+	return f.restrict
+}
 func (f *fakeRollout) DeviceKey(id string) []byte {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -131,6 +147,7 @@ func (f *fakeRollout) Queue(account, orgID, deviceID, name string, job json.RawM
 	}
 	f.next++
 	f.jobs = append(f.jobs, append(json.RawMessage(nil), job...))
+	f.devices = append(f.devices, deviceID)
 	return f.next, 100 + f.next, nil
 }
 func (f *fakeRollout) Withdraw(taskID, runID int64, note string) bool {
@@ -147,6 +164,9 @@ type fakeRegistry struct {
 	groups    []string
 	removed   []string
 	failIDs   bool
+	// known are the agent groups Wazuh has, made those NeoDesk made
+	known []string
+	made  []string
 }
 
 var testKeys = map[int]string{1: strings.Repeat("a1", 32), 2: strings.Repeat("b2", 32), 3: strings.Repeat("c3", 32), 4: strings.Repeat("d4", 32)}
@@ -164,6 +184,9 @@ func (f *fakeAgents) RegisterAgent(ctx context.Context, name string) (*Registrat
 	f.reg.registers = append(f.reg.registers, name)
 	id := fmt.Sprintf("%03d", 100+len(f.reg.registers))
 	key := testKeys[len(f.reg.registers)]
+	if key == "" {
+		key = fmt.Sprintf("%064x", len(f.reg.registers))
+	}
 	if f.reg.keys == nil {
 		f.reg.keys = map[string]string{}
 	}
@@ -605,12 +628,20 @@ func TestInstallAgentRefusesBeforeRegistering(t *testing.T) {
 		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); !errors.Is(err, ErrAgentNotManaged) {
 			t.Errorf("unmanaged agent: %v", err)
 		}
+		fl.exec(`UPDATE peers SET os = 'FreeBSD 14' WHERE id = '100000002'`)
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); !errors.Is(err, ErrAgentOSUnsupported) {
+			t.Errorf("FreeBSD: %v", err)
+		}
+		// Windows and macOS have packages: their clients don't announce
+		// the job yet (W70), and the capability is what refuses them
+		ro.capable = false
 		for _, os := range []string{"macOS 15", "Windows 11"} {
 			fl.exec(`UPDATE peers SET os = ? WHERE id = '100000002'`, os)
-			if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); !errors.Is(err, ErrAgentOSUnsupported) {
+			if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"}); !errors.Is(err, ErrClientTooOld) {
 				t.Errorf("%s: %v", os, err)
 			}
 		}
+		ro.capable = true
 		fl.exec(`UPDATE peers SET os = 'Linux' WHERE id = '100000002'`)
 		f.set(active("077", "srv-100000002", ""))
 		fl.next()

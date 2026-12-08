@@ -75,6 +75,7 @@ func Register(d *kit.Deps) {
 	registerAgents(d, h)
 	registerState(d, h)
 	registerAlerts(d, h)
+	registerRollout(d, h)
 }
 
 func (h *handlers) svc(w http.ResponseWriter, r *http.Request) (*core.Service, bool) {

@@ -1085,6 +1085,63 @@ func (c *v4) AssignAgentGroup(ctx context.Context, id, group string) error {
 	return err
 }
 
+// AgentGroupExists is GET /groups?groups_list=<group>: Wazuh lists the
+// group, or fails it with 1710 when it doesn't have it.
+func (c *v4) AgentGroupExists(ctx context.Context, group string) (bool, error) {
+	if !wazuhName.MatchString(group) {
+		return false, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the group name is not one Wazuh allows"}
+	}
+	q := url.Values{}
+	q.Set("groups_list", group)
+	q.Set("select", "name")
+	env, err := c.call(ctx, http.MethodGet, "/groups", q, nil, true)
+	var re *RequestError
+	if errors.As(err, &re) && re.Code == v4GroupMissing {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	var d itemsData
+	var items []struct {
+		Name string `json:"name"`
+	}
+	if json.Unmarshal(env.Data, &d) != nil || (len(d.Affected) > 0 && json.Unmarshal(d.Affected, &items) != nil) {
+		return false, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the groups can't be read"}
+	}
+	for _, it := range items {
+		if it.Name == group {
+			return true, nil
+		}
+	}
+	for _, f := range d.failures() {
+		if f.Code == v4GroupMissing {
+			return false, nil
+		}
+	}
+	return false, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the groups can't be read"}
+}
+
+// CreateAgentGroup is POST /groups {group_id}; Wazuh answers 1711 for a
+// group it has already.
+func (c *v4) CreateAgentGroup(ctx context.Context, group string) error {
+	if !wazuhName.MatchString(group) {
+		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the group name is not one Wazuh allows"}
+	}
+	_, err := c.call(ctx, http.MethodPost, "/groups", nil, map[string]string{"group_id": group}, false)
+	var re *RequestError
+	if errors.As(err, &re) && re.Code == v4GroupExists {
+		return nil
+	}
+	return err
+}
+
+// Wazuh's error numbers for a group it doesn't have and one it has.
+const (
+	v4GroupMissing = 1710
+	v4GroupExists  = 1711
+)
+
 // RemoveAgent is DELETE /agents with the agent, every status and
 // older_than=0s: without it Wazuh keeps agents younger than seven days.
 func (c *v4) RemoveAgent(ctx context.Context, id string) error {

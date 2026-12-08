@@ -33,6 +33,8 @@ type deviceReport struct {
 	Managed   bool   `json:"managed"`
 	AgentID   string `json:"agent_id"`
 	KeyFP     string `json:"key_fp"`
+	// State is the agent's own state file: connected, pending, ...
+	State string `json:"state"`
 }
 
 // ReportFresh is how old a device's report may be and still count: the

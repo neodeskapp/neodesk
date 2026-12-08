@@ -76,7 +76,8 @@ type packageFile struct {
 }
 
 // packageFiles are the agent packages of version v NeoDesk installs: the
-// MSI for Windows (32-bit, for both architectures), deb and rpm for
+// MSI for Windows (32-bit, for both architectures), the pkg for macOS on
+// Intel and Apple silicon, deb and rpm for
 // Linux on x86_64 and aarch64.
 func packageFiles(v Version) []packageFile {
 	ver := v.String()
@@ -86,6 +87,8 @@ func packageFiles(v Version) []packageFile {
 	}
 	return []packageFile{
 		mk("windows", "any", "msi", "windows/wazuh-agent-"+ver+"-1.msi", ""),
+		mk("macos", "x86_64", "pkg", "macos/wazuh-agent-"+ver+"-1.intel64.pkg", ""),
+		mk("macos", "aarch64", "pkg", "macos/wazuh-agent-"+ver+"-1.arm64.pkg", ""),
 		mk("linux", "x86_64", "deb", "apt/pool/main/w/wazuh-agent/wazuh-agent_"+ver+"-1_amd64.deb", "amd64"),
 		mk("linux", "aarch64", "deb", "apt/pool/main/w/wazuh-agent/wazuh-agent_"+ver+"-1_arm64.deb", "arm64"),
 		mk("linux", "x86_64", "rpm", "yum/wazuh-agent-"+ver+"-1.x86_64.rpm", ""),
@@ -108,7 +111,7 @@ type cachedPackages struct {
 var ErrNoAgentPackage = errors.New("wazuh: no agent package with a checked hash for this device")
 
 // AgentPackages is the package list of version v for a device on os
-// ("windows" or "linux"): every package whose hash the server read, or
+// ("windows", "macos" or "linux"): every package whose hash the server read, or
 // the hand-named ones.
 func (s *Service) AgentPackages(ctx context.Context, v Version, os string) ([]AgentPackage, error) {
 	all, err := s.agentPackages(ctx, v)
@@ -178,12 +181,12 @@ func (s *Service) handPackages() ([]AgentPackage, bool, error) {
 
 func checkHandPackage(p AgentPackage) error {
 	switch {
-	case p.OS != "windows" && p.OS != "linux":
-		return errors.New("os is windows or linux")
+	case p.OS != "windows" && p.OS != "linux" && p.OS != "macos":
+		return errors.New("os is windows, linux or macos")
 	case p.Arch != "x86_64" && p.Arch != "aarch64" && p.Arch != "any":
 		return errors.New("arch is x86_64, aarch64 or any")
-	case p.Format != "msi" && p.Format != "deb" && p.Format != "rpm":
-		return errors.New("format is msi, deb or rpm")
+	case p.Format != "msi" && p.Format != "deb" && p.Format != "rpm" && p.Format != "pkg":
+		return errors.New("format is msi, deb, rpm or pkg")
 	case !mirrorURL(p.URL):
 		return errors.New("url is an https address with a host name and nothing else before the path")
 	case !sha512Pattern.MatchString(strings.ToLower(p.SHA512)):

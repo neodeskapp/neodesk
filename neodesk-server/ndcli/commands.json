@@ -13376,6 +13376,180 @@
    "permission": "server.config"
   },
   {
+   "name": "wazuh rollout",
+   "summary": "Show a connection's agent rollout: its settings, its state, why it stopped and its devices counted by state.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/rollout",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "state is off, running or stopped. counts are the devices the rollout selects, by state as its last run saw them: missing, installing, installed, connected, disconnected, outdated, failed, unmanaged and not_in_scope. stop says how many of the last finished installs failed and the commonest reason.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh rollout-set",
+   "summary": "Change a connection's agent rollout, or switch it on or off.",
+   "route": "PATCH /api/integrations/wazuh/connections/{id}/rollout",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "enabled",
+     "in": "body",
+     "type": "bool",
+     "help": "switch the rollout on (its jobs run as you) or off"
+    },
+    {
+     "name": "scope",
+     "in": "body",
+     "type": "string",
+     "help": "which devices: all (every device the connection serves), organization or group"
+    },
+    {
+     "name": "org-id",
+     "in": "body",
+     "type": "string",
+     "field": "scope_org_id",
+     "help": "the organization, with --scope organization"
+    },
+    {
+     "name": "group-id",
+     "in": "body",
+     "type": "int",
+     "field": "scope_group_id",
+     "help": "the device group's ID, with --scope group"
+    },
+    {
+     "name": "agent-version",
+     "in": "body",
+     "type": "string",
+     "field": "version",
+     "help": "the agent version, X.Y.Z, never above the manager's; empty for the manager's own"
+    },
+    {
+     "name": "org-groups",
+     "in": "body",
+     "type": "bool",
+     "field": "org_groups",
+     "help": "put each agent into the Wazuh group neodesk-<organization ID>, made when missing"
+    },
+    {
+     "name": "groups",
+     "in": "body",
+     "type": "list",
+     "help": "further Wazuh groups for new agents, comma separated; they must exist"
+    },
+    {
+     "name": "remove-on-delete",
+     "in": "body",
+     "type": "bool",
+     "field": "remove_on_delete",
+     "help": "remove a device's agent from Wazuh when the device is deleted in NeoDesk"
+    },
+    {
+     "name": "manager-address",
+     "in": "body",
+     "type": "string",
+     "field": "manager_address",
+     "help": "where agents connect; the host of the connection's API address when empty"
+    },
+    {
+     "name": "manager-port",
+     "in": "body",
+     "type": "int",
+     "field": "manager_port",
+     "help": "the manager's agent port, 0 for 1514"
+    }
+   ],
+   "description": "A rollout needs the connection's agent sync. Every 15 minutes it queues the agent job for the devices in scope that differ, at most 50 at a time and only for devices that are online; it stops when more than a tenth of its finished installs failed. Writes wazuh_rollout_changed to the audit log.",
+   "permission": "server.config and org.manage_devices",
+   "examples": [
+    "neodesk wazuh rollout-set wzc_0f6c… --enabled --scope organization --org-id acme"
+   ]
+  },
+  {
+   "name": "wazuh rollout-resume",
+   "summary": "Start a stopped agent rollout again.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/rollout/resume",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Clears the stop; the next run, within a minute, judges its installs afresh and tries the devices that waited after a failure. Writes wazuh_rollout_resumed to the audit log.",
+   "permission": "server.config and org.manage_devices"
+  },
+  {
+   "name": "wazuh rollout-dry-run",
+   "summary": "Show what the rollout's next run would do now, without queueing anything.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/rollout/dry-run",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "queue lists the devices that would get a job; waiting those that differ but wait (offline, backoff, no free slot); error says why nothing would be queued at all.",
+   "permission": "server.config",
+   "rows": "data.queue",
+   "columns": [
+    "device_id",
+    "device_name",
+    "action",
+    "state",
+    "reason"
+   ]
+  },
+  {
+   "name": "wazuh rollout-devices",
+   "summary": "List the devices of a connection's agent rollout with their state, as its last run saw them.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/rollout/devices",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "state",
+     "in": "query",
+     "type": "string",
+     "help": "only devices in this state: missing, installing, installed, connected, disconnected, outdated, failed, unmanaged or not_in_scope"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "skip this many"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 500 (default 50)"
+    }
+   ],
+   "permission": "server.config",
+   "rows": "data.devices",
+   "columns": [
+    "device_id",
+    "device_name",
+    "state",
+    "reason",
+    "agent_id",
+    "version",
+    "next_try_at"
+   ]
+  },
+  {
    "name": "wazuh fields",
    "summary": "Show the device fields a connection keeps.",
    "route": "GET /api/integrations/wazuh/connections/{id}/fields",

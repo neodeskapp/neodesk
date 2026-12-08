@@ -9,6 +9,7 @@
       "message": "",
       "requested_at": null,
       "requested_by": "",
+      "rollout": null,
       "run_id": 0,
       "state": "connected",
       "task_id": 0,

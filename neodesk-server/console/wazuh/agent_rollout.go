@@ -162,6 +162,8 @@ var rolloutTables = []struct{ sqlite, postgres string }{
 			requested_by TEXT NOT NULL DEFAULT '',
 			requested_ms INTEGER NOT NULL,
 			updated_ms INTEGER NOT NULL,
+			action TEXT NOT NULL DEFAULT 'ensure',
+			wave INTEGER NOT NULL DEFAULT 0,
 			PRIMARY KEY (connection_id, device_id)
 		)`,
 		`CREATE TABLE IF NOT EXISTS wazuh_agent_jobs (
@@ -186,6 +188,8 @@ var rolloutTables = []struct{ sqlite, postgres string }{
 			requested_by TEXT NOT NULL DEFAULT '',
 			requested_ms BIGINT NOT NULL,
 			updated_ms BIGINT NOT NULL,
+			action TEXT NOT NULL DEFAULT 'ensure',
+			wave BIGINT NOT NULL DEFAULT 0,
 			PRIMARY KEY (connection_id, device_id)
 		)`},
 	{`CREATE INDEX IF NOT EXISTS idx_wazuh_agent_jobs_run ON wazuh_agent_jobs(run_id)`,
@@ -283,12 +287,13 @@ func ensureRollout(ctx context.Context, db *store.DB) error {
 var (
 	ErrNoFleet             = errors.New("wazuh: this server can't queue tasks for devices")
 	ErrConnectionOff       = errors.New("wazuh: the connection is switched off")
-	ErrAgentOSUnsupported  = errors.New("wazuh: NeoDesk installs the Wazuh agent on Linux only")
+	ErrAgentOSUnsupported  = errors.New("wazuh: NeoDesk has no Wazuh agent package for the device's system")
 	ErrClientTooOld        = errors.New("wazuh: the device's NeoDesk client can't install the Wazuh agent")
 	ErrAgentNotManaged     = errors.New("wazuh: the device has a Wazuh agent NeoDesk didn't install")
 	ErrAgentJobBusy        = errors.New("wazuh: the device's last install is still waiting or running")
 	ErrManagerAddress      = errors.New("wazuh: the manager address is not a host name or an address")
 	ErrManagerVersionUnset = errors.New("wazuh: the manager's version is not known; test the connection")
+	ErrVersionAboveManager = errors.New("wazuh: the agent version is newer than the manager's")
 	// errRegistrationUnreadable: Wazuh's id and registration time of an
 	// agent can't be read; nothing is reused or recorded
 	errRegistrationUnreadable = &RequestError{Target: TargetAPI, Kind: KindFailed, Message: "the agent's registration can't be read"}
@@ -315,6 +320,17 @@ type InstallRequest struct {
 	// PublicURL is the console's address for the label neodesk.url; ""
 	// leaves the label empty
 	PublicURL string
+	// Version is the agent version to install, never above the
+	// manager's; zero: the manager's own
+	Version Version
+	// Groups are Wazuh groups the new registration is put into besides
+	// the connection's agent group; they must exist
+	Groups []string
+	// Wave is the rollout run that asks (0: a person)
+	Wave int64
+	// info is the manager's version and kind when the caller read it
+	// already (a rollout run reads it once)
+	info *Info
 }
 
 // AgentJobView is a device's agent as the device route shows it, per
@@ -336,6 +352,35 @@ type AgentJobView struct {
 	// installs that ended and that it can't prove are its own any more:
 	// an admin removes them in Wazuh if they are still there (W74).
 	LeftInWazuh []LeftRegistration `json:"left_in_wazuh"`
+	// Rollout is the device in the connection's rollout as its last run
+	// saw it; nil when the rollout is off or doesn't select the device
+	Rollout *DeviceRollout `json:"rollout"`
+}
+
+// DeviceRollout is a device's state in a rollout: Reason says why it is
+// not in scope or why its last install failed; NextTryAt is when a
+// failed device is tried again.
+type DeviceRollout struct {
+	State     string          `json:"state"`
+	Reason    string          `json:"reason"`
+	Attempts  int             `json:"attempts"`
+	NextTryAt httpx.MilliTime `json:"next_try_at"`
+	UpdatedAt httpx.MilliTime `json:"updated_at"`
+}
+
+// deviceRollout reads a device's row of a connection's rollout that is
+// not off.
+func deviceRollout(ctx context.Context, q store.Querier, connID, deviceID string) (*DeviceRollout, error) {
+	var d DeviceRollout
+	var next, updated int64
+	err := q.QueryRow(ctx, `SELECT d.state, d.reason, d.attempts, d.next_try_ms, d.updated_ms FROM wazuh_rollout_devices d
+		JOIN wazuh_rollouts r ON r.connection_id = d.connection_id WHERE d.connection_id = ? AND d.device_id = ? AND r.state <> ?`,
+		connID, deviceID, RolloutOff).Scan(&d.State, &d.Reason, &d.Attempts, &next, &updated)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	d.NextTryAt, d.UpdatedAt = httpx.MilliTime(next), httpx.MilliTime(updated)
+	return &d, err
 }
 
 // LeftRegistration is a registration NeoDesk made for an install that
@@ -445,13 +490,17 @@ func validManagerAddress(address string) bool {
 	return true
 }
 
-// osFamily is "linux" of a device's OS text, "" otherwise: NeoDesk
-// installs the agent on Linux only (W70).
+// osFamily is the system of a device's OS text whose agent packages the
+// package table names ("linux", "windows", "macos"), "" for any other.
+// Whether the device's client runs the job there is its capability
+// (W70: only Linux clients announce it so far).
 func osFamily(os string) string {
 	l := strings.ToLower(os)
 	switch {
 	case strings.Contains(l, "windows"):
-		return ""
+		return "windows"
+	case strings.Contains(l, "mac") || strings.Contains(l, "darwin"):
+		return "macos"
 	case strings.Contains(l, "linux") || strings.Contains(l, "ubuntu") || strings.Contains(l, "debian") ||
 		strings.Contains(l, "fedora") || strings.Contains(l, "centos") || strings.Contains(l, "red hat") || strings.Contains(l, "suse"):
 		return "linux"
@@ -487,16 +536,21 @@ type jobRow struct {
 	TaskID, RunID                                       int64
 	RequestedBy                                         string
 	RequestedMS, UpdatedMS                              int64
+	// Action is the job's action (ensure); Wave the rollout run that
+	// queued it, 0 for one a person asked for
+	Action string
+	Wave   int64
 }
 
 const jobColumns = `connection_id, device_id, COALESCE(org_id, ''), device_key, signing_fp, conn_gen, ref, state, code, message, agent_id,
-	agent_name, registered_ms, manager, fresh, version, task_id, run_id, requested_by, requested_ms, updated_ms`
+	agent_name, registered_ms, manager, fresh, version, task_id, run_id, requested_by, requested_ms, updated_ms, action, wave`
 
 func scanJob(row scanner) (*jobRow, error) {
 	var j jobRow
 	var fresh int
 	err := row.Scan(&j.ConnectionID, &j.DeviceID, &j.OrgID, &j.DeviceKey, &j.SigningFP, &j.ConnGen, &j.Ref, &j.State, &j.Code, &j.Message,
-		&j.AgentID, &j.AgentName, &j.RegisteredMS, &j.Manager, &fresh, &j.Version, &j.TaskID, &j.RunID, &j.RequestedBy, &j.RequestedMS, &j.UpdatedMS)
+		&j.AgentID, &j.AgentName, &j.RegisteredMS, &j.Manager, &fresh, &j.Version, &j.TaskID, &j.RunID, &j.RequestedBy, &j.RequestedMS, &j.UpdatedMS,
+		&j.Action, &j.Wave)
 	j.Fresh = fresh != 0
 	return &j, err
 }
@@ -579,7 +633,7 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	now := s.o.Now()
 	nowMS := now.UnixMilli()
 	j := &jobRow{ConnectionID: c.ID, DeviceID: d.ID, OrgID: d.OrgID, DeviceKey: d.Key, SigningFP: signing, ConnGen: c.InventoryGen,
-		Ref: ref, State: jobReserved, RequestedBy: req.Account, RequestedMS: nowMS, UpdatedMS: nowMS}
+		Ref: ref, State: jobReserved, RequestedBy: req.Account, RequestedMS: nowMS, UpdatedMS: nowMS, Action: "ensure", Wave: req.Wave}
 	if err := s.reserveJob(ctx, j, now); err != nil {
 		return nil, err
 	}
@@ -592,9 +646,13 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	if err != nil {
 		return fail("wazuh_failed", err)
 	}
-	info, err := cl.Info(ctx)
-	if err != nil {
-		return fail("wazuh_failed", err)
+	info := req.info
+	if info == nil {
+		read, err := cl.Info(ctx)
+		if err != nil {
+			return fail("wazuh_failed", err)
+		}
+		info = &read
 	}
 	v := info.Version
 	if v.IsZero() {
@@ -603,11 +661,19 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	if why := cl.Supported(v); why != "" {
 		return fail("wazuh_failed", errors.New("wazuh: "+why))
 	}
-	packages, err := s.AgentPackages(ctx, v, family)
+	// The agent is never newer than its manager: Wazuh refuses it (4.7)
+	want := v
+	if !req.Version.IsZero() {
+		if !v.AtLeast(req.Version) {
+			return fail("version_above_manager", ErrVersionAboveManager)
+		}
+		want = req.Version
+	}
+	packages, err := s.AgentPackages(ctx, want, family)
 	if err != nil {
 		return fail("no_package", err)
 	}
-	reg, err := s.registerFor(ctx, c, cl, d, ref)
+	reg, err := s.registerFor(ctx, c, cl, d, ref, req.Groups)
 	if err != nil {
 		return fail("wazuh_failed", err)
 	}
@@ -648,7 +714,7 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	var stillOurs bool
 	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
 		res, err := tx.Exec(ctx, `UPDATE wazuh_agent_jobs SET state = ?, version = ?, task_id = ?, run_id = ?, updated_ms = ?
-			WHERE connection_id = ? AND device_id = ? AND ref = ? AND state = ?`, AgentInstalling, v.String(), taskID, runID, s.o.Now().UnixMilli(),
+			WHERE connection_id = ? AND device_id = ? AND ref = ? AND state = ?`, AgentInstalling, want.String(), taskID, runID, s.o.Now().UnixMilli(),
 			c.ID, d.ID, ref, jobRegistered)
 		if err != nil {
 			return err
@@ -707,9 +773,13 @@ func (s *Service) reserveJob(ctx context.Context, j *jobRow, now time.Time) erro
 				return ErrAgentJobBusy
 			}
 		}
+		if j.Action == "" {
+			j.Action = "ensure"
+		}
 		_, err = tx.Exec(ctx, `INSERT INTO wazuh_agent_jobs (connection_id, device_id, org_id, device_key, signing_fp, conn_gen, ref, state,
-			requested_by, requested_ms, updated_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			j.ConnectionID, j.DeviceID, nullable(j.OrgID), j.DeviceKey, j.SigningFP, j.ConnGen, j.Ref, j.State, j.RequestedBy, j.RequestedMS, j.UpdatedMS)
+			requested_by, requested_ms, updated_ms, action, wave) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			j.ConnectionID, j.DeviceID, nullable(j.OrgID), j.DeviceKey, j.SigningFP, j.ConnGen, j.Ref, j.State, j.RequestedBy, j.RequestedMS, j.UpdatedMS,
+			j.Action, j.Wave)
 		if err != nil && isUniqueViolation(err) {
 			return ErrAgentJobBusy
 		}
@@ -721,7 +791,7 @@ func (s *Service) reserveJob(ctx context.Context, j *jobRow, now time.Time) erro
 // this device row before, while Wazuh has it under the same id and
 // registration time, else a new one. It fails closed: an id and
 // registration time that can't be read are never reused or recorded.
-func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d device, ref string) (*Registration, error) {
+func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d device, ref string, groups []string) (*Registration, error) {
 	// A registration waiting for its removal proves nothing and isn't
 	// reused, nor one made on the manager before a re-point (W74)
 	rows, err := s.o.DB.Query(ctx, `SELECT r.agent_id, r.registered_ms, r.key_fp FROM wazuh_registrations r
@@ -784,8 +854,11 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 			"registration_unreadable")
 		return nil, cause
 	}
-	if c.AgentGroup != "" {
-		if err := cl.AssignAgentGroup(ctx, reg.ID, c.AgentGroup); err != nil {
+	for _, g := range append([]string{c.AgentGroup}, groups...) {
+		if g == "" {
+			continue
+		}
+		if err := cl.AssignAgentGroup(ctx, reg.ID, g); err != nil {
 			return fresh(err)
 		}
 	}
@@ -1464,6 +1537,9 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 			return nil, err
 		}
 		if v.LeftInWazuh, err = leftRegistrations(ctx, s.o.DB, c.ID, deviceID); err != nil {
+			return nil, err
+		}
+		if v.Rollout, err = deviceRollout(ctx, s.o.DB, c.ID, deviceID); err != nil {
 			return nil, err
 		}
 		if j != nil {
