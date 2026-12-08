@@ -96,7 +96,9 @@ func (s *Service) DeviceActiveResponse(ctx context.Context, deviceID, connID str
 		out.State = "awaiting_sync"
 		return out, nil
 	}
-	for _, cp := range cl.Capabilities(v) {
+	// The client the version seam chooses says what the manager offers:
+	// a 5.x manager's is refused before any request goes out
+	for _, cp := range clientForVersion(v).Capabilities(v) {
 		if cp.ID == "active_response" && !cp.Available {
 			out.State, out.Reason = "unavailable", cp.Reason
 			return out, nil

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
@@ -68,4 +69,31 @@ func TestActiveResponseProtectsTheDevicesNeeds(t *testing.T) {
 	if got := s.protectedAddresses(ctx, "D1"); got["203.0.113.5"] != "" || got["192.168.7.20"] != "device_address" {
 		t.Errorf("without the API server: %v", got)
 	}
+}
+
+// On a 5.x manager the version seam's client offers no active response:
+// the device's offer says why, a run is refused, and the v5 client sends
+// nothing for either call (#1019).
+func TestActiveResponseRefusedOnWazuh5(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		c, _, _ := fl.linkedStateFixture(ScopeServer, "")
+		fl.exec(`UPDATE wazuh_agents SET version = 'Wazuh v5.0.0' WHERE connection_id = ? AND agent_id = '000'`, c.ID)
+		fl.exec(`UPDATE wazuh_connections SET version = '5.0.0' WHERE id = ?`, c.ID)
+		offer, err := fl.s.DeviceActiveResponse(t.Context(), "100000001", "")
+		if err != nil || offer.State != "unavailable" || offer.Reason == "" || len(offer.Commands) != 0 {
+			t.Fatalf("the offer on 5.x: %+v (%v)", offer, err)
+		}
+		var refusal *ARRefusal
+		if _, err := fl.s.RunDeviceActiveResponse(t.Context(), "100000001", "", "restart-wazuh", nil); !errors.As(err, &refusal) || refusal.State != "unavailable" {
+			t.Fatalf("a run on 5.x: %v", err)
+		}
+		cl := clientForVersion(V(5, 0, 0))
+		if _, err := cl.ActiveResponseCommands(t.Context()); !errors.Is(err, ErrNotInWazuh5) {
+			t.Errorf("v5 commands: %v", err)
+		}
+		if err := cl.RunActiveResponse(t.Context(), "001", "restart-wazuh", nil); !errors.Is(err, ErrNotInWazuh5) {
+			t.Errorf("v5 run: %v", err)
+		}
+	})
 }
