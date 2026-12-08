@@ -819,7 +819,10 @@
     "mark_isolation_pending": "Đang chờ cô lập",
     "mark_rolled_back": "Cô lập có thể đã bị hoàn tác",
     "mark_blocked": "Phiên mới bị chặn",
-    "mark_response_unknown": "Không rõ trạng thái chặn và cô lập"
+    "mark_response_unknown": "Không rõ trạng thái chặn và cô lập",
+    "strategy_perm_audit_file": "Tệp kiểm tra của thiết bị cho tác nhân Wazuh",
+    "strategy_perm_audit_file_names": "Tên tệp trong tệp kiểm tra của thiết bị",
+    "strategy_audit_file_hint": "Tên tệp trong các lần truyền là dữ liệu cá nhân. Thiết bị macOS và thiết bị Linux không phải NeoDesk Headless chưa nhận được hai cài đặt của tệp kiểm tra."
   },
   "keys": {
     "download": "Tải xuống tệp khóa",
@@ -12266,6 +12269,8 @@
     "batch_confirm_one": "{count} liên kết đã xác nhận",
     "batch_reject_one": "{count} đề xuất đã từ chối",
     "field_serial_number": "Số sê-ri",
+    "audit_file": "Tệp kiểm tra trên các thiết bị có tác nhân do NeoDesk cài đặt",
+    "audit_file_help": "NeoDesk trên các thiết bị này ghi các sự kiện của chính nó vào một tệp mà tác nhân đọc, trừ khi một quy tắc truy cập tắt tính năng này. Thiết bị macOS và thiết bị Linux không phải NeoDesk Headless chưa nhận được tính năng này.",
     "no_connection": "Chưa thiết lập kết nối Wazuh nào.",
     "set_up_connection": "Thiết lập kết nối Wazuh"
   },

@@ -813,7 +813,10 @@
     "mark_isolation_pending": "隔离待确认",
     "mark_rolled_back": "隔离可能已回滚",
     "mark_blocked": "已阻止新会话",
-    "mark_response_unknown": "阻止和隔离状态未知"
+    "mark_response_unknown": "阻止和隔离状态未知",
+    "strategy_perm_audit_file": "供 Wazuh 代理读取的设备审计文件",
+    "strategy_perm_audit_file_names": "设备审计文件中的文件名",
+    "strategy_audit_file_hint": "传输中的文件名属于个人数据。macOS 设备以及 NeoDesk Headless 以外的 Linux 设备暂时还不会收到这两项审计文件设置。"
   },
   "keys": {
     "download": "下载密钥文件",
@@ -12260,6 +12263,8 @@
     "batch_confirm_one": "已确认 {count} 项关联",
     "batch_reject_one": "已拒绝 {count} 条建议",
     "field_serial_number": "序列号",
+    "audit_file": "在 NeoDesk 安装了代理的设备上写入审计文件",
+    "audit_file_help": "除非访问规则将其关闭，否则这些设备上的 NeoDesk 会把自身事件写入代理读取的文件。macOS 设备以及 NeoDesk Headless 以外的 Linux 设备暂时还不会这样做。",
     "no_connection": "尚未设置 Wazuh 连接。",
     "set_up_connection": "设置 Wazuh 连接"
   },

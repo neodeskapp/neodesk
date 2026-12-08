@@ -174,7 +174,9 @@
         "enable-camera",
         "enable-remote-restart",
         "enable-block-input",
-        "enable-privacy-mode"
+        "enable-privacy-mode",
+        "nd-audit-file",
+        "nd-audit-file-names"
        ],
        "permissions": {
         "enable-clipboard": "Y"
@@ -283,7 +285,9 @@
         "enable-camera",
         "enable-remote-restart",
         "enable-block-input",
-        "enable-privacy-mode"
+        "enable-privacy-mode",
+        "nd-audit-file",
+        "nd-audit-file-names"
        ],
        "permissions": {
         "enable-clipboard": "Y"

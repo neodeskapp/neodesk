@@ -813,7 +813,10 @@
     "mark_isolation_pending": "격리 대기 중",
     "mark_rolled_back": "격리가 취소되었을 수 있음",
     "mark_blocked": "새 세션 차단됨",
-    "mark_response_unknown": "차단 및 격리 상태 알 수 없음"
+    "mark_response_unknown": "차단 및 격리 상태 알 수 없음",
+    "strategy_perm_audit_file": "Wazuh 에이전트용 장치 감사 파일",
+    "strategy_perm_audit_file_names": "장치 감사 파일의 파일 이름",
+    "strategy_audit_file_hint": "전송되는 파일의 이름은 개인 데이터입니다. macOS 장치와 NeoDesk Headless가 아닌 Linux 장치에는 아직 감사 파일 설정 두 가지가 전달되지 않습니다."
   },
   "keys": {
     "download": "키 파일 다운로드",
@@ -12260,6 +12263,8 @@
     "batch_confirm_one": "연결 {count}건 확인",
     "batch_reject_one": "제안 {count}건 거부",
     "field_serial_number": "일련번호",
+    "audit_file": "NeoDesk가 에이전트를 설치한 장치의 감사 파일",
+    "audit_file_help": "이 장치의 NeoDesk는 액세스 규칙이 끄지 않는 한 자체 이벤트를 에이전트가 읽는 파일에 기록합니다. macOS 장치와 NeoDesk Headless가 아닌 Linux 장치에는 아직 적용되지 않습니다.",
     "no_connection": "설정된 Wazuh 연결이 없습니다.",
     "set_up_connection": "Wazuh 연결 설정"
   },

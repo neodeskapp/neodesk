@@ -817,7 +817,10 @@
         "mark_isolation_pending": "Isolation pending",
         "mark_rolled_back": "Isolation may have rolled back",
         "mark_blocked": "New sessions blocked",
-        "mark_response_unknown": "Block and isolation unknown"
+        "mark_response_unknown": "Block and isolation unknown",
+        "strategy_perm_audit_file": "Device audit file for the Wazuh agent",
+        "strategy_perm_audit_file_names": "File names in the device audit file",
+        "strategy_audit_file_hint": "File names in transfers are personal data. macOS devices and Linux devices other than NeoDesk Headless don't get the two audit file settings yet."
     },
     "keys": {
         "download": "Download key file",
@@ -12260,6 +12263,8 @@
         "batch_confirm_one": "{count} link confirmed",
         "batch_reject_one": "{count} suggestion rejected",
         "field_serial_number": "Serial number",
+        "audit_file": "Device audit file on devices with an agent NeoDesk installed",
+        "audit_file_help": "NeoDesk on these devices writes its own events to a file the agent reads, unless an access rule switches it off. macOS devices and Linux devices other than NeoDesk Headless don't get it yet.",
         "no_connection": "No Wazuh connection is set up.",
         "set_up_connection": "Set up the Wazuh connection"
     },

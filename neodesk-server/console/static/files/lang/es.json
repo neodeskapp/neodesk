@@ -813,7 +813,10 @@
     "mark_isolation_pending": "Aislamiento pendiente",
     "mark_rolled_back": "Aislamiento quizá deshecho",
     "mark_blocked": "Sesiones nuevas bloqueadas",
-    "mark_response_unknown": "Bloqueo y aislamiento desconocidos"
+    "mark_response_unknown": "Bloqueo y aislamiento desconocidos",
+    "strategy_perm_audit_file": "Archivo de auditoría del dispositivo para el agente de Wazuh",
+    "strategy_perm_audit_file_names": "Nombres de archivo en el archivo de auditoría del dispositivo",
+    "strategy_audit_file_hint": "Los nombres de los archivos transferidos son datos personales. Los dispositivos macOS y los dispositivos Linux que no son NeoDesk Headless aún no reciben los dos ajustes del archivo de auditoría."
   },
   "keys": {
     "download": "Descargar archivo de clave",
@@ -12260,6 +12263,8 @@
     "batch_confirm_one": "{count} vínculo confirmado",
     "batch_reject_one": "{count} sugerencia rechazada",
     "field_serial_number": "Número de serie",
+    "audit_file": "Archivo de auditoría en dispositivos con un agente instalado por NeoDesk",
+    "audit_file_help": "En estos dispositivos, NeoDesk escribe sus propios eventos en un archivo que lee el agente, salvo que una regla de acceso lo desactive. Los dispositivos macOS y los dispositivos Linux que no son NeoDesk Headless aún no lo reciben.",
     "no_connection": "No hay ninguna conexión con Wazuh configurada.",
     "set_up_connection": "Configurar la conexión con Wazuh"
   },

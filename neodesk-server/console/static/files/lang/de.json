@@ -813,7 +813,10 @@
     "mark_isolation_pending": "Isolierung ausstehend",
     "mark_rolled_back": "Isolierung vielleicht zurückgenommen",
     "mark_blocked": "Neue Sitzungen gesperrt",
-    "mark_response_unknown": "Sperre und Isolierung unbekannt"
+    "mark_response_unknown": "Sperre und Isolierung unbekannt",
+    "strategy_perm_audit_file": "Audit-Datei des Geräts für den Wazuh-Agenten",
+    "strategy_perm_audit_file_names": "Dateinamen in der Audit-Datei des Geräts",
+    "strategy_audit_file_hint": "Dateinamen in Übertragungen sind personenbezogene Daten. macOS-Geräte und Linux-Geräte außer NeoDesk Headless bekommen die beiden Einstellungen zur Audit-Datei noch nicht."
   },
   "keys": {
     "download": "Schlüsseldatei herunterladen",
@@ -12260,6 +12263,8 @@
     "batch_confirm_one": "{count} Verknüpfung bestätigt",
     "batch_reject_one": "{count} Vorschlag abgelehnt",
     "field_serial_number": "Seriennummer",
+    "audit_file": "Audit-Datei auf Geräten mit einem von NeoDesk installierten Agenten",
+    "audit_file_help": "NeoDesk schreibt auf diesen Geräten seine eigenen Ereignisse in eine Datei, die der Agent liest, außer eine Zugriffsregel schaltet das ab. macOS-Geräte und Linux-Geräte außer NeoDesk Headless bekommen das noch nicht.",
     "no_connection": "Es ist keine Verbindung zu Wazuh eingerichtet.",
     "set_up_connection": "Verbindung zu Wazuh einrichten"
   },

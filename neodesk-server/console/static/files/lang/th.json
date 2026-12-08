@@ -819,7 +819,10 @@
     "mark_isolation_pending": "รอการแยก",
     "mark_rolled_back": "การแยกอาจถูกย้อนกลับ",
     "mark_blocked": "บล็อกเซสชันใหม่แล้ว",
-    "mark_response_unknown": "ไม่ทราบสถานะการบล็อกและการแยก"
+    "mark_response_unknown": "ไม่ทราบสถานะการบล็อกและการแยก",
+    "strategy_perm_audit_file": "ไฟล์ตรวจสอบของอุปกรณ์สำหรับเอเจนต์ Wazuh",
+    "strategy_perm_audit_file_names": "ชื่อไฟล์ในไฟล์ตรวจสอบของอุปกรณ์",
+    "strategy_audit_file_hint": "ชื่อไฟล์ในการโอนเป็นข้อมูลส่วนบุคคล อุปกรณ์ macOS และอุปกรณ์ Linux ที่ไม่ใช่ NeoDesk Headless ยังไม่ได้รับการตั้งค่าไฟล์ตรวจสอบทั้งสองนี้"
   },
   "keys": {
     "download": "ดาวน์โหลดไฟล์คีย์",
@@ -12266,6 +12269,8 @@
     "batch_confirm_one": "ยืนยันการเชื่อมโยง {count} รายการแล้ว",
     "batch_reject_one": "ปฏิเสธคำแนะนำ {count} รายการแล้ว",
     "field_serial_number": "หมายเลขซีเรียล",
+    "audit_file": "ไฟล์ตรวจสอบบนอุปกรณ์ที่ NeoDesk ติดตั้งเอเจนต์ไว้",
+    "audit_file_help": "NeoDesk บนอุปกรณ์เหล่านี้จะเขียนเหตุการณ์ของตัวเองลงในไฟล์ที่เอเจนต์อ่าน เว้นแต่กฎการเข้าถึงจะปิดไว้ อุปกรณ์ macOS และอุปกรณ์ Linux ที่ไม่ใช่ NeoDesk Headless ยังไม่ได้รับการตั้งค่านี้",
     "no_connection": "ยังไม่ได้ตั้งค่าการเชื่อมต่อ Wazuh",
     "set_up_connection": "ตั้งค่าการเชื่อมต่อ Wazuh"
   },

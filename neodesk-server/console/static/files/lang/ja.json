@@ -813,7 +813,10 @@
     "mark_isolation_pending": "隔離待ち",
     "mark_rolled_back": "隔離が取り消された可能性",
     "mark_blocked": "新しいセッションをブロック中",
-    "mark_response_unknown": "ブロックと隔離の状態が不明"
+    "mark_response_unknown": "ブロックと隔離の状態が不明",
+    "strategy_perm_audit_file": "Wazuh エージェント向けのデバイス監査ファイル",
+    "strategy_perm_audit_file_names": "デバイス監査ファイル内のファイル名",
+    "strategy_audit_file_hint": "転送されるファイルの名前は個人データです。macOS のデバイスと、NeoDesk Headless 以外の Linux のデバイスには、監査ファイルの 2 つの設定はまだ送られません。"
   },
   "keys": {
     "download": "キーファイルをダウンロード",
@@ -12260,6 +12263,8 @@
     "batch_confirm_one": "{count} 件のリンクを確認しました",
     "batch_reject_one": "{count} 件の提案を却下しました",
     "field_serial_number": "シリアル番号",
+    "audit_file": "NeoDesk がエージェントをインストールしたデバイスの監査ファイル",
+    "audit_file_help": "これらのデバイスの NeoDesk は、アクセス ルールで無効にしない限り、自身のイベントをエージェントが読み取るファイルに書き込みます。macOS のデバイスと、NeoDesk Headless 以外の Linux のデバイスにはまだ適用されません。",
     "no_connection": "Wazuh への接続が設定されていません。",
     "set_up_connection": "Wazuh への接続を設定"
   },

@@ -819,7 +819,10 @@
     "mark_isolation_pending": "Eristys odottaa",
     "mark_rolled_back": "Eristys ehkä peruuntunut",
     "mark_blocked": "Uudet istunnot estetty",
-    "mark_response_unknown": "Esto ja eristys tuntemattomia"
+    "mark_response_unknown": "Esto ja eristys tuntemattomia",
+    "strategy_perm_audit_file": "Laitteen tarkastustiedosto Wazuh-agentille",
+    "strategy_perm_audit_file_names": "Tiedostonimet laitteen tarkastustiedostossa",
+    "strategy_audit_file_hint": "Siirtojen tiedostonimet ovat henkilötietoja. macOS-laitteet ja muut Linux-laitteet kuin NeoDesk Headless eivät vielä saa näitä kahta tarkastustiedoston asetusta."
   },
   "keys": {
     "download": "Lataa avaintiedosto",
@@ -12266,6 +12269,8 @@
     "batch_confirm_one": "{count} linkitys vahvistettu",
     "batch_reject_one": "{count} ehdotus hylätty",
     "field_serial_number": "Sarjanumero",
+    "audit_file": "Tarkastustiedosto laitteissa, joihin NeoDesk on asentanut agentin",
+    "audit_file_help": "NeoDesk kirjoittaa näissä laitteissa omat tapahtumansa tiedostoon, jota agentti lukee, ellei käyttösääntö kytke sitä pois. macOS-laitteet ja muut Linux-laitteet kuin NeoDesk Headless eivät saa sitä vielä.",
     "no_connection": "Wazuh-yhteyttä ei ole määritetty.",
     "set_up_connection": "Määritä Wazuh-yhteys"
   },

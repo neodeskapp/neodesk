@@ -819,7 +819,10 @@
     "mark_isolation_pending": "Yalıtım bekliyor",
     "mark_rolled_back": "Yalıtım geri alınmış olabilir",
     "mark_blocked": "Yeni oturumlar engellendi",
-    "mark_response_unknown": "Engel ve yalıtım bilinmiyor"
+    "mark_response_unknown": "Engel ve yalıtım bilinmiyor",
+    "strategy_perm_audit_file": "Wazuh ajanı için cihaz denetim dosyası",
+    "strategy_perm_audit_file_names": "Cihaz denetim dosyasında dosya adları",
+    "strategy_audit_file_hint": "Aktarımlardaki dosya adları kişisel veridir. macOS cihazları ve NeoDesk Headless dışındaki Linux cihazları denetim dosyasının iki ayarını henüz almaz."
   },
   "keys": {
     "download": "Anahtar dosyasını indir",
@@ -12266,6 +12269,8 @@
     "batch_confirm_one": "{count} bağlantı onaylandı",
     "batch_reject_one": "{count} öneri reddedildi",
     "field_serial_number": "Seri numarası",
+    "audit_file": "NeoDesk'in ajan kurduğu cihazlarda denetim dosyası",
+    "audit_file_help": "Bu cihazlarda NeoDesk, bir erişim kuralı kapatmadığı sürece kendi olaylarını ajanın okuduğu bir dosyaya yazar. macOS cihazları ve NeoDesk Headless dışındaki Linux cihazları bunu henüz almaz.",
     "no_connection": "Kurulu bir Wazuh bağlantısı yok.",
     "set_up_connection": "Wazuh bağlantısını kur"
   },

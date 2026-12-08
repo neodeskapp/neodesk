@@ -825,7 +825,10 @@
     "mark_isolation_pending": "Ізоляція очікує",
     "mark_rolled_back": "Ізоляцію, можливо, скасовано",
     "mark_blocked": "Нові сеанси заблоковано",
-    "mark_response_unknown": "Блокування й ізоляція невідомі"
+    "mark_response_unknown": "Блокування й ізоляція невідомі",
+    "strategy_perm_audit_file": "Файл аудиту пристрою для агента Wazuh",
+    "strategy_perm_audit_file_names": "Імена файлів у файлі аудиту пристрою",
+    "strategy_audit_file_hint": "Імена файлів під час передавання є персональними даними. Пристрої з macOS і пристрої з Linux, крім NeoDesk Headless, поки не отримують ці два параметри файлу аудиту."
   },
   "keys": {
     "download": "Завантажити файл ключа",
@@ -12433,6 +12436,8 @@
     "batch_confirm#few": "{count} підтверджені прив’язки",
     "batch_reject#few": "{count} відхилені пропозиції",
     "field_serial_number": "Серійний номер",
+    "audit_file": "Файл аудиту на пристроях з агентом, який встановив NeoDesk",
+    "audit_file_help": "NeoDesk на цих пристроях записує власні події у файл, який читає агент, якщо правило доступу цього не вимикає. Пристрої з macOS і пристрої з Linux, крім NeoDesk Headless, поки цього не отримують.",
     "no_connection": "Підключення до Wazuh не налаштовано.",
     "set_up_connection": "Налаштувати підключення до Wazuh"
   },

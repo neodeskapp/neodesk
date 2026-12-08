@@ -819,7 +819,10 @@
     "mark_isolation_pending": "Isolering väntar",
     "mark_rolled_back": "Isolering kan ha återställts",
     "mark_blocked": "Nya sessioner blockerade",
-    "mark_response_unknown": "Blockering och isolering okända"
+    "mark_response_unknown": "Blockering och isolering okända",
+    "strategy_perm_audit_file": "Enhetens granskningsfil för Wazuh-agenten",
+    "strategy_perm_audit_file_names": "Filnamn i enhetens granskningsfil",
+    "strategy_audit_file_hint": "Filnamn i överföringar är personuppgifter. macOS-enheter och Linux-enheter utom NeoDesk Headless får ännu inte de två inställningarna för granskningsfilen."
   },
   "keys": {
     "download": "Ladda ner nyckelfil",
@@ -12266,6 +12269,8 @@
     "batch_confirm_one": "{count} koppling bekräftad",
     "batch_reject_one": "{count} förslag avvisat",
     "field_serial_number": "Serienummer",
+    "audit_file": "Granskningsfil på enheter med en agent som NeoDesk har installerat",
+    "audit_file_help": "NeoDesk skriver på de här enheterna sina egna händelser till en fil som agenten läser, om inte en åtkomstregel stänger av det. macOS-enheter och Linux-enheter utom NeoDesk Headless får det inte ännu.",
     "no_connection": "Ingen anslutning till Wazuh är konfigurerad.",
     "set_up_connection": "Konfigurera anslutningen till Wazuh"
   },

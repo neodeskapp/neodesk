@@ -826,7 +826,10 @@
     "mark_isolation_pending": "العزل قيد الانتظار",
     "mark_rolled_back": "ربما تراجع العزل",
     "mark_blocked": "الجلسات الجديدة محظورة",
-    "mark_response_unknown": "الحظر والعزل غير معروفين"
+    "mark_response_unknown": "الحظر والعزل غير معروفين",
+    "strategy_perm_audit_file": "ملف تدقيق الجهاز لوكيل Wazuh",
+    "strategy_perm_audit_file_names": "أسماء الملفات في ملف تدقيق الجهاز",
+    "strategy_audit_file_hint": "أسماء الملفات في عمليات النقل بيانات شخصية. أجهزة macOS وأجهزة Linux غير NeoDesk Headless لا تحصل بعد على إعدادَي ملف التدقيق."
   },
   "keys": {
     "download": "تنزيل ملف المفتاح",
@@ -12507,6 +12510,8 @@
     "batch_reject#two": "اقتراحان مرفوضان ({count})",
     "batch_reject#zero": "{count} اقتراحات مرفوضة",
     "field_serial_number": "الرقم التسلسلي",
+    "audit_file": "ملف التدقيق على الأجهزة التي ثبّت NeoDesk وكيلها",
+    "audit_file_help": "يكتب NeoDesk على هذه الأجهزة أحداثه الخاصة في ملف يقرؤه الوكيل، ما لم تُوقفه قاعدة وصول. لا تحصل أجهزة macOS وأجهزة Linux غير NeoDesk Headless على ذلك بعد.",
     "no_connection": "لم يتم إعداد أي اتصال بـ Wazuh.",
     "set_up_connection": "إعداد الاتصال بـ Wazuh"
   },

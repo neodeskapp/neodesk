@@ -815,7 +815,10 @@
     "mark_isolation_pending": "Izolace čeká",
     "mark_rolled_back": "Izolace se možná vrátila",
     "mark_blocked": "Nové relace zablokovány",
-    "mark_response_unknown": "Blokování a izolace neznámé"
+    "mark_response_unknown": "Blokování a izolace neznámé",
+    "strategy_perm_audit_file": "Auditní soubor zařízení pro agenta Wazuh",
+    "strategy_perm_audit_file_names": "Názvy souborů v auditním souboru zařízení",
+    "strategy_audit_file_hint": "Názvy přenášených souborů jsou osobní údaje. Zařízení s macOS a zařízení s Linuxem kromě NeoDesk Headless zatím tato dvě nastavení auditního souboru nedostávají."
   },
   "keys": {
     "download": "Stáhnout soubor s klíčem",
@@ -12334,6 +12337,8 @@
     "batch_confirm#few": "{count} potvrzená propojení",
     "batch_reject#few": "{count} zamítnuté návrhy",
     "field_serial_number": "Sériové číslo",
+    "audit_file": "Auditní soubor na zařízeních s agentem nainstalovaným přes NeoDesk",
+    "audit_file_help": "NeoDesk na těchto zařízeních zapisuje své vlastní události do souboru, který čte agent, pokud to pravidlo přístupu nevypne. Zařízení s macOS a zařízení s Linuxem kromě NeoDesk Headless to zatím nedostávají.",
     "no_connection": "Není nastavené žádné připojení k Wazuh.",
     "set_up_connection": "Nastavit připojení k Wazuh"
   },

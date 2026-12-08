@@ -819,7 +819,10 @@
     "mark_isolation_pending": "Isolasi tertunda",
     "mark_rolled_back": "Isolasi mungkin dibatalkan",
     "mark_blocked": "Sesi baru diblokir",
-    "mark_response_unknown": "Blokir dan isolasi tidak diketahui"
+    "mark_response_unknown": "Blokir dan isolasi tidak diketahui",
+    "strategy_perm_audit_file": "File audit perangkat untuk agen Wazuh",
+    "strategy_perm_audit_file_names": "Nama file dalam file audit perangkat",
+    "strategy_audit_file_hint": "Nama file dalam transfer adalah data pribadi. Perangkat macOS dan perangkat Linux selain NeoDesk Headless belum menerima kedua pengaturan file audit ini."
   },
   "keys": {
     "download": "Unduh file kunci",
@@ -12266,6 +12269,8 @@
     "batch_confirm_one": "{count} tautan dikonfirmasi",
     "batch_reject_one": "{count} saran ditolak",
     "field_serial_number": "Nomor seri",
+    "audit_file": "File audit di perangkat dengan agen yang dipasang NeoDesk",
+    "audit_file_help": "NeoDesk di perangkat ini menulis peristiwanya sendiri ke file yang dibaca agen, kecuali aturan akses menonaktifkannya. Perangkat macOS dan perangkat Linux selain NeoDesk Headless belum mendapatkannya.",
     "no_connection": "Belum ada koneksi Wazuh yang disiapkan.",
     "set_up_connection": "Siapkan koneksi Wazuh"
   },

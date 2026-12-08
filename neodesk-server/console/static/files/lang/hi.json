@@ -819,7 +819,10 @@
     "mark_isolation_pending": "अलगाव लंबित",
     "mark_rolled_back": "अलगाव शायद वापस हो गया",
     "mark_blocked": "नए सत्र रोके गए",
-    "mark_response_unknown": "रोक और अलगाव अज्ञात"
+    "mark_response_unknown": "रोक और अलगाव अज्ञात",
+    "strategy_perm_audit_file": "Wazuh एजेंट के लिए डिवाइस की ऑडिट फ़ाइल",
+    "strategy_perm_audit_file_names": "डिवाइस की ऑडिट फ़ाइल में फ़ाइलों के नाम",
+    "strategy_audit_file_hint": "स्थानांतरण में फ़ाइलों के नाम व्यक्तिगत डेटा हैं। macOS डिवाइसों और NeoDesk Headless के अलावा Linux डिवाइसों को ऑडिट फ़ाइल की ये दो सेटिंग्स अभी नहीं मिलतीं।"
   },
   "keys": {
     "download": "कुंजी फ़ाइल डाउनलोड करें",
@@ -12266,6 +12269,8 @@
     "batch_confirm_one": "{count} लिंक की पुष्टि हुई",
     "batch_reject_one": "{count} सुझाव अस्वीकार किया गया",
     "field_serial_number": "सीरियल नंबर",
+    "audit_file": "उन डिवाइसों पर ऑडिट फ़ाइल जिन पर NeoDesk ने एजेंट इंस्टॉल किया है",
+    "audit_file_help": "इन डिवाइसों पर NeoDesk अपने इवेंट एक फ़ाइल में लिखता है जिसे एजेंट पढ़ता है, जब तक कोई ऐक्सेस नियम इसे बंद न करे। macOS डिवाइसों और NeoDesk Headless के अलावा Linux डिवाइसों को यह अभी नहीं मिलता।",
     "no_connection": "कोई Wazuh कनेक्शन सेट अप नहीं है।",
     "set_up_connection": "Wazuh कनेक्शन सेट अप करें"
   },

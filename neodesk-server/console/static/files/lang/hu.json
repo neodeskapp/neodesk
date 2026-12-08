@@ -819,7 +819,10 @@
     "mark_isolation_pending": "Leválasztás függőben",
     "mark_rolled_back": "Leválasztás talán visszavonódott",
     "mark_blocked": "Új munkamenetek letiltva",
-    "mark_response_unknown": "Tiltás és leválasztás ismeretlen"
+    "mark_response_unknown": "Tiltás és leválasztás ismeretlen",
+    "strategy_perm_audit_file": "Az eszköz naplófájlja a Wazuh-ügynök számára",
+    "strategy_perm_audit_file_names": "Fájlnevek az eszköz naplófájljában",
+    "strategy_audit_file_hint": "Az átvitt fájlok nevei személyes adatok. A macOS-es eszközök és a NeoDesk Headlesstől eltérő linuxos eszközök még nem kapják meg a naplófájl két beállítását."
   },
   "keys": {
     "download": "Kulcsfájl letöltése",
@@ -12266,6 +12269,8 @@
     "batch_confirm_one": "{count} összekapcsolás megerősítve",
     "batch_reject_one": "{count} javaslat elutasítva",
     "field_serial_number": "Sorozatszám",
+    "audit_file": "Naplófájl a NeoDesk által telepített ügynökkel rendelkező eszközökön",
+    "audit_file_help": "Ezeken az eszközökön a NeoDesk a saját eseményeit egy fájlba írja, amelyet az ügynök olvas, hacsak egy hozzáférési szabály ki nem kapcsolja. A macOS-es eszközök és a NeoDesk Headlesstől eltérő linuxos eszközök ezt még nem kapják meg.",
     "no_connection": "Nincs beállítva Wazuh-kapcsolat.",
     "set_up_connection": "Wazuh-kapcsolat beállítása"
   },
