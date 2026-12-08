@@ -5860,7 +5860,6 @@
     "assigned_you": "أنت تتولاها",
     "attachments": "ملفات للإرسال",
     "back_to_list": "العودة إلى المحادثات",
-    "button_unread": "الدردشة، {count} غير مقروءة",
     "cancel_reply": "إلغاء",
     "canned_add": "إضافة رد",
     "canned_body": "النص",
@@ -8456,10 +8455,6 @@
   },
   "mobile_nav": {
     "label": "التنقل الرئيسي",
-    "home": "الرئيسية",
-    "devices": "الأجهزة",
-    "remote": "بعيد",
-    "chat": "دردشة",
     "more": "المزيد"
   },
   "mesh": {

@@ -5707,7 +5707,6 @@
     "assigned_you": "Ditangani Anda",
     "attachments": "File yang akan dikirim",
     "back_to_list": "Kembali ke percakapan",
-    "button_unread": "Chat, {count} belum dibaca",
     "cancel_reply": "Batalkan",
     "canned_add": "Tambah balasan",
     "canned_body": "Teks",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "Navigasi utama",
-    "home": "Beranda",
-    "devices": "Perangkat",
-    "remote": "Jarak jauh",
-    "chat": "Obrolan",
     "more": "Lainnya"
   },
   "mesh": {

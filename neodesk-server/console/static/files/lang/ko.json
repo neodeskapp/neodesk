@@ -5701,7 +5701,6 @@
     "assigned_you": "내가 담당",
     "attachments": "보낼 파일",
     "back_to_list": "대화 목록으로 돌아가기",
-    "button_unread": "채팅, 읽지 않음 {count}",
     "cancel_reply": "취소",
     "canned_add": "답장 추가",
     "canned_body": "내용",
@@ -8288,10 +8287,6 @@
   },
   "mobile_nav": {
     "label": "주요 탐색",
-    "home": "홈",
-    "devices": "장치",
-    "remote": "원격",
-    "chat": "채팅",
     "more": "더보기"
   },
   "mesh": {

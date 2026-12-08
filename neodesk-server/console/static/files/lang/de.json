@@ -5701,7 +5701,6 @@
     "assigned_you": "Bei dir",
     "attachments": "Zu sendende Dateien",
     "back_to_list": "Zurück zu den Unterhaltungen",
-    "button_unread": "Chat, {count} ungelesen",
     "cancel_reply": "Abbrechen",
     "canned_add": "Textbaustein hinzufügen",
     "canned_body": "Text",
@@ -8288,10 +8287,6 @@
   },
   "mobile_nav": {
     "label": "Hauptnavigation",
-    "home": "Start",
-    "devices": "Geräte",
-    "remote": "Remote",
-    "chat": "Chat",
     "more": "Mehr"
   },
   "mesh": {

@@ -1,6 +1,6 @@
 /**
  * Top bar: desktop shows Search, Notifications and Quick support (no
- * breadcrumb, no ChatButton, no Help or Account since those live on the
+ * breadcrumb, no chat button, no Help or Account since those live on the
  * rail). Tablet drawer adds the menu button, brand mark, Help and Account;
  * phone shows the entry sheet trigger and icon actions.
  */

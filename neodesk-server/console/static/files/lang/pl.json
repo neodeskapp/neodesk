@@ -6158,7 +6158,6 @@
     "assigned_you": "Zajmujesz się ty",
     "attachments": "Pliki do wysłania",
     "back_to_list": "Wróć do rozmów",
-    "button_unread": "Czat, nieprzeczytane: {count}",
     "cancel_reply": "Anuluj",
     "canned_add": "Dodaj odpowiedź",
     "canned_body": "Treść",
@@ -8384,10 +8383,6 @@
   },
   "mobile_nav": {
     "label": "Nawigacja główna",
-    "home": "Start",
-    "devices": "Urządzenia",
-    "remote": "Zdalny",
-    "chat": "Czat",
     "more": "Więcej"
   },
   "mesh": {

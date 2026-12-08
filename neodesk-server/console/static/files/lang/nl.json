@@ -5701,7 +5701,6 @@
     "assigned_you": "U pakt dit op",
     "attachments": "Te verzenden bestanden",
     "back_to_list": "Terug naar de gesprekken",
-    "button_unread": "Chat, {count} ongelezen",
     "cancel_reply": "Annuleren",
     "canned_add": "Standaardantwoord toevoegen",
     "canned_body": "Tekst",
@@ -8288,10 +8287,6 @@
   },
   "mobile_nav": {
     "label": "Hoofdnavigatie",
-    "home": "Start",
-    "devices": "Apparaten",
-    "remote": "Extern",
-    "chat": "Chat",
     "more": "Meer"
   },
   "mesh": {

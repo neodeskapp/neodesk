@@ -5707,7 +5707,6 @@
     "assigned_you": "Sinä hoidat",
     "attachments": "Lähetettävät tiedostot",
     "back_to_list": "Takaisin keskusteluihin",
-    "button_unread": "Chat, lukemattomia: {count}",
     "cancel_reply": "Peruuta",
     "canned_add": "Lisää vastaus",
     "canned_body": "Teksti",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "Päänavigointi",
-    "home": "Koti",
-    "devices": "Laitteet",
-    "remote": "Etä",
-    "chat": "Chat",
     "more": "Lisää"
   },
   "mesh": {

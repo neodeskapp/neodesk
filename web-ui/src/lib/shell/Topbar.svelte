@@ -3,7 +3,7 @@
   - Desktop (>= 1100 px, non-session): Search trigger (Ctrl+K) on the start,
     notifications bell and bordered Quick support button at the end. No
     breadcrumb (the rail, entry list and entry title show where you are),
-    no ChatButton (chat unread count sits on the Chat entry), and no
+    no chat button (the unread count sits on the Chat entry), and no
     Help/Account buttons (they sit at the bottom of the left rail).
   - Tablet (768-1099 px) and remote session pages: drawer menu button and
     brand mark, Search, notifications bell, Quick support, Help and Account.
@@ -35,7 +35,7 @@
 		helpOpen: boolean;
 		helpId: string;
 		helpButton?: HTMLButtonElement | null;
-		ondrawer: (opener: HTMLElement) => void;
+		ondrawer: () => void;
 		onsearch: () => void;
 		onhelp: () => void;
 	}
@@ -66,7 +66,7 @@
 			class="phone-nav-btn"
 			aria-controls={sidebarId}
 			aria-expanded={drawerOpen}
-			onclick={(e) => ondrawer(e.currentTarget)}
+			onclick={() => ondrawer()}
 		>
 			<Icon name="menu" />
 			<span class="phone-nav-label">{currentEntry || session.appName}</span>
@@ -95,7 +95,7 @@
 						label={t('ux35.open_menu')}
 						aria-controls={sidebarId}
 						aria-expanded={drawerOpen}
-						onclick={(e) => ondrawer(e.currentTarget)}
+						onclick={() => ondrawer()}
 					/>
 				</span>
 				<a class="topbar-logo" href={link('/')} title={session.appName}>

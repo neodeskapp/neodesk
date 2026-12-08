@@ -5707,7 +5707,6 @@
     "assigned_you": "Siz ilgileniyorsunuz",
     "attachments": "Gönderilecek dosyalar",
     "back_to_list": "Sohbetlere dön",
-    "button_unread": "Sohbet, {count} okunmamış",
     "cancel_reply": "İptal",
     "canned_add": "Yanıt ekle",
     "canned_body": "Metin",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "Ana gezinme",
-    "home": "Ana sayfa",
-    "devices": "Cihazlar",
-    "remote": "Uzak",
-    "chat": "Sohbet",
     "more": "Daha fazla"
   },
   "mesh": {

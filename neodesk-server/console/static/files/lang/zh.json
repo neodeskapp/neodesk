@@ -6051,7 +6051,6 @@
     "assigned_you": "由您处理",
     "attachments": "待发送的文件",
     "back_to_list": "返回对话列表",
-    "button_unread": "聊天，{count} 条未读",
     "cancel_reply": "取消",
     "canned_add": "添加回复",
     "canned_body": "内容",
@@ -8288,10 +8287,6 @@
   },
   "mobile_nav": {
     "label": "主导航",
-    "home": "首页",
-    "devices": "设备",
-    "remote": "远程",
-    "chat": "聊天",
     "more": "更多"
   },
   "mesh": {

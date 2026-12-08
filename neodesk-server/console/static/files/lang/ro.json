@@ -5752,7 +5752,6 @@
     "assigned_you": "Vă ocupați dvs.",
     "attachments": "Fișiere de trimis",
     "back_to_list": "Înapoi la conversații",
-    "button_unread": "Chat, {count} necitite",
     "cancel_reply": "Anulează",
     "canned_add": "Adăugați un răspuns",
     "canned_body": "Text",
@@ -8342,10 +8341,6 @@
   },
   "mobile_nav": {
     "label": "Navigare principală",
-    "home": "Acasă",
-    "devices": "Dispozitive",
-    "remote": "La distanță",
-    "chat": "Chat",
     "more": "Mai mult"
   },
   "mesh": {

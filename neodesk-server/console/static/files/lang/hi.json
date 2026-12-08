@@ -5707,7 +5707,6 @@
     "assigned_you": "आप देख रहे हैं",
     "attachments": "भेजी जाने वाली फ़ाइलें",
     "back_to_list": "बातचीत की सूची पर वापस जाएँ",
-    "button_unread": "चैट, {count} अपठित",
     "cancel_reply": "रद्द करें",
     "canned_add": "जवाब जोड़ें",
     "canned_body": "टेक्स्ट",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "मुख्य नेविगेशन",
-    "home": "होम",
-    "devices": "डिवाइस",
-    "remote": "रिमोट",
-    "chat": "चैट",
     "more": "अधिक"
   },
   "mesh": {

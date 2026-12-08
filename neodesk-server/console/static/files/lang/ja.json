@@ -5701,7 +5701,6 @@
     "assigned_you": "あなたが対応中",
     "attachments": "送信するファイル",
     "back_to_list": "会話一覧に戻る",
-    "button_unread": "チャット、未読 {count} 件",
     "cancel_reply": "キャンセル",
     "canned_add": "定型返信を追加",
     "canned_body": "本文",
@@ -8288,10 +8287,6 @@
   },
   "mobile_nav": {
     "label": "メインナビゲーション",
-    "home": "ホーム",
-    "devices": "デバイス",
-    "remote": "リモート",
-    "chat": "チャット",
     "more": "その他"
   },
   "mesh": {

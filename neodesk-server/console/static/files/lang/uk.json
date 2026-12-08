@@ -5820,7 +5820,6 @@
     "assigned_you": "Займаєтеся ви",
     "attachments": "Файли для надсилання",
     "back_to_list": "Назад до розмов",
-    "button_unread": "Чат, непрочитаних: {count}",
     "cancel_reply": "Скасувати",
     "canned_add": "Додати відповідь",
     "canned_body": "Текст",
@@ -8414,10 +8413,6 @@
   },
   "mobile_nav": {
     "label": "Головна навігація",
-    "home": "Головна",
-    "devices": "Пристрої",
-    "remote": "Віддалено",
-    "chat": "Чат",
     "more": "Більше"
   },
   "mesh": {

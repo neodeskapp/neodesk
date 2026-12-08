@@ -5701,7 +5701,6 @@
     "assigned_you": "Usted se encarga",
     "attachments": "Archivos para enviar",
     "back_to_list": "Volver a las conversaciones",
-    "button_unread": "Chat, {count} sin leer",
     "cancel_reply": "Cancelar",
     "canned_add": "Añadir respuesta",
     "canned_body": "Texto",
@@ -8288,10 +8287,6 @@
   },
   "mobile_nav": {
     "label": "Navegación principal",
-    "home": "Inicio",
-    "devices": "Dispositivos",
-    "remote": "Remoto",
-    "chat": "Chat",
     "more": "Más"
   },
   "mesh": {

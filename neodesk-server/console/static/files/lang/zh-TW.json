@@ -6072,7 +6072,6 @@
     "assigned_you": "由您處理",
     "attachments": "待傳送的檔案",
     "back_to_list": "返回對話列表",
-    "button_unread": "聊天，{count} 則未讀",
     "cancel_reply": "取消",
     "canned_add": "新增回覆",
     "canned_body": "內容",
@@ -8292,10 +8291,6 @@
   },
   "mobile_nav": {
     "label": "主導覽",
-    "home": "首頁",
-    "devices": "裝置",
-    "remote": "遠端",
-    "chat": "聊天",
     "more": "更多"
   },
   "mesh": {

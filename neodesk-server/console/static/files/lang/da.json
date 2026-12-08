@@ -5707,7 +5707,6 @@
     "assigned_you": "Du tager dig af den",
     "attachments": "Filer, der skal sendes",
     "back_to_list": "Tilbage til samtalerne",
-    "button_unread": "Chat, {count} ulæste",
     "cancel_reply": "Annuller",
     "canned_add": "Tilføj svar",
     "canned_body": "Tekst",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "Hovednavigation",
-    "home": "Hjem",
-    "devices": "Enheder",
-    "remote": "Fjern",
-    "chat": "Chat",
     "more": "Mere"
   },
   "mesh": {

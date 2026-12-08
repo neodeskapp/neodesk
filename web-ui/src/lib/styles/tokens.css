@@ -155,7 +155,6 @@
 	--rail-w: 76px;
 	--nav-w: 204px;
 	--rail-bg: var(--bg-subtle);
-	--sidebar-w: calc(var(--rail-w) + var(--nav-w));
 	--topbar-h: 52px;
 	/* Sticky bars at the bottom: the save bar of a changed form, and the
 	   navigation bar on phones (base.css keeps focus clear of them) */

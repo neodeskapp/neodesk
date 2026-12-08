@@ -20,17 +20,6 @@ export const ADD_TABS = [
 ] as const;
 export type AddTab = (typeof ADD_TABS)[number];
 
-/** The tab's name */
-export const ADD_TAB_TITLE: Readonly<Record<AddTab, string>> = {
-	invites: 'devices_add.tab_invites',
-	tokens: 'nav.tokens',
-	pairing: 'nav.pairing',
-	companion: 'nav.tab_companion',
-	'silent-install': 'silent_install.tab',
-	server: 'headless.add_tab',
-	manual: 'devices_add.tab_manual'
-};
-
 /** The sentence under the page title for each tab */
 export const ADD_TAB_DESC: Readonly<Record<AddTab, string>> = {
 	invites: 'devices_add.invites_desc',

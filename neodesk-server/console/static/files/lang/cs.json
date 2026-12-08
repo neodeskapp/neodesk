@@ -5746,7 +5746,6 @@
     "assigned_you": "Řešíte vy",
     "attachments": "Soubory k odeslání",
     "back_to_list": "Zpět na konverzace",
-    "button_unread": "Chat, nepřečtené: {count}",
     "cancel_reply": "Zrušit",
     "canned_add": "Přidat odpověď",
     "canned_body": "Text",
@@ -8336,10 +8335,6 @@
   },
   "mobile_nav": {
     "label": "Hlavní navigace",
-    "home": "Domů",
-    "devices": "Zařízení",
-    "remote": "Vzdálený přístup",
-    "chat": "Chat",
     "more": "Více"
   },
   "mesh": {

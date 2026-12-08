@@ -101,10 +101,7 @@ const bootScriptHead = `(function (boot) {
     if (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
-` + bootScriptA11y + `    // Sidebar width (same key and 200-320 px range as the shell), so the layout does not jump on load
-    var sw = parseInt(get('nd_ux35_sidebar_width') || '', 10);
-    if (sw > 0) root.style.setProperty('--sidebar-w', Math.min(320, Math.max(200, sw)) + 'px');
-    window.__ND_BOOT__ = boot;
+` + bootScriptA11y + `    window.__ND_BOOT__ = boot;
     // Start both requests now, before the app's modules load
     var opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
     window.__ND_BOOT__.strings = fetch(boot.stringsUrl, opts);

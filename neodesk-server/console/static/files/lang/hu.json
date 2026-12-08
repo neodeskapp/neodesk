@@ -5707,7 +5707,6 @@
     "assigned_you": "Ön a felelős",
     "attachments": "Küldendő fájlok",
     "back_to_list": "Vissza a beszélgetésekhez",
-    "button_unread": "Chat, {count} olvasatlan",
     "cancel_reply": "Mégse",
     "canned_add": "Válasz hozzáadása",
     "canned_body": "Szöveg",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "Fő navigáció",
-    "home": "Kezdőlap",
-    "devices": "Eszközök",
-    "remote": "Távoli",
-    "chat": "Chat",
     "more": "Több"
   },
   "mesh": {

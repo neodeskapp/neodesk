@@ -5707,7 +5707,6 @@
     "assigned_you": "Bạn đang xử lý",
     "attachments": "Tệp sẽ gửi",
     "back_to_list": "Quay lại danh sách cuộc trò chuyện",
-    "button_unread": "Trò chuyện, {count} chưa đọc",
     "cancel_reply": "Hủy",
     "canned_add": "Thêm câu trả lời",
     "canned_body": "Nội dung",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "Điều hướng chính",
-    "home": "Trang chủ",
-    "devices": "Thiết bị",
-    "remote": "Từ xa",
-    "chat": "Trò chuyện",
     "more": "Thêm"
   },
   "mesh": {

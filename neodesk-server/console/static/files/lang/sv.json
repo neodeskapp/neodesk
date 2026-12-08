@@ -5707,7 +5707,6 @@
     "assigned_you": "Du tar hand om den",
     "attachments": "Filer att skicka",
     "back_to_list": "Tillbaka till konversationerna",
-    "button_unread": "Chatt, {count} olästa",
     "cancel_reply": "Avbryt",
     "canned_add": "Lägg till svar",
     "canned_body": "Text",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "Huvudnavigering",
-    "home": "Hem",
-    "devices": "Enheter",
-    "remote": "Fjärr",
-    "chat": "Chatt",
     "more": "Mer"
   },
   "mesh": {

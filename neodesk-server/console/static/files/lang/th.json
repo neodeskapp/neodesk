@@ -5707,7 +5707,6 @@
     "assigned_you": "คุณดูแลอยู่",
     "attachments": "ไฟล์ที่จะส่ง",
     "back_to_list": "กลับไปที่รายการสนทนา",
-    "button_unread": "แชท ยังไม่ได้อ่าน {count}",
     "cancel_reply": "ยกเลิก",
     "canned_add": "เพิ่มข้อความตอบกลับ",
     "canned_body": "ข้อความ",
@@ -8294,10 +8293,6 @@
   },
   "mobile_nav": {
     "label": "การนำทางหลัก",
-    "home": "หน้าแรก",
-    "devices": "อุปกรณ์",
-    "remote": "รีโมต",
-    "chat": "แชท",
     "more": "เพิ่มเติม"
   },
   "mesh": {
