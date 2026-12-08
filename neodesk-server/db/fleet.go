@@ -23,6 +23,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
@@ -202,7 +204,17 @@ type FleetWorkflowRun struct {
 	TaskIDs    string     `json:"task_ids"` // JSON list
 	StartedBy  string     `json:"started_by"`
 	CreatedAt  httpx.Time `json:"created_at"`
+	// TriggerID, DeviceID and EventID are set for a run an event trigger
+	// started: the trigger step, the device the event is about and the
+	// event's id. A workflow has one run per trigger and event.
+	TriggerID string `json:"trigger_id,omitempty"`
+	DeviceID  string `json:"device_id,omitempty"`
+	EventID   string `json:"event_id,omitempty"`
 }
+
+// ErrFleetRunExists is an event run that was started before: the same
+// workflow, trigger and event.
+var ErrFleetRunExists = errors.New("this event started the trigger before")
 
 // FleetCompliance is a device's last compliance scan.
 type FleetCompliance struct {
@@ -278,6 +290,21 @@ type FleetStore interface {
 	DeleteFleetWorkflow(id int64) error
 	AddFleetWorkflowRun(r *FleetWorkflowRun) error
 	ListFleetWorkflowRuns(workflowID int64, limit int) ([]*FleetWorkflowRun, error)
+	// ClaimFleetEventRun stores the run an event trigger starts before it
+	// runs, with the status "running": ErrFleetRunExists when the same
+	// workflow, trigger and event have one.
+	ClaimFleetEventRun(r *FleetWorkflowRun) error
+	// FinishFleetEventRun stores a claimed run's status, output and tasks.
+	FinishFleetEventRun(r *FleetWorkflowRun) error
+	// CountFleetEventRuns counts the runs of a workflow's trigger since a
+	// time, for one device ("" for every device), up to and with the run
+	// upTo (0 for all), those of the status "limited" left out. A run
+	// claimed first and counted after counts every run claimed before it,
+	// in every process: the limit holds under parallel deliveries.
+	CountFleetEventRuns(workflowID int64, triggerID, deviceID string, since time.Time, upTo int64) (int, error)
+	// DeleteLimitedFleetRuns deletes the "limited" rows of event runs made
+	// before a time, and answers how many.
+	DeleteLimitedFleetRuns(before time.Time) (int64, error)
 
 	GetFleetCompliance(deviceID string) (*FleetCompliance, error)
 	ListFleetCompliance(deviceIDs []string) (map[string]*FleetCompliance, error)
@@ -385,7 +412,10 @@ func fleetSchema(serial, bigint string) []string {
 			output TEXT NOT NULL DEFAULT '',
 			task_ids TEXT NOT NULL DEFAULT '[]',
 			started_by TEXT NOT NULL DEFAULT '',
-			created_at TEXT NOT NULL DEFAULT ''
+			created_at TEXT NOT NULL DEFAULT '',
+			trigger_id TEXT NOT NULL DEFAULT '',
+			device_id TEXT NOT NULL DEFAULT '',
+			event_id TEXT NOT NULL DEFAULT ''
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_fleet_workflow_runs_workflow ON fleet_workflow_runs(workflow_id)`,
 		`CREATE TABLE IF NOT EXISTS fleet_compliance (
@@ -1127,17 +1157,74 @@ func (f *fleetStore) AddFleetWorkflowRun(r *FleetWorkflowRun) error {
 	return err
 }
 
+// ClaimFleetEventRun stores an event run before it runs. The unique
+// index on workflow, trigger and event makes a second claim of the same
+// event fail, also from another instance of a cluster.
+func (f *fleetStore) ClaimFleetEventRun(r *FleetWorkflowRun) error {
+	if r.EventID == "" || r.TriggerID == "" {
+		return errors.New("an event run names its trigger and event")
+	}
+	r.CreatedAt = httpx.StoredTime(f.stamp())
+	if r.TaskIDs == "" {
+		r.TaskIDs = "[]"
+	}
+	if r.Status == "" {
+		r.Status = "running"
+	}
+	id, err := f.b.insert(`INSERT INTO fleet_workflow_runs (workflow_id, dry_run, status, output, task_ids, started_by, created_at,
+		trigger_id, device_id, event_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id`,
+		r.WorkflowID, boolInt(r.DryRun), r.Status, cutOutput(r.Output), r.TaskIDs, r.StartedBy, rfc3339Text(r.CreatedAt),
+		r.TriggerID, r.DeviceID, r.EventID)
+	if errors.Is(err, sql.ErrNoRows) || errors.Is(err, pgx.ErrNoRows) {
+		return ErrFleetRunExists
+	}
+	r.ID = id
+	return err
+}
+
+func (f *fleetStore) FinishFleetEventRun(r *FleetWorkflowRun) error {
+	if r.TaskIDs == "" {
+		r.TaskIDs = "[]"
+	}
+	_, err := f.b.exec(`UPDATE fleet_workflow_runs SET status = ?, output = ?, task_ids = ? WHERE id = ?`,
+		r.Status, cutOutput(r.Output), r.TaskIDs, r.ID)
+	return err
+}
+
+func (f *fleetStore) CountFleetEventRuns(workflowID int64, triggerID, deviceID string, since time.Time, upTo int64) (int, error) {
+	q := `SELECT COUNT(*) FROM fleet_workflow_runs WHERE workflow_id = ? AND trigger_id = ? AND event_id <> ''
+		AND status <> 'limited' AND created_at >= ?`
+	args := []any{workflowID, triggerID, since.UTC().Format(time.RFC3339)}
+	if deviceID != "" {
+		q += ` AND device_id = ?`
+		args = append(args, deviceID)
+	}
+	if upTo > 0 {
+		q += ` AND id <= ?`
+		args = append(args, upTo)
+	}
+	n := 0
+	err := f.b.each(q, args, func(scan func(dest ...any) error) error { return scan(&n) })
+	return n, err
+}
+
+func (f *fleetStore) DeleteLimitedFleetRuns(before time.Time) (int64, error) {
+	return f.b.exec(`DELETE FROM fleet_workflow_runs WHERE status = 'limited' AND event_id <> '' AND created_at < ?`,
+		before.UTC().Format(time.RFC3339))
+}
+
 func (f *fleetStore) ListFleetWorkflowRuns(workflowID int64, limit int) ([]*FleetWorkflowRun, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
 	out := []*FleetWorkflowRun{}
-	err := f.b.each(`SELECT id, workflow_id, dry_run, status, output, task_ids, started_by, created_at
+	err := f.b.each(`SELECT id, workflow_id, dry_run, status, output, task_ids, started_by, created_at, trigger_id, device_id, event_id
 		FROM fleet_workflow_runs WHERE workflow_id = ? ORDER BY id DESC LIMIT ?`, []any{workflowID, int64(limit)},
 		func(scan func(dest ...any) error) error {
 			r := &FleetWorkflowRun{}
 			var dry int64
-			if err := scan(&r.ID, &r.WorkflowID, &dry, &r.Status, &r.Output, &r.TaskIDs, &r.StartedBy, &r.CreatedAt); err != nil {
+			if err := scan(&r.ID, &r.WorkflowID, &dry, &r.Status, &r.Output, &r.TaskIDs, &r.StartedBy, &r.CreatedAt,
+				&r.TriggerID, &r.DeviceID, &r.EventID); err != nil {
 				return err
 			}
 			r.DryRun = dry != 0

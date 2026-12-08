@@ -884,6 +884,12 @@ func (pg *PostgresDB) Migrate() error {
 		// fleet task runs: what each attempt sent, for its end's event
 		`ALTER TABLE fleet_task_runs ADD COLUMN IF NOT EXISTS task_type TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE fleet_task_runs ADD COLUMN IF NOT EXISTS script_sha256 TEXT NOT NULL DEFAULT ''`,
+		// workflow runs an event trigger started: one per trigger and event
+		`ALTER TABLE fleet_workflow_runs ADD COLUMN IF NOT EXISTS trigger_id TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE fleet_workflow_runs ADD COLUMN IF NOT EXISTS device_id TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE fleet_workflow_runs ADD COLUMN IF NOT EXISTS event_id TEXT NOT NULL DEFAULT ''`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_fleet_workflow_runs_event ON fleet_workflow_runs(workflow_id, trigger_id, event_id) WHERE event_id <> ''`,
+		`CREATE INDEX IF NOT EXISTS idx_fleet_workflow_runs_device ON fleet_workflow_runs(workflow_id, trigger_id, device_id, created_at) WHERE event_id <> ''`,
 		// shared address books: devices may add themselves (#487)
 		`ALTER TABLE shared_address_books ADD COLUMN IF NOT EXISTS self_join BOOLEAN NOT NULL DEFAULT FALSE`,
 		`ALTER TABLE peer_metrics ALTER COLUMN cpu_usage DROP NOT NULL`,

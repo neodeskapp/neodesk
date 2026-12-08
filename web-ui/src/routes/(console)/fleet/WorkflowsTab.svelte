@@ -46,7 +46,8 @@
 	import { formatPercent } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { labelFor } from '#lib/rules/automation.ts';
-	import { canWrite } from '#lib/state/session.svelte.ts';
+	import { listRules, type AlertRule } from '#lib/api/automation.ts';
+	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormStatus from '#lib/ui/FormStatus.svelte';
@@ -274,6 +275,35 @@
 		);
 	});
 
+	/* ── Alert rules, for the trigger that picks one; loaded once one is selected ── */
+
+	let rules = $state.raw<AlertRule[] | null>(null);
+	let rulesError = $state('');
+	let rulesAsked = false;
+	/** The rule list needs server.config: without it the trigger takes the rule's ID as typed */
+	const seesRules = $derived(can('server.config'));
+	$effect(() => {
+		if (!selected || !(STEP_FIELDS[selected.type] ?? []).some((f) => f.kind === 'alert_rule')) return;
+		if (!seesRules) return;
+		if (rulesAsked) return;
+		rulesAsked = true;
+		listRules().then(
+			(list) => (rules = list),
+			(err: unknown) => {
+				rulesAsked = false;
+				rulesError = `${t('fleet.prop_rules_failed')} ${message(err)}`.trim();
+			}
+		);
+	});
+
+	/** The rule picker's options: any rule, then each rule; a saved rule that is gone keeps its id */
+	function ruleOptions(value: string): { value: string; label: string }[] {
+		const out = [{ value: '', label: t('fleet.prop_rule_any') }];
+		for (const r of rules ?? []) out.push({ value: String(r.id), label: r.name });
+		if (value && !out.some((o) => o.value === value)) out.push({ value, label: '#' + value });
+		return out;
+	}
+
 	const targets = $derived(
 		selected ? editor.doc.nodes.filter((n) => n.id !== selected.id && hasInput(n)) : []
 	);
@@ -427,16 +457,42 @@
 							<Field
 								id="step-{field.key}"
 								label={tf(`fleet.prop_${field.key}`, field.label)}
-								hint={field.hint ? t(field.hint) : undefined}
+								hint={field.kind === 'alert_rule' && !seesRules
+									? t('fleet.prop_rules_need_config')
+									: field.kind === 'alert_rule' && rulesError
+										? rulesError
+										: field.hint
+											? t(field.hint)
+											: undefined}
 								required={field.required}
 							>
 								{#snippet children(f)}
-									{#if field.kind === 'select'}
+									{#if field.kind === 'alert_rule' && !seesRules}
+										<Input
+											{...f}
+											class="mono"
+											inputmode="numeric"
+											value={selected.config[field.key] ?? ''}
+											onchange={(e) => setConfig(selected, field.key, e.currentTarget.value.trim())}
+										/>
+									{:else if field.kind === 'alert_rule'}
+										<Select
+											{...f}
+											options={ruleOptions(selected.config[field.key] ?? '')}
+											value={selected.config[field.key] ?? ''}
+											onchange={(e) => setConfig(selected, field.key, e.currentTarget.value)}
+										/>
+									{:else if field.kind === 'select'}
 										<Select
 											{...f}
 											options={(field.options ?? []).map((o) => ({
 												value: o,
-												label: field.optionLabels ? labelFor(t, field.optionLabels, o) : o
+												label:
+													o === '' && field.emptyLabel
+														? t(field.emptyLabel)
+														: field.optionLabels
+															? labelFor(t, field.optionLabels, o)
+															: o
 											}))}
 											value={selected.config[field.key] || field.defaultValue || field.options?.[0] || ''}
 											onchange={(e) => setConfig(selected, field.key, e.currentTarget.value)}

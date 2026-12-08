@@ -37976,7 +37976,9 @@
               "type": "string",
               "enum": [
                "ok",
-               "problems"
+               "problems",
+               "running",
+               "limited"
               ]
              },
              "output": {
@@ -37991,11 +37993,19 @@
              },
              "started_by": {
               "type": "string",
-              "description": "Who ran it; schedule:<creator> for a scheduled run"
+              "description": "Who ran it; schedule:<creator> for a run a schedule or an alert started"
              },
              "created_at": {
               "type": "string",
               "format": "date-time"
+             },
+             "trigger_id": {
+              "type": "string",
+              "description": "The event trigger that started the run, for a run an alert started"
+             },
+             "device_id": {
+              "type": "string",
+              "description": "The device the alert is about, for a run an alert started"
              }
             }
            }
@@ -89869,7 +89879,9 @@
               "type": "string",
               "enum": [
                "ok",
-               "problems"
+               "problems",
+               "running",
+               "limited"
               ]
              },
              "output": {
@@ -89884,11 +89896,19 @@
              },
              "started_by": {
               "type": "string",
-              "description": "Who ran it; schedule:<creator> for a scheduled run"
+              "description": "Who ran it; schedule:<creator> for a run a schedule or an alert started"
              },
              "created_at": {
               "type": "string",
               "format": "date-time"
+             },
+             "trigger_id": {
+              "type": "string",
+              "description": "The event trigger that started the run, for a run an alert started"
+             },
+             "device_id": {
+              "type": "string",
+              "description": "The device the alert is about, for a run an alert started"
              }
             }
            }
