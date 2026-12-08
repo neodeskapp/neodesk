@@ -24,7 +24,14 @@
 		type PackAction
 	} from './pack.ts';
 
-	let { id, disabled, onbusy }: { id: string; disabled: boolean; onbusy: (busy: boolean) => void } = $props();
+	// serverOnly: the pack of a Wazuh several organizations may share is a
+	// server-wide account's; the section shows its state and no action
+	let {
+		id,
+		disabled,
+		serverOnly = false,
+		onbusy
+	}: { id: string; disabled: boolean; serverOnly?: boolean; onbusy: (busy: boolean) => void } = $props();
 	let status = $state.raw<PackStatus>();
 	let readError = $state('');
 	let actionError = $state('');
@@ -187,6 +194,8 @@
 
 		{#if view.action === 'docs'}
 			<div><a href={docs} target="_blank" rel="noopener noreferrer">{t('wazuh_pack.script_docs')}</a></div>
+		{:else if view.action && serverOnly}
+			<p class="note">{t('api_errors.wazuh_pack_server_only')}</p>
 		{:else if view.action}
 			<div class="commands">
 				<Button
@@ -247,6 +256,10 @@
 {/if}
 
 <style>
+	.note {
+		margin: 0;
+		color: var(--text-muted);
+	}
 	p,
 	h4,
 	ul,

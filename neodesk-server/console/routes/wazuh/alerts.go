@@ -62,6 +62,7 @@ func (h *handlers) alertImport(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
+	st.LastError, st.Reason = sharedText(r, st.LastError), sharedText(r, st.Reason)
 	kit.OK(w, r, st)
 }
 

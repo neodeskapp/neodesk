@@ -44,12 +44,17 @@
 	let {
 		original,
 		organizations,
+		serverWide,
 		onclose,
 		onopen,
 		onchange
 	}: {
 		original: Connection | null;
 		organizations: OrganizationScope[];
+		// The account may make connections of the server and make the
+		// server-wide choices (the group, the whole manager, an indexer
+		// login on a one-group connection)
+		serverWide: boolean;
 		onclose: () => void;
 		onopen: (id: string) => void;
 		onchange: () => void;
@@ -65,7 +70,7 @@
 	let refreshError = $state('');
 
 	const valuesFor = (current: Connection | null) => ({
-		...connectionForm(current),
+		...connectionForm(current, serverWide, organizations[0]?.id ?? ''),
 		admin_api_user: '',
 		admin_api_password: '',
 		admin_indexer_user: '',
@@ -184,9 +189,15 @@
 	);
 	const locked = $derived(form.busy || refreshing || !!connection?.setup_running || conflict !== null);
 	const scopeOptions = $derived([
-		{ value: 'server' as const, label: t('recordings.scope_server') },
+		...(serverWide ? [{ value: 'server' as const, label: t('recordings.scope_server') }] : []),
 		{ value: 'organization' as const, label: t('recordings.scope_org'), disabled: !organizations.length }
 	]);
+	// An organization's connection on a Wazuh it may share keeps the
+	// indexer login with the provider: only a server-wide account gives it
+	const indexerOpen = $derived(
+		serverWide || form.values.scope !== 'organization' || !!connection?.whole_manager
+	);
+	const shownSides = $derived(indexerOpen ? sides : sides.filter((side) => side === 'api'));
 </script>
 
 <Sheet
@@ -253,7 +264,26 @@
 				{/if}
 			{/if}
 
-			{#each sides as side (side)}
+			{#if form.values.scope === 'organization' && serverWide}
+				<ChoiceList
+					label={t('wazuh.manager_use')}
+					value={form.values.whole_manager ? 'whole' : 'group'}
+					onchange={(value) => (form.values.whole_manager = value === 'whole')}
+					choices={[
+						{
+							value: 'group',
+							title: t('wazuh.manager_use_group'),
+							description: t('wazuh.manager_use_group_help')
+						},
+						{
+							value: 'whole',
+							title: t('wazuh.manager_use_whole'),
+							description: t('wazuh.manager_use_whole_help')
+						}
+					]}
+				/>
+			{/if}
+			{#each shownSides as side (side)}
 				{@const key = `${side}_url` as const}
 				{@const changed = addressChanged(form.values, connection, side)}
 				<Field
@@ -278,6 +308,7 @@
 					{/snippet}
 				</Field>
 			{/each}
+			{#if !indexerOpen}<p class="note">{t('api_errors.wazuh_indexer_server_only')}</p>{/if}
 			<Field label={t('wazuh.dashboard_address')} error={form.errors.dashboard_url}>
 				{#snippet children(field)}
 					<Input
@@ -319,7 +350,7 @@
 						{ value: 'setup', title: t('wazuh.setup_choice'), description: t('wazuh.admin_once') }
 					]}
 				/>
-				{#each sides as side (side)}
+				{#each shownSides as side (side)}
 					{#if side === 'api' || hasIndexer}
 						{#if method === 'manual'}
 							{@const user = `${side}_user` as const}
@@ -348,7 +379,12 @@
 				{/each}
 				{#if method === 'manual'}
 					<Disclosure title={t('wazuh.required_roles')} level={4} bind:open={rolesOpen}>
-						{#if rolesOpen}<RoleDetails />{/if}
+						{#if rolesOpen}
+							{#if !connection && form.values.scope === 'organization' && !form.values.whole_manager}
+								<p class="note">{t('wazuh.role_narrowed_after_save')}</p>
+							{/if}
+							<RoleDetails connectionID={connection?.id} />
+						{/if}
 					</Disclosure>
 				{/if}
 			</FormSection>

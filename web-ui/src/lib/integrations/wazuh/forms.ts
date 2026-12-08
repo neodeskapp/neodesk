@@ -9,12 +9,17 @@ type Errors<T> = Partial<Record<keyof T, string>>;
 
 export const emptyLogins: Logins = { api_user: '', api_password: '', indexer_user: '', indexer_password: '' };
 
-export function connectionForm(connection?: Connection | null) {
+/**
+ * The form of a connection; a new one of an account that isn't
+ * server-wide is an organization's, of its first organization.
+ */
+export function connectionForm(connection?: Connection | null, serverWide = true, firstOrg = '') {
 	return {
 		...emptyLogins,
 		name: connection?.name ?? '',
-		scope: connection?.scope ?? 'server',
-		org_id: connection?.org_id ?? '',
+		scope: connection?.scope ?? (serverWide ? 'server' : 'organization'),
+		org_id: connection?.org_id ?? (serverWide ? '' : firstOrg),
+		whole_manager: connection?.whole_manager ?? false,
 		api_url: connection?.api_url ?? '',
 		indexer_url: connection?.indexer_url ?? '',
 		dashboard_url: connection?.dashboard_url ?? '',
@@ -115,6 +120,8 @@ export function connectionBody(
 		body.scope = form.scope;
 		if (form.scope === 'organization') body.org_id = form.org_id;
 	}
+	if (form.scope === 'organization' && form.whole_manager !== (connection?.whole_manager ?? false))
+		body.whole_manager = form.whole_manager;
 	if (method === 'manual') {
 		for (const side of sides) {
 			if (!form[`${side}_url`].trim()) continue;

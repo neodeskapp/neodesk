@@ -23,6 +23,7 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { agentsHref, agentSyncOn, coverageHref, coverageItems, type CoverageItem } from './agents.ts';
 	import { canListScopedDevices } from './scoped-devices.ts';
+	import { wazuhReach } from './reach.svelte.ts';
 	import Time from '#lib/ui/Time.svelte';
 	import {
 		choices,
@@ -200,9 +201,20 @@
 			bind:checked={enabled}
 			{disabled}
 		/>
-		<Field label={t('wazuh_agents.agent_group')} hint={t('wazuh_agents.agent_group_help')} width="medium">
-			{#snippet children(f)}<Input {...f} bind:value={group} {disabled} />{/snippet}
-		</Field>
+		{#if connection.whole_manager}
+			<p class="note">{t('wazuh.manager_use_whole_help')}</p>
+		{:else if connection.scope === 'organization' && !wazuhReach.serverWide}
+			<!-- An organization's connection reads its own group; only a
+			     server-wide account names another -->
+			<p class="note">
+				<strong>{t('wazuh_agents.agent_group')}</strong>
+				<code translate="no">{connection.agent_group}</code>
+			</p>
+		{:else}
+			<Field label={t('wazuh_agents.agent_group')} hint={t('wazuh_agents.agent_group_help')} width="medium">
+				{#snippet children(f)}<Input {...f} bind:value={group} {disabled} />{/snippet}
+			</Field>
+		{/if}
 		<Switch
 			label={t('wazuh_agents.audit_file')}
 			hint={t('wazuh_agents.audit_file_help')}
@@ -290,6 +302,11 @@
 </FormSection>
 
 <style>
+	.note {
+		margin: 0;
+		color: var(--text-muted);
+		overflow-wrap: anywhere;
+	}
 	form,
 	.sync {
 		display: grid;

@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { Connection, EventStatus, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
 import { wazuhDocsHref } from '#lib/integrations/wazuh/docs.ts';
+import { oneGroup } from '#lib/integrations/wazuh/reach.svelte.ts';
 import { goConstants } from './go-constants.ts';
 import {
 	adminErrors,
@@ -54,6 +55,7 @@ const saved: Connection = {
 	enabled: true,
 	sync: { agents: true, alerts: false, vulnerabilities: false, sca: false, inventory: false },
 	agent_group: '',
+	whole_manager: false,
 	audit_file: false,
 	sca_policy: false,
 	client_min_version: '',
@@ -142,6 +144,30 @@ describe('Wazuh connection form', () => {
 		expect(
 			connectionErrors(form, { ...saved, setup_objects: { api: { role: { name: 'owned' } } } }, 'setup')
 		).toEqual({});
+	});
+
+	it('starts an organization admin on its first organization and sends the whole manager only when it changes', () => {
+		// An account that isn't server-wide makes no connection of the server
+		const own = connectionForm(null, false, 'acme');
+		expect(own.scope).toBe('organization');
+		expect(own.org_id).toBe('acme');
+		expect(connectionForm(null).scope).toBe('server');
+		const org = { ...saved, scope: 'organization' as const, org_id: 'acme', agent_group: 'neodesk-acme' };
+		const form = connectionForm(org);
+		expect(form.whole_manager).toBe(false);
+		expect(connectionBody(form, org, 'manual')).not.toHaveProperty('whole_manager');
+		expect(connectionBody({ ...form, whole_manager: true }, org, 'manual')).toMatchObject({
+			whole_manager: true
+		});
+		expect(
+			connectionBody({ ...connectionForm(null), whole_manager: true }, null, 'manual')
+		).not.toHaveProperty('whole_manager');
+	});
+
+	it('knows a one-group connection', () => {
+		expect(oneGroup({ scope: 'organization' })).toBe(true);
+		expect(oneGroup({ scope: 'organization', whole_manager: true })).toBe(false);
+		expect(oneGroup({ scope: 'server' })).toBe(false);
 	});
 
 	it('keeps administrator credentials in the separate request and checks each supplied pair', () => {

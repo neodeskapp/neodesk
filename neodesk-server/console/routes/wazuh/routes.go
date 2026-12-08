@@ -38,6 +38,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
@@ -148,7 +149,9 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 			Events: eventStatus{target.Enabled, target.Mode, target.State, target.Reason, target.LastLoopback},
 		})
 	}
-	kit.OK(w, r, map[string]any{"connections": out, "organizations": scopes})
+	// server_wide: the account may make and see connections of the server
+	// (the console offers the scope and the server-wide choices then)
+	kit.OK(w, r, map[string]any{"connections": out, "organizations": scopes, "server_wide": x.ServerWide()})
 }
 
 // body reads the request's JSON into v; an empty body leaves v as it is.
@@ -226,7 +229,8 @@ func (h *handlers) mayCreate(w http.ResponseWriter, r *http.Request, in core.Inp
 		if ok, _ := x.Allow(r.Context(), Request{Platform: true, Permission: Permission}); ok {
 			return true
 		}
-		h.refused(w, r, &core.InvalidError{Field: "scope", Message: "An organization's admin makes connections of its own organizations: choose the scope organization."})
+		h.refused(w, r, &core.InvalidError{Field: "scope", Key: "wazuh_scope_org_only",
+			Message: "An organization's admin makes connections of its own organizations: choose the scope organization."})
 		return false
 	}
 	org := ""
@@ -481,7 +485,11 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 		return true
 	}
 	if bad, ok := core.IsInvalid(err); ok {
-		kit.FailCode(w, r, http.StatusBadRequest, bad.Message, "invalid_"+bad.Field)
+		msg := bad.Message
+		if bad.Key != "" {
+			msg = kit.T(r, "api_errors."+bad.Key, i18n.V("group", bad.Group))
+		}
+		kit.FailCode(w, r, http.StatusBadRequest, msg, "invalid_"+bad.Field)
 		return true
 	}
 	switch {
@@ -600,4 +608,13 @@ func (h *handlers) packUninstall(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	kit.JSON(w, r, http.StatusAccepted, map[string]any{"success": true, "data": run})
+}
+
+// sharedText answers a stored one-manager refusal in the request's
+// language; any other text as it is.
+func sharedText(r *http.Request, text string) string {
+	if key, group, ok := core.SharedRefusalKey(text); ok {
+		return kit.T(r, "api_errors."+key, i18n.V("group", group))
+	}
+	return text
 }

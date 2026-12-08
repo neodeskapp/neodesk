@@ -7,6 +7,10 @@
 	import { wazuhDocsHref } from './docs.ts';
 	import { indexPurpose } from './results.ts';
 
+	// connectionID: the role of that connection, narrowed to its agent
+	// group for an organization's one-group connection; none: the full role
+	let { connectionID = '' }: { connectionID?: string } = $props();
+
 	let roles = $state.raw<Roles>();
 	let error = $state('');
 	let request: AbortController | undefined;
@@ -17,16 +21,20 @@
 		request = current;
 		error = '';
 		try {
-			roles = await getRoles(current.signal);
+			roles = await getRoles(current.signal, connectionID || undefined);
 		} catch (err) {
 			if (!current.signal.aborted) error = err instanceof Error ? err.message : t('errors.server_error');
 		}
 	}
 
 	$effect(() => {
+		void connectionID;
 		void load();
 		return () => request?.abort();
 	});
+
+	// What reaches past an organization's group, said next to it
+	const noted = $derived(roles?.api.permissions.filter((permission) => permission.note) ?? []);
 
 	const indexer = $derived.by(() => {
 		const role = roles?.indexer;
@@ -52,6 +60,16 @@
 	<FormSection title={t('wazuh.api_role')}>
 		<p class="mono">{roles.api.name}</p>
 		<CopyBlock label={t('wazuh.api_policies')} value={JSON.stringify(roles.api.policies, null, 2)} />
+		{#if noted.length}
+			<ul class="notes">
+				{#each noted as permission (permission.action + permission.resource)}
+					<li>
+						<code>{permission.action}</code> <code>{permission.resource}</code>
+						<p lang="en">{permission.note}</p>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	</FormSection>
 	<FormSection title={t('wazuh.indexer_role')}>
 		<CopyBlock label={t('wazuh.indexer_role')} value={JSON.stringify(indexer, null, 2)} />
@@ -80,5 +98,8 @@
 	ul {
 		margin: 0;
 		overflow-wrap: anywhere;
+	}
+	.notes p {
+		color: var(--text-muted);
 	}
 </style>
