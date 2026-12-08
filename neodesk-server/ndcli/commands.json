@@ -12521,7 +12521,7 @@
      "name": "outcome",
      "in": "query",
      "type": "string",
-     "help": "only issued, dry_run, refused, skipped, capped or lifted"
+     "help": "only issued, dry_run, refused, skipped, capped, lifted or proposed"
     },
     {
      "name": "limit",
@@ -12593,10 +12593,10 @@
      "name": "confirm",
      "in": "body",
      "type": "bool",
-     "help": "needed to switch automatic isolation on: devices may then be cut off the network without a person"
+     "help": "needed to switch automatic isolation or the ban on: devices may then be cut off the network, or off NeoDesk behind a banned address, without a person"
     }
    ],
-   "description": "Switching it on, or changing any cap, needs device.isolate as well.",
+   "description": "Switching automatic isolation or the ban on, or changing any cap or the ban's length, needs device.isolate as well; switching either on needs --confirm.",
    "permission": "server.config",
    "examples": [
     "neodesk automation response-fence --on --confirm --per-hour 5",

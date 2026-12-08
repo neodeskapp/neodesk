@@ -101,10 +101,10 @@ func (h *handlers) responseLog(w http.ResponseWriter, r *http.Request) {
 	}
 	if v := q.Get("outcome"); v != "" {
 		switch v {
-		case "issued", "dry_run", "refused", "skipped", "capped", "lifted":
+		case "issued", "dry_run", "refused", "skipped", "capped", "lifted", "proposed":
 		default:
 			fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.response_log_outcome", kit.Vars("outcomes",
-				"issued, dry_run, refused, skipped, capped, lifted")))
+				"issued, dry_run, refused, skipped, capped, lifted, proposed")))
 			return
 		}
 		where, args = where+" AND outcome = ?", append(args, v)
@@ -252,8 +252,12 @@ func (h *handlers) setFence(w http.ResponseWriter, r *http.Request) {
 	// the server, as strong as an isolation
 	banOn := after.BanFailedSignins && !before.BanFailedSignins
 	banChange := after.BanMinutes != before.BanMinutes
-	if (switchesOn || capsChange || banOn || banChange) && !kit.HasPermission(r, "device.isolate") {
+	if (switchesOn || capsChange) && !kit.HasPermission(r, "device.isolate") {
 		fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.response_fence_isolate_needed", nil))
+		return
+	}
+	if (banOn || banChange) && !kit.HasPermission(r, "device.isolate") {
+		fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.response_ban_isolate_needed", nil))
 		return
 	}
 	if switchesOn && !body.Confirm {

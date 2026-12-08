@@ -67,7 +67,7 @@ type Options struct {
 // Service keeps the connections and makes their clients.
 type Service struct {
 	// server acts on correlation alerts about this installation (SetServerResponder)
-	server serverHook
+	server  serverHook
 	o       Options
 	metrics *metrics
 	tokens  *tokenCache

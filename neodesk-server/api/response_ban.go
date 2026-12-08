@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net"
@@ -11,11 +12,14 @@ import (
 )
 
 // Responses on the server itself (PLAN D4): a correlation alert of
-// Wazuh about this installation's own events bans the address it names
-// through the blocklist, for a time. A ban made this way is in the log
-// of automatic responses (kind address_ban, with its end), and the
-// response sweep lifts it at its end, unless a person changed the entry
-// meanwhile (its reason no longer starts with autoBanReason).
+// Wazuh about this installation's own events, which came through its own
+// transport (the console checks that), bans the address it names through
+// the blocklist, for a time. The blocklist keeps devices and desktop
+// clients behind the address off signal, the relay, CDAP and Mesh; it
+// doesn't touch console sign-ins. A ban made this way is in the log of
+// automatic responses (kind address_ban, with its end), and the response
+// sweep lifts it at its end, unless a person changed the entry meanwhile
+// (its reason no longer starts with autoBanReason).
 
 // autoBanReason starts the blocklist reason of a ban a rule made.
 const autoBanReason = "Banned by rule until "
@@ -26,6 +30,10 @@ const (
 	AutoBanMinutesMax     = 7 * 24 * 60
 )
 
+// addressInUse is how far back a device's or a desktop client's
+// connection makes its address one a rule only proposes to ban.
+const addressInUse = 24 * time.Hour
+
 // AddressBan is a ban a rule asks for.
 type AddressBan struct {
 	IP      string
@@ -34,15 +42,24 @@ type AddressBan struct {
 	Source     string
 	SourceName string
 	Alert      string
-	// Protected are addresses never banned: those of the signed-in
-	// administrators' sessions
-	Protected []string
+	// Protected are addresses or ranges the console knows are never
+	// banned, each with its reason: its trusted proxies, the Wazuh
+	// managers
+	Protected map[string]string
 }
 
+// sharedNet is the shared address space of carrier-grade NAT
+// (100.64.0.0/10): many customers behind one address.
+var sharedNet = &net.IPNet{IP: net.IPv4(100, 64, 0, 0), Mask: net.CIDRMask(10, 32)}
+
 // BanByRule bans an address for a rule. It never bans a loopback,
-// unspecified or private-use address of the server's own, an address of
-// the server's trusted proxies, or a protected one; an address already
-// on the blocklist is left as it is.
+// unspecified, multicast, private, link-local or shared (CGNAT) address,
+// an address of this server (its interfaces, its API, signal and relay
+// hosts, its relay nodes), one of the server's or the console's trusted
+// proxies, or a Wazuh manager's. For an address a device or a signed-in
+// desktop client connected from within the last 24 hours it writes a
+// proposal a person confirms on the blocklist, never a ban. An address
+// already on the blocklist is left as it is.
 func (s *Server) BanByRule(b AddressBan) AutoResult {
 	entry := &db.ResponseAutoEntry{Kind: "address_ban", Source: b.Source, SourceName: b.SourceName, Account: "system", Alert: b.Alert}
 	finish := func(outcome, reason string) AutoResult {
@@ -58,19 +75,31 @@ func (s *Server) BanByRule(b AddressBan) AutoResult {
 	}
 	entry.DeviceID = "" // a ban is about an address, not a device
 	addr := ip.String()
-	entry.Reason = addr
-	if ip.IsLoopback() || ip.IsUnspecified() || ip.IsMulticast() {
-		return finish(db.ResponseAutoRefused, "not an address a ban may name: "+addr)
+	entry.ActionID = "ip:" + addr
+	if ip.IsLoopback() || ip.IsUnspecified() || ip.IsMulticast() || ip.IsPrivate() || ip.IsLinkLocalUnicast() ||
+		ip.IsLinkLocalMulticast() || sharedNet.Contains(ip) || ip.Equal(net.IPv4bcast) {
+		return finish(db.ResponseAutoRefused, "not an address a ban may name (loopback, private, link-local or shared): "+addr)
+	}
+	if why := s.ownAddress(ip); why != "" {
+		return finish(db.ResponseAutoRefused, "an address of this server ("+why+"): "+addr)
 	}
 	for _, n := range s.cfg.TrustedProxies {
 		if n.Contains(ip) {
 			return finish(db.ResponseAutoRefused, "an address of the server's trusted proxies: "+addr)
 		}
 	}
-	for _, p := range b.Protected {
-		if q := net.ParseIP(p); q != nil && q.Equal(ip) {
-			return finish(db.ResponseAutoRefused, "the address of a signed-in administrator's session: "+addr)
+	for raw, why := range b.Protected {
+		if addressInRange(raw, ip) {
+			return finish(db.ResponseAutoRefused, "an address the console protects ("+why+"): "+addr)
 		}
+	}
+	devices, clients, err := s.db.Response().RecentAddressUse(addr, time.Now().Add(-addressInUse))
+	if err != nil {
+		return finish(db.ResponseAutoRefused, "the devices behind the address are unknown: "+err.Error())
+	}
+	if devices > 0 || clients > 0 {
+		return finish(db.ResponseAutoProposed, fmt.Sprintf("Many failed sign-ins from %s; %d devices and %d desktop clients connected from there "+
+			"in the last 24 hours: ban it on the blocklist by hand if that is meant", addr, devices, clients))
 	}
 	if s.blocklist == nil {
 		return finish(db.ResponseAutoSkipped, "this server keeps no blocklist")
@@ -87,27 +116,61 @@ func (s *Server) BanByRule(b AddressBan) AutoResult {
 	entry.Until = until.Format(time.RFC3339)
 	reason := autoBanReason + entry.Until + ": " + b.SourceName
 	if err := s.blocklist.BlockIP(addr, cut(reason, 200)); err != nil {
+		entry.Until = ""
 		return finish(db.ResponseAutoRefused, err.Error())
 	}
-	entry.ActionID = "ip:" + addr
 	return finish(db.ResponseAutoIssued, fmt.Sprintf("%s banned for %d minutes", addr, minutes))
 }
 
-// liftAutoBans lifts the bans a rule made whose end passed.
+// ownAddress names why ip is one of this server's addresses, "" when it
+// isn't: its interfaces, its API, signal and relay hosts, its relay
+// nodes. Host names are resolved.
+func (s *Server) ownAddress(ip net.IP) string {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	for host, why := range s.ProtectedAddresses("") {
+		if h := net.ParseIP(host); h != nil {
+			if h.Equal(ip) {
+				return why
+			}
+			continue
+		}
+		addrs, err := net.DefaultResolver.LookupIP(ctx, "ip", host)
+		if err != nil {
+			continue
+		}
+		for _, a := range addrs {
+			if a.Equal(ip) {
+				return why
+			}
+		}
+	}
+	return ""
+}
+
+// addressInRange reports whether ip is the address or in the range raw
+// names.
+func addressInRange(raw string, ip net.IP) bool {
+	if _, n, err := net.ParseCIDR(raw); err == nil {
+		return n.Contains(ip)
+	}
+	h := net.ParseIP(strings.Trim(raw, "[]"))
+	return h != nil && h.Equal(ip)
+}
+
+// liftAutoBans lifts the bans a rule made whose end passed: it reads the
+// bans in force (issued, with an end that passed), however many other
+// entries the log holds.
 func (s *Server) liftAutoBans(now time.Time) {
 	if s.blocklist == nil {
 		return
 	}
-	list, err := s.db.Response().ListResponseAuto("", db.ResponseAutoIssued, 500)
+	list, err := s.db.Response().ListResponseAutoEnded("address_ban", now, 200)
 	if err != nil {
 		return
 	}
 	for _, e := range list {
-		if e.Kind != "address_ban" || e.Until == "" || !strings.HasPrefix(e.ActionID, "ip:") {
-			continue
-		}
-		until, err := time.Parse(time.RFC3339, e.Until)
-		if err != nil || until.After(now) {
+		if !strings.HasPrefix(e.ActionID, "ip:") {
 			continue
 		}
 		addr := strings.TrimPrefix(e.ActionID, "ip:")

@@ -7,14 +7,18 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
 )
 
-// The ban after many failed sign-ins never takes an address of the
-// server's trusted proxies or of a signed-in administrator's session; it
-// bans any other for its time, and the sweep lifts it at its end, unless
-// a person changed the entry meanwhile.
+// The ban after many failed sign-ins never takes a loopback, private,
+// link-local or shared (CGNAT) address, an address of this server (its
+// interfaces, endpoints, relay nodes), one of its or the console's
+// trusted proxies, or a Wazuh manager's; for an address a device or a
+// signed-in desktop client connected from within the last day it only
+// proposes. It bans any other for its time, and the sweep lifts it at its
+// end, unless a person changed the entry meanwhile.
 func TestBanByRuleSparesProxiesAndAdmins(t *testing.T) {
 	srv, database := newInternalServer(t, func(c *config.Config) {
 		_, proxies, _ := net.ParseCIDR("203.0.113.0/28")
@@ -22,15 +26,55 @@ func TestBanByRuleSparesProxiesAndAdmins(t *testing.T) {
 	})
 	bl := security.NewBlocklist()
 	srv.SetBlocklist(bl)
+	srv.SetResponseEndpoints(func() (ResponseEndpoints, bool) {
+		return ResponseEndpoints{API: "https://203.0.113.50", IDServer: "203.0.113.51", Relay: "[2001:db8::52]:21117"}, true
+	})
+	if err := database.CreateSite(&db.Site{ID: "site-1", Name: "Branch"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.CreateRelayNode(&db.RelayNode{ID: "node-1", SiteID: "site-1", Name: "n1", PublicKey: "k1"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.UpdateRelayNodeState("node-1", "1.0", "10.20.0.5:21117", "203.0.113.60:21117", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	// A device and a desktop client connected from addresses of their own
+	// today, an old device from another yesterday-but-one
+	for _, p := range []struct {
+		id, ip string
+		seen   time.Time
+	}{{"DEVBAN01", "198.51.100.30:40001", time.Now().Add(-time.Hour)}, {"DEVBAN02", "198.51.100.32:40002", time.Now().Add(-49 * time.Hour)}} {
+		if err := database.UpsertPeer(&db.Peer{ID: p.id, UUID: "dXVpZA", IP: p.ip, LastOnline: httpx.TimeOf(p.seen)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tech := &db.User{Username: "tech-ban", PasswordHash: "x", Role: "operator", AuthProvider: "local"}
+	if err := database.CreateUser(tech); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.CreateClientSession(&db.ClientSession{TokenHash: "h1", UserID: tech.ID, ClientID: "C1", IPAddress: "198.51.100.31",
+		ExpiresAt: httpx.TimeOf(time.Now().Add(time.Hour)), LastUsed: httpx.TimeOf(time.Now().Add(-2 * time.Hour))}); err != nil {
+		t.Fatal(err)
+	}
 	ban := func(ip string) AutoResult {
 		return srv.BanByRule(AddressBan{IP: ip, Minutes: 30, Source: "wazuh:117900", SourceName: "Ban after many failed sign-ins",
-			Alert: "alert of rule 117900", Protected: []string{"198.51.100.20", "2001:db8::20"}})
+			Alert: "alert of rule 117900", Protected: map[string]string{"198.51.100.96/28": "trusted_proxy", "2001:db8::20": "wazuh_manager"}})
 	}
 	for _, c := range []struct{ ip, why string }{
 		{"203.0.113.5", "trusted proxies"},
-		{"198.51.100.20", "signed-in administrator"},
-		{"2001:db8:0:0::20", "signed-in administrator"},
+		{"198.51.100.100", "the console protects (trusted_proxy)"},
+		{"2001:db8:0:0::20", "the console protects (wazuh_manager)"},
 		{"127.0.0.1", "not an address"},
+		{"172.18.0.1", "not an address"},
+		{"10.1.2.3", "not an address"},
+		{"192.168.1.1", "not an address"},
+		{"169.254.10.10", "not an address"},
+		{"100.64.0.9", "not an address"},
+		{"fd00::1", "not an address"},
+		{"203.0.113.50", "this server (neodesk_server)"},
+		{"203.0.113.51", "this server (signal_host)"},
+		{"2001:db8::52", "this server (relay_host)"},
+		{"203.0.113.60", "this server (relay_node)"},
 		{"", "no address"},
 	} {
 		if res := ban(c.ip); res.Outcome != db.ResponseAutoRefused || !strings.Contains(res.Reason, c.why) {
@@ -39,6 +83,14 @@ func TestBanByRuleSparesProxiesAndAdmins(t *testing.T) {
 		if c.ip != "" && bl.IsIPBlocked(c.ip) {
 			t.Errorf("%s was banned", c.ip)
 		}
+	}
+	for ip, want := range map[string]string{"198.51.100.30": "1 devices and 0 desktop clients", "198.51.100.31": "0 devices and 1 desktop clients"} {
+		if res := ban(ip); res.Outcome != db.ResponseAutoProposed || !strings.Contains(res.Reason, want) || bl.IsIPBlocked(ip) {
+			t.Errorf("%s, in use: %+v", ip, res)
+		}
+	}
+	if res := ban("198.51.100.32"); res.Outcome != db.ResponseAutoIssued {
+		t.Errorf("an address no device used for two days: %+v", res)
 	}
 	if res := ban("198.51.100.77"); res.Outcome != db.ResponseAutoIssued || !bl.IsIPBlocked("198.51.100.77") {
 		t.Fatalf("a plain address: %+v", res)
@@ -52,28 +104,31 @@ func TestBanByRuleSparesProxiesAndAdmins(t *testing.T) {
 	}
 	bl.UnblockIP("198.51.100.78")
 	_ = bl.BlockIP("198.51.100.78", "blocked by hand")
+	// 600 later entries of other automatic actions push nothing out of
+	// the sweep's sight (the review's probe)
+	for i := 0; i < 600; i++ {
+		if err := database.Response().AddResponseAuto(&db.ResponseAutoEntry{DeviceID: "OTHER", Kind: db.ResponseLockScreen, Source: "rule:9",
+			Outcome: db.ResponseAutoIssued}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	srv.liftAutoBans(time.Now().Add(29 * time.Minute))
 	if !bl.IsIPBlocked("198.51.100.77") {
 		t.Fatal("lifted before its end")
 	}
 	srv.liftAutoBans(time.Now().Add(31 * time.Minute))
-	if bl.IsIPBlocked("198.51.100.77") {
+	if bl.IsIPBlocked("198.51.100.77") || bl.IsIPBlocked("198.51.100.32") {
 		t.Fatal("not lifted at its end")
 	}
 	if !bl.IsIPBlocked("198.51.100.78") {
 		t.Fatal("a person's entry was lifted")
 	}
-	logged, _ := database.Response().ListResponseAuto("wazuh:117900", "", 20)
-	refused, lifted := 0, 0
+	logged, _ := database.Response().ListResponseAuto("wazuh:117900", "", 50)
+	counts := map[string]int{}
 	for _, e := range logged {
-		switch e.Outcome {
-		case db.ResponseAutoRefused:
-			refused++
-		case "lifted":
-			lifted++
-		}
+		counts[e.Outcome]++
 	}
-	if refused != 5 || lifted != 2 {
-		t.Fatalf("log: %d refused, %d lifted", refused, lifted)
+	if counts[db.ResponseAutoRefused] != 15 || counts[db.ResponseAutoLifted] != 3 || counts[db.ResponseAutoProposed] != 2 {
+		t.Fatalf("log: %v", counts)
 	}
 }

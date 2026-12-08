@@ -897,7 +897,7 @@ func (w *alertWalk) storeOne(ctx context.Context, tx *store.Tx, doc AlertDoc, la
 		}
 		if live && a.OwnEvent && ServerRules[a.RuleID] {
 			page.server = append(page.server, ServerAlert{ConnectionID: c.ID, RowID: rowID, RuleID: a.RuleID,
-				Description: a.Description, Data: json.RawMessage(a.Data)})
+				Description: a.Description, Data: json.RawMessage(a.Data), AgentID: a.AgentID, Location: a.Location})
 		}
 		if a.AboutNeoDesk {
 			page.NeoDesk++

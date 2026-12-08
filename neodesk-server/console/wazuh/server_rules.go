@@ -23,6 +23,9 @@ type ServerAlert struct {
 	RuleID       string
 	Description  string
 	Data         json.RawMessage
+	// AgentID and Location say how the event reached the manager
+	AgentID  string
+	Location string
 }
 
 // Actor reads the alert's actor from its data (neodesk.actor).
@@ -59,4 +62,22 @@ func (s *Service) serverAlert(ctx context.Context, a ServerAlert) {
 	if fn := s.server.fn.Load(); fn != nil {
 		(*fn)(context.WithoutCancel(ctx), a)
 	}
+}
+
+// OwnTransport says whether a server alert came through this
+// installation's own transport: its agent and location are those of the
+// heartbeat the connection's last delivery check found. Anyone with a
+// shell on a monitored device can write a NeoDesk event to a log its
+// agent reads; that alert has another agent or location. why says, for a
+// false, whether the connection can't tell (no heartbeat found yet) or
+// the alert came another way.
+func (s *Service) OwnTransport(ctx context.Context, a ServerAlert) (ok bool, why string) {
+	last, err := loadLoopback(ctx, s.o.DB, a.ConnectionID)
+	if err != nil || last == nil || last.State != "found" || last.AgentID == "" || last.Location == "" {
+		return false, "unknown"
+	}
+	if a.AgentID != last.AgentID || a.Location != last.Location {
+		return false, "elsewhere"
+	}
+	return true, ""
 }

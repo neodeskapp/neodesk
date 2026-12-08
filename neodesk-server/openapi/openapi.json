@@ -2092,7 +2092,8 @@
         "refused",
         "skipped",
         "capped",
-        "lifted"
+        "lifted",
+        "proposed"
        ]
       }
      },
@@ -2144,7 +2145,7 @@
            },
            "ban_failed_signins": {
             "type": "boolean",
-            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events) bans the address through the blocklist for ban_minutes; off until switched on. Never an address of the server's trusted proxies or of a signed-in administrator's session"
+            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events, through its own transport: the agent and location of the heartbeat the connection's delivery check found) bans the address through the blocklist for ban_minutes; off until switched on. The blocklist keeps the devices and desktop clients behind the address off NeoDesk; it doesn't touch console sign-ins. Never a loopback, private, link-local or shared address, an address of this server, its endpoints or relay nodes, one of its or the console's trusted proxies, or a Wazuh manager's. For an address a device or a signed-in desktop client connected from within the last 24 hours it writes a proposal (outcome proposed) instead"
            },
            "ban_minutes": {
             "type": "integer",
@@ -2211,7 +2212,8 @@
                "skipped",
                "capped",
                "lifted",
-               "claimed"
+               "claimed",
+               "proposed"
               ],
               "description": "claimed while the action is being counted against the caps, lifted once the server ended an automatic block at its end"
              },
@@ -2278,7 +2280,7 @@
    "put": {
     "operationId": "automationResponseFence",
     "summary": "Switch automatic isolation on or off and set the caps of automatic actions",
-    "description": "Switching it on needs confirm: true and device.isolate as well: rules and workflows may then cut devices off the network by themselves, within the caps, never a protected host, for at most 24 hours each. Changing any cap needs device.isolate too, whether automatic isolation is on or off; switching it off needs only server.config. Isolations count under per_hour_count and per_source_hour_count; ending sessions, blocking, locking and messages under actions_per_hour_count and actions_per_source_hour_count. When a cap is hit NeoDesk takes no more of those actions for the hour, raises an alert and writes device_response_capped. Writes response_fence_changed.",
+    "description": "Switching it on needs confirm: true and device.isolate as well: rules and workflows may then cut devices off the network by themselves, within the caps, never a protected host, for at most 24 hours each. Changing any cap needs device.isolate too, whether automatic isolation is on or off; switching it off needs only server.config. Switching the ban after many failed sign-ins on, or changing its length, needs device.isolate and switching it on needs confirm too. Isolations count under per_hour_count and per_source_hour_count; ending sessions, blocking, locking and messages under actions_per_hour_count and actions_per_source_hour_count. When a cap is hit NeoDesk takes no more of those actions for the hour, raises an alert and writes device_response_capped. Writes response_fence_changed.",
     "tags": [
      "automation"
     ],
@@ -2322,7 +2324,7 @@
          },
          "confirm": {
           "type": "boolean",
-          "description": "Needed to switch automatic isolation on"
+          "description": "Needed to switch automatic isolation or the ban after many failed sign-ins on"
          }
         },
         "additionalProperties": false
@@ -2367,7 +2369,7 @@
            },
            "ban_failed_signins": {
             "type": "boolean",
-            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events) bans the address through the blocklist for ban_minutes; off until switched on. Never an address of the server's trusted proxies or of a signed-in administrator's session"
+            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events, through its own transport: the agent and location of the heartbeat the connection's delivery check found) bans the address through the blocklist for ban_minutes; off until switched on. The blocklist keeps the devices and desktop clients behind the address off NeoDesk; it doesn't touch console sign-ins. Never a loopback, private, link-local or shared address, an address of this server, its endpoints or relay nodes, one of its or the console's trusted proxies, or a Wazuh manager's. For an address a device or a signed-in desktop client connected from within the last 24 hours it writes a proposal (outcome proposed) instead"
            },
            "ban_minutes": {
             "type": "integer",
@@ -133863,6 +133865,14 @@
         "type": "null"
        }
       ]
+     },
+     "agent_id": {
+      "type": "string",
+      "description": "The agent of the heartbeat's alert, when the check found it: with location, how this installation's events reach the manager. The ban after many failed sign-ins acts only on alerts that came the same way"
+     },
+     "location": {
+      "type": "string",
+      "description": "Where the manager read the heartbeat (a file, the API or a syslog sender), when the check found it"
      }
     },
     "required": [

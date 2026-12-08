@@ -121,7 +121,7 @@ func TestResponseFenceRoute(t *testing.T) {
 			t.Fatalf("the ban on by a server admin: %d %s", got.Status, got.Body)
 		}
 		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"ban_minutes":30}`); got.Status != 400 ||
-			!strings.Contains(got.Body, "desktop clients") {
+			!strings.Contains(got.Body, "desktop client behind the address") {
 			t.Fatalf("the ban on without confirm: %d %s", got.Status, got.Body)
 		}
 		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"ban_minutes":30,"confirm":true}`); got.Status != 200 ||
@@ -149,7 +149,7 @@ func TestResponseFenceRoute(t *testing.T) {
 			t.Fatalf("a source cap over the installation's: %d %s", got.Status, got.Body)
 		}
 		got = do("admin", "PUT", "/api/automation/response/fence", `{"actions_per_hour_count":30,"actions_per_source_hour_count":3}`)
-		if got.Status != 200 || !strings.Contains(got.Body, `"actions_per_hour_count":30,"actions_per_source_hour_count":3}`) {
+		if got.Status != 200 || !strings.Contains(got.Body, `"actions_per_hour_count":30,"actions_per_source_hour_count":3,`) {
 			t.Fatalf("the actions' caps: %d %s", got.Status, got.Body)
 		}
 		// Switching on needs confirm, and holds the stored caps

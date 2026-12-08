@@ -1,6 +1,7 @@
 package db
 
 import (
+	"net"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -19,6 +20,9 @@ const (
 	// ResponseAutoLifted is a lasting state (a block, a ban) a rule or
 	// workflow set that the server ended at its end
 	ResponseAutoLifted = "lifted"
+	// ResponseAutoProposed is an action a rule asks a person to take
+	// instead of taking it itself
+	ResponseAutoProposed = "proposed"
 )
 
 // ResponseAutoEntry is a line of the log of automatic responses: what a
@@ -186,4 +190,66 @@ func (r *responseStore) ListResponseAutoEnded(kind string, now time.Time, limit 
 			return nil
 		})
 	return out, err
+}
+
+func (r *responseStore) RecentAddressUse(ip string, since time.Time) (devices, clients int, err error) {
+	want := net.ParseIP(ip)
+	if want == nil {
+		return 0, 0, nil
+	}
+	same := func(v string) bool {
+		v = strings.TrimSpace(v)
+		if host, _, err := net.SplitHostPort(v); err == nil {
+			v = host
+		}
+		got := net.ParseIP(strings.Trim(v, "[]"))
+		return got != nil && got.Equal(want)
+	}
+	text := want.String()
+	err = r.b.each(`SELECT ip, last_online FROM peers WHERE ip = ? OR ip LIKE ? OR ip LIKE ?`, []any{text, text + ":%", "[" + text + "]:%"},
+		func(scan func(dest ...any) error) error {
+			var addr string
+			var seen any
+			if err := scan(&addr, &seen); err != nil {
+				return err
+			}
+			if t, ok := anyTime(seen); ok && !t.Before(since) && same(addr) {
+				devices++
+			}
+			return nil
+		})
+	if err != nil {
+		return 0, 0, err
+	}
+	err = r.b.each(`SELECT ip_address, last_used FROM client_sessions WHERE ip_address = ?`, []any{text},
+		func(scan func(dest ...any) error) error {
+			var addr string
+			var seen any
+			if err := scan(&addr, &seen); err != nil {
+				return err
+			}
+			if t, ok := anyTime(seen); ok && !t.Before(since) && same(addr) {
+				clients++
+			}
+			return nil
+		})
+	return devices, clients, err
+}
+
+// anyTime reads a time the engines store differently: a time from
+// PostgreSQL, a text from SQLite (RFC 3339 or "2006-01-02 15:04:05").
+func anyTime(v any) (time.Time, bool) {
+	switch x := v.(type) {
+	case time.Time:
+		return x, true
+	case []byte:
+		return anyTime(string(x))
+	case string:
+		for _, layout := range []string{time.RFC3339Nano, "2006-01-02 15:04:05", "2006-01-02T15:04:05", "2006-01-02 15:04:05.999999999-07:00"} {
+			if t, err := time.Parse(layout, strings.TrimSpace(x)); err == nil {
+				return t, true
+			}
+		}
+	}
+	return time.Time{}, false
 }

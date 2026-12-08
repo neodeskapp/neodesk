@@ -201,6 +201,9 @@ type ResponseStore interface {
 	// ListResponseAutoEnded are the issued entries of kind whose end is at
 	// or before now: what is still in force and should end.
 	ListResponseAutoEnded(kind string, now time.Time, limit int) ([]*ResponseAutoEntry, error)
+	// RecentAddressUse counts the devices whose last connection came from
+	// ip and the desktop clients signed in from it, each seen since then.
+	RecentAddressUse(ip string, since time.Time) (devices, clients int, err error)
 }
 
 // Response returns the response tables of the SQLite database.
