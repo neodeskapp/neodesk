@@ -11,8 +11,9 @@
 # (log_format syslog). The script appends the app's own sample line of a
 # session to the file and checks the manager's alerts:
 #
-# - a direct session to the device's own port raises 117094 on that
-#   agent, through the device decoder;
+# - a direct session to the device's own port raises 117916 (the
+#   direct-session child of 117094) on that agent, through the device
+#   decoder;
 # - with neodesk-servers kept (neodesk:maintained and one host), a
 #   session through another ID server raises 117908, with the decoded
 #   host;
@@ -177,7 +178,7 @@ sys.exit(1)' "$from" "$id" "$rule" 2>&1)" || { fail "$what: $got"; return 1; }
 
 from="$(mark)"
 append /var/lib/neodesk-audit/device-audit.json "$(session 1 "")"
-if got="$(expect "a direct session" 117094 "$from")"; then
+if got="$(expect "a direct session" 117916 "$from")"; then
     [[ "$got" == *"decoder neodesk-device"* ]] || fail "a direct session didn't come through the device decoder"
 else
     fail "a direct session raised no alert"
