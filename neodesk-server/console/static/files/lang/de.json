@@ -6552,7 +6552,10 @@
     "prop_per_hour_hint": "1 bis 20, leer bedeutet 3. Alarme darüber hinaus starten keinen Lauf und stehen im Verlauf.",
     "prop_min_level": "Niedrigste Wazuh-Stufe",
     "prop_wazuh_rule_ids": "Wazuh-Regelnummern",
-    "prop_rules_failed": "Die Alarmregeln konnten nicht geladen werden."
+    "prop_rules_failed": "Die Alarmregeln konnten nicht geladen werden.",
+    "prop_per_hour_all": "Läufe pro Stunde, alle Geräte",
+    "prop_per_hour_all_hint": "1 bis 500, leer bedeutet 30. Alarme darüber hinaus starten keinen Lauf und stehen im Verlauf.",
+    "prop_rules_need_config": "Die Liste der Alarmregeln braucht die Berechtigung für die Servereinstellungen: Gib die ID der Regel ein oder lass das Feld für jede Regel leer."
   },
   "scaling": {
     "tab_rules": "Zuordnungsregeln",

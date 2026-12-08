@@ -6558,7 +6558,10 @@
     "prop_per_hour_hint": "1–20, tyhjä tarkoittaa 3. Sen ylittävät hälytykset eivät käynnistä ajoa, ja ne näkyvät historiassa.",
     "prop_min_level": "Alin Wazuh-taso",
     "prop_wazuh_rule_ids": "Wazuh-sääntöjen numerot",
-    "prop_rules_failed": "Hälytyssääntöjä ei voitu ladata."
+    "prop_rules_failed": "Hälytyssääntöjä ei voitu ladata.",
+    "prop_per_hour_all": "Ajoja tunnissa, kaikki laitteet",
+    "prop_per_hour_all_hint": "1–500, tyhjä tarkoittaa 30. Sen ylittävät hälytykset eivät käynnistä ajoa, ja ne näkyvät historiassa.",
+    "prop_rules_need_config": "Hälytyssääntöjen luettelo vaatii palvelimen asetusten oikeuden: anna säännön tunnus tai jätä kenttä tyhjäksi mille tahansa säännölle."
   },
   "scaling": {
     "tab_rules": "Määrityssäännöt",

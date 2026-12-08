@@ -6552,7 +6552,10 @@
     "prop_per_hour_hint": "De 1 a 20, vazio significa 3. Alertas além disso não iniciam execução e aparecem no histórico.",
     "prop_min_level": "Nível mínimo do Wazuh",
     "prop_wazuh_rule_ids": "Números de regras do Wazuh",
-    "prop_rules_failed": "Não foi possível carregar as regras de alerta."
+    "prop_rules_failed": "Não foi possível carregar as regras de alerta.",
+    "prop_per_hour_all": "Execuções por hora, todos os dispositivos",
+    "prop_per_hour_all_hint": "De 1 a 500, vazio significa 30. Alertas além disso não iniciam execução e aparecem no histórico.",
+    "prop_rules_need_config": "A lista de regras de alerta exige a permissão das definições do servidor: introduza o ID da regra ou deixe vazio para qualquer regra."
   },
   "scaling": {
     "tab_rules": "Regras de atribuição",

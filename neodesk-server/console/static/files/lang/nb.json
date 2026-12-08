@@ -6558,7 +6558,10 @@
     "prop_per_hour_hint": "1 til 20, tomt betyr 3. Varsler utover dette starter ingen kjøring og vises i historikken.",
     "prop_min_level": "Laveste Wazuh-nivå",
     "prop_wazuh_rule_ids": "Wazuh-regelnumre",
-    "prop_rules_failed": "Varselreglene kunne ikke lastes inn."
+    "prop_rules_failed": "Varselreglene kunne ikke lastes inn.",
+    "prop_per_hour_all": "Kjøringer i timen, alle enheter",
+    "prop_per_hour_all_hint": "1 til 500, tomt betyr 30. Varsler utover dette starter ingen kjøring og vises i historikken.",
+    "prop_rules_need_config": "Listen over varselregler krever tillatelsen til serverinnstillingene: skriv inn regelens ID, eller la feltet stå tomt for enhver regel."
   },
   "scaling": {
     "tab_rules": "Tildelingsregler",

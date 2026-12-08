@@ -7013,7 +7013,10 @@
     "prop_per_hour_hint": "Od 1 do 20, puste oznacza 3. Alerty ponad ten limit nie uruchamiają niczego i widać je w historii.",
     "prop_min_level": "Najniższy poziom Wazuh",
     "prop_wazuh_rule_ids": "Numery reguł Wazuh",
-    "prop_rules_failed": "Nie udało się wczytać reguł alertów."
+    "prop_rules_failed": "Nie udało się wczytać reguł alertów.",
+    "prop_per_hour_all": "Uruchomienia na godzinę, wszystkie urządzenia",
+    "prop_per_hour_all_hint": "Od 1 do 500, puste oznacza 30. Alerty ponad ten limit nie uruchamiają niczego i widać je w historii.",
+    "prop_rules_need_config": "Lista reguł alertów wymaga uprawnienia do ustawień serwera: wpisz ID reguły albo zostaw puste dla dowolnej reguły."
   },
   "scaling": {
     "tab_rules": "Reguły przypisania",

@@ -6599,7 +6599,10 @@
     "prop_per_hour_hint": "1 až 20, prázdné znamená 3. Upozornění nad tento počet nic nespustí a zobrazí se v historii.",
     "prop_min_level": "Nejnižší úroveň Wazuh",
     "prop_wazuh_rule_ids": "Čísla pravidel Wazuh",
-    "prop_rules_failed": "Pravidla upozornění se nepodařilo načíst."
+    "prop_rules_failed": "Pravidla upozornění se nepodařilo načíst.",
+    "prop_per_hour_all": "Spuštění za hodinu, všechna zařízení",
+    "prop_per_hour_all_hint": "1 až 500, prázdné znamená 30. Upozornění nad tento počet nic nespustí a zobrazí se v historii.",
+    "prop_rules_need_config": "Seznam pravidel upozornění vyžaduje oprávnění k nastavení serveru: zadejte ID pravidla, nebo pole nechte prázdné pro libovolné pravidlo."
   },
   "scaling": {
     "tab_rules": "Pravidla přiřazení",

@@ -6902,7 +6902,10 @@
     "prop_per_hour_hint": "1 到 20，留空为 3。超出的警报不会启动运行，并会显示在历史记录中。",
     "prop_min_level": "最低 Wazuh 级别",
     "prop_wazuh_rule_ids": "Wazuh 规则编号",
-    "prop_rules_failed": "无法加载警报规则。"
+    "prop_rules_failed": "无法加载警报规则。",
+    "prop_per_hour_all": "每小时运行次数（所有设备）",
+    "prop_per_hour_all_hint": "1 到 500，留空为 30。超出的警报不会启动运行，并会显示在历史记录中。",
+    "prop_rules_need_config": "警报规则列表需要服务器设置权限：请输入规则 ID，或留空以适用任意规则。"
   },
   "scaling": {
     "tab_rules": "分配规则",

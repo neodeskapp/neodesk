@@ -6552,7 +6552,10 @@
     "prop_per_hour_hint": "1 tot 20, leeg is 3. Waarschuwingen daarboven starten geen uitvoering en staan in de geschiedenis.",
     "prop_min_level": "Laagste Wazuh-niveau",
     "prop_wazuh_rule_ids": "Wazuh-regelnummers",
-    "prop_rules_failed": "De waarschuwingsregels konden niet worden geladen."
+    "prop_rules_failed": "De waarschuwingsregels konden niet worden geladen.",
+    "prop_per_hour_all": "Uitvoeringen per uur, alle apparaten",
+    "prop_per_hour_all_hint": "1 tot 500, leeg is 30. Waarschuwingen daarboven starten geen uitvoering en staan in de geschiedenis.",
+    "prop_rules_need_config": "De lijst met waarschuwingsregels vereist de bevoegdheid voor de serverinstellingen: voer de ID van de regel in, of laat het leeg voor elke regel."
   },
   "scaling": {
     "tab_rules": "Toewijzingsregels",

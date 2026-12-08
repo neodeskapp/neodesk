@@ -6558,7 +6558,10 @@
     "prop_per_hour_hint": "1 és 20 között, üresen 3. Az ezen felüli riasztások nem indítanak futtatást, és megjelennek az előzményekben.",
     "prop_min_level": "Legalacsonyabb Wazuh-szint",
     "prop_wazuh_rule_ids": "Wazuh-szabályok számai",
-    "prop_rules_failed": "A riasztási szabályokat nem sikerült betölteni."
+    "prop_rules_failed": "A riasztási szabályokat nem sikerült betölteni.",
+    "prop_per_hour_all": "Futtatások óránként, összes eszköz",
+    "prop_per_hour_all_hint": "1 és 500 között, üresen 30. Az ezen felüli riasztások nem indítanak futtatást, és megjelennek az előzményekben.",
+    "prop_rules_need_config": "A riasztási szabályok listájához a kiszolgálóbeállítások jogosultsága kell: adja meg a szabály azonosítóját, vagy hagyja üresen bármely szabályhoz."
   },
   "scaling": {
     "tab_rules": "Hozzárendelési szabályok",

@@ -6558,7 +6558,10 @@
     "prop_per_hour_hint": "1 til 20, tomt betyder 3. Alarmer derudover starter ingen kørsel og vises i historikken.",
     "prop_min_level": "Laveste Wazuh-niveau",
     "prop_wazuh_rule_ids": "Wazuh-regelnumre",
-    "prop_rules_failed": "Alarmreglerne kunne ikke indlæses."
+    "prop_rules_failed": "Alarmreglerne kunne ikke indlæses.",
+    "prop_per_hour_all": "Kørsler i timen, alle enheder",
+    "prop_per_hour_all_hint": "1 til 500, tomt betyder 30. Alarmer derudover starter ingen kørsel og vises i historikken.",
+    "prop_rules_need_config": "Listen over alarmregler kræver tilladelsen til serverindstillingerne: indtast reglens ID, eller lad feltet være tomt for enhver regel."
   },
   "scaling": {
     "tab_rules": "Tildelingsregler",

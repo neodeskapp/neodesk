@@ -6552,7 +6552,10 @@
     "prop_per_hour_hint": "1～20、空欄なら 3。これを超えたアラートは実行を開始せず、履歴に表示されます。",
     "prop_min_level": "Wazuh の最低レベル",
     "prop_wazuh_rule_ids": "Wazuh のルール番号",
-    "prop_rules_failed": "アラートルールを読み込めませんでした。"
+    "prop_rules_failed": "アラートルールを読み込めませんでした。",
+    "prop_per_hour_all": "1 時間あたりの実行回数 (全デバイス)",
+    "prop_per_hour_all_hint": "1～500、空欄なら 30。これを超えたアラートは実行を開始せず、履歴に表示されます。",
+    "prop_rules_need_config": "アラートルールの一覧にはサーバー設定の権限が必要です。ルールの ID を入力するか、任意のルールなら空欄のままにしてください。"
   },
   "scaling": {
     "tab_rules": "割り当てルール",

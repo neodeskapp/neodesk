@@ -6558,7 +6558,10 @@
     "prop_per_hour_hint": "1 till 20, tomt betyder 3. Larm utöver det startar ingen körning och visas i historiken.",
     "prop_min_level": "Lägsta Wazuh-nivå",
     "prop_wazuh_rule_ids": "Wazuh-regelnummer",
-    "prop_rules_failed": "Larmreglerna kunde inte läsas in."
+    "prop_rules_failed": "Larmreglerna kunde inte läsas in.",
+    "prop_per_hour_all": "Körningar i timmen, alla enheter",
+    "prop_per_hour_all_hint": "1 till 500, tomt betyder 30. Larm utöver det startar ingen körning och visas i historiken.",
+    "prop_rules_need_config": "Listan över larmregler kräver behörigheten för serverinställningarna: ange regelns ID, eller lämna tomt för valfri regel."
   },
   "scaling": {
     "tab_rules": "Tilldelningsregler",

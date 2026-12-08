@@ -6968,7 +6968,10 @@
         "prop_per_hour_hint": "1 to 20, 3 when empty. Alerts beyond it start no run and show in the history.",
         "prop_min_level": "Lowest Wazuh level",
         "prop_wazuh_rule_ids": "Wazuh rule numbers",
-        "prop_rules_failed": "The alert rules could not be loaded."
+        "prop_rules_failed": "The alert rules could not be loaded.",
+        "prop_per_hour_all": "Runs an hour, all devices",
+        "prop_per_hour_all_hint": "1 to 500, 30 when empty. Alerts beyond it start no run and show in the history.",
+        "prop_rules_need_config": "The list of alert rules needs the server settings permission: enter the rule's ID, or leave it empty for any rule."
     },
     "scaling": {
         "tab_rules": "Assignment rules",

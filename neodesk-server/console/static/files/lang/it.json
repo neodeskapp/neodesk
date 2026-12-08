@@ -6552,7 +6552,10 @@
     "prop_per_hour_hint": "Da 1 a 20, vuoto significa 3. Gli avvisi oltre il limite non avviano esecuzioni e compaiono nella cronologia.",
     "prop_min_level": "Livello Wazuh minimo",
     "prop_wazuh_rule_ids": "Numeri delle regole Wazuh",
-    "prop_rules_failed": "Impossibile caricare le regole di avviso."
+    "prop_rules_failed": "Impossibile caricare le regole di avviso.",
+    "prop_per_hour_all": "Esecuzioni all'ora, tutti i dispositivi",
+    "prop_per_hour_all_hint": "Da 1 a 500, vuoto significa 30. Gli avvisi oltre il limite non avviano esecuzioni e compaiono nella cronologia.",
+    "prop_rules_need_config": "L'elenco delle regole di avviso richiede il permesso per le impostazioni del server: inserisci l'ID della regola o lascialo vuoto per qualsiasi regola."
   },
   "scaling": {
     "tab_rules": "Regole di assegnazione",

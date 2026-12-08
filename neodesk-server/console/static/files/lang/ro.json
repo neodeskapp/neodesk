@@ -6605,7 +6605,10 @@
     "prop_per_hour_hint": "Între 1 și 20, gol înseamnă 3. Alertele peste această limită nu pornesc nicio rulare și apar în istoric.",
     "prop_min_level": "Nivel Wazuh minim",
     "prop_wazuh_rule_ids": "Numerele regulilor Wazuh",
-    "prop_rules_failed": "Regulile de alertă nu au putut fi încărcate."
+    "prop_rules_failed": "Regulile de alertă nu au putut fi încărcate.",
+    "prop_per_hour_all": "Rulări pe oră, toate dispozitivele",
+    "prop_per_hour_all_hint": "Între 1 și 500, gol înseamnă 30. Alertele peste această limită nu pornesc nicio rulare și apar în istoric.",
+    "prop_rules_need_config": "Lista regulilor de alertă necesită permisiunea pentru setările serverului: introduceți ID-ul regulii sau lăsați gol pentru orice regulă."
   },
   "scaling": {
     "tab_rules": "Reguli de alocare",

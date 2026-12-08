@@ -6558,7 +6558,10 @@
     "prop_per_hour_hint": "1 ile 20 arası, boşsa 3. Bunu aşan uyarılar çalıştırma başlatmaz ve geçmişte görünür.",
     "prop_min_level": "En düşük Wazuh düzeyi",
     "prop_wazuh_rule_ids": "Wazuh kural numaraları",
-    "prop_rules_failed": "Uyarı kuralları yüklenemedi."
+    "prop_rules_failed": "Uyarı kuralları yüklenemedi.",
+    "prop_per_hour_all": "Saatlik çalıştırma, tüm cihazlar",
+    "prop_per_hour_all_hint": "1 ile 500 arası, boşsa 30. Bunu aşan uyarılar çalıştırma başlatmaz ve geçmişte görünür.",
+    "prop_rules_need_config": "Uyarı kuralları listesi sunucu ayarları iznini gerektirir: kuralın kimliğini girin veya herhangi bir kural için boş bırakın."
   },
   "scaling": {
     "tab_rules": "Atama kuralları",

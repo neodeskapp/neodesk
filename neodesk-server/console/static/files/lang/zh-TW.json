@@ -6923,7 +6923,10 @@
     "prop_per_hour_hint": "1 到 20，留空為 3。超出的警示不會啟動執行，並會顯示在歷程中。",
     "prop_min_level": "最低 Wazuh 等級",
     "prop_wazuh_rule_ids": "Wazuh 規則編號",
-    "prop_rules_failed": "無法載入警示規則。"
+    "prop_rules_failed": "無法載入警示規則。",
+    "prop_per_hour_all": "每小時執行次數（所有裝置）",
+    "prop_per_hour_all_hint": "1 到 500，留空為 30。超出的警示不會啟動執行，並會顯示在歷程中。",
+    "prop_rules_need_config": "警示規則清單需要伺服器設定權限：請輸入規則 ID，或留空以適用任何規則。"
   },
   "scaling": {
     "tab_rules": "指派規則",

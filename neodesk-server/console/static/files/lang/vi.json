@@ -6558,7 +6558,10 @@
     "prop_per_hour_hint": "Từ 1 đến 20, để trống là 3. Cảnh báo vượt quá sẽ không khởi động lần chạy nào và hiện trong lịch sử.",
     "prop_min_level": "Mức Wazuh thấp nhất",
     "prop_wazuh_rule_ids": "Số quy tắc Wazuh",
-    "prop_rules_failed": "Không tải được các quy tắc cảnh báo."
+    "prop_rules_failed": "Không tải được các quy tắc cảnh báo.",
+    "prop_per_hour_all": "Số lần chạy mỗi giờ, mọi thiết bị",
+    "prop_per_hour_all_hint": "Từ 1 đến 500, để trống là 30. Cảnh báo vượt quá sẽ không khởi động lần chạy nào và hiện trong lịch sử.",
+    "prop_rules_need_config": "Danh sách quy tắc cảnh báo cần quyền cài đặt máy chủ: nhập ID của quy tắc, hoặc để trống cho mọi quy tắc."
   },
   "scaling": {
     "tab_rules": "Quy tắc gán",

@@ -6558,7 +6558,10 @@
     "prop_per_hour_hint": "1 sampai 20, kosong berarti 3. Peringatan di atasnya tidak memulai eksekusi dan tampil di riwayat.",
     "prop_min_level": "Level Wazuh terendah",
     "prop_wazuh_rule_ids": "Nomor aturan Wazuh",
-    "prop_rules_failed": "Aturan peringatan tidak dapat dimuat."
+    "prop_rules_failed": "Aturan peringatan tidak dapat dimuat.",
+    "prop_per_hour_all": "Eksekusi per jam, semua perangkat",
+    "prop_per_hour_all_hint": "1 sampai 500, kosong berarti 30. Peringatan di atasnya tidak memulai eksekusi dan tampil di riwayat.",
+    "prop_rules_need_config": "Daftar aturan peringatan memerlukan izin pengaturan server: masukkan ID aturan, atau kosongkan untuk aturan apa pun."
   },
   "scaling": {
     "tab_rules": "Aturan penetapan",
