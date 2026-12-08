@@ -418,22 +418,40 @@ func (c *v4) Capabilities(v Version) []Capability {
 func (c *v4) Roles(v Version, group string) Roles { return v4RolesFor("<suffix>", v, group) }
 
 // narrowPermissions narrows the actions on every agent and every group to
-// one group; group "" leaves them as they are.
+// one group; group "" leaves them as they are. A one-group role can't
+// change the manager for the others on it: it has no rule, decoder or
+// list actions, no logtest, no restart and no event ingest (W94). The
+// content pack and the API event mode on such a manager are a server
+// administrator's.
 func narrowPermissions(perms []Permission, group string) []Permission {
 	if group == "" {
 		return perms
 	}
-	out := make([]Permission, len(perms))
-	for i, p := range perms {
+	out := make([]Permission, 0, len(perms))
+	for _, p := range perms {
+		if managesManager(p.Action) {
+			continue
+		}
 		switch p.Resource {
 		case "agent:id:*":
 			p.Resource = "agent:group:" + group
 		case "group:id:*":
 			p.Resource = "group:id:" + group
 		}
-		out[i] = p
+		out = append(out, p)
 	}
 	return out
+}
+
+// managesManager reports whether an action changes the manager for every
+// connection on it.
+func managesManager(action string) bool {
+	for _, prefix := range []string{"rules:", "decoders:", "lists:", "logtest:"} {
+		if strings.HasPrefix(action, prefix) {
+			return true
+		}
+	}
+	return action == "manager:restart" || action == "event:ingest"
 }
 
 func (c *v4) PatternAvailable(p IndexPattern, v Version) (bool, string) {

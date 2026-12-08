@@ -68,7 +68,10 @@ func OnOneManager(a, b *Connection) bool {
 		(a.StateManager == "" || b.StateManager == "" || a.StateManager == b.StateManager)
 }
 
-// SharingManager lists the other connections on c's manager.
+// SharingManager lists the other connections on c's manager that count:
+// switched on and proven, that is signed in to the manager under their
+// own login (a test or an agent sync). A connection that only names an
+// address, made up or not, counts for nothing.
 func (s *Service) SharingManager(ctx context.Context, c *Connection) ([]*Connection, error) {
 	all, err := listConnections(ctx, s.o.DB)
 	if err != nil {
@@ -76,11 +79,17 @@ func (s *Service) SharingManager(ctx context.Context, c *Connection) ([]*Connect
 	}
 	var out []*Connection
 	for _, o := range all {
-		if OnOneManager(c, o) {
+		if o.Enabled && o.ProvenMS > 0 && OnOneManager(c, o) {
 			out = append(out, o)
 		}
 	}
 	return out, nil
+}
+
+// madeBefore reports whether o was made before c: in a clash on one manager
+// the newer connection stops, never the older.
+func madeBefore(o, c *Connection) bool {
+	return o.CreatedMS < c.CreatedMS || (o.CreatedMS == c.CreatedMS && o.ID < c.ID)
 }
 
 // sharedRefusal says why c may not read its manager while others share
@@ -92,16 +101,18 @@ func (s *Service) sharedRefusal(ctx context.Context, c *Connection) (string, err
 		return "", err
 	}
 	for _, o := range others {
+		// Only an older connection stops this one
+		if !madeBefore(o, c) {
+			continue
+		}
 		switch {
-		case o.WholeManager && (!c.WholeManager || o.CreatedMS <= c.CreatedMS):
+		case o.WholeManager || c.WholeManager:
 			return "This Wazuh manager serves only one organization through another connection: no other connection may read it.", nil
-		case c.WholeManager:
-			// The other connection is the one that stops
 		case c.Scope == ScopeServer && o.Scope == ScopeOrganization:
 			return "An organization's connection reads this Wazuh manager: a connection of the server would show its agents a second time. Read the manager through the organizations' connections only.", nil
 		case c.Scope == ScopeOrganization && o.Scope == ScopeServer:
 			return "A connection of the server reads this Wazuh manager: an organization's connection would show its agents a second time. Ask a server administrator to remove the server's connection.", nil
-		case c.Scope == ScopeOrganization && o.Scope == ScopeOrganization && c.AgentGroup == o.AgentGroup && o.CreatedMS <= c.CreatedMS:
+		case c.Scope == ScopeOrganization && o.Scope == ScopeOrganization && c.AgentGroup == o.AgentGroup:
 			return "Another connection reads the agent group " + c.AgentGroup + " on this Wazuh manager: give this connection its organization's own group.", nil
 		}
 	}
@@ -126,4 +137,15 @@ func (s *Service) packElsewhere(ctx context.Context, c *Connection) (bool, error
 		}
 	}
 	return false, nil
+}
+
+// leftGroup keeps out the agents a connection that reads one group missed
+// in its last complete listing: an agent that left the group is another
+// organization's from the first sync that misses it (W94), although its
+// link ends only after the second, as for any agent.
+func leftGroup(c *Connection) string {
+	if c.AgentGroup == "" {
+		return ""
+	}
+	return ` AND missed = 0`
 }

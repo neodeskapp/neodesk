@@ -325,7 +325,7 @@ func (s *Service) pollAlerts(wazuhCtx, dbCtx context.Context, c *Connection, run
 	}
 	// A manager two connections may not share imports nothing: the same
 	// alert would come into one device twice
-	if refusal, err := s.sharedRefusal(dbCtx, c); err != nil || refusal != "" {
+	if refusal, err := s.sharedRefusal(dbCtx, c); c.ProvenMS > 0 && (err != nil || refusal != "") {
 		if err == nil {
 			err = errors.New(refusal)
 		}
@@ -930,7 +930,7 @@ func (w *alertWalk) link(ctx context.Context, tx *store.Tx, agentID string) (age
 	if agentID != "" {
 		var org *string
 		err := tx.QueryRow(ctx, `SELECT row_key, device_id, org_id FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`+
-			tx.Pick(``, ` FOR SHARE`), w.c.ID, agentID).Scan(&l.row, &l.device, &org)
+			leftGroup(w.c)+tx.Pick(``, ` FOR SHARE`), w.c.ID, agentID).Scan(&l.row, &l.device, &org)
 		switch {
 		case err == nil:
 			l.known = true
@@ -1060,8 +1060,8 @@ func (s *Service) fitsNow(ctx context.Context, c *Connection, a *AlertRow, orgs 
 		return a.OrgID, true, nil
 	}
 	var one int
-	err := s.o.DB.QueryRow(ctx, `SELECT 1 FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND row_key = ? AND gone_ms = 0`,
-		c.ID, a.AgentID, a.DeviceID, a.AgentRow).Scan(&one)
+	err := s.o.DB.QueryRow(ctx, `SELECT 1 FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND row_key = ? AND gone_ms = 0`+
+		leftGroup(c), c.ID, a.AgentID, a.DeviceID, a.AgentRow).Scan(&one)
 	if isNoRows(err) {
 		return "", false, nil
 	}

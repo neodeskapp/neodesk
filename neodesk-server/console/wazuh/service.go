@@ -265,6 +265,13 @@ func (s *Service) RolesFor(c *Connection) Roles {
 	return newestClient().Roles(v, RoleGroup(c))
 }
 
+// OneGroup reports whether a connection reads one agent group of a
+// manager others may share: an organization's connection that doesn't
+// read a whole manager of its own.
+func OneGroup(c *Connection) bool {
+	return c.Scope == ScopeOrganization && !c.WholeManager
+}
+
 // RoleGroup is the agent group a connection's role is narrowed to: an
 // organization's connection's group, "" for a connection of the server.
 func RoleGroup(c *Connection) string {
@@ -712,6 +719,12 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 		c.AgentGroup = OrgGroupName(c.OrgID)
 		if !creating && !contains(changed, "agent_group") {
 			changed = append(changed, "agent_group")
+		}
+	}
+	// Another address or login has proven nothing yet (shared.go)
+	for _, f := range []string{"api_url", "api_user", "api_password", "indexer_url", "indexer_user", "indexer_password"} {
+		if contains(changed, f) {
+			c.ProvenMS = 0
 		}
 	}
 	if in.Sync != nil {

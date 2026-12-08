@@ -536,7 +536,7 @@ func (s *Service) statePayload(ctx context.Context, c *Connection, a *AgentRow, 
 		JOIN wazuh_agents a ON a.connection_id = s.connection_id AND a.agent_id = s.agent_id
 		JOIN wazuh_connections c ON c.id = a.connection_id JOIN peers p ON p.id = a.device_id
 		WHERE `+stateLinks+` AND c.id = ? AND c.inventory_gen = ? AND a.agent_id = ? AND a.row_key = ?
-		AND a.device_id = ? AND a.gone_ms = 0 AND s.kind = ? AND `+peersAlive(db)+stateScope(),
+		AND a.device_id = ? AND a.gone_ms = 0 AND (c.agent_group = '' OR a.missed = 0) AND s.kind = ? AND `+peersAlive(db)+stateScope(),
 		c.ID, c.InventoryGen, a.AgentID, a.RowKey, a.DeviceID, kind).Scan(&raw, &observed)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = nil

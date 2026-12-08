@@ -588,7 +588,8 @@ func (s *Service) DeviceAgents(ctx context.Context, deviceID string) ([]DeviceAg
 			}
 			conns[a.ConnectionID] = c
 		}
-		if s.orgMissing(ctx, c) {
+		// An agent that left the connection's group is not shown (W94)
+		if s.orgMissing(ctx, c) || (c.AgentGroup != "" && a.Missed > 0) {
 			continue
 		}
 		// The link holds only while the device is one the connection sees

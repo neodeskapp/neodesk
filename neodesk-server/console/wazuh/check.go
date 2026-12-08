@@ -108,6 +108,12 @@ func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 		c.ManagerHost, c.APICertSHA256 = res.Hostname, res.certSHA256
 	}
 	c.LastTestMS, c.LastTestOK = now.UnixMilli(), res.OK
+	// Signed in under its own login: the connection counts on its manager
+	for _, st := range res.Stages {
+		if st.ID == StageAPILogin && st.State == StateOK {
+			c.ProvenMS = now.UnixMilli()
+		}
+	}
 	res.Stored = true
 	raw, err := json.Marshal(res)
 	if err != nil {

@@ -290,17 +290,24 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 			return res
 		}
 	}
-	// On a manager other connections read, only what is this one's
-	if refusal, err := s.sharedRefusal(dbCtx, c); err != nil || refusal != "" {
-		res.Error = refusal
-		if err != nil {
-			res.Error = err.Error()
-		}
-		return res
-	}
 	seen, complete, err := listAgents(wazuhCtx, cl, c.AgentGroup, res)
 	if err != nil {
 		res.Error = err.Error()
+	} else {
+		// Signed in under its own login: the connection counts on its
+		// manager from now, and only now may it hear about the others
+		// (a refusal before any login would let an address be probed)
+		if c.ProvenMS == 0 {
+			c.ProvenMS = s.o.Now().UnixMilli()
+			_, _ = s.o.DB.Exec(dbCtx, `UPDATE wazuh_connections SET proven_ms = ? WHERE id = ? AND proven_ms = 0`, c.ProvenMS, c.ID)
+		}
+		if refusal, err := s.sharedRefusal(dbCtx, c); err != nil || refusal != "" {
+			res.Error, res.Complete = refusal, false
+			if err != nil {
+				res.Error = err.Error()
+			}
+			return res
+		}
 	}
 	// On a version NeoDesk doesn't support, what is stored stays as it is:
 	// nothing is marked gone, relinked or suggested

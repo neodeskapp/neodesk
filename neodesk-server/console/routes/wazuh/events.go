@@ -30,6 +30,16 @@ func (h *handlers) updateEvents(w http.ResponseWriter, r *http.Request) {
 	if !h.body(w, r, &in) {
 		return
 	}
+	if in.Mode != nil && *in.Mode == core.ModeAPI && core.OneGroup(c) {
+		x, ok := h.reach(w, r)
+		if !ok {
+			return
+		}
+		if !x.ServerWide() {
+			kit.FailCode(w, r, http.StatusForbidden, eventModeServerOnly, "event_mode_server_only")
+			return
+		}
+	}
 	target, changed, err := s.UpdateEventTarget(r.Context(), c, in)
 	if h.refused(w, r, err) {
 		return

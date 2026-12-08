@@ -188,7 +188,21 @@ const (
 	wholeManagerServerOnly = "Only an account that manages the whole server decides that a Wazuh serves one organization only."
 	agentGroupServerOnly   = "An organization's connection reads its organization's own group; only an account that manages the whole server names another."
 	managerShared          = "Another connection reads this Wazuh manager: what changes it for everyone, like the content pack, is for an account that manages the whole server."
+	packServerOnly         = "The content pack of a Wazuh that several organizations may share is installed by an account that manages the whole server."
+	indexerServerOnly      = "The indexer of a Wazuh that several organizations may share can't keep them apart: only an account that manages the whole server gives this connection an indexer login."
+	eventModeServerOnly    = "Sending events through the API of a Wazuh that several organizations may share is for an account that manages the whole server; choose the file mode."
 )
+
+// indexerChange reports whether an input sets the indexer's address or
+// login.
+func indexerChange(in core.Input, c *core.Connection) bool {
+	changed := func(v *string, now string) bool { return v != nil && strings.TrimSpace(*v) != now }
+	if c == nil {
+		return (in.IndexerURL != nil && strings.TrimSpace(*in.IndexerURL) != "") || (in.IndexerUser != nil && strings.TrimSpace(*in.IndexerUser) != "")
+	}
+	return changed(in.IndexerURL, c.IndexerURL) || changed(in.IndexerUser, c.IndexerUser) ||
+		(in.IndexerPassword != nil && *in.IndexerPassword != integrations.Mask && *in.IndexerPassword != "")
+}
 
 // mayCreate holds a new connection to the account's reach: one of the
 // server only for a server-wide account, one of an organization for an
@@ -201,6 +215,10 @@ func (h *handlers) mayCreate(w http.ResponseWriter, r *http.Request, in core.Inp
 	}
 	if in.WholeManager != nil && *in.WholeManager && !x.ServerWide() {
 		kit.FailCode(w, r, http.StatusForbidden, wholeManagerServerOnly, "whole_manager_server_only")
+		return false
+	}
+	if !x.ServerWide() && indexerChange(in, nil) {
+		kit.FailCode(w, r, http.StatusForbidden, indexerServerOnly, "indexer_server_only")
 		return false
 	}
 	if in.AgentGroup != nil && !x.ServerWide() && in.OrgID != nil {
@@ -304,6 +322,10 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 	}
 	if in.WholeManager != nil && *in.WholeManager != c.WholeManager && !x.ServerWide() {
 		kit.FailCode(w, r, http.StatusForbidden, wholeManagerServerOnly, "whole_manager_server_only")
+		return
+	}
+	if !x.ServerWide() && core.OneGroup(c) && indexerChange(in, c) {
+		kit.FailCode(w, r, http.StatusForbidden, indexerServerOnly, "indexer_server_only")
 		return
 	}
 	// The group too: another group could be another organization's
@@ -514,6 +536,11 @@ func (h *handlers) mayChangeManager(w http.ResponseWriter, r *http.Request, s *c
 	}
 	if x.ServerWide() {
 		return true
+	}
+	// A one-group connection's pack changes a manager others may share
+	if core.OneGroup(c) {
+		kit.FailCode(w, r, http.StatusForbidden, packServerOnly, "pack_server_only")
+		return false
 	}
 	others, err := s.SharingManager(r.Context(), c)
 	if h.refused(w, r, err) {

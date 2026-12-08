@@ -458,7 +458,7 @@ console-http	GET /api/integrations/wazuh/connections/{id}/rollout/devices	consol
 console-http	POST /api/integrations/wazuh/connections/{id}/rollout/dry-run	console/routes/wazuh/rollout.go	tenant-resource
 console-http	GET /api/integrations/wazuh/connections/{id}/suggestions	console/routes/wazuh/agents.go	tenant-resource
 console-http	GET /api/integrations/wazuh/most-vulnerable	console/routes/wazuh/state.go	device
-console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	tenant-resource
 console-http	GET /api/inventory	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/inventory/{id}	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/{id}	console/routes/inventory/routes.go	device
