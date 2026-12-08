@@ -987,6 +987,9 @@ func (s *Server) sweepResponseLifecycle(now time.Time) {
 	} else if n > 0 {
 		log.Printf("[response] %d finished actions older than %v deleted", n, ResponseKeepFinished)
 	}
+	if _, err := store.DeleteResponseAutoBefore(now.Add(-ResponseKeepFinished)); err != nil {
+		log.Printf("[response] pruning the log of automatic responses: %v", err)
+	}
 }
 
 // responseStale says why an open action no longer belongs to its device:

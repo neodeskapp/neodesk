@@ -12444,6 +12444,75 @@
    ]
   },
   {
+   "name": "automation responses",
+   "summary": "Show the fence of automatic isolation and what rules and workflows did on devices by themselves.",
+   "route": "GET /api/automation/response",
+   "flags": [
+    {
+     "name": "source",
+     "in": "query",
+     "type": "string",
+     "help": "only one rule or workflow: rule:<id> or workflow:<id>"
+    },
+    {
+     "name": "outcome",
+     "in": "query",
+     "type": "string",
+     "help": "only issued, dry_run, refused, skipped or capped"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "at most this many entries, 1 to 500"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk automation responses --outcome dry_run"
+   ]
+  },
+  {
+   "name": "automation response-fence",
+   "summary": "Switch automatic isolation by rules and workflows on or off, and set its caps per hour.",
+   "route": "PUT /api/automation/response/fence",
+   "flags": [
+    {
+     "name": "on",
+     "in": "body",
+     "type": "bool",
+     "help": "rules and workflows may isolate devices by themselves",
+     "field": "auto_isolate"
+    },
+    {
+     "name": "per-hour",
+     "in": "body",
+     "type": "int",
+     "help": "automatic isolations of the installation an hour, 1 to 1000",
+     "field": "per_hour_count"
+    },
+    {
+     "name": "per-source-hour",
+     "in": "body",
+     "type": "int",
+     "help": "automatic isolations of one rule or workflow an hour",
+     "field": "per_source_hour_count"
+    },
+    {
+     "name": "confirm",
+     "in": "body",
+     "type": "bool",
+     "help": "needed to switch automatic isolation on: devices may then be cut off the network without a person"
+    }
+   ],
+   "description": "Switching it on, or raising a cap while it is on, needs device.isolate as well.",
+   "permission": "server.config",
+   "examples": [
+    "neodesk automation response-fence --on --confirm --per-hour 5",
+    "neodesk automation response-fence --on=false"
+   ]
+  },
+  {
    "name": "automation rule-pause",
    "summary": "Pause an alert rule until a time. It turns itself back on then, with an audit entry.",
    "route": "POST /api/automation/rules/{id}/pause",

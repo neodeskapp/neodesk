@@ -175,6 +175,17 @@ type ResponseStore interface {
 	// ListResponseStates are the states with a block or an isolation in
 	// force, of the given devices (nil: all).
 	ListResponseStates(deviceIDs []string) (map[string]*ResponseState, error)
+
+	// AddResponseAuto logs what a rule or workflow did on its own.
+	AddResponseAuto(e *ResponseAutoEntry) error
+	// CountResponseAuto counts the log's entries of kind and outcome
+	// since a time, of one source ("" for every source).
+	CountResponseAuto(kind, outcome, source string, since time.Time) (int, error)
+	// ListResponseAuto are the log's entries, newest first, of one source
+	// and outcome ("" for any), at most limit.
+	ListResponseAuto(source, outcome string, limit int) ([]*ResponseAutoEntry, error)
+	// DeleteResponseAutoBefore deletes the entries made before before.
+	DeleteResponseAutoBefore(before time.Time) (int64, error)
 }
 
 // Response returns the response tables of the SQLite database.
@@ -234,6 +245,26 @@ func responseSchema(serial, bigint string) []string {
 			allow_version TEXT NOT NULL DEFAULT '',
 			updated_at TEXT NOT NULL DEFAULT ''
 		)`,
+		// What a rule or workflow did on its own, or would have done in a
+		// dry run, or was kept from doing (response_auto.go)
+		`CREATE TABLE IF NOT EXISTS device_response_auto (
+			id ` + serial + `,
+			created_at TEXT NOT NULL DEFAULT '',
+			device_id TEXT NOT NULL DEFAULT '',
+			org_id TEXT NOT NULL DEFAULT '',
+			kind TEXT NOT NULL DEFAULT '',
+			source TEXT NOT NULL DEFAULT '',
+			source_name TEXT NOT NULL DEFAULT '',
+			account TEXT NOT NULL DEFAULT '',
+			alert TEXT NOT NULL DEFAULT '',
+			outcome TEXT NOT NULL DEFAULT '',
+			reason TEXT NOT NULL DEFAULT '',
+			action_id TEXT NOT NULL DEFAULT '',
+			until TEXT NOT NULL DEFAULT ''
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_count ON device_response_auto(kind, outcome, created_at)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_source ON device_response_auto(source, id)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_device ON device_response_auto(device_id)`,
 	}
 }
 

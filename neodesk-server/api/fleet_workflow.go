@@ -26,6 +26,8 @@ var fleetStepTypes = map[string]string{
 	"cond_os": "condition", "cond_threshold": "condition", "cond_time_window": "condition",
 	"action_script": "action", "action_install": "action", "action_restart": "action",
 	"action_file_deploy": "action", "action_message": "action",
+	"action_end_sessions": "action", "action_block_sessions": "action", "action_lock": "action",
+	"action_isolate": "action", "action_release": "action",
 	"result_log": "result", "result_alert": "result", "result_chain": "result",
 	"transform_parse": "transform", "transform_filter": "transform", "transform_delay": "transform",
 }
@@ -174,9 +176,11 @@ type wfPlan struct {
 	problems []string
 	actions  []*wfAction
 	notices  []wfNotice
-	byKey    map[string]*wfAction
-	seen     map[int64]bool
-	orgID    string
+	// responses are the response steps the run reached
+	responses []wfResponse
+	byKey     map[string]*wfAction
+	seen      map[int64]bool
+	orgID     string
 	// hold is the organization a run without a request is held to: the
 	// workflow's own, so its schedule reaches no other one's devices
 	hold string
@@ -534,6 +538,10 @@ func (p *wfPlan) step(name string, n *wfNode, devices []string, delay, depth int
 		return devices, delay, false
 	}
 
+	if kind := wfResponseKinds[n.Type]; kind != "" {
+		return p.responseStep(n, kind, devices, delay, depth)
+	}
+
 	// Actions
 	switch n.Type {
 	case "action_script":
@@ -682,6 +690,7 @@ func (s *Server) runWorkflowFor(r *http.Request, actor string, wf *db.FleetWorkf
 	}
 	s.sendWorkflowNotices(actor, wf, name, p)
 	s.showWorkflowMessages(actor, name, p)
+	s.takeWorkflowResponses(actor, wf, name, p)
 	fleet := s.db.Fleet()
 	for _, a := range p.actions {
 		task := &db.FleetTask{
@@ -887,7 +896,12 @@ func readWorkflowBody(w http.ResponseWriter, r *http.Request) (*workflowBody, bo
 // workflowResponseSteps are the step types that act on devices as a
 // response action, with the permission each needs (W78).
 var workflowResponseSteps = map[string]string{
-	"action_message": auth.PermDeviceRespond,
+	"action_message":        auth.PermDeviceRespond,
+	"action_end_sessions":   auth.PermDeviceRespond,
+	"action_block_sessions": auth.PermDeviceRespond,
+	"action_lock":           auth.PermDeviceRespond,
+	"action_isolate":        auth.PermDeviceIsolate,
+	"action_release":        auth.PermDeviceIsolate,
 }
 
 // refuseResponseSteps refuses a workflow whose response steps account
@@ -942,7 +956,12 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *
 			return false
 		}
 		for i := range g.nodes {
-			if n := &g.nodes[i]; isEventTrigger(n.Type) {
+			n := &g.nodes[i]
+			if problem := responseStepProblem(n); problem != "" {
+				badFleetRequest(w, "The workflow cannot be saved: "+stepName(n)+": "+problem)
+				return false
+			}
+			if isEventTrigger(n.Type) {
 				if problem := eventTriggerProblem(n); problem != "" {
 					badFleetRequest(w, "The workflow cannot be saved: "+stepName(n)+": "+problem)
 					return false

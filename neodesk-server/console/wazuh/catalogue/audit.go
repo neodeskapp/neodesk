@@ -550,4 +550,7 @@ var auditRows = []def{
 	row(739, "wazuh_agent_remove_finished", Fleet, 5, tNone, "Wazuh agent removed from a device").anonymous(),
 	row(740, "wazuh_agent_manage_requested", Fleet, 5, tChange, "NeoDesk asked to manage a Wazuh agent"),
 	row(741, "wazuh_agent_manage_finished", Fleet, 3, tNone, "Wazuh agent managed by NeoDesk").anonymous(),
+	row(742, "device_response_dry_run", Response, 3, tNone, "Automatic response action recorded as a dry run"),
+	row(743, "device_response_capped", Response, 10, tChange, "Automatic isolation stopped by its cap"),
+	row(744, "response_fence_changed", Admin, 8, tConfig, "Automatic isolation switched on or off, or its caps changed"),
 }

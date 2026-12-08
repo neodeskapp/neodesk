@@ -2096,6 +2096,7 @@ func (s *SQLiteDB) cascadePeerIDInTx(tx *sql.Tx, oldID, newID string) error {
 		{`UPDATE device_telemetry_commands SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		// Response actions and the block or isolation stay with the device
 		{`UPDATE device_response_actions SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
+		{`UPDATE device_response_auto SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`DELETE FROM device_response_state WHERE device_id = ? AND EXISTS
 			(SELECT 1 FROM device_response_state WHERE device_id = ?)`, []any{newID, oldID}},
 		{`UPDATE device_response_state SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},

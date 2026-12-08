@@ -2063,6 +2063,311 @@
     "x-command": "neodesk automation command"
    }
   },
+  "/api/automation/response": {
+   "get": {
+    "operationId": "automationResponseLog",
+    "summary": "Show the fence of automatic isolation and the log of automatic responses",
+    "description": "The log lists, newest first, what alert rules and workflows did on devices by themselves, recorded in a dry run, or were kept from doing (no permission, capability missing, automatic isolation off, a protected host, a cap), with the alert, the rule or workflow and the account it ran as. Entries are kept 90 days.",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "source",
+      "in": "query",
+      "description": "Only one rule or workflow: rule:<id> or workflow:<id>",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "outcome",
+      "in": "query",
+      "description": "Only one outcome",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "issued",
+        "dry_run",
+        "refused",
+        "skipped",
+        "capped"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "At most this many entries, 1 to 500, 100 by default",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The fence and the entries",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "fence": {
+          "type": "object",
+          "description": "The fence of automatic isolation: whether rules and workflows may isolate devices by themselves, and how many an hour",
+          "properties": {
+           "auto_isolate": {
+            "type": "boolean",
+            "description": "Rules and workflows may isolate devices; off until an administrator switches it on"
+           },
+           "per_hour_count": {
+            "type": "integer",
+            "description": "Automatic isolations of the whole installation within an hour, 1 to 1000, 10 by default"
+           },
+           "per_source_hour_count": {
+            "type": "integer",
+            "description": "Automatic isolations of one rule or workflow within an hour, at most per_hour_count, 5 by default"
+           }
+          },
+          "required": [
+           "auto_isolate",
+           "per_hour_count",
+           "per_source_hour_count"
+          ]
+         },
+          "entries": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "created_at": {
+              "type": "string",
+              "format": "date-time"
+             },
+             "device_id": {
+              "type": "string"
+             },
+             "action": {
+              "type": "string",
+              "enum": [
+               "end_sessions",
+               "block_sessions",
+               "lock_screen",
+               "message",
+               "isolate",
+               "release"
+              ]
+             },
+             "source": {
+              "type": "string",
+              "description": "rule:<id> or workflow:<id> (workflow:draft for a run of an unsaved workflow)"
+             },
+             "source_name": {
+              "type": "string"
+             },
+             "account": {
+              "type": "string",
+              "description": "The account the action ran as"
+             },
+             "alert": {
+              "type": "string",
+              "description": "The alert that started it; empty for a run a person or a schedule started"
+             },
+             "outcome": {
+              "type": "string",
+              "enum": [
+               "issued",
+               "dry_run",
+               "refused",
+               "skipped",
+               "capped"
+              ]
+             },
+             "reason": {
+              "type": "string",
+              "description": "Why it was refused, skipped or capped; empty otherwise"
+             },
+             "action_id": {
+              "type": "string",
+              "description": "The response action it made; empty when none was made"
+             },
+             "until": {
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "When the isolation ends; null for the other actions"
+             }
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "fence",
+          "entries"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A filter that can't be read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation responses"
+   }
+  },
+  "/api/automation/response/fence": {
+   "put": {
+    "operationId": "automationResponseFence",
+    "summary": "Switch automatic isolation on or off and set its caps",
+    "description": "Switching it on needs confirm: true and device.isolate as well: rules and workflows may then cut devices off the network by themselves, within the caps, never a protected host, for at most 24 hours each. Raising a cap while it is on needs device.isolate too; switching it off needs only server.config. When a cap is hit NeoDesk isolates no more devices for the hour, raises an alert and writes device_response_capped. Writes response_fence_changed.",
+    "tags": [
+     "automation"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "auto_isolate": {
+          "type": "boolean"
+         },
+         "per_hour_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         "per_source_hour_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         "confirm": {
+          "type": "boolean",
+          "description": "Needed to switch automatic isolation on"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The fence now",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "fence": {
+          "type": "object",
+          "description": "The fence of automatic isolation: whether rules and workflows may isolate devices by themselves, and how many an hour",
+          "properties": {
+           "auto_isolate": {
+            "type": "boolean",
+            "description": "Rules and workflows may isolate devices; off until an administrator switches it on"
+           },
+           "per_hour_count": {
+            "type": "integer",
+            "description": "Automatic isolations of the whole installation within an hour, 1 to 1000, 10 by default"
+           },
+           "per_source_hour_count": {
+            "type": "integer",
+            "description": "Automatic isolations of one rule or workflow within an hour, at most per_hour_count, 5 by default"
+           }
+          },
+          "required": [
+           "auto_isolate",
+           "per_hour_count",
+           "per_source_hour_count"
+          ]
+         }
+         },
+         "required": [
+          "success",
+          "fence"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A cap out of range, a per_source_hour_count above per_hour_count, or switching on without confirm",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "description": "The account may not isolate devices (device.isolate) and the change would switch automatic isolation on or raise a cap",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation response-fence"
+   }
+  },
   "/api/automation/rules": {
    "get": {
     "operationId": "automationRules",
@@ -2212,6 +2517,38 @@
            "brake_per_hour_count": {
             "type": "integer",
             "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
+           },
+           "actions": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host, and ends after until_hours (4 when not given, at most 24)",
+            "items": {
+             "type": "object",
+             "properties": {
+              "action": {
+               "type": "string",
+               "enum": [
+                "end_sessions",
+                "block_sessions",
+                "lock_screen",
+                "isolate"
+               ]
+              },
+              "dry_run": {
+               "type": "boolean",
+               "description": "Records what the action would do in the log of automatic responses and sends nothing"
+              },
+              "until_hours": {
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 24,
+               "description": "When an isolation ends, in hours; isolate only"
+              }
+             },
+             "required": [
+              "action"
+             ]
+            }
            }
           }
          },
@@ -2545,6 +2882,38 @@
            "brake_per_hour_count": {
             "type": "integer",
             "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
+           },
+           "actions": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host, and ends after until_hours (4 when not given, at most 24)",
+            "items": {
+             "type": "object",
+             "properties": {
+              "action": {
+               "type": "string",
+               "enum": [
+                "end_sessions",
+                "block_sessions",
+                "lock_screen",
+                "isolate"
+               ]
+              },
+              "dry_run": {
+               "type": "boolean",
+               "description": "Records what the action would do in the log of automatic responses and sends nothing"
+              },
+              "until_hours": {
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 24,
+               "description": "When an isolation ends, in hours; isolate only"
+              }
+             },
+             "required": [
+              "action"
+             ]
+            }
            }
           }
          },
@@ -116727,6 +117096,42 @@
        "brake_per_hour_count": {
         "type": "integer",
         "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
+       },
+       "actions": {
+        "type": "array",
+        "maxItems": 4,
+        "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host, and ends after until_hours (4 when not given, at most 24)",
+        "items": {
+         "type": "object",
+         "properties": {
+          "action": {
+           "type": "string",
+           "enum": [
+            "end_sessions",
+            "block_sessions",
+            "lock_screen",
+            "isolate"
+           ]
+          },
+          "dry_run": {
+           "type": "boolean",
+           "description": "Records what the action would do in the log of automatic responses and sends nothing"
+          },
+          "until_hours": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 24,
+           "description": "When an isolation ends, in hours; isolate only"
+          }
+         },
+         "required": [
+          "action"
+         ]
+        }
+       },
+       "actions_by": {
+        "type": "string",
+        "description": "The account the actions run as: whoever saved them last"
        }
       }
      },

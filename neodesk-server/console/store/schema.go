@@ -311,6 +311,12 @@ func sqliteSteps() []step {
 		"ticket_id", "INTEGER DEFAULT NULL",
 	)...)
 	s = append(s, runScript("indexes_alert_sources"), createTable("alert_rule_wazuh"), createTable("alert_work"))
+	// The response actions a Wazuh alert rule takes, and the account they
+	// run as (alerts.WazuhRule.Actions)
+	s = append(s, addColumns(strict, "alert_rule_wazuh",
+		"actions", "TEXT NOT NULL DEFAULT '[]'",
+		"actions_by", "TEXT NOT NULL DEFAULT ''",
+	)...)
 	return s
 }
 
@@ -423,6 +429,12 @@ func postgresSteps() []step {
 		"ticket_id", "INTEGER DEFAULT NULL",
 	)...)
 	s = append(s, runScript("indexes_alert_sources"), createTable("alert_rule_wazuh"), createTable("alert_work"))
+	// The response actions a Wazuh alert rule takes, and the account they
+	// run as (alerts.WazuhRule.Actions)
+	s = append(s, addColumns(strict, "alert_rule_wazuh",
+		"actions", "TEXT NOT NULL DEFAULT '[]'",
+		"actions_by", "TEXT NOT NULL DEFAULT ''",
+	)...)
 	return s
 }
 
