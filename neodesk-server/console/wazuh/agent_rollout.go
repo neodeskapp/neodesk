@@ -382,8 +382,11 @@ type AgentJobView struct {
 // not in scope or why its last install failed; NextTryAt is when a
 // failed device is tried again.
 type DeviceRollout struct {
-	State     string          `json:"state"`
-	Reason    string          `json:"reason"`
+	State  string `json:"state"`
+	Reason string `json:"reason"`
+	// Wait is why the device waits for its job (offline, backoff, slots),
+	// "" when it doesn't
+	Wait      string          `json:"wait"`
 	Attempts  int             `json:"attempts"`
 	NextTryAt httpx.MilliTime `json:"next_try_at"`
 	UpdatedAt httpx.MilliTime `json:"updated_at"`
@@ -394,9 +397,9 @@ type DeviceRollout struct {
 func deviceRollout(ctx context.Context, q store.Querier, connID, deviceID string) (*DeviceRollout, error) {
 	var d DeviceRollout
 	var next, updated int64
-	err := q.QueryRow(ctx, `SELECT d.state, d.reason, d.attempts, d.next_try_ms, d.updated_ms FROM wazuh_rollout_devices d
+	err := q.QueryRow(ctx, `SELECT d.state, d.reason, d.wait, d.attempts, d.next_try_ms, d.updated_ms FROM wazuh_rollout_devices d
 		JOIN wazuh_rollouts r ON r.connection_id = d.connection_id WHERE d.connection_id = ? AND d.device_id = ? AND r.state <> ?`,
-		connID, deviceID, RolloutOff).Scan(&d.State, &d.Reason, &d.Attempts, &next, &updated)
+		connID, deviceID, RolloutOff).Scan(&d.State, &d.Reason, &d.Wait, &d.Attempts, &next, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

@@ -593,6 +593,9 @@ func TestRolloutCountsEveryDeviceAndStoresWhyOnesWait(t *testing.T) {
 		if err != nil || len(list.Devices) != 1 || list.Devices[0].Wait != "offline" {
 			t.Errorf("list %+v %v", list, err)
 		}
+		if v, err := b.s.jobView(ctx, b.c, dev(260)); err != nil || v.Rollout == nil || v.Rollout.Wait != "offline" {
+			t.Errorf("the device's view: %+v %v", v, err)
+		}
 		updated := func(id string) int64 {
 			var ms int64
 			_ = db.QueryRow(ctx, `SELECT updated_ms FROM wazuh_rollout_devices WHERE connection_id = ? AND device_id = ?`, b.c.ID, id).Scan(&ms)

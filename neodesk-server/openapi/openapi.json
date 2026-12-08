@@ -131135,6 +131135,10 @@
       "type": "string",
       "description": "Why it is not in scope, or why its last install failed (as WazuhRolloutDevice.reason)"
      },
+     "wait": {
+      "type": "string",
+      "description": "Why the device waits for its job: offline, backoff (until next_try_at), slots (no free slot in the last run); empty when it doesn't wait"
+     },
      "attempts": {
       "type": "integer",
       "description": "Failed installs in a row"
@@ -131159,6 +131163,7 @@
     "required": [
      "state",
      "reason",
+     "wait",
      "attempts",
      "next_try_at",
      "updated_at"
