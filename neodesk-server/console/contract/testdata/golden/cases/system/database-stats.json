@@ -898,6 +898,10 @@
       },
       {
        "count": 0,
+       "name": "wazuh_policy_files"
+      },
+      {
+       "count": 0,
        "name": "wazuh_registrations"
       },
       {
