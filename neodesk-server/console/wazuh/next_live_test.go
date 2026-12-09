@@ -150,12 +150,16 @@ var nextCalls = []nextCall{
 		_, err := cl.RuleParents(ctx, []int{5715})
 		return "", err
 	}},
+	{"ActiveResponseCommands", func(ctx context.Context, cl Client, _ nextTarget) (string, error) {
+		cmds, err := cl.ActiveResponseCommands(ctx)
+		return fmt.Sprintf("%d commands", len(cmds)), err
+	}},
 }
 
 // nextWrites are the calls of Client that change Wazuh, and the ones that
 // make no request: the check leaves them out.
 var nextWrites = []string{
-	"RegisterAgent", "AssignAgentGroup", "CreateAgentGroup", "UpgradeAgents", "RemoveAgent", "IngestEvents",
+	"RegisterAgent", "AssignAgentGroup", "CreateAgentGroup", "UpgradeAgents", "RemoveAgent", "IngestEvents", "RunActiveResponse",
 	"SetUp", "Teardown", "PutFile", "DeleteFile", "Reload", "Logtest", "CloseLogtest",
 	"Supported", "Untested", "Capabilities", "Roles", "PatternAvailable", "ManagerAgent", "DeviceStateAvailable", "CanReload",
 }

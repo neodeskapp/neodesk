@@ -511,3 +511,4 @@
 | 117742 | 3 | `audit.entry` | `device_response_dry_run` | `neodesk`, `neodesk_response`, `neodesk_audit_chain` | – | – |
 | 117743 | 10 | `audit.entry` | `device_response_capped` | `neodesk`, `neodesk_response`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
 | 117744 | 8 | `audit.entry` | `response_fence_changed` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `gdpr_IV_32.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117745 | 8 | `audit.entry` | `wazuh_active_response_requested` | `neodesk`, `neodesk_response`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |

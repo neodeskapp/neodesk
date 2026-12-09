@@ -126,11 +126,12 @@ var autoResponseKinds = map[string]bool{
 	db.ResponseMessage: true, db.ResponseIsolate: true, db.ResponseRelease: true,
 }
 
-// The groups of capped actions: isolating ones count under the fence's
-// caps, the others under the actions' caps. A release is not capped: it
-// only undoes what the same rule or workflow did.
+// The groups of capped actions: isolating ones (Wazuh's active response
+// is one by another name) count under the fence's caps, the others under
+// the actions' caps. A release is not capped: it only undoes what the
+// same rule or workflow did.
 var (
-	isolatingKinds = []string{db.ResponseIsolate}
+	isolatingKinds = append([]string{db.ResponseIsolate}, wazuhARKinds()...)
 	actionKinds    = []string{db.ResponseEndSessions, db.ResponseBlockSessions, db.ResponseLockScreen, db.ResponseMessage}
 )
 
@@ -159,6 +160,7 @@ type ResponseCapAlert struct {
 type autoRuntime struct {
 	fence    atomic.Pointer[func() ResponseFence]
 	capAlert atomic.Pointer[func(ResponseCapAlert)]
+	wazuhAR  atomic.Pointer[WazuhActiveResponse]
 }
 
 // SetResponseFence names who answers the fence (the console's setting);
@@ -456,4 +458,128 @@ func (s *Server) logAutoResponse(e *db.ResponseAutoEntry) {
 		s.responseAudit(ResponseAuditEvent{Actor: e.Account, DeviceID: e.DeviceID, Action: "device_response_requested",
 			Details: auditLine(text, fields...)})
 	}
+}
+
+// WazuhActiveResponse runs a stock command of Wazuh's active response on
+// the device's linked agent (the console's Wazuh service); an error says
+// why not. skipped is true when the device can't take it (no linked
+// agent, a manager without the API), not a failure.
+type WazuhActiveResponse func(ctx context.Context, deviceID, command string, fields map[string]string) (skipped bool, err error)
+
+// SetWazuhActiveResponse names who runs Wazuh's active response for the
+// workflows' step; nil for nobody, which skips the step.
+func (s *Server) SetWazuhActiveResponse(fn WazuhActiveResponse) {
+	if fn == nil {
+		s.auto.wazuhAR.Store(nil)
+		return
+	}
+	s.auto.wazuhAR.Store(&fn)
+}
+
+// The stock commands of Wazuh's active response (the console offers no
+// others). Wazuh doesn't end a command NeoDesk sends: the manager's API
+// sends it as "!<executable>", which the agent runs with "add" and never
+// with "delete" (seen on 4.14.11), and the API has no way to send a
+// "delete". Only a command that changes no state may run by itself.
+var (
+	WazuhARStock   = []string{"disable-account", "firewall-drop", "host-deny", "netsh", "restart-wazuh", "route-null", "win_route-null"}
+	wazuhAROneShot = map[string]bool{"restart-wazuh": true}
+)
+
+// WazuhARRunsByItself reports whether a rule or workflow may run a stock
+// command by itself: only one that leaves nothing to end.
+func WazuhARRunsByItself(command string) bool { return wazuhAROneShot[command] }
+
+func wazuhARKinds() []string {
+	out := make([]string, 0, len(WazuhARStock))
+	for _, c := range WazuhARStock {
+		out = append(out, wazuhARKind+":"+c)
+	}
+	return out
+}
+
+// RunAutoWazuhAR runs Wazuh's active response by a workflow, through the
+// gate of automatic isolation (W87): the account's permission
+// (device.isolate) and device scope at every run, automatic isolation
+// switched on, never a protected host, counted with the isolations under
+// the fence's caps, and only a command that leaves nothing to end. A
+// dry run sends nothing; every outcome is logged and audited.
+func (s *Server) RunAutoWazuhAR(a AutoResponse, command string, fields map[string]string) AutoResult {
+	a.Kind = wazuhARKind + ":" + command
+	entry := &db.ResponseAutoEntry{DeviceID: a.DeviceID, Kind: a.Kind, Source: a.Source, SourceName: a.SourceName,
+		Account: a.Account, Alert: a.Alert}
+	entry.OrgID, _ = s.db.GetDeviceOrgID(a.DeviceID)
+	finish := func(outcome, reason string) AutoResult {
+		entry.Outcome, entry.Reason = outcome, reason
+		var err error
+		if entry.ID != 0 {
+			err = s.db.Response().UpdateResponseAuto(entry)
+		} else {
+			err = s.db.Response().AddResponseAuto(entry)
+		}
+		if err != nil {
+			log.Printf("[response] the log of automatic responses: %v", err)
+		}
+		fields := []string{"command=" + command, "status=" + outcome, "automatic=" + a.Source, "as=" + a.Account}
+		if a.Alert != "" {
+			fields = append(fields, "alert="+strconv.Quote(a.Alert))
+		}
+		if reason != "" {
+			fields = append(fields, "reason="+strconv.Quote(reason))
+		}
+		if outcome == db.ResponseAutoDryRun {
+			s.responseAudit(ResponseAuditEvent{Actor: a.Account, DeviceID: a.DeviceID, Action: "device_response_dry_run",
+				Details: auditLine("Wazuh active response "+command+" on "+a.DeviceID+" recorded as a dry run", fields...)})
+		} else {
+			s.responseAudit(ResponseAuditEvent{Actor: a.Account, DeviceID: a.DeviceID, Action: "wazuh_active_response_requested",
+				Details: auditLine("Wazuh active response "+command+" on "+a.DeviceID+" by a workflow: "+outcome, fields...)})
+		}
+		return AutoResult{Outcome: outcome, Reason: reason}
+	}
+	if !slices.Contains(WazuhARStock, command) {
+		return finish(db.ResponseAutoRefused, "not a stock command of Wazuh's active response")
+	}
+	if !wazuhAROneShot[command] {
+		return finish(db.ResponseAutoRefused, "Wazuh doesn't end "+command+" when NeoDesk sends it: a rule or workflow takes no action that doesn't end")
+	}
+	if problem := s.autoAccountProblem(a.req, a.Account, auth.PermDeviceIsolate, a.DeviceID); problem != "" {
+		return finish(db.ResponseAutoRefused, problem)
+	}
+	peer, err := s.db.GetPeer(a.DeviceID)
+	if err != nil || peer == nil {
+		return finish(db.ResponseAutoSkipped, "no such device")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	reasons := s.protectedReasons(ctx, peer)
+	cancel()
+	if len(reasons) > 0 {
+		return finish(db.ResponseAutoRefused, "protected host: "+strings.Join(reasons, ", "))
+	}
+	fn := s.auto.wazuhAR.Load()
+	if fn == nil {
+		return finish(db.ResponseAutoSkipped, "this server reads no Wazuh")
+	}
+	if a.DryRun {
+		return finish(db.ResponseAutoDryRun, "")
+	}
+	if !s.ResponseFenceNow().AutoIsolate {
+		return finish(db.ResponseAutoRefused, "automatic isolation is switched off on this server")
+	}
+	if capped := s.claimUnderCap(a, entry); capped != nil {
+		return *capped
+	}
+	ctx, cancel = context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	skipped, err := (*fn)(ctx, a.DeviceID, command, fields)
+	switch {
+	case skipped:
+		reason := "the device can't run it"
+		if err != nil {
+			reason = err.Error()
+		}
+		return finish(db.ResponseAutoSkipped, reason)
+	case err != nil:
+		return finish(db.ResponseAutoRefused, err.Error())
+	}
+	return finish(db.ResponseAutoIssued, "")
 }

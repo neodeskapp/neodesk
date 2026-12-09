@@ -4134,6 +4134,69 @@
    ]
   },
   {
+   "name": "devices wazuh-active-response",
+   "summary": "List the stock Wazuh active response commands a device's agent can run.",
+   "route": "GET /api/devices/{id}/wazuh/active-response",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection-id",
+     "in": "query",
+     "type": "string",
+     "help": "the connection ID when the device has multiple linked agents",
+     "field": "connection_id"
+    }
+   ],
+   "permission": "device.security_view"
+  },
+  {
+   "name": "devices wazuh-active-response-run",
+   "summary": "Run a stock Wazuh active response command on a device's agent.",
+   "route": "POST /api/devices/{id}/wazuh/active-response",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "command",
+     "in": "body",
+     "type": "string",
+     "help": "a command the device's agent offers (devices wazuh-active-response)"
+    },
+    {
+     "name": "fields",
+     "in": "body",
+     "type": "json",
+     "help": "the fields the command reads: {\"srcip\":\"198.51.100.7\"} or {\"dstuser\":\"jdoe\"}"
+    },
+    {
+     "name": "connection-id",
+     "in": "body",
+     "type": "string",
+     "help": "the connection ID when the device has multiple linked agents",
+     "field": "connection_id"
+    },
+    {
+     "name": "confirm",
+     "in": "body",
+     "type": "bool",
+     "help": "needed: the command runs on the device at once"
+    }
+   ],
+   "permission": "device.isolate and device.security_view",
+   "examples": [
+    "neodesk devices wazuh-active-response-run 123456789 --command firewall-drop --fields '{\"srcip\":\"198.51.100.7\"}' --confirm"
+   ]
+  },
+  {
    "name": "devices wazuh-vulnerabilities",
    "summary": "Read a page of a device’s vulnerability findings from Wazuh.",
    "route": "GET /api/devices/{id}/wazuh/vulnerabilities",

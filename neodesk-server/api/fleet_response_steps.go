@@ -2,6 +2,7 @@ package api
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -19,7 +20,14 @@ var wfResponseKinds = map[string]string{
 	"action_lock":           db.ResponseLockScreen,
 	"action_isolate":        db.ResponseIsolate,
 	"action_release":        db.ResponseRelease,
+	"action_wazuh_ar":       wazuhARKind,
 }
+
+// wazuhARKind is the kind of the step that runs Wazuh's active response.
+const wazuhARKind = "wazuh_ar"
+
+// wazuhARCommand is a stock command's name as a step names it.
+var wazuhARCommand = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,64}$`)
 
 // wfResponse is a response step a run reached.
 type wfResponse struct {
@@ -28,6 +36,9 @@ type wfResponse struct {
 	devices []string
 	dryRun  bool
 	hours   int
+	// command and fields of Wazuh's active response
+	command string
+	fields  map[string]string
 }
 
 // responseStepProblem checks a response step's settings; "" when fine.
@@ -39,6 +50,20 @@ func responseStepProblem(n *wfNode) string {
 	case "", "true", "false":
 	default:
 		return "dry run is true or false"
+	}
+	if n.Type == "action_wazuh_ar" {
+		cmd := n.Config["command"]
+		if !wazuhARCommand.MatchString(cmd) {
+			return "choose the command Wazuh runs"
+		}
+		if !wazuhAROneShot[cmd] {
+			return "Wazuh doesn't end " + cmd + " when NeoDesk sends it: a workflow runs only commands that leave nothing to end (restart-wazuh)"
+		}
+		// The commands a workflow may run read no field: one it carries
+		// would be refused at every run
+		if n.Config["srcip"] != "" || n.Config["dstuser"] != "" {
+			return cmd + " reads no address or account: leave them empty"
+		}
 	}
 	if v := n.Config["until_hours"]; v != "" {
 		if n.Type != "action_isolate" && n.Type != "action_block_sessions" {
@@ -84,11 +109,20 @@ func (p *wfPlan) responseStep(n *wfNode, kind string, devices []string, delay, d
 		}
 	}
 	r := wfResponse{step: label, kind: kind, devices: on, dryRun: strings.EqualFold(n.Config["dry_run"], "true"), hours: hours}
+	if kind == wazuhARKind {
+		r.command, r.fields = n.Config["command"], map[string]string{}
+		for _, f := range []string{"srcip", "dstuser"} {
+			if v := n.Config[f]; v != "" {
+				r.fields[f] = v
+			}
+		}
+	}
 	p.responses = append(p.responses, r)
 	what := map[string]string{
 		db.ResponseEndSessions: "ends the sessions", db.ResponseBlockSessions: fmt.Sprintf("blocks new sessions for %d hours", hours),
 		db.ResponseLockScreen: "locks the screen", db.ResponseRelease: "releases the isolation",
 		db.ResponseIsolate: fmt.Sprintf("isolates for %d hours", hours),
+		wazuhARKind:        "has Wazuh run " + n.Config["command"],
 	}[kind]
 	mode := ""
 	if r.dryRun {
@@ -126,8 +160,14 @@ func (s *Server) takeWorkflowResponses(actor string, wf *db.FleetWorkflow, name 
 		counts := map[string][]string{}
 		reasons := map[string]string{}
 		for _, device := range r.devices {
-			res := s.RunAutoResponse(AutoResponse{req: p.r, DeviceID: device, Kind: r.kind, Account: account, Source: source,
-				SourceName: name, Alert: alert, DryRun: r.dryRun, UntilHours: r.hours})
+			auto := AutoResponse{req: p.r, DeviceID: device, Kind: r.kind, Account: account, Source: source,
+				SourceName: name, Alert: alert, DryRun: r.dryRun, UntilHours: r.hours}
+			var res AutoResult
+			if r.kind == wazuhARKind {
+				res = s.RunAutoWazuhAR(auto, r.command, r.fields)
+			} else {
+				res = s.RunAutoResponse(auto)
+			}
 			counts[res.Outcome] = append(counts[res.Outcome], device)
 			if res.Reason != "" {
 				reasons[res.Outcome+"/"+device] = res.Reason

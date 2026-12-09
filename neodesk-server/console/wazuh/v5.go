@@ -194,3 +194,11 @@ func (c *v5) AnalysisdStarted(context.Context) (string, error) { return "", notI
 func (c *v5) RuleParents(context.Context, []int) (map[int][]int, error) {
 	return nil, notInWazuh5(TargetAPI)
 }
+
+func (c *v5) ActiveResponseCommands(context.Context) ([]ARManagerCommand, error) {
+	return nil, notInWazuh5(TargetAPI)
+}
+
+func (c *v5) RunActiveResponse(context.Context, string, string, map[string]string) error {
+	return notInWazuh5(TargetAPI)
+}

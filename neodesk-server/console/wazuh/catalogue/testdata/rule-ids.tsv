@@ -637,3 +637,4 @@
 742	audit_action	device_response_dry_run
 743	audit_action	device_response_capped
 744	audit_action	response_fence_changed
+745	audit_action	wazuh_active_response_requested

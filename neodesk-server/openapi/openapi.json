@@ -111750,6 +111750,317 @@
     "x-command": "neodesk devices wazuh-alerts"
    }
   },
+  "/api/devices/{id}/wazuh/active-response": {
+   "get": {
+    "operationId": "wazuhDeviceActiveResponse",
+    "summary": "List the Wazuh active response commands a device's agent can run",
+    "description": "The stock commands of Wazuh 4.x that the manager of the device's linked agent offers (firewall-drop, host-deny, route-null, win_route-null, netsh, disable-account, restart-wazuh), each with the field it reads. Commands a site added are not offered. Wazuh 5 removed this API: state unavailable with the reason.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "description": "The device ID (see devices list)",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "connection_id",
+      "in": "query",
+      "description": "Select the connection when multiple agents are linked",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "What the agent offers",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "state": {
+             "type": "string",
+             "enum": [
+              "available",
+              "not_linked",
+              "connection_required",
+              "manager_agent",
+              "awaiting_sync",
+              "unavailable",
+              "no_commands"
+             ]
+            },
+            "reason": {
+             "type": "string"
+            },
+            "connection_id": {
+             "type": "string"
+            },
+            "agent_id": {
+             "type": "string"
+            },
+            "agent_name": {
+             "type": "string"
+            },
+            "commands": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "fields": {
+          "type": "array",
+          "description": "The alert fields the command reads: srcip (an address) or dstuser (an account)",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string",
+             "enum": [
+              "srcip",
+              "dstuser"
+             ]
+            },
+            "kind": {
+             "type": "string",
+             "enum": [
+              "address",
+              "user"
+             ]
+            }
+           },
+           "required": [
+            "name",
+            "kind"
+           ]
+          }
+         },
+               "executable": {
+                "type": "string",
+                "description": "The program the manager maps the command to, which the agent runs"
+               },
+               "lasting": {
+                "type": "boolean",
+                "description": "The command leaves a state (a firewall rule, a route, a disabled account) that stays until someone undoes it on the device: Wazuh doesn't end a command NeoDesk sends"
+               }
+              },
+              "required": [
+               "name",
+               "fields",
+               "executable",
+               "lasting"
+              ]
+             }
+            }
+           },
+           "required": [
+            "state",
+            "commands"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Wazuh refused or could not be reached",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view",
+    "x-command": "neodesk devices wazuh-active-response"
+   },
+   "post": {
+    "operationId": "wazuhDeviceRunActiveResponse",
+    "summary": "Run a Wazuh active response command on a device's agent",
+    "description": "Runs a stock command the manager offers on the device's linked agent, through the connection's API user (it needs active-response:command, which the connection's setup gives). Needs confirm: true, device.security_view and device.isolate: the commands drop traffic, cut routes or disable accounts. An address must be a single one, not loopback, unspecified, multicast, link-local or broadcast, and none the device needs: the NeoDesk server's own addresses, its API, signal and relay hosts, the relay nodes, the hosts of every Wazuh connection, and the device's own addresses (its public one and those of its network interfaces in the inventory); an account not root. Refusals carry the code invalid_address, protected_address, invalid_user, unknown_command or unknown_field. Wazuh doesn't end a lasting command NeoDesk sends: it stays until someone undoes it on the device. Writes wazuh_active_response_requested.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "description": "The device ID (see devices list)",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "command": {
+          "type": "string"
+         },
+         "fields": {
+          "type": "object",
+          "description": "The fields the command reads, by name",
+          "additionalProperties": {
+           "type": "string"
+          }
+         },
+         "connection_id": {
+          "type": "string"
+         },
+         "confirm": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "command",
+         "confirm"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Wazuh sent the command to the agent",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "run": {
+           "type": "object",
+           "properties": {
+            "connection_id": {
+             "type": "string"
+            },
+            "agent_id": {
+             "type": "string"
+            },
+            "command": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "run"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No confirm, a command the manager doesn't offer, or a field that isn't allowed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The device has no agent that can run it now: the code says why (not_linked, unavailable, ...)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Wazuh refused, for example because the API user lacks active-response:command",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.isolate and device.security_view",
+    "x-command": "neodesk devices wazuh-active-response-run"
+   }
+  },
   "/api/devices/{id}/wazuh/vulnerabilities": {
    "get": {
     "operationId": "wazuhDeviceVulnerabilities",
