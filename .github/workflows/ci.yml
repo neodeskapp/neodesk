@@ -153,8 +153,8 @@ jobs:
             mode=race
             race=-race
             tests=$(jq -nc '{include: (
-              [range(1;8) | {db: "sqlite", shard: ., shards: 7, set: "go-race-sqlite", packages: ""}] +
-              [range(1;10) | {db: "postgres", shard: ., shards: 9, set: "go-race-postgres", packages: ""}]
+              [range(1;13) | {db: "sqlite", shard: ., shards: 12, set: "go-race-sqlite", packages: ""}] +
+              [range(1;13) | {db: "postgres", shard: ., shards: 12, set: "go-race-postgres", packages: ""}]
             )}')
           else
             mode=plain
@@ -411,7 +411,7 @@ jobs:
   #   gh run download <run id> -R neodeskapp/neodesk -p 'test-times-*' -D /tmp/times
   #   cd neodesk-server
   #   go run ./cmd/repotool test-shards merge --out ../.github/test-times.json /tmp/times/*/test-times.json
-  #   go run ./cmd/repotool test-shards plan --set go-race-postgres --shards 9 --split-over 240
+  #   go run ./cmd/repotool test-shards plan --set go-race-postgres --shards 12 --split-over 240
   #
   # The PostgreSQL shards run their tests with NEODESK_TEST_POSTGRES_DSN
   # set, so the store tests run on both databases there; the SQLite shards
