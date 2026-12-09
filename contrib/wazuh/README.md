@@ -27,6 +27,7 @@ CI checks every rule on both. Older versions are not supported.
 | `pack/manifest.json` | Pack version, rule ids, minimum Wazuh version, the files' hashes | stays here |
 | `install.sh` | Installs, updates and removes the pack | run on the manager |
 | `neodesk_pack.py` | Does the work of `install.sh` with Wazuh's own Python; also sends the test events through logtest on its own | stays here |
+| `integrations/export.py`, `integrations/check.sh` | Write and check the folder for github.com/wazuh/integrations (see below) | stays here |
 | `check.sh`, `deliver.py`, `endpoint.py`, `agent-check.sh`, `overrides.py`, `clock.py`, `test-clock.c`, `check_install.py` | CI's check of the pack on real managers; `check_install.py` holds the faults it injects, `test-clock.c` the clock it moves | stays here, never on a manager |
 
 The names start with 0011 and 0012 because Wazuh loads its own rule files
@@ -61,6 +62,28 @@ Copy the six Markdown fragments from `contrib/wazuh/docs/` to
 `content/wazuh-reference/` in neodeskapp/website. The English and German
 pages use them at build time.
 
+## The folder for wazuh/integrations
+
+`integrations/export.py` lays this pack out as a folder for Wazuh's
+community repository, github.com/wazuh/integrations: the rule, decoder
+and list files under `ruleset/`, the dashboards, a README in that
+repository's template, `neodesk.ini` with one logtest case per event type
+and audit action, `neodesk_correlation.ini` with the correlation tests
+that run in one logtest session, and `sample_logs.txt`. For a new pack
+version, in a clone of the fork:
+
+```sh
+python3 contrib/wazuh/integrations/export.py export --out <clone>/integrations/neodesk_wazuh_v4
+python3 contrib/wazuh/integrations/export.py check <clone>/integrations/neodesk_wazuh_v4
+```
+
+`check` exits 1 and names each file that differs from what the script
+writes now. `integrations/check.sh` installs the folder on a manager of
+each tested version the way its README says and runs both ini files
+through logtest; `check.sh` runs it too. `WZ_INTEGRATIONS_DIR=<folder>
+bash integrations/check.sh` checks a clone's folder instead of a fresh
+export.
+
 ## How the events reach Wazuh
 
 NeoDesk sends each event as one line of JSON that starts with
@@ -89,8 +112,9 @@ sudo bash install.sh
 The script:
 
 1. Checks the pack against its manifest and the Wazuh version.
-2. Copies `0011-neodesk_rules.xml`, `0012-neodesk_correlation.xml` and
-   `0011-neodesk_decoders.xml` into `/var/ossec/etc/rules` and
+2. Copies `0011-neodesk_rules.xml`, `0012-neodesk_correlation.xml`,
+   `1000-neodesk_endpoint.xml`, `0011-neodesk_decoders.xml` and
+   `0005-neodesk_device_decoders.xml` into `/var/ossec/etc/rules` and
    `/var/ossec/etc/decoders`, and the lists into `/var/ossec/etc/lists`
    where there are none yet. A list that holds entries (NeoDesk's or
    yours) is kept as it is.
@@ -178,9 +202,14 @@ including after a removal on the master.
 By hand, without the script:
 
 ```sh
-sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_rules.xml pack/0012-neodesk_correlation.xml /var/ossec/etc/rules/
-sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_decoders.xml /var/ossec/etc/decoders/
-sudo install -m 0660 -o wazuh -g wazuh pack/neodesk-* /var/ossec/etc/lists/
+sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_rules.xml pack/0012-neodesk_correlation.xml \
+    pack/1000-neodesk_endpoint.xml /var/ossec/etc/rules/
+sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_decoders.xml pack/0005-neodesk_device_decoders.xml \
+    /var/ossec/etc/decoders/
+# the lists only where there are none yet, so an update keeps their entries
+for f in pack/neodesk-*; do
+    [ -e "/var/ossec/etc/lists/${f##*/}" ] || sudo install -m 0660 -o wazuh -g wazuh "$f" /var/ossec/etc/lists/
+done
 # add <list>etc/lists/neodesk-servers</list> and the four others inside <ruleset> in /var/ossec/etc/ossec.conf
 sudo /var/ossec/bin/wazuh-analysisd -t
 sudo systemctl restart wazuh-manager

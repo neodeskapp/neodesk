@@ -169,30 +169,42 @@ test.describe('the technician', () => {
 		expect(refused).toEqual([]);
 	});
 
-	test('the support pages load without a refused call', async ({ page }) => {
-		// Slow on a busy machine: eleven pages and a device panel
-		test.slow();
-		const refused = refusals(page);
-		for (const path of SUPPORT_PAGES) {
-			await page.goto(`${UI}${path}`);
-			await settled(page);
-			await expect(page.locator('.no-access')).toHaveCount(0);
-			if (path === '/devices') {
-				// The device panel and its tabs make their own calls
-				const row = page.locator('tbody .row-open').first();
-				if (await row.count()) {
-					await row.click();
-					const panel = page.getByRole('dialog');
-					await expect(panel).toBeVisible();
-					for (const tab of await panel.getByRole('tab').all()) {
-						await tab.click();
-						await page.waitForTimeout(300);
+	test.describe('with a device panel open', () => {
+		// The panel asks for the device's inventory report, and the server
+		// answers 404 for a device whose agent never sent one: no failure.
+		// Which device is the list's first differs between runs (#1007)
+		test.use({
+			allowProblems: [
+				/^http 404: GET \S+\/api\/inventory\/[^/?]+$/,
+				/^console: .*status of 404 \(Not Found\)/
+			]
+		});
+
+		test('the support pages load without a refused call', async ({ page }) => {
+			// Slow on a busy machine: eleven pages and a device panel
+			test.slow();
+			const refused = refusals(page);
+			for (const path of SUPPORT_PAGES) {
+				await page.goto(`${UI}${path}`);
+				await settled(page);
+				await expect(page.locator('.no-access')).toHaveCount(0);
+				if (path === '/devices') {
+					// The device panel and its tabs make their own calls
+					const row = page.locator('tbody .row-open').first();
+					if (await row.count()) {
+						await row.click();
+						const panel = page.getByRole('dialog');
+						await expect(panel).toBeVisible();
+						for (const tab of await panel.getByRole('tab').all()) {
+							await tab.click();
+							await page.waitForTimeout(300);
+						}
+						await page.keyboard.press('Escape');
 					}
-					await page.keyboard.press('Escape');
 				}
 			}
-		}
-		expect(refused).toEqual([]);
+			expect(refused).toEqual([]);
+		});
 	});
 
 	for (const path of LOST_PAGES) {
