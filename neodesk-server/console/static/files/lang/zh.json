@@ -12159,6 +12159,10 @@
     "index_alerts": "告警",
     "index_vulnerabilities": "漏洞",
     "index_inventory": "资产清单",
+    "role_note_restart": "仅从 Wazuh 4.13 起需要，用于重新加载 analysisd：Wazuh 没有更窄的操作。NeoDesk 从不重启管理器。",
+    "role_note_create_agent": "Wazuh 无法将此限制到某个组。在多个组织共用的 Wazuh 上，该角色可以注册代理；代理从默认组开始，服务器的连接或整个管理器的连接会读取该组。NeoDesk 仅在设备上安装代理时才注册代理。",
+    "role_note_create_group": "Wazuh 无法将此限制到某个组。在多个组织共用的 Wazuh 上，该角色可以创建任何组，包括在另一个组织的连接创建之前以该组织命名的组。NeoDesk 只创建其所属组织的组。",
+    "role_note_default_group": "在多个组织共用的 Wazuh 上，这让该角色可以把仍在默认组中的任何代理移入其所属组织的组。新代理在首次连接前不属于任何组，之后留在默认组，直到 NeoDesk 的下一次同步将其仅移入该组织的组。NeoDesk 只移动它为设备注册的代理，并在之后检查它移动的正是该代理。设置只为 NeoDesk 创建此登录，不向任何人显示：服务商若把这样的登录交给某个组织，该组织就能拿走仍在默认组中的任何代理。",
     "setup_docs": "NeoDesk 在 Wazuh 中创建的内容",
     "object_pending": "可能存在于 Wazuh 中",
     "delivery_skipped_from_wazuh": "未发送：它源自 NeoDesk 从 Wazuh 读取的告警，发送后只会再传回来。"

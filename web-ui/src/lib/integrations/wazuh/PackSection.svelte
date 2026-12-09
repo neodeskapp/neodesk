@@ -23,6 +23,7 @@
 		watchPack,
 		type PackAction
 	} from './pack.ts';
+	import { packCommands } from './reach.svelte.ts';
 
 	// serverOnly: the pack of a Wazuh several organizations may share is a
 	// server-wide account's; the section shows its state and no action
@@ -42,7 +43,8 @@
 
 	const view = $derived(status && packView(status));
 	const run = $derived(status?.run);
-	const canChange = $derived(!disabled && !sending && !readError && !!view?.action && view.action !== 'docs');
+	const commands = $derived(packCommands(view?.action, serverOnly));
+	const canChange = $derived(!disabled && !sending && !readError && commands === 'buttons');
 	const removing = $derived(confirm === 'remove');
 	const canConfirm = $derived(canChange && (removing ? !!status?.installed : view?.action === confirm));
 	const docs = $derived(wazuhDocsHref('install-with-the-script', i18n.lang));
@@ -192,11 +194,11 @@
 			{/if}
 		{/if}
 
-		{#if view.action === 'docs'}
+		{#if commands === 'docs'}
 			<div><a href={docs} target="_blank" rel="noopener noreferrer">{t('wazuh_pack.script_docs')}</a></div>
-		{:else if view.action && serverOnly}
+		{:else if commands === 'server_only'}
 			<p class="note">{t('api_errors.wazuh_pack_server_only')}</p>
-		{:else if view.action}
+		{:else if commands === 'buttons'}
 			<div class="commands">
 				<Button
 					variant={view.action === 'remove' ? 'secondary' : 'primary'}

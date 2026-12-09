@@ -12165,6 +12165,10 @@
     "index_alerts": "Cảnh báo",
     "index_vulnerabilities": "Lỗ hổng",
     "index_inventory": "Kiểm kê",
+    "role_note_restart": "Chỉ từ Wazuh 4.13, nơi việc tải lại analysisd cần quyền này: Wazuh không có hành động hẹp hơn. NeoDesk không bao giờ khởi động lại manager.",
+    "role_note_create_agent": "Wazuh không thể giới hạn quyền này trong một nhóm. Trên một Wazuh mà nhiều tổ chức dùng chung, vai trò này có thể đăng ký agent; agent bắt đầu trong nhóm mặc định, nhóm mà kết nối của máy chủ hoặc của toàn bộ manager đọc. NeoDesk chỉ đăng ký agent khi cài agent lên một thiết bị.",
+    "role_note_create_group": "Wazuh không thể giới hạn quyền này trong một nhóm. Trên một Wazuh mà nhiều tổ chức dùng chung, vai trò này có thể tạo bất kỳ nhóm nào, kể cả nhóm mang tên một tổ chức khác trước khi kết nối của tổ chức đó tạo ra. NeoDesk không tạo nhóm nào ngoài nhóm của tổ chức mình.",
+    "role_note_default_group": "Trên một Wazuh mà nhiều tổ chức dùng chung, quyền này cho phép vai trò chuyển bất kỳ agent nào còn ở nhóm mặc định vào nhóm của tổ chức mình. Một agent mới không thuộc nhóm nào cho đến lần kết nối đầu tiên, sau đó ở nhóm mặc định cho đến khi lần đồng bộ tiếp theo của NeoDesk chỉ chuyển nó vào nhóm của tổ chức. NeoDesk chỉ chuyển agent mà nó đã đăng ký cho một thiết bị và kiểm tra sau đó rằng nó đã chuyển đúng agent đó. Thiết lập tạo thông tin đăng nhập này chỉ cho NeoDesk và không hiển thị cho ai: nhà cung cấp nào giao thông tin đăng nhập như vậy cho một tổ chức sẽ để tổ chức đó lấy bất kỳ agent nào còn ở nhóm mặc định.",
     "setup_docs": "Những gì NeoDesk tạo trong Wazuh",
     "object_pending": "Có thể tồn tại trong Wazuh",
     "delivery_skipped_from_wazuh": "Không gửi: mục này phát sinh từ một cảnh báo NeoDesk đã đọc từ Wazuh, nên gửi đi chỉ quay lại."

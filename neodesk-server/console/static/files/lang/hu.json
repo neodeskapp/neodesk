@@ -12165,6 +12165,10 @@
     "index_alerts": "Riasztások",
     "index_vulnerabilities": "Sebezhetőségek",
     "index_inventory": "Leltár",
+    "role_note_restart": "Csak a Wazuh 4.13-tól, ahol az analysisd újratöltéséhez kell: a Wazuh-ban nincs szűkebb művelet. A NeoDesk soha nem indít újra managert.",
+    "role_note_create_agent": "A Wazuh ezt nem tudja egy csoportra szűkíteni. Több szervezet által közösen használt Wazuh-on a szerepkör ügynököket regisztrálhat; ezek az alapértelmezett csoportban kezdenek, amelyet a szerver vagy egy teljes manager kapcsolata olvas. A NeoDesk csak akkor regisztrál ügynököt, amikor telepít egyet egy eszközre.",
+    "role_note_create_group": "A Wazuh ezt nem tudja egy csoportra szűkíteni. Több szervezet által közösen használt Wazuh-on a szerepkör bármilyen csoportot létrehozhat, egy másik szervezetről elnevezettet is, mielőtt annak a szervezetnek a kapcsolata létrehozná. A NeoDesk csak a saját szervezete csoportját hozza létre.",
+    "role_note_default_group": "Több szervezet által közösen használt Wazuh-on ezzel a szerepkör a szervezete csoportjába helyezhet bármely ügynököt, amely még az alapértelmezett csoportban van. Egy új ügynök az első kapcsolódásáig egyetlen csoportban sincs, utána az alapértelmezett csoportban van, amíg a NeoDesk következő szinkronizálása csak a szervezet csoportjába nem helyezi. A NeoDesk csak olyan ügynököt helyez át, amelyet egy eszközhöz regisztrált, és utána ellenőrzi, hogy éppen azt az ügynököt helyezte át. A beállítás ezt a bejelentkezést csak a NeoDesk számára hozza létre, és senkinek sem mutatja meg: az a szolgáltató, aki ilyen bejelentkezést ad egy szervezetnek, lehetővé teszi számára, hogy elvegyen bármely ügynököt, amely még az alapértelmezett csoportban van.",
     "setup_docs": "Mit hoz létre a NeoDesk a Wazuhban",
     "object_pending": "Lehet, hogy létezik a Wazuhban",
     "delivery_skipped_from_wazuh": "Nincs elküldve: egy olyan riasztásból következik, amelyet a NeoDesk a Wazuhból olvasott be, így csak visszajönne."

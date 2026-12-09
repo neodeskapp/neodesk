@@ -12159,6 +12159,10 @@
     "index_alerts": "Waarschuwingen",
     "index_vulnerabilities": "Kwetsbaarheden",
     "index_inventory": "Inventaris",
+    "role_note_restart": "Alleen vanaf Wazuh 4.13, waar het herladen van analysisd het nodig heeft: Wazuh heeft geen nauwere actie. NeoDesk herstart nooit een manager.",
+    "role_note_create_agent": "Wazuh kan dit niet tot een groep beperken. Op een Wazuh die meerdere organisaties delen, kan de rol agents registreren; ze beginnen in de standaardgroep, die een verbinding van de server of van een hele manager leest. NeoDesk registreert alleen een agent wanneer het er een op een apparaat installeert.",
+    "role_note_create_group": "Wazuh kan dit niet tot een groep beperken. Op een Wazuh die meerdere organisaties delen, kan de rol elke groep maken, ook een die naar een andere organisatie is genoemd voordat de verbinding van die organisatie hem maakt. NeoDesk maakt geen andere groep dan die van zijn organisatie.",
+    "role_note_default_group": "Op een Wazuh die meerdere organisaties delen, laat dit de rol elke agent die nog in de standaardgroep zit naar de groep van zijn organisatie verplaatsen. Een nieuwe agent zit tot zijn eerste verbinding in geen enkele groep en daarna in de standaardgroep, tot de volgende synchronisatie van NeoDesk hem alleen in de groep van de organisatie zet. NeoDesk verplaatst alleen een agent die het voor een apparaat heeft geregistreerd en controleert daarna dat het precies die agent heeft verplaatst. De installatie maakt deze login alleen voor NeoDesk en laat hem aan niemand zien: een provider die zo'n login aan een organisatie geeft, laat die elke agent nemen die nog in de standaardgroep zit.",
     "setup_docs": "Wat NeoDesk in Wazuh aanmaakt",
     "object_pending": "Bestaat mogelijk in Wazuh",
     "delivery_skipped_from_wazuh": "Niet verzonden: het volgt uit een alarm dat NeoDesk uit Wazuh las, dus het zou alleen terugkomen."

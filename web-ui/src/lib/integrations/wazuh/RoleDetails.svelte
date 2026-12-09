@@ -5,7 +5,7 @@
 	import States from '#lib/ui/States.svelte';
 	import CopyBlock from './CopyBlock.svelte';
 	import { wazuhDocsHref } from './docs.ts';
-	import { indexPurpose } from './results.ts';
+	import { indexPurpose, roleNoteKey } from './results.ts';
 
 	// connectionID: the role of that connection, narrowed to its agent
 	// group for an organization's one-group connection; none: the full role
@@ -63,9 +63,10 @@
 		{#if noted.length}
 			<ul class="notes">
 				{#each noted as permission (permission.action + permission.resource)}
+					{@const key = roleNoteKey(permission)}
 					<li>
 						<code>{permission.action}</code> <code>{permission.resource}</code>
-						<p lang="en">{permission.note}</p>
+						{#if key}<p>{t(key)}</p>{:else}<p lang="en">{permission.note}</p>{/if}
 					</li>
 				{/each}
 			</ul>

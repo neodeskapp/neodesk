@@ -26,7 +26,7 @@
 	import StateSyncSection from './StateSyncSection.svelte';
 	import { sides } from './forms.ts';
 	import { createdSetupObjects } from './results.ts';
-	import { oneGroup, wazuhReach } from './reach.svelte.ts';
+	import { serverOnly } from './reach.svelte.ts';
 
 	let {
 		id,
@@ -220,7 +220,7 @@
 		<PackSection
 			{id}
 			disabled={connection.orphaned || connection.setup_running}
-			serverOnly={!wazuhReach.serverWide && oneGroup(connection)}
+			serverOnly={serverOnly(connection)}
 			bind:this={pack}
 			onbusy={(busy) => {
 				packBusy = busy;

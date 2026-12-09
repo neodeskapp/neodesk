@@ -32,7 +32,7 @@
 	import EventResult from './EventResult.svelte';
 	import { eventBody, eventBudgetLimit, eventErrors, eventForm, fieldForError, fileConfig } from './forms.ts';
 	import { eventsNotice, FROM_WAZUH_SKIP, pollLoopback } from './results.ts';
-	import { oneGroup, wazuhReach } from './reach.svelte.ts';
+	import { offersEventMode, serverOnly } from './reach.svelte.ts';
 
 	let {
 		connection,
@@ -63,10 +63,10 @@
 	);
 	// The API mode of a Wazuh several organizations may share is a
 	// server-wide account's: an organization's admin gets the file mode
-	const apiServerOnly = $derived(!wazuhReach.serverWide && oneGroup(connection));
+	const apiServerOnly = $derived(serverOnly(connection));
 	const options = $derived(
 		eventModes
-			.filter((mode) => mode !== 'api' || !apiServerOnly || target.mode === 'api')
+			.filter((mode) => offersEventMode(mode, target.mode, apiServerOnly))
 			.map((mode) => ({
 				value: mode,
 				title: t(`wazuh.mode_${mode}`),

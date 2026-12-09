@@ -12290,6 +12290,10 @@
     "index_alerts": "Alerty",
     "index_vulnerabilities": "Luki w zabezpieczeniach",
     "index_inventory": "Inwentarz",
+    "role_note_restart": "Tylko od Wazuh 4.13, gdzie potrzebuje tego ponowne wczytanie analysisd: Wazuh nie ma węższej akcji. NeoDesk nigdy nie uruchamia ponownie managera.",
+    "role_note_create_agent": "Wazuh nie potrafi zawęzić tego do grupy. Na Wazuh, który dzieli kilka organizacji, rola może rejestrować agentów; zaczynają w grupie domyślnej, którą czyta połączenie serwera lub całego managera. NeoDesk rejestruje agenta tylko wtedy, gdy instaluje go na urządzeniu.",
+    "role_note_create_group": "Wazuh nie potrafi zawęzić tego do grupy. Na Wazuh, który dzieli kilka organizacji, rola może utworzyć dowolną grupę, także nazwaną od innej organizacji, zanim utworzy ją połączenie tej organizacji. NeoDesk nie tworzy żadnej grupy poza grupą swojej organizacji.",
+    "role_note_default_group": "Na Wazuh, który dzieli kilka organizacji, pozwala to roli przenieść do grupy jej organizacji każdego agenta, który jest jeszcze w grupie domyślnej. Nowy agent nie należy do żadnej grupy do pierwszego połączenia, potem jest w grupie domyślnej, dopóki następna synchronizacja NeoDesk nie przeniesie go tylko do grupy organizacji. NeoDesk przenosi tylko agenta, którego zarejestrował dla urządzenia, i sprawdza potem, że przeniósł właśnie tego agenta. Konfiguracja tworzy to logowanie wyłącznie dla NeoDesk i nikomu go nie pokazuje: dostawca, który przekaże takie logowanie organizacji, pozwoli jej przejąć każdego agenta, który jest jeszcze w grupie domyślnej.",
     "setup_docs": "Co NeoDesk tworzy w Wazuh",
     "object_pending": "Może istnieć w Wazuh",
     "delivery_skipped_from_wazuh": "Nie wysłano: wynika z alertu, który NeoDesk odczytał z Wazuh, więc tylko by wrócił."

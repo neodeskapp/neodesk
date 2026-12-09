@@ -12165,6 +12165,10 @@
     "index_alerts": "Larm",
     "index_vulnerabilities": "Sårbarheter",
     "index_inventory": "Inventering",
+    "role_note_restart": "Bara från Wazuh 4.13, där omladdning av analysisd behöver det: Wazuh har ingen snävare åtgärd. NeoDesk startar aldrig om en manager.",
+    "role_note_create_agent": "Wazuh kan inte begränsa detta till en grupp. På en Wazuh som flera organisationer delar kan rollen registrera agenter; de börjar i standardgruppen, som en anslutning för servern eller för en hel manager läser. NeoDesk registrerar bara en agent när den installerar en på en enhet.",
+    "role_note_create_group": "Wazuh kan inte begränsa detta till en grupp. På en Wazuh som flera organisationer delar kan rollen skapa vilken grupp som helst, även en som är uppkallad efter en annan organisation innan den organisationens anslutning skapar den. NeoDesk skapar ingen annan grupp än sin organisations.",
+    "role_note_default_group": "På en Wazuh som flera organisationer delar låter detta rollen flytta varje agent som fortfarande är i standardgruppen till sin organisations grupp. En ny agent är inte i någon grupp före sin första anslutning och sedan i standardgruppen tills NeoDesks nästa synkronisering flyttar den till enbart organisationens grupp. NeoDesk flyttar bara en agent som den har registrerat för en enhet och kontrollerar efteråt att den flyttade just den agenten. Konfigurationen skapar den här inloggningen bara för NeoDesk och visar den för ingen: en leverantör som ger en sådan inloggning till en organisation låter den ta varje agent som fortfarande är i standardgruppen.",
     "setup_docs": "Vad NeoDesk skapar i Wazuh",
     "object_pending": "Kan finnas i Wazuh",
     "delivery_skipped_from_wazuh": "Inte skickat: det följer av ett larm som NeoDesk läste från Wazuh, så det skulle bara komma tillbaka."

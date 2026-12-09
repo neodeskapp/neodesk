@@ -12231,6 +12231,10 @@
     "index_alerts": "Alerte",
     "index_vulnerabilities": "Vulnerabilități",
     "index_inventory": "Inventar",
+    "role_note_restart": "Doar de la Wazuh 4.13, unde reîncărcarea analysisd are nevoie de ea: Wazuh nu are o acțiune mai restrânsă. NeoDesk nu repornește niciodată un manager.",
+    "role_note_create_agent": "Wazuh nu poate restrânge aceasta la un grup. Pe un Wazuh pe care îl împart mai multe organizații, rolul poate înregistra agenți; aceștia încep în grupul implicit, pe care îl citește o conexiune a serverului sau a unui manager întreg. NeoDesk înregistrează un agent doar când instalează unul pe un dispozitiv.",
+    "role_note_create_group": "Wazuh nu poate restrânge aceasta la un grup. Pe un Wazuh pe care îl împart mai multe organizații, rolul poate crea orice grup, și unul numit după altă organizație înainte ca conexiunea acelei organizații să îl creeze. NeoDesk nu creează niciun grup în afară de cel al organizației sale.",
+    "role_note_default_group": "Pe un Wazuh pe care îl împart mai multe organizații, aceasta permite rolului să mute în grupul organizației sale orice agent aflat încă în grupul implicit. Un agent nou nu este în niciun grup până la prima conexiune, apoi este în grupul implicit până când următoarea sincronizare NeoDesk îl mută doar în grupul organizației. NeoDesk mută doar un agent pe care l-a înregistrat pentru un dispozitiv și verifică apoi că a mutat chiar acel agent. Configurarea creează această autentificare doar pentru NeoDesk și nu o arată nimănui: un furnizor care dă o astfel de autentificare unei organizații îi permite să ia orice agent aflat încă în grupul implicit.",
     "setup_docs": "Ce creează NeoDesk în Wazuh",
     "object_pending": "Poate exista în Wazuh",
     "delivery_skipped_from_wazuh": "Netrimis: provine dintr-o alertă pe care NeoDesk a citit-o din Wazuh, așa că doar s-ar întoarce."

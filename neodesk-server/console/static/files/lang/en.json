@@ -12159,6 +12159,10 @@
         "index_alerts": "Alerts",
         "index_vulnerabilities": "Vulnerabilities",
         "index_inventory": "Inventory",
+        "role_note_restart": "Only from Wazuh 4.13, where reloading analysisd needs it: Wazuh has no narrower action. NeoDesk never restarts a manager.",
+        "role_note_create_agent": "Wazuh can't narrow this to a group. On a Wazuh several organizations share, the role can register agents; they start in the default group, which a connection of the server or of a whole manager reads. NeoDesk registers an agent only when it installs one on a device.",
+        "role_note_create_group": "Wazuh can't narrow this to a group. On a Wazuh several organizations share, the role can make any group, also one named for another organization before that organization's connection makes it. NeoDesk makes no group but its organization's.",
+        "role_note_default_group": "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group. A new agent is in no group until its first connection, then in the default group until NeoDesk's next sync moves it into the organization's group only. NeoDesk moves only an agent it registered for a device and checks afterwards that it moved that agent. The setup makes this login for NeoDesk alone and shows it to nobody: a provider who hands such a login to an organization lets it take any agent still in the default group.",
         "setup_docs": "What NeoDesk creates in Wazuh",
         "object_pending": "May exist in Wazuh",
         "delivery_skipped_from_wazuh": "Not sent: it follows from an alert NeoDesk read from Wazuh, so it would only come back."
