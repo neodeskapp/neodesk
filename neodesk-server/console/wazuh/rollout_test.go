@@ -1010,3 +1010,48 @@ func TestEveryJobCodeHasItsWords(t *testing.T) {
 		}
 	}
 }
+
+// The device's agent state offers what the agent actions take: an agent
+// linked by hand that NeoDesk doesn't manage is "unmanaged" (the console
+// offers to manage it), not "connected" (which offers a removal the
+// server refuses); one NeoDesk registered for the device is "connected".
+func TestAHandLinkedAgentIsOfferedToBeManaged(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		b := newRolloutBench(t, db, 1)
+		b.on(RolloutInput{})
+		b.run()
+		b.succeed(dev(1))
+		b.connectAll()
+		agent := b.job(dev(1)).AgentID
+		b.exec(`DELETE FROM wazuh_agent_jobs WHERE connection_id = ?`, b.c.ID)
+		state := func() string {
+			b.t.Helper()
+			states, err := b.s.DeviceAgentStates(b.t.Context(), dev(1))
+			if err != nil || len(states) != 1 {
+				b.t.Fatalf("states %+v %v", states, err)
+			}
+			return states[0].State
+		}
+		b.exec(`UPDATE wazuh_agents SET registered_device_id = '', reported_device_id = '', link_kind = 'manual' WHERE connection_id = ? AND agent_id = ?`,
+			b.c.ID, agent)
+		if got := state(); got != AgentUnmanaged {
+			t.Errorf("an agent linked by hand: %s", got)
+		}
+		if _, err := b.s.managedAgent(b.t.Context(), b.c, mustDevice(t, b, dev(1))); !errors.Is(err, ErrNoManagedAgent) {
+			t.Errorf("the actions take the hand-linked agent as managed: %v", err)
+		}
+		b.exec(`UPDATE wazuh_agents SET registered_device_id = ? WHERE connection_id = ? AND agent_id = ?`, dev(1), b.c.ID, agent)
+		if got := state(); got != AgentConnected {
+			t.Errorf("an agent NeoDesk registered for the device: %s", got)
+		}
+	})
+}
+
+func mustDevice(t *testing.T, b *rolloutBench, id string) device {
+	t.Helper()
+	d, err := b.s.visibleDevice(t.Context(), b.c, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}

@@ -1811,7 +1811,8 @@ func (s *Service) DeviceAgentStates(ctx context.Context, deviceID string) ([]Age
 // agentStates: a job that waits or runs is installing, one that failed
 // says why; a device's success is "installed" until a sync saw the agent
 // connected after it; connected, disconnected and outdated come from
-// Wazuh.
+// Wazuh for an agent NeoDesk manages, and a linked agent it doesn't
+// manage is unmanaged.
 func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[string]*Connection) ([]AgentJobView, error) {
 	out := []AgentJobView{}
 	for _, c := range sortedConnections(conns) {
@@ -1840,6 +1841,9 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 			}
 		}
 		if j == nil || j.State == AgentInstalled {
+			// The same proofs as the agent actions' (managedAgent): a stale
+			// report no longer counts
+			s.expireReports(ctx, c.ID)
 			linked, err := loadAgents(ctx, s.o.DB, `connection_id = ? AND device_id = ? AND gone_ms = 0`, c.ID, deviceID)
 			if err != nil {
 				return nil, err
@@ -1851,7 +1855,16 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 				if a.Version != "" {
 					v.Version = a.Version
 				}
+				// An agent NeoDesk doesn't manage (linked by hand, by a
+				// suggestion or by its IP, W85) is offered to be managed,
+				// never removed or upgraded: those would be refused
+				managed := false
+				if d, err := s.visibleDevice(ctx, c, deviceID); err == nil {
+					managed = s.managedThrough(ctx, c, a, d)
+				}
 				switch {
+				case !managed:
+					v.State = AgentUnmanaged
 				case !seenAfter:
 				case a.Status == "active" && a.VersionNum > 0 && a.VersionNum < s.managerVersion(ctx, c):
 					v.State = AgentOutdated
