@@ -39,7 +39,7 @@ var (
 	transferID = regexp.MustCompile(`[0-9a-fA-F]{32}`)
 	recordID   = regexp.MustCompile(`"id":"([0-9a-f]{32})"`)
 	tempPath   = regexp.MustCompile(`"tempPath":"[^"]*[/\\]([0-9a-f]{32}_[^"/\\]*)"`)
-	stamps     = regexp.MustCompile(`"(createdAt|updatedAt)":(?:[0-9]+|"[^"]*")`)
+	stamps     = regexp.MustCompile(`"(createdAt|updatedAt|created_at|updated_at)":(?:[0-9]+|"[^"]*")`)
 )
 
 type world struct {
@@ -74,7 +74,7 @@ func newWorld(t *testing.T) *world {
 		})
 		d.FileTransfer = w.transfers
 		filetransfer.Register(d.At("/api/files"))
-		filetransfer.Register(d.At("/api/nd"))
+		filetransfer.RegisterDevice(d.At("/api/nd"))
 	})
 	return w
 }
@@ -160,14 +160,15 @@ func TestVectors(t *testing.T) {
 			continue
 		}
 		req := *v.Request
-		req.Path = w.local(req.Path)
+		req.Path = ndPeople.ReplaceAllString(w.local(req.Path), "/api/files$1")
 		if req.Body != nil && req.Type == "" {
 			req.Type = "application/json"
 		}
 		if req.Body != nil && strings.HasSuffix(strings.ToLower(strings.TrimSuffix(req.Path, "/")), "/transfer") {
-			// The route reads the size as sizeBytes now and refuses size
-			// (the formats standard): every size of the body, JSON or form
-			body := formSize.ReplaceAllString(strings.ReplaceAll(*req.Body, `"size":`, `"sizeBytes":`), "${1}sizeBytes=")
+			// The route reads the size as size_bytes now and refuses size
+			// (the formats standard, 4.0.0's names): every size of the
+			// body, JSON or form
+			body := formSize.ReplaceAllString(strings.ReplaceAll(*req.Body, `"size":`, `"size_bytes":`), "${1}size_bytes=")
 			req.Body = &body
 		}
 		// A condition on the file's tag uses the tag this run gave the file
@@ -258,8 +259,8 @@ func TestVectors(t *testing.T) {
 			}
 			wantText = stamps.ReplaceAllString(wantText, `"$1":0`)
 			// A record names its sizes with their unit now, where Node wrote
-			// size and bytesTransferred
-			wantText = strings.NewReplacer(`"size":`, `"sizeBytes":`, `"bytesTransferred":`, `"transferredBytes":`).Replace(wantText)
+			// size and bytesTransferred, and its members in snake_case
+			wantText = recordNames.Replace(wantText)
 		}
 		if gotText != wantText {
 			problems = append(problems, "body "+around(gotText, wantText)+"\n      want "+around(wantText, gotText))
@@ -465,23 +466,23 @@ func around(text, other string) string {
 func TestRegisteredRoutes(t *testing.T) {
 	d := &kit.Deps{Router: kit.NewRouter(), Log: kit.NewLogger("error", true), Limits: limits.NewSet(limits.Options{ClientIP: httpx.SocketIP, UserKey: func(*http.Request) string { return "" }})}
 	filetransfer.Register(d.At("/api/files"))
-	filetransfer.Register(d.At("/api/nd"))
+	filetransfer.RegisterDevice(d.At("/api/nd"))
 	var got, want []string
 	for _, route := range d.Router.Routes() {
 		got = append(got, route.Method+" "+route.Path)
 	}
-	// In the order of the Node file, once per mount
-	for _, mount := range []string{"/api/files", "/api/nd"} {
-		want = append(want,
-			"POST "+mount+"/transfer",
-			"GET "+mount+"/transfers",
-			"GET "+mount+"/transfers/{id}",
-			"POST "+mount+"/transfers/{id}/cancel",
-			"GET "+mount+"/transfers/{id}/download",
-			"POST "+mount+"/file-transfer",
-			"GET "+mount+"/file-transfer/{id}",
-		)
-	}
+	// In the order of the Node file; /api/nd has the device routes only
+	want = append(want,
+		"POST /api/files/transfer",
+		"GET /api/files/transfers",
+		"GET /api/files/transfers/{id}",
+		"POST /api/files/transfers/{id}/cancel",
+		"GET /api/files/transfers/{id}/download",
+		"POST /api/files/file-transfer",
+		"GET /api/files/file-transfer/{id}",
+		"POST /api/nd/file-transfer",
+		"GET /api/nd/file-transfer/{id}",
+	)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("registered routes:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
@@ -506,7 +507,7 @@ func TestStartTakesTheDeviceAsText(t *testing.T) {
 	if list := w.transfers.ListTransfers(service.Filter{}); len(list) != 0 {
 		t.Errorf("%d transfers stored", len(list))
 	}
-	if status, body := start(`{"direction":"download","device_id":"123","filename":"a.txt"}`); status != http.StatusCreated || !strings.Contains(body, `"deviceId":"123"`) {
+	if status, body := start(`{"direction":"download","device_id":"123","filename":"a.txt"}`); status != http.StatusCreated || !strings.Contains(body, `"device_id":"123"`) {
 		t.Errorf("device_id \"123\": %d %s", status, body)
 	}
 }
@@ -572,3 +573,17 @@ func negativeSize(v *vector) bool {
 
 // formSize is the size member of a form body.
 var formSize = regexp.MustCompile(`(^|&)size=`)
+
+// ndPeople is a path of the routes for people at /api/nd, which answered
+// there as at /api/files until 4.0.0: the vectors replay them at
+// /api/files.
+var ndPeople = regexp.MustCompile(`(?i)^/api/nd(/transfers?(?:/|\?|$))`)
+
+// recordNames are the members of a record and of a transfer's progress
+// as Node named them, under their names now (docs/api-renames-4.0.0.md).
+var recordNames = strings.NewReplacer(
+	`"size":`, `"size_bytes":`, `"bytesTransferred":`, `"transferred_bytes":`,
+	`"transferId":`, `"transfer_id":`, `"deviceId":`, `"device_id":`, `"mimeType":`, `"mime_type":`,
+	`"totalChunks":`, `"total_chunks":`, `"chunksReceived":`, `"chunks_received":`, `"totalBytes":`, `"total_bytes":`,
+	`"createdBy":`, `"created_by":`, `"createdAt":`, `"created_at":`, `"updatedAt":`, `"updated_at":`,
+)

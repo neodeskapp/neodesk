@@ -28,6 +28,7 @@ from urllib.parse import parse_qs
 BASE = "e52ee72bc170960298dbe88aa694beae22ac012e"
 SPEC = "neodesk-server/openapi/openapi.json"
 GOLDEN = "neodesk-server/console/contract/testdata/golden"
+ROUTES = "neodesk-server/console/contract/testdata/routes.json"
 OUT = "docs/api-renames-4.0.0.md"
 
 CAMEL = re.compile(r"^[a-z][a-z0-9]*[A-Z]")
@@ -53,7 +54,7 @@ def shape(path):
 class API:
     """The members of every route of one state of the checkout."""
 
-    def __init__(self, spec, goldens):
+    def __init__(self, spec, goldens, routes):
         self.spec = spec
         # route key (METHOD, shape) -> the template as written, its members
         self.templates = {}
@@ -73,6 +74,20 @@ class API:
                 rx = "^" + PLACEHOLDER.sub("[^/]+", re.escape(path).replace(r"\{", "{").replace(r"\}", "}")) + "/?$"
                 # the console takes other spellings of a route (/API/Stats/)
                 self.patterns.append((path.count("{"), method.upper(), re.compile(rx, re.IGNORECASE), key))
+        # the console's routes openapi.json leaves out, from the contract
+        # suite's route list (/api/nd/:id/top as /api/nd/{id}/top)
+        for r in routes:
+            if r.get("app") != "console" or r.get("method") in (None, "ALL"):
+                continue
+            path = re.sub(r":([A-Za-z_]+)", r"{\1}", r["path"])
+            key = (r["method"], shape(path))
+            if key in self.operations:
+                continue
+            self.templates[key] = path
+            self.operations.add(key)
+            self.members.setdefault(key, set())
+            rx = "^" + PLACEHOLDER.sub("[^/]+", re.escape(path).replace(r"\{", "{").replace(r"\}", "}")) + "/?$"
+            self.patterns.append((path.count("{"), r["method"], re.compile(rx, re.IGNORECASE), key))
         # a path without placeholders before one with them
         self.patterns.sort(key=lambda p: p[0])
         for g in goldens:
@@ -163,9 +178,9 @@ def goldens_at(ref):
 
 def main():
     os.chdir(git("rev-parse", "--show-toplevel").decode().strip())
-    before = API(json.loads(git("show", f"{BASE}:{SPEC}")), goldens_at(BASE))
-    with open(SPEC, encoding="utf-8") as fh:
-        after = API(json.load(fh), goldens_at(None))
+    before = API(json.loads(git("show", f"{BASE}:{SPEC}")), goldens_at(BASE), json.loads(git("show", f"{BASE}:{ROUTES}"))["routes"])
+    with open(SPEC, encoding="utf-8") as fh, open(ROUTES, encoding="utf-8") as rh:
+        after = API(json.load(fh), goldens_at(None), json.load(rh)["routes"])
 
     rows, lost = set(), set()
     for key, old in before.members.items():

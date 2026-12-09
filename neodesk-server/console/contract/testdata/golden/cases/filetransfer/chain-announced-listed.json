@@ -39,7 +39,7 @@
    },
    "volatile": [
     {
-     "path": "[*].createdAt",
+     "path": "[*].created_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
@@ -47,7 +47,7 @@
      "pattern": "^[9aA+/_=-]{32}$"
     },
     {
-     "path": "[*].updatedAt",
+     "path": "[*].updated_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -55,19 +55,19 @@
     "kind": "json",
     "json": [
      {
-      "chunksReceived": 0,
-      "createdAt": "<volatile>",
-      "createdBy": "agent:900100001",
-      "deviceId": "900100001",
+      "chunks_received": 0,
+      "created_at": "<volatile>",
+      "created_by": "agent:900100001",
+      "device_id": "900100001",
       "direction": "download",
       "filename": "q3_report.pdf",
       "id": "<volatile>",
-      "mimeType": "application/pdf",
-      "sizeBytes": 12,
+      "mime_type": "application/pdf",
+      "size_bytes": 12,
       "status": "pending",
-      "totalChunks": 1,
-      "transferredBytes": 0,
-      "updatedAt": "<volatile>"
+      "total_chunks": 1,
+      "transferred_bytes": 0,
+      "updated_at": "<volatile>"
      }
     ]
    }

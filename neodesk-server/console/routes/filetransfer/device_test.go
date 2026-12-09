@@ -111,12 +111,12 @@ func TestDeviceVectors(t *testing.T) {
 			if v.Request.Type != "" {
 				headers["Content-Type"] = v.Request.Type
 			}
-			req := replay.Request{Role: v.Request.Role, Method: v.Request.Method, Path: ids.local(v.Request.Path), Headers: headers}
+			req := replay.Request{Role: v.Request.Role, Method: v.Request.Method, Path: ndPeople.ReplaceAllString(ids.local(v.Request.Path), "/api/files$1"), Headers: headers}
 			if v.Request.Body != nil {
 				body := ids.local(*v.Request.Body)
 				if strings.HasSuffix(strings.ToLower(strings.TrimSuffix(v.Request.Path, "/")), "/transfer") {
-					// The route reads the size as sizeBytes now
-					body = strings.Replace(body, `"size":`, `"sizeBytes":`, 1)
+					// The route reads the size as size_bytes now
+					body = strings.Replace(body, `"size":`, `"size_bytes":`, 1)
 				}
 				req.Body = &body
 			}
@@ -156,8 +156,9 @@ func TestDeviceVectors(t *testing.T) {
 				gotText = ids.normalize(gotText)
 				wantText = tempPath.ReplaceAllString(stamps.ReplaceAllString(wantText, `"$1":0`), `"tempPath":"<DIR>/$1"`)
 				// A record names its sizes with their unit now (the formats
-				// standard), where Node wrote size and bytesTransferred
-				wantText = strings.NewReplacer(`"size":`, `"sizeBytes":`, `"bytesTransferred":`, `"transferredBytes":`).Replace(wantText)
+				// standard), where Node wrote size and bytesTransferred, and
+				// its members in snake_case
+				wantText = recordNames.Replace(wantText)
 			}
 			if gotText != wantText {
 				problems = append(problems, "body "+around(gotText, wantText)+"\n      want "+around(wantText, gotText))
@@ -187,7 +188,7 @@ func TestPeopleAndDevicesShareTheTransfers(t *testing.T) {
 		w := deviceWorld(t, db)
 		device := map[string]string{"Authorization": "Bearer tok-device-a"}
 		started := w.Do(replay.Request{Role: "operator", Method: "POST", Path: "/api/files/transfer",
-			Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","sizeBytes":11}`)})
+			Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","size_bytes":11}`)})
 		m := createdID.FindStringSubmatch(started.Body)
 		if started.Status != 201 || m == nil {
 			t.Fatalf("start: %d %s", started.Status, started.Body)
@@ -232,7 +233,7 @@ func TestADeviceReachesOnlyItsOwnTransfers(t *testing.T) {
 		if got := post("tok-device-b", `{"action":"cancel","transfer_id":"`+id+`"}`); got.Status != 200 || got.Body != notFound {
 			t.Errorf("device-b cancels it: %d %s", got.Status, got.Body)
 		}
-		if got := w.Do(replay.Request{Path: "/api/nd/file-transfer/" + id, Headers: map[string]string{"Authorization": "Bearer tok-device-a"}}); !strings.Contains(got.Body, `"status":"pending","transferredBytes":0`) {
+		if got := w.Do(replay.Request{Path: "/api/nd/file-transfer/" + id, Headers: map[string]string{"Authorization": "Bearer tok-device-a"}}); !strings.Contains(got.Body, `"status":"pending","transferred_bytes":0`) {
 			t.Errorf("device-a's transfer after that: %d %s", got.Status, got.Body)
 		}
 		if got := post("tok-device-a", `{"action":"chunk","transfer_id":"`+id+`","chunk_index":0,"data":"YWJjZA=="}`); !strings.Contains(got.Body, `"status":"completed"`) {
@@ -277,7 +278,7 @@ func TestAStartBeyondTheCapIsTooManyRequests(t *testing.T) {
 		w := deviceWorld(t, db)
 		start := func() replay.Answer {
 			return w.Do(replay.Request{Role: "operator", Method: "POST", Path: "/api/files/transfer",
-				Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","sizeBytes":11}`)})
+				Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","size_bytes":11}`)})
 		}
 		initMessage := func(path string) replay.Answer {
 			body := `{"action":"init","filename":"a.txt","size":4}`
@@ -312,14 +313,20 @@ func TestAStartBeyondTheCapIsTooManyRequests(t *testing.T) {
 }
 
 // TestAStartRefusesTheOldSizeName: a start that sends the size as size is
-// refused with a message that names sizeBytes, instead of a size of 0.
+// refused with a message that names size_bytes, instead of a size of 0.
 func TestAStartRefusesTheOldSizeName(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := deviceWorld(t, db)
 		got := w.Do(replay.Request{Role: "operator", Method: "POST", Path: "/api/files/transfer",
 			Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","size":11}`)})
-		if got.Status != 400 || !strings.Contains(got.Body, "sizeBytes") {
-			t.Errorf("a start with size: %d %s, want 400 naming sizeBytes", got.Status, got.Body)
+		if got.Status != 400 || !strings.Contains(got.Body, "size_bytes") {
+			t.Errorf("a start with size: %d %s, want 400 naming size_bytes", got.Status, got.Body)
+		}
+		// sizeBytes, its name before 4.0.0, too
+		got = w.Do(replay.Request{Role: "operator", Method: "POST", Path: "/api/files/transfer",
+			Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","sizeBytes":11}`)})
+		if got.Status != 400 || got.Body != `{"error":"sizeBytes is now named size_bytes; send size_bytes"}` {
+			t.Errorf("a start with sizeBytes: %d %s", got.Status, got.Body)
 		}
 	})
 }

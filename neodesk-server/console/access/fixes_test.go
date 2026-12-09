@@ -23,11 +23,6 @@ type ruleFix struct {
 }
 
 var ruleFixes = []ruleFix{
-	// The routes for people of the file transfer group answer at /api/nd
-	// too.
-	{bug: "FT8", add: Rule{Prefix: "/api/nd/transfer", Section: "files"}},
-	{bug: "FT8", add: Rule{Prefix: "/api/nd/transfers", Section: "files"}},
-
 	// The API rules of these sections named prefixes no route has.
 	{bug: "PA4, G16", remove: Rule{Prefix: "/api/organizations", Section: "organizations"}, add: Rule{Prefix: "/api/panel/org", Section: "organizations"}},
 	{bug: "PA4", remove: Rule{Prefix: "/api/scaling", Section: "scaling"}, add: Rule{Prefix: "/api/panel/scaling", Section: "scaling"}},

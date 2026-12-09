@@ -525,9 +525,6 @@ console-http	GET /api/nd/recording-rule	console/routes/recordings/routes.go	tena
 console-http	GET /api/nd/register-status	console/routes/registration/routes.go	credential
 console-http	GET /api/nd/resource-policy	console/routes/resourcecontrol/routes.go	tenant-resource
 console-http	GET /api/nd/stats	console/routes/dataguard/routes.go	tenant-resource
-console-http	GET /api/nd/transfers	console/routes/filetransfer/routes.go	tenant-file
-console-http	GET /api/nd/transfers/{id}	console/routes/filetransfer/routes.go	tenant-file
-console-http	GET /api/nd/transfers/{id}/download	console/routes/filetransfer/routes.go	tenant-file
 console-http	GET /api/nd/{id}	console/routes/inventory/routes.go	history
 console-http	GET /api/nd/{id} [2]	console/routes/activity/routes.go	history
 console-http	GET /api/nd/{id}/top	console/routes/activity/routes.go	history
@@ -1038,8 +1035,6 @@ console-http	POST /api/nd/scaling/relay-heartbeat	console/routes/scaling/routes.
 console-http	POST /api/nd/session/caller	console/routes/onboard/routes.go	tenant-resource
 console-http	POST /api/nd/shell/caller	console/routes/onboard/routes.go	tenant-resource
 console-http	POST /api/nd/telemetry	console/routes/inventory/routes.go	device
-console-http	POST /api/nd/transfer	console/routes/filetransfer/routes.go	tenant-file
-console-http	POST /api/nd/transfers/{id}/cancel	console/routes/filetransfer/routes.go	tenant-file
 console-http	POST /api/nd/unattended/caller	console/routes/onboard/routes.go	tenant-resource
 console-http	POST /api/network/http	console/routes/network/routes.go	tenant-resource
 console-http	POST /api/network/monitor/start	console/routes/network/routes.go	tenant-resource

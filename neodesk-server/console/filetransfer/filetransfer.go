@@ -193,24 +193,24 @@ type Transfer struct {
 }
 
 // MarshalJSON writes the record with the keys the routes send: id,
-// direction, deviceId, filename, sizeBytes, mimeType, status,
-// transferredBytes, totalChunks, chunksReceived, createdBy, createdAt,
-// updatedAt. The path of the file on the server is not among them.
+// direction, device_id, filename, size_bytes, mime_type, status,
+// transferred_bytes, total_chunks, chunks_received, created_by, created_at,
+// updated_at. The path of the file on the server is not among them.
 func (t *Transfer) MarshalJSON() ([]byte, error) {
 	o := goapi.NewObject("id", t.ID, "direction", t.Direction)
 	if t.DeviceID != Undefined {
-		o.Set("deviceId", t.DeviceID)
+		o.Set("device_id", t.DeviceID)
 	}
 	o.Set("filename", t.Filename)
-	o.Set("sizeBytes", t.Size)
-	o.Set("mimeType", t.MimeType)
+	o.Set("size_bytes", t.Size)
+	o.Set("mime_type", t.MimeType)
 	o.Set("status", t.Status)
-	o.Set("transferredBytes", float64(t.BytesTransferred))
-	o.Set("totalChunks", t.TotalChunks)
-	o.Set("chunksReceived", float64(t.ChunksReceived))
-	o.Set("createdBy", t.CreatedBy)
-	o.Set("createdAt", httpx.ISOTime(time.UnixMilli(t.CreatedAt)))
-	o.Set("updatedAt", httpx.ISOTime(time.UnixMilli(t.UpdatedAt)))
+	o.Set("transferred_bytes", float64(t.BytesTransferred))
+	o.Set("total_chunks", t.TotalChunks)
+	o.Set("chunks_received", float64(t.ChunksReceived))
+	o.Set("created_by", t.CreatedBy)
+	o.Set("created_at", httpx.ISOTime(time.UnixMilli(t.CreatedAt)))
+	o.Set("updated_at", httpx.ISOTime(time.UnixMilli(t.UpdatedAt)))
 	return marshal(o)
 }
 
@@ -230,16 +230,16 @@ type Progress struct {
 	Direction any
 }
 
-// MarshalJSON writes {transferId, status, transferredBytes, totalBytes,
-// chunksReceived, totalChunks, percent, filename, direction}.
+// MarshalJSON writes {transfer_id, status, transferred_bytes, total_bytes,
+// chunks_received, total_chunks, percent, filename, direction}.
 func (p *Progress) MarshalJSON() ([]byte, error) {
 	return marshal(goapi.NewObject(
-		"transferId", p.TransferID,
+		"transfer_id", p.TransferID,
 		"status", p.Status,
-		"transferredBytes", float64(p.BytesTransferred),
-		"totalBytes", p.TotalBytes,
-		"chunksReceived", float64(p.ChunksReceived),
-		"totalChunks", p.TotalChunks,
+		"transferred_bytes", float64(p.BytesTransferred),
+		"total_bytes", p.TotalBytes,
+		"chunks_received", float64(p.ChunksReceived),
+		"total_chunks", p.TotalChunks,
 		"percent", p.Percent,
 		"filename", p.Filename,
 		"direction", p.Direction,
@@ -248,7 +248,7 @@ func (p *Progress) MarshalJSON() ([]byte, error) {
 
 // Undefined is the value of a member that a request or a message does
 // not have, where that is not the same as null: a transfer made without a
-// device has no "deviceId" in its JSON, one made with null has null.
+// device has no "device_id" in its JSON, one made with null has null.
 var Undefined any = undefinedValue{}
 
 type undefinedValue struct{}
@@ -583,18 +583,18 @@ type ChunkProgress struct {
 // fields are the members of the answer in the order they are sent.
 func (p *ChunkProgress) fields() []any {
 	return []any{
-		"transferId", p.TransferID,
-		"chunksReceived", float64(p.ChunksReceived),
-		"totalChunks", p.TotalChunks,
-		"transferredBytes", float64(p.BytesTransferred),
-		"totalBytes", p.TotalBytes,
+		"transfer_id", p.TransferID,
+		"chunks_received", float64(p.ChunksReceived),
+		"total_chunks", p.TotalChunks,
+		"transferred_bytes", float64(p.BytesTransferred),
+		"total_bytes", p.TotalBytes,
 		"percent", p.Percent,
 		"status", p.Status,
 	}
 }
 
-// MarshalJSON writes {transferId, chunksReceived, totalChunks,
-// transferredBytes, totalBytes, percent, status}.
+// MarshalJSON writes {transfer_id, chunks_received, total_chunks,
+// transferred_bytes, total_bytes, percent, status}.
 func (p *ChunkProgress) MarshalJSON() ([]byte, error) {
 	return marshal(goapi.NewObject(p.fields()...))
 }
@@ -691,7 +691,7 @@ func (s *Service) GetCompletedFilePath(id string) string {
 //	init    starts a download transfer of the device: {action: "init_ack", transfer_id, status: "ok"}
 //	chunk   adds a chunk to a download of the device: {action: "chunk_ack"} with the members of ChunkProgress
 //	cancel  cancels a transfer of the device: {action: "cancel_ack", transfer_id}
-//	browse  is passed back for the device: {action: "browse_forward", deviceId, path}
+//	browse  is passed back for the device: {action: "browse_forward", device_id, path}
 //
 // A chunk or a cancel for another device's transfer is refused as one
 // for no transfer ("Transfer not found"). Anything else, and every
@@ -754,7 +754,7 @@ func (s *Service) handleMessage(deviceID string, message any) (*goapi.Object, er
 		}
 		return answer, nil
 	case "browse":
-		answer := goapi.NewObject("action", "browse_forward", "deviceId", deviceID)
+		answer := goapi.NewObject("action", "browse_forward", "device_id", deviceID)
 		if body.Has("path") {
 			answer.Set("path", body.Get("path"))
 		}

@@ -16158,7 +16158,7 @@
           "type": "string",
           "minLength": 1
          },
-         "sizeBytes": {
+         "size_bytes": {
           "type": "integer",
           "description": "In bytes",
           "minimum": 0,
@@ -16337,10 +16337,10 @@
         "schema": {
          "type": "object",
          "properties": {
-          "transferredBytes": {
+          "transferred_bytes": {
            "type": "integer"
           },
-          "chunksReceived": {
+          "chunks_received": {
            "type": "integer"
           },
           "direction": {
@@ -16367,13 +16367,13 @@
             "cancelled"
            ]
           },
-          "totalBytes": {
+          "total_bytes": {
            "type": "integer"
           },
-          "totalChunks": {
+          "total_chunks": {
            "type": "integer"
           },
-          "transferId": {
+          "transfer_id": {
            "type": "string"
           }
          }
@@ -122009,18 +122009,18 @@
       ],
       "description": "upload is console to device, download device to console"
      },
-     "deviceId": {
+     "device_id": {
       "type": "string"
      },
      "filename": {
       "type": "string",
       "description": "The file name without folders; characters other than letters, digits, dot, underscore and dash become underscores"
      },
-     "sizeBytes": {
+     "size_bytes": {
       "type": "integer",
       "description": "The bytes the transfer announced"
      },
-     "mimeType": {
+     "mime_type": {
       "type": [
        "string",
        "null"
@@ -122036,24 +122036,24 @@
        "cancelled"
       ]
      },
-     "transferredBytes": {
+     "transferred_bytes": {
       "type": "integer"
      },
-     "totalChunks": {
+     "total_chunks": {
       "type": "integer",
       "description": "Chunks of up to 262,144 bytes"
      },
-     "chunksReceived": {
+     "chunks_received": {
       "type": "integer"
      },
-     "createdBy": {
+     "created_by": {
       "type": "string"
      },
-     "createdAt": {
+     "created_at": {
       "type": "string",
       "format": "date-time"
      },
-     "updatedAt": {
+     "updated_at": {
       "type": "string",
       "format": "date-time"
      }

@@ -196,6 +196,10 @@ func (e MatrixEntry) slot() *slot {
 	sl.method, sl.target = e.Method, e.Path
 	sl.rec.Volatile = matrixVolatile[e.ID]
 	sl.rec.VolatileHeaders = matrixVolatileHeaders[e.ID]
+	if e.Method == http.MethodHead && sl.rec.VolatileHeaders == nil {
+		// A HEAD answer has the headers of the GET's, so the same ones change
+		sl.rec.VolatileHeaders = matrixVolatileHeaders[e.Route.ID]
+	}
 	return sl
 }
 
