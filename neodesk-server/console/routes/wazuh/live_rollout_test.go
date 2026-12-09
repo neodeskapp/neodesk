@@ -456,7 +456,7 @@ func (lv *liveRollout) policyResults(t *testing.T, device, agent string, p *core
 	data(t, lv.a.Do("PATCH", conn, `{"sync":{"agents":true,"sca":true}}`), nil)
 	// What a job that placed the policy leaves: the file's hash by its
 	// name, and the device's report naming the file
-	if _, err := lv.db.Exec(ctx, `INSERT INTO wazuh_policy_files (name, sha256, created_ms) VALUES (?, ?, ?)`, p.Name, p.SHA256, time.Now().UnixMilli()); err != nil {
+	if _, err := lv.db.Exec(ctx, `INSERT INTO wazuh_policy_files (name, sha256, made_ms) VALUES (?, ?, ?)`, p.Name, p.SHA256, time.Now().UnixMilli()); err != nil {
 		t.Fatal(err)
 	}
 	report, _ := json.Marshal(map[string]any{"installed": true, "managed": true, "agent_id": agent, "policy": p.Name, "version": lv.version.String()})

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"testing"
 	"time"
@@ -297,6 +298,48 @@ func TestTheRolloutLeavesAPlacedPolicyWazuhDoesntListYet(t *testing.T) {
 			if tr.Attempts != was.Attempts || tr.FirstFailed || tr.LastCode != "" || tr.NextTryMS != was.NextTryMS {
 				t.Errorf("device %d counted: %+v, before %+v", i, tr, was)
 			}
+		}
+	})
+}
+
+// The hashes of files no device's report names go once no job carried
+// them for policyFilesKept; a file a report names stays however old, and
+// one a job carried again counts from then.
+func TestPolicyFilesNoReportNamesArePruned(t *testing.T) {
+	named, gone, again := livePolicy(t, "1.6.0"), livePolicy(t, "1.6.1"), livePolicy(t, "1.6.2")
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, _, _ := scaFixture(t, db)
+		ctx := t.Context()
+		for _, p := range []*ClientPolicy{named, gone, again} {
+			fl.s.notePolicyFile(ctx, p)
+		}
+		fl.reportPlaced("100000001", "001", named.Name)
+		fl.now = fl.now.Add(policyFilesKept - time.Hour)
+		fl.s.notePolicyFile(ctx, again)
+		if n, err := fl.s.prunePolicyFiles(ctx); err != nil || n != 0 {
+			t.Fatalf("before policyFilesKept: %d dropped, %v", n, err)
+		}
+		fl.now = fl.now.Add(2 * time.Hour)
+		if n, err := fl.s.prunePolicyFiles(ctx); err != nil || n != 1 {
+			t.Fatalf("after policyFilesKept: %d dropped, %v", n, err)
+		}
+		left, err := readNames(ctx, db, `SELECT name FROM wazuh_policy_files ORDER BY name`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []string{named.Name, again.Name}
+		slices.Sort(want)
+		if !slices.Equal(left, want) {
+			t.Errorf("left %v, want %v", left, want)
+		}
+		// The report is older than ReportFresh: its file still stays
+		fl.now = fl.now.Add(30 * 24 * time.Hour)
+		if _, err := fl.s.prunePolicyFiles(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var hash string
+		if err := db.QueryRow(ctx, `SELECT sha256 FROM wazuh_policy_files WHERE name = ?`, named.Name).Scan(&hash); err != nil || hash != named.SHA256 {
+			t.Errorf("the reported file's hash went: %q %v", hash, err)
 		}
 	})
 }

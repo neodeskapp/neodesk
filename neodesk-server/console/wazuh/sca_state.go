@@ -81,8 +81,14 @@ func (s *Service) reserveSCA(ctx context.Context, run *syncRun, t stateTarget, n
 func (s *Service) runSCA(ctx context.Context) {
 	tick := time.NewTicker(10 * time.Second)
 	defer tick.Stop()
+	var pruned time.Time
 	for {
 		if s.o.SyncLease == nil || s.o.SyncLease() {
+			if now := s.o.Now(); now.Sub(pruned) >= prunePolicyFilesEvery {
+				if _, err := s.prunePolicyFiles(ctx); err == nil {
+					pruned = now
+				}
+			}
 			conns, err := listConnections(ctx, s.o.DB)
 			if err == nil {
 				now := s.o.Now()
