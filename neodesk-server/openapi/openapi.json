@@ -117104,6 +117104,16 @@
       "type": "string",
       "description": "The device's organization, empty for none"
      },
+     "unattended_access": {
+      "type": "string",
+      "enum": [
+       "on",
+       "off",
+       "none",
+       ""
+      ],
+      "description": "Whether anyone gets in without someone at the device, as its sealed heartbeat answer tells NeoDesk Desktop: off closes Desktop's permanent password, none leaves the device's own settings (NeoDesk Headless is always none), empty when it can't be read now"
+     },
      "unattended_enabled": {
       "type": "boolean",
       "description": "Connections without someone at the device accepting them are allowed"
