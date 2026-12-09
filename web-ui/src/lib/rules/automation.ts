@@ -57,7 +57,8 @@ export const DATE_FIELD_TYPE = 'date_field_within';
 export const MAX_DATE_FIELD_DAYS = 3650;
 export const OPERATORS = ['gt', 'gte', 'lt', 'lte', 'eq', 'neq'] as const;
 export const SEVERITIES = ['info', 'warning', 'critical'] as const;
-export const COMMAND_TYPES = ['shell', 'powershell', 'script', 'restart_service', 'reboot'] as const;
+/** What a NeoDesk client runs as a fleet task: a script in its shell, and a restart of the computer */
+export const COMMAND_TYPES = ['shell', 'reboot'] as const;
 
 /** A translated label for a stored value, or the value itself when there is no string for it */
 export function labelFor(t: (key: string) => string, prefix: string, value: string): string {
@@ -76,10 +77,12 @@ export function severityTone(sev: string): Tone {
 	return 'neutral';
 }
 
+/** A command's state, as its fleet run has it (not_delivered: sent before commands went through the fleet) */
 export function commandTone(status: string): Tone {
-	if (status === 'failed' || status === 'error') return 'danger';
+	if (status === 'failed' || status === 'error' || status === 'timeout') return 'danger';
+	if (status === 'unsupported') return 'warning';
 	if (status === 'completed' || status === 'success' || status === 'running') return 'good';
-	if (status === 'cancelled') return 'neutral';
+	if (status === 'cancelled' || status === 'skipped' || status === 'not_delivered') return 'neutral';
 	return 'waiting';
 }
 

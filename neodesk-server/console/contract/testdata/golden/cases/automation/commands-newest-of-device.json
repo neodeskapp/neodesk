@@ -39,6 +39,7 @@
      "nullable": true
     },
     "commands[*].created_by",
+    "commands[*].fleet_task_id",
     "commands[*].id"
    ],
    "body": {
@@ -84,6 +85,7 @@
      "nullable": true
     },
     "commands[*].created_by",
+    "commands[*].fleet_task_id",
     "commands[*].id"
    ],
    "body": {
@@ -130,6 +132,7 @@
      "nullable": true
     },
     "commands[*].created_by",
+    "commands[*].fleet_task_id",
     "commands[*].id"
    ],
    "body": {
@@ -180,6 +183,10 @@
      "pattern": "^[9aA+/_=-]+$"
     },
     {
+     "path": "commands[*].fleet_task_id",
+     "integer": true
+    },
+    {
      "path": "commands[*].id",
      "integer": true
     }
@@ -189,12 +196,13 @@
     "json": {
      "commands": [
       {
-       "command_type": "powershell",
+       "command_type": "shell",
        "completed_at": null,
        "created_at": "<volatile>",
        "created_by": "<volatile>",
        "device_id": "900100001",
        "executed_at": null,
+       "fleet_task_id": 0,
        "has_result": false,
        "id": 0,
        "payload": "Get-Process",

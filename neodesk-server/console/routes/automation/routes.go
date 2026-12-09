@@ -1,17 +1,10 @@
-// Package automation holds the automation routes. The console mounts the
-// group twice, at /api/automation and at /api/nd:
-//
-//   - The routes people manage alerts and remote commands with: alert
-//     rules, the alert history, the commands sent to devices, and the SMTP
-//     settings. All of them need the permission server.config, the
-//     commands also device.connect and a device in the account's device
-//     scope (commands.go), and all of them step aside at /api/nd for the
-//     routes of other groups there.
-//   - The routes of the device agent, behind the device token guard
-//     (device.go): it fetches its pending commands (GET commands, registered
-//     at /api/nd only, because at /api/automation the people's list of
-//     commands answers first) and reports a command's result (POST
-//     commands/{id}/result, at both mounts).
+// Package automation holds the automation routes at /api/automation: alert
+// rules, the alert history, the commands sent to devices, and the SMTP
+// settings. All of them need the permission server.config. The commands
+// go to their devices as fleet tasks (commands.go), so they also need what
+// the fleet asks for a task: device.connect, org.manage_devices, the fleet
+// section of the account's panel access, and a device in the account's
+// device scope.
 //
 // The fields of a rule that hold text or a number take only their type
 // (rulecheck.go). Other values go to the database as the request gives
@@ -31,7 +24,6 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations/channels"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/devicemount"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
@@ -40,7 +32,7 @@ var (
 	conditionTypes = []string{"cpu_usage", "memory_usage", "disk_usage", "offline_duration", "idle_duration", "custom"}
 	operators      = []string{"gt", "gte", "lt", "lte", "eq", "neq"}
 	severities     = []string{"info", "warning", "critical"}
-	commandTypes   = []string{"shell", "powershell", "script", "restart_service", "reboot"}
+	commandTypes   = []string{"shell", "reboot"}
 )
 
 type handlers struct {
@@ -55,44 +47,40 @@ func Register(d *kit.Deps) {
 	r := d.Router
 	// id is the pattern :id(\d+) of the old routes. It goes first, because
 	// a pattern decides before any check of a route runs.
-	notOnDeviceMount, id := kit.Middleware(devicemount.Not), kit.Digits("id")
+	id := kit.Digits("id")
 	canConfigure, canConnect := d.RequirePermission("server.config"), d.RequirePermission("device.connect")
 
 	// Automatic responses: the fence of automatic isolation and the log
-	r.Get("/response", h.responseLog, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Put("/response/fence", h.setFence, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Get("/rules", h.rules, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Post("/rules", h.createRule, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Get("/rules/{id}", h.rule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Patch("/rules/{id}", h.updateRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Delete("/rules/{id}", h.deleteRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Get("/response", h.responseLog, d.RequireAuth, canConfigure)
+	r.Put("/response/fence", h.setFence, d.RequireAuth, canConfigure)
+	r.Get("/rules", h.rules, d.RequireAuth, canConfigure)
+	r.Post("/rules", h.createRule, d.RequireAuth, canConfigure)
+	r.Get("/rules/{id}", h.rule, id, d.RequireAuth, canConfigure)
+	r.Patch("/rules/{id}", h.updateRule, id, d.RequireAuth, canConfigure)
+	r.Delete("/rules/{id}", h.deleteRule, id, d.RequireAuth, canConfigure)
 
-	r.Post("/rules/{id}/pause", h.pauseRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Delete("/rules/{id}/pause", h.resumeRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Post("/rules/{id}/mute", h.muteRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Delete("/rules/{id}/mute", h.unmuteRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Get("/snoozes", h.snoozes, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Get("/rules/{id}/quiet-hours", h.quietHours, id, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Put("/rules/{id}/quiet-hours", h.setQuietHours, id, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Delete("/rules/{id}/quiet-hours", h.clearQuietHours, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Post("/rules/{id}/pause", h.pauseRule, id, d.RequireAuth, canConfigure)
+	r.Delete("/rules/{id}/pause", h.resumeRule, id, d.RequireAuth, canConfigure)
+	r.Post("/rules/{id}/mute", h.muteRule, id, d.RequireAuth, canConfigure)
+	r.Delete("/rules/{id}/mute", h.unmuteRule, id, d.RequireAuth, canConfigure)
+	r.Get("/snoozes", h.snoozes, d.RequireAuth, canConfigure)
+	r.Get("/rules/{id}/quiet-hours", h.quietHours, id, d.RequireAuth, canConfigure)
+	r.Put("/rules/{id}/quiet-hours", h.setQuietHours, id, d.RequireAuth, canConfigure)
+	r.Delete("/rules/{id}/quiet-hours", h.clearQuietHours, id, d.RequireAuth, canConfigure)
 
-	r.Get("/alerts", h.alerts, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Post("/alerts/{id}/ack", h.acknowledge, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Get("/alerts", h.alerts, d.RequireAuth, canConfigure)
+	r.Post("/alerts/{id}/ack", h.acknowledge, id, d.RequireAuth, canConfigure)
 
-	r.Post("/commands", h.sendCommand, notOnDeviceMount, d.RequireAuth, canConfigure, canConnect)
-	r.Get("/commands", h.commands, notOnDeviceMount, d.RequireAuth, canConfigure, canConnect)
-	r.Get("/commands/{id}", h.command, id, notOnDeviceMount, d.RequireAuth, canConfigure, canConnect)
+	// A command is a fleet task: what the fleet page asks for one, besides
+	// this group's permission
+	commands := []kit.Middleware{d.RequireAuth, canConfigure, canConnect, d.RequirePermission("org.manage_devices"), h.inFleetSection}
+	r.Post("/commands", h.sendCommand, commands...)
+	r.Get("/commands", h.commands, commands...)
+	r.Get("/commands/{id}", h.command, append([]kit.Middleware{id}, commands...)...)
 
-	// At /api/automation the people's list of the same path answers every
-	// request first, so the device route is registered at /api/nd only
-	if r.Prefix() == devicemount.DeviceMount {
-		r.Get("/commands", h.pendingCommands, d.RequireDeviceToken)
-	}
-	r.Post("/commands/{id}/result", h.commandResult, id, d.RequireDeviceToken)
-
-	r.Get("/smtp", h.smtp, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Put("/smtp", h.saveSMTP, notOnDeviceMount, d.RequireAuth, canConfigure)
-	r.Post("/smtp/test", h.testSMTP, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Get("/smtp", h.smtp, d.RequireAuth, canConfigure)
+	r.Put("/smtp", h.saveSMTP, d.RequireAuth, canConfigure)
+	r.Post("/smtp/test", h.testSMTP, d.RequireAuth, canConfigure)
 }
 
 // failure is the group's error answer: {"error":"..."}.

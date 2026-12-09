@@ -139,7 +139,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "payload is required"
+     "error": "Invalid command_type. Valid: shell, reboot"
     }
    }
   }

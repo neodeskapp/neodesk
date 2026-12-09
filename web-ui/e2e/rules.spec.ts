@@ -155,7 +155,31 @@ for (const role of ROLES) {
 			if (b.isSuperAdmin || b.permissions.includes('device.connect')) {
 				await page.getByRole('tab', { name: 'Remote commands' }).click();
 				await expect(page).toHaveURL(/[?&]tab=commands/);
-				await expect(page.getByRole('button', { name: 'Send command' })).toBeVisible();
+				// Commands go out as fleet tasks (#856): sending them needs org.manage_devices too
+				const send = page.getByRole('button', { name: 'Send command' });
+				if (b.isSuperAdmin || b.permissions.includes('org.manage_devices')) {
+					await expect(send).toBeEnabled();
+					await send.click();
+					const dialog = page.getByRole('dialog');
+					await dialog.getByLabel('Command type').selectOption('reboot');
+					await expect(dialog.getByLabel('Command or script')).toHaveCount(0);
+					await expect(
+						dialog.getByText('The device restarts 60 seconds after its app takes the command.')
+					).toBeVisible();
+					await expectNoAxeViolations(page);
+					await page.keyboard.press('Escape');
+					await expect(dialog).toBeHidden();
+				} else {
+					await expect(send).toBeDisabled();
+					await expect(
+						page.getByText('Sending and reading them needs the permission Manage organization devices', {
+							exact: false
+						})
+					).toBeVisible();
+					expect(
+						await refused(page, b, 'post', '/api/automation/commands', { device_id: 'x', payload: 'x' })
+					).toBe(403);
+				}
 			} else {
 				await expect(page.getByRole('tab', { name: 'Remote commands' })).toHaveCount(0);
 				expect(

@@ -57,7 +57,7 @@
   },
   {
    "name": "automation",
-   "description": "Alert rules, alerts, queued device commands and alert mail"
+   "description": "Alert rules, alerts, device commands sent as fleet tasks, and alert mail"
   },
   {
    "name": "backups",
@@ -1830,8 +1830,8 @@
   "/api/automation/commands": {
    "get": {
     "operationId": "automationCommands",
-    "summary": "List commands queued for devices",
-    "description": "Lists the commands of the devices in the account's device scope, the one created last first, each without its result. Each filter is one text; an empty one does not filter.",
+    "summary": "List the commands sent to devices",
+    "description": "Lists the commands of the devices in the account's device scope, the one created last first, each without its result. A command that waits for its device first takes the state of its fleet task's run. Each filter is one text; an empty one does not filter.",
     "tags": [
      "automation"
     ],
@@ -1849,7 +1849,7 @@
       "schema": {
        "type": "string"
       },
-      "description": "pending, or a status an agent reported"
+      "description": "pending, running, completed, failed, timeout, unsupported, skipped, cancelled or not_delivered"
      },
      {
       "name": "limit",
@@ -1906,13 +1906,13 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      }
     },
-    "x-permission": "device.connect and server.config",
+    "x-permission": "device.connect and org.manage_devices and server.config",
     "x-command": "neodesk automation commands"
    },
    "post": {
     "operationId": "automationCommandCreate",
-    "summary": "Queue a command for a device's agent",
-    "description": "The command waits until the device's agent fetches it. The device must be one the server knows and the account's device scope holds.",
+    "summary": "Send a command to a device as a fleet task",
+    "description": "The command goes to the device as a fleet task, which the device's NeoDesk client fetches with its heartbeat: shell as a script task in the device's shell (PowerShell on Windows, sh elsewhere), reboot as a restart task. The device must be one the server knows and the account's device scope holds, and the fleet must take it: a device whose app takes no fleet work is refused with the fleet's answer. Sending needs what the fleet asks for a task: org.manage_devices and write access to the Scheduled tasks section, besides this group's permissions.",
     "tags": [
      "automation"
     ],
@@ -1928,23 +1928,19 @@
          },
          "payload": {
           "type": "string",
-          "description": "The command or script, not blank"
+          "description": "For shell: the script, not blank. A reboot takes none."
          },
          "command_type": {
           "type": "string",
           "description": "shell when not given",
           "enum": [
            "shell",
-           "powershell",
-           "script",
-           "restart_service",
            "reboot"
           ]
          }
         },
         "required": [
-         "device_id",
-         "payload"
+         "device_id"
         ]
        }
       }
@@ -1988,7 +1984,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      },
      "403": {
-      "description": "The account may not do this, or the device is outside its device scope",
+      "description": "The account may not do this, the device is outside its device scope, or the device's app takes no fleet work (code support_agent_restricted)",
       "content": {
        "application/json": {
         "schema": {
@@ -2007,15 +2003,15 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "device.connect and server.config",
+    "x-permission": "device.connect and org.manage_devices and server.config",
     "x-command": "neodesk automation command-create"
    }
   },
   "/api/automation/commands/{id}": {
    "get": {
     "operationId": "automationCommand",
-    "summary": "Show one command with its result",
-    "description": "A command for a device outside the account's device scope is not found.",
+    "summary": "Show one command with its state and output",
+    "description": "A command that waits for its device first takes the state and output of its fleet task's run. A command for a device outside the account's device scope is not found.",
     "tags": [
      "automation"
     ],
@@ -2059,7 +2055,7 @@
       }
      }
     },
-    "x-permission": "device.connect and server.config",
+    "x-permission": "device.connect and org.manage_devices and server.config",
     "x-command": "neodesk automation command"
    }
   },
@@ -124925,7 +124921,7 @@
    },
    "RemoteCommand": {
     "type": "object",
-    "description": "A command sent to a device's agent, as it is stored.",
+    "description": "A command sent to a device as a fleet task, as it is stored.",
     "properties": {
      "id": {
       "type": "integer"
@@ -124937,9 +124933,6 @@
       "type": "string",
       "enum": [
        "shell",
-       "powershell",
-       "script",
-       "restart_service",
        "reboot"
       ]
      },
@@ -124948,14 +124941,25 @@
      },
      "status": {
       "type": "string",
-      "description": "pending until the agent fetches it, then what the agent reports"
+      "enum": [
+       "pending",
+       "running",
+       "completed",
+       "failed",
+       "timeout",
+       "unsupported",
+       "skipped",
+       "cancelled",
+       "not_delivered"
+      ],
+      "description": "The state of the fleet task's run: unsupported when the device's app can't run the command, skipped when the run left the device out (the result says why), cancelled when the task was cancelled or deleted, not_delivered for a command sent before commands went out as fleet tasks"
      },
      "result": {
       "type": [
        "string",
        "null"
       ],
-      "description": "What the agent reported. Lists leave it out and give has_result"
+      "description": "What the device printed, or why the run failed. Lists leave it out and give has_result"
      },
      "has_result": {
       "type": "boolean",
@@ -124987,6 +124991,13 @@
       ],
       "format": "date-time",
       "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
+     },
+     "fleet_task_id": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "The fleet task the command went to its device as; null for a command sent before commands went out as fleet tasks"
      }
     }
    },

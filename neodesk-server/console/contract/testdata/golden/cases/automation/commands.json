@@ -33,10 +33,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "commands[#]",
-     "elements": true
-    },
+    "commands[#]",
     "total"
    ],
    "body": {
@@ -76,10 +73,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "commands[#]",
-     "elements": true
-    },
+    "commands[#]",
     "total"
    ],
    "body": {
@@ -120,10 +114,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "commands[#]",
-     "elements": true
-    },
+    "commands[#]",
     "total"
    ],
    "body": {
@@ -164,29 +155,24 @@
    },
    "volatile": [
     {
-     "path": "commands[#]",
-     "elements": true
-    },
-    {
      "path": "commands[*].created_at",
      "format": "9999-99-99A99:99:99.999A"
     },
-    {
-     "path": "total",
-     "integer": true
-    }
+    "commands[#]",
+    "total"
    ],
    "body": {
     "kind": "json",
     "json": {
      "commands": [
       {
-       "command_type": "powershell",
+       "command_type": "shell",
        "completed_at": null,
-       "created_at": "<volatile>",
+       "created_at": "2026-12-09T12:13:10.000Z",
        "created_by": "e2e_super_admin",
        "device_id": "900100001",
        "executed_at": null,
+       "fleet_task_id": 1,
        "has_result": false,
        "id": 1,
        "payload": "Get-Process",
@@ -227,10 +213,6 @@
    },
    "volatile": [
     {
-     "path": "commands[#]",
-     "elements": true
-    },
-    {
      "path": "commands[*].created_at",
      "format": "9999-99-99A99:99:99.999A"
     },
@@ -242,26 +224,38 @@
      "path": "commands[*].id",
      "integer": true
     },
-    {
-     "path": "total",
-     "integer": true
-    }
+    "commands[#]",
+    "total"
    ],
    "body": {
     "kind": "json",
     "json": {
      "commands": [
       {
-       "command_type": "powershell",
+       "command_type": "shell",
        "completed_at": null,
-       "created_at": "<volatile>",
-       "created_by": "<volatile>",
+       "created_at": "2026-12-09T12:13:11.000Z",
+       "created_by": "e2e_admin",
        "device_id": "900100001",
        "executed_at": null,
+       "fleet_task_id": 2,
        "has_result": false,
-       "id": 0,
+       "id": 2,
        "payload": "Get-Process",
        "status": "pending"
+      },
+      {
+       "command_type": "shell",
+       "completed_at": "2026-12-09T12:13:10.000Z",
+       "created_at": "2026-12-09T12:13:10.000Z",
+       "created_by": "e2e_super_admin",
+       "device_id": "900100001",
+       "executed_at": null,
+       "fleet_task_id": 1,
+       "has_result": false,
+       "id": 1,
+       "payload": "Get-Process",
+       "status": "cancelled"
       }
      ],
      "total": 0

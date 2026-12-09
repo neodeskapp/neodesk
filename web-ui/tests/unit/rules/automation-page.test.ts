@@ -115,8 +115,56 @@ describe('alerts and automation page', () => {
 		pageState.url = new URL('http://localhost/app/automation');
 	});
 
+	// Commands are fleet tasks (#856): without org.manage_devices the tab
+	// says why, offers Send command disabled and asks for no list; with the
+	// fleet section at read the list loads and sending stays off
+	test('without org.manage_devices the commands tab says why and sends nothing', async () => {
+		signIn('server_admin', ['server.config', 'device.view', 'device.connect', 'audit.view']);
+		pageState.url = new URL('http://localhost/app/automation?tab=commands');
+		render(Page);
+		const send = await screen.findByRole('button', { name: 'automation.send_command' });
+		expect(send).toBeDisabled();
+		expect(screen.getByText('automation.commands_need_fleet')).toBeVisible();
+		expect(send.getAttribute('aria-describedby')).toBe('commands-need-fleet');
+		await new Promise((r) => setTimeout(r, 50));
+		expect(requests).not.toContain('/api/automation/commands');
+		pageState.url = new URL('http://localhost/app/automation');
+	});
+
+	test('with the fleet section at read the commands list loads and Send command is off', async () => {
+		signIn('server_admin', [
+			'server.config',
+			'device.view',
+			'device.connect',
+			'org.manage_devices',
+			'audit.view'
+		]);
+		session.access = {
+			sections: { automation: 'write', fleet: 'read' },
+			pages: [{ prefix: '/automation', section: 'automation' }],
+			catalog: [{ key: 'automation', read: 'server.config', write: 'server.config' }]
+		};
+		session.path = '/automation';
+		pageState.url = new URL('http://localhost/app/automation?tab=commands');
+		render(Page);
+		expect(await screen.findByRole('button', { name: 'automation.view_result' })).toBeVisible();
+		const send = screen.getByRole('button', { name: 'automation.send_command' });
+		expect(send).toBeDisabled();
+		// It may read: the note names only what sending needs
+		expect(screen.getByText('automation.commands_need_fleet_write')).toBeVisible();
+		expect(screen.queryByText('automation.commands_need_fleet')).toBeNull();
+		expect(send.getAttribute('aria-describedby')).toBe('commands-need-fleet');
+		pageState.url = new URL('http://localhost/app/automation');
+	});
+
 	test('the command list names a result by has_result (the list carries no result text)', async () => {
-		signIn('super_admin', ['server.config', 'device.view', 'device.connect', 'audit.view']);
+		signIn('super_admin', [
+			'server.config',
+			'device.view',
+			'device.connect',
+			'org.manage_devices',
+			'audit.view'
+		]);
 		pageState.url = new URL('http://localhost/app/automation?tab=commands');
 		render(Page);
 		expect(await screen.findByRole('button', { name: 'automation.view_result' })).toBeVisible();

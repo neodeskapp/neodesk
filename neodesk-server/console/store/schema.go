@@ -317,6 +317,7 @@ func sqliteSteps() []step {
 		"actions", "TEXT NOT NULL DEFAULT '[]'",
 		"actions_by", "TEXT NOT NULL DEFAULT ''",
 	)...)
+	s = append(s, commandsThroughFleet("INTEGER DEFAULT NULL")...)
 	return s
 }
 
@@ -435,7 +436,34 @@ func postgresSteps() []step {
 		"actions", "TEXT NOT NULL DEFAULT '[]'",
 		"actions_by", "TEXT NOT NULL DEFAULT ''",
 	)...)
+	s = append(s, commandsThroughFleet("INTEGER DEFAULT NULL")...)
 	return s
+}
+
+// commandsThroughFleet adds remote_commands.fleet_task_id: the fleet task
+// a command of Alerts and automation went to the device as, which NeoDesk
+// clients fetch with their heartbeat (#856). A command from before has
+// none: it waited for a route no client calls, so one still pending or
+// running ends as not_delivered. Later commands always have a task, so
+// the second step changes nothing after the first start.
+func commandsThroughFleet(definition string) []step {
+	return []step{
+		addColumn(strict, "remote_commands", "fleet_task_id", definition),
+		{
+			name: "end the commands no device fetches",
+			run: func(ctx context.Context, tx *Tx, m *migration) error {
+				res, err := tx.Exec(ctx, `UPDATE remote_commands SET status = 'not_delivered'
+					WHERE fleet_task_id IS NULL AND status IN ('pending', 'running')`)
+				if err != nil {
+					return err
+				}
+				if n, err := res.RowsAffected(); err == nil && n > 0 {
+					m.note("Migration: ended %d remote commands no device fetched as not delivered", n)
+				}
+				return nil
+			},
+		},
+	}
 }
 
 // accessTokenKind adds access_tokens.token_kind: "device" for a token the

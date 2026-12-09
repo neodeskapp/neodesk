@@ -2,6 +2,8 @@ package automation_test
 
 import (
 	"net/http"
+	"strconv"
+	"sync/atomic"
 	"strings"
 	"testing"
 
@@ -11,7 +13,9 @@ import (
 )
 
 // knownDevices stands in for the API server: it knows the devices D1 to
-// D9 and no other.
+// D9 and no other, and takes every fleet task, whose run waits for its
+// device. The fleet itself is tested with the real API server in package
+// console (commands_fleet_test.go).
 var knownDevices = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	id, ok := strings.CutPrefix(r.URL.Path, "/api/peers/")
@@ -19,9 +23,21 @@ var knownDevices = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request)
 		_, _ = w.Write([]byte(`{"id":"` + id + `","hostname":"pc-` + id + `"}`))
 		return
 	}
+	if r.URL.Path == "/api/fleet/tasks" && r.Method == http.MethodPost {
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"success":true,"id":` + strconv.FormatInt(fleetTasks.Add(1), 10) + `}`))
+		return
+	}
+	if task, ok := strings.CutPrefix(r.URL.Path, "/api/fleet/tasks/"); ok && r.Method == http.MethodGet {
+		_, _ = w.Write([]byte(`{"success":true,"runs":[{"id":` + task + `,"batch":1,"status":"pending"}]}`))
+		return
+	}
 	w.WriteHeader(http.StatusNotFound)
 	_, _ = w.Write([]byte(`{"error":"Peer not found"}`))
 })
+
+// fleetTasks counts the fleet tasks knownDevices took.
+var fleetTasks atomic.Int64
 
 // newWorld is the console of the tests, with the devices of knownDevices.
 func newWorld(t *testing.T, db *store.DB) *replay.World {
@@ -54,7 +70,9 @@ func TestACommandNeedsAKnownDevice(t *testing.T) {
 		if got.Status != 201 {
 			t.Fatalf("a command for D1: %d %s", got.Status, got.Body)
 		}
-		if got := w.Rows("SELECT device_id FROM remote_commands", nil) + w.Rows("SELECT action, details FROM audit_log", nil); got != `[{"device_id":"D1"}][{"action":"remote_command_sent","details":"shell to D1"}]` {
+		// The API server audits the command as the fleet task it is
+		// (fleet_task_created); the console writes no entry of its own
+		if got := w.Rows("SELECT device_id, fleet_task_id IS NOT NULL AS sent FROM remote_commands", nil) + w.Rows("SELECT action, details FROM audit_log", nil); got != `[{"device_id":"D1","sent":`+db.Pick("1", "true")+`}][]` {
 			t.Errorf("after the command for D1: %s", got)
 		}
 	})

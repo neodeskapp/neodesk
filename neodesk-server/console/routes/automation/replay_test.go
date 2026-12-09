@@ -3,7 +3,7 @@ package automation_test
 import (
 	"context"
 	"encoding/json"
-	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -22,10 +22,10 @@ import (
 // only SQLite can hold, and at the end the rules, alerts and commands that
 // are left and the audit log.
 //
-// Five kinds of answers are not compared byte for byte:
+// The commands of the recording are left out: they go to their devices
+// as fleet tasks now (#856). Four kinds of answers are not compared byte
+// for byte:
 //
-//   - A command list has has_result in place of each command's result
-//     (BUGS RV39); sameCommandList compares it with Node's that way.
 //   - The recording was made without the panel access guard, which sits
 //     in front of the routes in the console. It asks server.config, as
 //     the routes do (PA3 F8), and refuses every request of a role without
@@ -56,7 +56,7 @@ import (
 func TestNodeAnswers(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := newWorld(t, db)
-		guarded, elsewhere, slashes, undecoded, created, lists := 0, 0, 0, 0, 0, 0
+		guarded, elsewhere, slashes, undecoded, created := 0, 0, 0, 0, 0
 		defer panelFixes.Unused(t, db)
 		rec := replay.Load(t, db, "node")
 		if db.IsPostgres() {
@@ -65,20 +65,20 @@ func TestNodeAnswers(t *testing.T) {
 		// Node wrote no audit entry for a rule's change and an alert's
 		// acknowledgement; the console does (TestRuleChangeAndAcknowledgementAreAudited),
 		// so the audit log is compared without those
+		// The commands go to their devices as fleet tasks (#856): the
+		// recording's commands, which waited for a route no client calls,
+		// are not replayed, nor what they left (commandStep). The console's
+		// commands are tested in package console (commands_fleet_test.go).
+		rec.Steps = slices.DeleteFunc(rec.Steps, commandStep)
 		for i, step := range rec.Steps {
 			if step.Name == "the audit log" {
 				rec.Steps[i].SQL = strings.Replace(step.SQL, "FROM audit_log",
-					"FROM audit_log WHERE action NOT IN ('alert_rule_changed', 'alert_acknowledged')", 1)
+					"FROM audit_log WHERE action NOT IN ('alert_rule_changed', 'alert_acknowledged', 'remote_command_sent')", 1)
+				rec.Steps[i].Rows = withoutCommandEntries(t, step.Rows)
 			}
 		}
 		w.Run(rec, panelFixes.Check(w, func(t *testing.T, step replay.Step, got replay.Answer) bool {
 			switch {
-			case step.Method == "GET" && step.Status == 200 && isCommandList(step.Path):
-				lists++
-				if got.Status != 200 || !sameCommandList(t, step.Answer, got.Body) {
-					t.Errorf("%s as %s: %d %s\nNode, with has_result for result: %s", step.Name, step.Role, got.Status, got.Body, step.Answer)
-				}
-				return true
 			case !db.IsPostgres() && step.Method == "POST" && step.Status == 201 && got.Status == 201:
 				created++
 				answersTheRow(t, w, step, got)
@@ -112,74 +112,55 @@ func TestNodeAnswers(t *testing.T) {
 			}
 			return false
 		}))
-		if guarded != 54 {
-			t.Errorf("%d answers were the panel access guard's, want 54", guarded)
+		if guarded != 38 {
+			t.Errorf("%d answers were the panel access guard's, want 38", guarded)
 		}
-		if elsewhere != 165 || slashes != 1 || undecoded != 1 {
-			t.Errorf("%d answers were compared by status only, %d had two slashes and %d an id that is no text, want 165, 1 and 1", elsewhere, slashes, undecoded)
+		if elsewhere != 137 || slashes != 1 || undecoded != 1 {
+			t.Errorf("%d answers were compared by status only, %d had two slashes and %d an id that is no text, want 137, 1 and 1", elsewhere, slashes, undecoded)
 		}
 		want := createdOnSQLite
 		if db.IsPostgres() {
 			want = 0
 		}
 		if created != want {
-			t.Errorf("%d new rules and commands were answered with the stored row, want %d", created, want)
-		}
-		if lists < 20 {
-			t.Errorf("%d command lists were compared without their results, want at least 20", lists)
+			t.Errorf("%d new rules were answered with the stored row, want %d", created, want)
 		}
 	})
 }
 
-// isCommandList reports whether a path is the command list of the panel
-// routes, in any letter case and with or without a slash at the end.
-func isCommandList(path string) bool {
-	path, _, _ = strings.Cut(path, "?")
-	return strings.EqualFold(strings.TrimSuffix(path, "/"), "/api/automation/commands")
+// commandStep reports whether a step of the recording is a request of
+// the command routes, in any letter case, or a statement about the
+// commands it left.
+func commandStep(step replay.Step) bool {
+	path, _, _ := strings.Cut(strings.ToLower(step.Path), "?")
+	return strings.Contains(path, "/commands") || strings.Contains(step.SQL, "remote_commands")
 }
 
-// sameCommandList compares a command list of the Go console with Node's
-// (BUGS RV39): Node's commands carry their result, the Go console's say
-// with has_result whether there is one that is not empty. Otherwise the
-// two lists are the same.
-func sameCommandList(t *testing.T, node, goBody string) bool {
+// withoutCommandEntries is the recorded audit log without the entries of
+// the commands, which are not replayed.
+func withoutCommandEntries(t *testing.T, rows string) string {
 	t.Helper()
-	read := func(body string) map[string]any {
-		var list map[string]any
-		decoder := json.NewDecoder(strings.NewReader(replay.Normalize(body)))
-		decoder.UseNumber()
-		if err := decoder.Decode(&list); err != nil {
-			t.Fatalf("a command list that is no JSON: %v: %s", err, body)
-		}
-		return list
+	var entries []json.RawMessage
+	if err := json.Unmarshal([]byte(rows), &entries); err != nil {
+		t.Fatalf("the recorded audit log: %v", err)
 	}
-	want, got := read(node), read(goBody)
-	commands, _ := want["commands"].([]any)
-	for _, c := range commands {
-		command, _ := c.(map[string]any)
-		result, has := command["result"]
-		if !has {
-			return false
+	var kept []string
+	for _, entry := range entries {
+		if !strings.Contains(string(entry), `"action":"remote_command_sent"`) {
+			kept = append(kept, string(entry))
 		}
-		delete(command, "result")
-		text, isText := result.(string)
-		command["has_result"] = result != nil && (!isText || text != "")
 	}
-	return reflect.DeepEqual(want, got)
+	return "[" + strings.Join(kept, ",") + "]"
 }
 
-// createdOnSQLite is the number of rules and commands the recording on
-// SQLite creates.
-const createdOnSQLite = 297
+// createdOnSQLite is the number of rules the recording on SQLite creates.
+const createdOnSQLite = 275
 
 // answersTheRow checks the answer to a new rule or command on SQLite: it
 // has Node's id and is the row as a read of it gives it.
 func answersTheRow(t *testing.T, w *replay.World, step replay.Step, got replay.Answer) {
 	t.Helper()
 	kind, list := "rule", "rules"
-	if strings.HasSuffix(strings.ToLower(step.Path), "/commands") {
-		kind, list = "command", "commands"
-	}
 	idOf := func(body string) float64 {
 		var members map[string]json.RawMessage
 		var row struct {
@@ -201,14 +182,12 @@ func answersTheRow(t *testing.T, w *replay.World, step replay.Step, got replay.A
 	}
 }
 
-// The console has the group's routes at /api/automation and at /api/nd,
-// in this order and in the order of the old file: the thirteen panel
-// routes, with the device routes after GET commands/{id}: both at /api/nd,
-// the result route alone at /api/automation (BUGS I5). At /api/nd the
-// panel routes step aside, and nothing else of this console answers their
-// addresses there. The device routes ask for a device token, a session
-// does not stand for one.
-func TestTheRoutesAtBothMounts(t *testing.T) {
+// The console has the group's routes at /api/automation, in the order of
+// the old file. The device routes the old file had at /api/nd (an agent
+// fetched its commands and reported their results) are gone: commands go
+// to their devices as fleet tasks (#856), and nothing of this console
+// answers those addresses or the panel routes' addresses at /api/nd.
+func TestTheRoutesOfTheGroup(t *testing.T) {
 	w := replay.NewWorld(t, storetest.Migrated(t), nil)
 	var registered []string
 	for _, route := range w.Server.Router().Routes() {
@@ -221,22 +200,15 @@ func TestTheRoutesAtBothMounts(t *testing.T) {
 		}
 	}
 	var want []string
-	for _, mount := range []string{"/api/automation", "/api/nd"} {
+	for _, mount := range []string{"/api/automation"} {
 		for _, route := range []string{
 			"GET %s/rules", "POST %s/rules", "GET %s/rules/{id}", "PATCH %s/rules/{id}", "DELETE %s/rules/{id}",
 			"POST %s/rules/{id}/pause", "DELETE %s/rules/{id}/pause", "POST %s/rules/{id}/mute", "DELETE %s/rules/{id}/mute",
 			"GET %s/rules/{id}/quiet-hours", "PUT %s/rules/{id}/quiet-hours", "DELETE %s/rules/{id}/quiet-hours",
 			"GET %s/alerts", "POST %s/alerts/{id}/ack",
 			"POST %s/commands", "GET %s/commands", "GET %s/commands/{id}",
-			"GET %s/commands (device)", "POST %s/commands/{id}/result",
 			"GET %s/smtp", "PUT %s/smtp", "POST %s/smtp/test",
 		} {
-			if strings.HasSuffix(route, " (device)") {
-				if mount != "/api/nd" {
-					continue
-				}
-				route = strings.TrimSuffix(route, " (device)")
-			}
 			want = append(want, strings.Replace(route, "%s", mount, 1))
 		}
 	}
@@ -245,18 +217,10 @@ func TestTheRoutesAtBothMounts(t *testing.T) {
 	}
 
 	body := replay.Text(`{"status":"completed","result":"x","host":"127.0.0.1"}`)
-	refused := `{"error":"Bearer access token required"}`
 	for _, req := range []replay.Request{
 		{Role: "admin", Path: "/api/nd/commands"},
 		{Role: "admin", Method: "POST", Path: "/api/nd/commands/1/result", Body: body},
 		{Role: "admin", Method: "POST", Path: "/api/automation/commands/1/result", Body: body},
-		{Path: "/api/nd/commands"},
-	} {
-		if got := w.Do(req); got.Status != 401 || got.Body != refused {
-			t.Errorf("%s %s as %q: %d %s, want 401 %s", req.Method, req.Path, req.Role, got.Status, got.Body, refused)
-		}
-	}
-	for _, req := range []replay.Request{
 		{Role: "admin", Path: "/api/nd/smtp"},
 		{Role: "admin", Method: "PUT", Path: "/api/nd/smtp", Body: body},
 		{Role: "admin", Method: "POST", Path: "/api/nd/smtp/test", Body: body},
@@ -338,7 +302,7 @@ func state(w *replay.World) string {
 func TestPermissions(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		seedOne(t, db)
-		w := replay.NewWorldWithAPI(t, db, nil, replay.RoleOverrides{"operator": {"server.config": true}}, knownDevices)
+		w := replay.NewWorldWithAPI(t, db, nil, replay.RoleOverrides{"operator": {"server.config": true, "org.manage_devices": true}}, knownDevices)
 		before := state(w)
 		const guarded = `{"success":false,"error":"Panel access denied: automation","code":"panel_access_denied"}`
 		for i, route := range one {
@@ -367,7 +331,8 @@ func TestPermissions(t *testing.T) {
 
 		// With the permission every route answers, in either spelling: an
 		// operator who was given it, and a server admin; the commands also
-		// need device.connect, which the server admin has not (BUGS RV32)
+		// need device.connect, which the server admin has not (BUGS RV32),
+		// and org.manage_devices, which the operator was given (#856)
 		for i, route := range one {
 			commands := strings.HasPrefix(route.path, "/commands")
 			if commands {
@@ -394,16 +359,17 @@ func TestPermissions(t *testing.T) {
 		want := `[{"id":1,"description":"changed"},{"id":3,"description":""}]` +
 			`[{"id":1,"acknowledged_by":"e2e_operator"}]` +
 			`[{"id":1,"device_id":"D1"},{"id":2,"device_id":"D1"}]` +
-			`[{"action":"alert_rule_created"},{"action":"alert_rule_changed"},{"action":"alert_rule_deleted"},{"action":"alert_acknowledged"},{"action":"remote_command_sent"}]`
+			`[{"action":"alert_rule_created"},{"action":"alert_rule_changed"},{"action":"alert_rule_deleted"},{"action":"alert_acknowledged"}]`
 		if after := state(w); after != want {
 			t.Errorf("after the requests that went through:\n     %s\nwant %s", after, want)
 		}
 	})
 }
 
-// A new, changed and deleted rule, an alert's first acknowledgement and
-// a sent command are written to the audit log with the account, a text
-// and the client's address. Nothing else the routes do is.
+// A new, changed and deleted rule and an alert's first acknowledgement are
+// written to the audit log with the account, a text and the client's
+// address. Nothing else the routes do is: a sent command is the fleet
+// task the API server audits (fleet_task_created).
 func TestTheAuditLog(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		seedOne(t, db)
@@ -427,9 +393,7 @@ func TestTheAuditLog(t *testing.T) {
 		want := `[{"user_id":1,"action":"alert_rule_created","details":"Rule:   Disk full ","ip_address":"203.0.113.7"},` +
 			`{"user_id":2,"action":"alert_rule_changed","details":"Rule #3: Disk nearly full, changed name","ip_address":"203.0.113.7"},` +
 			`{"user_id":2,"action":"alert_rule_deleted","details":"Rule #3: Disk nearly full","ip_address":"203.0.113.7"},` +
-			`{"user_id":1,"action":"alert_acknowledged","details":"Alert #1 of rule first, device D1","ip_address":"203.0.113.7"},` +
-			`{"user_id":1,"action":"remote_command_sent","details":"shell to D7","ip_address":"203.0.113.7"},` +
-			`{"user_id":2,"action":"remote_command_sent","details":"reboot to D8","ip_address":"203.0.113.7"}]`
+			`{"user_id":1,"action":"alert_acknowledged","details":"Alert #1 of rule first, device D1","ip_address":"203.0.113.7"}]`
 		if got := w.Rows("SELECT user_id, action, details, ip_address FROM audit_log ORDER BY id", nil); got != want {
 			t.Errorf("the audit log:\n     %s\nwant %s", got, want)
 		}
@@ -488,11 +452,12 @@ func TestWhatANewRuleAndANewCommandAreAnsweredWith(t *testing.T) {
 			t.Errorf("new rule: %d %s\nwant 201 with %s", created.Status, have, want)
 		}
 
+		fleetTasks.Store(0)
 		created = w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/automation/commands", Body: replay.Text(`{"device_id":"D7","payload":"  uptime "}`)})
 		read = w.Do(replay.Request{Role: "admin", Path: "/api/automation/commands/1"})
 		want = db.Pick(
-			`{"id":1,"device_id":"D7","command_type":"shell","payload":"uptime","status":"pending","result":null,"created_by":"e2e_admin","created_at":"<now, ISO form>","executed_at":null,"completed_at":null}`,
-			`{"id":1,"device_id":"D7","command_type":"shell","payload":"uptime","status":"pending","result":null,"created_by":"e2e_admin","created_at":"<now, ISO form>","executed_at":null,"completed_at":null}`)
+			`{"id":1,"device_id":"D7","command_type":"shell","payload":"uptime","status":"pending","result":null,"created_by":"e2e_admin","created_at":"<now, ISO form>","executed_at":null,"completed_at":null,"fleet_task_id":1}`,
+			`{"id":1,"device_id":"D7","command_type":"shell","payload":"uptime","status":"pending","result":null,"created_by":"e2e_admin","created_at":"<now, ISO form>","executed_at":null,"completed_at":null,"fleet_task_id":1}`)
 		if have := replay.Normalize(read.Body); read.Status != 200 || have != want {
 			t.Errorf("the command read back: %d %s\nwant 200 %s", read.Status, have, want)
 		}

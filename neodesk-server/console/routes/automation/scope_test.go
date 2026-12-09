@@ -12,14 +12,15 @@ import (
 )
 
 // TestCommandsNeedDeviceConnectAndTheScope: the three command routes ask
-// device.connect besides server.config, so a server admin keeps the rules
+// device.connect besides server.config (and org.manage_devices, as the
+// fleet does: package console tests that), so a server admin keeps the rules
 // and the SMTP settings but sends and reads no commands; an account with
 // both permissions and a limited device scope sends commands only to the
 // devices of its scope and sees only their commands (BUGS RV32, A80).
 func TestCommandsNeedDeviceConnectAndTheScope(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		restricted := func(cfg *config.Config) { cfg.DeviceScopeDefault = "restricted" }
-		w := replay.NewWorldWithAPI(t, db, restricted, replay.RoleOverrides{"operator": {"server.config": true}}, knownDevices)
+		w := replay.NewWorldWithAPI(t, db, restricted, replay.RoleOverrides{"operator": {"server.config": true, "org.manage_devices": true}}, knownDevices)
 		if _, err := db.Exec(context.Background(), "INSERT INTO user_peer_grants (user_id, peer_id) VALUES (?, 'D1')", replay.Users["operator"].ID); err != nil {
 			t.Fatal(err)
 		}

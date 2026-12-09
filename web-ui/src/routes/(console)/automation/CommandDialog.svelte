@@ -1,7 +1,8 @@
 <!--
-  Send a remote command: device ID, command type and the command or script.
-  Three fields, so a centred dialog. It waits on the server until the
-  device's agent checks in; the warning line says it can't be taken back.
+  Send a remote command: device ID, command type and, for a script, the
+  script. Three fields at most, so a centred dialog. The command goes to
+  the device as a fleet task and runs when the device's app checks in; a
+  restart takes no script, and its line says when the device restarts.
 -->
 <script lang="ts">
 	import { sendCommand } from '#lib/api/automation.ts';
@@ -23,10 +24,15 @@
 		initial: { device_id: '', command_type: 'shell', payload: '' },
 		validate: (v) => ({
 			device_id: v.device_id.trim() ? undefined : t('automation.id_payload_required'),
-			payload: v.payload.trim() ? undefined : t('automation.id_payload_required')
+			payload:
+				v.command_type !== 'shell' || v.payload.trim() ? undefined : t('automation.id_payload_required')
 		}),
 		submit: async (v) => {
-			const body = { device_id: v.device_id.trim(), command_type: v.command_type, payload: v.payload.trim() };
+			const body = {
+				device_id: v.device_id.trim(),
+				command_type: v.command_type,
+				...(v.command_type === 'shell' ? { payload: v.payload.trim() } : {})
+			};
 			try {
 				await sendCommand(body);
 			} catch (err) {
@@ -68,25 +74,29 @@
 					bind:value={form.values.command_type}
 				/>{/snippet}
 		</Field>
-		<Field
-			label={t('automation.command_payload')}
-			hint={t('automation.payload_hint')}
-			error={form.errors.payload}
-			effect={t('automation.command_effect')}
-			effectTone="restart"
-		>
-			{#snippet children(f)}
-				<Textarea
-					{...f}
-					class="mono"
-					rows={4}
-					maxlength={10000}
-					required
-					spellcheck={false}
-					bind:value={form.values.payload}
-				/>
-			{/snippet}
-		</Field>
+		{#if form.values.command_type === 'shell'}
+			<Field
+				label={t('automation.command_payload')}
+				hint={t('automation.payload_hint')}
+				error={form.errors.payload}
+				effect={t('automation.command_effect')}
+				effectTone="restart"
+			>
+				{#snippet children(f)}
+					<Textarea
+						{...f}
+						class="mono"
+						rows={4}
+						maxlength={10000}
+						required
+						spellcheck={false}
+						bind:value={form.values.payload}
+					/>
+				{/snippet}
+			</Field>
+		{:else}
+			<p class="effect">{t('automation.reboot_effect')}</p>
+		{/if}
 		{#if form.status.state === 'error'}<FormStatus status={form.status} />{/if}
 	</form>
 	{#snippet footer()}
@@ -109,5 +119,9 @@
 	}
 	.cmd-form :global(.form-group) {
 		margin: 0;
+	}
+	.effect {
+		margin: 0;
+		color: var(--text-muted);
 	}
 </style>

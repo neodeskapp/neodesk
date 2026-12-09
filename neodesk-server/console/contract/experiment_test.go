@@ -154,26 +154,4 @@ func TestMarksKeepWhatTheCaseIsAbout(t *testing.T) {
 			b["users"] = parse(t, `[{"id":1,"password_hash":"x","username":"admin"}]`)
 		}), "body users")
 	})
-
-	t.Run("another device's command", func(t *testing.T) {
-		want := expected(t, "cases/automation-device/fetch-own-device.json", "signed-out", handMarksOf(t, "automation-device", "fetch-own-device"))
-		var sample map[string]any
-		changedAnswer := changed(t, want, func(b map[string]any) {
-			commands := b["commands"].([]any)
-			if len(commands) == 0 {
-				t.Fatalf("the golden has no command of the device: %s", want.Body.JSON)
-			}
-			sample = commands[0].(map[string]any)
-			other := map[string]any{}
-			for k, v := range sample {
-				other[k] = v
-			}
-			other["device_id"] = "900100002"
-			b["commands"] = append(commands, other)
-		})
-		if sample["device_id"] != "900100001" {
-			t.Fatalf("the golden's command is of %v, want 900100001", sample["device_id"])
-		}
-		refuses(t, "a command of 900100002", want, changedAnswer, "body commands[")
-	})
 }

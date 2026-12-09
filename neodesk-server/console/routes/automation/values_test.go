@@ -1,10 +1,8 @@
 package automation
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -39,47 +37,6 @@ func TestTurnedOff(t *testing.T) {
 	}
 	if turnedOff(jsbind.Undefined) {
 		t.Error("turnedOff(undefined) = true, want false")
-	}
-}
-
-// A result is stored as text, as no result for null, and as JSON for any
-// other value (BUGS AU13).
-func TestResultText(t *testing.T) {
-	for value, want := range map[string]string{
-		`"D1"`: `"D1"`, `""`: `""`, `null`: `null`, `5`: `"5"`, `1.50`: `"1.5"`, `1e21`: `"1e+21"`, `1e400`: `"null"`, `true`: `"true"`,
-		`[]`: `"[]"`, `["a","b"]`: `"[\"a\",\"b\"]"`, `{"b":1,"a":2,"a":3,"10":0}`: `"{\"10\":0,\"b\":1,\"a\":3}"`,
-		`{"toString":1}`: `"{\"toString\":1}"`, `[null,{"x":[1.0]}]`: `"[null,{\"x\":[1]}]"`, `"half \ud83d pair"`: `"half ` + "\ufffd" + ` pair"`,
-	} {
-		body := bodyOf(t, `{"result":`+value+`}`)
-		if got := resultText(body.Get("result")).JSON(); got != want {
-			t.Errorf("resultText(%s) = %s, want %s", value, got, want)
-		}
-	}
-}
-
-// The group is mounted at /api/nd too, for the routes of the device
-// agents. There the thirteen panel routes step aside, so that GET
-// /api/nd/commands reaches the device route after them (the console
-// tests show that one answering).
-func TestTheRoutesStepAsideAtTheDeviceMount(t *testing.T) {
-	router := kit.NewRouter()
-	Register((&kit.Deps{Router: router, Log: kit.NewLogger("silent", true)}).At("/api/nd"))
-	if len(router.Routes()) != 25 {
-		t.Fatalf("%d routes registered, want the twenty-three panel routes and the two device routes", len(router.Routes()))
-	}
-	for _, target := range []string{
-		"GET /api/nd/rules", "POST /api/nd/rules", "GET /api/nd/rules/1", "PATCH /api/nd/rules/1", "DELETE /api/nd/rules/1",
-		"GET /api/nd/alerts", "POST /api/nd/alerts/1/ack", "POST /api/nd/commands", "GET /api/nd/commands/1",
-		"GET /api/nd/smtp", "PUT /api/nd/smtp", "POST /api/nd/smtp/test",
-		"POST /api/nd/rules/1/pause", "DELETE /api/nd/rules/1/pause", "POST /api/nd/rules/1/mute", "DELETE /api/nd/rules/1/mute", "GET /api/nd/snoozes",
-		"GET /api/nd/rules/1/quiet-hours", "PUT /api/nd/rules/1/quiet-hours", "DELETE /api/nd/rules/1/quiet-hours",
-		"GET /api/nd/response", "PUT /api/nd/response/fence",
-	} {
-		method, path, _ := strings.Cut(target, " ")
-		rec := httptest.NewRecorder()
-		if router.Serve(rec, httptest.NewRequest(method, path, nil)) {
-			t.Errorf("%s was answered with %d: the route has to pass the request on", target, rec.Code)
-		}
 	}
 }
 
@@ -170,43 +127,6 @@ func FuzzQueryAndPath(f *testing.F) {
 			if id == "" || strings.Trim(id, "0123456789") != "" || rec.Body.String() != id {
 				t.Fatalf("the id rule let %q through as %q", text, rec.Body.String())
 			}
-		}
-	})
-}
-
-// Whatever a body holds, a result is stored as null, as the text it was,
-// or as JSON that reads back as the same value.
-func FuzzResultText(f *testing.F) {
-	for _, seed := range []string{`"text"`, `5`, `1e400`, `true`, `null`, `[1,[2],null,{"a":1}]`, `{"toString":1}`, `"\ud83d"`, `{"b":1,"a":2,"a":3,"10":0}`} {
-		f.Add(seed)
-	}
-	f.Fuzz(func(t *testing.T, value string) {
-		if !json.Valid([]byte(value)) || len(value) > 4096 {
-			return
-		}
-		body := bodyOf(t, `{"v":`+value+`}`)
-		if !body.Has("v") {
-			return
-		}
-		got, sent := resultText(body.Get("v")), jsbind.Of(body.Get("v"))
-		switch {
-		case sent.IsNull():
-			if !got.IsNull() {
-				t.Fatalf("resultText(null) = %s", got.JSON())
-			}
-			return
-		case sent.IsString():
-			if !got.IsString() || got.Str() != sent.Str() {
-				t.Fatalf("resultText(%s) = %s", value, got.JSON())
-			}
-			return
-		}
-		var want, stored any
-		if !got.IsString() || json.Unmarshal([]byte(got.Str()), &stored) != nil {
-			t.Fatalf("resultText(%s) = %s, which is no JSON", value, got.JSON())
-		}
-		if json.Unmarshal(body.Get("v").Raw(), &want) == nil && !reflect.DeepEqual(want, stored) {
-			t.Fatalf("resultText(%s) = %s", value, got.Str())
 		}
 	})
 }
