@@ -172,12 +172,11 @@ test.describe('the technician', () => {
 	test.describe('with a device panel open', () => {
 		// The panel asks for the device's inventory report, and the server
 		// answers 404 for a device whose agent never sent one: no failure.
-		// Which device is the list's first differs between runs (#1007)
+		// Which device is the list's first differs between runs (#1007).
+		// One pattern: Playwright takes an array of two objects as a
+		// fixture's value and its options, so a second RegExp would be lost
 		test.use({
-			allowProblems: [
-				/^http 404: GET \S+\/api\/inventory\/[^/?]+$/,
-				/^console: .*status of 404 \(Not Found\)/
-			]
+			allowProblems: [/^http 404: GET \S+\/api\/inventory\/[^/?]+$|^console: .*status of 404 \(Not Found\)/]
 		});
 
 		test('the support pages load without a refused call', async ({ page }) => {
