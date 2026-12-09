@@ -22683,7 +22683,7 @@
             },
             "organizations": {
              "type": "array",
-             "description": "Organization scopes available to a Wazuh connection, ordered by name. This list requires server.config.",
+             "description": "The organizations the account reaches, which its connections may belong to, ordered by name.",
              "items": {
               "type": "object",
               "properties": {
@@ -22699,11 +22699,16 @@
                "name"
               ]
              }
+            },
+            "server_wide": {
+             "type": "boolean",
+             "description": "Whether the account acts on the whole server: it sees and makes connections of the server, and only it makes an organization's connection read the whole manager or another agent group"
             }
            },
            "required": [
             "connections",
-            "organizations"
+            "organizations",
+            "server_wide"
            ]
           }
          },

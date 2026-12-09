@@ -179,6 +179,9 @@ export function tabAllowed(tab: TabId, who: TabWho): boolean {
 			return config || who.can('recording.manage');
 		case 'device-fields':
 			return (admin || config) && who.can('device.fields_edit');
+		case 'integrations':
+			// wazuh.manage: the Wazuh connections of the account's organizations
+			return config || who.can('wazuh.manage');
 	}
 	return config;
 }

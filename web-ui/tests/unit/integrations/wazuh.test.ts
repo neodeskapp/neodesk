@@ -3,6 +3,13 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { Connection, EventStatus, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
 import { wazuhDocsHref } from '#lib/integrations/wazuh/docs.ts';
+import {
+	offersEventMode,
+	oneGroup,
+	packCommands,
+	serverOnly,
+	wazuhReach
+} from '#lib/integrations/wazuh/reach.svelte.ts';
 import { goConstants } from './go-constants.ts';
 import {
 	adminErrors,
@@ -25,6 +32,7 @@ import {
 	loopbackDetail,
 	loopbackTone,
 	pollLoopback,
+	roleNoteKey,
 	setupStepLabel,
 	stageLabel,
 	testDetails
@@ -54,6 +62,7 @@ const saved: Connection = {
 	enabled: true,
 	sync: { agents: true, alerts: false, vulnerabilities: false, sca: false, inventory: false },
 	agent_group: '',
+	whole_manager: false,
 	audit_file: false,
 	sca_policy: false,
 	client_min_version: '',
@@ -144,6 +153,59 @@ describe('Wazuh connection form', () => {
 		).toEqual({});
 	});
 
+	it('starts an organization admin on its first organization and sends the whole manager only when it changes', () => {
+		// An account that isn't server-wide makes no connection of the server
+		const own = connectionForm(null, false, 'acme');
+		expect(own.scope).toBe('organization');
+		expect(own.org_id).toBe('acme');
+		expect(connectionForm(null).scope).toBe('server');
+		const org = { ...saved, scope: 'organization' as const, org_id: 'acme', agent_group: 'neodesk-acme' };
+		const form = connectionForm(org);
+		expect(form.whole_manager).toBe(false);
+		expect(connectionBody(form, org, 'manual')).not.toHaveProperty('whole_manager');
+		expect(connectionBody({ ...form, whole_manager: true }, org, 'manual')).toMatchObject({
+			whole_manager: true
+		});
+		expect(
+			connectionBody({ ...connectionForm(null), whole_manager: true }, null, 'manual')
+		).not.toHaveProperty('whole_manager');
+	});
+
+	it('knows a one-group connection', () => {
+		expect(oneGroup({ scope: 'organization' })).toBe(true);
+		expect(oneGroup({ scope: 'organization', whole_manager: true })).toBe(false);
+		expect(oneGroup({ scope: 'server' })).toBe(false);
+	});
+
+	it('keeps the pack and the API event mode of a shared Wazuh to an account of the whole server', () => {
+		const shared = { scope: 'organization' };
+		const org = { serverWide: false };
+		const server = { serverWide: true };
+		expect(serverOnly(shared, org)).toBe(true);
+		expect(serverOnly(shared, server)).toBe(false);
+		expect(serverOnly({ scope: 'organization', whole_manager: true }, org)).toBe(false);
+		expect(serverOnly({ scope: 'server' }, org)).toBe(false);
+		// the list's answer is the default
+		wazuhReach.serverWide = true;
+		expect(serverOnly(shared)).toBe(false);
+		wazuhReach.serverWide = false;
+		expect(serverOnly(shared)).toBe(true);
+
+		// an organization's admin gets the file mode; the API mode stays shown while the connection is in it
+		expect(offersEventMode('api', 'file', true)).toBe(false);
+		expect(offersEventMode('api', 'api', true)).toBe(true);
+		expect(offersEventMode('file', 'file', true)).toBe(true);
+		expect(offersEventMode('api', 'file', false)).toBe(true);
+
+		// the pack's state shows, its actions don't
+		for (const action of ['install', 'update', 'install_again', 'remove']) {
+			expect(packCommands(action, true)).toBe('server_only');
+			expect(packCommands(action, false)).toBe('buttons');
+		}
+		expect(packCommands('docs', true)).toBe('docs');
+		expect(packCommands(null, true)).toBe('none');
+	});
+
 	it('keeps administrator credentials in the separate request and checks each supplied pair', () => {
 		const logins = {
 			...emptyLogins,
@@ -223,6 +285,36 @@ describe('Wazuh roles for the manual setup', () => {
 		expect(Object.keys(indexPurpose).sort()).toEqual(patterns.sort());
 		expectInEveryLanguage(Object.values(indexPurpose));
 		expectInEveryLanguage(['wazuh.setup_docs']);
+	});
+
+	it('says every note of the API role in the console language, in English as the server says it', () => {
+		// v4.go sets each note from a constant; a new one fails here until the console has a key for it
+		const go = readFileSync(resolve(__dirname, '../../../../neodesk-server/console/wazuh/v4.go'), 'utf8');
+		const set = [...go.matchAll(/Note(?::|\s*=)\s*(\w+Note)\b/g)].map(([, name]) => name);
+		expect([...new Set(set)].sort()).toEqual([
+			'createAgentNote',
+			'createGroupNote',
+			'defaultGroupNote',
+			'restartNote'
+		]);
+		const en = languages.find(({ file }) => file === 'en.json')?.strings;
+		const cases = [
+			{ action: 'manager:restart', resource: '*:*:*', note: 'restartNote' },
+			{ action: 'agent:create', resource: '*:*:*', note: 'createAgentNote' },
+			{ action: 'group:create', resource: '*:*:*', note: 'createGroupNote' },
+			{ action: 'agent:modify_group', resource: 'agent:group:default', note: 'defaultGroupNote' }
+		];
+		for (const { action, resource, note } of cases) {
+			const key = roleNoteKey({ action, resource });
+			const english = key.split('.').reduce((value, part) => value?.[part], en);
+			const server = go.match(new RegExp(`\\b${note} = "([^"]+)"`))?.[1];
+			expect(server, note).toBeTypeOf('string');
+			expect(english, `${action} ${resource}`).toBe(server);
+		}
+		expectInEveryLanguage(cases.map((c) => roleNoteKey(c)));
+		// the organization's own group needs no note
+		expect(roleNoteKey({ action: 'agent:modify_group', resource: 'agent:group:neodesk-acme' })).toBe('');
+		expect(roleNoteKey({ action: 'agent:read', resource: 'agent:group:neodesk-acme' })).toBe('');
 	});
 
 	it('links the docs section on what the setup creates in the console language', () => {

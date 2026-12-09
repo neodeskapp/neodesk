@@ -337,11 +337,19 @@ func (s *Service) clientOf(c *Connection, tokens *tokenCache) (*v4, error) {
 type InvalidError struct {
 	Field   string
 	Message string
+	// Key, when set, is the api_errors string the routes answer instead of
+	// Message, in the request's language, with Group as its {group}
+	Key, Group string
 }
 
 func (e *InvalidError) Error() string { return e.Message }
 
 func invalid(field, msg string) error { return &InvalidError{Field: field, Message: msg} }
+
+// invalidKey is invalid with the api_errors string the routes answer.
+func invalidKey(field, key, msg, group string) error {
+	return &InvalidError{Field: field, Message: msg, Key: key, Group: group}
+}
 
 // IsInvalid reports whether err is a refused setting.
 func IsInvalid(err error) (*InvalidError, bool) {
@@ -696,7 +704,8 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 	}
 	if in.WholeManager != nil && *in.WholeManager != c.WholeManager {
 		if c.Scope != ScopeOrganization {
-			return nil, invalid("whole_manager", "Only an organization's connection can read a Wazuh of its own; a connection of the server reads every agent anyway.")
+			return nil, invalidKey("whole_manager", "wazuh_whole_manager_org_only",
+				"Only an organization's connection can read a Wazuh of its own; a connection of the server reads every agent anyway.", "")
 		}
 		c.WholeManager = *in.WholeManager
 		changed = append(changed, "whole_manager")
@@ -705,7 +714,8 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 	case c.WholeManager && c.AgentGroup != "":
 		// A Wazuh of the organization's own: every agent is its
 		if in.AgentGroup != nil && strings.TrimSpace(*in.AgentGroup) != "" {
-			return nil, invalid("agent_group", "A connection to a Wazuh that serves only its organization reads every agent: it names no group.")
+			return nil, invalidKey("agent_group", "wazuh_whole_manager_no_group",
+				"A connection to a Wazuh that serves only its organization reads every agent: it names no group.", "")
 		}
 		c.AgentGroup = ""
 		changed = append(changed, "agent_group")
@@ -714,7 +724,9 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 		// that on a manager it shares it never lists another
 		// organization's
 		if !creating && !contains(changed, "whole_manager") {
-			return nil, invalid("agent_group", "An organization's connection reads the agents of one Wazuh group: name the group, "+OrgGroupName(c.OrgID)+" by default.")
+			return nil, invalidKey("agent_group", "wazuh_agent_group_required",
+				"An organization's connection reads the agents of one Wazuh group: name the group, "+OrgGroupName(c.OrgID)+" by default.",
+				OrgGroupName(c.OrgID))
 		}
 		c.AgentGroup = OrgGroupName(c.OrgID)
 		if !creating && !contains(changed, "agent_group") {

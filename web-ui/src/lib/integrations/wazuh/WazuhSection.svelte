@@ -18,6 +18,7 @@
 	import ConnectionFormSheet from './ConnectionFormSheet.svelte';
 	import ConnectionSheet from './ConnectionSheet.svelte';
 	import DeleteConnectionSheet from './DeleteConnectionSheet.svelte';
+	import { wazuhReach } from './reach.svelte.ts';
 	import EventResult from './EventResult.svelte';
 	import { testState } from './results.ts';
 	import { alertsHref } from './alerts.ts';
@@ -50,6 +51,7 @@
 				if (name && name !== view.name) view = { ...view, name };
 			}
 			organizations = list.organizations;
+			wazuhReach.serverWide = list.server_wide;
 		} catch (err) {
 			if (!request.signal.aborted) error = err instanceof Error ? err.message : t('errors.server_error');
 		}
@@ -92,8 +94,11 @@
 
 <SettingsGroup id="wazuh-section" title={t('wazuh.title')} description={t('wazuh.section_description')}>
 	{#snippet actions()}
-		<Button id="wazuh-add" disabled={!entries} onclick={() => (view = { page: 'edit', original: null })}
-			>{t('wazuh.add')}</Button
+		<!-- An organization's admin makes connections of its organizations only -->
+		<Button
+			id="wazuh-add"
+			disabled={!entries || (!wazuhReach.serverWide && !organizations.length)}
+			onclick={() => (view = { page: 'edit', original: null })}>{t('wazuh.add')}</Button
 		>
 	{/snippet}
 	<div class="connections" data-search-skip>
@@ -165,6 +170,7 @@
 	<ConnectionFormSheet
 		original={view.original}
 		{organizations}
+		serverWide={wazuhReach.serverWide}
 		onclose={close}
 		onopen={open}
 		onchange={load}

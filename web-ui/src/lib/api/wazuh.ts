@@ -136,6 +136,9 @@ const connection = v.object({
 		inventory: v.optional(flag, false)
 	}),
 	agent_group: text,
+	// An organization's connection to a Wazuh that serves only that
+	// organization: it reads every agent, with the full role
+	whole_manager: v.optional(flag, false),
 	// Devices whose agent NeoDesk installed write the device audit file
 	audit_file: v.optional(flag, false),
 	sca_policy: v.optional(flag, false),
@@ -167,7 +170,13 @@ const connection = v.object({
 export type Connection = v.InferOutput<typeof connection>;
 const listEntry = v.object({ ...connection.entries, events: eventStatus });
 export type ConnectionListEntry = v.InferOutput<typeof listEntry>;
-const connectionList = v.object({ connections: v.array(listEntry), organizations: v.array(org) });
+const connectionList = v.object({
+	connections: v.array(listEntry),
+	organizations: v.array(org),
+	// The account may make and see connections of the server, and makes
+	// the server-wide choices (a group, the whole manager)
+	server_wide: v.optional(flag, false)
+});
 
 const permission = v.object({
 	action: text,
@@ -203,6 +212,7 @@ export type ConnectionDetail = v.InferOutput<typeof detail>;
 const roles = v.object({
 	api: v.object({
 		name: text,
+		permissions: v.optional(v.array(permission), []),
 		policies: v.array(v.object({ name: text, actions: texts, resources: texts }))
 	}),
 	indexer: v.object({
@@ -265,6 +275,7 @@ export type ConnectionInput = Partial<
 			Connection,
 			| 'name'
 			| 'agent_group'
+			| 'whole_manager'
 			| 'audit_file'
 			| 'sca_policy'
 			| 'client_min_version'
@@ -299,8 +310,9 @@ export function deleteConnection(id: string, body: Partial<Logins>) {
 export function testConnection(id: string, signal?: AbortSignal) {
 	return api(wrapped(testResult), `${connectionPath(id)}/test`, { method: 'POST', signal });
 }
-export function getRoles(signal?: AbortSignal) {
-	return api(wrapped(roles), `${base}/roles`, { signal });
+export function getRoles(signal?: AbortSignal, connectionID?: string) {
+	const query = connectionID ? `?connection_id=${encodeURIComponent(connectionID)}` : '';
+	return api(wrapped(roles), `${base}/roles${query}`, { signal });
 }
 export function getEventTarget(id: string, signal?: AbortSignal) {
 	return api(wrapped(eventTarget), eventsPath(id), { signal });

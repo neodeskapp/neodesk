@@ -415,6 +415,7 @@ func (h *handlers) coverage(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
+	cov.LastSyncError = sharedText(r, cov.LastSyncError)
 	kit.OK(w, r, cov)
 }
 

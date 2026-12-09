@@ -32,6 +32,7 @@
 	import EventResult from './EventResult.svelte';
 	import { eventBody, eventBudgetLimit, eventErrors, eventForm, fieldForError, fileConfig } from './forms.ts';
 	import { eventsNotice, FROM_WAZUH_SKIP, pollLoopback } from './results.ts';
+	import { offersEventMode, serverOnly } from './reach.svelte.ts';
 
 	let {
 		connection,
@@ -60,12 +61,17 @@
 	const disabled = $derived(
 		connection.orphaned || connection.setup_running || command !== null || conflict !== null
 	);
+	// The API mode of a Wazuh several organizations may share is a
+	// server-wide account's: an organization's admin gets the file mode
+	const apiServerOnly = $derived(serverOnly(connection));
 	const options = $derived(
-		eventModes.map((mode) => ({
-			value: mode,
-			title: t(`wazuh.mode_${mode}`),
-			description: t(`wazuh.mode_${mode}_hint`)
-		}))
+		eventModes
+			.filter((mode) => offersEventMode(mode, target.mode, apiServerOnly))
+			.map((mode) => ({
+				value: mode,
+				title: t(`wazuh.mode_${mode}`),
+				description: t(`wazuh.mode_${mode}_hint`)
+			}))
 	);
 
 	const form = createForm({
@@ -216,6 +222,7 @@
 			<legend class="sr-only">{t('wazuh.events_title')}</legend>
 			<Switch label={t('wazuh.send_events')} bind:checked={form.values.enabled} />
 			<ChoiceList label={t('wazuh.delivery_mode')} choices={options} bind:value={form.values.mode} />
+			{#if apiServerOnly}<p class="note">{t('api_errors.wazuh_event_mode_server_only')}</p>{/if}
 			{#if form.errors.mode}<p class="error" role="alert">{form.errors.mode}</p>{/if}
 
 			{#if form.values.mode === 'file'}

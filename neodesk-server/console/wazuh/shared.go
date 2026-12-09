@@ -34,6 +34,7 @@ package wazuh
 
 import (
 	"context"
+	"fmt"
 	"net"
 	"net/url"
 	"strings"
@@ -114,13 +115,13 @@ func (s *Service) sharedRefusal(ctx context.Context, c *Connection) (string, err
 		}
 		switch {
 		case o.WholeManager || c.WholeManager:
-			return "This Wazuh manager serves only one organization through another connection: no other connection may read it.", nil
+			return refusalWholeManager, nil
 		case c.Scope == ScopeServer && o.Scope == ScopeOrganization:
-			return "An organization's connection reads this Wazuh manager: a connection of the server would show its agents a second time. Read the manager through the organizations' connections only.", nil
+			return refusalOrgOnManager, nil
 		case c.Scope == ScopeOrganization && o.Scope == ScopeServer:
-			return "A connection of the server reads this Wazuh manager: an organization's connection would show its agents a second time. Ask a server administrator to remove the server's connection.", nil
+			return refusalServerOnManager, nil
 		case c.Scope == ScopeOrganization && o.Scope == ScopeOrganization && c.AgentGroup == o.AgentGroup:
-			return "Another connection reads the agent group " + c.AgentGroup + " on this Wazuh manager: give this connection its organization's own group.", nil
+			return fmt.Sprintf(refusalGroupTaken, c.AgentGroup), nil
 		}
 	}
 	return "", nil
@@ -159,4 +160,33 @@ func leftGroup(c *Connection) string {
 		return ""
 	}
 	return ` AND missed = 0`
+}
+
+// The one-manager refusals, as the sync and the alert import store them;
+// the routes answer them in the console's language (SharedRefusalKey).
+const (
+	refusalWholeManager    = "This Wazuh manager serves only one organization through another connection: no other connection may read it."
+	refusalOrgOnManager    = "An organization's connection reads this Wazuh manager: a connection of the server would show its agents a second time. Read the manager through the organizations' connections only."
+	refusalServerOnManager = "A connection of the server reads this Wazuh manager: an organization's connection would show its agents a second time. Ask a server administrator to remove the server's connection."
+	refusalGroupTaken      = "Another connection reads the agent group %s on this Wazuh manager: give this connection its organization's own group."
+)
+
+// SharedRefusalKey names the api_errors string of a one-manager refusal
+// stored as text, with the group it names; ok is false for any other text.
+func SharedRefusalKey(text string) (key, group string, ok bool) {
+	switch text {
+	case refusalWholeManager:
+		return "wazuh_shared_whole_manager", "", true
+	case refusalOrgOnManager:
+		return "wazuh_shared_org_on_manager", "", true
+	case refusalServerOnManager:
+		return "wazuh_shared_server_on_manager", "", true
+	}
+	head, tail, _ := strings.Cut(refusalGroupTaken, "%s")
+	if group, found := strings.CutPrefix(text, head); found {
+		if group, found = strings.CutSuffix(group, tail); found && wazuhName.MatchString(group) {
+			return "wazuh_shared_group_taken", group, true
+		}
+	}
+	return "", "", false
 }

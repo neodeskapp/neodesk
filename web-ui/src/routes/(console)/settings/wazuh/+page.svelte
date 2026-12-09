@@ -20,7 +20,8 @@
 	let connections = $state.raw<ConnectionListEntry[]>();
 	let error = $state('');
 	let reload = $state(0);
-	const allowed = $derived(can('server.config'));
+	// server.config, or wazuh.manage for the connections of the account's organizations
+	const allowed = $derived(can('server.config') || can('wazuh.manage'));
 	const params = $derived(page.url.searchParams);
 	const wanted = $derived(params.get('connection'));
 	const view = $derived(

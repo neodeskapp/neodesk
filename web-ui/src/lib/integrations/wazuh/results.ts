@@ -77,6 +77,26 @@ export const indexPurpose: Record<string, string> = {
 	'wazuh-states-inventory-*': 'wazuh.index_inventory'
 };
 
+/**
+ * The console's words for the note the server says next to a permission of
+ * the API role (v4.go): what Wazuh can't narrow to a group, by action, and
+ * on the default group's agents, by action and resource. '' for a note the
+ * console doesn't know, which then shows in the server's English.
+ */
+export function roleNoteKey(permission: { action: string; resource: string }): string {
+	switch (permission.action) {
+		case 'manager:restart':
+			return 'wazuh.role_note_restart';
+		case 'agent:create':
+			return 'wazuh.role_note_create_agent';
+		case 'group:create':
+			return 'wazuh.role_note_create_group';
+		case 'agent:modify_group':
+			return permission.resource === 'agent:group:default' ? 'wazuh.role_note_default_group' : '';
+	}
+	return '';
+}
+
 const setupLabels = {
 	'admin sign-in': 'wazuh.setup_admin_login',
 	version: 'wazuh.version',

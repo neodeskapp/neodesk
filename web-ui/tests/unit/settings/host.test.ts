@@ -73,6 +73,14 @@ describe('settings tabs in the URL', () => {
 		expect(tabAllowed('device-fields', { can: only('device.fields_edit'), admin: true })).toBe(true);
 		expect(tabAllowed('device-fields', { can: only('device.fields_edit', 'server.config') })).toBe(true);
 		expect(tabAllowed('device-fields', { can: only('device.fields_edit') })).toBe(false);
+		// An organization's admin with wazuh.manage: Integrations only (its Wazuh section),
+		// and the search finds the Wazuh section and nothing else of that tab
+		const wazuh = only('wazuh.manage');
+		for (const tab of TABS) expect(tabAllowed(tab, { can: wazuh })).toBe(tab === 'integrations');
+		const integrations = visibleRows(wazuh)
+			.filter((r) => r[0] === 'integrations')
+			.map((r) => r[1]);
+		expect(integrations).toEqual(['wazuh-section']);
 		expect(tabAllowed('device-fields', { can: only('server.config'), admin: true })).toBe(false);
 		expect(anyTabAllowed({ can: only(), admin: true })).toBe(true);
 	});

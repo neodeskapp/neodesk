@@ -74,7 +74,7 @@ export function visibleRows(
 		(r) =>
 			isPlace(r[0]) &&
 			(canHidePoweredBy || !BADGE_ROWS.has(r[1])) &&
-			(r[5] === '' || (r[5] === 'super_admin' ? superAdmin : can(r[5])))
+			(r[5] === '' || (r[5] === 'super_admin' ? superAdmin : r[5].split('|').some((p) => can(p))))
 	);
 }
 
