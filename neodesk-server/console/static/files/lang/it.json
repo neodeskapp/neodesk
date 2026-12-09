@@ -3490,7 +3490,8 @@
     "token_deleted": "{hint}, eliminato nel frattempo",
     "can_device_security_view": "Può vedere i dati di sicurezza dei dispositivi",
     "can_device_respond": "Può terminare le sessioni, bloccare i dispositivi e inviare loro messaggi",
-    "can_device_isolate": "Può isolare i dispositivi dalla rete"
+    "can_device_isolate": "Può isolare i dispositivi dalla rete",
+    "can_wazuh_manage": "Può gestire le connessioni Wazuh delle sue organizzazioni"
   },
   "folders": {
     "title": "Cartelle",
@@ -7717,7 +7718,9 @@
     "perm_device_respond": "Terminare sessioni, bloccare dispositivi e inviare messaggi",
     "help_device_respond": "Sui dispositivi che l'account può gestire: terminare le sessioni in corso, bloccare e consentire di nuovo le nuove sessioni, bloccare lo schermo e mostrare un messaggio all'utente connesso.",
     "perm_device_isolate": "Isolare i dispositivi dalla rete",
-    "help_device_isolate": "Sui dispositivi che l'account può gestire: isolare il dispositivo dalla rete tranne il server NeoDesk, i suoi relay, il manager Wazuh del dispositivo e la risoluzione dei nomi, e poi rilasciarlo."
+    "help_device_isolate": "Sui dispositivi che l'account può gestire: isolare il dispositivo dalla rete tranne il server NeoDesk, i suoi relay, il manager Wazuh del dispositivo e la risoluzione dei nomi, e poi rilasciarlo.",
+    "perm_wazuh_manage": "Gestire le connessioni Wazuh",
+    "help_wazuh_manage": "Le connessioni Wazuh delle organizzazioni di cui l'account è membro: aggiungerle, modificarle, testarle ed eliminarle, collegare agenti e configurare la distribuzione degli agenti e gli eventi inviati a Wazuh. Non apre altre impostazioni del server. Una connessione dell'intero server richiede comunque il permesso di modificare le impostazioni del server."
   },
   "notifications": {
     "title": "Notifiche",

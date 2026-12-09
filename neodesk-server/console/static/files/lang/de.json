@@ -3490,7 +3490,8 @@
     "token_deleted": "{hint}, inzwischen gelöscht",
     "can_device_security_view": "Kann die Sicherheitsdaten von Geräten sehen",
     "can_device_respond": "Kann Sitzungen beenden, Geräte sperren und Nachrichten an Geräte senden",
-    "can_device_isolate": "Kann Geräte vom Netzwerk isolieren"
+    "can_device_isolate": "Kann Geräte vom Netzwerk isolieren",
+    "can_wazuh_manage": "Kann die Wazuh-Verbindungen seiner Organisationen verwalten"
   },
   "folders": {
     "title": "Ordner",
@@ -7717,7 +7718,9 @@
     "perm_device_respond": "Sitzungen beenden, Geräte sperren und Nachrichten senden",
     "help_device_respond": "Auf den Geräten, die das Konto verwalten darf: laufende Sitzungen beenden, neue Sitzungen sperren und wieder zulassen, den Bildschirm sperren und dem angemeldeten Benutzer eine Nachricht anzeigen.",
     "perm_device_isolate": "Geräte vom Netzwerk isolieren",
-    "help_device_isolate": "Auf den Geräten, die das Konto verwalten darf: das Gerät vom Netzwerk trennen, außer vom NeoDesk-Server, seinen Relays, dem Wazuh-Manager des Geräts und der Namensauflösung, und es wieder freigeben."
+    "help_device_isolate": "Auf den Geräten, die das Konto verwalten darf: das Gerät vom Netzwerk trennen, außer vom NeoDesk-Server, seinen Relays, dem Wazuh-Manager des Geräts und der Namensauflösung, und es wieder freigeben.",
+    "perm_wazuh_manage": "Wazuh-Verbindungen verwalten",
+    "help_wazuh_manage": "Die Wazuh-Verbindungen der Organisationen, in denen das Konto Mitglied ist: hinzufügen, ändern, testen und löschen, Agenten verknüpfen und die Verteilung der Agenten und die an Wazuh gesendeten Ereignisse einrichten. Öffnet keine andere Servereinstellung. Eine Verbindung des ganzen Servers braucht weiterhin die Berechtigung, Servereinstellungen zu ändern."
   },
   "notifications": {
     "title": "Benachrichtigungen",

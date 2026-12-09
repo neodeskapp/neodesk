@@ -287,6 +287,8 @@ var LaterUIPermissions = []string{
 	// The device panel's response actions: end sessions, block, lock,
 	// message; and isolate and release
 	"device.respond", "device.isolate",
+	// The Wazuh connections an account reaches, without server.config
+	"wazuh.manage",
 	// The NeoDesk agent's Files view in the device panel
 	"agent.files",
 	// The terminal and files of a server without a desktop, and its

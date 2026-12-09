@@ -3496,7 +3496,8 @@
     "token_deleted": "{hint}, slettet siden",
     "can_device_security_view": "Kan se enheders sikkerhedsdata",
     "can_device_respond": "Kan afslutte sessioner, låse enheder og sende beskeder til dem",
-    "can_device_isolate": "Kan isolere enheder fra netværket"
+    "can_device_isolate": "Kan isolere enheder fra netværket",
+    "can_wazuh_manage": "Kan administrere Wazuh-forbindelserne i sine organisationer"
   },
   "folders": {
     "title": "Mapper",
@@ -7723,7 +7724,9 @@
     "perm_device_respond": "Afslutte sessioner, låse enheder og sende beskeder",
     "help_device_respond": "På de enheder, kontoen må administrere: afslutte igangværende sessioner, blokere og tillade nye sessioner, låse skærmen og vise den indloggede bruger en besked.",
     "perm_device_isolate": "Isolere enheder fra netværket",
-    "help_device_isolate": "På de enheder, kontoen må administrere: afskære enheden fra netværket undtagen NeoDesk-serveren, dens relæer, enhedens Wazuh-manager og navneopslag, og frigive den igen."
+    "help_device_isolate": "På de enheder, kontoen må administrere: afskære enheden fra netværket undtagen NeoDesk-serveren, dens relæer, enhedens Wazuh-manager og navneopslag, og frigive den igen.",
+    "perm_wazuh_manage": "Administrere Wazuh-forbindelser",
+    "help_wazuh_manage": "Wazuh-forbindelserne i de organisationer, kontoen er medlem af: tilføje, ændre, teste og slette dem, sammenkæde agenter og konfigurere udrulningen af agenter og de hændelser, der sendes til Wazuh. Åbner ingen andre serverindstillinger. En forbindelse for hele serveren kræver stadig tilladelsen til at ændre serverindstillinger."
   },
   "notifications": {
     "title": "Meddelelser",

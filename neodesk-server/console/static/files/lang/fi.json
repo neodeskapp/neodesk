@@ -3496,7 +3496,8 @@
     "token_deleted": "{hint}, sittemmin poistettu",
     "can_device_security_view": "Voi nähdä laitteiden tietoturvatiedot",
     "can_device_respond": "Voi lopettaa istuntoja, lukita laitteita ja lähettää niihin viestejä",
-    "can_device_isolate": "Voi eristää laitteita verkosta"
+    "can_device_isolate": "Voi eristää laitteita verkosta",
+    "can_wazuh_manage": "Voi hallita organisaatioidensa Wazuh-yhteyksiä"
   },
   "folders": {
     "title": "Kansiot",
@@ -7723,7 +7724,9 @@
     "perm_device_respond": "Lopettaa istuntoja, lukita laitteita ja lähettää viestejä",
     "help_device_respond": "Laitteissa, joita tili saa hallita: lopettaa käynnissä olevat istunnot, estää ja sallia uudet istunnot, lukita näytön ja näyttää kirjautuneelle käyttäjälle viestin.",
     "perm_device_isolate": "Eristää laitteita verkosta",
-    "help_device_isolate": "Laitteissa, joita tili saa hallita: katkaista laitteen verkkoyhteydet NeoDesk-palvelinta, sen välityspalvelimia, laitteen Wazuh-hallintapalvelinta ja nimipalvelua lukuun ottamatta, ja vapauttaa laite uudelleen."
+    "help_device_isolate": "Laitteissa, joita tili saa hallita: katkaista laitteen verkkoyhteydet NeoDesk-palvelinta, sen välityspalvelimia, laitteen Wazuh-hallintapalvelinta ja nimipalvelua lukuun ottamatta, ja vapauttaa laite uudelleen.",
+    "perm_wazuh_manage": "Hallitse Wazuh-yhteyksiä",
+    "help_wazuh_manage": "Niiden organisaatioiden Wazuh-yhteydet, joiden jäsen tili on: lisää, muuta, testaa ja poista niitä, yhdistä agentteja ja määritä agenttien käyttöönotto ja Wazuhiin lähetettävät tapahtumat. Ei avaa muita palvelinasetuksia. Koko palvelimen yhteys tarvitsee edelleen oikeuden muuttaa palvelinasetuksia."
   },
   "notifications": {
     "title": "Ilmoitukset",

@@ -13013,7 +13013,7 @@
    "summary": "List the connections to Wazuh servers, with the passwords masked and what the last test found.",
    "description": "Includes event delivery state and the last loopback result for each connection, and the available organization names and IDs.",
    "route": "GET /api/integrations/wazuh/connections",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh create",
@@ -13023,7 +13023,7 @@
     "neodesk wazuh create -f name=Wazuh -f api_url=https://wazuh.example.com:55000 -f indexer_url=https://wazuh.example.com:9200 -f ca_certs=\"$(cat root-ca.pem)\""
    ],
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) sync (agents, alerts, vulnerabilities, sca, inventory) agent_group (a Wazuh group: the agent sync reads only its agents; for an organization's connection on a shared manager), audit_file (true: devices whose agent NeoDesk installed write the device audit file; off by default), sca_policy (true: the agent job places NeoDesk's policy for the NeoDesk client) and client_min_version (X.Y.Z: the policy's version check; empty for none). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh show",
@@ -13035,7 +13035,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh update",
@@ -13051,7 +13051,7 @@
     "neodesk wazuh update <id> -F min_level=10"
    ],
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30), pack_base_rule_id (the rule id the content pack starts at, 117000; 100000 to 119001), sync (agents, alerts, vulnerabilities, sca, inventory) agent_group (a Wazuh group: the agent sync reads only its agents; for an organization's connection on a shared manager), audit_file (true: devices whose agent NeoDesk installed write the device audit file; off by default), sca_policy (true: the agent job places NeoDesk's policy for the NeoDesk client) and client_min_version (X.Y.Z: the policy's version check; empty for none). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh delete",
@@ -13063,7 +13063,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "destructive": true,
    "flags": [
     {
@@ -13113,7 +13113,7 @@
     }
    ],
    "description": "The answer lists every stage with ok, failed, warning or skipped, and names each missing or partly denied permission (missing_permissions) and each index pattern the indexer user can't read (unreadable_indices). It also says what this Wazuh version can do (capabilities) and why not where it can't. stored is false when the connection changed while the test ran.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh setup",
@@ -13161,7 +13161,7 @@
     "neodesk wazuh setup <id> --api-admin wazuh-wui --api-admin-password-stdin < api-admin.txt"
    ],
    "description": "On the API it creates or repairs the policies, the role and the user, on the indexer the role, the user and its mapping, all named neodesk-<suffix> with a random suffix of the connection's own (see wazuh roles). Each user gets a new random password that only the connection keeps. On the API NeoDesk owns an object by name and id; on the indexer, which has no ids, it treats the objects of its random name as its own. A repeated setup takes policies and roles off its own role and user that it didn't put there. An object of those names the connection didn't make stops the setup before any change (collision). Give the API admin, the indexer admin or both, each with its password; run wazuh test afterwards.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh events-show",
@@ -13174,7 +13174,7 @@
     }
    ],
    "description": "Includes the target settings, readiness and which event types the connection can subscribe to.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh events-update",
@@ -13187,7 +13187,7 @@
     }
    ],
    "description": "Pass the fields to change with -f key=value, -F key=json or --data JSON. Pending deliveries keep their place when the mode changes. One connection can reserve the server's event file. Organization targets receive only events from their organization and exclude audit entries and sign-ins. Writes wazuh_events_changed to the audit log.",
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "flags": [
     {
      "name": "include-file-names",
@@ -13209,7 +13209,7 @@
     }
    ],
    "description": "Lists the newest deliveries, including attempts that are waiting, succeeded, skipped or failed.",
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "flags": [
     {
      "name": "limit",
@@ -13234,7 +13234,7 @@
     }
    ],
    "description": "The delivery record and the event that was queued for it.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh events-test",
@@ -13247,7 +13247,7 @@
     }
    ],
    "description": "Schedules a heartbeat and returns the pending state. Run wazuh events-show to read the result in last_loopback. Writes wazuh_events_tested to the audit log.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh sca-policy",
@@ -13283,7 +13283,7 @@
    "examples": [
     "neodesk wazuh sca-policy wzc_0f6c… --os linux --product neodesk-headless --format deb"
    ],
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh pack",
@@ -13303,7 +13303,7 @@
      "help": "also read the files under the pack's names from Wazuh and say whose they are (neodesk: the pack's header; other: someone else's file; admin: a list)"
     }
    ],
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh pack-install",
@@ -13316,7 +13316,7 @@
     }
    ],
    "description": "The rule and decoder files under the pack's names are NeoDesk's: an update replaces them and edits in them are lost; a file of such a name without the pack's header stops the run. A list is created only where the manager has none, and never changed or removed. A rule file that uses a list the manager doesn't declare is left out and the run ends partial with the <list> lines to add to ossec.conf; install again after adding them. Before anything changes NeoDesk keeps the files it replaces; it uploads, reads the files back, validates, runs a spot check through logtest and only then reloads analysisd. A failure puts the files of before back. Wazuh before 4.13 loads changed rules only when the admin restarts the manager: the run then ends restart_needed with the command, and NeoDesk never restarts a manager. A manager that runs as a cluster is refused (result cluster): install the pack there with contrib/wazuh/install.sh on the master. The command exits with a failure when the run ends failed, refused or cluster, or stops half way. The rule ids start at the connection's pack_base_rule_id (wazuh update <id> -F pack_base_rule_id=101000).",
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "follow": {
     "route": "GET /api/integrations/wazuh/connections/{id}/pack",
     "id": "data.id",
@@ -13340,7 +13340,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "follow": {
     "route": "GET /api/integrations/wazuh/connections/{id}/pack",
     "id": "data.id",
@@ -13366,7 +13366,7 @@
      "help": "the role of this connection: an organization's is narrowed to its agent group"
     }
    ],
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh agents",
@@ -13448,7 +13448,7 @@
     "last_keepalive_at"
    ],
    "description": "The agents as the last sync read them from Wazuh, every 5 minutes. Values Wazuh sent that are not of the expected form are left empty and counted in hidden_count. outdated is true for an agent older than the manager. An agent missed by two complete syncs in a row is gone (gone_at), loses its link, and is removed after 7 days. Only two proofs link without a person: the device's own report and NeoDesk's registration of the agent; everything else, the agent's label included, is a suggestion.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh agent",
@@ -13464,7 +13464,7 @@
      "help": "The agent's ID in Wazuh, like 001 (see wazuh agents)"
     }
    ],
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh link",
@@ -13500,7 +13500,7 @@
    "examples": [
     "neodesk wazuh link <id> 001 --device 123456789"
    ],
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh unlink",
@@ -13517,7 +13517,7 @@
     }
    ],
    "description": "Removes the link and suppresses that pair’s suggestion. The same proof from the device or NeoDesk is refused until the proof changes.",
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "destructive": true,
    "flags": [
     {
@@ -13578,7 +13578,7 @@
     "state"
    ],
    "description": "A suggestion comes from the agent's label neodesk.device_id (label 100: the agent says it is this device, nothing proves it), or from a host name in common (neodesk_name 60: the agent is named <host name>-<device id>; host_name 50; short_name 40: the first part of the name), plus 30 for an address in common. It never links by itself, and never names a device outside the connection's scope. candidate_count above 1 means the agent has several candidates.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh confirm",
@@ -13594,7 +13594,7 @@
    "examples": [
     "neodesk wazuh confirm <id> --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}'"
    ],
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh reject",
@@ -13607,7 +13607,7 @@
     }
    ],
    "description": "Give the pairs with --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}', at most 500. outcomes says rejected or not_found for each. Pass agent_version and suggestion_version from the list with each pair to guard against changes. A stale review answers 409 with all outcomes.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh sync",
@@ -13620,7 +13620,7 @@
     }
    ],
    "description": "The answer counts what the sync did and the HTTP requests it sent (request_count, sign-ins included); notes name a link a proof replaced. complete is false when only part of the list could be read (capped when there are more than 50,000 agents); then no agent counts as missed. A sync that is running answers 409.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh sca-read",
@@ -13633,7 +13633,7 @@
     }
    ],
    "description": "Reads the first five agents at once; the reader takes the rest in the order of their age at its pace, within its share of the connection's request budget. agent_count counts the agents read now, waiting_agent_count those still due; error carries what Wazuh answered in error. While the reader holds the connection's configuration checks the request answers 409, and the reader reads the agents itself. Writes wazuh_sca_read to the audit log.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh coverage",
@@ -13646,7 +13646,7 @@
     }
    ],
    "description": "For the connection and for each organization (org_id empty: agents a connection of the server has not linked yet). oldest_disconnected_at is the oldest last contact of a disconnected agent.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh rollout",
@@ -13659,7 +13659,7 @@
     }
    ],
    "description": "state is off, running or stopped. counts are the devices the rollout selects, by state as its last run saw them: missing, installing, installed, connected, disconnected, outdated, failed, unmanaged and not_in_scope. stop says how many of the last finished installs failed and the commonest reason.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh rollout-set",
@@ -13741,7 +13741,7 @@
     }
    ],
    "description": "A rollout needs the connection's agent sync. Every 15 minutes it queues the agent job for the devices in scope that differ, at most 50 at a time and only for devices that are online; it stops when more than a tenth of the devices' first installs failed, or when the account it runs as can no longer manage devices. Writes wazuh_rollout_changed to the audit log.",
-   "permission": "server.config and org.manage_devices",
+   "permission": "server.config or wazuh.manage, and org.manage_devices",
    "examples": [
     "neodesk wazuh rollout-set wzc_0f6c… --enabled --scope organization --org-id acme"
    ]
@@ -13757,7 +13757,7 @@
     }
    ],
    "description": "Clears the stop; the next run, within a minute, judges its installs afresh and tries the devices that waited after a failure. Writes wazuh_rollout_resumed to the audit log.",
-   "permission": "server.config and org.manage_devices"
+   "permission": "server.config or wazuh.manage, and org.manage_devices"
   },
   {
    "name": "wazuh rollout-dry-run",
@@ -13833,7 +13833,7 @@
     }
    ],
    "description": "queue lists the devices that would get a job; waiting those that differ but wait (offline, backoff, no free slot); queue_count, waiting_count, action_counts, wait_counts and reason_counts count them all. error says why nothing would be queued at all. With flags it judges the rollout as changed, run as you.",
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "rows": "data.queue",
    "columns": [
     "device_id",
@@ -13873,7 +13873,7 @@
      "help": "how many, at most 500 (default 50)"
     }
    ],
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "rows": "data.devices",
    "columns": [
     "device_id",
@@ -13895,7 +13895,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh fields-keep",
@@ -13908,7 +13908,7 @@
     }
    ],
    "description": "The selected fields are taken up together. The agent, vulnerability, configuration assessment and inventory syncs keep their respective fields current.",
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "flags": [
     {
      "name": "keys",
@@ -13955,7 +13955,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "permission": "server.config",
+   "permission": "server.config or wazuh.manage",
    "destructive": true
   },
   {
@@ -13969,7 +13969,7 @@
     }
    ],
    "description": "state is off, no_indexer, no_agents, no_group, no_manager (test the connection), waiting_agents, waiting, ok, behind, rereading (with reread_lag_seconds), raising, stalled (with stalled_since_at) or failing. lag_seconds is the time since the reader last read everything up to now; read_up_to_at is the time of the last alert read; the counts are since the feed began (the switch-on or the last change of address or group). The reader reads only its own manager's alerts; it misses an alert that reaches the indexer later than reach_minutes after its own time.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh alert-import-update",
@@ -13985,7 +13985,7 @@
     "neodesk wazuh alert-import-update <id> -F enabled=true -F backfill_hours=24"
    ],
    "description": "Give the fields to change with -f key=value, -F key=json or --data JSON: enabled (reads alerts from the indexer every 15 seconds; needs the indexer's address, user and password, and on an organization's connection the agent sync and an agent group), min_level (the lowest level read, 0 to 16, 7 by default), keep_days (how long imported alerts are kept, 1 to 365, 30 by default), backfill_hours (how far back a switch-on reads, 0 to 24) and reach_minutes (how far back the sweeps reread, 1 to 1440, 60 by default; an alert that reaches the indexer later than that after its own time is missed). Switching on starts from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. An organization's connection imports only its own agents' alerts. Writes wazuh_alert_import_changed to the audit log.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh alert-import-poll",
@@ -13998,7 +13998,7 @@
     }
    ],
    "description": "Answers what the poll did: new rows, alerts that joined a storm's row, alerts read before, alerts found late, alerts about NeoDesk's events, hits skipped (unreadable, another organization's agent, in the future), rows handed to the alert rules and the alerts they raised, the requests it sent, and whether it caught up, stopped at its share of the request budget, waited for the rules or can't follow the feed.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "wazuh alerts",
@@ -14088,7 +14088,7 @@
     "alert_count"
    ],
    "description": "One row holds a storm: the alerts of one Wazuh rule on one agent and device that came at most a minute apart, for at most ten minutes (alert_count, first_at, last_at); backfilled and live alerts never share a row. device_id is the device the agent was linked to when the alert was read; it follows the device's id, and a deleted device's alerts go. about_neodesk marks alerts about events NeoDesk sent to Wazuh; own_event those this installation sent, which never raise a NeoDesk alert. A connection of an organization hides the alerts of a device that left the organization.",
-   "permission": "server.config"
+   "permission": "server.config or wazuh.manage"
   },
   {
    "name": "devices wazuh-alerts",

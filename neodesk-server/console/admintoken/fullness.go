@@ -19,6 +19,7 @@ var PermissionsAfter360 = []string{
 	"audit.verify",
 	"device.security_view",
 	"device.respond", "device.isolate",
+	"wazuh.manage",
 }
 
 // AccountHolds returns what an account holds now: holds reports whether

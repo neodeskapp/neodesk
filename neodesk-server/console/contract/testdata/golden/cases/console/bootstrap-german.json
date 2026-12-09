@@ -679,7 +679,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=e10a18a322738a15"
+      "stringsUrl": "/api/console/strings/de?v=3ce2d2ce797cc6a8"
      },
      "nav": [
       {
@@ -1610,7 +1610,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=e10a18a322738a15"
+      "stringsUrl": "/api/console/strings/de?v=3ce2d2ce797cc6a8"
      },
      "nav": [
       {
@@ -2502,7 +2502,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=e10a18a322738a15"
+      "stringsUrl": "/api/console/strings/de?v=3ce2d2ce797cc6a8"
      },
      "nav": [
       {
@@ -3778,7 +3778,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=e10a18a322738a15"
+      "stringsUrl": "/api/console/strings/de?v=3ce2d2ce797cc6a8"
      },
      "nav": [
       {
@@ -4586,6 +4586,7 @@
       "device.security_view",
       "device.respond",
       "device.isolate",
+      "wazuh.manage",
       "agent.files",
       "device.shell"
      ],

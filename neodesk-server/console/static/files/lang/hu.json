@@ -3496,7 +3496,8 @@
     "token_deleted": "{hint}, azóta törölve",
     "can_device_security_view": "Láthatja az eszközök biztonsági adatait",
     "can_device_respond": "Munkameneteket zárhat le, eszközöket zárolhat és üzenetet küldhet rájuk",
-    "can_device_isolate": "Eszközöket választhat le a hálózatról"
+    "can_device_isolate": "Eszközöket választhat le a hálózatról",
+    "can_wazuh_manage": "Kezelheti a szervezetei Wazuh-kapcsolatait"
   },
   "folders": {
     "title": "Mappák",
@@ -7723,7 +7724,9 @@
     "perm_device_respond": "Munkamenetek lezárása, eszközök zárolása és üzenetküldés",
     "help_device_respond": "Azokon az eszközökön, amelyeket a fiók kezelhet: a futó munkamenetek lezárása, új munkamenetek tiltása és újbóli engedélyezése, a képernyő zárolása és üzenet megjelenítése a bejelentkezett felhasználónak.",
     "perm_device_isolate": "Eszközök leválasztása a hálózatról",
-    "help_device_isolate": "Azokon az eszközökön, amelyeket a fiók kezelhet: az eszköz leválasztása a hálózatról a NeoDesk-kiszolgáló, annak továbbítói, az eszköz Wazuh-kezelője és a névfeloldás kivételével, majd a feloldása."
+    "help_device_isolate": "Azokon az eszközökön, amelyeket a fiók kezelhet: az eszköz leválasztása a hálózatról a NeoDesk-kiszolgáló, annak továbbítói, az eszköz Wazuh-kezelője és a névfeloldás kivételével, majd a feloldása.",
+    "perm_wazuh_manage": "Wazuh-kapcsolatok kezelése",
+    "help_wazuh_manage": "Azoknak a szervezeteknek a Wazuh-kapcsolatai, amelyeknek a fiók tagja: hozzáadásuk, módosításuk, tesztelésük és törlésük, ügynökök összekapcsolása, valamint az ügynökök telepítési tervének és a Wazuhnak küldött eseményeknek a beállítása. Más szerverbeállítást nem nyit meg. Az egész szerver kapcsolatához továbbra is a szerverbeállítások módosítására vonatkozó jogosultság kell."
   },
   "notifications": {
     "title": "Értesítések",

@@ -203,7 +203,8 @@
        "audit.verify",
        "device.security_view",
        "device.respond",
-       "device.isolate"
+       "device.isolate",
+       "wazuh.manage"
       ],
       "requires": {
        "agent.files": [
@@ -487,7 +488,8 @@
          "user.impersonate",
          "user.personal_data",
          "user.security",
-         "user.view"
+         "user.view",
+         "wazuh.manage"
         ]
        },
        {
@@ -565,7 +567,8 @@
          "user.impersonate",
          "user.personal_data",
          "user.security",
-         "user.view"
+         "user.view",
+         "wazuh.manage"
         ]
        },
        {

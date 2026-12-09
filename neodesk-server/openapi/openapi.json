@@ -22742,7 +22742,7 @@
       }
      }
     },
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh list"
    },
    "post": {
@@ -22831,7 +22831,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh create"
    }
   },
@@ -22953,7 +22953,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh delete"
    },
    "get": {
@@ -23061,7 +23061,7 @@
       }
      }
     },
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh show"
    },
    "patch": {
@@ -23181,7 +23181,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh update"
    }
   },
@@ -23380,7 +23380,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh agents"
    }
   },
@@ -23481,7 +23481,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh agent"
    }
   },
@@ -23600,7 +23600,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh unlink"
    },
    "put": {
@@ -23743,7 +23743,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh link"
    }
   },
@@ -23835,7 +23835,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh coverage"
    }
   },
@@ -23937,7 +23937,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh rollout"
    },
    "patch": {
@@ -24057,7 +24057,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config and org.manage_devices",
+    "x-permission": "server.config or wazuh.manage, and org.manage_devices",
     "x-command": "neodesk wazuh rollout-set"
    }
   },
@@ -24169,7 +24169,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config and org.manage_devices",
+    "x-permission": "server.config or wazuh.manage, and org.manage_devices",
     "x-command": "neodesk wazuh rollout-resume"
    }
   },
@@ -24281,7 +24281,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh rollout-dry-run"
    }
   },
@@ -24422,7 +24422,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh rollout-devices"
    }
   },
@@ -24566,7 +24566,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh suggestions"
    }
   },
@@ -24708,7 +24708,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh confirm"
    }
   },
@@ -24850,7 +24850,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh reject"
    }
   },
@@ -24962,7 +24962,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh sync"
    }
   },
@@ -25074,7 +25074,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh sca-read"
    }
   },
@@ -25166,7 +25166,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh alert-import"
    },
    "patch": {
@@ -25276,7 +25276,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh alert-import-update",
     "requestBody": {
      "description": "The fields to change. Omitted fields keep their saved values.",
@@ -25398,7 +25398,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh alert-import-poll"
    }
   },
@@ -25580,7 +25580,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh alerts"
    }
   },
@@ -25672,7 +25672,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh fields-release"
    },
    "get": {
@@ -25762,7 +25762,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh fields"
    },
    "post": {
@@ -25908,7 +25908,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh fields-keep",
     "requestBody": {
      "required": false,
@@ -26083,7 +26083,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh sca-policy"
    }
   },
@@ -26194,7 +26194,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh pack"
    }
   },
@@ -26306,7 +26306,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh pack-install",
     "requestBody": {
      "required": false,
@@ -26431,7 +26431,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh pack-uninstall",
     "requestBody": {
      "required": false,
@@ -26566,7 +26566,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh setup"
    }
   },
@@ -26658,7 +26658,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh test"
    }
   },
@@ -26749,7 +26749,7 @@
       "consoleSession": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh events-show"
    },
    "patch": {
@@ -26859,7 +26859,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh events-update",
     "requestBody": {
      "description": "The fields to change. Omitted fields keep their saved values.",
@@ -26983,7 +26983,7 @@
       "consoleSession": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh events-deliveries"
    }
   },
@@ -27095,7 +27095,7 @@
       "consoleSession": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh events-delivery"
    }
   },
@@ -27207,7 +27207,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh events-test"
    }
   },
@@ -27820,7 +27820,7 @@
       }
      }
     },
-    "x-permission": "server.config",
+    "x-permission": "server.config or wazuh.manage",
     "x-command": "neodesk wazuh roles"
    }
   },

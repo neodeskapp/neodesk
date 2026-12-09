@@ -3490,7 +3490,8 @@
     "token_deleted": "{hint}, inmiddels verwijderd",
     "can_device_security_view": "Kan de beveiligingsgegevens van apparaten zien",
     "can_device_respond": "Kan sessies beëindigen, apparaten vergrendelen en berichten naar apparaten sturen",
-    "can_device_isolate": "Kan apparaten van het netwerk isoleren"
+    "can_device_isolate": "Kan apparaten van het netwerk isoleren",
+    "can_wazuh_manage": "Kan de Wazuh-verbindingen van zijn organisaties beheren"
   },
   "folders": {
     "title": "Mappen",
@@ -7717,7 +7718,9 @@
     "perm_device_respond": "Sessies beëindigen, apparaten vergrendelen en berichten sturen",
     "help_device_respond": "Op de apparaten die het account mag beheren: lopende sessies beëindigen, nieuwe sessies blokkeren en weer toestaan, het scherm vergrendelen en de aangemelde gebruiker een bericht tonen.",
     "perm_device_isolate": "Apparaten van het netwerk isoleren",
-    "help_device_isolate": "Op de apparaten die het account mag beheren: het apparaat van het netwerk afsluiten behalve de NeoDesk-server, zijn relays, de Wazuh-manager van het apparaat en naamomzetting, en het weer vrijgeven."
+    "help_device_isolate": "Op de apparaten die het account mag beheren: het apparaat van het netwerk afsluiten behalve de NeoDesk-server, zijn relays, de Wazuh-manager van het apparaat en naamomzetting, en het weer vrijgeven.",
+    "perm_wazuh_manage": "Wazuh-verbindingen beheren",
+    "help_wazuh_manage": "De Wazuh-verbindingen van de organisaties waarvan het account lid is: toevoegen, wijzigen, testen en verwijderen, agents koppelen en de uitrol van agents en de gebeurtenissen die naar Wazuh gaan instellen. Opent geen andere serverinstelling. Een verbinding van de hele server vraagt nog steeds de machtiging om serverinstellingen te wijzigen."
   },
   "notifications": {
     "title": "Meldingen",

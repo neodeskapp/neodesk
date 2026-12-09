@@ -101,6 +101,13 @@ func (h *handlers) reach(w http.ResponseWriter, r *http.Request) (*Reach, bool) 
 	return x, true
 }
 
+// holds reports whether the account has the permission; the connections'
+// permission (server.config) is also met by wazuh.manage, for an
+// organization's connections (Allow).
+func (x *Reach) holds(permission string) bool {
+	return x.has(permission) || (permission == Permission && x.has(ManagePermission))
+}
+
 // ServerWide reports whether the account acts on the whole server.
 func (x *Reach) ServerWide() bool { return x != nil && x.user != nil && x.all }
 
@@ -118,11 +125,14 @@ func (x *Reach) reaches(org string) bool {
 
 // Allow is the one check of every Wazuh route.
 func (x *Reach) Allow(ctx context.Context, req Request) (bool, error) {
-	if x == nil || x.user == nil || req.Permission == "" || !x.has(req.Permission) {
+	if x == nil || x.user == nil || req.Permission == "" || !x.holds(req.Permission) {
 		return false, nil
 	}
+	// The server's own (a connection of the server, the whole server) needs
+	// the permission itself: wazuh.manage stands in for server.config only
+	// within organizations
 	if req.Platform {
-		return x.all, nil
+		return x.all && x.has(req.Permission), nil
 	}
 	if !x.reaches(req.OrgID) {
 		return false, nil
@@ -185,7 +195,7 @@ func (x *Reach) Connection(ctx context.Context, c *core.Connection, permission s
 // organizations is one the account reaches, or it has none and the
 // account is in none.
 func (x *Reach) Device(ctx context.Context, id, permission string) (bool, error) {
-	if x == nil || x.user == nil || x.d.Wazuh == nil || !x.has(permission) {
+	if x == nil || x.user == nil || x.d.Wazuh == nil || !x.holds(permission) {
 		return false, nil
 	}
 	if x.all {
@@ -218,7 +228,7 @@ func (x *Reach) devices(ctx context.Context, ids []string, permission string) ([
 	if x.ServerWide() {
 		return ids, nil
 	}
-	if x == nil || x.d.Wazuh == nil || x.user == nil || !x.has(permission) {
+	if x == nil || x.d.Wazuh == nil || x.user == nil || !x.holds(permission) {
 		return []string{}, nil
 	}
 	orgs, err := x.d.Wazuh.OrgsOfDevices(ctx)

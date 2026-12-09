@@ -43,7 +43,7 @@ import (
 
 func registerAlerts(d *kit.Deps, h *handlers) {
 	r := d.Router
-	perm := d.RequirePermission(Permission)
+	perm := d.RequireAnyPermission(Permission, ManagePermission)
 	const base = "/api/integrations/wazuh/connections/{id}/alert-import"
 	r.Get(base, h.alertImport, d.RequireAuth, perm)
 	r.Patch(base, h.updateAlertImport, d.RequireAuth, perm)

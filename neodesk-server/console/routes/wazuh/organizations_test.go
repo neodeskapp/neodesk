@@ -161,12 +161,28 @@ type orgWorld struct {
 }
 
 // orgPermissions are the permissions the organizations' admins get.
-var orgPermissions = map[string]bool{auth.PermServerConfig: true, auth.PermDeviceSecurityView: true, auth.PermOrgManageDevices: true,
+// They manage their connections with wazuh.manage and hold no
+// server.config, which would open every server setting.
+var orgPermissions = map[string]bool{auth.PermWazuhManage: true, auth.PermDeviceSecurityView: true, auth.PermOrgManageDevices: true,
 	// the active response's run (W102: its device routes follow the device
 	// scope, what goes through a connection follows the connection)
 	auth.PermDeviceIsolate: true}
 
 func newOrgWorld(t *testing.T, shared bool) *orgWorld {
+	t.Helper()
+	return newOrgWorldWith(t, shared, orgPermissions)
+}
+
+// newOrgWorldWith is newOrgWorld with other permissions for the
+// organizations' admins.
+func newOrgWorldWith(t *testing.T, shared bool, perms map[string]bool) *orgWorld {
+	t.Helper()
+	return newOrgWorldRoles(t, shared, routetest.Overrides{"operator": perms, "viewer": perms})
+}
+
+// newOrgWorldRoles is newOrgWorld with these roles' permissions; the
+// organizations' admins are operator (Acme) and viewer (Globex).
+func newOrgWorldRoles(t *testing.T, shared bool, roles routetest.Overrides) *orgWorld {
 	t.Helper()
 	api := routetest.NewAPI()
 	hosts := map[string]string{acmeDevice: "acme-pc", globexDevice: "globex-pc", looseDevice: "loose-pc"}
@@ -186,7 +202,6 @@ func newOrgWorld(t *testing.T, shared bool) *orgWorld {
 		return routetest.Reply{Status: 404, Body: `{"error":"not found"}`}
 	}
 	db := storetest.Prepare(t, storetest.SQLite(t), storetest.GoServerFirst)
-	roles := routetest.Overrides{"operator": orgPermissions, "viewer": orgPermissions}
 	w := routetest.New(t, routetest.Options{DB: db, API: api, Roles: roles})
 	w.Server.Deps().Integrations.UseGuard(&integrations.Guard{AllowLoopback: true})
 	exec := func(q string, args ...any) {
@@ -631,6 +646,14 @@ func (o *orgWorld) checkLists(t *testing.T) {
 	}
 	if states[acmeDevice] != "missing" || states[globexDevice] != nil {
 		t.Errorf("Acme's admin's devices list shows rollout states %v", states)
+	}
+
+	// wazuh.manage opens the Wazuh connections only: no server setting, no
+	// alert rule, no alert history
+	for _, path := range []string{"/api/panel/role-permissions", "/api/integrations/targets", "/api/automation/alerts", "/api/automation/rules"} {
+		if res := o.adminA.Do("GET", path, ""); res.Status != http.StatusForbidden {
+			t.Errorf("Acme's admin with wazuh.manage reads %s: %d", path, res.Status)
+		}
 	}
 
 	if res := o.adminA.Do("GET", "/api/integrations/wazuh/roles", ""); res.Status != http.StatusOK {
@@ -1258,6 +1281,42 @@ func TestWazuhAuditEntriesNameTheirOrganization(t *testing.T) {
 		"wazuh_fields_released", "wazuh_agent_linked", "wazuh_agent_unlinked"} {
 		if !seen[action] {
 			t.Errorf("the proof wrote no %s", action)
+		}
+	}
+}
+
+// wazuh.manage stands in for server.config only within organizations: a
+// server-wide account that holds wazuh.manage and not server.config
+// manages every organization's connections and none of the server's.
+func TestWazuhManageOpensNoConnectionOfTheServer(t *testing.T) {
+	o := newOrgWorldRoles(t, false, routetest.Overrides{"operator": orgPermissions, "viewer": orgPermissions,
+		"server_admin": {auth.PermWazuhManage: true, auth.PermDeviceSecurityView: true, auth.PermServerConfig: false}})
+	x := o.w.As("server_admin")
+	if res := x.Do("GET", base+"/"+o.b, ""); res.Status != http.StatusOK {
+		t.Errorf("an organization's connection: %d %s", res.Status, res.Body)
+	}
+	for _, c := range []struct{ method, path, body string }{
+		{"GET", base + "/" + o.server, ""},
+		{"PATCH", base + "/" + o.server, `{"min_level":9}`},
+		{"POST", base + "/" + o.server + "/sync", `{}`},
+	} {
+		if res := x.Do(c.method, c.path, c.body); res.Status != http.StatusNotFound {
+			t.Errorf("%s %s: %d %s", c.method, c.path, res.Status, res.Body)
+		}
+	}
+	made := `{"name":"x","api_url":"https://wazuh.example:55000","api_user":"u","api_password":"p"}`
+	if res := x.Do("POST", base, made); res.Status < 400 {
+		t.Errorf("makes a connection of the server: %d %s", res.Status, res.Body)
+	}
+	var list struct {
+		Connections []struct {
+			ID string `json:"id"`
+		} `json:"connections"`
+	}
+	data(t, x.Do("GET", base, ""), &list)
+	for _, c := range list.Connections {
+		if c.ID == o.server {
+			t.Errorf("the list shows the server's connection")
 		}
 	}
 }
