@@ -139,9 +139,8 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	// routes/activity.routes.js at /api/nd (the device route activity; the read routes step aside there) and at /api/activity
 	activity.Register(d.At("/api/nd"))
 	activity.Register(d.At("/api/activity"))
-	// routes/automation.routes.js at /api/automation and at /api/nd (the device routes commands and commands/:id/result; the panel routes step aside there)
+	// routes/automation.routes.js at /api/automation; its device routes at /api/nd are gone, since commands go out as fleet tasks (#856)
 	automation.Register(d.At("/api/automation"))
-	automation.Register(d.At("/api/nd"))
 	// routes/fileTransfer.routes.js at /api/files and at /api/nd, with the device routes file-transfer
 	filetransfer.Register(d.At("/api/files"))
 	filetransfer.Register(d.At("/api/nd"))

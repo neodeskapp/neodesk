@@ -6,26 +6,8 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsjson"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
-
-// resultText is an agent's result as it is stored: text as it came, null
-// as no result, anything else as its JSON as JavaScript writes it (keys in
-// JavaScript's order, of two equal keys the last).
-func resultText(raw middleware.Value) jsbind.Value {
-	v := jsbind.Of(raw)
-	if v.IsString() || v.IsNull() {
-		return v
-	}
-	if parsed, err := jsjson.Parse(string(raw.Raw())); err == nil {
-		if out, err := parsed.MarshalJSON(); err == nil {
-			return jsbind.String(string(out))
-		}
-	}
-	return jsbind.String(v.JSON())
-}
 
 // turnedOff is enabled === false || enabled === 0 || enabled === '0' ||
 // enabled === 'false'.

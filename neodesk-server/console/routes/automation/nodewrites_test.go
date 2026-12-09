@@ -159,38 +159,6 @@ func nodeAck(t *testing.T, w *replay.World, step replay.Step) {
 		jsbind.String(replay.Users[step.Role].Username), jsbind.Number(jsbind.ParseNumber(parts[len(parts)-2])))
 }
 
-// nodeCommand is what POST commands wrote for a device the old route took:
-// the device as it came, with the audit log entry of a command that was
-// answered 201. The route inserted before it wrote its log line, so a
-// device it could not make text of (a member named toString) failed with
-// 500 after the row was stored; where the driver refused the device,
-// nothing was.
-func nodeCommand(t *testing.T, w *replay.World, step replay.Step) {
-	t.Helper()
-	if step.Status != http.StatusCreated && step.Status != http.StatusInternalServerError {
-		return
-	}
-	body := nodeBody(t, step)
-	device := jsbind.Of(body.Get("device_id"))
-	commandType := jsbind.Of(body.Get("command_type")).Or(jsbind.String("shell"))
-	const insert = `INSERT INTO remote_commands (device_id, command_type, payload, status, created_by)
-                VALUES (?, ?, ?, 'pending', ?)`
-	args, err := jsbind.Args(w.DB.Dialect(), 4, device, commandType, jsbind.String(jsbind.Trim(jsbind.Of(body.Get("payload")).Str())),
-		jsbind.String(replay.Users[step.Role].Username))
-	if err != nil {
-		return
-	}
-	if _, err := w.DB.Exec(context.Background(), insert, args...); err != nil {
-		if step.Status == http.StatusCreated {
-			t.Fatalf("%s: %v", step.Name, err)
-		}
-		return
-	}
-	if step.Status == http.StatusCreated {
-		nodeAudit(t, w, step, "remote_command_sent", commandType.Str()+" to "+device.ToString())
-	}
-}
-
 // nodeRuleDelete is what DELETE rules/{id} wrote for a rule Node found:
 // the rule is gone, with the audit log entry of its id and name.
 func nodeRuleDelete(t *testing.T, w *replay.World, step replay.Step) {
@@ -209,31 +177,4 @@ func nodeRuleDelete(t *testing.T, w *replay.World, step replay.Step) {
 	}
 	nodeExec(t, w, "DELETE FROM alert_rules WHERE id = ?", id)
 	nodeAudit(t, w, step, "alert_rule_deleted", "Rule #"+id.ToString()+": "+name)
-}
-
-// nodeResult is what POST commands/{id}/result wrote for a report Node
-// took, in any state of the command: the status, the result as String()
-// made it (NULL when there is none), the time it began running with
-// "running" and the time it ended with "completed" and "failed".
-func nodeResult(t *testing.T, w *replay.World, step replay.Step) {
-	t.Helper()
-	if step.Status != http.StatusOK {
-		return
-	}
-	body := nodeBody(t, step)
-	result := jsbind.Null
-	if raw := body.Get("result"); raw.Exists() {
-		result = jsbind.String(jsbind.Of(raw).ToString())
-	}
-	status := jsbind.Of(body.Get("status")).Str()
-	set := ""
-	switch status {
-	case "running":
-		set = ", executed_at = " + store.NowSQL(w.DB.Dialect())
-	case "completed", "failed":
-		set = ", completed_at = " + store.NowSQL(w.DB.Dialect())
-	}
-	parts := strings.Split(strings.TrimSuffix(step.Path, "/"), "/")
-	nodeExec(t, w, "UPDATE remote_commands SET status = ?, result = ?"+set+" WHERE id = ?",
-		jsbind.String(status), result, jsbind.Number(jsbind.ParseNumber(parts[len(parts)-2])))
 }

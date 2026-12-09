@@ -144,21 +144,16 @@ func TestSMTPSettings(t *testing.T) {
 
 // The panel routes step aside for the device mount in any letter case, as
 // the mount itself matches in any letter case (BUGS DV8), and so does the
-// inventory group, which the console mounts at /api/nd before this one:
-// below /API/ND only the device route answers, as below /api/nd. At the
-// group's own mount the panel routes answer in any spelling.
+// inventory group, which the console mounts at /api/nd before this one.
+// The group itself is no longer mounted at /api/nd, where its device
+// routes were (#856): nothing answers there. At the group's own mount the
+// panel routes answer in any spelling.
 func TestTheDeviceMountInAnotherSpelling(t *testing.T) {
 	w := replay.NewWorld(t, storetest.Migrated(t), nil)
 
-	for _, path := range []string{"/API/ND/smtp", "/Api/Nd/rules", "/API/ND/Rules/7", "/Api/nd/commands/7", "/api/nd/smtp", "/api/nd/rules", "/api/nd/rules/7", "/api/nd/commands/1"} {
+	for _, path := range []string{"/API/ND/smtp", "/Api/Nd/rules", "/API/ND/Rules/7", "/Api/nd/commands/7", "/api/nd/smtp", "/api/nd/rules", "/api/nd/rules/7", "/api/nd/commands/1", "/api/nd/commands", "/API/ND/Commands"} {
 		if got := w.Do(replay.Request{Role: "admin", Path: path}); got.Status != http.StatusNotFound || got.Body != `{"success":false,"error":"Not Found"}` {
 			t.Errorf("GET %s as admin: %d %s, want the console's 404", path, got.Status, got.Body)
-		}
-	}
-	// The device route after the panel routes
-	for _, path := range []string{"/api/nd/commands", "/API/ND/Commands"} {
-		if got := w.Do(replay.Request{Role: "admin", Path: path}); got.Status != http.StatusUnauthorized || got.Body != `{"error":"Bearer access token required"}` {
-			t.Errorf("GET %s as admin: %d %s, want the device route's 401", path, got.Status, got.Body)
 		}
 	}
 	if got := w.Do(replay.Request{Role: "admin", Path: "/API/Automation/Rules/7"}); got.Status != http.StatusNotFound || got.Body != `{"error":"Rule not found"}` {

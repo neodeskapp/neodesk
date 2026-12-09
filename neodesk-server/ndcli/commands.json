@@ -802,7 +802,7 @@
   },
   {
    "name": "automation command",
-   "summary": "Show one queued device command and its result.",
+   "summary": "Show one command sent to a device, with its state and output.",
    "route": "GET /api/automation/commands/{id}",
    "args": [
     {
@@ -810,11 +810,11 @@
      "help": "The ID"
     }
    ],
-   "permission": "device.connect and server.config"
+   "permission": "device.connect and org.manage_devices and server.config"
   },
   {
    "name": "automation command-create",
-   "summary": "Queue a command for a device's agent.",
+   "summary": "Send a command to a device as a fleet task: a script in its shell (PowerShell on Windows, sh elsewhere) or a restart.",
    "route": "POST /api/automation/commands",
    "flags": [
     {
@@ -829,25 +829,25 @@
      "name": "type",
      "in": "body",
      "type": "string",
-     "help": "the kind of command",
+     "help": "shell or reboot",
      "required": true,
      "field": "command_type"
     },
     {
      "name": "payload",
      "in": "body",
-     "type": "json",
-     "help": "its data"
+     "type": "string",
+     "help": "the script of a shell command"
     }
    ],
-   "permission": "device.connect and server.config",
+   "permission": "device.connect and org.manage_devices and server.config",
    "exec": true
   },
   {
    "name": "automation commands",
-   "summary": "List commands queued for devices.",
+   "summary": "List the commands sent to devices, with their state.",
    "route": "GET /api/automation/commands",
-   "permission": "device.connect and server.config"
+   "permission": "device.connect and org.manage_devices and server.config"
   },
   {
    "name": "automation rule",
@@ -14538,14 +14538,6 @@
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
-   "route": "GET /api/nd/commands",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "GET /api/nd/commands/{id}",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
    "route": "GET /api/nd/device-policy",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
@@ -14974,10 +14966,6 @@
    "reason": "Signing in and out, second factors, passwords and sessions happen in the browser; API tokens cannot use them."
   },
   {
-   "route": "POST /api/automation/commands/{id}/result",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
    "route": "POST /api/chat/device/files",
    "reason": "Called by the chat window of NeoDesk Desktop and NeoDesk Companion with its device token, not by people."
   },
@@ -15203,14 +15191,6 @@
   },
   {
    "route": "POST /api/nd/chat/send",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "POST /api/nd/commands",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "POST /api/nd/commands/{id}/result",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {

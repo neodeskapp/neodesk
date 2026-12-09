@@ -20,9 +20,6 @@ func TestIDsBeyondTheColumnAreNotFound(t *testing.T) {
 		if !db.IsPostgres() {
 			w.Exec("INSERT INTO alert_rules (id, name, condition_type) VALUES (9007199254740992, 'far', 'custom')", nil)
 		}
-		w.Exec("INSERT INTO access_tokens (token, token_hash, user_id, client_id, expires_at, token_kind) VALUES (?, ?, 5, 'device-a', '2999-01-01 00:00:00', 'device')",
-			[]any{"tok-device-a", "a70dc32ded6e642ec955672a88edb7cc9d6d9e2abb6bf78146a63491adb24155"})
-		device := map[string]string{"Authorization": "Bearer tok-device-a"}
 		before := state(w)
 		for _, id := range []string{"2147483648", "4294967297", "9007199254740992", "9007199254740993", "99999999999999999999", "100000000000000000000000000000001"} {
 			for _, req := range []struct {
@@ -34,11 +31,8 @@ func TestIDsBeyondTheColumnAreNotFound(t *testing.T) {
 				{replay.Request{Method: "DELETE", Path: "/api/automation/rules/" + id}, "Rule not found"},
 				{replay.Request{Method: "POST", Path: "/api/automation/alerts/" + id + "/ack", Body: replay.Text(`{}`)}, "Alert not found"},
 				{replay.Request{Path: "/api/automation/commands/" + id}, "Command not found"},
-				{replay.Request{Method: "POST", Path: "/api/nd/commands/" + id + "/result", Body: replay.Text(`{"status":"completed"}`), Headers: device}, "Command not found"},
 			} {
-				if req.Headers == nil {
-					req.Role = "admin"
-				}
+				req.Role = "admin"
 				got := w.Do(req.Request)
 				if got.Status != 404 || got.Body != `{"error":"`+req.want+`"}` {
 					t.Errorf("%s %s: %d %s, want 404 %s", req.Method, req.Path, got.Status, got.Body, req.want)

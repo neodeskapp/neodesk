@@ -472,14 +472,17 @@ type newCommand struct {
 	CommandType string
 	Payload     string
 	CreatedBy   string
+	// FleetTaskID is the fleet task the command goes to its device as
+	FleetTaskID int64
 }
 
 // createCommand inserts a pending command and returns it as it is stored.
 func createCommand(ctx context.Context, db *store.DB, command newCommand) (*record, error) {
 	var q query
-	q.add(`INSERT INTO remote_commands (device_id, command_type, payload, status, created_by)
-                VALUES (?, ?, ?, 'pending', ?)`,
-		command.DeviceID, jsbind.String(command.CommandType), jsbind.String(command.Payload), jsbind.String(command.CreatedBy))
+	q.add(`INSERT INTO remote_commands (device_id, command_type, payload, status, created_by, fleet_task_id)
+                VALUES (?, ?, ?, 'pending', ?, ?)`,
+		command.DeviceID, jsbind.String(command.CommandType), jsbind.String(command.Payload), jsbind.String(command.CreatedBy),
+		jsbind.Number(float64(command.FleetTaskID)))
 	return insertRow(ctx, db, &q, "remote_commands", "create remote command")
 }
 
@@ -497,11 +500,12 @@ type commandFilter struct {
 
 // listCommands returns the commands, the one created last first, and of
 // commands created in the same second the one with the higher id. A
-// command's result is left out, which an agent can make as large as a
-// request body: has_result says whether it has one that is not empty.
+// command's result is left out, which a device can make as large as the
+// fleet keeps a run's output: has_result says whether it has one that is
+// not empty.
 func listCommands(ctx context.Context, db *store.DB, filter commandFilter) ([]record, error) {
 	var q query
-	q.add(`SELECT id, device_id, command_type, payload, status, created_by, created_at, executed_at, completed_at,
+	q.add(`SELECT id, device_id, command_type, payload, status, created_by, created_at, executed_at, completed_at, fleet_task_id,
 		CASE WHEN result IS NULL OR result = '' THEN 0 ELSE 1 END AS has_result FROM remote_commands WHERE 1=1`)
 	if filter.DeviceID != "" {
 		q.add(" AND device_id = ?", jsbind.String(filter.DeviceID))
@@ -536,34 +540,6 @@ func commandByID(ctx context.Context, db *store.DB, id jsbind.Value) (*record, e
 	var q query
 	q.add("SELECT * FROM remote_commands WHERE id = ?", id)
 	return q.row(ctx, db, "load remote command "+id.ToString())
-}
-
-// pendingCommandsOf is getPendingCommands(deviceId): the device's
-// commands that wait for its agent, the one created first first, and of
-// commands created in the same second the one with the lower id.
-func pendingCommandsOf(ctx context.Context, db *store.DB, device string) ([]record, error) {
-	var q query
-	q.add("SELECT * FROM remote_commands WHERE device_id = ? AND status = 'pending' ORDER BY created_at ASC, id ASC", jsbind.String(device))
-	return q.rows(ctx, db, "list the pending commands of device "+device)
-}
-
-// updateRemoteCommand records an agent's report on a command that is
-// pending or running: the status and the result are always set, the time
-// it began running with "running", and the time it ended with
-// "completed" and "failed" unless it has one. changed is false when the
-// command is pending or running no more.
-func updateRemoteCommand(ctx context.Context, db *store.DB, id jsbind.Value, status string, result jsbind.Value) (changed bool, err error) {
-	var q query
-	q.add("UPDATE remote_commands SET status = ?, result = ?", jsbind.String(status), result)
-	switch status {
-	case "running":
-		q.add(", executed_at = " + store.NowSQL(db.Dialect()))
-	case "completed", "failed":
-		q.add(", completed_at = COALESCE(completed_at, " + store.NowSQL(db.Dialect()) + ")")
-	}
-	q.add(" WHERE id = ? AND status IN ('pending', 'running')", id)
-	n, err := q.changed(ctx, db, "update remote command "+id.ToString())
-	return n > 0, err
 }
 
 // withoutColumn leaves one column out of a row.

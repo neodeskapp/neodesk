@@ -371,7 +371,7 @@ var auditRows = []def{
 	row(559, "relay_node_renamed", Admin, 3, tNone, "Relay node renamed"),
 	row(560, "relay_node_revoked", Admin, 5, tConfig, "Relay node revoked"),
 	row(561, "relay_node_token_created", Admin, 5, tConfig, "Relay node enrollment string created"),
-	row(562, "remote_command_sent", Fleet, 5, tFleet, "Remote command sent"),
+	row(562, "remote_command_sent", Fleet, 5, tFleet, "Remote command sent").historic(),
 	row(563, "remote_connect", Session, 3, tSession, "Remote session started").historic(),
 	row(564, "remote_target_certificate_trusted", Device, 6, tDeviceCredential, "Remote target certificate trusted").serverEvents(),
 	row(565, "remote_target_created", Device, 5, tDeviceAccess, "Remote target created").serverEvents(),
