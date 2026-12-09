@@ -286,7 +286,9 @@ func splitPackage(pkg string, pt *pkgTime, splitOver float64) []shardPart {
 // planShards deals the packages over the shards: the longest part first,
 // each to the shard with the least time so far that has no other part of
 // its package (two test binaries of one package side by side could share
-// a port or a file).
+// a port or a file). When every shard has a part of it, the part goes
+// where the package has the least time: the parts of a package in one
+// shard run in a row, as one test binary.
 func planShards(times map[string]*pkgTime, pkgs []string, shards int, splitOver float64) [][]shardPart {
 	var parts []shardPart
 	for _, pkg := range pkgs {
@@ -308,21 +310,22 @@ func planShards(times map[string]*pkgTime, pkgs []string, shards int, splitOver 
 	})
 	out := make([][]shardPart, shards)
 	loads := make([]float64, shards)
-	has := make([]map[string]bool, shards)
+	// has is each shard's time of each package
+	has := make([]map[string]float64, shards)
 	for s := range has {
-		has[s] = map[string]bool{}
+		has[s] = map[string]float64{}
 	}
 	for _, p := range parts {
-		best, free := 0, false
-		for s := 0; s < shards; s++ {
-			ok := !has[s][p.pkg]
-			if (ok && !free) || (ok == free && loads[s] < loads[best]) {
-				best, free = s, ok
+		best := 0
+		for s := 1; s < shards; s++ {
+			mine, theirs := has[s][p.pkg], has[best][p.pkg]
+			if mine < theirs || (mine == theirs && loads[s] < loads[best]) {
+				best = s
 			}
 		}
 		out[best] = append(out[best], p)
 		loads[best] += p.seconds
-		has[best][p.pkg] = true
+		has[best][p.pkg] += p.seconds
 	}
 	for s := range out {
 		out[s] = joinParts(out[s])

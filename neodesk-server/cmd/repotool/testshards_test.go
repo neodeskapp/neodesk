@@ -230,6 +230,31 @@ func TestPlanKeepsThePartsOfAPackageApart(t *testing.T) {
 	}
 }
 
+func TestPlanSpreadsAPackageWhenEveryShardHasPartOfIt(t *testing.T) {
+	times := map[string]*pkgTime{
+		"./big": timesOf(400, map[string]float64{"TestA": 100, "TestB": 100, "TestC": 100, "TestD": 100}),
+		"./x":   {Seconds: 250},
+	}
+	// x 250 | big 100, then big 100 beside x. Every shard has a part of
+	// big now: the last two go where big has the least time, not where the
+	// load is least, or one shard would run 300 seconds of big in a row
+	shards := planShards(times, []string{"./big", "./x"}, 2, 100)
+	for i, s := range shards {
+		big := 0.0
+		for _, p := range s {
+			if p.pkg == "./big" {
+				big += p.seconds
+			}
+		}
+		if big > 200 {
+			t.Errorf("shard %d runs %.0f seconds of ./big in a row, want at most 200", i+1, big)
+		}
+	}
+	for _, name := range []string{"TestA", "TestB", "TestC", "TestD", "TestNew"} {
+		runsOnce(t, shards, "./big", name)
+	}
+}
+
 func TestPlanCutsALongTestBySubtests(t *testing.T) {
 	pt := timesOf(480, map[string]float64{"TestLong": 400, "TestX": 50, "TestY": 30})
 	pt.Subtests = map[string]map[string]float64{
