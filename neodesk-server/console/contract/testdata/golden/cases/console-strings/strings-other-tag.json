@@ -540,6 +540,8 @@
       "wazuh_pack_server_only": "Mehrere Organisationen können sich diesen Wazuh teilen: Sein Inhaltspaket installiert eine Administratorin oder ein Administrator des ganzen Servers.",
       "wazuh_rollout_group_missing": "Wazuh hat keine Agentengruppe namens {group}.",
       "wazuh_rollout_not_stopped": "Die Verteilung ist nicht angehalten.",
+      "wazuh_rule_connection_required": "Wähle für diese Regel eine Wazuh-Verbindung deiner Organisationen. Nur ein Konto des ganzen Servers kann eine Regel für alle Verbindungen anlegen.",
+      "wazuh_rule_connection_unknown": "Diese Wazuh-Verbindung gibt es nicht, oder sie gehört keiner deiner Organisationen.",
       "wazuh_sca_policy_none": "NeoDesk hat für dieses System und Produkt keine Client-Richtlinie, oder ID-Server und Schlüssel dieser Installation sind nicht bekannt.",
       "wazuh_setup_running": "Für diese Verbindung läuft gerade eine Einrichtung oder Entfernung. Versuche es erneut, wenn sie fertig ist.",
       "wazuh_sync_off": "Der Abgleich der Agenten ist für diese Verbindung aus, oder die Verbindung ist ausgeschaltet.",

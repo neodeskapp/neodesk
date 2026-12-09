@@ -11969,7 +11969,9 @@
     "wazuh_pack_elsewhere": "Gói nội dung trên trình quản lý Wazuh này được cài qua một kết nối khác. Gói thay đổi trình quản lý cho mọi kết nối, nên chỉ kết nối đó cài đặt, cập nhật hoặc gỡ bỏ nó.",
     "wazuh_agents_sync_off": "Việc cài, tiếp quản và nâng cấp agent Wazuh cần đồng bộ agent của kết nối. Hãy bật nó trước.",
     "wazuh_sca_policy_none": "NeoDesk không có chính sách máy khách cho hệ thống và sản phẩm này, hoặc chưa biết máy chủ ID và khóa của bản cài đặt này.",
-    "wazuh_agent_registration_pending": "NeoDesk vẫn đang xóa bản đăng ký trước đó của thiết bị này trong Wazuh. Hãy thử lại sau một phút; nếu vẫn vậy, hãy xóa trong Wazuh agent mang tên thiết bị này."
+    "wazuh_agent_registration_pending": "NeoDesk vẫn đang xóa bản đăng ký trước đó của thiết bị này trong Wazuh. Hãy thử lại sau một phút; nếu vẫn vậy, hãy xóa trong Wazuh agent mang tên thiết bị này.",
+    "wazuh_rule_connection_required": "Hãy chọn một kết nối Wazuh của các tổ chức của bạn cho quy tắc này. Chỉ tài khoản của toàn bộ máy chủ mới có thể tạo quy tắc cho mọi kết nối.",
+    "wazuh_rule_connection_unknown": "Kết nối Wazuh này không tồn tại hoặc không thuộc tổ chức nào của bạn."
   },
   "wazuh": {
     "title": "Wazuh",

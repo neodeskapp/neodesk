@@ -1342,6 +1342,18 @@ func TestARolloutStopsWhenItsAccountLeavesTheOrganization(t *testing.T) {
 	if body := dry(); strings.Contains(body, "account_no_reach") {
 		t.Fatalf("Acme's admin is still Acme's: %s", body)
 	}
+	// A membership that can't be read refuses the run and decides nothing
+	rename := func(from, to string) {
+		if _, err := o.w.DB.Exec(context.Background(), `ALTER TABLE `+from+` RENAME TO `+to); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rename("org_users", "org_users_away")
+	res := o.superAdmin.Do("POST", rollout+"/dry-run", "{}")
+	rename("org_users_away", "org_users")
+	if res.Status == http.StatusOK || strings.Contains(res.Body, "account_no_reach") {
+		t.Errorf("a failed membership read: %d %s", res.Status, res.Body)
+	}
 	if _, err := o.w.DB.Exec(context.Background(), `DELETE FROM org_users WHERE username = 'e2e_operator'`); err != nil {
 		t.Fatal(err)
 	}
@@ -1363,8 +1375,10 @@ func TestAWazuhAlertRuleNamesAConnectionItsAuthorReaches(t *testing.T) {
 		}
 		return `{"name":"R","condition_type":"wazuh_alert","severity":"critical","wazuh":` + part + `}`
 	}
-	for _, conn := range []string{o.b, o.server, ""} {
-		if res := o.adminA.Do("POST", "/api/automation/rules", rule(conn)); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "connection_id") {
+	for conn, text := range map[string]string{o.b: "isn't one of your organizations'", o.server: "isn't one of your organizations'",
+		"": "Choose one of your organizations' Wazuh connections"} {
+		res := o.adminA.Do("POST", "/api/automation/rules", rule(conn))
+		if res.Status != http.StatusBadRequest || !strings.Contains(res.Body, `"code":"invalid_wazuh_connection_id"`) || !strings.Contains(res.Body, text) {
 			t.Errorf("Acme's admin makes a rule on %q: %d %s", conn, res.Status, res.Body)
 		}
 	}
@@ -1373,6 +1387,18 @@ func TestAWazuhAlertRuleNamesAConnectionItsAuthorReaches(t *testing.T) {
 	}
 	if res := o.superAdmin.Do("POST", "/api/automation/rules", rule("")); res.Status >= 300 {
 		t.Errorf("the super admin makes a rule on every connection: %d %s", res.Status, res.Body)
+	}
+	// The alert history: a Wazuh alert's external_id names its connection
+	// and manager, for an account of the whole server only
+	if _, err := o.w.DB.Exec(context.Background(), `INSERT INTO alert_history (rule_id, device_id, severity, message, triggered_at, source, external_id, org_id)
+		VALUES (1, ?, 'critical', 'wazuh', '2026-12-01T00:00:01.000Z', 'wazuh', ?, 'acme')`, acmeDevice, "wazuh|"+o.server+"|005|#5710|1|wazuh.manager|1.1"); err != nil {
+		t.Fatal(err)
+	}
+	if res := o.adminA.Do("GET", "/api/automation/alerts", ""); res.Status != http.StatusOK || strings.Contains(res.Body, o.server) || strings.Contains(res.Body, "external_id") {
+		t.Errorf("Acme's admin reads the alert history: %d %s", res.Status, res.Body)
+	}
+	if res := o.superAdmin.Do("GET", "/api/automation/alerts", ""); !strings.Contains(res.Body, o.server) {
+		t.Errorf("the super admin reads the alert history without its key: %s", res.Body)
 	}
 }
 

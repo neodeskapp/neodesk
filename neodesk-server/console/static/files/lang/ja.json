@@ -11963,7 +11963,9 @@
     "wazuh_pack_elsewhere": "この Wazuh マネージャーのコンテンツパックは別の接続でインストールされています。すべての接続に対してマネージャーを変えるため、インストール、更新、削除はその接続だけが行います。",
     "wazuh_agents_sync_off": "Wazuh エージェントのインストール、管理の引き継ぎ、アップグレードには、接続のエージェント同期が必要です。先に有効にしてください。",
     "wazuh_sca_policy_none": "このシステムと製品に対する NeoDesk のクライアントポリシーはありません。または、このインストールの ID サーバーとキーが不明です。",
-    "wazuh_agent_registration_pending": "NeoDesk は Wazuh にあるこのデバイスの以前の登録をまだ削除しています。1 分後にもう一度試してください。続く場合は、Wazuh でこのデバイスの名前を持つエージェントを削除してください。"
+    "wazuh_agent_registration_pending": "NeoDesk は Wazuh にあるこのデバイスの以前の登録をまだ削除しています。1 分後にもう一度試してください。続く場合は、Wazuh でこのデバイスの名前を持つエージェントを削除してください。",
+    "wazuh_rule_connection_required": "このルールには、所属する組織の Wazuh 接続を 1 つ選んでください。すべての接続を対象にしたルールを作れるのは、サーバー全体のアカウントだけです。",
+    "wazuh_rule_connection_unknown": "この Wazuh 接続は存在しないか、所属するどの組織のものでもありません。"
   },
   "wazuh": {
     "title": "Wazuh",

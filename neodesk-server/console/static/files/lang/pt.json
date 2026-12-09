@@ -11963,7 +11963,9 @@
     "wazuh_pack_elsewhere": "O pacote de conteúdo deste gerenciador do Wazuh foi instalado por outra conexão. Ele altera o gerenciador para todas as conexões, então só aquela conexão o instala, atualiza ou remove.",
     "wazuh_agents_sync_off": "Instalar, assumir e atualizar agentes Wazuh precisa da sincronização de agentes da ligação. Ative-a primeiro.",
     "wazuh_sca_policy_none": "O NeoDesk não tem política de cliente para este sistema e produto, ou o servidor de ID e a chave desta instalação não são conhecidos.",
-    "wazuh_agent_registration_pending": "O NeoDesk ainda está a remover o registo anterior deste dispositivo no Wazuh. Tente de novo dentro de um minuto; se continuar, elimine no Wazuh o agente com o nome deste dispositivo."
+    "wazuh_agent_registration_pending": "O NeoDesk ainda está a remover o registo anterior deste dispositivo no Wazuh. Tente de novo dentro de um minuto; se continuar, elimine no Wazuh o agente com o nome deste dispositivo.",
+    "wazuh_rule_connection_required": "Escolha para esta regra uma das conexões Wazuh das suas organizações. Somente uma conta de todo o servidor pode criar uma regra para todas as conexões.",
+    "wazuh_rule_connection_unknown": "Esta conexão Wazuh não existe ou não pertence a nenhuma das suas organizações."
   },
   "wazuh": {
     "title": "Wazuh",

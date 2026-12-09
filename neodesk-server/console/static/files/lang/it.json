@@ -11963,7 +11963,9 @@
     "wazuh_pack_elsewhere": "Il pacchetto di contenuti su questo manager Wazuh è installato tramite un'altra connessione. Cambia il manager per ogni sua connessione, quindi solo quella connessione lo installa, aggiorna o rimuove.",
     "wazuh_agents_sync_off": "Installare, prendere in carico e aggiornare gli agenti Wazuh richiede la sincronizzazione degli agenti della connessione. Attivala prima.",
     "wazuh_sca_policy_none": "NeoDesk non ha una policy client per questo sistema e prodotto, oppure server ID e chiave di questa installazione non sono noti.",
-    "wazuh_agent_registration_pending": "NeoDesk sta ancora rimuovendo la sua registrazione precedente di questo dispositivo in Wazuh. Riprova tra un minuto; se resta così, elimina in Wazuh l'agente che porta il nome di questo dispositivo."
+    "wazuh_agent_registration_pending": "NeoDesk sta ancora rimuovendo la sua registrazione precedente di questo dispositivo in Wazuh. Riprova tra un minuto; se resta così, elimina in Wazuh l'agente che porta il nome di questo dispositivo.",
+    "wazuh_rule_connection_required": "Scegli per questa regola una delle connessioni Wazuh delle tue organizzazioni. Solo un account dell'intero server può creare una regola per tutte le connessioni.",
+    "wazuh_rule_connection_unknown": "Questa connessione Wazuh non esiste o non appartiene a nessuna delle tue organizzazioni."
   },
   "wazuh": {
     "title": "Wazuh",

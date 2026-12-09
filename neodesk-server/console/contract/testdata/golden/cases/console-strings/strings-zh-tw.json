@@ -537,6 +537,8 @@
       "wazuh_pack_server_only": "多個組織可能共用這個 Wazuh：其內容套件由整個伺服器的管理員安裝。",
       "wazuh_rollout_group_missing": "Wazuh 中沒有名為 {group} 的代理程式群組。",
       "wazuh_rollout_not_stopped": "部署並未停止。",
+      "wazuh_rule_connection_required": "請為此規則選擇你所屬組織的一個 Wazuh 連線。只有整個伺服器的帳戶才能建立適用於所有連線的規則。",
+      "wazuh_rule_connection_unknown": "此 Wazuh 連線不存在，或不屬於你所屬的任何組織。",
       "wazuh_sca_policy_none": "NeoDesk 沒有適用於此系統與產品的用戶端原則，或不知道此安裝的 ID 伺服器與金鑰。",
       "wazuh_setup_running": "此連線正在進行設定或移除。完成後請再試一次。",
       "wazuh_sync_off": "此連線的代理程式同步已關閉，或連線本身已關閉。",

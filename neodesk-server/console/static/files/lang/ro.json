@@ -12034,7 +12034,9 @@
     "wazuh_pack_elsewhere": "Pachetul de conținut de pe acest manager Wazuh este instalat prin altă conexiune. El schimbă managerul pentru fiecare conexiune, deci doar acea conexiune îl instalează, actualizează sau elimină.",
     "wazuh_agents_sync_off": "Instalarea, preluarea și actualizarea agenților Wazuh au nevoie de sincronizarea agenților conexiunii. Activeaz-o mai întâi.",
     "wazuh_sca_policy_none": "NeoDesk nu are o politică de client pentru acest sistem și produs, sau serverul de ID și cheia acestei instalări nu sunt cunoscute.",
-    "wazuh_agent_registration_pending": "NeoDesk încă elimină înregistrarea sa anterioară a acestui dispozitiv în Wazuh. Încearcă din nou peste un minut; dacă rămâne așa, șterge în Wazuh agentul cu numele acestui dispozitiv."
+    "wazuh_agent_registration_pending": "NeoDesk încă elimină înregistrarea sa anterioară a acestui dispozitiv în Wazuh. Încearcă din nou peste un minut; dacă rămâne așa, șterge în Wazuh agentul cu numele acestui dispozitiv.",
+    "wazuh_rule_connection_required": "Alege pentru această regulă una dintre conexiunile Wazuh ale organizațiilor tale. Doar un cont al întregului server poate crea o regulă pentru toate conexiunile.",
+    "wazuh_rule_connection_unknown": "Această conexiune Wazuh nu există sau nu aparține niciuneia dintre organizațiile tale."
   },
   "wazuh": {
     "title": "Wazuh",
