@@ -33,7 +33,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "commands[*].created_at",
+    {
+     "path": "commands[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "commands[*].created_by",
     "commands[*].fleet_task_id",
     "commands[*].id"
@@ -75,7 +79,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "commands[*].created_at",
+    {
+     "path": "commands[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "commands[*].created_by",
     "commands[*].fleet_task_id",
     "commands[*].id"
@@ -118,7 +126,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "commands[*].created_at",
+    {
+     "path": "commands[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "commands[*].created_by",
     "commands[*].fleet_task_id",
     "commands[*].id"
@@ -133,62 +145,7 @@
   },
   {
    "roles": [
-    "super_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    "commands[*].created_at",
-    "commands[*].created_by",
-    "commands[*].fleet_task_id",
-    "commands[*].id"
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "commands": [
-      {
-       "command_type": "shell",
-       "completed_at": null,
-       "created_at": "2026-12-09T12:13:10.000Z",
-       "created_by": "e2e_super_admin",
-       "device_id": "900100001",
-       "executed_at": null,
-       "fleet_task_id": 1,
-       "has_result": false,
-       "id": 1,
-       "payload": "Get-Process",
-       "status": "pending"
-      }
-     ],
-     "total": 1
-    }
-   }
-  },
-  {
-   "roles": [
+    "super_admin",
     "admin"
    ],
    "status": 200,
@@ -216,10 +173,23 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "commands[*].created_at",
-    "commands[*].created_by",
-    "commands[*].fleet_task_id",
-    "commands[*].id"
+    {
+     "path": "commands[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "commands[*].created_by",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "commands[*].fleet_task_id",
+     "integer": true
+    },
+    {
+     "path": "commands[*].id",
+     "integer": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -228,13 +198,13 @@
       {
        "command_type": "shell",
        "completed_at": null,
-       "created_at": "2026-12-09T12:13:11.000Z",
-       "created_by": "e2e_admin",
+       "created_at": "<volatile>",
+       "created_by": "<volatile>",
        "device_id": "900100001",
        "executed_at": null,
-       "fleet_task_id": 2,
+       "fleet_task_id": 0,
        "has_result": false,
-       "id": 2,
+       "id": 0,
        "payload": "Get-Process",
        "status": "pending"
       }
