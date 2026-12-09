@@ -302,6 +302,73 @@ func TestTheRolloutLeavesAPlacedPolicyWazuhDoesntListYet(t *testing.T) {
 	})
 }
 
+// A device whose policy Wazuh doesn't list yet is read again on the
+// schedule an agent without a scan has: after an hour, then two, four and
+// so on up to a day. Not before its time: a read in the slot before
+// leaves the agent alone. Once Wazuh lists the placed file, at the second
+// read here, the state is current and the next read is a day later.
+func TestPolicyResultsNotListedAreReadOnTheBackoffSchedule(t *testing.T) {
+	placed := livePolicy(t, "1.6.0")
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, w := scaFixture(t, db)
+		ctx := t.Context()
+		fl.s.notePolicyFile(ctx, placed)
+		fl.reportPlaced("100000001", "001", placed.Name)
+		readAt := func(after time.Duration) DeviceState {
+			t.Helper()
+			fl.now = fl.now.Add(after)
+			if _, err := fl.s.syncSCAState(ctx, c, 1); err != nil {
+				t.Fatal(err)
+			}
+			return fl.scaOf()
+		}
+		due := func() time.Duration {
+			var ms int64
+			if err := db.QueryRow(ctx, `SELECT sca_due_ms FROM wazuh_agents WHERE connection_id = ? AND agent_id = '001'`, c.ID).Scan(&ms); err != nil {
+				t.Fatal(err)
+			}
+			return time.Duration(ms-fl.now.UnixMilli()) * time.Millisecond
+		}
+		reads := func() int { return w.count("GET /sca/001") }
+
+		// First read: not listed yet, next read in an hour
+		w.routes["GET /sca/001"] = "state_sca"
+		if st := readAt(0); st.SCAPolicyResults != PolicyResultsNotListed {
+			t.Fatalf("first read: %q", st.SCAPolicyResults)
+		}
+		if got := due(); got != time.Hour {
+			t.Fatalf("after the first read: next in %v, want an hour", got)
+		}
+		// The agent's next scan put it right: Wazuh lists the placed file.
+		// The slot before the hour leaves the agent alone
+		w.routes["GET /sca/001"] = recordedListings[0]
+		if readAt(time.Hour - 10*time.Second); reads() != 1 {
+			t.Fatalf("%d reads before the hour", reads())
+		}
+		if st := readAt(10 * time.Second); reads() != 2 || st.SCAPolicyResults != PolicyResultsCurrent {
+			t.Fatalf("second read: %d reads, %q", reads(), st.SCAPolicyResults)
+		}
+		if got := due(); got != scaEvery {
+			t.Errorf("with the placed file listed: next in %v, want %v", got, scaEvery)
+		}
+
+		// The steps while nothing is listed: each read when it is due
+		w.routes["GET /sca/001"] = "state_sca"
+		fl.exec(`UPDATE wazuh_agents SET sca_attempt_ms = 0, sca_due_ms = 0, sca_retry_ms = 0 WHERE connection_id = ?`, c.ID)
+		var steps []time.Duration
+		next := 10 * time.Second
+		for range 7 {
+			readAt(next)
+			next = due()
+			steps = append(steps, next)
+		}
+		want := []time.Duration{time.Hour, 2 * time.Hour, 4 * time.Hour, 8 * time.Hour, 16 * time.Hour, 24 * time.Hour, 24 * time.Hour}
+		if !slices.Equal(steps, want) {
+			t.Errorf("steps %v, want %v", steps, want)
+		}
+	})
+}
+
 // The hashes of files no device's report names go once no job carried
 // them for policyFilesKept; a file a report names stays however old, and
 // one a job carried again counts from then.
