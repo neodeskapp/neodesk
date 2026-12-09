@@ -165,3 +165,29 @@ func TestBanByRuleKnowsTheAddressesDevicesLeft(t *testing.T) {
 		t.Fatalf("the address a day after the device left: %+v", res)
 	}
 }
+
+// A device that registers again from a new address (the signal server's
+// registration writes the device row itself) leaves its old address in the
+// record too: that address proposes, like one left between two heartbeats.
+func TestBanByRuleKnowsTheAddressADeviceLeftByRegistering(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	bl := security.NewBlocklist()
+	srv.SetBlocklist(bl)
+	if err := database.UpsertPeer(&db.Peer{ID: "DEVMOVE2", UUID: "dXVpZA", IP: "198.51.100.70:4000"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.UpsertPeer(&db.Peer{ID: "DEVMOVE2", UUID: "dXVpZA", IP: "192.0.2.201:4000"}); err != nil {
+		t.Fatal(err)
+	}
+	res := srv.BanByRule(AddressBan{IP: "198.51.100.70", Minutes: 30, Source: "wazuh:117900", SourceName: "Ban after many failed sign-ins"})
+	if res.Outcome != db.ResponseAutoProposed || !strings.Contains(res.Reason, "1 devices") || bl.IsIPBlocked("198.51.100.70") {
+		t.Fatalf("the address the device left by registering again: %+v", res)
+	}
+	// The same address registered again is one row, not two
+	if err := database.UpsertPeer(&db.Peer{ID: "DEVMOVE2", UUID: "dXVpZA", IP: "192.0.2.201:4000"}); err != nil {
+		t.Fatal(err)
+	}
+	if res := srv.BanByRule(AddressBan{IP: "203.0.113.90", Minutes: 30, Source: "wazuh:117900", SourceName: "Ban after many failed sign-ins"}); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("an address no device used: %+v", res)
+	}
+}
