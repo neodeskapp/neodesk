@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -1267,6 +1266,14 @@ func (s *Service) accountReaches(ctx context.Context, account string, c *Connect
 	if c.Scope != ScopeOrganization {
 		return false, nil
 	}
-	orgs, _ := devicefields.Memberships(ctx, s.o.DB, id, account)
-	return orgs[c.OrgID], nil
+	// the membership the way devicefields.Memberships reads it, with its
+	// error: a failed read refuses this run and doesn't stop the rollout
+	var n int
+	err = s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM org_users WHERE org_id = ? AND server_user_id = ? AND server_user_id > 0`, c.OrgID, id).Scan(&n)
+	if err != nil {
+		if err = s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM org_users WHERE org_id = ? AND username = ?`, c.OrgID, account).Scan(&n); err != nil {
+			return false, err
+		}
+	}
+	return n > 0, nil
 }
