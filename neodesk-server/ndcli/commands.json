@@ -8387,9 +8387,9 @@
     "id",
     "browser",
     "system",
-    "ipAddress",
-    "createdAt",
-    "lastActivityAt"
+    "ip_address",
+    "created_at",
+    "last_activity_at"
    ]
   },
   {
@@ -8407,9 +8407,9 @@
     "id",
     "browser",
     "system",
-    "ipAddress",
-    "createdAt",
-    "lastActivityAt"
+    "ip_address",
+    "created_at",
+    "last_activity_at"
    ],
    "permission": "user.edit"
   },
@@ -11022,21 +11022,21 @@
      "in": "body",
      "type": "list",
      "help": "user groups to put the account in",
-     "field": "groupGuids"
+     "field": "group_guids"
     },
     {
      "name": "folder-ids",
      "in": "body",
      "type": "list",
      "help": "folders whose devices it may see (restricted scope)",
-     "field": "folderIds"
+     "field": "folder_ids"
     },
     {
      "name": "peer-ids",
      "in": "body",
      "type": "list",
      "help": "devices it may see (restricted scope)",
-     "field": "peerIds"
+     "field": "peer_ids"
     }
    ],
    "permission": "user.create",
@@ -11280,21 +11280,21 @@
      "in": "body",
      "type": "list",
      "help": "user groups to put the account in",
-     "field": "groupGuids"
+     "field": "group_guids"
     },
     {
      "name": "folder-ids",
      "in": "body",
      "type": "list",
      "help": "folders whose devices it may see (restricted scope)",
-     "field": "folderIds"
+     "field": "folder_ids"
     },
     {
      "name": "peer-ids",
      "in": "body",
      "type": "list",
      "help": "devices it may see (restricted scope)",
-     "field": "peerIds"
+     "field": "peer_ids"
     }
    ],
    "permission": "user.create",
@@ -11451,7 +11451,7 @@
      "type": "string",
      "help": "the new password; prefer --password-stdin",
      "required": true,
-     "field": "newPassword",
+     "field": "new_password",
      "secret": true
     }
    ],
@@ -11649,7 +11649,7 @@
      "in": "body",
      "type": "list",
      "help": "the user groups, replacing the old list",
-     "field": "groupGuids"
+     "field": "group_guids"
     }
    ],
    "permission": "user.edit",

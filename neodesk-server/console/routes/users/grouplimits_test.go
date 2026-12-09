@@ -43,7 +43,7 @@ func TestDeletingAGroupKeepsItsLimits(t *testing.T) {
 	if got := admin.Do("PUT", "/api/panel/access/groups/ug-limit", `{"sections":[{"resource_key":"settings","access_level":"none"}],"features":[{"feature_key":"terminal","enabled":false}]}`); got.Status != 200 {
 		t.Fatalf("limit the group: %d %s", got.Status, got.Body)
 	}
-	if got := admin.Do("PATCH", "/api/users/3", `{"groupGuids":["ug-limit"]}`); got.Status != 200 {
+	if got := admin.Do("PATCH", "/api/users/3", `{"group_guids":["ug-limit"]}`); got.Status != 200 {
 		t.Fatalf("put the server admin in the group: %d %s", got.Status, got.Body)
 	}
 	if level := settingsLevel(t, w, admin, "3"); level != "none" {

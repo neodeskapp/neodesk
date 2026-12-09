@@ -33,12 +33,12 @@
 			{#each model.list.sessions as d (d.id)}
 				{#snippet sub()}
 					<span class="session-facts">
-						<span>{t('sessions.address')}: {d.ipAddress || '-'}</span>
-						<span title={formatDateTime(d.createdAt)}
-							>{t('sessions.signed_in')}: {formatRelative(d.createdAt)}</span
+						<span>{t('sessions.address')}: {d.ip_address || '-'}</span>
+						<span title={formatDateTime(d.created_at)}
+							>{t('sessions.signed_in')}: {formatRelative(d.created_at)}</span
 						>
-						<span title={formatDateTime(d.lastActivityAt)}
-							>{t('sessions.last_used')}: {formatRelative(d.lastActivityAt)}</span
+						<span title={formatDateTime(d.last_activity_at)}
+							>{t('sessions.last_used')}: {formatRelative(d.last_activity_at)}</span
 						>
 					</span>
 				{/snippet}

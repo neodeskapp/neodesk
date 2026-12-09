@@ -23,10 +23,10 @@ type signedInDevice struct {
 	Current        bool      `json:"current"`
 	Browser        string    `json:"browser"`
 	System         string    `json:"system"`
-	IPAddress      string    `json:"ipAddress"`
-	UserAgent      string    `json:"userAgent"`
-	CreatedAt      time.Time `json:"createdAt"`
-	LastActivityAt time.Time `json:"lastActivityAt"`
+	IPAddress      string    `json:"ip_address"`
+	UserAgent      string    `json:"user_agent"`
+	CreatedAt      time.Time `json:"created_at"`
+	LastActivityAt time.Time `json:"last_activity_at"`
 }
 
 type signedInDevices struct {

@@ -82,7 +82,7 @@ func TestPasswordChangedNotice(t *testing.T) {
 	if _, err := w.DB.Exec(context.Background(), `UPDATE users SET preferred_language = 'de' WHERE id = ?`, mia); err != nil {
 		t.Fatal(err)
 	}
-	expect(t, "admin sets mia's password", admin.Do("POST", "/api/users/"+mia+"/reset-password", `{"newPassword":"Admin-Set-123!"}`), 200, "")
+	expect(t, "admin sets mia's password", admin.Do("POST", "/api/users/"+mia+"/reset-password", `{"new_password":"Admin-Set-123!"}`), 200, "")
 	if got := mailsTo(box, "mia@example.test", 300*time.Millisecond); len(got) != 1 || got[0].Subject != "Das Passwort von mia wurde geändert" ||
 		!strings.Contains(*got[0].Text, "Ein Admin hat ein neues Passwort") {
 		t.Errorf("mia's mail: %q", subjects(got))

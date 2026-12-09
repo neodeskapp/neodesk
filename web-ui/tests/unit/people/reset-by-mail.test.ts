@@ -49,7 +49,7 @@ describe('reset password dialog', () => {
 		await userEvent.type(screen.getByLabelText('users.new_password'), 'New-Pass-456!');
 		await userEvent.click(screen.getByRole('button', { name: 'users.set_password' }));
 		await vi.waitFor(() => expect(closed).toHaveBeenCalled());
-		expect(sent).toEqual([{ path: '/api/users/7/reset-password', body: { newPassword: 'New-Pass-456!' } }]);
+		expect(sent).toEqual([{ path: '/api/users/7/reset-password', body: { new_password: 'New-Pass-456!' } }]);
 	});
 
 	test('a temporary password is shown once, with a copy button, after it is set', async () => {

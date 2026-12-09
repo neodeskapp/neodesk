@@ -4,7 +4,7 @@
   "method": "PATCH",
   "path": "/api/users/3",
   "body": {
-   "groupGuids": [
+   "group_guids": [
     "no such group"
    ]
   }

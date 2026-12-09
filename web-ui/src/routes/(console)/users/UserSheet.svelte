@@ -165,10 +165,10 @@
 		submit: async (v) => {
 			const common = {
 				email: v.email.trim(),
-				groupGuids: v.groups,
-				folderIds: v.folders.map((f) => Number.parseInt(f, 10)).filter(Number.isFinite),
-				peerIds: v.direct,
-				strategyGuid: v.strategy
+				group_guids: v.groups,
+				folder_ids: v.folders.map((f) => Number.parseInt(f, 10)).filter(Number.isFinite),
+				peer_ids: v.direct,
+				strategy_guid: v.strategy
 			};
 			if (user) {
 				// The role only when it changed: an editor may keep a role they could not give.

@@ -49,10 +49,10 @@ const device = (id: string, over: Record<string, unknown> = {}) => ({
 	current: false,
 	browser: 'Firefox',
 	system: 'Windows',
-	ipAddress: '203.0.113.5',
-	userAgent: 'x',
-	createdAt: new Date(Date.now() - 3_600_000).toISOString(),
-	lastActivityAt: new Date(Date.now() - 60_000).toISOString(),
+	ip_address: '203.0.113.5',
+	user_agent: 'x',
+	created_at: new Date(Date.now() - 3_600_000).toISOString(),
+	last_activity_at: new Date(Date.now() - 60_000).toISOString(),
 	...over
 });
 

@@ -5,13 +5,13 @@
   "path": "/api/users",
   "body": {
    "email": "  Tmp@Example.invalid ",
-   "groupGuids": [
+   "group_guids": [
     "{accountGroup}"
    ],
    "password": "Contract-Users-1!x",
-   "peerIds": "900100001, 900100002",
+   "peer_ids": "900100001, 900100002",
    "role": "operator",
-   "strategyGuid": "",
+   "strategy_guid": "",
    "username": "contract_users_tmp"
   },
   "notes": [

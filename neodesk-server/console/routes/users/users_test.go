@@ -151,7 +151,7 @@ func TestRoleChangeEndsTheAccountsSessions(t *testing.T) {
 		}
 
 		carol, issued = signIn("carol", "Second-Pass-2!"), token()
-		expect(t, "reset", admin.Do("POST", "/api/users/"+id+"/reset-password", `{"newPassword":"Third-Pass-3!"}`, "X-Forwarded-For", "10.1.0.2"), 200, "")
+		expect(t, "reset", admin.Do("POST", "/api/users/"+id+"/reset-password", `{"new_password":"Third-Pass-3!"}`, "X-Forwarded-For", "10.1.0.2"), 200, "")
 		ended("reset password", carol, issued)
 
 		carol, issued = signIn("carol", "Third-Pass-3!"), token()
@@ -184,7 +184,7 @@ func TestRoleChangeEndsTheAccountsSessions(t *testing.T) {
 		// One's own password changes on Your account, not here (#503): the
 		// reset is refused and ends no session
 		other := w.As("admin")
-		expect(t, "own reset", admin.Do("POST", "/api/users/1/reset-password", `{"newPassword":"Fourth-Pass-4!"}`, "X-Forwarded-For", "10.1.0.3"),
+		expect(t, "own reset", admin.Do("POST", "/api/users/1/reset-password", `{"new_password":"Fourth-Pass-4!"}`, "X-Forwarded-For", "10.1.0.3"),
 			400, `{"success":false,"error":"users.security_own"}`)
 		for _, a := range []*routetest.Agent{admin, other} {
 			if got := a.Do("GET", "/api/auth/verify", ""); got.Status != http.StatusOK {
@@ -227,7 +227,7 @@ func TestCreatingAccountsDoesNotSpendThePasswordBudget(t *testing.T) {
 	}
 	// operator, viewer, guest_issuer and pro
 	for _, id := range []string{"5", "6", "7", "8"} {
-		unlimited(t, "reset of "+id, admin.Do("POST", "/api/users/"+id+"/reset-password", `{"newPassword":"Strong-Pass-1!"}`, "X-Forwarded-For", address), 200)
+		unlimited(t, "reset of "+id, admin.Do("POST", "/api/users/"+id+"/reset-password", `{"new_password":"Strong-Pass-1!"}`, "X-Forwarded-For", address), 200)
 	}
 	unlimited(t, "reset of a missing account", admin.Do("POST", "/api/users/999999/reset-password", `{}`, "X-Forwarded-For", address), 404)
 
@@ -252,7 +252,7 @@ func TestPasswordLimitCountsOnlyOwnPasswordChanges(t *testing.T) {
 	expect(t, "fourth own password", admin.Do("POST", "/api/auth/password", ownPassword, "X-Forwarded-For", address), 429, tooManyChanges)
 
 	unlimited(t, "create", admin.Do("POST", "/api/users", `{"username":"erin","password":"Strong-Pass-1!"}`, "X-Forwarded-For", address), 200)
-	unlimited(t, "reset", admin.Do("POST", "/api/users/6/reset-password", `{"newPassword":"Strong-Pass-1!"}`, "X-Forwarded-For", address), 200)
+	unlimited(t, "reset", admin.Do("POST", "/api/users/6/reset-password", `{"new_password":"Strong-Pass-1!"}`, "X-Forwarded-For", address), 200)
 
 	expect(t, "own password from another address", admin.Do("POST", "/api/auth/password", ownPassword, "X-Forwarded-For", "10.2.0.2"), 429, tooManyChanges)
 	expect(t, "another account's own password", w.As("super_admin").Do("POST", "/api/auth/password", ownPassword, "X-Forwarded-For", address), 400, "")
@@ -305,9 +305,9 @@ func TestCannotChangeAnAccountAboveYourRole(t *testing.T) {
 			ip := "10.3.0." + strconv.Itoa(i+1)
 			expect(t, "password of "+id, global.Do("PATCH", "/api/users/"+id, `{"password":`+strong+`}`), 403, above)
 			expect(t, "email of "+id, global.Do("PATCH", "/api/users/"+id, `{"email":"taken@example.invalid"}`), 403, above)
-			expect(t, "groups of "+id, global.Do("PATCH", "/api/users/"+id, `{"groupGuids":[]}`), 403, above)
+			expect(t, "groups of "+id, global.Do("PATCH", "/api/users/"+id, `{"group_guids":[]}`), 403, above)
 			expect(t, "role of "+id, global.Do("PATCH", "/api/users/"+id, `{"role":"viewer"}`), 403, above)
-			expect(t, "reset of "+id, global.Do("POST", "/api/users/"+id+"/reset-password", `{"newPassword":`+strong+`}`, "X-Forwarded-For", ip), 403, above)
+			expect(t, "reset of "+id, global.Do("POST", "/api/users/"+id+"/reset-password", `{"new_password":`+strong+`}`, "X-Forwarded-For", ip), 403, above)
 			expect(t, "delete of "+id, global.Do("DELETE", "/api/users/"+id, ""), 403, above)
 		}
 		for id, role := range map[int]string{1: "admin", 2: "super_admin", 3: "server_admin"} {
@@ -324,7 +324,7 @@ func TestCannotChangeAnAccountAboveYourRole(t *testing.T) {
 		expect(t, "operator", global.Do("PATCH", "/api/users/5", `{"role":"viewer","password":`+strong+`}`), 200, "")
 		// (taking its address away: a new one would wait for mail settings, A272)
 		expect(t, "own account", global.Do("PATCH", "/api/users/4", `{"email":""}`), 200, "")
-		expect(t, "guest_issuer", global.Do("POST", "/api/users/7/reset-password", `{"newPassword":`+strong+`}`, "X-Forwarded-For", "10.3.0.9"), 200, `{"success":true}`)
+		expect(t, "guest_issuer", global.Do("POST", "/api/users/7/reset-password", `{"new_password":`+strong+`}`, "X-Forwarded-For", "10.3.0.9"), 200, `{"success":true}`)
 		expect(t, "pro", global.Do("DELETE", "/api/users/8", ""), 200, `{"success":true}`)
 		// And the super admin roles may change any account
 		expect(t, "admin by super_admin", w.As("super_admin").Do("PATCH", "/api/users/1", `{"role":"super_admin"}`), 200, "")
@@ -348,14 +348,14 @@ func TestUsernameMustBeText(t *testing.T) {
 			t.Fatal(err)
 		}
 		admin := w.As("admin")
-		expect(t, "abc", admin.Do("POST", "/api/users", `{"username":"abc","password":"Strong-Pass-1!","folderIds":[1]}`, "X-Forwarded-For", "10.4.0.1"), 200, "")
+		expect(t, "abc", admin.Do("POST", "/api/users", `{"username":"abc","password":"Strong-Pass-1!","folder_ids":[1]}`, "X-Forwarded-For", "10.4.0.1"), 200, "")
 		var before int
 		if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM users`).Scan(&before); err != nil {
 			t.Fatal(err)
 		}
 		const invalid = `{"success":false,"error":"A username has 3 to 32 characters: letters, numbers and underscores only."}`
 		for i, username := range []string{`12345`, `1.5`, `true`, `["abc"]`, `["ab","cd"]`, `{}`, `{"toString":"x"}`} {
-			got := admin.Do("POST", "/api/users", `{"username":`+username+`,"password":"Strong-Pass-1!","folderIds":[]}`, "X-Forwarded-For", "10.4.1."+strconv.Itoa(i+1))
+			got := admin.Do("POST", "/api/users", `{"username":`+username+`,"password":"Strong-Pass-1!","folder_ids":[]}`, "X-Forwarded-For", "10.4.1."+strconv.Itoa(i+1))
 			expect(t, username, got, 400, invalid)
 		}
 		var after int
@@ -444,15 +444,15 @@ func TestRefusedChangesWriteNothing(t *testing.T) {
 			status             int
 			answer             string
 		}{
-			{"POST", "/api/users", `{"username":"mail_bad","password":"Strong-Pass-1!","groupGuids":["g1"],"email":"not-a-mail"}`, 400, invalidEmail},
-			{"POST", "/api/users", `{"username":"mail_long","password":"Strong-Pass-1!","groupGuids":["g1"],"email":"` + long + `"}`, 400, emailTooLong},
+			{"POST", "/api/users", `{"username":"mail_bad","password":"Strong-Pass-1!","group_guids":["g1"],"email":"not-a-mail"}`, 400, invalidEmail},
+			{"POST", "/api/users", `{"username":"mail_long","password":"Strong-Pass-1!","group_guids":["g1"],"email":"` + long + `"}`, 400, emailTooLong},
 			{"POST", "/api/users", `{"username":"mail_number","password":"Strong-Pass-1!","email":5}`, 400, invalidEmail},
-			{"POST", "/api/users", `{"username":"no_strategy","password":"Strong-Pass-1!","groupGuids":["g1"],"folderIds":[1],"strategyGuid":"missing"}`, 400, strategyMissing},
+			{"POST", "/api/users", `{"username":"no_strategy","password":"Strong-Pass-1!","group_guids":["g1"],"folder_ids":[1],"strategy_guid":"missing"}`, 400, strategyMissing},
 			{"PATCH", "/api/users/5", `{"role":"viewer","password":"weak"}`, 400, ""},
-			{"PATCH", "/api/users/5", `{"role":"viewer","password":"Strong-Pass-1!","groupGuids":["bad guid"]}`, 400, `{"success":false,"error":"Invalid user group identifier"}`},
-			{"PATCH", "/api/users/5", `{"role":"viewer","password":"Strong-Pass-1!","groupGuids":["g1"],"folderIds":[1],"email":"bad"}`, 400, invalidEmail},
-			{"PATCH", "/api/users/5", `{"groupGuids":["g1"],"email":"` + long + `"}`, 400, emailTooLong},
-			{"PATCH", "/api/users/5", `{"role":"viewer","folderIds":[1],"strategyGuid":"missing"}`, 400, strategyMissing},
+			{"PATCH", "/api/users/5", `{"role":"viewer","password":"Strong-Pass-1!","group_guids":["bad guid"]}`, 400, `{"success":false,"error":"Invalid user group identifier"}`},
+			{"PATCH", "/api/users/5", `{"role":"viewer","password":"Strong-Pass-1!","group_guids":["g1"],"folder_ids":[1],"email":"bad"}`, 400, invalidEmail},
+			{"PATCH", "/api/users/5", `{"group_guids":["g1"],"email":"` + long + `"}`, 400, emailTooLong},
+			{"PATCH", "/api/users/5", `{"role":"viewer","folder_ids":[1],"strategy_guid":"missing"}`, 400, strategyMissing},
 			// A password that is no text breaks the password rule (L94)
 			{"PATCH", "/api/users/5", `{"role":"viewer","password":["Abcdefgh1!"]}`, 400, `{"success":false,"error":"users.password_too_short"}`},
 			{"PATCH", "/api/users/5", `{"username":"renamed_op","role":"nonsense"}`, 400, `{"success":false,"error":"Invalid role"}`},
@@ -494,7 +494,7 @@ func TestNewPasswordsNeedEightCharacters(t *testing.T) {
 			{"POST", "/api/users", `{"username":"short_pw","password":"aB3!"}`},
 			{"POST", "/api/users", `{"username":"short_pw","password":"Ab1!xyz"}`},
 			{"PATCH", "/api/users/5", `{"password":"aB3!"}`},
-			{"POST", "/api/users/5/reset-password", `{"newPassword":"aB3!"}`},
+			{"POST", "/api/users/5/reset-password", `{"new_password":"aB3!"}`},
 		} {
 			before := state()
 			got := admin.Do(c.method, c.path, c.body, "X-Forwarded-For", "10.6.0."+strconv.Itoa(i+1))
@@ -503,7 +503,7 @@ func TestNewPasswordsNeedEightCharacters(t *testing.T) {
 				t.Errorf("%s %s: the refused request wrote %q, was %q", c.method, c.body, after, before)
 			}
 		}
-		expect(t, "eight", admin.Do("POST", "/api/users/5/reset-password", `{"newPassword":"Ab1!xyzw"}`, "X-Forwarded-For", "10.6.0.9"), 200, "")
+		expect(t, "eight", admin.Do("POST", "/api/users/5/reset-password", `{"new_password":"Ab1!xyzw"}`, "X-Forwarded-For", "10.6.0.9"), 200, "")
 	})
 }
 
@@ -527,7 +527,7 @@ func TestNewPasswordsFitTheSignIn(t *testing.T) {
 		for i, c := range []struct{ method, path, body string }{
 			{"POST", "/api/users", `{"username":"long_pw","password":"` + long + `"}`},
 			{"PATCH", "/api/users/5", `{"password":"` + long + `"}`},
-			{"POST", "/api/users/5/reset-password", `{"newPassword":"` + long + `"}`},
+			{"POST", "/api/users/5/reset-password", `{"new_password":"` + long + `"}`},
 		} {
 			before := state()
 			got := admin.Do(c.method, c.path, c.body, "X-Forwarded-For", "10.7.0."+strconv.Itoa(i+1))
@@ -536,7 +536,7 @@ func TestNewPasswordsFitTheSignIn(t *testing.T) {
 				t.Errorf("%s %s: the refused request wrote %q, was %q", c.method, c.path, after, before)
 			}
 		}
-		expect(t, "128", admin.Do("POST", "/api/users/5/reset-password", `{"newPassword":"`+long[:128]+`"}`, "X-Forwarded-For", "10.7.0.9"), 200, "")
+		expect(t, "128", admin.Do("POST", "/api/users/5/reset-password", `{"new_password":"`+long[:128]+`"}`, "X-Forwarded-For", "10.7.0.9"), 200, "")
 	})
 }
 
@@ -559,7 +559,7 @@ func TestCreateAnswersStoredGroups(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		got := w.As("admin").Do("POST", "/api/users", `{"username":"grouped","password":"Strong-Pass-1!","groupGuids":["g-b"," g-a ","g-b"],"email":null}`, "X-Forwarded-For", "10.6.0.1")
+		got := w.As("admin").Do("POST", "/api/users", `{"username":"grouped","password":"Strong-Pass-1!","group_guids":["g-b"," g-a ","g-b"],"email":null}`, "X-Forwarded-For", "10.6.0.1")
 		want := `"username":"grouped","role":"viewer","email":"","user_groups":["g-a","g-b"],"folder_ids":[],"peer_grants":[]}}`
 		if got.Status != http.StatusOK || !strings.HasSuffix(got.Body, want) {
 			t.Errorf("create: %d %s, want the answer to end with %s", got.Status, got.Body, want)
@@ -591,7 +591,7 @@ func TestListWritesNothing(t *testing.T) {
 		if n := withGUID(); n != 0 {
 			t.Errorf("%d accounts got a guid from reading them", n)
 		}
-		got := admin.Do("PATCH", "/api/users/5", `{"strategyGuid":"st-1"}`)
+		got := admin.Do("PATCH", "/api/users/5", `{"strategy_guid":"st-1"}`)
 		if got.Status != http.StatusOK || !strings.Contains(got.Body, `"strategy_guid":"st-1"`) {
 			t.Errorf("assign: %d %s", got.Status, got.Body)
 		}
@@ -623,7 +623,7 @@ func TestDeletedUserLeavesTheAvatarList(t *testing.T) {
 
 // String() of an object whose own toString member hides the method
 // throws: folder and device ids made of such values are a server error,
-// and nothing is written. An object as folderIds is no list and takes the
+// and nothing is written. An object as folder_ids is no list and takes the
 // account out of every folder.
 func TestScopeValuesThatAreNoText(t *testing.T) {
 	w := world(t, nil, routetest.Options{})
@@ -632,15 +632,15 @@ func TestScopeValuesThatAreNoText(t *testing.T) {
 		t.Fatal(err)
 	}
 	admin := w.As("admin")
-	expect(t, "grant", admin.Do("PATCH", "/api/users/6", `{"peerIds":["D1"],"folderIds":[1]}`), 200, "")
-	expect(t, "folder ids", admin.Do("PATCH", "/api/users/6", `{"folderIds":[{"toString":1}],"peerIds":["D2"]}`), 500, `{"success":false,"error":"Server error"}`)
-	expect(t, "device ids", admin.Do("PATCH", "/api/users/6", `{"peerIds":{"toString":1}}`), 500, `{"success":false,"error":"Server error"}`)
-	expect(t, "device ids in a list", admin.Do("PATCH", "/api/users/6", `{"peerIds":[[{"toString":1}]]}`), 500, `{"success":false,"error":"Server error"}`)
+	expect(t, "grant", admin.Do("PATCH", "/api/users/6", `{"peer_ids":["D1"],"folder_ids":[1]}`), 200, "")
+	expect(t, "folder ids", admin.Do("PATCH", "/api/users/6", `{"folder_ids":[{"toString":1}],"peer_ids":["D2"]}`), 500, `{"success":false,"error":"Server error"}`)
+	expect(t, "device ids", admin.Do("PATCH", "/api/users/6", `{"peer_ids":{"toString":1}}`), 500, `{"success":false,"error":"Server error"}`)
+	expect(t, "device ids in a list", admin.Do("PATCH", "/api/users/6", `{"peer_ids":[[{"toString":1}]]}`), 500, `{"success":false,"error":"Server error"}`)
 	got := admin.Do("GET", "/api/users", "")
 	if !strings.Contains(got.Body, `"username":"e2e_viewer"`) || !strings.Contains(got.Body, `"folder_ids":[1],"peer_grants":["D1"]`) {
 		t.Errorf("a refused change wrote the scope: %s", got.Body)
 	}
-	got = admin.Do("PATCH", "/api/users/6", `{"folderIds":{"toString":1}}`)
+	got = admin.Do("PATCH", "/api/users/6", `{"folder_ids":{"toString":1}}`)
 	if got.Status != http.StatusOK || !strings.Contains(got.Body, `"folder_ids":[]`) {
 		t.Errorf("an object as folder ids: %d %s", got.Status, got.Body)
 	}
@@ -665,11 +665,11 @@ func TestProviderAccountsGetTheirGroups(t *testing.T) {
 		if err := w.DB.QueryRow(ctx, `SELECT CAST(id AS TEXT) FROM users WHERE username = ?`, provider+"_user").Scan(&id); err != nil {
 			t.Fatal(err)
 		}
-		got := admin.Do("PATCH", "/api/users/"+id, `{"groupGuids":["field"]}`)
+		got := admin.Do("PATCH", "/api/users/"+id, `{"group_guids":["field"]}`)
 		if got.Status != http.StatusOK || !strings.Contains(got.Body, `"user_groups":["field"]`) {
 			t.Errorf("%s: %d %s", provider, got.Status, got.Body)
 		}
-		expect(t, provider+" password", admin.Do("PATCH", "/api/users/"+id, `{"password":"Strong-Pass-1!","groupGuids":[]}`), 400, "")
+		expect(t, provider+" password", admin.Do("PATCH", "/api/users/"+id, `{"password":"Strong-Pass-1!","group_guids":[]}`), 400, "")
 		if got := admin.Do("GET", "/api/users", ""); !strings.Contains(got.Body, `"username":"`+provider+`_user","role":"operator","email":"","auth_provider":"`+provider+`","created_at":`) {
 			t.Errorf("%s in the list: %s", provider, got.Body)
 		}

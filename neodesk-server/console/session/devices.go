@@ -126,8 +126,8 @@ type Device struct {
 	// "Windows"); "" when it does not say.
 	Browser   string `json:"browser"`
 	System    string `json:"system"`
-	IPAddress string `json:"ipAddress"`
-	UserAgent string `json:"userAgent"`
+	IPAddress string `json:"ip_address"`
+	UserAgent string `json:"user_agent"`
 	// CreatedAt (the sign-in), LastActivityAt and ExpiresAt are in
 	// milliseconds; the JSON has them as API times (MarshalJSON).
 	CreatedAt      int64 `json:"-"`
@@ -142,9 +142,9 @@ func (d Device) MarshalJSON() ([]byte, error) {
 	type plain Device
 	return httpx.Marshal(struct {
 		plain
-		CreatedAt      httpx.Time `json:"createdAt"`
-		LastActivityAt httpx.Time `json:"lastActivityAt"`
-		ExpiresAt      httpx.Time `json:"expiresAt"`
+		CreatedAt      httpx.Time `json:"created_at"`
+		LastActivityAt httpx.Time `json:"last_activity_at"`
+		ExpiresAt      httpx.Time `json:"expires_at"`
 	}{plain(d), httpx.UnixMilliTime(d.CreatedAt), httpx.UnixMilliTime(d.LastActivityAt), httpx.UnixMilliTime(d.ExpiresAt)})
 }
 

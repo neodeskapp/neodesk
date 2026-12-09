@@ -499,7 +499,7 @@ func TestATokenNeverChangesItsOwnAccount(t *testing.T) {
 		{"POST", "/api/users/%3" + own + "/reset-password"}, {"POST", "/api/users/+" + own + "/reset-password"},
 		{"PATCH", "/api/users/00" + own},
 	} {
-		if res := w.bearer(full).do(c.method, c.path, `{"newPassword":"Other-pass-123"}`, "Content-Type", "application/json"); res.status != 403 || code(t, res) != "token_not_allowed" {
+		if res := w.bearer(full).do(c.method, c.path, `{"new_password":"Other-pass-123"}`, "Content-Type", "application/json"); res.status != 403 || code(t, res) != "token_not_allowed" {
 			t.Errorf("%s %s: %d %s", c.method, c.path, res.status, res.body)
 		}
 	}

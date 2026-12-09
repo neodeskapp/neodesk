@@ -28,6 +28,8 @@ const (
 	CDAPManifest      = "CDAP manifest"
 	QualityReport     = "CDAP quality report"
 	DeviceToken       = "device token"
+	// The members 4.0.0 named in snake_case (docs/api-renames-4.0.0.md)
+	UserAccount = "user account"
 )
 
 // Field is a request field under its old name and its name now.
@@ -57,6 +59,11 @@ var Fields = []Field{
 	{QualityReport, "bandwidth_kb", "bandwidth_bps", "bits per second, not kilobytes"},
 	{QualityReport, "frame_loss", "frame_loss_percent", "0 to 100, not a fraction"},
 	{DeviceToken, "expires_in", "expires_in_seconds", ""},
+	{UserAccount, "groupGuids", "group_guids", ""},
+	{UserAccount, "folderIds", "folder_ids", ""},
+	{UserAccount, "peerIds", "peer_ids", ""},
+	{UserAccount, "strategyGuid", "strategy_guid", ""},
+	{UserAccount, "newPassword", "new_password", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

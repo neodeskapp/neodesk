@@ -104,7 +104,7 @@ func TestNoAccountGivesMorePermissionsThanItHoldsHere(t *testing.T) {
 			t.Errorf("global_admin %s %s the operator that holds server.config: %d %s, want 403", c.method, c.body, got.Status, got.Body)
 		}
 	}
-	if got := global.Do("POST", "/api/users/"+worker+"/reset-password", `{"newPassword":"Other-Pass-1!"}`); got.Status != 403 {
+	if got := global.Do("POST", "/api/users/"+worker+"/reset-password", `{"new_password":"Other-Pass-1!"}`); got.Status != 403 {
 		t.Errorf("global_admin resets the password of the operator that holds server.config: %d %s, want 403", got.Status, got.Body)
 	}
 	if got := root.Do("GET", "/api/users", ""); !strings.Contains(got.Body, `"worker"`) {

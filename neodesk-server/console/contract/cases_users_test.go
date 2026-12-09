@@ -82,7 +82,7 @@ func init() {
 		contract.Case{Name: "update-weak-password", Method: "PATCH", Path: "/api/users/3", Body: map[string]any{"password": "weak"}},
 		contract.Case{
 			Name: "update-invalid-group", Method: "PATCH", Path: "/api/users/3",
-			Body: map[string]any{"groupGuids": []any{"no such group"}}, Roles: some,
+			Body: map[string]any{"group_guids": []any{"no such group"}}, Roles: some,
 		},
 		contract.Case{Name: "update-invalid-email", Method: "PATCH", Path: "/api/users/3", Body: map[string]any{"email": "not-an-email"}, Roles: some},
 		contract.Case{
@@ -104,7 +104,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "reset-password-refused", Method: "POST", Path: "/api/users/3/reset-password",
-			Body: map[string]any{"newPassword": usersTmpPassword}, Roles: refusedEarly,
+			Body: map[string]any{"new_password": usersTmpPassword}, Roles: refusedEarly,
 		},
 
 		// A user group of the turn
@@ -144,8 +144,8 @@ func init() {
 			Name: "account-create", Method: "POST", Path: "/api/users", As: "admin", Roles: signedOut,
 			Body: map[string]any{
 				"username": usersTmpUser, "password": usersTmpPassword, "role": "operator",
-				"email": "  Tmp@Example.invalid ", "groupGuids": []any{"{accountGroup}"},
-				"peerIds": "900100001, 900100002", "strategyGuid": "",
+				"email": "  Tmp@Example.invalid ", "group_guids": []any{"{accountGroup}"},
+				"peer_ids": "900100001, 900100002", "strategy_guid": "",
 			},
 			Capture:  map[string]string{"account": "data.id"},
 			Volatile: []string{"data.id"},
@@ -163,7 +163,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "account-role-by-global-admin", Method: "PATCH", Path: "/api/users/{account}", As: "global_admin", Roles: signedOut,
-			Body:     map[string]any{"role": "viewer", "groupGuids": []any{}, "peerIds": []any{"900100003"}},
+			Body:     map[string]any{"role": "viewer", "group_guids": []any{}, "peer_ids": []any{"900100003"}},
 			Volatile: []string{"data.id", "data.created_at"},
 		},
 		// A password that rates weak is taken: 8 characters are the rule (L94)
