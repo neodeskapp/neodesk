@@ -74,7 +74,9 @@ type ARRun struct {
 	OrgID        string `json:"-"`
 }
 
-var arUser = regexp.MustCompile(`^[A-Za-z0-9._][A-Za-z0-9._ -]{0,63}$`)
+// arUser is an account name as the stock disable-account command takes one
+// (a Linux or BSD login name): no space, no leading dash.
+var arUser = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$`)
 
 // DeviceActiveResponse reads what the device's linked agent offers, after
 // the caller authorized the device.
@@ -319,7 +321,9 @@ func checkARField(f ARField, value string, protected map[string]string) (string,
 		}
 		return ip.String(), nil
 	case "user":
-		if !arUser.MatchString(value) || value == "root" {
+		// root in any spelling: account names don't tell case apart on
+		// every system
+		if !arUser.MatchString(value) || strings.EqualFold(value, "root") {
 			return "", &ARFieldError{Field: f.Name, Code: "invalid_user"}
 		}
 		return value, nil

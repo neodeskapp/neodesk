@@ -30,13 +30,15 @@ func TestActiveResponseFieldsAreChecked(t *testing.T) {
 	if got, err := checkARField(addr, "198.51.100.7", protected); err != nil || got != "198.51.100.7" {
 		t.Errorf("a plain address: %q %v", got, err)
 	}
-	for _, bad := range []string{"", "root", "a/b", "-rf", "x;y"} {
+	for _, bad := range []string{"", "root", "Root", "ROOT", "a/b", "-rf", "x;y", "bob -x", "john smith", ".", ".."} {
 		if _, err := checkARField(user, bad, protected); err == nil {
 			t.Errorf("account %q was taken", bad)
 		}
 	}
-	if _, err := checkARField(user, "jdoe", protected); err != nil {
-		t.Errorf("jdoe: %v", err)
+	for _, good := range []string{"jdoe", "j.doe", "svc_backup-2", "_apt"} {
+		if _, err := checkARField(user, good, protected); err != nil {
+			t.Errorf("%s: %v", good, err)
+		}
 	}
 }
 
