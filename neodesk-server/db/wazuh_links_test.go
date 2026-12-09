@@ -727,3 +727,66 @@ func TestDeviceMoveEndsWazuhRolloutRows(t *testing.T) {
 		}
 	})
 }
+
+// A device that leaves one of its two organizations loses its place in the
+// rollout, the adoptions and the upgrade device of that organization's
+// connection; the other organization's connection keeps them.
+func TestLeavingOneOrganizationEndsItsRolloutRows(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
+		if len(suffix) > 20 {
+			suffix = suffix[len(suffix)-20:]
+		}
+		d := "wl1" + suffix
+		for _, q := range []string{
+			`CREATE TABLE IF NOT EXISTS wazuh_connections (id TEXT PRIMARY KEY, org_id TEXT)`,
+			`CREATE TABLE IF NOT EXISTS wazuh_rollout_devices (connection_id TEXT NOT NULL, device_id TEXT NOT NULL, state TEXT NOT NULL DEFAULT '',
+				PRIMARY KEY (connection_id, device_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_adoptions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL,
+				PRIMARY KEY (connection_id, agent_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_upgrades (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL DEFAULT '',
+				org_id TEXT, state TEXT NOT NULL DEFAULT '', PRIMARY KEY (connection_id, agent_id))`,
+		} {
+			wazuhExec(t, database, q)
+		}
+		if err := database.UpsertPeer(&Peer{ID: d, UUID: "u" + d}); err != nil {
+			t.Fatal(err)
+		}
+		conns := map[string]string{}
+		for _, name := range []string{"a", "b"} {
+			org := &Organization{ID: "wl" + name + suffix, Name: name, Slug: "wl" + name + suffix, Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}
+			if err := database.CreateOrganization(org); err != nil {
+				t.Fatal(err)
+			}
+			if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: d}); err != nil {
+				t.Fatal(err)
+			}
+			conn := "wzc_l" + name + suffix
+			conns[name] = conn
+			wazuhExec(t, database, `INSERT INTO wazuh_connections (id, org_id) VALUES ($1, $2)`, conn, org.ID)
+			wazuhExec(t, database, `INSERT INTO wazuh_rollout_devices (connection_id, device_id, state) VALUES ($1, $2, 'connected')`, conn, d)
+			wazuhExec(t, database, `INSERT INTO wazuh_adoptions (connection_id, agent_id, device_id) VALUES ($1, '001', $2)`, conn, d)
+			wazuhExec(t, database, `INSERT INTO wazuh_upgrades (connection_id, agent_id, device_id, org_id, state) VALUES ($1, '001', $2, $3, 'queued')`, conn, d, org.ID)
+			t.Cleanup(func() {
+				for _, q := range []string{`DELETE FROM wazuh_rollout_devices WHERE connection_id = $1`, `DELETE FROM wazuh_adoptions WHERE connection_id = $1`,
+					`DELETE FROM wazuh_upgrades WHERE connection_id = $1`, `DELETE FROM wazuh_connections WHERE id = $1`} {
+					wazuhExec(t, database, q, conn)
+				}
+			})
+		}
+		if err := database.UnassignDeviceFromOrg("wla"+suffix, d); err != nil {
+			t.Fatal(err)
+		}
+		rows := func(conn string) string {
+			return wazuhRow(t, database, `SELECT CAST((SELECT COUNT(*) FROM wazuh_rollout_devices WHERE connection_id = $1 AND device_id = $2) AS TEXT) || '/' ||
+				CAST((SELECT COUNT(*) FROM wazuh_adoptions WHERE connection_id = $1 AND device_id = $2) AS TEXT) || '/' ||
+				CAST((SELECT COUNT(*) FROM wazuh_upgrades WHERE connection_id = $1 AND device_id = $2) AS TEXT)`, conn, d)
+		}
+		if got := rows(conns["a"]); got != "0/0/0" {
+			t.Errorf("rows of the organization the device left: %s", got)
+		}
+		if got := rows(conns["b"]); got != "1/1/1" {
+			t.Errorf("rows of the organization the device stays in: %s", got)
+		}
+	})
+}
