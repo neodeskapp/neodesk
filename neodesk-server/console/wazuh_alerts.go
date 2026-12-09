@@ -3,6 +3,7 @@ package console
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"strconv"
 	"time"
 
@@ -31,7 +32,7 @@ func (r wazuhRaiser) RaiseWazuh(ctx context.Context, list []wazuh.ImportedAlert)
 		out = append(out, alerts.WazuhAlert{RowID: a.RowID, Feed: a.Feed, ConnectionID: a.ConnectionID, ConnectionName: a.ConnectionName,
 			Manager: a.Manager, AlertID: a.AlertID, TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, DeviceName: a.DeviceName,
 			OrgID: a.OrgID, Level: a.Level, RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE,
-			AboutNeoDesk: a.AboutNeoDesk})
+			AboutNeoDesk: a.AboutNeoDesk, ServerConnection: a.ServerConnection})
 	}
 	n, held, err := r.s.deps.Alerts.RaiseWazuhHeld(ctx, out)
 	var rows map[int64]wazuh.HeldBack
@@ -112,6 +113,26 @@ func (s *Server) alertTicketEvent(ctx context.Context, ticketID int64) error {
 func (s *Server) wazuhDeviceNow(ctx context.Context, row int64) (string, bool, error) {
 	device, _, ok, err := s.deps.Wazuh.AlertDeviceNow(ctx, row)
 	return device, ok, err
+}
+
+// wazuhConnectionOrg reads a Wazuh connection's organization for a rule's
+// automatic actions: "" for a connection of the server, found false for
+// one that is gone.
+func (s *Server) wazuhConnectionOrg(ctx context.Context, connID string) (string, bool, error) {
+	if s.deps.Wazuh == nil {
+		return "", false, nil
+	}
+	c, err := s.deps.Wazuh.Connection(ctx, connID)
+	if errors.Is(err, wazuh.ErrNotFound) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	if c.Scope != wazuh.ScopeOrganization {
+		return "", true, nil
+	}
+	return c.OrgID, true, nil
 }
 
 // alertRulePaused hears that the brake paused a rule: the maintenance

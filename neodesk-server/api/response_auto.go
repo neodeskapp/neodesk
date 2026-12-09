@@ -106,6 +106,9 @@ type AutoResponse struct {
 	// Title and Text of a message
 	Title string
 	Text  string
+	// OrgID is the organization of the rule's Wazuh connection: the device
+	// must be in it when the action is taken (W102). "" for any device
+	OrgID string
 	// req is the request that started the run, nil for a run nobody
 	// started by hand (a schedule, an alert): a token's own permissions
 	// count for its run as on save (W95)
@@ -242,6 +245,17 @@ func (s *Server) RunAutoResponse(a AutoResponse) AutoResult {
 	peer, err := s.db.GetPeer(a.DeviceID)
 	if err != nil || peer == nil {
 		return finish(db.ResponseAutoSkipped, "no such device")
+	}
+	// A rule of an organization's Wazuh connection acts only on that
+	// organization's devices, decided by membership now (W102)
+	if a.OrgID != "" {
+		orgs, err := s.deviceOrgs(a.DeviceID)
+		if err != nil {
+			return finish(db.ResponseAutoRefused, "the device's organizations could not be read")
+		}
+		if !slices.Contains(orgs, a.OrgID) {
+			return finish(db.ResponseAutoSkipped, "the device is not in the organization of the rule's connection")
+		}
 	}
 	if capability := ResponseCapabilityOf(a.Kind); capability != "" && !s.DeviceCapable(a.DeviceID, capability) {
 		return finish(db.ResponseAutoSkipped, "capability missing: "+capability)

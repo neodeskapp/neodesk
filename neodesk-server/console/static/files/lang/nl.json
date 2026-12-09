@@ -11963,7 +11963,9 @@
     "wazuh_pack_elsewhere": "Het inhoudspakket op deze Wazuh-manager is via een andere verbinding geïnstalleerd. Het verandert de manager voor elke verbinding erop, dus alleen die verbinding installeert, werkt het bij of verwijdert het.",
     "wazuh_agents_sync_off": "Wazuh-agents installeren, overnemen en bijwerken heeft de synchronisatie van agents van de verbinding nodig. Zet die eerst aan.",
     "wazuh_sca_policy_none": "NeoDesk heeft geen clientbeleid voor dit systeem en product, of de ID-server en sleutel van deze installatie zijn niet bekend.",
-    "wazuh_agent_registration_pending": "NeoDesk is zijn eerdere registratie van dit apparaat in Wazuh nog aan het verwijderen. Probeer het over een minuut opnieuw; blijft dit zo, verwijder dan in Wazuh de agent met de naam van dit apparaat."
+    "wazuh_agent_registration_pending": "NeoDesk is zijn eerdere registratie van dit apparaat in Wazuh nog aan het verwijderen. Probeer het over een minuut opnieuw; blijft dit zo, verwijder dan in Wazuh de agent met de naam van dit apparaat.",
+    "wazuh_rule_connection_required": "Kies voor deze regel een van de Wazuh-verbindingen van je organisaties. Alleen een account van de hele server kan een regel voor alle verbindingen maken.",
+    "wazuh_rule_connection_unknown": "Deze Wazuh-verbinding bestaat niet of hoort niet bij een van je organisaties."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12961,6 +12963,7 @@
     "code_account_gone": "Het account waaronder de uitrol draait, bestaat niet meer.",
     "code_account_disabled": "Het account waaronder de uitrol draait, is uitgeschakeld.",
     "code_account_no_fleet": "Het account waaronder de uitrol draait, mag geen apparaten meer beheren.",
+    "code_account_no_reach": "Het account waaronder de uitrol draait, is geen lid meer van de organisatie van de verbinding.",
     "code_other": "Er ging iets anders mis.",
     "alert_message_account": "De uitrol van de Wazuh-agent van {connection} is gestopt: {reason} Hervat hem op de pagina van de verbinding met een account dat apparaten mag beheren.",
     "code_uninstall_failed": "Het verwijderen van de agent is op het apparaat mislukt.",
@@ -12978,6 +12981,7 @@
     "error_account_gone": "Er zou niets draaien: het account waaronder de uitrol draait, bestaat niet meer.",
     "error_account_disabled": "Er zou niets draaien: het account waaronder de uitrol draait, is uitgeschakeld.",
     "error_account_no_fleet": "Er zou niets draaien: het account waaronder de uitrol draait, mag geen apparaten beheren.",
+    "error_account_no_reach": "Er zou niets draaien: het account waaronder de uitrol draait, is geen lid van de organisatie van de verbinding.",
     "wait_offline": "Wacht tot het apparaat online is.",
     "wait_backoff": "Wacht na een mislukte installatie, tot {time}.",
     "wait_slots": "Wacht op een vrije plek: er lopen 50 agenttaken tegelijk.",

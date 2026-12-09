@@ -11967,7 +11967,9 @@
     "wazuh_pack_elsewhere": "Le pack de contenu de ce gestionnaire Wazuh est installé par une autre connexion. Il modifie le gestionnaire pour toutes ses connexions, donc seule cette connexion l'installe, le met à jour ou le retire.",
     "wazuh_agents_sync_off": "L'installation, la reprise et la mise à jour des agents Wazuh ont besoin de la synchronisation des agents de la connexion. Activez-la d'abord.",
     "wazuh_sca_policy_none": "NeoDesk n'a pas de politique client pour ce système et ce produit, ou le serveur d'ID et la clé de cette installation ne sont pas connus.",
-    "wazuh_agent_registration_pending": "NeoDesk retire encore son enregistrement précédent de cet appareil dans Wazuh. Réessayez dans une minute ; si cela persiste, supprimez dans Wazuh l'agent qui porte le nom de cet appareil."
+    "wazuh_agent_registration_pending": "NeoDesk retire encore son enregistrement précédent de cet appareil dans Wazuh. Réessayez dans une minute ; si cela persiste, supprimez dans Wazuh l'agent qui porte le nom de cet appareil.",
+    "wazuh_rule_connection_required": "Choisissez pour cette règle une des connexions Wazuh de vos organisations. Seul un compte de tout le serveur peut créer une règle pour toutes les connexions.",
+    "wazuh_rule_connection_unknown": "Cette connexion Wazuh n'existe pas ou n'appartient à aucune de vos organisations."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12965,6 +12967,7 @@
     "code_account_gone": "Le compte sous lequel le déploiement s'exécute n'existe plus.",
     "code_account_disabled": "Le compte sous lequel le déploiement s'exécute est désactivé.",
     "code_account_no_fleet": "Le compte sous lequel le déploiement s'exécute ne peut plus gérer d'appareils.",
+    "code_account_no_reach": "Le compte sous lequel le déploiement s'exécute n'est plus membre de l'organisation de la connexion.",
     "code_other": "Une autre erreur s'est produite.",
     "alert_message_account": "Le déploiement de l'agent Wazuh de {connection} s'est arrêté : {reason} Reprenez-le sur la page de la connexion avec un compte autorisé à gérer les appareils.",
     "code_uninstall_failed": "La désinstallation de l'agent a échoué sur l'appareil.",
@@ -12982,6 +12985,7 @@
     "error_account_gone": "Rien ne s'exécuterait : le compte sous lequel le déploiement s'exécute n'existe plus.",
     "error_account_disabled": "Rien ne s'exécuterait : le compte sous lequel le déploiement s'exécute est désactivé.",
     "error_account_no_fleet": "Rien ne s'exécuterait : le compte sous lequel le déploiement s'exécute ne peut pas gérer d'appareils.",
+    "error_account_no_reach": "Rien ne s'exécuterait : le compte sous lequel le déploiement s'exécute n'est pas membre de l'organisation de la connexion.",
     "wait_offline": "Attend que l'appareil soit en ligne.",
     "wait_backoff": "Attend après une installation échouée, jusqu'au {time}.",
     "wait_slots": "Attend une place libre : 50 tâches d'agent s'exécutent à la fois.",

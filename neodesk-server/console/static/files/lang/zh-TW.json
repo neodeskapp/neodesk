@@ -11967,7 +11967,9 @@
     "wazuh_pack_elsewhere": "這個 Wazuh 管理器上的內容套件是透過另一個連線安裝的。它會為所有連線變更管理器，因此只有該連線能安裝、更新或移除它。",
     "wazuh_agents_sync_off": "安裝、接管和升級 Wazuh 代理程式需要此連線的代理程式同步。請先開啟。",
     "wazuh_sca_policy_none": "NeoDesk 沒有適用於此系統與產品的用戶端原則，或不知道此安裝的 ID 伺服器與金鑰。",
-    "wazuh_agent_registration_pending": "NeoDesk 仍在移除此裝置先前在 Wazuh 中的註冊。請一分鐘後再試；若持續如此，請在 Wazuh 中刪除以此裝置命名的代理程式。"
+    "wazuh_agent_registration_pending": "NeoDesk 仍在移除此裝置先前在 Wazuh 中的註冊。請一分鐘後再試；若持續如此，請在 Wazuh 中刪除以此裝置命名的代理程式。",
+    "wazuh_rule_connection_required": "請為此規則選擇你所屬組織的一個 Wazuh 連線。只有整個伺服器的帳戶才能建立適用於所有連線的規則。",
+    "wazuh_rule_connection_unknown": "此 Wazuh 連線不存在，或不屬於你所屬的任何組織。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12965,6 +12967,7 @@
     "code_account_gone": "執行部署所用的帳戶已不存在。",
     "code_account_disabled": "執行部署所用的帳戶已停用。",
     "code_account_no_fleet": "執行部署所用的帳戶已不能再管理裝置。",
+    "code_account_no_reach": "執行部署所用的帳戶已不再是此連線所屬組織的成員。",
     "code_other": "發生了其他錯誤。",
     "alert_message_account": "{connection} 的 Wazuh 代理程式部署已停止：{reason} 請使用可以管理裝置的帳戶在連線頁面上恢復部署。",
     "code_uninstall_failed": "在裝置上解除安裝代理程式失敗。",
@@ -12982,6 +12985,7 @@
     "error_account_gone": "不會執行任何內容：執行部署所用的帳戶已不存在。",
     "error_account_disabled": "不會執行任何內容：執行部署所用的帳戶已停用。",
     "error_account_no_fleet": "不會執行任何內容：執行部署所用的帳戶不能管理裝置。",
+    "error_account_no_reach": "不會執行任何內容：執行部署所用的帳戶不是此連線所屬組織的成員。",
     "wait_offline": "正在等待裝置上線。",
     "wait_backoff": "安裝失敗後，等待至 {time}。",
     "wait_slots": "正在等待空位：每次執行 50 個代理程式工作。",

@@ -161,6 +161,11 @@ func newFleet(t *testing.T, db *store.DB) *fleet {
 	fl := &fleet{t: t, db: db, s: testService(t, db), now: time.UnixMilli(1_800_000_000_000), fakes: map[string]*fakeAgents{}}
 	fl.s.o.Now = func() time.Time { return fl.now }
 	fl.s.readBackWait = func(time.Duration) {}
+	// The account the tests' rollouts run as, server-wide
+	if _, err := db.Exec(t.Context(), `INSERT INTO users (username, password_hash, role) VALUES ('admin', 'x', 'admin')`); err != nil &&
+		!strings.Contains(strings.ToLower(err.Error()), "unique") && !strings.Contains(strings.ToLower(err.Error()), "duplicate") {
+		t.Fatal(err)
+	}
 	fl.s.o.Audit = func(ctx context.Context, action, details string) {
 		fl.audit = append(fl.audit, action+"|"+details)
 	}

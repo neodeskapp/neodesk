@@ -320,7 +320,7 @@ func TestDeviceLifecycleEndsWazuhInstalls(t *testing.T) {
 		dev := func(n string) string { return "wi" + n + suffix }
 		conn := "wzc_i" + suffix
 		for _, q := range []string{
-			`CREATE TABLE IF NOT EXISTS wazuh_agent_jobs (connection_id TEXT NOT NULL, device_id TEXT NOT NULL, state TEXT NOT NULL,
+			`CREATE TABLE IF NOT EXISTS wazuh_agent_jobs (connection_id TEXT NOT NULL, device_id TEXT NOT NULL, org_id TEXT, state TEXT NOT NULL,
 				code TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', agent_id TEXT NOT NULL DEFAULT '', agent_name TEXT NOT NULL DEFAULT '',
 				registered_ms BIGINT NOT NULL DEFAULT 0, conn_gen BIGINT NOT NULL DEFAULT 0, manager TEXT NOT NULL DEFAULT '', run_id BIGINT NOT NULL DEFAULT 0,
 				fresh INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (connection_id, device_id))`,
@@ -328,7 +328,7 @@ func TestDeviceLifecycleEndsWazuhInstalls(t *testing.T) {
 				PRIMARY KEY (connection_id, device_id))`,
 			`CREATE TABLE IF NOT EXISTS wazuh_registrations (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL,
 				PRIMARY KEY (connection_id, agent_id))`,
-			`CREATE TABLE IF NOT EXISTS wazuh_removals (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, registered_ms BIGINT NOT NULL,
+			`CREATE TABLE IF NOT EXISTS wazuh_removals (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, registered_ms BIGINT NOT NULL, org_id TEXT,
 				agent_name TEXT NOT NULL DEFAULT '', conn_gen BIGINT NOT NULL DEFAULT 0, manager TEXT NOT NULL DEFAULT '', device_id TEXT NOT NULL DEFAULT '',
 				reason TEXT NOT NULL DEFAULT '', manual INTEGER NOT NULL DEFAULT 0, created_ms BIGINT NOT NULL DEFAULT 0,
 				PRIMARY KEY (connection_id, agent_id, registered_ms, agent_name))`,
@@ -469,7 +469,7 @@ func TestDeletingADeviceRemovesItsAgentsWhenTheRolloutSaysSo(t *testing.T) {
 				PRIMARY KEY (connection_id, device_id))`,
 			`CREATE TABLE IF NOT EXISTS wazuh_adoptions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL,
 				PRIMARY KEY (connection_id, agent_id))`,
-			`CREATE TABLE IF NOT EXISTS wazuh_removals (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, registered_ms BIGINT NOT NULL,
+			`CREATE TABLE IF NOT EXISTS wazuh_removals (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, registered_ms BIGINT NOT NULL, org_id TEXT,
 				agent_name TEXT NOT NULL DEFAULT '', conn_gen BIGINT NOT NULL DEFAULT 0, manager TEXT NOT NULL DEFAULT '', device_id TEXT NOT NULL DEFAULT '',
 				reason TEXT NOT NULL DEFAULT '', manual INTEGER NOT NULL DEFAULT 0, created_ms BIGINT NOT NULL DEFAULT 0,
 				PRIMARY KEY (connection_id, agent_id, registered_ms, agent_name))`,
@@ -657,6 +657,136 @@ func TestAServerLinkStaysWhenADeviceGetsItsFirstOrganization(t *testing.T) {
 		}
 		if got := wazuhRow(t, database, `SELECT device_id || '|' || COALESCE(org_id, '') FROM wazuh_agents WHERE connection_id = $1`, conn); got != d+"|"+org {
 			t.Errorf("the server connection's link after the device's first organization: %q", got)
+		}
+	})
+}
+
+// A device that moves to another organization leaves the rows it had in
+// the old one's rollouts and adoptions, and an upgrade under way no
+// longer names it; a device that stays keeps them.
+func TestDeviceMoveEndsWazuhRolloutRows(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
+		if len(suffix) > 20 {
+			suffix = suffix[len(suffix)-20:]
+		}
+		moved, stays, conn := "wm1"+suffix, "wm2"+suffix, "wzc_m"+suffix
+		for _, q := range []string{
+			`CREATE TABLE IF NOT EXISTS wazuh_connections (id TEXT PRIMARY KEY, org_id TEXT)`,
+			`CREATE TABLE IF NOT EXISTS wazuh_rollout_devices (connection_id TEXT NOT NULL, device_id TEXT NOT NULL, state TEXT NOT NULL DEFAULT '',
+				PRIMARY KEY (connection_id, device_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_adoptions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL,
+				PRIMARY KEY (connection_id, agent_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_upgrades (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL DEFAULT '',
+				org_id TEXT, state TEXT NOT NULL DEFAULT '', PRIMARY KEY (connection_id, agent_id))`,
+		} {
+			wazuhExec(t, database, q)
+		}
+		org := &Organization{ID: "wmo" + suffix, Name: "WM", Slug: "wmo" + suffix, Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}
+		if err := database.CreateOrganization(org); err != nil {
+			t.Fatal(err)
+		}
+		wazuhExec(t, database, `INSERT INTO wazuh_connections (id, org_id) VALUES ($1, NULL)`, conn)
+		for i, d := range []string{moved, stays} {
+			if err := database.UpsertPeer(&Peer{ID: d, UUID: "u" + d}); err != nil {
+				t.Fatal(err)
+			}
+			if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: d}); err != nil {
+				t.Fatal(err)
+			}
+			agent := fmt.Sprintf("00%d", i+1)
+			wazuhExec(t, database, `INSERT INTO wazuh_rollout_devices (connection_id, device_id, state) VALUES ($1, $2, 'connected')`, conn, d)
+			wazuhExec(t, database, `INSERT INTO wazuh_adoptions (connection_id, agent_id, device_id) VALUES ($1, $2, $3)`, conn, agent, d)
+			wazuhExec(t, database, `INSERT INTO wazuh_upgrades (connection_id, agent_id, device_id, org_id, state) VALUES ($1, $2, $3, 'old', 'queued')`, conn, agent, d)
+		}
+		t.Cleanup(func() {
+			for _, q := range []string{`DELETE FROM wazuh_rollout_devices WHERE connection_id = $1`, `DELETE FROM wazuh_adoptions WHERE connection_id = $1`,
+				`DELETE FROM wazuh_upgrades WHERE connection_id = $1`, `DELETE FROM wazuh_connections WHERE id = $1`} {
+				wazuhExec(t, database, q, conn)
+			}
+		})
+		// Both devices are the organization's before their rows are made (a
+		// first organization ends nothing, W98); the moved one then leaves
+		// its last organization
+		if err := database.UnassignDeviceFromOrg(org.ID, moved); err != nil {
+			t.Fatal(err)
+		}
+		rows := func(d string) string {
+			return wazuhRow(t, database, `SELECT CAST((SELECT COUNT(*) FROM wazuh_rollout_devices WHERE device_id = $1) AS TEXT) || '/' ||
+				CAST((SELECT COUNT(*) FROM wazuh_adoptions WHERE device_id = $1) AS TEXT) || '/' ||
+				CAST((SELECT COUNT(*) FROM wazuh_upgrades WHERE device_id = $1) AS TEXT)`, d)
+		}
+		if got := rows(moved); got != "0/0/0" {
+			t.Errorf("rollout, adoption and upgrade rows of the moved device: %s", got)
+		}
+		if got := rows(stays); got != "1/1/1" {
+			t.Errorf("rows of the device that stayed: %s", got)
+		}
+		if got := wazuhRow(t, database, `SELECT COALESCE(org_id, '') FROM wazuh_upgrades WHERE connection_id = $1 AND agent_id = '001'`, conn); got != "" {
+			t.Errorf("the moved device's upgrade keeps the old organization: %q", got)
+		}
+	})
+}
+
+// A device that leaves one of its two organizations loses its place in the
+// rollout, the adoptions and the upgrade device of that organization's
+// connection; the other organization's connection keeps them.
+func TestLeavingOneOrganizationEndsItsRolloutRows(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
+		if len(suffix) > 20 {
+			suffix = suffix[len(suffix)-20:]
+		}
+		d := "wl1" + suffix
+		for _, q := range []string{
+			`CREATE TABLE IF NOT EXISTS wazuh_connections (id TEXT PRIMARY KEY, org_id TEXT)`,
+			`CREATE TABLE IF NOT EXISTS wazuh_rollout_devices (connection_id TEXT NOT NULL, device_id TEXT NOT NULL, state TEXT NOT NULL DEFAULT '',
+				PRIMARY KEY (connection_id, device_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_adoptions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL,
+				PRIMARY KEY (connection_id, agent_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_upgrades (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL DEFAULT '',
+				org_id TEXT, state TEXT NOT NULL DEFAULT '', PRIMARY KEY (connection_id, agent_id))`,
+		} {
+			wazuhExec(t, database, q)
+		}
+		if err := database.UpsertPeer(&Peer{ID: d, UUID: "u" + d}); err != nil {
+			t.Fatal(err)
+		}
+		conns := map[string]string{}
+		for _, name := range []string{"a", "b"} {
+			org := &Organization{ID: "wl" + name + suffix, Name: name, Slug: "wl" + name + suffix, Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}
+			if err := database.CreateOrganization(org); err != nil {
+				t.Fatal(err)
+			}
+			if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: d}); err != nil {
+				t.Fatal(err)
+			}
+			conn := "wzc_l" + name + suffix
+			conns[name] = conn
+			wazuhExec(t, database, `INSERT INTO wazuh_connections (id, org_id) VALUES ($1, $2)`, conn, org.ID)
+			wazuhExec(t, database, `INSERT INTO wazuh_rollout_devices (connection_id, device_id, state) VALUES ($1, $2, 'connected')`, conn, d)
+			wazuhExec(t, database, `INSERT INTO wazuh_adoptions (connection_id, agent_id, device_id) VALUES ($1, '001', $2)`, conn, d)
+			wazuhExec(t, database, `INSERT INTO wazuh_upgrades (connection_id, agent_id, device_id, org_id, state) VALUES ($1, '001', $2, $3, 'queued')`, conn, d, org.ID)
+			t.Cleanup(func() {
+				for _, q := range []string{`DELETE FROM wazuh_rollout_devices WHERE connection_id = $1`, `DELETE FROM wazuh_adoptions WHERE connection_id = $1`,
+					`DELETE FROM wazuh_upgrades WHERE connection_id = $1`, `DELETE FROM wazuh_connections WHERE id = $1`} {
+					wazuhExec(t, database, q, conn)
+				}
+			})
+		}
+		if err := database.UnassignDeviceFromOrg("wla"+suffix, d); err != nil {
+			t.Fatal(err)
+		}
+		rows := func(conn string) string {
+			return wazuhRow(t, database, `SELECT CAST((SELECT COUNT(*) FROM wazuh_rollout_devices WHERE connection_id = $1 AND device_id = $2) AS TEXT) || '/' ||
+				CAST((SELECT COUNT(*) FROM wazuh_adoptions WHERE connection_id = $1 AND device_id = $2) AS TEXT) || '/' ||
+				CAST((SELECT COUNT(*) FROM wazuh_upgrades WHERE connection_id = $1 AND device_id = $2) AS TEXT)`, conn, d)
+		}
+		if got := rows(conns["a"]); got != "0/0/0" {
+			t.Errorf("rows of the organization the device left: %s", got)
+		}
+		if got := rows(conns["b"]); got != "1/1/1" {
+			t.Errorf("rows of the organization the device stays in: %s", got)
 		}
 	})
 }

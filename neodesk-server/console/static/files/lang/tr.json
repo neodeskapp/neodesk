@@ -11969,7 +11969,9 @@
     "wazuh_pack_elsewhere": "Bu Wazuh yöneticisindeki içerik paketi başka bir bağlantıyla kuruldu. Paket yöneticiyi oradaki her bağlantı için değiştirir, bu yüzden onu yalnızca o bağlantı kurar, günceller veya kaldırır.",
     "wazuh_agents_sync_off": "Wazuh ajanlarını kurmak, yönetimini devralmak ve yükseltmek bağlantının ajan eşitlemesini gerektirir. Önce onu açın.",
     "wazuh_sca_policy_none": "NeoDesk'in bu sistem ve ürün için bir istemci ilkesi yok ya da bu kurulumun kimlik sunucusu ve anahtarı bilinmiyor.",
-    "wazuh_agent_registration_pending": "NeoDesk bu cihazın Wazuh'taki önceki kaydını hâlâ kaldırıyor. Bir dakika sonra yeniden deneyin; böyle kalırsa Wazuh'ta bu cihazın adını taşıyan ajanı silin."
+    "wazuh_agent_registration_pending": "NeoDesk bu cihazın Wazuh'taki önceki kaydını hâlâ kaldırıyor. Bir dakika sonra yeniden deneyin; böyle kalırsa Wazuh'ta bu cihazın adını taşıyan ajanı silin.",
+    "wazuh_rule_connection_required": "Bu kural için kuruluşlarınızın Wazuh bağlantılarından birini seçin. Tüm bağlantılar için kuralı yalnızca sunucunun tamamına ait bir hesap oluşturabilir.",
+    "wazuh_rule_connection_unknown": "Bu Wazuh bağlantısı yok veya kuruluşlarınızdan birine ait değil."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12967,6 +12969,7 @@
     "code_account_gone": "Dağıtımın çalıştığı hesap artık yok.",
     "code_account_disabled": "Dağıtımın çalıştığı hesap devre dışı.",
     "code_account_no_fleet": "Dağıtımın çalıştığı hesap artık cihaz yönetemiyor.",
+    "code_account_no_reach": "Dağıtımın çalıştığı hesap artık bağlantının kuruluşunun üyesi değil.",
     "code_other": "Başka bir sorun oluştu.",
     "alert_message_account": "{connection} için Wazuh ajan dağıtımı durdu: {reason} Dağıtımı bağlantının sayfasında cihaz yönetebilen bir hesapla sürdürün.",
     "code_uninstall_failed": "Ajanın kaldırılması cihazda başarısız oldu.",
@@ -12984,6 +12987,7 @@
     "error_account_gone": "Hiçbir şey çalışmazdı: dağıtımın çalıştığı hesap artık yok.",
     "error_account_disabled": "Hiçbir şey çalışmazdı: dağıtımın çalıştığı hesap devre dışı.",
     "error_account_no_fleet": "Hiçbir şey çalışmazdı: dağıtımın çalıştığı hesap cihaz yönetemiyor.",
+    "error_account_no_reach": "Hiçbir şey çalışmazdı: dağıtımın çalıştığı hesap bağlantının kuruluşunun üyesi değil.",
     "wait_offline": "Cihazın çevrimiçi olmasını bekliyor.",
     "wait_backoff": "Başarısız bir kurulumdan sonra {time} zamanına kadar bekliyor.",
     "wait_slots": "Boş bir yer bekliyor: aynı anda 50 ajan işi çalışır.",

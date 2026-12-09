@@ -565,3 +565,15 @@ func updateRemoteCommand(ctx context.Context, db *store.DB, id jsbind.Value, sta
 	n, err := q.changed(ctx, db, "update remote command "+id.ToString())
 	return n > 0, err
 }
+
+// withoutColumn leaves one column out of a row.
+func withoutColumn(a record, name string) record {
+	out := record{}
+	for i, column := range a.columns {
+		if column != name {
+			out.columns = append(out.columns, column)
+			out.values = append(out.values, a.values[i])
+		}
+	}
+	return out
+}

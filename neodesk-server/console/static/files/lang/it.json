@@ -11963,7 +11963,9 @@
     "wazuh_pack_elsewhere": "Il pacchetto di contenuti su questo manager Wazuh è installato tramite un'altra connessione. Cambia il manager per ogni sua connessione, quindi solo quella connessione lo installa, aggiorna o rimuove.",
     "wazuh_agents_sync_off": "Installare, prendere in carico e aggiornare gli agenti Wazuh richiede la sincronizzazione degli agenti della connessione. Attivala prima.",
     "wazuh_sca_policy_none": "NeoDesk non ha una policy client per questo sistema e prodotto, oppure server ID e chiave di questa installazione non sono noti.",
-    "wazuh_agent_registration_pending": "NeoDesk sta ancora rimuovendo la sua registrazione precedente di questo dispositivo in Wazuh. Riprova tra un minuto; se resta così, elimina in Wazuh l'agente che porta il nome di questo dispositivo."
+    "wazuh_agent_registration_pending": "NeoDesk sta ancora rimuovendo la sua registrazione precedente di questo dispositivo in Wazuh. Riprova tra un minuto; se resta così, elimina in Wazuh l'agente che porta il nome di questo dispositivo.",
+    "wazuh_rule_connection_required": "Scegli per questa regola una delle connessioni Wazuh delle tue organizzazioni. Solo un account dell'intero server può creare una regola per tutte le connessioni.",
+    "wazuh_rule_connection_unknown": "Questa connessione Wazuh non esiste o non appartiene a nessuna delle tue organizzazioni."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12961,6 +12963,7 @@
     "code_account_gone": "L'account con cui viene eseguita la distribuzione non esiste più.",
     "code_account_disabled": "L'account con cui viene eseguita la distribuzione è disattivato.",
     "code_account_no_fleet": "L'account con cui viene eseguita la distribuzione non può più gestire dispositivi.",
+    "code_account_no_reach": "L'account con cui viene eseguita la distribuzione non è più membro dell'organizzazione della connessione.",
     "code_other": "Si è verificato un altro errore.",
     "alert_message_account": "La distribuzione dell'agente Wazuh di {connection} si è fermata: {reason} Riprendila nella pagina della connessione con un account che può gestire i dispositivi.",
     "code_uninstall_failed": "La disinstallazione dell'agente non è riuscita sul dispositivo.",
@@ -12978,6 +12981,7 @@
     "error_account_gone": "Non verrebbe eseguito nulla: l'account con cui viene eseguita la distribuzione non esiste più.",
     "error_account_disabled": "Non verrebbe eseguito nulla: l'account con cui viene eseguita la distribuzione è disattivato.",
     "error_account_no_fleet": "Non verrebbe eseguito nulla: l'account con cui viene eseguita la distribuzione non può gestire dispositivi.",
+    "error_account_no_reach": "Non verrebbe eseguito nulla: l'account con cui viene eseguita la distribuzione non è membro dell'organizzazione della connessione.",
     "wait_offline": "Attende che il dispositivo sia online.",
     "wait_backoff": "Attende dopo un'installazione non riuscita, fino a {time}.",
     "wait_slots": "Attende un posto libero: vengono eseguite 50 attività dell'agente alla volta.",

@@ -161,6 +161,10 @@ type Options struct {
 	// Respond takes a "Wazuh alert" rule's response action (the API
 	// server's automatic responses); nil takes none.
 	Respond func(ctx context.Context, r RuleResponse)
+	// ConnectionOrg reads the organization of a Wazuh connection: "" for a
+	// connection of the server, found false for one that is gone. A rule's
+	// actions act only on devices of its connection's organization (W102).
+	ConnectionOrg func(ctx context.Context, connID string) (orgID string, found bool, err error)
 	// Paused hears that the brake paused a rule (wazuh.go), after the
 	// transaction: the maintenance gate reads its pauses again. Audit
 	// writes the server's own audit entry.

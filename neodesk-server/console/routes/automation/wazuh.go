@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
+	wazuhroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/wazuh"
 )
 
 // A rule of the type wazuh_alert (package alerts) raises NeoDesk alerts
@@ -173,6 +174,9 @@ func (h *handlers) wazuhChange(w http.ResponseWriter, r *http.Request, rule *rec
 	}
 	before := part
 	part, refused := wazuhOf(body, part)
+	if refused == "" && h.refuseWazuhConnection(w, r, part) {
+		return u, false
+	}
 	if refused != "" {
 		fail(w, r, http.StatusBadRequest, refused)
 		return u, false
@@ -249,4 +253,34 @@ func onlyHarmless(body middleware.JSONObject) bool {
 		}
 	}
 	return true
+}
+
+// refuseWazuhConnection holds a "Wazuh alert" rule to the connections its
+// author reaches (routes/wazuh Reach): an account that doesn't act on the
+// whole server names one of its organizations' connections, since a rule
+// on every connection would raise alerts of the others. It answers the
+// refusal, in the request's language with its code, and reports whether
+// it did.
+func (h *handlers) refuseWazuhConnection(w http.ResponseWriter, r *http.Request, part alerts.WazuhRule) bool {
+	if h.d.Wazuh == nil {
+		return false
+	}
+	x, err := wazuhroutes.ReachOf(h.d, r)
+	if err != nil {
+		h.serverError(w, r, "Wazuh rule reach", err)
+		return true
+	}
+	if x.ServerWide() {
+		return false
+	}
+	if part.ConnectionID == "" {
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_rule_connection_required", nil), "invalid_wazuh_connection_id")
+		return true
+	}
+	c, err := h.d.Wazuh.Connection(r.Context(), part.ConnectionID)
+	if err != nil || !x.Connection(r.Context(), c, wazuhroutes.Permission) {
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_rule_connection_unknown", nil), "invalid_wazuh_connection_id")
+		return true
+	}
+	return false
 }

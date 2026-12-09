@@ -8,6 +8,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	wazuhroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/wazuh"
 )
 
 type alertList struct {
@@ -52,6 +53,21 @@ func (h *handlers) alerts(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		h.serverError(w, r, "Alerts list error", err)
 		return
+	}
+	// A Wazuh alert's external_id names its connection and manager: only
+	// an account of the whole server reads it (W94), since the connection
+	// may be the server's on an organization's device
+	if h.d.Wazuh != nil {
+		x, err := wazuhroutes.ReachOf(h.d, r)
+		if err != nil {
+			h.serverError(w, r, "Alerts list reach", err)
+			return
+		}
+		if !x.ServerWide() {
+			for i := range alerts {
+				alerts[i] = withoutColumn(alerts[i], "external_id")
+			}
+		}
 	}
 	kit.JSON(w, r, http.StatusOK, alertList{Alerts: alerts, Total: len(alerts)})
 }

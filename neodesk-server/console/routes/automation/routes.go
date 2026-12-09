@@ -228,7 +228,10 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 	var wazuhPart alerts.WazuhRule
 	if wazuhRule {
 		var refused string
-		if wazuhPart, refused = wazuhOf(body, defaultWazuhPart); refused != "" {
+		if wazuhPart, refused = wazuhOf(body, defaultWazuhPart); refused == "" && h.refuseWazuhConnection(w, r, wazuhPart) {
+			return
+		}
+		if refused != "" {
 			fail(w, r, http.StatusBadRequest, refused)
 			return
 		}

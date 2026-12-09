@@ -108,3 +108,37 @@ func TestEndpointRuleAlertsTakeBoundedActions(t *testing.T) {
 		}
 	})
 }
+
+// A rule that names an organization's connection hands its actions over
+// with that organization, read when the action is taken, so the server
+// acts only on its devices (W102); a rule on every connection names none,
+// and a rule whose connection is gone takes none.
+func TestWazuhRuleActionsCarryTheirConnectionsOrganization(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		w.mu.Lock()
+		w.connOrgs["wzc_1"] = "acme"
+		w.mu.Unlock()
+		w.rule(WazuhRule{MinLevel: 10, ConnectionID: "wzc_1", Actions: []RuleAction{{Action: "lock_screen"}}, ActionsBy: "alice"}, nil)
+		w.raise(wazuhAlert("2.1", "100000001", 12))
+		if len(w.responses) != 1 || w.responses[0].OrgID != "acme" || w.responses[0].RuleConnection != "wzc_1" {
+			t.Fatalf("the rule of Acme's connection: %+v", w.responses)
+		}
+		// The connection moved to the server meanwhile (a test world only):
+		// the organization is read when the action is taken
+		w.mu.Lock()
+		w.connOrgs["wzc_1"] = ""
+		w.mu.Unlock()
+		w.raise(wazuhAlert("2.2", "100000002", 12))
+		if len(w.responses) != 2 || w.responses[1].OrgID != "" {
+			t.Fatalf("the organization read again: %+v", w.responses)
+		}
+		// The connection is gone: nothing goes out
+		w.mu.Lock()
+		delete(w.connOrgs, "wzc_1")
+		w.mu.Unlock()
+		w.raise(wazuhAlert("2.3", "100000003", 12))
+		if len(w.responses) != 2 {
+			t.Fatalf("a gone connection's rule acted: %+v", w.responses[2:])
+		}
+	})
+}

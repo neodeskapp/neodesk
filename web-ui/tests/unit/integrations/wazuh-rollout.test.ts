@@ -250,7 +250,7 @@ describe('the words follow the server', () => {
 		const refusals = run.match(/var accountRefusals = map\[string\]string\{([^}]*)\}/)?.[1] ?? '';
 		const accounts = [...refusals.matchAll(/"(account_\w+)":/g)].map((m) => m[1]);
 		expect(codes.length).toBeGreaterThan(3);
-		expect(accounts.length).toBe(3);
+		expect(accounts.length).toBe(4);
 		for (const code of [...codes, ...accounts]) expect(words[`error_${code}`], code).toBeTruthy();
 	});
 

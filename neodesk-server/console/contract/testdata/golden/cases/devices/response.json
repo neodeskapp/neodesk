@@ -103,7 +103,8 @@
       "isolation": "none",
       "report": null,
       "report_at": null,
-      "revision": 0
+      "revision": 0,
+      "set_before_join": false
      }
     }
    }

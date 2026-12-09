@@ -272,11 +272,13 @@ type WazuhAlert struct {
 	Feed           int64
 	ConnectionID   string
 	ConnectionName string
-	Manager        string
-	AlertID        string
-	TimeMS         int64
-	AgentID        string
-	AgentName      string
+	// ServerConnection is an alert of a connection of the server
+	ServerConnection bool
+	Manager          string
+	AlertID          string
+	TimeMS           int64
+	AgentID          string
+	AgentName        string
 	// DeviceID is the device the agent is linked to, checked just before
 	// the alert was handed over; "" for an agent linked to none.
 	DeviceID string
@@ -639,7 +641,7 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 				for _, act := range wr.Actions {
 					if err := enqueueWork(ctx, tx, id, a.ConnectionID, workResponse, RuleResponse{RuleID: rule.ID.ToString(), RuleName: name,
 						Action: act.Action, DryRun: act.DryRun, UntilHours: act.UntilHours, Account: wr.ActionsBy, WazuhRow: a.RowID,
-						Alert: alert}); err != nil {
+						Alert: alert, RuleConnection: wr.ConnectionID}); err != nil {
 						return err
 					}
 				}
@@ -724,6 +726,14 @@ func (e *Engine) wazuhEvent(id int64, rule Rule, name, sev, message, triggeredAt
 	}
 	if a.DeviceID != "" {
 		ev.Device, ev.Link = &integrations.Device{ID: a.DeviceID, Name: a.DeviceName}, integrations.DeviceLink(a.DeviceID)
+	}
+	// An organization's alert of a server connection doesn't name that
+	// connection: the organization may not see it (W94)
+	if a.ServerConnection && a.OrgID != "" {
+		w := ev.Data["wazuh"].(map[string]any)
+		delete(w, "connection_id")
+		delete(w, "connection_name")
+		delete(w, "manager")
 	}
 	return ev
 }

@@ -12028,7 +12028,9 @@
     "wazuh_pack_elsewhere": "Balíček obsahu na tomto správci Wazuh je nainstalován přes jiné připojení. Mění správce pro všechna připojení, proto ho instaluje, aktualizuje nebo odebírá jen to připojení.",
     "wazuh_agents_sync_off": "Instalace, převzetí a aktualizace agentů Wazuh potřebuje synchronizaci agentů tohoto připojení. Nejprve ji zapněte.",
     "wazuh_sca_policy_none": "NeoDesk nemá pro tento systém a produkt zásadu klienta, nebo není známý ID server a klíč této instalace.",
-    "wazuh_agent_registration_pending": "NeoDesk ještě odebírá svou dřívější registraci tohoto zařízení ve Wazuhu. Zkuste to znovu za minutu; pokud to přetrvá, smažte ve Wazuhu agenta pojmenovaného podle tohoto zařízení."
+    "wazuh_agent_registration_pending": "NeoDesk ještě odebírá svou dřívější registraci tohoto zařízení ve Wazuhu. Zkuste to znovu za minutu; pokud to přetrvá, smažte ve Wazuhu agenta pojmenovaného podle tohoto zařízení.",
+    "wazuh_rule_connection_required": "Vyberte pro toto pravidlo jedno z připojení Wazuh svých organizací. Pravidlo pro všechna připojení může vytvořit jen účet celého serveru.",
+    "wazuh_rule_connection_unknown": "Toto připojení Wazuh neexistuje nebo nepatří žádné z vašich organizací."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -13035,6 +13037,7 @@
     "code_account_gone": "Účet, pod kterým zavádění běží, už neexistuje.",
     "code_account_disabled": "Účet, pod kterým zavádění běží, je zakázaný.",
     "code_account_no_fleet": "Účet, pod kterým zavádění běží, už nesmí spravovat zařízení.",
+    "code_account_no_reach": "Účet, pod kterým zavádění běží, už není členem organizace připojení.",
     "code_other": "Pokazilo se něco jiného.",
     "alert_message_account": "Zavádění agenta Wazuh pro {connection} se zastavilo: {reason} Obnov ho na stránce připojení pod účtem, který smí spravovat zařízení.",
     "code_uninstall_failed": "Odinstalace agenta v zařízení selhala.",
@@ -13052,6 +13055,7 @@
     "error_account_gone": "Nic by neběželo: účet, pod kterým zavádění běží, už neexistuje.",
     "error_account_disabled": "Nic by neběželo: účet, pod kterým zavádění běží, je zakázaný.",
     "error_account_no_fleet": "Nic by neběželo: účet, pod kterým zavádění běží, nesmí spravovat zařízení.",
+    "error_account_no_reach": "Nic by neběželo: účet, pod kterým zavádění běží, není členem organizace připojení.",
     "wait_offline": "Čeká, až bude zařízení online.",
     "wait_backoff": "Čeká po neúspěšné instalaci, do {time}.",
     "wait_slots": "Čeká na volné místo: najednou běží 50 úloh agenta.",

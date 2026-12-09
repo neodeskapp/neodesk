@@ -11969,7 +11969,9 @@
     "wazuh_pack_elsewhere": "Innehållspaketet på den här Wazuh-hanteraren är installerat via en annan anslutning. Det ändrar hanteraren för alla anslutningar, så bara den anslutningen installerar, uppdaterar eller tar bort det.",
     "wazuh_agents_sync_off": "Att installera, ta över och uppgradera Wazuh-agenter behöver anslutningens synkronisering av agenter. Slå på den först.",
     "wazuh_sca_policy_none": "NeoDesk har ingen klientpolicy för det här systemet och produkten, eller så är installationens ID-server och nyckel inte kända.",
-    "wazuh_agent_registration_pending": "NeoDesk håller fortfarande på att ta bort sin tidigare registrering av den här enheten i Wazuh. Försök igen om en minut; om det kvarstår, ta bort agenten i Wazuh som har den här enhetens namn."
+    "wazuh_agent_registration_pending": "NeoDesk håller fortfarande på att ta bort sin tidigare registrering av den här enheten i Wazuh. Försök igen om en minut; om det kvarstår, ta bort agenten i Wazuh som har den här enhetens namn.",
+    "wazuh_rule_connection_required": "Välj en av dina organisationers Wazuh-anslutningar för den här regeln. Bara ett konto för hela servern kan skapa en regel för alla anslutningar.",
+    "wazuh_rule_connection_unknown": "Den här Wazuh-anslutningen finns inte eller hör inte till någon av dina organisationer."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12967,6 +12969,7 @@
     "code_account_gone": "Kontot som utrullningen körs som finns inte längre.",
     "code_account_disabled": "Kontot som utrullningen körs som är inaktiverat.",
     "code_account_no_fleet": "Kontot som utrullningen körs som får inte längre hantera enheter.",
+    "code_account_no_reach": "Kontot som utrullningen körs som är inte längre medlem i anslutningens organisation.",
     "code_other": "Något annat gick fel.",
     "alert_message_account": "Utrullningen av Wazuh-agenten för {connection} har stoppats: {reason} Återuppta den på anslutningens sida med ett konto som får hantera enheter.",
     "code_uninstall_failed": "Avinstallationen av agenten misslyckades på enheten.",
@@ -12984,6 +12987,7 @@
     "error_account_gone": "Inget skulle köras: kontot som utrullningen körs som finns inte längre.",
     "error_account_disabled": "Inget skulle köras: kontot som utrullningen körs som är inaktiverat.",
     "error_account_no_fleet": "Inget skulle köras: kontot som utrullningen körs som får inte hantera enheter.",
+    "error_account_no_reach": "Inget skulle köras: kontot som utrullningen körs som är inte medlem i anslutningens organisation.",
     "wait_offline": "Väntar på att enheten ska bli online.",
     "wait_backoff": "Väntar efter en misslyckad installation, till {time}.",
     "wait_slots": "Väntar på en ledig plats: 50 agentjobb körs i taget.",

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -731,5 +732,40 @@ func TestWorkflowWazuhActiveResponseStep(t *testing.T) {
 	}
 	if dry, _ := d.srv.db.Response().ListResponseAuto("workflow:"+strconv.FormatInt(wf.ID, 10), db.ResponseAutoDryRun, 10); len(dry) != 1 {
 		t.Fatalf("dry runs %+v", dry)
+	}
+}
+
+// A "Wazuh alert" rule of an organization's connection acts only on that
+// organization's devices (W102), decided by the device's organizations
+// when the action is taken: a device of another organization is skipped
+// and logged, one of the connection's organization gets the action, and
+// a rule of the server's connection (no organization) acts on any device.
+func TestARuleOfAnOrganizationsConnectionActsOnlyOnItsDevices(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	mayIsolate(d.srv)
+	var asked []string
+	d.srv.SetFleetScope(fakeFleetScope(&asked))
+	for _, id := range []string{"acme", "globex"} {
+		if err := d.srv.db.CreateOrganization(&db.Organization{ID: id, Name: id, Slug: id, Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := d.srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "acme", DeviceID: d.id}); err != nil {
+		t.Fatal(err)
+	}
+	run := func(org string) AutoResult {
+		return d.srv.RunAutoResponse(AutoResponse{DeviceID: d.id, Kind: db.ResponseLockScreen, Account: "bob", Source: "rule:9", OrgID: org})
+	}
+	if res := run("globex"); res.Outcome != db.ResponseAutoSkipped || res.Reason != "the device is not in the organization of the rule's connection" {
+		t.Fatalf("Globex's rule on Acme's device: %+v", res)
+	}
+	if list, _ := d.srv.db.Response().ListResponseActions(d.id, 50); len(list) != 0 {
+		t.Fatalf("%d actions sent by another organization's rule", len(list))
+	}
+	if res := run("acme"); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("Acme's rule on Acme's device: %+v", res)
+	}
+	if res := run(""); res.Outcome != db.ResponseAutoIssued {
+		t.Fatalf("the server connection's rule: %+v", res)
 	}
 }

@@ -281,14 +281,6 @@ func ensureAlerts(ctx context.Context, db *store.DB) error {
 	})
 }
 
-// forgetAlerts removes what NeoDesk read of a connection's alerts: when
-// the connection is deleted.
-func forgetAlerts(ctx context.Context, q store.Querier, connID string) {
-	for _, t := range []string{"wazuh_alerts", "wazuh_alert_keys", "wazuh_cursors"} {
-		_, _ = q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID)
-	}
-}
-
 // The limits of the alert import.
 const (
 	// AlertPollEvery is how often each connection's indexer is asked.

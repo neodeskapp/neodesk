@@ -257,9 +257,10 @@ func blockOnDevice(st *db.ResponseState, takes bool) string {
 // responseActionView is one action as the routes answer it; orgID is the
 // device's organization now: who asked for an action made while it was in
 // another one is not shown.
-func responseActionView(a *db.ResponseAction, orgID string) map[string]any {
+func responseActionView(a *db.ResponseAction, orgs []string) map[string]any {
 	by := a.CreatedBy
-	if a.OrgID != orgID {
+	// Who acted while the device was in another organization isn't shown
+	if !inOrgs(orgs, a.OrgID) {
 		by = ""
 	}
 	result := json.RawMessage(a.Result)
@@ -333,14 +334,20 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 		state["report_at"] = timeOrNull(st.ReportAt)
 		state["block_on_device"] = blockOnDevice(st, s.responseCapabilities(id)["block_sessions"] == "device")
 	}
-	orgID, _ := s.db.GetDeviceOrgID(id)
+	orgs, err := s.deviceOrgs(id)
+	if err != nil {
+		writeInternalError(w, err, "DeviceMembershipsOf")
+		return
+	}
 	list := make([]map[string]any, 0, len(actions))
 	for _, a := range actions {
-		list = append(list, responseActionView(a, orgID))
+		list = append(list, responseActionView(a, orgs))
 	}
-	// Who blocked or isolated it in another organization isn't shown
-	if st != nil && st.OrgID != orgID {
-		state["blocked_by"], state["isolated_by"] = "", ""
+	// A state set before the device joined its organizations (in another
+	// one, or in none) says so, and not who set it (W102)
+	state["set_before_join"] = false
+	if st != nil && (st.Blocked || st.Isolated) && !inOrgs(orgs, st.OrgID) {
+		state["blocked_by"], state["isolated_by"], state["set_before_join"] = "", "", true
 	}
 	// What an isolation leaves open, for the confirmation: the list the
 	// device would get, as this request reached the server
@@ -475,7 +482,8 @@ func (s *Server) handlePostPeerResponse(w http.ResponseWriter, r *http.Request) 
 	s.responseAudit(ResponseAuditEvent{Actor: actorFromCtx(r), DeviceID: id, Action: "device_response_requested",
 		Details: auditLine("Response action "+kind+" on "+id+" requested", fields...), IP: s.remoteIP(r)})
 	s.publishResponse("requested", id, kind, action.ActionID, action.Status, action.Code)
-	writeJSON(w, http.StatusAccepted, map[string]any{"action": responseActionView(action, action.OrgID),
+	orgs, _ := s.deviceOrgs(action.DeviceID)
+	writeJSON(w, http.StatusAccepted, map[string]any{"action": responseActionView(action, orgs),
 		"capabilities": s.responseCapabilities(id)})
 }
 
@@ -542,8 +550,8 @@ func (s *Server) handleCancelPeerResponse(w http.ResponseWriter, r *http.Request
 	s.responseAudit(ResponseAuditEvent{Actor: actorFromCtx(r), DeviceID: id, Action: "device_response_requested",
 		Details: auditLine("Response action "+a.Kind+" on "+id+" cancelled", "action=cancel", "cancels="+a.Kind,
 			"action_id="+a.ActionID, "status="+db.ResponseDone), IP: s.remoteIP(r)})
-	orgID, _ := s.db.GetDeviceOrgID(id)
-	writeJSON(w, http.StatusOK, map[string]any{"action": responseActionView(a, orgID)})
+	orgs, _ := s.deviceOrgs(id)
+	writeJSON(w, http.StatusOK, map[string]any{"action": responseActionView(a, orgs)})
 }
 
 // auditResponseEnded writes the audit entry of an action that ended.
@@ -644,7 +652,7 @@ func (s *Server) publishResponse(phase, deviceID, kind, actionID, status, code s
 	if s.eventBus == nil {
 		return
 	}
-	orgID, _ := s.db.GetDeviceOrgID(deviceID)
+	orgID := s.deviceLabelOrg(deviceID)
 	s.eventBus.Publish(events.Event{Type: events.EventDeviceResponse, Data: map[string]string{
 		"phase": phase, "device_id": deviceID, "action": kind, "action_id": actionID, "status": status,
 		"code": code, "org_id": orgID}})

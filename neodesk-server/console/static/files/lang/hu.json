@@ -11969,7 +11969,9 @@
     "wazuh_pack_elsewhere": "Ezen a Wazuh-kezelőn a tartalomcsomag egy másik kapcsolaton keresztül van telepítve. Minden kapcsolat számára megváltoztatja a kezelőt, ezért csak az a kapcsolat telepíti, frissíti vagy távolítja el.",
     "wazuh_agents_sync_off": "A Wazuh-ügynökök telepítéséhez, átvételéhez és frissítéséhez kell a kapcsolat ügynök-szinkronizálása. Előbb kapcsold be.",
     "wazuh_sca_policy_none": "A NeoDesknek nincs kliens-szabályzata ehhez a rendszerhez és termékhez, vagy nem ismert ennek a telepítésnek az azonosítószervere és kulcsa.",
-    "wazuh_agent_registration_pending": "A NeoDesk még törli az eszköz korábbi regisztrációját a Wazuhban. Próbáld újra egy perc múlva; ha így marad, töröld a Wazuhban az eszközről elnevezett ügynököt."
+    "wazuh_agent_registration_pending": "A NeoDesk még törli az eszköz korábbi regisztrációját a Wazuhban. Próbáld újra egy perc múlva; ha így marad, töröld a Wazuhban az eszközről elnevezett ügynököt.",
+    "wazuh_rule_connection_required": "Válassza ki a szabályhoz a szervezetei egyik Wazuh-kapcsolatát. Minden kapcsolatra vonatkozó szabályt csak a teljes szerver fiókja hozhat létre.",
+    "wazuh_rule_connection_unknown": "Ez a Wazuh-kapcsolat nem létezik, vagy nem tartozik egyik szervezetéhez sem."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12967,6 +12969,7 @@
     "code_account_gone": "A fiók, amellyel a telepítési terv fut, már nem létezik.",
     "code_account_disabled": "A fiók, amellyel a telepítési terv fut, le van tiltva.",
     "code_account_no_fleet": "A fiók, amellyel a telepítési terv fut, már nem kezelhet eszközöket.",
+    "code_account_no_reach": "A fiók, amellyel a telepítési terv fut, már nem tagja a kapcsolat szervezetének.",
     "code_other": "Valami más hiba történt.",
     "alert_message_account": "A Wazuh-ügynök telepítési terve leállt ennél: {connection}. {reason} Folytasd a kapcsolat oldalán egy olyan fiókkal, amely kezelhet eszközöket.",
     "code_uninstall_failed": "Az ügynök eltávolítása nem sikerült az eszközön.",
@@ -12984,6 +12987,7 @@
     "error_account_gone": "Semmi sem futna: a fiók, amellyel a telepítési terv fut, már nem létezik.",
     "error_account_disabled": "Semmi sem futna: a fiók, amellyel a telepítési terv fut, le van tiltva.",
     "error_account_no_fleet": "Semmi sem futna: a fiók, amellyel a telepítési terv fut, nem kezelhet eszközöket.",
+    "error_account_no_reach": "Semmi sem futna: a fiók, amellyel a telepítési terv fut, nem tagja a kapcsolat szervezetének.",
     "wait_offline": "Vár, amíg az eszköz online lesz.",
     "wait_backoff": "Egy sikertelen telepítés után vár eddig: {time}.",
     "wait_slots": "Szabad helyre vár: egyszerre 50 ügynökfeladat fut.",

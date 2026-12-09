@@ -11969,7 +11969,9 @@
     "wazuh_pack_elsewhere": "Tämän Wazuh-hallintapalvelimen sisältöpaketti on asennettu toisen yhteyden kautta. Se muuttaa palvelinta kaikille sen yhteyksille, joten vain se yhteys asentaa, päivittää tai poistaa sen.",
     "wazuh_agents_sync_off": "Wazuh-agenttien asentaminen, haltuunotto ja päivittäminen tarvitsee yhteyden agenttien synkronoinnin. Ota se ensin käyttöön.",
     "wazuh_sca_policy_none": "NeoDeskillä ei ole asiakasohjelman käytäntöä tälle järjestelmälle ja tuotteelle, tai tämän asennuksen ID-palvelinta ja avainta ei tunneta.",
-    "wazuh_agent_registration_pending": "NeoDesk poistaa vielä tämän laitteen aiempaa rekisteröintiään Wazuhista. Yritä uudelleen minuutin kuluttua; jos tilanne jatkuu, poista Wazuhista agentti, joka on nimetty tämän laitteen mukaan."
+    "wazuh_agent_registration_pending": "NeoDesk poistaa vielä tämän laitteen aiempaa rekisteröintiään Wazuhista. Yritä uudelleen minuutin kuluttua; jos tilanne jatkuu, poista Wazuhista agentti, joka on nimetty tämän laitteen mukaan.",
+    "wazuh_rule_connection_required": "Valitse tälle säännölle yksi organisaatioidesi Wazuh-yhteyksistä. Vain koko palvelimen tili voi tehdä säännön kaikille yhteyksille.",
+    "wazuh_rule_connection_unknown": "Tätä Wazuh-yhteyttä ei ole tai se ei kuulu millekään organisaatioistasi."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12967,6 +12969,7 @@
     "code_account_gone": "Tiliä, jona käyttöönotto toimii, ei ole enää olemassa.",
     "code_account_disabled": "Tili, jona käyttöönotto toimii, on poistettu käytöstä.",
     "code_account_no_fleet": "Tili, jona käyttöönotto toimii, ei saa enää hallita laitteita.",
+    "code_account_no_reach": "Tili, jona käyttöönotto toimii, ei ole enää yhteyden organisaation jäsen.",
     "code_other": "Jokin muu meni vikaan.",
     "alert_message_account": "Wazuh-agentin käyttöönotto yhteydelle {connection} pysäytettiin: {reason} Jatka sitä yhteyden sivulla tilillä, joka saa hallita laitteita.",
     "code_uninstall_failed": "Agentin asennuksen poisto epäonnistui laitteessa.",
@@ -12984,6 +12987,7 @@
     "error_account_gone": "Mitään ei ajettaisi: tiliä, jona käyttöönotto toimii, ei ole enää olemassa.",
     "error_account_disabled": "Mitään ei ajettaisi: tili, jona käyttöönotto toimii, on poistettu käytöstä.",
     "error_account_no_fleet": "Mitään ei ajettaisi: tili, jona käyttöönotto toimii, ei saa hallita laitteita.",
+    "error_account_no_reach": "Mitään ei ajettaisi: tili, jona käyttöönotto toimii, ei ole yhteyden organisaation jäsen.",
     "wait_offline": "Odottaa, että laite tulee verkkoon.",
     "wait_backoff": "Odottaa epäonnistuneen asennuksen jälkeen {time} asti.",
     "wait_slots": "Odottaa vapaata paikkaa: 50 agenttitehtävää on käynnissä kerrallaan.",

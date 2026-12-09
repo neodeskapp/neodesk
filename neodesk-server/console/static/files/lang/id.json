@@ -11969,7 +11969,9 @@
     "wazuh_pack_elsewhere": "Paket konten di manajer Wazuh ini dipasang melalui koneksi lain. Paket itu mengubah manajer untuk setiap koneksinya, jadi hanya koneksi itu yang memasang, memperbarui, atau menghapusnya.",
     "wazuh_agents_sync_off": "Memasang, mengambil alih, dan meningkatkan agen Wazuh memerlukan sinkronisasi agen pada koneksi. Aktifkan terlebih dahulu.",
     "wazuh_sca_policy_none": "NeoDesk tidak punya kebijakan klien untuk sistem dan produk ini, atau server ID dan kunci instalasi ini tidak diketahui.",
-    "wazuh_agent_registration_pending": "NeoDesk masih menghapus pendaftaran sebelumnya untuk perangkat ini di Wazuh. Coba lagi dalam satu menit; jika tetap begini, hapus agen bernama perangkat ini di Wazuh."
+    "wazuh_agent_registration_pending": "NeoDesk masih menghapus pendaftaran sebelumnya untuk perangkat ini di Wazuh. Coba lagi dalam satu menit; jika tetap begini, hapus agen bernama perangkat ini di Wazuh.",
+    "wazuh_rule_connection_required": "Pilih salah satu koneksi Wazuh organisasi Anda untuk aturan ini. Hanya akun seluruh server yang dapat membuat aturan untuk semua koneksi.",
+    "wazuh_rule_connection_unknown": "Koneksi Wazuh ini tidak ada atau bukan milik salah satu organisasi Anda."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12967,6 +12969,7 @@
     "code_account_gone": "Akun yang menjalankan peluncuran sudah tidak ada.",
     "code_account_disabled": "Akun yang menjalankan peluncuran dinonaktifkan.",
     "code_account_no_fleet": "Akun yang menjalankan peluncuran tidak lagi boleh mengelola perangkat.",
+    "code_account_no_reach": "Akun yang menjalankan peluncuran bukan lagi anggota organisasi koneksi tersebut.",
     "code_other": "Terjadi kesalahan lain.",
     "alert_message_account": "Peluncuran agen Wazuh untuk {connection} berhenti: {reason} Lanjutkan di halaman koneksi dengan akun yang boleh mengelola perangkat.",
     "code_uninstall_failed": "Pencopotan agen gagal di perangkat.",
@@ -12984,6 +12987,7 @@
     "error_account_gone": "Tidak ada yang akan berjalan: akun yang menjalankan peluncuran sudah tidak ada.",
     "error_account_disabled": "Tidak ada yang akan berjalan: akun yang menjalankan peluncuran dinonaktifkan.",
     "error_account_no_fleet": "Tidak ada yang akan berjalan: akun yang menjalankan peluncuran tidak boleh mengelola perangkat.",
+    "error_account_no_reach": "Tidak ada yang akan berjalan: akun yang menjalankan peluncuran bukan anggota organisasi koneksi tersebut.",
     "wait_offline": "Menunggu perangkat online.",
     "wait_backoff": "Menunggu setelah pemasangan gagal, sampai {time}.",
     "wait_slots": "Menunggu slot kosong: 50 tugas agen berjalan sekaligus.",

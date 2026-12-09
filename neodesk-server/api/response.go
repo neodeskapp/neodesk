@@ -200,7 +200,7 @@ func plainText(s string, max int, lines bool) bool {
 // organization, else the server's company name, cut to its limit.
 func (s *Server) responseITName(deviceID string) string {
 	name := ""
-	if orgID, err := s.db.GetDeviceOrgID(deviceID); err == nil && orgID != "" {
+	if orgID := s.deviceLabelOrg(deviceID); orgID != "" {
 		if org, err := s.db.GetOrganization(orgID); err == nil && org != nil {
 			name = org.Name
 		}
@@ -263,7 +263,7 @@ func (s *Server) IssueResponse(req ResponseRequest) (*db.ResponseAction, error) 
 	if err != nil {
 		return nil, err
 	}
-	orgID, _ := s.db.GetDeviceOrgID(req.DeviceID)
+	orgID := s.deviceLabelOrg(req.DeviceID)
 	now := time.Now().UTC()
 	action := &db.ResponseAction{ActionID: actionID, DeviceID: req.DeviceID, OrgID: orgID, Kind: req.Kind,
 		KeyFP: responseKeyFP(peer.PK), CreatedBy: req.By, CreatedAt: now.Format(time.RFC3339Nano), Override: req.Override}
@@ -813,9 +813,7 @@ func (s *Server) adoptReportedState(deviceID string, rep responseReport) bool {
 			added = true
 		}
 		if added {
-			if orgID, err := s.db.GetDeviceOrgID(deviceID); err == nil {
-				st.OrgID = orgID
-			}
+			st.OrgID = s.deviceLabelOrg(deviceID)
 		}
 		st.Revision, st.UpdatedAt = rep.Revision+1, now
 		if err := store.SaveResponseState(st, prev); errors.Is(err, db.ErrResponseStateChanged) {
@@ -1006,7 +1004,8 @@ func (s *Server) responseStale(a *db.ResponseAction) string {
 	if peer == nil || peer.SoftDeleted {
 		return "device_deleted"
 	}
-	if orgID, err := s.db.GetDeviceOrgID(a.DeviceID); err == nil && orgID != a.OrgID {
+	// The action's organization is no longer one of the device's
+	if orgs, err := s.deviceOrgs(a.DeviceID); err == nil && !inOrgs(orgs, a.OrgID) {
 		return "device_moved"
 	}
 	return ""
@@ -1346,4 +1345,31 @@ func wireStoredTime(stored string) string {
 		return stored
 	}
 	return responseTime(t)
+}
+
+// deviceOrgs are the organizations a device is in, by id.
+func (s *Server) deviceOrgs(deviceID string) ([]string, error) {
+	m, err := s.db.DeviceMembershipsOf(deviceID)
+	return m.OrgIDs, err
+}
+
+// deviceLabelOrg is the organization a response row carries as its label:
+// the first of the device's organizations by id, "" for none. Decisions
+// never take it: they ask whether a row's organization is one of the
+// device's (inOrgs).
+func (s *Server) deviceLabelOrg(deviceID string) string {
+	orgs, err := s.deviceOrgs(deviceID)
+	if err != nil || len(orgs) == 0 {
+		return ""
+	}
+	return orgs[0]
+}
+
+// inOrgs reports whether org is one of these organizations of a device;
+// "" (set while the device was in none) holds only for a device in none.
+func inOrgs(orgs []string, org string) bool {
+	if org == "" {
+		return len(orgs) == 0
+	}
+	return slices.Contains(orgs, org)
 }

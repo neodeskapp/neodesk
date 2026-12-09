@@ -39,6 +39,9 @@ type wazuhWorld struct {
 	nextRow int64
 	// responses are the rules' response actions handed to the server
 	responses []RuleResponse
+	// connOrgs are the connections' organizations (ConnectionOrg): absent
+	// is a connection that is gone
+	connOrgs map[string]string
 }
 
 // openedTicket is a ticket the door opened, on the device it was given.
@@ -53,7 +56,8 @@ func eachWazuhWorld(t *testing.T, fn func(t *testing.T, w *wazuhWorld)) {
 		if err := integrations.Ensure(context.Background(), db); err != nil {
 			t.Fatal(err)
 		}
-		w := &wazuhWorld{t: t, db: db, gate: &dateGate{}, mailer: &fakeMailer{}, scopes: map[string][]string{}, devices: map[int64]string{}}
+		w := &wazuhWorld{t: t, db: db, gate: &dateGate{}, mailer: &fakeMailer{}, scopes: map[string][]string{}, devices: map[int64]string{},
+			connOrgs: map[string]string{"wzc_1": ""}}
 		w.engine = New(Options{
 			DB: db, Mail: w.mailer, Logger: &logLines{}, Gate: w.gate,
 			Integrations: integrations.New(integrations.Options{DB: db}),
@@ -104,6 +108,12 @@ func eachWazuhWorld(t *testing.T, fn func(t *testing.T, w *wazuhWorld)) {
 				defer w.mu.Unlock()
 				d := w.devices[row]
 				return d, d != "", nil
+			},
+			ConnectionOrg: func(_ context.Context, id string) (string, bool, error) {
+				w.mu.Lock()
+				defer w.mu.Unlock()
+				org, ok := w.connOrgs[id]
+				return org, ok, nil
 			},
 			Respond: func(_ context.Context, r RuleResponse) {
 				w.mu.Lock()

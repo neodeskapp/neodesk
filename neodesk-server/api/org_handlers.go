@@ -568,6 +568,8 @@ func (s *Server) handleAssignOrgDevice(w http.ResponseWriter, r *http.Request) {
 		Tags:           body.Tags,
 	}
 
+	// A block or isolation in force stays (W102): it is a containment that
+	// no organization change lifts
 	if err := s.db.AssignDeviceToOrg(d); err != nil {
 		log.Printf("[org] AssignDeviceToOrg error: %v", err)
 		http.Error(w, `{"error":"failed to assign device"}`, http.StatusInternalServerError)

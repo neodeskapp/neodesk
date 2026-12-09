@@ -11963,7 +11963,9 @@
         "wazuh_pack_elsewhere": "The content pack on this Wazuh manager is installed through another connection. It changes the manager for every connection on it, so only that connection installs, updates or removes it.",
         "wazuh_agents_sync_off": "Installing, taking over and upgrading Wazuh agents needs the connection's agent sync. Switch it on first.",
         "wazuh_sca_policy_none": "NeoDesk has no client policy for this system and product, or this installation's ID server and key aren't known.",
-        "wazuh_agent_registration_pending": "NeoDesk is still removing its earlier registration of this device in Wazuh. Try again in a minute; if this stays, delete the agent named after this device in Wazuh."
+        "wazuh_agent_registration_pending": "NeoDesk is still removing its earlier registration of this device in Wazuh. Try again in a minute; if this stays, delete the agent named after this device in Wazuh.",
+        "wazuh_rule_connection_required": "Choose one of your organizations' Wazuh connections for this rule. Only an account of the whole server can make a rule for every connection.",
+        "wazuh_rule_connection_unknown": "This Wazuh connection doesn't exist or isn't one of your organizations'."
     },
     "wazuh": {
         "title": "Wazuh",
@@ -12961,6 +12963,7 @@
         "code_account_gone": "The account the rollout runs as no longer exists.",
         "code_account_disabled": "The account the rollout runs as is disabled.",
         "code_account_no_fleet": "The account the rollout runs as can no longer manage devices.",
+        "code_account_no_reach": "The account the rollout runs as is no longer a member of the connection's organization.",
         "code_other": "Something else went wrong.",
         "alert_message_account": "The Wazuh agent rollout of {connection} stopped: {reason} Resume it on the connection's page as an account that may manage devices.",
         "code_uninstall_failed": "Uninstalling the agent failed on the device.",
@@ -12978,6 +12981,7 @@
         "error_account_gone": "Nothing would run: the account the rollout runs as no longer exists.",
         "error_account_disabled": "Nothing would run: the account the rollout runs as is disabled.",
         "error_account_no_fleet": "Nothing would run: the account the rollout runs as can't manage devices.",
+        "error_account_no_reach": "Nothing would run: the account the rollout runs as is not a member of the connection's organization.",
         "wait_offline": "Waits for the device to come online.",
         "wait_backoff": "Waits after a failed install, until {time}.",
         "wait_slots": "Waits for a free slot: 50 agent jobs run at a time.",

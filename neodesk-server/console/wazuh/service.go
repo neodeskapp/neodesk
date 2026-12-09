@@ -1023,10 +1023,9 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 			return nil, nil, fmt.Errorf("wazuh: the kept device fields can't be released: %w", err)
 		}
 	}
-	if err := affected(s.o.DB.Exec(work, `DELETE FROM wazuh_connections WHERE id = ? AND setup_claim_token = ?`, id, token)); err != nil {
+	if err := deleteConnection(work, s.o.DB, id, `DELETE FROM wazuh_connections WHERE id = ? AND setup_claim_token = ?`, id, token); err != nil {
 		return nil, nil, err
 	}
-	forgetConnectionRows(work, s.o.DB, id)
 	s.forget(id)
 	res.Deleted = id
 	return c, res, nil
@@ -1107,15 +1106,12 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 			if packInWork(c) || auditOwed(c) {
 				continue
 			}
-			res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ? AND org_missing_since_ms = ? AND pack_snapshot = '' AND `+unclaimed(s.o.DB),
-				c.ID, c.OrgMissingSinceMS)
-			if err != nil {
+			// a failed delete keeps the connection with its rows, for the
+			// next minute
+			if deleteConnection(ctx, s.o.DB, c.ID, `DELETE FROM wazuh_connections WHERE id = ? AND org_missing_since_ms = ? AND pack_snapshot = '' AND `+unclaimed(s.o.DB),
+				c.ID, c.OrgMissingSinceMS) != nil {
 				continue
 			}
-			if n, _ := res.RowsAffected(); n == 0 {
-				continue
-			}
-			forgetConnectionRows(ctx, s.o.DB, c.ID)
 			if s.o.Fields != nil {
 				_, _ = s.o.Fields.Release(ctx, keeperOf(c.ID), nil)
 			}

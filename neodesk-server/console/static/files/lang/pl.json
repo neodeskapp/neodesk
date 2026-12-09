@@ -12093,7 +12093,9 @@
     "wazuh_pack_elsewhere": "Pakiet treści na tym menedżerze Wazuh zainstalowano przez inne połączenie. Zmienia menedżera dla każdego połączenia, więc instaluje, aktualizuje lub usuwa go tylko to połączenie.",
     "wazuh_agents_sync_off": "Instalowanie, przejmowanie i aktualizowanie agentów Wazuh wymaga synchronizacji agentów tego połączenia. Najpierw ją włącz.",
     "wazuh_sca_policy_none": "NeoDesk nie ma zasad klienta dla tego systemu i produktu albo serwer ID i klucz tej instalacji są nieznane.",
-    "wazuh_agent_registration_pending": "NeoDesk wciąż usuwa swoją wcześniejszą rejestrację tego urządzenia w Wazuh. Spróbuj ponownie za minutę; jeśli to się utrzyma, usuń w Wazuh agenta nazwanego tak jak to urządzenie."
+    "wazuh_agent_registration_pending": "NeoDesk wciąż usuwa swoją wcześniejszą rejestrację tego urządzenia w Wazuh. Spróbuj ponownie za minutę; jeśli to się utrzyma, usuń w Wazuh agenta nazwanego tak jak to urządzenie.",
+    "wazuh_rule_connection_required": "Wybierz dla tej reguły jedno z połączeń Wazuh swoich organizacji. Regułę dla wszystkich połączeń może utworzyć tylko konto całego serwera.",
+    "wazuh_rule_connection_unknown": "To połączenie Wazuh nie istnieje lub nie należy do żadnej z twoich organizacji."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -13100,6 +13102,7 @@
     "code_account_gone": "Konto, na którym działa wdrażanie, już nie istnieje.",
     "code_account_disabled": "Konto, na którym działa wdrażanie, jest wyłączone.",
     "code_account_no_fleet": "Konto, na którym działa wdrażanie, nie może już zarządzać urządzeniami.",
+    "code_account_no_reach": "Konto, na którym działa wdrażanie, nie jest już członkiem organizacji połączenia.",
     "code_other": "Wystąpił inny błąd.",
     "alert_message_account": "Wdrażanie agenta Wazuh dla {connection} zostało zatrzymane: {reason} Wznów je na stronie połączenia z konta, które może zarządzać urządzeniami.",
     "code_uninstall_failed": "Odinstalowanie agenta nie powiodło się na urządzeniu.",
@@ -13117,6 +13120,7 @@
     "error_account_gone": "Nic by się nie uruchomiło: konto, na którym działa wdrażanie, już nie istnieje.",
     "error_account_disabled": "Nic by się nie uruchomiło: konto, na którym działa wdrażanie, jest wyłączone.",
     "error_account_no_fleet": "Nic by się nie uruchomiło: konto, na którym działa wdrażanie, nie może zarządzać urządzeniami.",
+    "error_account_no_reach": "Nic by się nie uruchomiło: konto, na którym działa wdrażanie, nie jest członkiem organizacji połączenia.",
     "wait_offline": "Czeka, aż urządzenie będzie online.",
     "wait_backoff": "Czeka po nieudanej instalacji, do {time}.",
     "wait_slots": "Czeka na wolne miejsce: naraz działa 50 zadań agenta.",

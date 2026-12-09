@@ -106,7 +106,7 @@ func (s *Service) moveWaitingRegistrations(wazuhCtx, dbCtx context.Context, cl C
 	for _, w := range waiting {
 		if s.givenUp(dbCtx, c, w, now) {
 			s.dropWaiting(dbCtx, c, w)
-			s.noteRemoval(dbCtx, removal{conn: c.ID, agent: w.agentID, name: w.name, gen: c.InventoryGen, manager: c.ClusterName, device: w.deviceID},
+			s.noteRemoval(dbCtx, removal{conn: c.ID, agent: w.agentID, name: w.name, gen: c.InventoryGen, manager: c.ClusterName, device: w.deviceID, org: c.OrgID},
 				"group_never_joined")
 			res.Notes = append(res.Notes, "Agent "+w.agentID+" never connected to Wazuh: NeoDesk stopped waiting to put it into the group "+group+".")
 			continue

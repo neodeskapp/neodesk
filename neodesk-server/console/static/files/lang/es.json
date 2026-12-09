@@ -11963,7 +11963,9 @@
     "wazuh_pack_elsewhere": "El paquete de contenido de este gestor de Wazuh está instalado mediante otra conexión. Cambia el gestor para todas sus conexiones, así que solo esa conexión lo instala, actualiza o quita.",
     "wazuh_agents_sync_off": "Instalar, asumir y actualizar agentes de Wazuh necesita la sincronización de agentes de la conexión. Actívala primero.",
     "wazuh_sca_policy_none": "NeoDesk no tiene una política de cliente para este sistema y producto, o no se conocen el servidor de ID y la clave de esta instalación.",
-    "wazuh_agent_registration_pending": "NeoDesk todavía está quitando su registro anterior de este dispositivo en Wazuh. Inténtalo de nuevo en un minuto; si sigue así, borra en Wazuh el agente con el nombre de este dispositivo."
+    "wazuh_agent_registration_pending": "NeoDesk todavía está quitando su registro anterior de este dispositivo en Wazuh. Inténtalo de nuevo en un minuto; si sigue así, borra en Wazuh el agente con el nombre de este dispositivo.",
+    "wazuh_rule_connection_required": "Elige una de las conexiones de Wazuh de tus organizaciones para esta regla. Solo una cuenta de todo el servidor puede crear una regla para todas las conexiones.",
+    "wazuh_rule_connection_unknown": "Esta conexión de Wazuh no existe o no pertenece a ninguna de tus organizaciones."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12961,6 +12963,7 @@
     "code_account_gone": "La cuenta con la que se ejecuta el despliegue ya no existe.",
     "code_account_disabled": "La cuenta con la que se ejecuta el despliegue está desactivada.",
     "code_account_no_fleet": "La cuenta con la que se ejecuta el despliegue ya no puede gestionar dispositivos.",
+    "code_account_no_reach": "La cuenta con la que se ejecuta el despliegue ya no es miembro de la organización de la conexión.",
     "code_other": "Ocurrió otro error.",
     "alert_message_account": "El despliegue del agente de Wazuh de {connection} se detuvo: {reason} Reanúdalo en la página de la conexión con una cuenta que pueda gestionar dispositivos.",
     "code_uninstall_failed": "La desinstalación del agente falló en el dispositivo.",
@@ -12978,6 +12981,7 @@
     "error_account_gone": "No se ejecutaría nada: la cuenta con la que se ejecuta el despliegue ya no existe.",
     "error_account_disabled": "No se ejecutaría nada: la cuenta con la que se ejecuta el despliegue está desactivada.",
     "error_account_no_fleet": "No se ejecutaría nada: la cuenta con la que se ejecuta el despliegue no puede gestionar dispositivos.",
+    "error_account_no_reach": "No se ejecutaría nada: la cuenta con la que se ejecuta el despliegue no es miembro de la organización de la conexión.",
     "wait_offline": "Espera a que el dispositivo esté en línea.",
     "wait_backoff": "Espera tras una instalación fallida, hasta {time}.",
     "wait_slots": "Espera un hueco libre: se ejecutan 50 tareas de agente a la vez.",
