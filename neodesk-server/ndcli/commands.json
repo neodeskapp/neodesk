@@ -14226,10 +14226,6 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/rules/{id}",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
    "route": "DELETE /api/nd/session/{id}",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
@@ -14375,10 +14371,6 @@
   },
   {
    "route": "GET /api/nd",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "GET /api/nd/alerts",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
@@ -14606,31 +14598,11 @@
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
-   "route": "GET /api/nd/rules",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "GET /api/nd/response",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "PUT /api/nd/response/fence",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "GET /api/nd/rules/{id}",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
    "route": "GET /api/nd/server-info",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
    "route": "GET /api/nd/session/{id}",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "GET /api/nd/smtp",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
@@ -14890,10 +14862,6 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PATCH /api/nd/rules/{id}",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
    "route": "POST /api/ab",
    "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
   },
@@ -15082,10 +15050,6 @@
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
-   "route": "POST /api/nd/alerts/{id}/ack",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
    "route": "POST /api/nd/api/enrollment/approve/{id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
@@ -15270,15 +15234,7 @@
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
-   "route": "POST /api/nd/rules",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
    "route": "POST /api/nd/scaling/relay-heartbeat",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "POST /api/nd/smtp/test",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
@@ -15468,10 +15424,6 @@
   {
    "route": "PUT /api/nd/api/registrations/{id}/reject",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
-  },
-  {
-   "route": "PUT /api/nd/smtp",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
    "route": "PUT /api/recordings/{id}/upload/{pos}",
@@ -15704,38 +15656,6 @@
   {
    "route": "DELETE /scim/v2/Groups/{id}",
    "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
-  },
-  {
-   "route": "POST /api/nd/rules/{id}/pause",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "DELETE /api/nd/rules/{id}/pause",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "POST /api/nd/rules/{id}/mute",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "DELETE /api/nd/rules/{id}/mute",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "GET /api/nd/snoozes",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "GET /api/nd/rules/{id}/quiet-hours",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "PUT /api/nd/rules/{id}/quiet-hours",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "DELETE /api/nd/rules/{id}/quiet-hours",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
    "route": "DELETE /api/ab/peer/{guid}",

@@ -127,11 +127,67 @@ func TestACommandGoesOutAsAFleetTask(t *testing.T) {
 		t.Errorf("an unsupported restart: %d %s", got.status, got.body)
 	}
 
-	// The types no client runs are refused
+	// The types no client runs are refused by the console itself, before
+	// anything reaches the fleet
+	const refused = `{"error":"Invalid command_type. Valid: shell, reboot"}`
 	for _, kind := range []string{"powershell", "script", "restart_service"} {
-		if got := admin.post("/api/automation/commands", `{"device_id":"CMDDESK1","command_type":"`+kind+`","payload":"x"}`); got.status != 400 {
-			t.Errorf("%s: %d %s, want 400", kind, got.status, got.body)
+		if got := admin.post("/api/automation/commands", `{"device_id":"CMDDESK1","command_type":"`+kind+`","payload":"x"}`); got.status != 400 || got.body != refused {
+			t.Errorf("%s: %d %s, want 400 %s", kind, got.status, got.body, refused)
 		}
+	}
+}
+
+// A command that can never finish ends as not delivered: its fleet task
+// was deleted, its device was deleted for good, or it is older than eight
+// days. A list settles only the commands it shows, and a command follows
+// its device when the device's id changes.
+func TestACommandThatCannotFinishIsNotDelivered(t *testing.T) {
+	w, gdb := commandsWorld(t)
+	admin := w.agent().signIn("admin")
+	if err := gdb.UpsertPeer(&db.Peer{ID: "CMDGONE1", Hostname: "CMDGONE1", OS: "Windows", Status: "ONLINE"}); err != nil {
+		t.Fatal(err)
+	}
+	status := func(id string) string {
+		t.Helper()
+		got := admin.get("/api/automation/commands/" + id)
+		s, _ := got.json(t)["status"].(string)
+		return s
+	}
+
+	deletedTask, task := sentCommand(t, admin.post("/api/automation/commands", `{"device_id":"CMDDESK1","payload":"a"}`))
+	if err := gdb.Fleet().DeleteFleetTask(task); err != nil {
+		t.Fatal(err)
+	}
+	gone, _ := sentCommand(t, admin.post("/api/automation/commands", `{"device_id":"CMDGONE1","payload":"b"}`))
+	old, _ := sentCommand(t, admin.post("/api/automation/commands", `{"device_id":"CMDDESK1","payload":"c"}`))
+	waiting, _ := sentCommand(t, admin.post("/api/automation/commands", `{"device_id":"CMDDESK1","payload":"d"}`))
+	if _, err := w.db.Exec(context.Background(), "UPDATE remote_commands SET created_at = ? WHERE id = ?",
+		w.db.Pick("2026-11-01 10:00:00", "2026-11-01T10:00:00Z"), old); err != nil {
+		t.Fatal(err)
+	}
+	if err := gdb.HardDeletePeer("CMDGONE1"); err != nil {
+		t.Fatal(err)
+	}
+
+	// A list of another device's commands leaves these alone
+	if got := admin.get("/api/automation/commands?device_id=CMDCOMP1"); got.status != 200 {
+		t.Fatalf("the Companion's list: %d %s", got.status, got.body)
+	}
+	if n := w.number("SELECT COUNT(*) FROM remote_commands WHERE status = 'pending'"); n != 4 {
+		t.Errorf("%d commands pending after a list of another device, want all 4", n)
+	}
+	for id, want := range map[string]string{deletedTask: "not_delivered", gone: "not_delivered", old: "not_delivered", waiting: "pending"} {
+		if got := status(id); got != want {
+			t.Errorf("command %s: %s, want %s", id, got, want)
+		}
+	}
+
+	// The device's id changes: its waiting command goes with it
+	if got := admin.post("/api/devices/CMDDESK1/change-id", `{"newId":"CMDDESK2"}`); got.status != 200 {
+		t.Fatalf("change the id: %d %s", got.status, got.body)
+	}
+	if got := admin.get("/api/automation/commands?device_id=CMDDESK2"); !strings.Contains(got.body, `"payload":"d"`) {
+		t.Errorf("the commands of the new id: %d %s", got.status, got.body)
 	}
 }
 

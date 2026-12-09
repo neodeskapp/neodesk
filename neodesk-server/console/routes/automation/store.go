@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -94,6 +95,23 @@ func (r record) number(column string) jsbind.Value {
 
 // text returns a column as JavaScript prints it inside a text.
 func (r record) text(column string) string { return r.number(column).ToString() }
+
+// instant returns a time column's instant; ok is false for NULL, a text
+// that is no time, or a column that is no time.
+func (r record) instant(column string) (at time.Time, ok bool) {
+	for i, name := range r.columns {
+		if name != column {
+			continue
+		}
+		switch v := r.values[i].(type) {
+		case *store.Time:
+			return v.Instant()
+		case *jsbind.Cell:
+			return store.ParseTime(v.Value().ToString())
+		}
+	}
+	return time.Time{}, false
+}
 
 // query is a statement that is put together from parts, with the values
 // for its placeholders.

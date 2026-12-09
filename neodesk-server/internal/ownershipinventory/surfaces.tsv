@@ -233,10 +233,6 @@ console-http	DELETE /api/nd/api/panel/scaling/relays/{nodeId}	console/routes/sca
 console-http	DELETE /api/nd/api/panel/scaling/rules/{ruleId}	console/routes/scaling/routes.go	tenant-resource
 console-http	DELETE /api/nd/api/registrations/{id}	console/routes/registration/routes.go	tenant-resource
 console-http	DELETE /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
-console-http	DELETE /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
-console-http	DELETE /api/nd/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
-console-http	DELETE /api/nd/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
-console-http	DELETE /api/nd/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
 console-http	DELETE /api/network/targets/{id}	console/routes/network/routes.go	tenant-resource
 console-http	DELETE /api/onboard/invites/{id}	console/routes/onboard/routes.go	credential
 console-http	DELETE /api/panel/api-tokens/{id}	console/routes/apitokens/routes.go	identity
@@ -481,7 +477,6 @@ console-http	GET /api/mesh/share/validate	console/routes/meshcentral/routes.go	d
 console-http	GET /api/mesh/status	console/routes/meshcentral/routes.go	device
 console-http	GET /api/nd	console/routes/inventory/routes.go	history
 console-http	GET /api/nd [2]	console/routes/activity/routes.go	history
-console-http	GET /api/nd/alerts	console/routes/automation/routes.go	tenant-resource
 console-http	GET /api/nd/api/enrollment/history	console/routes/registration/routes.go	history
 console-http	GET /api/nd/api/enrollment/pending	console/routes/registration/routes.go	tenant-resource
 console-http	GET /api/nd/api/help/requests	console/routes/registration/routes.go	tenant-resource
@@ -518,9 +513,6 @@ console-http	GET /api/nd/api/registrations	console/routes/registration/routes.go
 console-http	GET /api/nd/api/registrations/count	console/routes/registration/routes.go	tenant-resource
 console-http	GET /api/nd/api/registrations/enrollment-ui	console/routes/registration/routes.go	tenant-resource
 console-http	GET /api/nd/api/registrations/{id}	console/routes/registration/routes.go	tenant-resource
-console-http	GET /api/nd/commands	console/routes/automation/routes.go	tenant-resource
-console-http	GET /api/nd/commands [2]	console/routes/automation/routes.go	tenant-resource
-console-http	GET /api/nd/commands/{id}	console/routes/automation/routes.go	tenant-resource
 console-http	GET /api/nd/device-policy	console/routes/policies/routes.go	tenant-resource
 console-http	GET /api/nd/dlp-policies	console/routes/dataguard/routes.go	tenant-resource
 console-http	GET /api/nd/events	console/routes/dataguard/routes.go	tenant-resource
@@ -532,13 +524,6 @@ console-http	GET /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant
 console-http	GET /api/nd/recording-rule	console/routes/recordings/routes.go	tenant-resource
 console-http	GET /api/nd/register-status	console/routes/registration/routes.go	credential
 console-http	GET /api/nd/resource-policy	console/routes/resourcecontrol/routes.go	tenant-resource
-console-http	GET /api/nd/response	console/routes/automation/routes.go	tenant-resource
-console-http	PUT /api/nd/response/fence	console/routes/automation/routes.go	tenant-resource
-console-http	GET /api/nd/rules	console/routes/automation/routes.go	tenant-resource
-console-http	GET /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
-console-http	GET /api/nd/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
-console-http	GET /api/nd/smtp	console/routes/automation/routes.go	tenant-resource
-console-http	GET /api/nd/snoozes	console/routes/automation/routes.go	tenant-resource
 console-http	GET /api/nd/stats	console/routes/dataguard/routes.go	tenant-resource
 console-http	GET /api/nd/transfers	console/routes/filetransfer/routes.go	tenant-file
 console-http	GET /api/nd/transfers/{id}	console/routes/filetransfer/routes.go	tenant-file
@@ -838,7 +823,6 @@ console-http	PATCH /api/integrations/wazuh/connections/{id}/events	console/route
 console-http	PATCH /api/integrations/wazuh/connections/{id}/rollout	console/routes/wazuh/rollout.go	tenant-resource
 console-http	PATCH /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
 console-http	PATCH /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
-console-http	PATCH /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
 console-http	PATCH /api/network/targets/{id}	console/routes/network/routes.go	tenant-resource
 console-http	PATCH /api/panel/roles/{role}	console/routes/permissions/custom.go	identity
 console-http	PATCH /api/panel/strategies/{guid}	console/routes/devices/routes.go	device
@@ -879,7 +863,6 @@ console-http	POST /api/auth/totp/setup	console/routes/auth/routes.go	identity
 console-http	POST /api/auth/totp/verify	console/routes/auth/routes.go	identity
 console-http	POST /api/automation/alerts/{id}/ack	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/automation/commands	console/routes/automation/routes.go	tenant-resource
-console-http	POST /api/automation/commands/{id}/result	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/automation/rules	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/automation/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/automation/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
@@ -1013,7 +996,6 @@ console-http	POST /api/mesh/devices/{id}/terminal	console/routes/meshcentral/rou
 console-http	POST /api/mesh/devices/{id}/udp	console/routes/meshcentral/routes.go	device
 console-http	POST /api/mesh/groups	console/routes/meshcentral/routes.go	device
 console-http	POST /api/nd/activity	console/routes/activity/routes.go	history
-console-http	POST /api/nd/alerts/{id}/ack	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/nd/api/enrollment/approve/{id}	console/routes/registration/routes.go	tenant-resource
 console-http	POST /api/nd/api/enrollment/clear-rejection/{id}	console/routes/registration/routes.go	tenant-resource
 console-http	POST /api/nd/api/enrollment/reject/{id}	console/routes/registration/routes.go	tenant-resource
@@ -1042,8 +1024,6 @@ console-http	POST /api/nd/api/panel/resource-control/policies/{deviceId}/usb	con
 console-http	POST /api/nd/api/panel/scaling/relays	console/routes/scaling/routes.go	tenant-resource
 console-http	POST /api/nd/api/panel/scaling/rules	console/routes/scaling/routes.go	tenant-resource
 console-http	POST /api/nd/attestation	console/routes/policies/routes.go	tenant-resource
-console-http	POST /api/nd/commands	console/routes/automation/routes.go	tenant-resource
-console-http	POST /api/nd/commands/{id}/result	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/nd/dlp-events	console/routes/dataguard/routes.go	history
 console-http	POST /api/nd/enroll	console/routes/phase45/routes.go	tenant-resource
 console-http	POST /api/nd/file-transfer	console/routes/filetransfer/routes.go	tenant-file
@@ -1054,13 +1034,9 @@ console-http	POST /api/nd/policies	console/routes/dataguard/routes.go	tenant-res
 console-http	POST /api/nd/register-request	console/routes/registration/routes.go	credential
 console-http	POST /api/nd/resource-policy/events	console/routes/resourcecontrol/routes.go	tenant-resource
 console-http	POST /api/nd/resource-policy/report	console/routes/resourcecontrol/routes.go	tenant-resource
-console-http	POST /api/nd/rules	console/routes/automation/routes.go	tenant-resource
-console-http	POST /api/nd/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
-console-http	POST /api/nd/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/nd/scaling/relay-heartbeat	console/routes/scaling/routes.go	platform
 console-http	POST /api/nd/session/caller	console/routes/onboard/routes.go	tenant-resource
 console-http	POST /api/nd/shell/caller	console/routes/onboard/routes.go	tenant-resource
-console-http	POST /api/nd/smtp/test	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/nd/telemetry	console/routes/inventory/routes.go	device
 console-http	POST /api/nd/transfer	console/routes/filetransfer/routes.go	tenant-file
 console-http	POST /api/nd/transfers/{id}/cancel	console/routes/filetransfer/routes.go	tenant-file
@@ -1265,8 +1241,6 @@ console-http	PUT /api/nd/api/panel/scaling/relays/{nodeId}	console/routes/scalin
 console-http	PUT /api/nd/api/panel/scaling/rules/{ruleId}	console/routes/scaling/routes.go	tenant-resource
 console-http	PUT /api/nd/api/registrations/{id}/approve	console/routes/registration/routes.go	tenant-resource
 console-http	PUT /api/nd/api/registrations/{id}/reject	console/routes/registration/routes.go	tenant-resource
-console-http	PUT /api/nd/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
-console-http	PUT /api/nd/smtp	console/routes/automation/routes.go	tenant-resource
 console-http	PUT /api/panel/access/groups/{guid}	console/routes/panelaccess/routes.go	tenant-resource
 console-http	PUT /api/panel/access/users/{id}	console/routes/panelaccess/routes.go	tenant-resource
 console-http	PUT /api/panel/billing/clock/settings	console/routes/commercialization/routes.go	tenant-resource

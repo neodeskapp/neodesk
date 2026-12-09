@@ -261,6 +261,9 @@ func (s *Service) CascadePeerIDChange(ctx context.Context, oldID, newID string) 
 		`UPDATE audit_connections SET peer_id = ? WHERE peer_id = ?`,
 		`UPDATE audit_files SET peer_id = ? WHERE peer_id = ?`,
 		`UPDATE audit_alarms SET peer_id = ? WHERE peer_id = ?`,
+		// A command of Alerts and automation follows its device, as its
+		// fleet run does
+		`UPDATE remote_commands SET device_id = ? WHERE device_id = ?`,
 	}
 	missing := []string{"no such table", "no such column"}
 	if s.db.IsPostgres() {

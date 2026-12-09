@@ -24,10 +24,6 @@ import (
 // restart of the computer.
 var fleetTypes = map[string]string{"shell": "script", "reboot": "restart"}
 
-// fleetTasksPath is the API server's route the fleet page creates its
-// tasks with.
-const fleetTasksPath = "/fleet/tasks"
-
 // deviceScope is the device scope of the request's account, nil when it
 // sees every device: whether there is a limit is decided first, and only
 // for an account that has one is the scope read over every device of the
@@ -126,7 +122,8 @@ func (h *handlers) sendCommand(w http.ResponseWriter, r *http.Request) {
 		"script", script,
 		"created_by", creator,
 	)
-	resp, err := h.d.GoAPI.Post(r.Context(), fleetTasksPath, goapipath.Body(task))
+	// The API server's route the fleet page creates its tasks with
+	resp, err := h.d.GoAPI.Post(r.Context(), "/fleet/tasks", goapipath.Body(task))
 	if err != nil {
 		status, data := goapipath.FailureOf(err, "Go server unreachable")
 		goapipath.WriteJSON(w, r, status, data)
@@ -166,10 +163,10 @@ type commandList struct {
 
 // commands answers GET commands?device_id=&status=&limit=: the commands
 // of the devices in the account's device scope, the one created last
-// first, each without its result (see listCommands), after the open ones
-// took the state of their fleet runs. Each filter is one text, and an
-// empty one does not filter; the limit is limitOf's. Anything else is
-// refused with 400.
+// first, each without its result (see listCommands). The open ones of
+// the answer first take the state of their fleet runs. Each filter is one
+// text, and an empty one does not filter; the limit is limitOf's.
+// Anything else is refused with 400.
 func (h *handlers) commands(w http.ResponseWriter, r *http.Request) {
 	var filter commandFilter
 	if !readFilters(w, r, filterInto{"device_id", &filter.DeviceID}, filterInto{"status", &filter.Status}) {
@@ -190,8 +187,12 @@ func (h *handlers) commands(w http.ResponseWriter, r *http.Request) {
 		filter.Devices = scope.IDs()
 		filter.Limited = true
 	}
-	h.settleOpenCommands(r.Context(), nil)
 	commands, err := listCommands(r.Context(), h.db, filter)
+	if err == nil && h.settle(r.Context(), commands) {
+		// What the answer shows took a new state: read it again, so a
+		// status filter still holds
+		commands, err = listCommands(r.Context(), h.db, filter)
+	}
 	if err != nil {
 		h.serverError(w, r, "Commands list error", err)
 		return
@@ -227,7 +228,7 @@ func (h *handlers) command(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "Command not found")
 		return
 	}
-	if h.settleOpenCommands(r.Context(), &id) {
+	if h.settle(r.Context(), []record{*command}) {
 		if command, err = commandByID(r.Context(), h.db, id); err != nil || command == nil {
 			h.serverError(w, r, "Command get error", err)
 			return
@@ -260,52 +261,35 @@ func commandStatus(run string) string {
 	return run
 }
 
-// maxSettled is how many open commands one read brings up to date.
-const maxSettled = 100
+// undeliverableAfter is how long a command may stay open. The fleet gives
+// a device seven days to take a task and a task at most an hour to run,
+// with ten minutes to spare (api fleetDeliveryWait, fleetTimeout,
+// fleetRunSlack); a command still open after eight days will not finish.
+const undeliverableAfter = 8 * 24 * time.Hour
 
-// settleOpenCommands gives the open commands with a fleet task, or only
-// the one with the id, the state, output and times of the task's latest
-// run. A task the fleet no longer has (someone deleted it on the fleet
-// page) ends its command as cancelled. A task the API server cannot
-// answer for now leaves its command as it is. It reports whether a
+// notDelivered is the run of a command that can never finish: its fleet
+// task is gone, its device is gone, or it is older than undeliverableAfter.
+var notDelivered = fleetRun{Status: "not_delivered"}
+
+// settle gives the open commands among rows, the ones a reader is about
+// to see, the state, output and times of their fleet task's latest run,
+// and ends the ones that can never finish as not_delivered. A command the
+// API server cannot answer for now stays as it is. It reports whether a
 // command changed.
-func (h *handlers) settleOpenCommands(ctx context.Context, only *jsbind.Value) bool {
-	var q query
-	q.add("SELECT id, fleet_task_id FROM remote_commands WHERE fleet_task_id IS NOT NULL AND status IN ('pending', 'running')")
-	if only != nil {
-		q.add(" AND id = ?", *only)
-	}
-	q.add(" ORDER BY id DESC LIMIT ?", jsbind.Number(maxSettled))
-	open, err := q.rows(ctx, h.db, "list the open remote commands")
-	if err != nil {
-		h.log.Error("Open commands error:", err)
-		return false
-	}
+func (h *handlers) settle(ctx context.Context, rows []record) bool {
+	cutoff := time.Now().Add(-undeliverableAfter)
 	changed := false
-	for _, command := range open {
-		task := command.text("fleet_task_id")
-		resp, err := h.d.GoAPI.Get(ctx, fleetTasksPath+"/"+goapi.EncodeURIComponent(task))
-		var run *fleetRun
-		switch {
-		case err != nil && goapi.AsError(err).Status() == http.StatusNotFound:
-			run = &fleetRun{Status: "cancelled"}
-		case err != nil:
-			continue
-		default:
-			var answer fleetTaskRuns
-			if resp.Decode(&answer) != nil {
-				continue
-			}
-			for i := range answer.Runs {
-				if run == nil || answer.Runs[i].Batch > run.Batch || answer.Runs[i].Batch == run.Batch && answer.Runs[i].ID > run.ID {
-					run = &answer.Runs[i]
-				}
-			}
-		}
-		if run == nil {
+	for _, command := range rows {
+		status, task := command.text("status"), command.number("fleet_task_id")
+		if status != "pending" && status != "running" || !task.Truthy() {
 			continue
 		}
-		done, err := settleCommand(ctx, h.db, command.number("id"), *run)
+		at, dated := command.instant("created_at")
+		run, ok := h.fleetRunOf(ctx, command.text("device_id"), task.ToString(), dated && at.Before(cutoff))
+		if !ok {
+			continue
+		}
+		done, err := settleCommand(ctx, h.db, command.number("id"), run)
 		if err != nil {
 			h.log.Error("Command settle error:", err)
 			continue
@@ -313,6 +297,42 @@ func (h *handlers) settleOpenCommands(ctx context.Context, only *jsbind.Value) b
 		changed = changed || done
 	}
 	return changed
+}
+
+// fleetRunOf is the latest run of a command's fleet task on its device,
+// or notDelivered. ok is false when there is nothing to tell yet.
+func (h *handlers) fleetRunOf(ctx context.Context, device, task string, tooOld bool) (run fleetRun, ok bool) {
+	if tooOld {
+		return notDelivered, true
+	}
+	resp, err := h.d.GoAPI.Get(ctx, "/fleet/tasks/"+goapi.EncodeURIComponent(task))
+	if err != nil {
+		if goapi.AsError(err).Status() == http.StatusNotFound {
+			return notDelivered, true
+		}
+		return run, false
+	}
+	var answer fleetTaskRuns
+	if resp.Decode(&answer) != nil {
+		return run, false
+	}
+	var latest *fleetRun
+	for i := range answer.Runs {
+		r := &answer.Runs[i]
+		if latest == nil || r.Batch > latest.Batch || r.Batch == latest.Batch && r.ID > latest.ID {
+			latest = r
+		}
+	}
+	if latest == nil {
+		return run, false
+	}
+	if latest.Status == "pending" || latest.Status == "running" {
+		// A device that was deleted for good takes nothing any more
+		if _, err := h.d.GoAPI.Get(ctx, "/peers/"+goapi.EncodeURIComponent(device)); err != nil && goapi.AsError(err).Status() == http.StatusNotFound {
+			return notDelivered, true
+		}
+	}
+	return *latest, true
 }
 
 // settleCommand writes a fleet run's state onto an open command. It
