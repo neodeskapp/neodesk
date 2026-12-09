@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"syscall"
+
+	"golang.org/x/sys/unix"
 )
 
 // prepareDir makes the folder when it is missing and checks it: a real
@@ -51,6 +53,8 @@ func prepareDir(dataDir, dir string, group *int) (bool, error) {
 // when it is missing, without following a link: through a handle on the
 // folder, so the folder can't be swapped between the check and the open.
 // Only a regular file of this user is taken. made reports a new file.
+// (unix.Openat, not syscall.Openat: the syscall package has it on Linux
+// only, and the server builds for macOS and FreeBSD too.)
 func openInDir(dir, name string) (f *os.File, made bool, err error) {
 	dfd, err := syscall.Open(dir, syscall.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0)
 	if err != nil {
@@ -58,9 +62,9 @@ func openInDir(dir, name string) (f *os.File, made bool, err error) {
 	}
 	defer syscall.Close(dfd)
 	const flags = syscall.O_RDWR | syscall.O_APPEND | syscall.O_NOFOLLOW | syscall.O_CLOEXEC | syscall.O_NONBLOCK
-	fd, err := syscall.Openat(dfd, name, flags, 0)
+	fd, err := unix.Openat(dfd, name, flags, 0)
 	if errors.Is(err, syscall.ENOENT) {
-		fd, err = syscall.Openat(dfd, name, flags|syscall.O_CREAT|syscall.O_EXCL, uint32(FileMode))
+		fd, err = unix.Openat(dfd, name, flags|syscall.O_CREAT|syscall.O_EXCL, uint32(FileMode))
 		made = err == nil
 	}
 	path := dir + string(os.PathSeparator) + name
