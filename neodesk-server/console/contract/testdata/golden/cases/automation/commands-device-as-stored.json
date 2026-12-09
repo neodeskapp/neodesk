@@ -33,12 +33,9 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "commands[*].created_at",
-     "format": "9999-99-99A99:99:99.999A",
-     "nullable": true
-    },
+    "commands[*].created_at",
     "commands[*].created_by",
+    "commands[*].fleet_task_id",
     "commands[*].id"
    ],
    "body": {
@@ -78,12 +75,9 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "commands[*].created_at",
-     "format": "9999-99-99A99:99:99.999A",
-     "nullable": true
-    },
+    "commands[*].created_at",
     "commands[*].created_by",
+    "commands[*].fleet_task_id",
     "commands[*].id"
    ],
    "body": {
@@ -124,12 +118,9 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "commands[*].created_at",
-     "format": "9999-99-99A99:99:99.999A",
-     "nullable": true
-    },
+    "commands[*].created_at",
     "commands[*].created_by",
+    "commands[*].fleet_task_id",
     "commands[*].id"
    ],
    "body": {
@@ -170,12 +161,9 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "commands[*].created_at",
-     "format": "9999-99-99A99:99:99.999A",
-     "nullable": true
-    },
+    "commands[*].created_at",
     "commands[*].created_by",
+    "commands[*].fleet_task_id",
     "commands[*].id"
    ],
    "body": {

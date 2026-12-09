@@ -32,6 +32,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "fleet_task_id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -68,6 +71,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "fleet_task_id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -105,6 +111,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "fleet_task_id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -145,17 +154,19 @@
     {
      "path": "created_at",
      "format": "9999-99-99A99:99:99.999A"
-    }
+    },
+    "fleet_task_id"
    ],
    "body": {
     "kind": "json",
     "json": {
-     "command_type": "powershell",
+     "command_type": "shell",
      "completed_at": null,
      "created_at": "<volatile>",
      "created_by": "e2e_super_admin",
      "device_id": "900100001",
      "executed_at": null,
+     "fleet_task_id": 1,
      "id": 1,
      "payload": "Get-Process",
      "result": null,
@@ -195,17 +206,19 @@
     {
      "path": "created_at",
      "format": "9999-99-99A99:99:99.999A"
-    }
+    },
+    "fleet_task_id"
    ],
    "body": {
     "kind": "json",
     "json": {
-     "command_type": "powershell",
+     "command_type": "shell",
      "completed_at": null,
      "created_at": "<volatile>",
      "created_by": "e2e_admin",
      "device_id": "900100001",
      "executed_at": null,
+     "fleet_task_id": 2,
      "id": 2,
      "payload": "Get-Process",
      "result": null,

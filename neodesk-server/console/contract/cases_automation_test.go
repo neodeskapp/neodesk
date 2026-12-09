@@ -32,7 +32,10 @@ func init() {
 	few := contract.Roles("signed-out", "guest_issuer", "viewer", "global_admin", "admin")
 	// The newest command of device 900100001: the turns of two roles can
 	// fall into one second, and then either one's command is the newest
-	newest := []string{"commands[*].id", "commands[*].created_by", "%commands[*].created_at"}
+	newest := []string{"commands[*].id", "commands[*].created_by", "%commands[*].created_at", "commands[*].fleet_task_id"}
+	// A command's fleet task has the next id of the fleet's tasks, which
+	// the groups before this one can take too
+	task := []string{"fleet_task_id"}
 	smtp := map[string]any{
 		"host": " 127.0.0.1 ", "port": "1", "secure": false, "user": "contract", "pass": "contract-smtp-pass",
 		"from": "console@example.com", "alert_email": " ops@example.com ", "tlsVerify": false,
@@ -254,13 +257,14 @@ func init() {
 		// Remote commands
 		contract.Case{
 			Name: "command-create", Method: "POST", Path: "/api/automation/commands",
-			Body:    map[string]any{"device_id": "900100001", "command_type": "shell", "payload": "  Get-Process  "},
-			Capture: map[string]string{"command": "command.id"},
+			Body:     map[string]any{"device_id": "900100001", "command_type": "shell", "payload": "  Get-Process  "},
+			Capture:  map[string]string{"command": "command.id", "task": "command.fleet_task_id"},
+			Volatile: []string{"command.fleet_task_id"},
 		},
-		contract.Case{Name: "command-read", Path: "/api/automation/commands/{command}"},
+		contract.Case{Name: "command-read", Path: "/api/automation/commands/{command}", Volatile: task},
 		contract.Case{Name: "command-read-head", Method: "HEAD", Path: "/api/automation/commands/{command}", Roles: few},
-		contract.Case{Name: "command-read-leading-zeros", Path: "/api/automation/commands/0{command}", Roles: few},
-		contract.Case{Name: "command-read-other-spelling", Path: "/API/Automation/Commands/{command}/", Roles: few},
+		contract.Case{Name: "command-read-leading-zeros", Path: "/api/automation/commands/0{command}", Roles: few, Volatile: task},
+		contract.Case{Name: "command-read-other-spelling", Path: "/API/Automation/Commands/{command}/", Roles: few, Volatile: task},
 		contract.Case{Name: "command-read-missing", Path: "/api/automation/commands/999999999"},
 		contract.Case{Name: "command-read-id-too-long", Path: "/api/automation/commands/99999999999999999999"},
 		contract.Case{Name: "command-read-id-not-digits", Path: "/api/automation/commands/abc", Roles: few},
@@ -348,6 +352,10 @@ func init() {
 		contract.Case{Name: "commands-status-twice", Path: "/api/automation/commands", Query: url.Values{"status": {"pending", "running"}}},
 		contract.Case{Name: "commands-status-object", Path: "/api/automation/commands", Query: url.Values{"status[is]": {"pending"}}},
 		contract.Case{Name: "commands-device-in-brackets", Path: "/api/automation/commands", Query: url.Values{"device_id[]": {"no-such-device"}}},
+		// The command's fleet task goes, so the fleet group's lists after
+		// this one start empty; the command then reads as cancelled
+		contract.Case{Name: "command-task-delete", Method: "DELETE", Path: "/api/panel/fleet/tasks/{task}"},
+		contract.Case{Name: "command-read-task-deleted", Path: "/api/automation/commands/{command}", Volatile: []string{"fleet_task_id", "%created_at", "%completed_at"}},
 
 		// SMTP settings. These stay in the instance.
 		contract.Case{Name: "smtp-read-first", Path: "/api/automation/smtp"},
