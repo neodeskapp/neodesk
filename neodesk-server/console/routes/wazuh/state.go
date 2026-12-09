@@ -1,6 +1,7 @@
 package wazuh
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -72,12 +73,53 @@ func (h *handlers) deviceStateList(listKind string) http.HandlerFunc {
 			h.badQuery(w, r, field)
 			return
 		}
+		// Read only through a connection whose rows the account reads on
+		// the device (deviceRows): a named one, or on its own device one
+		// of the server. Without a connection, the one link it reads
+		rows, err := h.deviceRows(r, r.PathValue("id"), SecurityViewPermission)
+		if err != nil {
+			h.fail(w, r, err)
+			return
+		}
+		if connID != "" {
+			if _, ok := rows(connID); !ok {
+				h.refused(w, r, core.ErrNotFound)
+				return
+			}
+		} else {
+			agents, err := s.DeviceAgents(r.Context(), r.PathValue("id"))
+			if err != nil {
+				h.fail(w, r, err)
+				return
+			}
+			read := map[string]bool{}
+			for _, a := range agents {
+				if _, ok := rows(a.ConnectionID); ok {
+					read[a.ConnectionID] = true
+				}
+			}
+			switch len(read) {
+			case 0:
+				kit.OK(w, r, core.StateList{State: "not_linked", Offset: offset, Limit: limit, Items: json.RawMessage("[]")})
+				return
+			case 1:
+				for id := range read {
+					connID = id
+				}
+			default:
+				kit.OK(w, r, core.StateList{State: "connection_required", Offset: offset, Limit: limit, Items: json.RawMessage("[]")})
+				return
+			}
+		}
 		page, err := s.DeviceStateList(r.Context(), r.PathValue("id"), connID, req)
 		if !h.stateDeviceAllowed(w, r) {
 			return
 		}
 		if h.refused(w, r, err) {
 			return
+		}
+		if named, _ := rows(page.ConnectionID); !named {
+			page.ConnectionID = ""
 		}
 		kit.OK(w, r, page)
 	}
@@ -100,9 +142,42 @@ func (h *handlers) mostVulnerable(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	devices, err := s.MostVulnerable(ctx, limit, scope.Has)
+	ids, limited, connections, err := h.reachedDevices(r, scope, SecurityViewPermission)
 	if h.refused(w, r, err) {
 		return
 	}
+	allowed := scope.Has
+	if limited {
+		set := make(map[string]bool, len(ids))
+		for _, id := range ids {
+			set[id] = true
+		}
+		allowed = func(id string) bool { return set[id] }
+	}
+	devices, err := s.MostVulnerable(ctx, limit, allowed)
+	if h.refused(w, r, err) {
+		return
+	}
+	x, ok := h.reach(w, r)
+	if !ok {
+		return
+	}
+	// A device's row through a connection the account doesn't read is
+	// left out; one of the server's isn't named
+	read := map[string]bool{}
+	for _, id := range connections {
+		read[id] = true
+	}
+	kept := devices[:0]
+	for _, d := range devices {
+		if connections != nil && !read[d.ConnectionID] {
+			continue
+		}
+		if c, err := s.Connection(ctx, d.ConnectionID); err != nil || !x.Connection(ctx, c, SecurityViewPermission) {
+			d.ConnectionID = ""
+		}
+		kept = append(kept, d)
+	}
+	devices = kept
 	kit.OK(w, r, map[string]any{"devices": devices})
 }

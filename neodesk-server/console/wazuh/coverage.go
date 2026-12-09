@@ -275,7 +275,9 @@ type SuggestionList struct {
 // scopeSuggestions limits candidates to live devices in their current scope.
 func scopeSuggestions(db *store.DB, c *Connection, alias string) (string, []any) {
 	cond, args := scopeCondition(c)
-	org := "COALESCE(" + alias + ".org_id, '') = " + deviceOrg
+	// a server connection's suggestion holds while its organization is
+	// none or still one of the device's (W98), like its links
+	org := "(COALESCE(" + alias + ".org_id, '') = '' OR EXISTS (SELECT 1 FROM org_devices os WHERE os.device_id = p.id AND os.org_id = " + alias + ".org_id))"
 	if c.Scope == ScopeOrganization {
 		org = "1 = 1"
 	}
@@ -430,9 +432,11 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 	cond, condArgs := scopeCondition(c)
 	// A link counts while it fits: for a connection of the server the
 	// row's organization is the device's now
+	// (a connection of the server fits every device while the row's
+	// organization is none or still one of the device's, W98)
 	fitsSQL := "1 = 1"
 	if c.Scope == ScopeServer {
-		fitsSQL = "COALESCE(a.org_id, '') = " + deviceOrg
+		fitsSQL = "(COALESCE(a.org_id, '') = '' OR EXISTS (SELECT 1 FROM org_devices oc WHERE oc.device_id = p.id AND oc.org_id = a.org_id))"
 	}
 	orgExpr, args := deviceOrg, []any{}
 	if c.Scope == ScopeOrganization {
@@ -531,6 +535,9 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 
 // DeviceAgent is an agent linked to a device, with its connection.
 type DeviceAgent struct {
+	// ConnectionID is the connection the agent came through; the routes
+	// hold the row to the account's reach with it.
+	ConnectionID   string       `json:"-"`
 	ConnectionName string       `json:"connection_name"`
 	ConnectionURL  string       `json:"dashboard_url"`
 	State          *DeviceState `json:"state"`
@@ -599,7 +606,7 @@ func (s *Service) DeviceAgents(ctx context.Context, deviceID string) ([]DeviceAg
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, DeviceAgent{ConnectionName: c.Name, ConnectionURL: c.DashboardURL, State: state, Alerts: alerts,
+		out = append(out, DeviceAgent{ConnectionID: c.ID, ConnectionName: c.Name, ConnectionURL: c.DashboardURL, State: state, Alerts: alerts,
 			AgentView: s.viewOf(a, s.managerVersion(ctx, c), s.managerAgentOf(c), "")})
 	}
 	return out, nil

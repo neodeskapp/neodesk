@@ -296,10 +296,11 @@ func (s *SQLiteDB) AssignDeviceToOrg(d *OrgDevice) error {
 		return err
 	}
 	defer tx.Rollback()
-	// A device that wasn't of this organization before changes
-	// organization: its Wazuh links end (wazuh_links.go)
+	// A device of no organization that joins one changes organization:
+	// its Wazuh links end (wazuh_links.go). One that joins a further
+	// organization ends nothing in the first: it is held to each
 	var had int
-	if err := tx.QueryRow(`SELECT COUNT(*) FROM org_devices WHERE org_id = ? AND device_id = ?`, d.OrgID, d.DeviceID).Scan(&had); err != nil {
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM org_devices WHERE device_id = ?`, d.DeviceID).Scan(&had); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(
@@ -310,7 +311,7 @@ func (s *SQLiteDB) AssignDeviceToOrg(d *OrgDevice) error {
 		return err
 	}
 	if had == 0 {
-		if err := sqliteWazuh(tx, wazuhDeviceMoved, d.DeviceID); err != nil {
+		if err := sqliteWazuh(tx, wazuhDeviceFirstOrg, d.DeviceID, d.OrgID); err != nil {
 			return err
 		}
 	}
@@ -331,7 +332,17 @@ func (s *SQLiteDB) UnassignDeviceFromOrg(orgID, deviceID string) error {
 		return err
 	}
 	if n, _ := res.RowsAffected(); n > 0 {
-		if err := sqliteWazuh(tx, wazuhDeviceMoved, deviceID); err != nil {
+		// Leaving its last organization is a move; leaving one of
+		// several ends only what came through that one's connections
+		var left int
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM org_devices WHERE device_id = ?`, deviceID).Scan(&left); err != nil {
+			return err
+		}
+		stmts, args := wazuhDeviceMoved, []any{deviceID}
+		if left > 0 {
+			stmts, args = wazuhDeviceLeftOrg, []any{deviceID, orgID}
+		}
+		if err := sqliteWazuh(tx, stmts, args...); err != nil {
 			return err
 		}
 	}

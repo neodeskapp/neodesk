@@ -115,8 +115,24 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
+	x, ok := h.reach(w, r)
+	if !ok {
+		return
+	}
+	if orgs := x.Orgs(); orgs != nil {
+		kept := scopes[:0]
+		for _, o := range scopes {
+			if orgs[o.ID] {
+				kept = append(kept, o)
+			}
+		}
+		scopes = kept
+	}
 	out := make([]listEntry, 0, len(all))
 	for _, c := range all {
+		if !x.Connection(r.Context(), c, Permission) {
+			continue
+		}
 		target, err := s.EventTargetOf(r.Context(), c)
 		if h.refused(w, r, err) {
 			return
@@ -151,6 +167,9 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	if !h.body(w, r, &in) {
 		return
 	}
+	if !h.mayCreate(w, r, in) {
+		return
+	}
 	by := ""
 	if u := kit.User(r); u != nil {
 		by = u.Username
@@ -163,12 +182,57 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, s.ViewOf(r.Context(), c))
 }
 
+// mayCreate holds a new connection to the account's reach: one of the
+// server only for a server-wide account, one of an organization for an
+// account that reaches it. An organization the account doesn't reach is
+// refused as one that isn't there.
+func (h *handlers) mayCreate(w http.ResponseWriter, r *http.Request, in core.Input) bool {
+	x, ok := h.reach(w, r)
+	if !ok {
+		return false
+	}
+	if in.Scope == nil || strings.TrimSpace(*in.Scope) != core.ScopeOrganization {
+		if ok, _ := x.Allow(r.Context(), Request{Platform: true, Permission: Permission}); ok {
+			return true
+		}
+		h.refused(w, r, &core.InvalidError{Field: "scope", Message: "An organization's admin makes connections of its own organizations: choose the scope organization."})
+		return false
+	}
+	org := ""
+	if in.OrgID != nil {
+		org = strings.TrimSpace(*in.OrgID)
+	}
+	if ok, err := x.Allow(r.Context(), Request{OrgID: org, Permission: Permission}); err != nil {
+		h.fail(w, r, err)
+		return false
+	} else if org != "" && ok {
+		return true
+	}
+	h.refused(w, r, &core.InvalidError{Field: "org_id", Message: "Pick an organization that exists."})
+	return false
+}
+
+// connection loads the route's connection with the permission every
+// route of a connection needs.
 func (h *handlers) connection(w http.ResponseWriter, r *http.Request) (*core.Service, *core.Connection, bool) {
+	return h.connectionWith(w, r, r.PathValue("id"), Permission)
+}
+
+// connectionWith loads a connection the account may see and use with
+// the permission; one it may not answers 404, as one that isn't there.
+func (h *handlers) connectionWith(w http.ResponseWriter, r *http.Request, id, permission string) (*core.Service, *core.Connection, bool) {
 	s, ok := h.svc(w, r)
 	if !ok {
 		return nil, nil, false
 	}
-	c, err := s.Connection(r.Context(), r.PathValue("id"))
+	x, ok := h.reach(w, r)
+	if !ok {
+		return nil, nil, false
+	}
+	c, err := s.Connection(r.Context(), id)
+	if err == nil && !x.Connection(r.Context(), c, permission) {
+		err = core.ErrNotFound
+	}
 	if h.refused(w, r, err) {
 		return nil, nil, false
 	}

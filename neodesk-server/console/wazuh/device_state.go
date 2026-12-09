@@ -86,7 +86,8 @@ const stateLinks = `s.connection_id = a.connection_id AND s.agent_id = a.agent_i
 	AND COALESCE(s.org_id, '') = COALESCE(a.org_id, '') AND s.inventory_gen = c.inventory_gen`
 
 func stateScope() string {
-	return ` AND ((c.scope = 'server' AND COALESCE(a.org_id, '') = ` + deviceOrg + `)
+	return ` AND ((c.scope = 'server' AND (COALESCE(a.org_id, '') = ''
+			OR EXISTS (SELECT 1 FROM org_devices os2 WHERE os2.device_id = p.id AND os2.org_id = a.org_id)))
 		OR (c.scope = 'organization' AND c.org_id = a.org_id
 			AND EXISTS (SELECT 1 FROM org_devices os WHERE os.device_id = p.id AND os.org_id = c.org_id)))`
 }

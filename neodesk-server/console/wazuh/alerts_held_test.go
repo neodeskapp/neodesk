@@ -79,7 +79,7 @@ func TestAlertLevelsAreKeptForAMinutePerScope(t *testing.T) {
 		}
 		medium := func(devices []string, limited bool) int64 {
 			t.Helper()
-			l, err := af.s.AlertLevels(ctx, devices, limited)
+			l, err := af.s.AlertLevels(ctx, devices, limited, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

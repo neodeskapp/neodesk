@@ -35,6 +35,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
@@ -179,11 +180,29 @@ func (h *handlers) alerts(w http.ResponseWriter, r *http.Request) {
 		h.badQuery(w, r, "group")
 		return
 	}
+	if f.Connections, ok = h.usableConnections(w, r, Permission); !ok {
+		return
+	}
 	list, err := s.Alerts(r.Context(), f)
 	if h.refused(w, r, err) {
 		return
 	}
 	kit.OK(w, r, list)
+}
+
+// usableConnections lists the connections the account may use with the
+// permission, nil for a server-wide account (every one); false when it
+// answered.
+func (h *handlers) usableConnections(w http.ResponseWriter, r *http.Request, permission string) ([]string, bool) {
+	x, ok := h.reach(w, r)
+	if !ok {
+		return nil, false
+	}
+	out, err := x.readable(r.Context(), permission, false)
+	if h.refused(w, r, err) {
+		return nil, false
+	}
+	return out, true
 }
 
 // deviceAlerts answers the imported alerts of one device. The device
@@ -218,11 +237,64 @@ func (h *handlers) deviceAlerts(w http.ResponseWriter, r *http.Request) {
 		h.badQuery(w, r, "connection_id")
 		return
 	}
+	// Rows of the connections the account may see, and on its own device
+	// those of the server's connections too, named only where it may see
+	// the connection
+	x, ok := h.reach(w, r)
+	if !ok {
+		return
+	}
+	theirs, err := x.Device(ctx, id, SecurityViewPermission)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	if f.Connections, err = x.readable(ctx, SecurityViewPermission, theirs); h.refused(w, r, err) {
+		return
+	}
 	list, err := s.Alerts(ctx, f)
 	if h.refused(w, r, err) {
 		return
 	}
+	rows, err := h.deviceRows(r, id, SecurityViewPermission)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	for i := range list.Alerts {
+		if named, _ := rows(list.Alerts[i].ConnectionID); !named {
+			list.Alerts[i].ConnectionName, list.Alerts[i].ConnectionID = "", ""
+		}
+	}
 	kit.OK(w, r, list)
+}
+
+// reachedDevices narrows the account's device scope to the devices that
+// are the account's (Reach.Device): limited is false for every device.
+// connections are the connections whose rows it reads there, nil for
+// every one.
+func (h *handlers) reachedDevices(r *http.Request, scope *access.DeviceScope, permission string) (ids []string, limited bool, connections []string, err error) {
+	x, err := ReachOf(h.d, r)
+	if err != nil {
+		return nil, false, nil, err
+	}
+	if connections, err = x.readable(r.Context(), permission, true); err != nil {
+		return nil, false, nil, err
+	}
+	if x.ServerWide() && scope.Unlimited() {
+		return nil, false, connections, nil
+	}
+	if scope.Unlimited() {
+		for _, dev := range h.d.Backend.GetAllDevices(r.Context(), goapi.DeviceFilters{}) {
+			if id := dev.Str("id"); id != "" {
+				ids = append(ids, id)
+			}
+		}
+	} else {
+		ids = scope.IDs()
+	}
+	ids, err = x.devices(r.Context(), ids, permission)
+	return ids, true, connections, err
 }
 
 // alertLevels counts the imported alerts of the devices the account may
@@ -239,7 +311,11 @@ func (h *handlers) alertLevels(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	levels, err := s.AlertLevels(ctx, scope.IDs(), !scope.Unlimited())
+	ids, limited, connections, err := h.reachedDevices(r, scope, SecurityViewPermission)
+	if h.refused(w, r, err) {
+		return
+	}
+	levels, err := s.AlertLevels(ctx, ids, limited, connections)
 	if h.refused(w, r, err) {
 		return
 	}

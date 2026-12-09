@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -1061,13 +1062,29 @@ func (s *Service) fitsNow(ctx context.Context, c *Connection, a *AlertRow, orgs 
 	if !orgs {
 		return a.OrgID, c.Scope != ScopeOrganization, nil
 	}
-	var org string
-	err = s.o.DB.QueryRow(ctx, `SELECT org_id FROM org_devices WHERE device_id = ? ORDER BY org_id LIMIT 1`, a.DeviceID).Scan(&org)
-	if err != nil && !isNoRows(err) {
+	// On an organization's connection: is the device in that organization
+	// (a device of several is served by each of their connections, W98)
+	if c.Scope == ScopeOrganization {
+		var in int
+		err = s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM org_devices WHERE device_id = ? AND org_id = ?`, a.DeviceID, c.OrgID).Scan(&in)
+		if err != nil {
+			return "", false, err
+		}
+		return c.OrgID, in > 0, nil
+	}
+	// A connection of the server fits every device; the row keeps its
+	// organization while the device is still in it
+	devOrgs, err := s.OrgsOfDevice(ctx, a.DeviceID)
+	if err != nil {
 		return "", false, err
 	}
-	if c.Scope == ScopeOrganization {
-		return c.OrgID, org == c.OrgID, nil
+	// (a device moved elsewhere no longer fits the row of its old one)
+	if a.OrgID != "" && !slices.Contains(devOrgs, a.OrgID) {
+		return "", false, nil
+	}
+	org := a.OrgID
+	if org == "" && len(devOrgs) > 0 {
+		org = devOrgs[0]
 	}
 	return org, true, nil
 }

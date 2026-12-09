@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
+	wazuhroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/wazuh"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/sitedata"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 	renamedfields "github.com/neodeskapp/neodesk/neodesk-server/renamed"
@@ -125,7 +126,14 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	// accounts that see devices' security data (the list's filter)
 	rollout := false
 	if h.d.Wazuh != nil && kit.HasPermission(r, "device.security_view") {
-		states, err := h.d.Wazuh.DeviceRolloutStates(ctx, ids)
+		// Only of the account's own devices: a rollout of another
+		// organization's connection is that organization's
+		own, connections, err := wazuhroutes.OwnDevices(h.d, r, ids, "device.security_view")
+		if err != nil {
+			h.serverError(w, r, "Get devices error:", err)
+			return
+		}
+		states, err := h.d.Wazuh.DeviceRolloutStates(ctx, own, connections)
 		if err != nil {
 			h.serverError(w, r, "Get devices error:", err)
 			return

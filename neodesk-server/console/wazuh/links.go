@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"slices"
 	"sort"
 	"strings"
 
@@ -84,6 +85,10 @@ type device struct {
 	Host  string
 	Addr  string
 	OrgID string
+	// Orgs are all of the device's organizations (a device may be in
+	// several): a server connection's row fits while its organization is
+	// one of them, or none
+	Orgs []string
 	// Key is the device row's identity (deviceKey): the same across a new
 	// id, another for a new device under an old id.
 	Key string
@@ -136,7 +141,18 @@ func (s *Service) visibleDevices(ctx context.Context, c *Connection) (map[string
 		}
 		out[d.ID] = d
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	orgs, err := s.OrgsOfDevices(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for id, d := range out {
+		d.Orgs = orgs[id]
+		out[id] = d
+	}
+	return out, nil
 }
 
 // normalAddr is the address of "host:port", "[v6]:port" or a plain
@@ -196,11 +212,16 @@ func proofRank(kind string) int {
 // the device is one it sees, and for a connection of the server the row's
 // organization is the device's now.
 func linkFits(c *Connection, devices map[string]device, a *AgentRow) bool {
+	// An organization's connection sees only its organization's devices.
+	// A connection of the server fits every device (W98): its row fits
+	// while the row's organization is none (the device had none when it
+	// was linked) or still one of the device's; a device moved elsewhere
+	// shows nothing, also before the lifecycle's statements ran
 	d, ok := devices[a.DeviceID]
-	if !ok {
-		return false
+	if !ok || c.Scope == ScopeOrganization || a.OrgID == "" {
+		return ok
 	}
-	return c.Scope == ScopeOrganization || a.OrgID == d.OrgID
+	return slices.Contains(d.Orgs, a.OrgID)
 }
 
 // relink works out every live agent's link from what is stored and
@@ -995,6 +1016,11 @@ func (s *Service) visibleDevice(ctx context.Context, c *Connection, id string) (
 	if c.Scope == ScopeOrganization {
 		d.OrgID = c.OrgID
 	}
+	orgs, err := s.OrgsOfDevice(ctx, d.ID)
+	if err != nil {
+		return d, err
+	}
+	d.Orgs = orgs
 	return d, nil
 }
 
@@ -1022,4 +1048,94 @@ func (s *Service) Relink(ctx context.Context, connID string) (*SyncResult, error
 	}
 	res := &SyncResult{ConnectionID: connID}
 	return res, s.relink(ctx, c, nil, s.o.Now().UnixMilli(), res)
+}
+
+// OrgsOfDevice lists the organizations a device is in (org_devices): a
+// device may be in several, and is held to each. None for a device of no
+// organization or a console without organizations; an error when they
+// can't be read.
+func (s *Service) OrgsOfDevice(ctx context.Context, id string) ([]string, error) {
+	if ok, err := tableThere(ctx, s.o.DB, "org_devices"); err != nil || !ok {
+		return nil, err
+	}
+	rows, err := s.o.DB.Query(ctx, `SELECT org_id FROM org_devices WHERE device_id = ? ORDER BY org_id`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var org string
+		if err := rows.Scan(&org); err != nil {
+			return nil, err
+		}
+		out = append(out, org)
+	}
+	return out, rows.Err()
+}
+
+// OrgsOfDevices is OrgsOfDevice of every device that has an
+// organization.
+func (s *Service) OrgsOfDevices(ctx context.Context) (map[string][]string, error) {
+	out := map[string][]string{}
+	if ok, err := tableThere(ctx, s.o.DB, "org_devices"); err != nil || !ok {
+		return out, err
+	}
+	rows, err := s.o.DB.Query(ctx, `SELECT device_id, org_id FROM org_devices ORDER BY device_id, org_id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, org string
+		if err := rows.Scan(&id, &org); err != nil {
+			return nil, err
+		}
+		out[id] = append(out[id], org)
+	}
+	return out, rows.Err()
+}
+
+// tableThere reports whether a table of the signal server is there; an
+// error when that can't be read.
+func tableThere(ctx context.Context, db *store.DB, name string) (bool, error) {
+	var exists bool
+	err := db.QueryRow(ctx, db.Pick(
+		`SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?)`,
+		`SELECT to_regclass(?) IS NOT NULL`), name).Scan(&exists)
+	return exists, err
+}
+
+// MembershipsOf reads the organizations an account is a member of
+// (org_users), as devicefields.Memberships does, but answers an error
+// when they can't be read instead of none: the routes refuse then.
+func (s *Service) MembershipsOf(ctx context.Context, userID int64, username string) (map[string]bool, error) {
+	orgs := map[string]bool{}
+	if ok, err := tableThere(ctx, s.o.DB, "org_users"); err != nil || !ok {
+		return orgs, err
+	}
+	// The rows linked to the account; a database whose org_users has no
+	// such column, the rows of its name (devicefields.Memberships)
+	n, err := columnCount(ctx, s.o.DB, "org_users", "server_user_id")
+	if err != nil {
+		return nil, err
+	}
+	var rows *sql.Rows
+	if n > 0 {
+		rows, err = s.o.DB.Query(ctx, `SELECT org_id FROM org_users WHERE server_user_id = ? AND server_user_id > 0`, userID)
+	} else {
+		rows, err = s.o.DB.Query(ctx, `SELECT org_id FROM org_users WHERE username = ?`, username)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var org string
+		if err := rows.Scan(&org); err != nil {
+			return nil, err
+		}
+		orgs[org] = true
+	}
+	return orgs, rows.Err()
 }
