@@ -64,6 +64,16 @@ function sectionHere() {
 }
 
 /**
+ * The person's level in a panel access section, as the server's guard
+ * reads it for a route of that section: write without a policy (the role
+ * alone decides), none for a section the policy leaves out.
+ */
+export function sectionLevel(section: string): 'none' | 'read' | 'write' {
+	if (session.isSuperAdmin || !session.access) return 'write';
+	return session.access.sections[section] ?? 'none';
+}
+
+/**
  * Whether the signed-in person may do something here, as HasPermission on
  * the server decides it: the role must hold the permission, and on a page
  * of a panel access section the section's level can take it away. The

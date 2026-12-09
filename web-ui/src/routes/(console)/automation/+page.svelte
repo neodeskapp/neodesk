@@ -8,8 +8,11 @@
 
   Who: server.config, for the page route and every call (command payloads
   and results come from scripts run on devices); the commands tab also
-  needs device.connect, the maintenance tab device.view and its changes
-  org.manage_devices. Other roles get the 403 text and the page asks the
+  needs device.connect; its list and sending need what the fleet asks for
+  a task, since each command goes to its device as one: org.manage_devices
+  and the Scheduled tasks section (read to list, write to send). Without
+  them the tab says so and offers no Send command. The maintenance tab
+  needs device.view and its changes org.manage_devices. Other roles get the 403 text and the page asks the
   server for nothing.
 -->
 <script lang="ts">
@@ -82,7 +85,7 @@
 	import SnoozeDialog from '#lib/maintenance/SnoozeDialog.svelte';
 	import { onRefresh, setPageTitle } from '#lib/shell/page.svelte.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
-	import { can, canWrite } from '#lib/state/session.svelte.ts';
+	import { can, canWrite, sectionLevel } from '#lib/state/session.svelte.ts';
 	import BooleanStatus from '#lib/ui/BooleanStatus.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -117,6 +120,10 @@
 	const allowed = $derived(can('server.config'));
 	/** Remote commands also need device.connect: a server admin keeps rules and alerts only */
 	const canCommand = $derived(allowed && can('device.connect'));
+	/** Commands are fleet tasks: listed with org.manage_devices and the fleet section at read, sent at write */
+	const fleetLevel = $derived(can('org.manage_devices') ? sectionLevel('fleet') : 'none');
+	const canReadCommands = $derived(canCommand && fleetLevel !== 'none');
+	const canSendCommands = $derived(canReadCommands && fleetLevel === 'write');
 	/** Rules, acknowledging alerts and sending commands need Automation at write */
 	const canEdit = $derived(canWrite('server.config'));
 	/** Maintenance windows: listed with device.view, changed with org.manage_devices */
@@ -154,7 +161,7 @@
 		else if (which === 'maintenance') void loadWindows();
 		else if (which === 'responses')
 			return; // the tab loads what it shows
-		else void loadCommands();
+		else if (canReadCommands) void loadCommands();
 	}
 
 	/* ── Rules ── */
@@ -982,28 +989,39 @@
 				{:else}
 					<div class="panel">
 						<div class="panel-head">
-							<p class="note">{t('automation.commands_note')}</p>
+							<div class="notes">
+								<p class="note">{t('automation.commands_note')}</p>
+								{#if !canSendCommands}<p class="note" id="commands-need-fleet">
+										{t('automation.commands_need_fleet')}
+									</p>{/if}
+							</div>
 							{#if canEdit}
-								<Button variant="primary" icon={ICONS.send} onclick={() => (sendOpen = true)}
-									>{t('automation.send_command')}</Button
+								<Button
+									variant="primary"
+									icon={ICONS.send}
+									disabled={!canSendCommands}
+									aria-describedby={canSendCommands ? undefined : 'commands-need-fleet'}
+									onclick={() => (sendOpen = true)}>{t('automation.send_command')}</Button
 								>
 							{/if}
 						</div>
-						{#if commandsLoaded && !commandsError && commands.length}
-							<CountLine text={commandsCountText} values={{ count: commands.length, waiting }} />
+						{#if canReadCommands}
+							{#if commandsLoaded && !commandsError && commands.length}
+								<CountLine text={commandsCountText} values={{ count: commands.length, waiting }} />
+							{/if}
+							<Table
+								rows={commands}
+								columns={commandColumns}
+								key={(c) => c.id}
+								label={t('automation.commands')}
+								onrowclick={(c) => (openCommand = c)}
+								loading={!commandsLoaded}
+								loadingText={t('automation.loading_commands')}
+								error={commandsError}
+								onretry={() => void loadCommands()}
+								emptyText={t('automation.no_commands_hint')}
+							/>
 						{/if}
-						<Table
-							rows={commands}
-							columns={commandColumns}
-							key={(c) => c.id}
-							label={t('automation.commands')}
-							onrowclick={(c) => (openCommand = c)}
-							loading={!commandsLoaded}
-							loadingText={t('automation.loading_commands')}
-							error={commandsError}
-							onretry={() => void loadCommands()}
-							emptyText={t('automation.no_commands_hint')}
-						/>
 					</div>
 				{/if}
 			{/snippet}
@@ -1027,7 +1045,7 @@
 	<SnoozeDialog question={snoozeAsk.question} onanswer={answerSnooze} onclose={() => (snoozeAsk = null)} />
 {/if}
 
-{#if sendOpen}
+{#if sendOpen && canSendCommands}
 	<CommandDialog
 		onclose={() => (sendOpen = false)}
 		onsent={() => {
@@ -1067,8 +1085,14 @@
 		align-items: flex-start;
 		gap: var(--space-3) var(--space-4);
 	}
-	.panel-head > .note {
+	.panel-head > .note,
+	.panel-head > .notes {
 		flex: 0 1 var(--measure);
+	}
+	.notes {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
 	}
 	.note {
 		max-width: var(--measure);

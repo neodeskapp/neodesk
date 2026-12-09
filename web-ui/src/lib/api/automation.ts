@@ -304,7 +304,9 @@ export const Command = v.looseObject({
 	created_by: Str,
 	created_at: Str,
 	executed_at: Str,
-	completed_at: Str
+	completed_at: Str,
+	/** The fleet task the command went to its device as */
+	fleet_task_id: v.optional(v.nullable(Id), null)
 });
 export type Command = v.InferOutput<typeof Command>;
 
@@ -319,7 +321,8 @@ export async function getCommand(id: string, signal?: AbortSignal): Promise<Comm
 export interface CommandBody {
 	device_id: string;
 	command_type: string;
-	payload: string;
+	/** The script of a shell command; a reboot takes none */
+	payload?: string;
 }
 
 export async function sendCommand(body: CommandBody): Promise<void> {
