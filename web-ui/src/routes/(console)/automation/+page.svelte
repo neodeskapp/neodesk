@@ -991,8 +991,10 @@
 						<div class="panel-head">
 							<div class="notes">
 								<p class="note">{t('automation.commands_note')}</p>
-								{#if !canSendCommands}<p class="note" id="commands-need-fleet">
+								{#if !canReadCommands}<p class="note" id="commands-need-fleet">
 										{t('automation.commands_need_fleet')}
+									</p>{:else if canEdit && !canSendCommands}<p class="note" id="commands-need-fleet">
+										{t('automation.commands_need_fleet_write')}
 									</p>{/if}
 							</div>
 							{#if canEdit}

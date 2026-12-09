@@ -4426,7 +4426,7 @@
     "no_commands": "Nessun comando inviato",
     "id_payload_required": "Inserisci un ID dispositivo e un comando.",
     "no_commands_sent": "Nessun comando ancora inviato",
-    "page_description": "Le regole di avviso generano un avviso quando un dispositivo segnala un uso di CPU, memoria o disco oltre un limite che imposti, resta offline o inattivo più a lungo di quanto consenti, o quando uno dei suoi campi data rientra nei giorni che imposti. I comandi remoti vengono eseguiti sul dispositivo la prossima volta che il suo agente contatta il server.",
+    "page_description": "Le regole di avviso generano un avviso quando un dispositivo segnala un uso di CPU, memoria o disco oltre un limite che imposti, resta offline o inattivo più a lungo di quanto consenti, o quando uno dei suoi campi data rientra nei giorni che imposti. I comandi remoti vengono eseguiti sul dispositivo la prossima volta che la sua app contatta il server.",
     "rules_note": "Una regola genera un avviso ogni volta che un dispositivo segnala un valore oltre il limite, al massimo una volta ogni 5 minuti per dispositivo.",
     "alerts_note": "Avvisi generati dalle tue regole e avvisi di sicurezza su nuovi dispositivi, richieste di adesione e accessi non riusciti ripetuti, dal più recente. Conferma un avviso quando qualcuno l'ha esaminato.",
     "commands_note": "Un comando arriva al dispositivo come attività pianificata e viene eseguito quando l'app del dispositivo si collega la volta successiva. Il suo output compare qui quando il dispositivo risponde.",
@@ -4530,7 +4530,8 @@
     "status_cancelled": "Annullato",
     "status_not_delivered": "Non consegnato",
     "commands_need_fleet": "I comandi vengono eseguiti come attività pianificate. Per inviarli e leggerli servono il permesso Gestire dispositivi organizzazione e l'accesso ad Attività pianificate.",
-    "reboot_effect": "Il dispositivo si riavvia 60 secondi dopo che la sua app ha ricevuto il comando."
+    "reboot_effect": "Il dispositivo si riavvia 60 secondi dopo che la sua app ha ricevuto il comando.",
+    "commands_need_fleet_write": "Per inviare comandi serve l'accesso in scrittura ad Attività pianificate."
   },
   "file_transfer": {
     "download": "Scarica",

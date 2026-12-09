@@ -148,7 +148,12 @@ describe('alerts and automation page', () => {
 		pageState.url = new URL('http://localhost/app/automation?tab=commands');
 		render(Page);
 		expect(await screen.findByRole('button', { name: 'automation.view_result' })).toBeVisible();
-		expect(screen.getByRole('button', { name: 'automation.send_command' })).toBeDisabled();
+		const send = screen.getByRole('button', { name: 'automation.send_command' });
+		expect(send).toBeDisabled();
+		// It may read: the note names only what sending needs
+		expect(screen.getByText('automation.commands_need_fleet_write')).toBeVisible();
+		expect(screen.queryByText('automation.commands_need_fleet')).toBeNull();
+		expect(send.getAttribute('aria-describedby')).toBe('commands-need-fleet');
 		pageState.url = new URL('http://localhost/app/automation');
 	});
 

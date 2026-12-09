@@ -4493,7 +4493,7 @@
     "no_commands": "Brak wysłanych poleceń",
     "id_payload_required": "Wpisz ID urządzenia i polecenie.",
     "no_commands_sent": "Nie wysłano jeszcze żadnych poleceń",
-    "page_description": "Reguły alertów tworzą alert, gdy urządzenie zgłosi użycie procesora, pamięci lub dysku powyżej ustawionego limitu, pozostaje offline lub bezczynne dłużej, niż pozwalasz, albo gdy jedno z jego pól daty znajdzie się w ustawionej liczbie dni. Polecenia zdalne uruchamiają się na urządzeniu, gdy jego agent następnym razem połączy się z serwerem.",
+    "page_description": "Reguły alertów tworzą alert, gdy urządzenie zgłosi użycie procesora, pamięci lub dysku powyżej ustawionego limitu, pozostaje offline lub bezczynne dłużej, niż pozwalasz, albo gdy jedno z jego pól daty znajdzie się w ustawionej liczbie dni. Polecenia zdalne uruchamiają się na urządzeniu, gdy jego aplikacja następnym razem połączy się z serwerem.",
     "rules_note": "Reguła tworzy alert za każdym razem, gdy urządzenie zgłosi wartość poza limitem, najwyżej raz na 5 minut dla danego urządzenia.",
     "alerts_note": "Alerty utworzone przez reguły oraz alerty bezpieczeństwa o nowych urządzeniach, prośbach o dołączenie i powtarzających się nieudanych logowaniach, od najnowszych. Potwierdź alert, gdy ktoś się nim zajmie.",
     "commands_note": "Polecenie trafia do urządzenia jako zaplanowane zadanie i uruchamia się, gdy aplikacja na urządzeniu następnym razem się zgłosi. Jego wynik pojawi się tutaj, gdy urządzenie odpowie.",
@@ -4603,7 +4603,8 @@
     "status_cancelled": "Anulowano",
     "status_not_delivered": "Nie dostarczono",
     "commands_need_fleet": "Polecenia działają jako zaplanowane zadania. Do ich wysyłania i odczytu potrzebne są uprawnienie Zarządzanie urządzeniami organizacji i dostęp do Zaplanowanych zadań.",
-    "reboot_effect": "Urządzenie uruchomi się ponownie 60 sekund po tym, jak jego aplikacja odbierze polecenie."
+    "reboot_effect": "Urządzenie uruchomi się ponownie 60 sekund po tym, jak jego aplikacja odbierze polecenie.",
+    "commands_need_fleet_write": "Do wysyłania poleceń potrzebny jest dostęp do zapisu w Zaplanowanych zadaniach."
   },
   "file_transfer": {
     "download": "Pobierz",

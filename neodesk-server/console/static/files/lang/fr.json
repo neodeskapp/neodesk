@@ -4447,7 +4447,7 @@
     "no_commands": "Aucune commande envoyée",
     "id_payload_required": "Saisissez un ID d'appareil et une commande.",
     "no_commands_sent": "Aucune commande envoyée pour le moment",
-    "page_description": "Les règles d'alerte déclenchent une alerte quand un appareil signale une utilisation du processeur, de la mémoire ou du disque au-delà d'une limite que vous fixez, reste hors ligne ou inactif plus longtemps que vous ne le permettez, ou quand l'un de ses champs de date arrive dans le nombre de jours que vous fixez. Les commandes à distance s'exécutent sur l'appareil la prochaine fois que son agent contacte le serveur.",
+    "page_description": "Les règles d'alerte déclenchent une alerte quand un appareil signale une utilisation du processeur, de la mémoire ou du disque au-delà d'une limite que vous fixez, reste hors ligne ou inactif plus longtemps que vous ne le permettez, ou quand l'un de ses champs de date arrive dans le nombre de jours que vous fixez. Les commandes à distance s'exécutent sur l'appareil la prochaine fois que son application contacte le serveur.",
     "rules_note": "Une règle déclenche une alerte chaque fois qu'un appareil signale une valeur au-delà de sa limite, au plus une fois toutes les 5 minutes par appareil.",
     "alerts_note": "Alertes déclenchées par vos règles et alertes de sécurité sur les nouveaux appareils, les demandes d'adhésion et les connexions échouées à répétition, les plus récentes en premier. Acquittez une alerte une fois que quelqu'un l'a examinée.",
     "commands_note": "Une commande part vers l'appareil comme tâche planifiée et s'exécute lorsque l'application de l'appareil se manifeste la prochaine fois. Sa sortie s'affiche ici quand l'appareil répond.",
@@ -4551,7 +4551,8 @@
     "status_cancelled": "Annulée",
     "status_not_delivered": "Non livrée",
     "commands_need_fleet": "Les commandes s'exécutent comme tâches planifiées. Pour les envoyer et les lire, il faut l'autorisation Gérer les appareils des organisations et l'accès aux Tâches planifiées.",
-    "reboot_effect": "L'appareil redémarre 60 secondes après que son application a reçu la commande."
+    "reboot_effect": "L'appareil redémarre 60 secondes après que son application a reçu la commande.",
+    "commands_need_fleet_write": "Pour envoyer des commandes, il faut l'accès en écriture aux Tâches planifiées."
   },
   "file_transfer": {
     "download": "Télécharger la clé",

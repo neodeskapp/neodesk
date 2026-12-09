@@ -4432,7 +4432,7 @@
     "no_commands": "Tidak ada perintah yang dikirim",
     "id_payload_required": "ID perangkat dan payload diperlukan",
     "no_commands_sent": "Belum ada perintah yang dikirim",
-    "page_description": "Aturan peringatan membuat peringatan saat perangkat melaporkan penggunaan CPU, memori, atau disk melewati batas yang Anda tetapkan, offline atau menganggur lebih lama dari yang Anda izinkan, atau saat salah satu kolom tanggalnya masuk dalam jumlah hari yang Anda tetapkan. Perintah jarak jauh berjalan di perangkat saat agennya berikutnya menghubungi server.",
+    "page_description": "Aturan peringatan membuat peringatan saat perangkat melaporkan penggunaan CPU, memori, atau disk melewati batas yang Anda tetapkan, offline atau menganggur lebih lama dari yang Anda izinkan, atau saat salah satu kolom tanggalnya masuk dalam jumlah hari yang Anda tetapkan. Perintah jarak jauh berjalan di perangkat saat aplikasinya berikutnya menghubungi server.",
     "rules_note": "Aturan membuat peringatan setiap kali perangkat melaporkan nilai melewati batasnya, paling banyak sekali setiap 5 menit per perangkat.",
     "alerts_note": "Peringatan dari aturan Anda dan peringatan keamanan untuk perangkat baru, permintaan bergabung, dan gagal masuk berulang, terbaru di atas. Konfirmasi peringatan setelah seseorang memeriksanya.",
     "commands_note": "Perintah dikirim ke perangkat sebagai tugas terjadwal dan berjalan saat aplikasi di perangkat berikutnya melapor. Keluarannya tampil di sini saat perangkat membalas.",
@@ -4536,7 +4536,8 @@
     "status_cancelled": "Dibatalkan",
     "status_not_delivered": "Tidak terkirim",
     "commands_need_fleet": "Perintah berjalan sebagai tugas terjadwal. Untuk mengirim dan membacanya diperlukan izin Kelola perangkat organisasi dan akses ke Tugas terjadwal.",
-    "reboot_effect": "Perangkat dimulai ulang 60 detik setelah aplikasinya menerima perintah."
+    "reboot_effect": "Perangkat dimulai ulang 60 detik setelah aplikasinya menerima perintah.",
+    "commands_need_fleet_write": "Untuk mengirim perintah diperlukan akses tulis ke Tugas terjadwal."
   },
   "file_transfer": {
     "download": "Unduh",

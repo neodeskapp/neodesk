@@ -4426,7 +4426,7 @@
     "no_commands": "No se han enviado comandos",
     "id_payload_required": "Escriba un ID de dispositivo y un comando.",
     "no_commands_sent": "Aún no se han enviado comandos",
-    "page_description": "Las reglas de alerta generan una alerta cuando un dispositivo informa un uso de CPU, memoria o disco por encima del límite que usted fija, permanece sin conexión o inactivo más tiempo del que permite, o cuando uno de sus campos de fecha queda dentro de los días que usted fija. Los comandos remotos se ejecutan en el dispositivo la próxima vez que su agente se comunique con el servidor.",
+    "page_description": "Las reglas de alerta generan una alerta cuando un dispositivo informa un uso de CPU, memoria o disco por encima del límite que usted fija, permanece sin conexión o inactivo más tiempo del que permite, o cuando uno de sus campos de fecha queda dentro de los días que usted fija. Los comandos remotos se ejecutan en el dispositivo la próxima vez que su aplicación se comunique con el servidor.",
     "rules_note": "Una regla genera una alerta cada vez que un dispositivo informa un valor más allá de su límite, como máximo una vez cada 5 minutos por dispositivo.",
     "alerts_note": "Alertas generadas por sus reglas y alertas de seguridad sobre dispositivos nuevos, solicitudes de unión e inicios de sesión fallidos repetidos, las más recientes primero. Confirme una alerta cuando alguien la haya revisado.",
     "commands_note": "Un comando llega al dispositivo como tarea programada y se ejecuta la próxima vez que la aplicación del dispositivo se conecta. Su salida aparece aquí cuando el dispositivo responde.",
@@ -4530,7 +4530,8 @@
     "status_cancelled": "Cancelado",
     "status_not_delivered": "No entregado",
     "commands_need_fleet": "Los comandos se ejecutan como tareas programadas. Para enviarlos y leerlos se necesita el permiso Administrar dispositivos de organización y acceso a Tareas programadas.",
-    "reboot_effect": "El dispositivo se reinicia 60 segundos después de que su aplicación reciba el comando."
+    "reboot_effect": "El dispositivo se reinicia 60 segundos después de que su aplicación reciba el comando.",
+    "commands_need_fleet_write": "Para enviar comandos se necesita acceso de escritura a Tareas programadas."
   },
   "file_transfer": {
     "download": "Descargar clave",

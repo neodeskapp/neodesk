@@ -4432,7 +4432,7 @@
     "no_commands": "Nem küldtek parancsokat",
     "id_payload_required": "Eszközazonosító és hasznos teher szükséges",
     "no_commands_sent": "Még nem küldtek parancsot",
-    "page_description": "A riasztási szabályok riasztást hoznak létre, ha egy eszköz az Ön által megadott határ feletti processzor-, memória- vagy lemezhasználatot jelent, a megengedettnél tovább offline vagy tétlen, vagy ha valamelyik dátummezője a megadott napokon belülre kerül. A távoli parancsok akkor futnak le az eszközön, amikor az ügynöke legközelebb jelentkezik a szervernél.",
+    "page_description": "A riasztási szabályok riasztást hoznak létre, ha egy eszköz az Ön által megadott határ feletti processzor-, memória- vagy lemezhasználatot jelent, a megengedettnél tovább offline vagy tétlen, vagy ha valamelyik dátummezője a megadott napokon belülre kerül. A távoli parancsok akkor futnak le az eszközön, amikor az alkalmazása legközelebb jelentkezik a szervernél.",
     "rules_note": "A szabály minden alkalommal riaszt, amikor egy eszköz a határon túli értéket jelent, eszközönként legfeljebb 5 percenként egyszer.",
     "alerts_note": "A szabályai által létrehozott riasztások és az új eszközökről, csatlakozási kérelmekről és ismételt sikertelen bejelentkezésekről szóló biztonsági riasztások, a legújabb elöl. Nyugtázza a riasztást, ha valaki már megnézte.",
     "commands_note": "A parancs ütemezett feladatként jut el az eszközre, és akkor fut le, amikor az eszköz alkalmazása legközelebb jelentkezik. A kimenete itt jelenik meg, amikor az eszköz válaszol.",
@@ -4536,7 +4536,8 @@
     "status_cancelled": "Megszakítva",
     "status_not_delivered": "Nem kézbesítve",
     "commands_need_fleet": "A parancsok ütemezett feladatként futnak. Küldésükhöz és olvasásukhoz a Szervezeti eszközök kezelése jogosultság és az Ütemezett feladatok elérése kell.",
-    "reboot_effect": "Az eszköz 60 másodperccel azután indul újra, hogy az alkalmazása átvette a parancsot."
+    "reboot_effect": "Az eszköz 60 másodperccel azután indul újra, hogy az alkalmazása átvette a parancsot.",
+    "commands_need_fleet_write": "Parancsok küldéséhez írási hozzáférés kell az Ütemezett feladatokhoz."
   },
   "file_transfer": {
     "download": "Letöltés",

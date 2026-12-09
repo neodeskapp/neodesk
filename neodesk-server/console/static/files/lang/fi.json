@@ -4432,7 +4432,7 @@
     "no_commands": "Ei lähetetty komentoja",
     "id_payload_required": "Laitetunnus ja hyötykuorma vaaditaan",
     "no_commands_sent": "Mitään komentoja ei ole vielä lähetetty",
-    "page_description": "Hälytyssäännöt luovat hälytyksen, kun laite ilmoittaa suorittimen, muistin tai levyn käytön ylittävän asettamasi rajan, on offline-tilassa tai joutilaana sallittua pidempään tai kun jokin sen päivämääräkentistä on asettamiesi päivien sisällä. Etäkomennot suoritetaan laitteella, kun sen agentti seuraavan kerran ottaa yhteyttä palvelimeen.",
+    "page_description": "Hälytyssäännöt luovat hälytyksen, kun laite ilmoittaa suorittimen, muistin tai levyn käytön ylittävän asettamasi rajan, on offline-tilassa tai joutilaana sallittua pidempään tai kun jokin sen päivämääräkentistä on asettamiesi päivien sisällä. Etäkomennot suoritetaan laitteella, kun sen sovellus seuraavan kerran ottaa yhteyttä palvelimeen.",
     "rules_note": "Sääntö luo hälytyksen aina, kun laite ilmoittaa rajan ylittävän arvon, enintään kerran 5 minuutissa laitetta kohden.",
     "alerts_note": "Sääntöjesi luomat hälytykset sekä turvallisuushälytykset uusista laitteista, liittymispyynnöistä ja toistuvista epäonnistuneista kirjautumisista, uusimmat ensin. Kuittaa hälytys, kun joku on katsonut sen.",
     "commands_note": "Komento lähtee laitteelle ajastettuna tehtävänä ja suoritetaan, kun laitteen sovellus seuraavan kerran ottaa yhteyttä. Sen tuloste näkyy tässä, kun laite vastaa.",
@@ -4536,7 +4536,8 @@
     "status_cancelled": "Peruttu",
     "status_not_delivered": "Ei toimitettu",
     "commands_need_fleet": "Komennot suoritetaan ajastettuina tehtävinä. Niiden lähettäminen ja lukeminen vaatii oikeuden Hallinnoi organisaation laitteita ja pääsyn Ajastettuihin tehtäviin.",
-    "reboot_effect": "Laite käynnistyy uudelleen 60 sekuntia sen jälkeen, kun sen sovellus on vastaanottanut komennon."
+    "reboot_effect": "Laite käynnistyy uudelleen 60 sekuntia sen jälkeen, kun sen sovellus on vastaanottanut komennon.",
+    "commands_need_fleet_write": "Komentojen lähettäminen vaatii kirjoitusoikeuden Ajastettuihin tehtäviin."
   },
   "file_transfer": {
     "download": "Lataa",

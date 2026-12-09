@@ -4432,7 +4432,7 @@
     "no_commands": "Ingen kommandoer sendt",
     "id_payload_required": "Enhets-ID og nyttelast kreves",
     "no_commands_sent": "Ingen kommandoer er sendt ennå",
-    "page_description": "Varselregler lager et varsel når en enhet melder CPU-, minne- eller diskbruk over en grense du setter, er frakoblet eller inaktiv lenger enn du tillater, eller når et av datofeltene dens kommer innenfor antallet dager du setter. Fjernkommandoer kjører på enheten neste gang agenten melder seg hos serveren.",
+    "page_description": "Varselregler lager et varsel når en enhet melder CPU-, minne- eller diskbruk over en grense du setter, er frakoblet eller inaktiv lenger enn du tillater, eller når et av datofeltene dens kommer innenfor antallet dager du setter. Fjernkommandoer kjører på enheten neste gang appen melder seg hos serveren.",
     "rules_note": "En regel lager et varsel hver gang en enhet melder en verdi over grensen, høyst én gang hvert 5. minutt per enhet.",
     "alerts_note": "Varsler fra reglene dine og sikkerhetsvarslene om nye enheter, forespørsler om å bli med og gjentatte mislykkede pålogginger, nyeste først. Bekreft et varsel når noen har sett på det.",
     "commands_note": "En kommando går til enheten som en planlagt oppgave og kjører neste gang enhetens app melder seg. Utdataene vises her når enheten svarer.",
@@ -4536,7 +4536,8 @@
     "status_cancelled": "Avbrutt",
     "status_not_delivered": "Ikke levert",
     "commands_need_fleet": "Kommandoer kjører som planlagte oppgaver. For å sende og lese dem trengs tillatelsen Administrer organisasjonsenheter og tilgang til Planlagte oppgaver.",
-    "reboot_effect": "Enheten starter på nytt 60 sekunder etter at appen har tatt imot kommandoen."
+    "reboot_effect": "Enheten starter på nytt 60 sekunder etter at appen har tatt imot kommandoen.",
+    "commands_need_fleet_write": "For å sende kommandoer trengs skrivetilgang til Planlagte oppgaver."
   },
   "file_transfer": {
     "download": "Last ned",

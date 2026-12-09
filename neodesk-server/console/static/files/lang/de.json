@@ -4426,7 +4426,7 @@
     "no_commands": "Keine Befehle gesendet",
     "id_payload_required": "Gib eine Geräte-ID und einen Befehl ein.",
     "no_commands_sent": "Noch keine Befehle gesendet",
-    "page_description": "Alarmregeln lösen einen Alarm aus, wenn ein Gerät eine CPU-, Speicher- oder Festplattenauslastung über einem von dir gesetzten Grenzwert meldet, länger als erlaubt offline oder im Leerlauf ist oder eines seiner Datumsfelder in die von dir gesetzte Zahl von Tagen rückt. Remote-Befehle laufen auf dem Gerät, sobald sich sein Agent das nächste Mal beim Server meldet.",
+    "page_description": "Alarmregeln lösen einen Alarm aus, wenn ein Gerät eine CPU-, Speicher- oder Festplattenauslastung über einem von dir gesetzten Grenzwert meldet, länger als erlaubt offline oder im Leerlauf ist oder eines seiner Datumsfelder in die von dir gesetzte Zahl von Tagen rückt. Remote-Befehle laufen auf dem Gerät, sobald sich seine App das nächste Mal beim Server meldet.",
     "rules_note": "Eine Regel löst einen Alarm aus, sobald ein Gerät einen Wert jenseits des Grenzwerts meldet, höchstens einmal alle 5 Minuten pro Gerät.",
     "alerts_note": "Alarme deiner Regeln und die Sicherheitswarnungen zu neuen Geräten, Beitrittsanfragen und wiederholt fehlgeschlagenen Anmeldungen, die neuesten zuerst. Bestätige einen Alarm, sobald sich jemand darum gekümmert hat.",
     "commands_note": "Ein Befehl geht als geplante Aufgabe an das Gerät und läuft, sobald sich die App des Geräts das nächste Mal meldet. Die Ausgabe erscheint hier, wenn das Gerät antwortet.",
@@ -4530,7 +4530,8 @@
     "status_cancelled": "Abgebrochen",
     "status_not_delivered": "Nicht zugestellt",
     "commands_need_fleet": "Befehle laufen als geplante Aufgaben. Um sie zu senden und zu lesen, brauchst du die Berechtigung „Organisationsgeräte verwalten“ und Zugriff auf „Geplante Aufgaben“.",
-    "reboot_effect": "Das Gerät startet 60 Sekunden, nachdem seine App den Befehl übernommen hat, neu."
+    "reboot_effect": "Das Gerät startet 60 Sekunden, nachdem seine App den Befehl übernommen hat, neu.",
+    "commands_need_fleet_write": "Um Befehle zu senden, brauchst du Schreibzugriff auf „Geplante Aufgaben“."
   },
   "file_transfer": {
     "download": "Schlüssel herunterladen",

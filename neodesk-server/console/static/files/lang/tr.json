@@ -4432,7 +4432,7 @@
     "no_commands": "Hiçbir komut gönderilmedi",
     "id_payload_required": "Cihaz kimliği ve yük gerekli",
     "no_commands_sent": "Henüz herhangi bir komut gönderilmedi",
-    "page_description": "Uyarı kuralları, bir cihaz belirlediğiniz sınırın üzerinde CPU, bellek veya disk kullanımı bildirdiğinde, izin verdiğinizden uzun süre çevrimdışı veya boşta kaldığında ya da tarih alanlarından biri belirlediğiniz gün sayısına girdiğinde uyarı oluşturur. Uzak komutlar, cihazın aracısı sunucuya bir sonraki bağlandığında cihazda çalışır.",
+    "page_description": "Uyarı kuralları, bir cihaz belirlediğiniz sınırın üzerinde CPU, bellek veya disk kullanımı bildirdiğinde, izin verdiğinizden uzun süre çevrimdışı veya boşta kaldığında ya da tarih alanlarından biri belirlediğiniz gün sayısına girdiğinde uyarı oluşturur. Uzak komutlar, cihazın uygulaması sunucuya bir sonraki bağlandığında cihazda çalışır.",
     "rules_note": "Bir kural, cihaz sınırı aşan bir değer bildirdiğinde uyarı oluşturur; cihaz başına en fazla 5 dakikada bir.",
     "alerts_note": "Kurallarınızın oluşturduğu uyarılar ile yeni cihazlar, katılma istekleri ve tekrarlanan başarısız oturum açmalar için güvenlik uyarıları, en yenisi önce. Biri baktıktan sonra uyarıyı onaylayın.",
     "commands_note": "Komut cihaza zamanlanmış görev olarak gider ve cihazın uygulaması bir sonraki bağlandığında çalışır. Çıktısı, cihaz yanıt verdiğinde burada görünür.",
@@ -4536,7 +4536,8 @@
     "status_cancelled": "İptal edildi",
     "status_not_delivered": "Teslim edilmedi",
     "commands_need_fleet": "Komutlar zamanlanmış görev olarak çalışır. Göndermek ve okumak için Organizasyon cihazlarını yönetin izni ve Zamanlanmış görevler erişimi gerekir.",
-    "reboot_effect": "Cihaz, uygulaması komutu aldıktan 60 saniye sonra yeniden başlar."
+    "reboot_effect": "Cihaz, uygulaması komutu aldıktan 60 saniye sonra yeniden başlar.",
+    "commands_need_fleet_write": "Komut göndermek için Zamanlanmış görevler'e yazma erişimi gerekir."
   },
   "file_transfer": {
     "download": "İndir",

@@ -4432,7 +4432,7 @@
     "no_commands": "Không có lệnh nào được gửi",
     "id_payload_required": "Cần có ID thiết bị và tải trọng",
     "no_commands_sent": "Chưa có lệnh nào được gửi",
-    "page_description": "Quy tắc cảnh báo tạo cảnh báo khi thiết bị báo mức dùng CPU, bộ nhớ hoặc ổ đĩa vượt giới hạn bạn đặt, ngoại tuyến hoặc không hoạt động lâu hơn mức bạn cho phép, hoặc khi một trường ngày của thiết bị nằm trong số ngày bạn đặt. Lệnh từ xa chạy trên thiết bị vào lần tới tác nhân của nó liên hệ với máy chủ.",
+    "page_description": "Quy tắc cảnh báo tạo cảnh báo khi thiết bị báo mức dùng CPU, bộ nhớ hoặc ổ đĩa vượt giới hạn bạn đặt, ngoại tuyến hoặc không hoạt động lâu hơn mức bạn cho phép, hoặc khi một trường ngày của thiết bị nằm trong số ngày bạn đặt. Lệnh từ xa chạy trên thiết bị vào lần tới ứng dụng của nó liên hệ với máy chủ.",
     "rules_note": "Quy tắc tạo cảnh báo mỗi khi thiết bị báo giá trị vượt giới hạn, tối đa một lần mỗi 5 phút cho mỗi thiết bị.",
     "alerts_note": "Cảnh báo do quy tắc của bạn tạo và cảnh báo bảo mật về thiết bị mới, yêu cầu tham gia và đăng nhập thất bại lặp lại, mới nhất ở trên. Xác nhận cảnh báo khi đã có người xem.",
     "commands_note": "Lệnh được gửi đến thiết bị dưới dạng tác vụ đã lên lịch và chạy khi ứng dụng trên thiết bị kết nối lần tiếp theo. Kết quả hiển thị tại đây khi thiết bị phản hồi.",
@@ -4536,7 +4536,8 @@
     "status_cancelled": "Đã hủy",
     "status_not_delivered": "Chưa được gửi đến",
     "commands_need_fleet": "Lệnh chạy dưới dạng tác vụ đã lên lịch. Để gửi và đọc lệnh cần quyền Quản lý thiết bị của tổ chức và quyền truy cập Tác vụ đã lên lịch.",
-    "reboot_effect": "Thiết bị khởi động lại 60 giây sau khi ứng dụng của thiết bị nhận lệnh."
+    "reboot_effect": "Thiết bị khởi động lại 60 giây sau khi ứng dụng của thiết bị nhận lệnh.",
+    "commands_need_fleet_write": "Để gửi lệnh cần quyền ghi trong Tác vụ đã lên lịch."
   },
   "file_transfer": {
     "download": "Tải xuống",

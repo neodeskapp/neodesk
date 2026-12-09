@@ -4451,7 +4451,7 @@
     "no_commands": "Nebyly odeslány žádné příkazy",
     "id_payload_required": "ID zařízení a payload jsou povinné",
     "no_commands_sent": "Zatím nebyly odeslány žádné příkazy",
-    "page_description": "Pravidla upozornění vytvoří upozornění, když zařízení nahlásí využití procesoru, paměti nebo disku nad limit, který nastavíte, když zůstane offline nebo nečinné déle, než povolíte, nebo když se některé z jeho datových polí přiblíží na nastavený počet dní. Vzdálené příkazy se na zařízení spustí, až se jeho agent příště ozve serveru.",
+    "page_description": "Pravidla upozornění vytvoří upozornění, když zařízení nahlásí využití procesoru, paměti nebo disku nad limit, který nastavíte, když zůstane offline nebo nečinné déle, než povolíte, nebo když se některé z jeho datových polí přiblíží na nastavený počet dní. Vzdálené příkazy se na zařízení spustí, až se jeho aplikace příště ozve serveru.",
     "rules_note": "Pravidlo vytvoří upozornění pokaždé, když zařízení nahlásí hodnotu za jeho limitem, nejvýše jednou za 5 minut na zařízení.",
     "alerts_note": "Upozornění vytvořená vašimi pravidly a bezpečnostní upozornění na nová zařízení, žádosti o připojení a opakovaná neúspěšná přihlášení, nejnovější nahoře. Potvrďte upozornění, jakmile se na něj někdo podívá.",
     "commands_note": "Příkaz odejde do zařízení jako plánovaná úloha a spustí se, až se aplikace v zařízení příště ohlásí. Jeho výstup se zobrazí zde, jakmile zařízení odpoví.",
@@ -4558,7 +4558,8 @@
     "status_cancelled": "Zrušeno",
     "status_not_delivered": "Nedoručeno",
     "commands_need_fleet": "Příkazy běží jako plánované úlohy. K jejich odesílání a čtení je potřeba oprávnění Správa zařízení organizace a přístup k Plánovaným úlohám.",
-    "reboot_effect": "Zařízení se restartuje 60 sekund poté, co jeho aplikace příkaz převezme."
+    "reboot_effect": "Zařízení se restartuje 60 sekund poté, co jeho aplikace příkaz převezme.",
+    "commands_need_fleet_write": "K odesílání příkazů je potřeba přístup pro zápis k Plánovaným úlohám."
   },
   "file_transfer": {
     "download": "Stáhnout",
