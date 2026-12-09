@@ -19,6 +19,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
 	consoleconfig "github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -186,6 +187,26 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	if in := srv.Deps().Integrations; in != nil {
 		in.AddSink(workflowSink{api: apiSrv})
 	}
+	// Automatic responses: the fence is the console's setting, a cap that
+	// is hit raises an alert there, and "Wazuh alert" rules take their
+	// actions through the API server like workflows do
+	apiSrv.SetResponseFence(func() api.ResponseFence {
+		f := srv.ResponseFence()
+		return api.ResponseFence{AutoIsolate: f.AutoIsolate, PerHour: f.PerHour, PerSourceHour: f.PerSourceHour,
+			ActionsPerHour: f.ActionsPerHour, ActionsPerSourceHour: f.ActionsPerSourceHour}
+	})
+	apiSrv.SetResponseCapAlert(func(a api.ResponseCapAlert) {
+		srv.ResponseCapHit(a.SourceName, a.Source, a.DeviceID, a.Scope, a.Group, a.Limit)
+	})
+	srv.SetAddressBanner(func(b console.AddressBanRequest) console.AddressBanResult {
+		res := apiSrv.BanByRule(api.AddressBan{IP: b.IP, Minutes: b.Minutes, Source: b.Source, SourceName: b.SourceName,
+			Alert: b.Alert, Protected: b.Protected})
+		return console.AddressBanResult{Outcome: res.Outcome, Reason: res.Reason}
+	})
+	srv.SetRuleResponder(func(_ context.Context, r alerts.RuleResponse) {
+		apiSrv.RunAutoResponse(api.AutoResponse{DeviceID: r.DeviceID, Kind: r.Action, Account: r.Account,
+			Source: "rule:" + r.RuleID, SourceName: r.RuleName, Alert: r.Alert, DryRun: r.DryRun, UntilHours: r.UntilHours})
+	})
 	// Each run of a fleet task that holds alerts, whatever started it,
 	// gets a maintenance window for its devices (#618)
 	// The Wazuh agent's task: the console registers and queues, the fleet
@@ -195,6 +216,19 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetWazuhAgentJobs(wazuhAgentJobs{w: w})
 		// No device on a Wazuh manager's host is isolated by mistake
 		apiSrv.SetResponseGuard(wazuhResponseGuard{w: w})
+		// Wazuh's active response never takes an address the device needs
+		// to reach the server, its relays or itself
+		w.SetARProtected(apiSrv.ProtectedAddresses)
+		// A workflow's step runs Wazuh's active response on the device's
+		// linked agent
+		apiSrv.SetWazuhActiveResponse(func(ctx context.Context, device, command string, fields map[string]string) (bool, error) {
+			_, err := w.RunDeviceActiveResponse(ctx, device, "", command, fields)
+			var refusal *wazuh.ARRefusal
+			if errors.As(err, &refusal) {
+				return true, err
+			}
+			return false, err
+		})
 	}
 	apiSrv.SetFleetHolds(func(h api.FleetHold) {
 		fleet.OpenHold(context.Background(), srv.Deps(), strconv.FormatInt(h.TaskID, 10), h.Name, h.CreatedBy, h.Devices, h.GraceMin)
@@ -206,6 +240,10 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetFleetHolds(nil)
 		apiSrv.SetWazuhAgentJobs(nil)
 		apiSrv.SetResponseGuard(nil)
+		apiSrv.SetWazuhActiveResponse(nil)
+		if w := srv.Deps().Wazuh; w != nil {
+			w.SetARProtected(nil)
+		}
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
@@ -213,6 +251,10 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetResponseEndAudit(nil)
 		apiSrv.SetResponseEndpoints(nil)
 		apiSrv.SetFleetPermission(nil)
+		apiSrv.SetResponseFence(nil)
+		apiSrv.SetResponseCapAlert(nil)
+		srv.SetRuleResponder(nil)
+		srv.SetAddressBanner(nil)
 		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetCompanionUpdates(nil)
 		apiSrv.SetCompanionUpdateFiles(nil)

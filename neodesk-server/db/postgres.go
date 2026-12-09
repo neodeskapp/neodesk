@@ -1356,6 +1356,11 @@ func (pg *PostgresDB) UpdatePeerStatus(id string, status string, ip string, sour
 		`SELECT status FROM peers WHERE id = $1 AND soft_deleted = FALSE`, id,
 	).Scan(&prev) == nil
 
+	// The address the device leaves is kept a day: a ban never takes it
+	// (device_response_addresses); best effort
+	_, _ = pg.pool.Exec(ctx, `INSERT INTO device_response_addresses (device_id, ip, last_seen)
+		SELECT id, ip, $1 FROM peers WHERE id = $2 AND soft_deleted = FALSE AND ip <> '' AND ip <> $3
+		ON CONFLICT (device_id, ip) DO UPDATE SET last_seen = EXCLUDED.last_seen`, time.Now().UTC().Format(time.RFC3339), id, ip)
 	_, err := pg.pool.Exec(ctx,
 		`UPDATE peers SET status = $1, ip = $2, last_online = NOW() WHERE id = $3 AND soft_deleted = FALSE`,
 		status, ip, id)
@@ -1881,6 +1886,7 @@ func (pg *PostgresDB) cascadePeerIDInTx(ctx context.Context, tx pgx.Tx, oldID, n
 		{`UPDATE device_telemetry_commands SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		// Response actions and the block or isolation stay with the device
 		{`UPDATE device_response_actions SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
+		{`UPDATE device_response_auto SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`DELETE FROM device_response_state WHERE device_id = $1 AND EXISTS
 			(SELECT 1 FROM device_response_state WHERE device_id = $2)`, []any{newID, oldID}},
 		{`UPDATE device_response_state SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},

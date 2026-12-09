@@ -390,6 +390,14 @@
       },
       {
        "count": 0,
+       "name": "device_response_addresses"
+      },
+      {
+       "count": 0,
+       "name": "device_response_auto"
+      },
+      {
+       "count": 0,
        "name": "device_response_state"
       },
       {

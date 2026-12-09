@@ -26,6 +26,8 @@ var fleetStepTypes = map[string]string{
 	"cond_os": "condition", "cond_threshold": "condition", "cond_time_window": "condition",
 	"action_script": "action", "action_install": "action", "action_restart": "action",
 	"action_file_deploy": "action", "action_message": "action",
+	"action_end_sessions": "action", "action_block_sessions": "action", "action_lock": "action",
+	"action_isolate": "action", "action_release": "action", "action_wazuh_ar": "action",
 	"result_log": "result", "result_alert": "result", "result_chain": "result",
 	"transform_parse": "transform", "transform_filter": "transform", "transform_delay": "transform",
 }
@@ -174,9 +176,11 @@ type wfPlan struct {
 	problems []string
 	actions  []*wfAction
 	notices  []wfNotice
-	byKey    map[string]*wfAction
-	seen     map[int64]bool
-	orgID    string
+	// responses are the response steps the run reached
+	responses []wfResponse
+	byKey     map[string]*wfAction
+	seen      map[int64]bool
+	orgID     string
 	// hold is the organization a run without a request is held to: the
 	// workflow's own, so its schedule reaches no other one's devices
 	hold string
@@ -534,6 +538,10 @@ func (p *wfPlan) step(name string, n *wfNode, devices []string, delay, depth int
 		return devices, delay, false
 	}
 
+	if kind := wfResponseKinds[n.Type]; kind != "" {
+		return p.responseStep(n, kind, devices, delay, depth)
+	}
+
 	// Actions
 	switch n.Type {
 	case "action_script":
@@ -668,7 +676,7 @@ func (s *Server) runWorkflowFor(r *http.Request, actor string, wf *db.FleetWorkf
 		name = "Workflow"
 	}
 	p.planGraph(name, g, onlyTrigger, 0)
-	if len(p.actions) == 0 && len(p.problems) == 0 {
+	if len(p.actions) == 0 && len(p.problems) == 0 && len(p.responses) == 0 {
 		p.say(0, "Nothing to run: no step after the trigger makes a task.")
 	}
 	var ids []int64
@@ -681,7 +689,8 @@ func (s *Server) runWorkflowFor(r *http.Request, actor string, wf *db.FleetWorkf
 		return strings.Join(p.lines, "\n"), ids, p.problems
 	}
 	s.sendWorkflowNotices(actor, wf, name, p)
-	s.showWorkflowMessages(actor, name, p)
+	s.showWorkflowMessages(actor, wf, name, p)
+	s.takeWorkflowResponses(actor, wf, name, p)
 	fleet := s.db.Fleet()
 	for _, a := range p.actions {
 		task := &db.FleetTask{
@@ -756,7 +765,7 @@ func (s *Server) sendWorkflowNotices(actor string, wf *db.FleetWorkflow, name st
 // well (docs/device-response.md 3.3): in a window the signed-in user
 // confirms, titled with the workflow's name. A device whose NeoDesk can't
 // show one is named in the run's lines, and gets nothing.
-func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
+func (s *Server) showWorkflowMessages(actor string, wf *db.FleetWorkflow, name string, p *wfPlan) {
 	account := fleetAccount(actor, "")
 	may, err := s.fleetAccountHolds(p.r, account, auth.PermDeviceRespond)
 	if err != nil || !may {
@@ -771,6 +780,10 @@ func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
 	if r := []rune(title); len(r) > responseTitleMax {
 		title = string(r[:responseTitleMax])
 	}
+	alert := ""
+	if p.event != nil {
+		alert = eventWhat(*p.event)
+	}
 	for _, n := range p.notices {
 		if n.alert || len(n.devices) == 0 {
 			continue
@@ -779,26 +792,20 @@ func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
 		if r := []rune(text); len(r) > responseTextMax {
 			text = string(r[:responseTextMax])
 		}
+		// A message goes through the gate of automatic actions: the
+		// account's device scope at this moment and the actions' caps
 		shown, cannot := 0, []string{}
 		for _, device := range n.devices {
-			if !s.DeviceCapable(device, CapResponseMessage) {
+			res := s.RunAutoResponse(AutoResponse{req: p.r, DeviceID: device, Kind: db.ResponseMessage, Account: account,
+				Source: workflowSource(wf), SourceName: name, Alert: alert, Title: title, Text: text})
+			switch {
+			case res.Outcome == db.ResponseAutoIssued:
+				shown++
+			case res.Outcome == db.ResponseAutoSkipped && strings.HasPrefix(res.Reason, "capability missing"):
 				cannot = append(cannot, device)
-				continue
+			default:
+				p.say(0, "%s: not shown on %s: %s", n.step, device, res.Reason)
 			}
-			action, err := s.IssueResponse(ResponseRequest{DeviceID: device, Kind: db.ResponseMessage, By: account,
-				Title: title, Text: text})
-			if err != nil {
-				cannot = append(cannot, device)
-				continue
-			}
-			shown++
-			fields := []string{"action=message", "action_id=" + action.ActionID, "status=" + action.Status, "workflow=" + name}
-			if strings.HasPrefix(actor, fleetSchedulePrefix) {
-				fields = append(fields, "run=scheduled")
-			}
-			s.responseAudit(ResponseAuditEvent{Actor: account, DeviceID: device, Action: "device_response_requested",
-				Details: auditLine("Response action message on "+device+" requested", fields...)})
-			s.publishResponse("requested", device, db.ResponseMessage, action.ActionID, action.Status, "")
 		}
 		if shown > 0 {
 			p.say(0, "%s: the message is shown on %d devices", n.step, shown)
@@ -887,12 +894,19 @@ func readWorkflowBody(w http.ResponseWriter, r *http.Request) (*workflowBody, bo
 // workflowResponseSteps are the step types that act on devices as a
 // response action, with the permission each needs (W78).
 var workflowResponseSteps = map[string]string{
-	"action_message": auth.PermDeviceRespond,
+	"action_message":        auth.PermDeviceRespond,
+	"action_end_sessions":   auth.PermDeviceRespond,
+	"action_block_sessions": auth.PermDeviceRespond,
+	"action_lock":           auth.PermDeviceRespond,
+	"action_isolate":        auth.PermDeviceIsolate,
+	"action_release":        auth.PermDeviceIsolate,
+	// Wazuh's stock commands drop traffic, cut routes or disable accounts
+	"action_wazuh_ar": auth.PermDeviceIsolate,
 }
 
 // refuseResponseSteps refuses a workflow whose response steps account
 // may not take, and reports whether it did.
-func (s *Server) refuseResponseSteps(w http.ResponseWriter, r *http.Request, g *wfGraph, account string) bool {
+func (s *Server) refuseResponseSteps(w http.ResponseWriter, r *http.Request, g *wfGraph, account, what string) bool {
 	for _, n := range g.nodes {
 		perm := workflowResponseSteps[n.Type]
 		if perm == "" {
@@ -905,7 +919,7 @@ func (s *Server) refuseResponseSteps(w http.ResponseWriter, r *http.Request, g *
 		}
 		if !ok {
 			writeJSON(w, http.StatusForbidden, map[string]any{"success": false, "code": "step_permission", "permission": perm,
-				"error": "Only an account that may take this response action (" + perm + ") can save a workflow with this step"})
+				"error": "Only an account that may take this response action (" + perm + ") can " + what + " a workflow with this step"})
 			return true
 		}
 	}
@@ -928,6 +942,14 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *
 		}
 		wf.Name = name
 	}
+	if body.Nodes == nil && body.Connections == nil && wf.ID != 0 {
+		// Whoever changes a workflow becomes the account it runs as: a
+		// new name alone needs its response steps' permissions too
+		g, err := parseWorkflow(json.RawMessage(wf.Nodes), json.RawMessage(wf.Connections))
+		if err == nil && s.refuseResponseSteps(w, r, g, actorFromCtx(r), "save") {
+			return false
+		}
+	}
 	if body.Nodes != nil || body.Connections != nil || wf.ID == 0 {
 		nodes, conns := body.Nodes, body.Connections
 		if nodes == nil {
@@ -942,7 +964,12 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *
 			return false
 		}
 		for i := range g.nodes {
-			if n := &g.nodes[i]; isEventTrigger(n.Type) {
+			n := &g.nodes[i]
+			if problem := responseStepProblem(n); problem != "" {
+				badFleetRequest(w, "The workflow cannot be saved: "+stepName(n)+": "+problem)
+				return false
+			}
+			if isEventTrigger(n.Type) {
 				if problem := eventTriggerProblem(n); problem != "" {
 					badFleetRequest(w, "The workflow cannot be saved: "+stepName(n)+": "+problem)
 					return false
@@ -951,7 +978,7 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *
 		}
 		// The account that saves is the session's or the token's, never
 		// one the body names
-		if s.refuseResponseSteps(w, r, g, actorFromCtx(r)) {
+		if s.refuseResponseSteps(w, r, g, actorFromCtx(r), "save") {
 			return false
 		}
 		wf.Nodes, wf.Connections = string(g.rawNodes), string(g.rawConns)
@@ -1044,8 +1071,13 @@ func (s *Server) handleExecuteFleetWorkflow(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	// The run is the session's or the token's account, never one the body
-	// names: its permissions decide the response steps (W78)
+	// names: its permissions, and a token's own, decide the response steps
+	// (W78, W95). Each step checks them again as it runs, chained
+	// workflows' steps included
 	actor := actorFromCtx(r)
+	if !body.DryRun && s.refuseResponseSteps(w, r, g, actor, "run") {
+		return
+	}
 	output, ids, problems := s.runWorkflow(r, actor, wf, g, "", body.DryRun)
 	if ids == nil {
 		ids = []int64{}

@@ -978,6 +978,10 @@ func (s *Server) sweepResponseLifecycle(now time.Time) {
 			}
 		}
 	}
+	// Blocks a rule or workflow set end on time, not with the hourly prune
+	s.liftAutoStates(now)
+	// Bans a rule made end on time, not with the hourly prune
+	s.liftAutoBans(now)
 	if last := s.response.pruned.Load(); last != 0 && now.Sub(time.Unix(0, last)) < time.Hour {
 		return
 	}
@@ -986,6 +990,9 @@ func (s *Server) sweepResponseLifecycle(now time.Time) {
 		log.Printf("[response] pruning finished actions: %v", err)
 	} else if n > 0 {
 		log.Printf("[response] %d finished actions older than %v deleted", n, ResponseKeepFinished)
+	}
+	if _, err := store.DeleteResponseAutoBefore(now.Add(-ResponseKeepFinished)); err != nil {
+		log.Printf("[response] pruning the log of automatic responses: %v", err)
 	}
 }
 

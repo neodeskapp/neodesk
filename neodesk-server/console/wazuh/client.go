@@ -78,7 +78,7 @@ type Client interface {
 	IndexerHealth(ctx context.Context) (IndexerHealth, error)
 	// FindEvent looks for a recent NeoDesk alert by heartbeat nonce.
 	// An empty nonce looks for any NeoDesk alert in the time range.
-	FindEvent(ctx context.Context, nonce string, from, to time.Time) (bool, error)
+	FindEvent(ctx context.Context, nonce string, from, to time.Time) (EventHit, error)
 	// ReadIndex checks that the indexer user may read an index pattern.
 	ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
 	// Alerts reads one page of the alerts of level MinLevel or higher
@@ -132,6 +132,13 @@ type Client interface {
 	AnalysisdStarted(ctx context.Context) (string, error)
 	// RuleParents reads the parents (if_sid) of rules by id.
 	RuleParents(ctx context.Context, ids []int) (map[int][]int, error)
+
+	// ActiveResponseCommands reads the commands the manager offers for
+	// its active response, with the executable each runs.
+	ActiveResponseCommands(ctx context.Context) ([]ARManagerCommand, error)
+	// RunActiveResponse runs an executable of the manager's commands on an
+	// agent, with data as the alert's fields it reads (srcip, dstuser).
+	RunActiveResponse(ctx context.Context, agentID, executable string, data map[string]string) error
 }
 
 // ListName is a list's name as Wazuh goes by it: analysisd reads
@@ -596,6 +603,15 @@ type AlertPage struct {
 // before it keeps anything (alerts_clean.go). Pos is the alert's place
 // in the order, read from the indexer's sort values, which the client
 // checked.
+// EventHit is what a search for NeoDesk's events found: whether there is
+// one, and the agent and location of the alert, which say how the
+// event reached the manager.
+type EventHit struct {
+	Found    bool
+	AgentID  string
+	Location string
+}
+
 type AlertDoc struct {
 	Pos AlertPos
 	// BadSort is a hit whose sort values aren't a time, a manager and an
@@ -620,6 +636,9 @@ type AlertDoc struct {
 	Integration json.RawMessage
 	Instance    json.RawMessage
 	Origin      json.RawMessage
+	// Location is where the manager read the event: a file, the API or a
+	// syslog sender
+	Location json.RawMessage
 }
 
 // Registration is an agent NeoDesk registered for a device, with the key

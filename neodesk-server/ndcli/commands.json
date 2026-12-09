@@ -4134,6 +4134,69 @@
    ]
   },
   {
+   "name": "devices wazuh-active-response",
+   "summary": "List the stock Wazuh active response commands a device's agent can run.",
+   "route": "GET /api/devices/{id}/wazuh/active-response",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection-id",
+     "in": "query",
+     "type": "string",
+     "help": "the connection ID when the device has multiple linked agents",
+     "field": "connection_id"
+    }
+   ],
+   "permission": "device.security_view"
+  },
+  {
+   "name": "devices wazuh-active-response-run",
+   "summary": "Run a stock Wazuh active response command on a device's agent.",
+   "route": "POST /api/devices/{id}/wazuh/active-response",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "command",
+     "in": "body",
+     "type": "string",
+     "help": "a command the device's agent offers (devices wazuh-active-response)"
+    },
+    {
+     "name": "fields",
+     "in": "body",
+     "type": "json",
+     "help": "the fields the command reads: {\"srcip\":\"198.51.100.7\"} or {\"dstuser\":\"jdoe\"}"
+    },
+    {
+     "name": "connection-id",
+     "in": "body",
+     "type": "string",
+     "help": "the connection ID when the device has multiple linked agents",
+     "field": "connection_id"
+    },
+    {
+     "name": "confirm",
+     "in": "body",
+     "type": "bool",
+     "help": "needed: the command runs on the device at once"
+    }
+   ],
+   "permission": "device.isolate and device.security_view",
+   "examples": [
+    "neodesk devices wazuh-active-response-run 123456789 --command firewall-drop --fields '{\"srcip\":\"198.51.100.7\"}' --confirm"
+   ]
+  },
+  {
    "name": "devices wazuh-vulnerabilities",
    "summary": "Read a page of a device’s vulnerability findings from Wazuh.",
    "route": "GET /api/devices/{id}/wazuh/vulnerabilities",
@@ -12444,6 +12507,103 @@
    ]
   },
   {
+   "name": "automation responses",
+   "summary": "Show the fence of automatic isolation and what rules and workflows did on devices by themselves.",
+   "route": "GET /api/automation/response",
+   "flags": [
+    {
+     "name": "source",
+     "in": "query",
+     "type": "string",
+     "help": "only one rule or workflow: rule:<id> or workflow:<id>"
+    },
+    {
+     "name": "outcome",
+     "in": "query",
+     "type": "string",
+     "help": "only issued, dry_run, refused, skipped, capped, lifted or proposed"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "at most this many entries, 1 to 500"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk automation responses --outcome dry_run"
+   ]
+  },
+  {
+   "name": "automation response-fence",
+   "summary": "Switch automatic isolation by rules and workflows on or off, and set the caps of automatic actions per hour.",
+   "route": "PUT /api/automation/response/fence",
+   "flags": [
+    {
+     "name": "on",
+     "in": "body",
+     "type": "bool",
+     "help": "rules and workflows may isolate devices by themselves",
+     "field": "auto_isolate"
+    },
+    {
+     "name": "per-hour",
+     "in": "body",
+     "type": "int",
+     "help": "automatic isolations of the installation an hour, 1 to 1000",
+     "field": "per_hour_count"
+    },
+    {
+     "name": "per-source-hour",
+     "in": "body",
+     "type": "int",
+     "help": "automatic isolations of one rule or workflow an hour",
+     "field": "per_source_hour_count"
+    },
+    {
+     "name": "actions-per-hour",
+     "in": "body",
+     "type": "int",
+     "help": "other automatic actions (end sessions, block, lock, message) of the installation an hour, 1 to 1000",
+     "field": "actions_per_hour_count"
+    },
+    {
+     "name": "actions-per-source-hour",
+     "in": "body",
+     "type": "int",
+     "help": "other automatic actions of one rule or workflow an hour",
+     "field": "actions_per_source_hour_count"
+    },
+    {
+     "name": "ban-failed-signins",
+     "in": "body",
+     "type": "bool",
+     "help": "ban an address after Wazuh's alert of many failed sign-ins from it",
+     "field": "ban_failed_signins"
+    },
+    {
+     "name": "ban-minutes",
+     "in": "body",
+     "type": "int",
+     "help": "how long such a ban lasts, 5 to 10080 minutes",
+     "field": "ban_minutes"
+    },
+    {
+     "name": "confirm",
+     "in": "body",
+     "type": "bool",
+     "help": "needed to switch automatic isolation or the ban on: devices may then be cut off the network, or off NeoDesk behind a banned address, without a person"
+    }
+   ],
+   "description": "Switching automatic isolation or the ban on, or changing any cap or the ban's length, needs device.isolate as well; switching either on needs --confirm.",
+   "permission": "server.config",
+   "examples": [
+    "neodesk automation response-fence --on --confirm --per-hour 5",
+    "neodesk automation response-fence --on=false"
+   ]
+  },
+  {
    "name": "automation rule-pause",
    "summary": "Pause an alert rule until a time. It turns itself back on then, with an audit entry.",
    "route": "POST /api/automation/rules/{id}/pause",
@@ -14447,6 +14607,14 @@
   },
   {
    "route": "GET /api/nd/rules",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "GET /api/nd/response",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "PUT /api/nd/response/fence",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {

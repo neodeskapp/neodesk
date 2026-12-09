@@ -89,7 +89,9 @@ func TestEventLoopbackStages(t *testing.T) {
 				case "failed shard":
 					_, _ = w.Write([]byte(`{"timed_out":false,"_shards":{"failed":1},"hits":{"hits":[{}]}}`))
 				default:
-					if tc.name == "found" || isProbe {
+					if tc.name == "found" && !isProbe {
+						_, _ = w.Write([]byte(`{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_source":{"agent":{"id":"000"},"location":"/var/lib/neodesk/wazuh/neodesk.json"}}]}}`))
+					} else if isProbe {
 						_, _ = w.Write([]byte(`{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{}]}}`))
 					} else {
 						_, _ = w.Write([]byte(`{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[]}}`))
@@ -126,6 +128,12 @@ func TestEventLoopbackStages(t *testing.T) {
 				t.Fatalf("other recent NeoDesk alert should aid diagnosis: %+v", result)
 			}
 			if tc.name == "found" {
+				// The heartbeat's alert says how this installation's events
+				// arrive: the ban trusts only alerts that came the same way
+				if result.AgentID != "000" || result.Location != "/var/lib/neodesk/wazuh/neodesk.json" ||
+					recorded.LastLoopback.AgentID != "000" || recorded.LastLoopback.Location != result.Location {
+					t.Fatalf("the heartbeat's transport: %+v, stored %+v", result, recorded.LastLoopback)
+				}
 				lines := readEventFile(t, s.o.DataDir)
 				if len(lines) != 1 || checkedFields(t, lines[0])["event"].(map[string]any)["nonce"] == "" || result.Delay <= 0 {
 					t.Fatalf("heartbeat was not encoded in file: %+v (%v)", result, lines)

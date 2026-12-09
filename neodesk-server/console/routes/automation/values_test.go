@@ -64,8 +64,8 @@ func TestResultText(t *testing.T) {
 func TestTheRoutesStepAsideAtTheDeviceMount(t *testing.T) {
 	router := kit.NewRouter()
 	Register((&kit.Deps{Router: router, Log: kit.NewLogger("silent", true)}).At("/api/nd"))
-	if len(router.Routes()) != 23 {
-		t.Fatalf("%d routes registered, want the twenty-one panel routes and the two device routes", len(router.Routes()))
+	if len(router.Routes()) != 25 {
+		t.Fatalf("%d routes registered, want the twenty-three panel routes and the two device routes", len(router.Routes()))
 	}
 	for _, target := range []string{
 		"GET /api/nd/rules", "POST /api/nd/rules", "GET /api/nd/rules/1", "PATCH /api/nd/rules/1", "DELETE /api/nd/rules/1",
@@ -73,6 +73,7 @@ func TestTheRoutesStepAsideAtTheDeviceMount(t *testing.T) {
 		"GET /api/nd/smtp", "PUT /api/nd/smtp", "POST /api/nd/smtp/test",
 		"POST /api/nd/rules/1/pause", "DELETE /api/nd/rules/1/pause", "POST /api/nd/rules/1/mute", "DELETE /api/nd/rules/1/mute", "GET /api/nd/snoozes",
 		"GET /api/nd/rules/1/quiet-hours", "PUT /api/nd/rules/1/quiet-hours", "DELETE /api/nd/rules/1/quiet-hours",
+		"GET /api/nd/response", "PUT /api/nd/response/fence",
 	} {
 		method, path, _ := strings.Cut(target, " ")
 		rec := httptest.NewRecorder()

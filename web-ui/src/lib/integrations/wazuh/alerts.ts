@@ -296,6 +296,29 @@ export const DEFAULT_BRAKE = 60;
 export const MAX_BRAKE = 10_000;
 export const MAX_LIST = 50;
 
+/** The response actions a rule may take on the alert's device (console/alerts RuleActionNames) */
+export const RULE_ACTIONS = ['end_sessions', 'block_sessions', 'lock_screen', 'isolate'] as const;
+export type RuleActionName = (typeof RULE_ACTIONS)[number];
+
+/** A rule's response action as the server keeps it */
+export interface RuleAction {
+	action: RuleActionName;
+	dry_run?: boolean;
+	until_hours?: number;
+}
+
+/** The permission each action needs (console/alerts RuleActionNames) */
+export const RULE_ACTION_PERMISSION: Record<RuleActionName, string> = {
+	end_sessions: 'device.respond',
+	block_sessions: 'device.respond',
+	lock_screen: 'device.respond',
+	isolate: 'device.isolate'
+};
+
+/** An automatic isolation or block ends after 4 hours unless the rule says, after 24 at most */
+export const ISOLATE_HOURS_DEFAULT = 4;
+export const ISOLATE_HOURS_MAX = 24;
+
 export interface WazuhRuleValues {
 	min_level: number | null;
 	/** As typed: separated by commas, spaces or line breaks */
@@ -306,6 +329,10 @@ export interface WazuhRuleValues {
 	neodesk_events: boolean;
 	open_ticket: boolean;
 	brake_per_hour_count: number | null;
+	/** Which actions the rule takes, each with its dry run */
+	actions: Record<RuleActionName, { on: boolean; dry_run: boolean }>;
+	isolate_hours: number | null;
+	block_hours: number | null;
 }
 
 export interface WazuhRulePart {
@@ -317,6 +344,9 @@ export interface WazuhRulePart {
 	neodesk_events: boolean;
 	open_ticket: boolean;
 	brake_per_hour_count: number;
+	actions: RuleAction[];
+	/** The account the actions run as, set by the server */
+	actions_by?: string;
 }
 
 export function wazuhRuleValues(part: Partial<WazuhRulePart> | null | undefined): WazuhRuleValues {
@@ -328,11 +358,27 @@ export function wazuhRuleValues(part: Partial<WazuhRulePart> | null | undefined)
 		unlinked: part?.unlinked ?? false,
 		neodesk_events: part?.neodesk_events ?? false,
 		open_ticket: part?.open_ticket ?? false,
-		brake_per_hour_count: part?.brake_per_hour_count ?? DEFAULT_BRAKE
+		brake_per_hour_count: part?.brake_per_hour_count ?? DEFAULT_BRAKE,
+		actions: Object.fromEntries(
+			RULE_ACTIONS.map((name) => {
+				const a = part?.actions?.find((x) => x.action === name);
+				return [name, { on: !!a, dry_run: !!a?.dry_run }];
+			})
+		) as WazuhRuleValues['actions'],
+		isolate_hours: part?.actions?.find((x) => x.action === 'isolate')?.until_hours ?? ISOLATE_HOURS_DEFAULT,
+		block_hours:
+			part?.actions?.find((x) => x.action === 'block_sessions')?.until_hours ?? ISOLATE_HOURS_DEFAULT
 	};
 }
 
-export type WazuhRuleField = 'min_level' | 'groups' | 'rule_ids' | 'mitre_ids' | 'brake_per_hour_count';
+export type WazuhRuleField =
+	| 'min_level'
+	| 'groups'
+	| 'rule_ids'
+	| 'mitre_ids'
+	| 'brake_per_hour_count'
+	| 'isolate_hours'
+	| 'block_hours';
 export type WazuhRuleCheck =
 	{ ok: true; part: WazuhRulePart } | { ok: false; field: WazuhRuleField; value?: string };
 
@@ -362,6 +408,21 @@ export function wazuhRulePart(v: WazuhRuleValues): WazuhRuleCheck {
 	const brake = v.brake_per_hour_count;
 	if (typeof brake !== 'number' || !Number.isInteger(brake) || brake < 1 || brake > MAX_BRAKE)
 		return { ok: false, field: 'brake_per_hour_count' };
+	const actions: RuleAction[] = [];
+	for (const name of RULE_ACTIONS) {
+		const a = v.actions[name];
+		if (!a.on) continue;
+		const out: RuleAction = { action: name };
+		if (a.dry_run) out.dry_run = true;
+		if (name === 'isolate' || name === 'block_sessions') {
+			const field = name === 'isolate' ? 'isolate_hours' : 'block_hours';
+			const h = v[field];
+			if (typeof h !== 'number' || !Number.isInteger(h) || h < 1 || h > ISOLATE_HOURS_MAX)
+				return { ok: false, field };
+			out.until_hours = h;
+		}
+		actions.push(out);
+	}
 	return {
 		ok: true,
 		part: {
@@ -370,7 +431,8 @@ export function wazuhRulePart(v: WazuhRuleValues): WazuhRuleCheck {
 			unlinked: v.unlinked,
 			neodesk_events: v.neodesk_events,
 			open_ticket: v.open_ticket,
-			brake_per_hour_count: brake
+			brake_per_hour_count: brake,
+			actions
 		}
 	};
 }

@@ -192,6 +192,8 @@ console-early	PUT /api/ab/tag/update/{guid}	console/routes/rustdeskapi/routes.go
 console-early	PUT /api/strategies/{guid}/status	console/routes/rustdeskapi/routes.go	tenant-resource
 console-http	DELETE /api/address-books/{guid}	console/routes/addressbooks/routes.go	tenant-resource
 console-http	DELETE /api/auth/passkeys/{id}	console/routes/auth/routes.go	identity
+console-http	GET /api/automation/response	console/routes/automation/routes.go	tenant-resource
+console-http	PUT /api/automation/response/fence	console/routes/automation/routes.go	tenant-resource
 console-http	DELETE /api/automation/rules/{id}	console/routes/automation/routes.go	tenant-resource
 console-http	DELETE /api/automation/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
 console-http	DELETE /api/automation/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
@@ -396,6 +398,8 @@ console-http	GET /api/devices/{id}/wazuh	console/routes/wazuh/agents.go	device
 console-http	GET /api/devices/{id}/wazuh/alerts	console/routes/wazuh/alerts.go	device
 console-http	GET /api/devices/{id}/wazuh/inventory/{kind}	console/routes/wazuh/state.go	device
 console-http	GET /api/devices/{id}/wazuh/sca/{policy}/checks	console/routes/wazuh/state.go	device
+console-http	GET /api/devices/{id}/wazuh/active-response	console/routes/wazuh/active_response.go	device
+console-http	POST /api/devices/{id}/wazuh/active-response	console/routes/wazuh/active_response.go	device
 console-http	GET /api/devices/{id}/wazuh/vulnerabilities	console/routes/wazuh/state.go	device
 console-http	GET /api/docker/containers	console/routes/system/routes.go	platform
 console-http	GET /api/enrollment/history	console/routes/registration/routes.go	history
@@ -528,6 +532,8 @@ console-http	GET /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant
 console-http	GET /api/nd/recording-rule	console/routes/recordings/routes.go	tenant-resource
 console-http	GET /api/nd/register-status	console/routes/registration/routes.go	credential
 console-http	GET /api/nd/resource-policy	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/nd/response	console/routes/automation/routes.go	tenant-resource
+console-http	PUT /api/nd/response/fence	console/routes/automation/routes.go	tenant-resource
 console-http	GET /api/nd/rules	console/routes/automation/routes.go	tenant-resource
 console-http	GET /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
 console-http	GET /api/nd/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
@@ -1943,6 +1949,8 @@ table	device_password_policies	db/device_passwords	device
 table	device_passwords	db/device_passwords	device
 table	device_response_actions	db/response	device
 table	device_response_state	db/response	device
+table	device_response_auto	db/response	device
+table	device_response_addresses	db/response	device
 table	device_sealed_signin	db/sqlite	device
 table	device_signin	db/sqlite	device
 table	device_telemetry	console/store	device

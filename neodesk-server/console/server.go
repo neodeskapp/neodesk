@@ -213,6 +213,12 @@ type Server struct {
 	// Options.MetricsAccess (metrics.go)
 	metrics       *metrics.Collector
 	metricsAccess metrics.Access
+	// ruleResponder takes the response actions of "Wazuh alert" rules
+	// (SetRuleResponder)
+	ruleResponder ruleResponderHook
+	// banner bans addresses for the rule on the server itself
+	// (SetAddressBanner)
+	banner addressBannerHook
 }
 
 // clientAPIPort is the client API port while the console listens on it
@@ -675,6 +681,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		TicketEvent: s.alertTicketEvent,
 		DeviceNow:   s.wazuhDeviceNow,
 		Paused:      s.alertRulePaused,
+		Respond:     s.ruleResponder.respond,
 		Audit:       s.serverAudit,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
@@ -803,6 +810,9 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// The imported alerts go to the alert rules of the type wazuh_alert;
 	// the first import makes the default rule
 	s.deps.Wazuh.SetAlertRaiser(wazuhRaiser{s: s})
+	// Correlation alerts about this installation's own events may act on
+	// the server itself: a ban, a proposal to revoke a token (D4)
+	s.deps.Wazuh.SetServerResponder(s.ServerAlert)
 	// What alerts raised from Wazuh still have to send (their events,
 	// tickets and audit entries), every few seconds, on the instance that
 	// reads the alerts

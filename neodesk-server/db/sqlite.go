@@ -1493,6 +1493,11 @@ func (s *SQLiteDB) UpdatePeerStatus(id string, status string, ip string, source 
 		`SELECT status FROM peers WHERE id = ? AND soft_deleted = 0`, id,
 	).Scan(&prev) == nil
 
+	// The address the device leaves is kept a day: a ban never takes it
+	// (device_response_addresses); best effort
+	_, _ = s.db.Exec(`INSERT INTO device_response_addresses (device_id, ip, last_seen)
+		SELECT id, ip, ? FROM peers WHERE id = ? AND soft_deleted = 0 AND ip <> '' AND ip <> ?
+		ON CONFLICT (device_id, ip) DO UPDATE SET last_seen = excluded.last_seen`, time.Now().UTC().Format(time.RFC3339), id, ip)
 	_, err := s.db.Exec(
 		`UPDATE peers SET status = ?, ip = ?, last_online = datetime('now') WHERE id = ? AND soft_deleted = 0`,
 		status, ip, id)
@@ -2096,6 +2101,7 @@ func (s *SQLiteDB) cascadePeerIDInTx(tx *sql.Tx, oldID, newID string) error {
 		{`UPDATE device_telemetry_commands SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		// Response actions and the block or isolation stay with the device
 		{`UPDATE device_response_actions SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
+		{`UPDATE device_response_auto SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`DELETE FROM device_response_state WHERE device_id = ? AND EXISTS
 			(SELECT 1 FROM device_response_state WHERE device_id = ?)`, []any{newID, oldID}},
 		{`UPDATE device_response_state SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},

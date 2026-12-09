@@ -77,6 +77,7 @@ func Register(d *kit.Deps) {
 	r.Get(base+"/{id}/sca-policy", h.scaPolicy, d.RequireAuth, perm)
 	registerAgents(d, h)
 	registerState(d, h)
+	registerActiveResponse(d, h)
 	registerAlerts(d, h)
 	registerRollout(d, h)
 }

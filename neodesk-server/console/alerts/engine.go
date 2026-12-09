@@ -158,6 +158,9 @@ type Options struct {
 	// when its ticket is opened (wazuh.Service.AlertDeviceNow): ok is false
 	// when the row or its link went or no longer fits.
 	DeviceNow func(ctx context.Context, wazuhRow int64) (deviceID string, ok bool, err error)
+	// Respond takes a "Wazuh alert" rule's response action (the API
+	// server's automatic responses); nil takes none.
+	Respond func(ctx context.Context, r RuleResponse)
 	// Paused hears that the brake paused a rule (wazuh.go), after the
 	// transaction: the maintenance gate reads its pauses again. Audit
 	// writes the server's own audit entry.

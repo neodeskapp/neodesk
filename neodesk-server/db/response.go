@@ -175,6 +175,38 @@ type ResponseStore interface {
 	// ListResponseStates are the states with a block or an isolation in
 	// force, of the given devices (nil: all).
 	ListResponseStates(deviceIDs []string) (map[string]*ResponseState, error)
+
+	// AddResponseAuto logs what a rule or workflow did on its own.
+	AddResponseAuto(e *ResponseAutoEntry) error
+	// CountResponseAuto counts the log's entries of kind and outcome
+	// since a time, of one source ("" for every source).
+	CountResponseAuto(kind, outcome, source string, since time.Time) (int, error)
+	// ListResponseAuto are the log's entries, newest first, of one source
+	// and outcome ("" for any), at most limit.
+	ListResponseAuto(source, outcome string, limit int) ([]*ResponseAutoEntry, error)
+	// DeleteResponseAutoBefore deletes the entries made before before.
+	DeleteResponseAutoBefore(before time.Time) (int64, error)
+	// UpdateResponseAuto writes an entry's outcome, reason, action id and
+	// end.
+	UpdateResponseAuto(e *ResponseAutoEntry) error
+	// CountResponseAutoGroup counts the entries of any of kinds whose
+	// outcome is one of outcomes, made since a time, of one source ("" for
+	// every source), up to and with the entry upTo (0 for all). An entry
+	// claimed first and counted after counts every one claimed before it,
+	// in every process: a cap holds across server processes.
+	CountResponseAutoGroup(kinds, outcomes []string, source string, since time.Time, upTo int64) (int, error)
+	// GetResponseAutoByAction is the issued entry that made a response
+	// action; nil when no rule or workflow made it.
+	GetResponseAutoByAction(actionID string) (*ResponseAutoEntry, error)
+	// ListResponseAutoEnded are the issued entries of kind whose end is at
+	// or before now: what is still in force and should end.
+	ListResponseAutoEnded(kind string, now time.Time, limit int) ([]*ResponseAutoEntry, error)
+	// RecentAddressUse counts the devices whose last connection came from
+	// ip and the desktop clients signed in from it, each seen since then.
+	RecentAddressUse(ip string, since time.Time) (devices, clients int, err error)
+	// PruneAddressHistory deletes the earlier addresses of devices seen
+	// last before then.
+	PruneAddressHistory(before time.Time) error
 }
 
 // Response returns the response tables of the SQLite database.
@@ -234,6 +266,40 @@ func responseSchema(serial, bigint string) []string {
 			allow_version TEXT NOT NULL DEFAULT '',
 			updated_at TEXT NOT NULL DEFAULT ''
 		)`,
+		// What a rule or workflow did on its own, or would have done in a
+		// dry run, or was kept from doing (response_auto.go)
+		`CREATE TABLE IF NOT EXISTS device_response_auto (
+			id ` + serial + `,
+			created_at TEXT NOT NULL DEFAULT '',
+			device_id TEXT NOT NULL DEFAULT '',
+			org_id TEXT NOT NULL DEFAULT '',
+			kind TEXT NOT NULL DEFAULT '',
+			source TEXT NOT NULL DEFAULT '',
+			source_name TEXT NOT NULL DEFAULT '',
+			account TEXT NOT NULL DEFAULT '',
+			alert TEXT NOT NULL DEFAULT '',
+			outcome TEXT NOT NULL DEFAULT '',
+			reason TEXT NOT NULL DEFAULT '',
+			action_id TEXT NOT NULL DEFAULT '',
+			until TEXT NOT NULL DEFAULT ''
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_count ON device_response_auto(kind, outcome, created_at)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_source ON device_response_auto(source, id)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_device ON device_response_auto(device_id)`,
+		// What has to end: the issued states with an end, by kind
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_ends ON device_response_auto(kind, outcome, until)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_action ON device_response_auto(action_id)`,
+		// The addresses a device connected from before its current one, for
+		// a day: a ban never takes one of them (RecentAddressUse). A row is
+		// written when the address changes, not per heartbeat, and pruned
+		// after a day
+		`CREATE TABLE IF NOT EXISTS device_response_addresses (
+			device_id TEXT NOT NULL,
+			ip TEXT NOT NULL,
+			last_seen TEXT NOT NULL DEFAULT '',
+			PRIMARY KEY (device_id, ip)
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_addresses_ip ON device_response_addresses(ip)`,
 	}
 }
 

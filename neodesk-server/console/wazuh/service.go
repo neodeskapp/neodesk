@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -65,6 +66,8 @@ type Options struct {
 
 // Service keeps the connections and makes their clients.
 type Service struct {
+	// server acts on correlation alerts about this installation (SetServerResponder)
+	server  serverHook
 	o       Options
 	metrics *metrics
 	tokens  *tokenCache
@@ -108,6 +111,9 @@ type Service struct {
 	// tests switch the sync off or release the fields there.
 	beforeFieldsWrite func()
 	stateCache        stateListCache
+	// arProtected names the API server's protected addresses of a device
+	// (SetARProtected)
+	arProtected atomic.Pointer[func(deviceID string) map[string]string]
 	// raiser decides on imported alerts (SetAlertRaiser)
 	raiser AlertRaiser
 	// readBackWait replaces the wait between reads of a new registration

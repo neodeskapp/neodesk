@@ -28,6 +28,10 @@ type LoopbackResult struct {
 	Message             string          `json:"message"`
 	Delay               float64         `json:"delay_seconds"`
 	RecentNeoDeskAlerts *bool           `json:"recent_neodesk_alerts"`
+	// AgentID and Location are those of the heartbeat's alert: how this
+	// installation's events reach the manager (OwnTransport)
+	AgentID  string `json:"agent_id,omitempty"`
+	Location string `json:"location,omitempty"`
 }
 
 type loopbackTiming struct {
@@ -153,7 +157,7 @@ func (s *Service) loopback(ctx context.Context, queue *integrations.Service, c *
 	from, to := eventTime.Add(-loopbackClockWindow), eventTime.Add(loopbackClockWindow)
 	searched := false
 	for {
-		found, err := client.FindEvent(readCtx, nonce, from, to)
+		hit, err := client.FindEvent(readCtx, nonce, from, to)
 		if err != nil {
 			// A completed search with no hits still tells us something if
 			// our wait ends before a later request can complete.
@@ -163,9 +167,9 @@ func (s *Service) loopback(ctx context.Context, queue *integrations.Service, c *
 			indexerFailed.Message = "The heartbeat was sent, but the indexer search did not complete successfully."
 			return indexerFailed
 		}
-		if found {
+		if hit.Found {
 			return LoopbackResult{State: "found", Stage: "complete", Message: "The heartbeat arrived in Wazuh.",
-				Delay: max(0, s.o.Now().Sub(start).Seconds())}
+				Delay: max(0, s.o.Now().Sub(start).Seconds()), AgentID: hit.AgentID, Location: hit.Location}
 		}
 		searched = true
 		if !waitForPoll(readCtx, timing.poll) {
@@ -187,7 +191,8 @@ func (s *Service) loopback(ctx context.Context, queue *integrations.Service, c *
 	probeCtx, cancelProbe := context.WithTimeout(ctx, 3*time.Second)
 	defer cancelProbe()
 	now := s.o.Now()
-	if recent, err := client.FindEvent(probeCtx, "", now.Add(-time.Hour), now.Add(30*time.Second)); err == nil {
+	if hit, err := client.FindEvent(probeCtx, "", now.Add(-time.Hour), now.Add(30*time.Second)); err == nil {
+		recent := hit.Found
 		missing.RecentNeoDeskAlerts = &recent
 		if recent {
 			missing.Message += " The indexer has other recent NeoDesk alerts."

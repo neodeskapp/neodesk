@@ -56,6 +56,15 @@ var v4Capabilities = []struct {
 		"Wazuh collects users, services and browser extensions from version 4.14 on."},
 }
 
+// v4CapabilityEnds are the capabilities a later version removed: from
+// that version on they are unavailable, with the reason.
+var v4CapabilityEnds = map[string]struct {
+	before Version
+	reason string
+}{
+	"active_response": {V(5, 0, 0), "Wazuh 5 removed the API of its active response."},
+}
+
 // restartNote is said next to the restart actions: they are broader than
 // what NeoDesk does with them.
 const restartNote = "Only from Wazuh 4.13, where reloading analysisd needs it: Wazuh has no narrower action. NeoDesk never restarts a manager."
@@ -390,6 +399,8 @@ func (c *v4) Capabilities(v Version) []Capability {
 		cp := Capability{ID: k.id, Name: k.name, Since: k.since.String(), Available: v.AtLeast(k.since)}
 		if !cp.Available {
 			cp.Reason = k.reason
+		} else if end, ok := v4CapabilityEnds[k.id]; ok && v.AtLeast(end.before) {
+			cp.Available, cp.Reason = false, end.reason
 		}
 		out = append(out, cp)
 	}
@@ -1364,13 +1375,13 @@ func (c *v4) IndexerHealth(ctx context.Context) (IndexerHealth, error) {
 	return out, nil
 }
 
-func (c *v4) FindEvent(ctx context.Context, nonce string, from, to time.Time) (bool, error) {
+func (c *v4) FindEvent(ctx context.Context, nonce string, from, to time.Time) (EventHit, error) {
 	terms := map[string]string{"data.integration": "neodesk"}
 	if nonce != "" {
 		terms = map[string]string{"data.neodesk.event.nonce": nonce}
 	}
 	body := map[string]any{
-		"size": 1, "_source": false, "track_total_hits": false,
+		"size": 1, "_source": []string{"agent.id", "location"}, "track_total_hits": false,
 		"query": map[string]any{"bool": map[string]any{"filter": []any{
 			map[string]any{"term": terms},
 			map[string]any{"range": map[string]any{"timestamp": map[string]string{
@@ -1392,15 +1403,39 @@ func (c *v4) FindEvent(ctx context.Context, nonce string, from, to time.Time) (b
 	if err != nil {
 		var req *RequestError
 		if ctx.Err() != nil && errors.As(err, &req) && req.Kind == KindUnreachable {
-			return false, ctx.Err()
+			return EventHit{}, ctx.Err()
 		}
-		return false, err
+		return EventHit{}, err
 	}
 	if res.TimedOut == nil || *res.TimedOut || res.Shards == nil || res.Shards.Failed != 0 || res.Hits == nil || res.Hits.Items == nil {
-		return false, &RequestError{Target: TargetIndexer, Kind: KindPartial, Message: "the alert search did not complete on every shard"}
+		return EventHit{}, &RequestError{Target: TargetIndexer, Kind: KindPartial, Message: "the alert search did not complete on every shard"}
 	}
-	return len(res.Hits.Items) != 0, nil
+	if len(res.Hits.Items) == 0 {
+		return EventHit{}, nil
+	}
+	hit := EventHit{Found: true}
+	var h struct {
+		Source struct {
+			Agent struct {
+				ID json.RawMessage `json:"id"`
+			} `json:"agent"`
+			Location json.RawMessage `json:"location"`
+		} `json:"_source"`
+	}
+	if json.Unmarshal(res.Hits.Items[0], &h) == nil {
+		if id, ok := jsonText(h.Source.Agent.ID); ok && agentIDPattern.MatchString(id) {
+			hit.AgentID = id
+		}
+		if loc, ok := jsonText(h.Source.Location); ok && len(loc) <= maxLocation {
+			hit.Location = loc
+		}
+	}
+	return hit, nil
 }
+
+// maxLocation bounds a location NeoDesk keeps: a path, "API" or an
+// address.
+const maxLocation = 512
 
 // ReadIndex searches the pattern and its probe, a name of the pattern no
 // index has. A plain indexer user can't read its own index permissions
@@ -2488,7 +2523,7 @@ const v4AlertIndex = "wazuh-alerts-*"
 // v4AlertFields are the members of an alert the poller reads, by shape.
 var v4AlertFields = map[AlertShape][]string{
 	AlertFull: {"timestamp", "id", "manager.name", "agent.id", "agent.name", "rule.level", "rule.id", "rule.description",
-		"rule.groups", "rule.mitre.id", "data"},
+		"rule.groups", "rule.mitre.id", "data", "location"},
 	AlertLight: {"timestamp", "id", "manager.name", "agent.id", "agent.name", "rule.level", "rule.id", "rule.groups",
 		"rule.mitre.id", "data.integration", "data.neodesk.server.instance"},
 }
@@ -2602,7 +2637,8 @@ func (c *v4) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error) {
 						ID json.RawMessage `json:"id"`
 					} `json:"mitre"`
 				} `json:"rule"`
-				Data json.RawMessage `json:"data"`
+				Data     json.RawMessage `json:"data"`
+				Location json.RawMessage `json:"location"`
 			}
 			// A member of another type than the shapes above (an agent
 			// that is a text, say) leaves the alert as unread as the rest
@@ -2612,6 +2648,7 @@ func (c *v4) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error) {
 				doc.Level, doc.RuleID, doc.Description = src.Rule.Level, src.Rule.ID, src.Rule.Description
 				doc.Groups, doc.MITRE, doc.Data = src.Rule.Groups, src.Rule.MITRE.ID, src.Data
 				doc.Integration, doc.Instance, doc.Origin = v4LoopMarks(src.Data)
+				doc.Location = src.Location
 				if q.Shape == AlertLight {
 					doc.Data = nil
 				}

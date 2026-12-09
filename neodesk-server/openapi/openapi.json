@@ -2063,6 +2063,385 @@
     "x-command": "neodesk automation command"
    }
   },
+  "/api/automation/response": {
+   "get": {
+    "operationId": "automationResponseLog",
+    "summary": "Show the fence of automatic isolation and the log of automatic responses",
+    "description": "The log lists, newest first, what alert rules and workflows did on devices by themselves, recorded in a dry run, or were kept from doing (no permission, capability missing, automatic isolation off, a protected host, a cap), with the alert, the rule or workflow and the account it ran as. Entries are kept 90 days.",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "source",
+      "in": "query",
+      "description": "Only one rule or workflow: rule:<id> or workflow:<id>",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "outcome",
+      "in": "query",
+      "description": "Only one outcome",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "issued",
+        "dry_run",
+        "refused",
+        "skipped",
+        "capped",
+        "lifted",
+        "proposed"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "At most this many entries, 1 to 500, 100 by default",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The fence and the entries",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "fence": {
+          "type": "object",
+          "description": "The fence of automatic isolation: whether rules and workflows may isolate devices by themselves, and how many an hour",
+          "properties": {
+           "auto_isolate": {
+            "type": "boolean",
+            "description": "Rules and workflows may isolate devices; off until an administrator switches it on"
+           },
+           "per_hour_count": {
+            "type": "integer",
+            "description": "Automatic isolations of the whole installation within an hour, 1 to 1000, 10 by default"
+           },
+           "per_source_hour_count": {
+            "type": "integer",
+            "description": "Automatic isolations of one rule or workflow within an hour, at most per_hour_count, 5 by default"
+           },
+           "actions_per_hour_count": {
+            "type": "integer",
+            "description": "Other automatic actions (end sessions, block, lock, message) of the whole installation within an hour, 1 to 1000, 60 by default"
+           },
+           "actions_per_source_hour_count": {
+            "type": "integer",
+            "description": "Other automatic actions of one rule or workflow within an hour, at most actions_per_hour_count, 20 by default"
+           },
+           "ban_failed_signins": {
+            "type": "boolean",
+            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events, through its own transport: file mode, with the agent and location of the heartbeat the connection's delivery check found) bans the address through the blocklist for ban_minutes; off until switched on. The blocklist keeps the devices and desktop clients behind the address off NeoDesk; it doesn't touch console sign-ins. Never a loopback, private, link-local or shared address (also in its NAT64 or 6to4 form), an address of this server, its endpoints or relay nodes, one of its or the console's trusted proxies, or a Wazuh manager's. For an address a device or a signed-in desktop client connected from within the last 24 hours, also one a device has left since, it writes a proposal (outcome proposed) instead"
+           },
+           "ban_minutes": {
+            "type": "integer",
+            "description": "How long such a ban lasts, 5 to 10080 minutes, 60 by default; the server lifts it then"
+           },
+           "ban_file_mode": {
+            "type": "boolean",
+            "description": "Whether a Wazuh connection delivers this installation's events in file mode, the only mode the ban acts on: in API mode every event is agent 000 at API-Webhook, a syslog sender's address can be forged"
+           }
+          },
+          "required": [
+           "auto_isolate",
+           "per_hour_count",
+           "per_source_hour_count",
+           "actions_per_hour_count",
+           "actions_per_source_hour_count",
+           "ban_failed_signins",
+           "ban_minutes",
+           "ban_file_mode"
+          ]
+         },
+          "entries": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "created_at": {
+              "type": "string",
+              "format": "date-time"
+             },
+             "device_id": {
+              "type": "string"
+             },
+             "action": {
+              "type": "string",
+              "enum": [
+               "end_sessions",
+               "block_sessions",
+               "lock_screen",
+               "message",
+               "isolate",
+               "release"
+              ]
+             },
+             "source": {
+              "type": "string",
+              "description": "rule:<id> or workflow:<id> (workflow:draft for a run of an unsaved workflow)"
+             },
+             "source_name": {
+              "type": "string"
+             },
+             "account": {
+              "type": "string",
+              "description": "The account the action ran as"
+             },
+             "alert": {
+              "type": "string",
+              "description": "The alert that started it; empty for a run a person or a schedule started"
+             },
+             "outcome": {
+              "type": "string",
+              "enum": [
+               "issued",
+               "dry_run",
+               "refused",
+               "skipped",
+               "capped",
+               "lifted",
+               "claimed",
+               "proposed"
+              ],
+              "description": "claimed while the action is being counted against the caps, lifted once the server ended an automatic block at its end"
+             },
+             "reason": {
+              "type": "string",
+              "description": "Why it was refused, skipped or capped; empty otherwise"
+             },
+             "action_id": {
+              "type": "string",
+              "description": "The response action it made; empty when none was made"
+             },
+             "until": {
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "When the isolation ends; null for the other actions"
+             }
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "fence",
+          "entries"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A filter that can't be read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation responses"
+   }
+  },
+  "/api/automation/response/fence": {
+   "put": {
+    "operationId": "automationResponseFence",
+    "summary": "Switch automatic isolation on or off and set the caps of automatic actions",
+    "description": "Switching it on needs confirm: true and device.isolate as well: rules and workflows may then cut devices off the network by themselves, within the caps, never a protected host, for at most 24 hours each. Changing any cap needs device.isolate too, whether automatic isolation is on or off; switching it off needs only server.config. Switching the ban after many failed sign-ins on, or changing its length, needs device.isolate and switching it on needs confirm too. Isolations count under per_hour_count and per_source_hour_count; ending sessions, blocking, locking and messages under actions_per_hour_count and actions_per_source_hour_count. When a cap is hit NeoDesk takes no more of those actions for the hour, raises an alert and writes device_response_capped. Writes response_fence_changed.",
+    "tags": [
+     "automation"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "auto_isolate": {
+          "type": "boolean"
+         },
+         "per_hour_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         "per_source_hour_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         "actions_per_hour_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         "actions_per_source_hour_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         "ban_failed_signins": {
+          "type": "boolean"
+         },
+         "ban_minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 10080
+         },
+         "confirm": {
+          "type": "boolean",
+          "description": "Needed to switch automatic isolation or the ban after many failed sign-ins on"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The fence now",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "fence": {
+          "type": "object",
+          "description": "The fence of automatic isolation: whether rules and workflows may isolate devices by themselves, and how many an hour",
+          "properties": {
+           "auto_isolate": {
+            "type": "boolean",
+            "description": "Rules and workflows may isolate devices; off until an administrator switches it on"
+           },
+           "per_hour_count": {
+            "type": "integer",
+            "description": "Automatic isolations of the whole installation within an hour, 1 to 1000, 10 by default"
+           },
+           "per_source_hour_count": {
+            "type": "integer",
+            "description": "Automatic isolations of one rule or workflow within an hour, at most per_hour_count, 5 by default"
+           },
+           "actions_per_hour_count": {
+            "type": "integer",
+            "description": "Other automatic actions (end sessions, block, lock, message) of the whole installation within an hour, 1 to 1000, 60 by default"
+           },
+           "actions_per_source_hour_count": {
+            "type": "integer",
+            "description": "Other automatic actions of one rule or workflow within an hour, at most actions_per_hour_count, 20 by default"
+           },
+           "ban_failed_signins": {
+            "type": "boolean",
+            "description": "Wazuh's correlation alert of many failed sign-ins from one address (rule 117900, about this installation's own events, through its own transport: file mode, with the agent and location of the heartbeat the connection's delivery check found) bans the address through the blocklist for ban_minutes; off until switched on. The blocklist keeps the devices and desktop clients behind the address off NeoDesk; it doesn't touch console sign-ins. Never a loopback, private, link-local or shared address (also in its NAT64 or 6to4 form), an address of this server, its endpoints or relay nodes, one of its or the console's trusted proxies, or a Wazuh manager's. For an address a device or a signed-in desktop client connected from within the last 24 hours, also one a device has left since, it writes a proposal (outcome proposed) instead"
+           },
+           "ban_minutes": {
+            "type": "integer",
+            "description": "How long such a ban lasts, 5 to 10080 minutes, 60 by default; the server lifts it then"
+           },
+           "ban_file_mode": {
+            "type": "boolean",
+            "description": "Whether a Wazuh connection delivers this installation's events in file mode, the only mode the ban acts on: in API mode every event is agent 000 at API-Webhook, a syslog sender's address can be forged"
+           }
+          },
+          "required": [
+           "auto_isolate",
+           "per_hour_count",
+           "per_source_hour_count",
+           "actions_per_hour_count",
+           "actions_per_source_hour_count",
+           "ban_failed_signins",
+           "ban_minutes",
+           "ban_file_mode"
+          ]
+         }
+         },
+         "required": [
+          "success",
+          "fence"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A cap out of range, a per-source cap above its installation cap, or switching on without confirm",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "description": "The account may not isolate devices (device.isolate) and the change would switch automatic isolation on or raise a cap",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation response-fence"
+   }
+  },
   "/api/automation/rules": {
    "get": {
     "operationId": "automationRules",
@@ -2212,6 +2591,38 @@
            "brake_per_hour_count": {
             "type": "integer",
             "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
+           },
+           "actions": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host. Every action counts under the caps of automatic actions; an isolation or a block ends after until_hours (4 when not given, at most 24), and the server lifts a block then. The account's device scope applies at each raise",
+            "items": {
+             "type": "object",
+             "properties": {
+              "action": {
+               "type": "string",
+               "enum": [
+                "end_sessions",
+                "block_sessions",
+                "lock_screen",
+                "isolate"
+               ]
+              },
+              "dry_run": {
+               "type": "boolean",
+               "description": "Records what the action would do in the log of automatic responses and sends nothing"
+              },
+              "until_hours": {
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 24,
+               "description": "When an isolation or a block ends, in hours; isolate and block_sessions only"
+              }
+             },
+             "required": [
+              "action"
+             ]
+            }
            }
           }
          },
@@ -2545,6 +2956,38 @@
            "brake_per_hour_count": {
             "type": "integer",
             "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
+           },
+           "actions": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host. Every action counts under the caps of automatic actions; an isolation or a block ends after until_hours (4 when not given, at most 24), and the server lifts a block then. The account's device scope applies at each raise",
+            "items": {
+             "type": "object",
+             "properties": {
+              "action": {
+               "type": "string",
+               "enum": [
+                "end_sessions",
+                "block_sessions",
+                "lock_screen",
+                "isolate"
+               ]
+              },
+              "dry_run": {
+               "type": "boolean",
+               "description": "Records what the action would do in the log of automatic responses and sends nothing"
+              },
+              "until_hours": {
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 24,
+               "description": "When an isolation or a block ends, in hours; isolate and block_sessions only"
+              }
+             },
+             "required": [
+              "action"
+             ]
+            }
            }
           }
          },
@@ -111347,6 +111790,317 @@
     "x-command": "neodesk devices wazuh-alerts"
    }
   },
+  "/api/devices/{id}/wazuh/active-response": {
+   "get": {
+    "operationId": "wazuhDeviceActiveResponse",
+    "summary": "List the Wazuh active response commands a device's agent can run",
+    "description": "The stock commands of Wazuh 4.x that the manager of the device's linked agent offers (firewall-drop, host-deny, route-null, win_route-null, netsh, disable-account, restart-wazuh), each with the field it reads. Commands a site added are not offered. Wazuh 5 removed this API: state unavailable with the reason.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "description": "The device ID (see devices list)",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "connection_id",
+      "in": "query",
+      "description": "Select the connection when multiple agents are linked",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "What the agent offers",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "state": {
+             "type": "string",
+             "enum": [
+              "available",
+              "not_linked",
+              "connection_required",
+              "manager_agent",
+              "awaiting_sync",
+              "unavailable",
+              "no_commands"
+             ]
+            },
+            "reason": {
+             "type": "string"
+            },
+            "connection_id": {
+             "type": "string"
+            },
+            "agent_id": {
+             "type": "string"
+            },
+            "agent_name": {
+             "type": "string"
+            },
+            "commands": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "fields": {
+          "type": "array",
+          "description": "The alert fields the command reads: srcip (an address) or dstuser (an account)",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string",
+             "enum": [
+              "srcip",
+              "dstuser"
+             ]
+            },
+            "kind": {
+             "type": "string",
+             "enum": [
+              "address",
+              "user"
+             ]
+            }
+           },
+           "required": [
+            "name",
+            "kind"
+           ]
+          }
+         },
+               "executable": {
+                "type": "string",
+                "description": "The program the manager maps the command to, which the agent runs"
+               },
+               "lasting": {
+                "type": "boolean",
+                "description": "The command leaves a state (a firewall rule, a route, a disabled account) that stays until someone undoes it on the device: Wazuh doesn't end a command NeoDesk sends"
+               }
+              },
+              "required": [
+               "name",
+               "fields",
+               "executable",
+               "lasting"
+              ]
+             }
+            }
+           },
+           "required": [
+            "state",
+            "commands"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Wazuh refused or could not be reached",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view",
+    "x-command": "neodesk devices wazuh-active-response"
+   },
+   "post": {
+    "operationId": "wazuhDeviceRunActiveResponse",
+    "summary": "Run a Wazuh active response command on a device's agent",
+    "description": "Runs a stock command the manager offers on the device's linked agent, through the connection's API user (it needs active-response:command, which the connection's setup gives). Needs confirm: true, device.security_view and device.isolate: the commands drop traffic, cut routes or disable accounts. An address must be a single one, not loopback, unspecified, multicast, link-local or broadcast, and none the device needs: the NeoDesk server's own addresses, its API, signal and relay hosts, the relay nodes, the hosts of every Wazuh connection, and the device's own addresses (its public one and those of its network interfaces in the inventory); an account not root. Refusals carry the code invalid_address, protected_address, invalid_user, unknown_command or unknown_field. Wazuh doesn't end a lasting command NeoDesk sends: it stays until someone undoes it on the device. Writes wazuh_active_response_requested.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "description": "The device ID (see devices list)",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "command": {
+          "type": "string"
+         },
+         "fields": {
+          "type": "object",
+          "description": "The fields the command reads, by name",
+          "additionalProperties": {
+           "type": "string"
+          }
+         },
+         "connection_id": {
+          "type": "string"
+         },
+         "confirm": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "command",
+         "confirm"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Wazuh sent the command to the agent",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "run": {
+           "type": "object",
+           "properties": {
+            "connection_id": {
+             "type": "string"
+            },
+            "agent_id": {
+             "type": "string"
+            },
+            "command": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "run"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No confirm, a command the manager doesn't offer, or a field that isn't allowed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The device has no agent that can run it now: the code says why (not_linked, unavailable, ...)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Wazuh refused, for example because the API user lacks active-response:command",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.isolate and device.security_view",
+    "x-command": "neodesk devices wazuh-active-response-run"
+   }
+  },
   "/api/devices/{id}/wazuh/vulnerabilities": {
    "get": {
     "operationId": "wazuhDeviceVulnerabilities",
@@ -116727,6 +117481,42 @@
        "brake_per_hour_count": {
         "type": "integer",
         "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
+       },
+       "actions": {
+        "type": "array",
+        "maxItems": 4,
+        "description": "Response actions the rule takes on the alert's device when it raises, as the account that saved them (actions_by), with that account's permissions checked at each raise. Saving a rule with actions needs each action's permission (device.respond, device.isolate for isolate). Isolation is taken only while automatic isolation is switched on, within its caps, never on a protected host. Every action counts under the caps of automatic actions; an isolation or a block ends after until_hours (4 when not given, at most 24), and the server lifts a block then. The account's device scope applies at each raise",
+        "items": {
+         "type": "object",
+         "properties": {
+          "action": {
+           "type": "string",
+           "enum": [
+            "end_sessions",
+            "block_sessions",
+            "lock_screen",
+            "isolate"
+           ]
+          },
+          "dry_run": {
+           "type": "boolean",
+           "description": "Records what the action would do in the log of automatic responses and sends nothing"
+          },
+          "until_hours": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 24,
+           "description": "When an isolation or a block ends, in hours; isolate and block_sessions only"
+          }
+         },
+         "required": [
+          "action"
+         ]
+        }
+       },
+       "actions_by": {
+        "type": "string",
+        "description": "The account the actions run as: whoever saved them last"
        }
       }
      },
@@ -133085,6 +133875,14 @@
         "type": "null"
        }
       ]
+     },
+     "agent_id": {
+      "type": "string",
+      "description": "The agent of the heartbeat's alert, when the check found it: with location, how this installation's events reach the manager. The ban after many failed sign-ins acts only on alerts that came the same way"
+     },
+     "location": {
+      "type": "string",
+      "description": "Where the manager read the heartbeat (a file, the API or a syslog sender), when the check found it"
      }
     },
     "required": [

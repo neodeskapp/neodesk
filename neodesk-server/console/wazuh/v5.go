@@ -125,8 +125,8 @@ func (c *v5) IndexerHealth(context.Context) (IndexerHealth, error) {
 	return IndexerHealth{}, notInWazuh5(TargetIndexer)
 }
 
-func (c *v5) FindEvent(context.Context, string, time.Time, time.Time) (bool, error) {
-	return false, notInWazuh5(TargetIndexer)
+func (c *v5) FindEvent(context.Context, string, time.Time, time.Time) (EventHit, error) {
+	return EventHit{}, notInWazuh5(TargetIndexer)
 }
 
 func (c *v5) ReadIndex(context.Context, IndexPattern) (IndexAccess, error) {
@@ -193,4 +193,12 @@ func (c *v5) AnalysisdStarted(context.Context) (string, error) { return "", notI
 
 func (c *v5) RuleParents(context.Context, []int) (map[int][]int, error) {
 	return nil, notInWazuh5(TargetAPI)
+}
+
+func (c *v5) ActiveResponseCommands(context.Context) ([]ARManagerCommand, error) {
+	return nil, notInWazuh5(TargetAPI)
+}
+
+func (c *v5) RunActiveResponse(context.Context, string, string, map[string]string) error {
+	return notInWazuh5(TargetAPI)
 }

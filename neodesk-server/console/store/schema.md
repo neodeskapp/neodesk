@@ -328,6 +328,8 @@ and does not have the column. Existing rows get the column's default.
 | `add alert_history.external_id` | `TEXT DEFAULT NULL` | same | after `alert_history.source` | after `alert_history.source` | not in Node: the alert's id in that system (a Wazuh alert: `wazuh\|<connection>\|<agent>\|<manager>\|<alert id>`), unique per rule through `idx_alert_history_external`, so an alert is raised once by a rule |
 | `add alert_history.org_id` | `TEXT DEFAULT NULL` | same | after `alert_history.external_id` | after `alert_history.external_id` | not in Node: the organization of an alert raised from another system, written with the row |
 | `add alert_history.ticket_id` | `INTEGER DEFAULT NULL` | same | after `alert_history.org_id` | after `alert_history.org_id` | not in Node: the ticket a Wazuh alert rule opened for the alert, set in the transaction that opens it; NULL for everything else |
+| `add alert_rule_wazuh.actions` | `TEXT NOT NULL DEFAULT '[]'` | same | after `create alert_work` | after `create alert_work` | not in Node: the response actions a Wazuh alert rule takes on the alert's device, a JSON list |
+| `add alert_rule_wazuh.actions_by` | `TEXT NOT NULL DEFAULT ''` | same | after `alert_rule_wazuh.actions` | after `alert_rule_wazuh.actions` | not in Node: the account that saved the rule's actions last, whose permissions are checked at each raise |
 
 `users.disabled` marks an account that may not sign in and whose tokens are
 refused; the row and its history stay. Every account that is there when the

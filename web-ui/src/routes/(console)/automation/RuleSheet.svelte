@@ -31,6 +31,7 @@
 	import {
 		clearQuietHours,
 		createRule,
+		getAutoResponses,
 		listDateFields,
 		pauseRule,
 		setQuietHours,
@@ -42,6 +43,7 @@
 	import { getRuleChannels, listChannels, setRuleChannels, type ChannelName } from '#lib/api/channels.ts';
 	import { getServerStatus } from '#lib/api/dashboard.ts';
 	import WazuhRuleFields from '#lib/integrations/wazuh/WazuhRuleFields.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import {
 		DEFAULT_COOLDOWN_SECONDS,
 		offerWazuhType,
@@ -187,6 +189,19 @@
 	let pickedIds = $state<string[]>([]);
 	/** The id of the rule this sheet made, so that a second Save updates it */
 	let madeId = $state('');
+
+	/** When the rule last hit a cap of automatic actions (PLAN D2: the cap says so on the rule); '' for never */
+	let capHitAt = $state('');
+	$effect(() => {
+		const id = untrack(() => rule?.id);
+		if (!id || !untrack(() => rule?.wazuh?.actions?.length)) return;
+		const ctrl = new AbortController();
+		getAutoResponses({ source: `rule:${id}`, outcome: 'capped', limit: 1 }, ctrl.signal).then(
+			(got) => (capHitAt = got.entries[0]?.created_at ?? ''),
+			() => {}
+		);
+		return () => ctrl.abort();
+	});
 
 	$effect(() => {
 		const id = untrack(() => rule?.id);
@@ -447,7 +462,12 @@
 					error={wazuhError}
 					importing={wazuhImporting}
 					cooldownSeconds={rule?.cooldown_seconds || DEFAULT_COOLDOWN_SECONDS}
+					actionsBy={rule?.wazuh?.actions_by ?? ''}
 				/>
+				{#if capHitAt}<Notice
+						tone="warning"
+						message={t('auto_response.rule_cap_hit', { time: formatDateTime(capHitAt) })}
+					/>{/if}
 			{/if}
 			<ShowWhen id={limitId} when={!custom && !wazuhRule}>
 				{#if !dateRule}

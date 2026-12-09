@@ -41,6 +41,8 @@ const (
 	workTicket      = "ticket"
 	workTicketEvent = "ticket_event"
 	workAudit       = "audit"
+	// workResponse is a response action of the rule on the alert's device
+	workResponse = "response"
 )
 
 // workTries is how often a step is tried before it is marked failed;
@@ -75,6 +77,23 @@ type workAuditBody struct {
 	Action  string `json:"action"`
 	Details string `json:"details"`
 	Source  string `json:"source,omitempty"`
+}
+
+// RuleResponse is a response action a "Wazuh alert" rule takes on the
+// alert's device, as the account that saved the rule's actions last.
+type RuleResponse struct {
+	RuleID     string `json:"rule_id"`
+	RuleName   string `json:"rule_name"`
+	Action     string `json:"action"`
+	DryRun     bool   `json:"dry_run,omitempty"`
+	UntilHours int    `json:"until_hours,omitempty"`
+	Account    string `json:"account"`
+	// WazuhRow is the imported alert's row, whose device is read again
+	// when the action is taken; DeviceID is the device then
+	WazuhRow int64  `json:"wazuh_row"`
+	DeviceID string `json:"device_id,omitempty"`
+	// Alert names the alert in the audit entry
+	Alert string `json:"alert"`
 }
 
 // enqueueWork queues a step of an alert in the caller's transaction.
@@ -201,6 +220,12 @@ func (e *Engine) doWork(ctx context.Context, it workItem) error {
 			return nil
 		}
 		return e.opts.TicketEvent(auditlog.WithSource(ctx, SourceWazuh), b.TicketID)
+	case workResponse:
+		var b RuleResponse
+		if err := json.Unmarshal([]byte(it.body), &b); err != nil {
+			return errors.New("the queued response action can't be read")
+		}
+		return e.respond(ctx, b)
 	case workAudit:
 		var b workAuditBody
 		if err := json.Unmarshal([]byte(it.body), &b); err != nil {
@@ -288,4 +313,24 @@ func (e *Engine) RunWazuhWork(ctx context.Context, every time.Duration, lease fu
 		case <-t.C:
 		}
 	}
+}
+
+// respond takes a rule's response action on the device the imported
+// alert's row names now. It is tried once: what became of it (taken,
+// refused, skipped, capped) is in the log of automatic responses.
+func (e *Engine) respond(ctx context.Context, b RuleResponse) error {
+	if e.opts.Respond == nil || e.opts.DeviceNow == nil {
+		return nil
+	}
+	device, ok, err := e.opts.DeviceNow(ctx, b.WazuhRow)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		e.log.Info("Wazuh alert rule #" + b.RuleID + ": no " + b.Action + ", the alert's device is no longer linked")
+		return nil
+	}
+	b.DeviceID = device
+	e.opts.Respond(ctx, b)
+	return nil
 }
