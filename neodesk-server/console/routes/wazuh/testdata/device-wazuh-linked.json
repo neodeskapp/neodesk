@@ -12,7 +12,7 @@
       "requested_by": "",
       "rollout": null,
       "run_id": 0,
-      "state": "connected",
+      "state": "unmanaged",
       "task_id": 0,
       "updated_at": null,
       "upgrade": null,
