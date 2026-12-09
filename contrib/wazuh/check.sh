@@ -70,7 +70,10 @@
 #    - faults and shortcuts go through check_install.py, never through the
 #      shipped installer;
 #    - no rule description of the pack is one of Wazuh's own.
-# 5. The dashboards match the generator and pass dashboards/check.sh on
+# 5. The folder integrations/export.py writes for github.com/wazuh/integrations
+#    installs as its README says and passes its own cases on each version
+#    (integrations/check.sh).
+# 6. The dashboards match the generator and pass dashboards/check.sh on
 #    both versions, using the manager, indexer, dashboard and Chromium.
 #
 # A failed step doesn't stop the others; the script exits 1 at the end
@@ -138,7 +141,8 @@ shellcheck_image=koalaman/shellcheck:v0.10.0
 shellcheck_digest=sha256:2097951f02e735b613f4a34de20c40f937a6c8f18ecb170612c88c34517221fb
 docker run --rm --name "$run-shellcheck" --network none --mount "type=bind,source=$repo,target=/mnt,readonly" \
     "$shellcheck_image@$shellcheck_digest" /mnt/contrib/wazuh/{install,check,agent-check}.sh \
-    /mnt/contrib/wazuh/dashboards/{import,check}.sh /mnt/.github/test-wazuh/up.sh || fail "shellcheck"
+    /mnt/contrib/wazuh/dashboards/{import,check}.sh /mnt/contrib/wazuh/integrations/check.sh \
+    /mnt/.github/test-wazuh/up.sh || fail "shellcheck"
 
 echo "Running the installer's own tests"
 python3 "$here/neodesk_pack.py" selftest || fail "neodesk_pack.py selftest"
@@ -679,6 +683,9 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
 done
 
 [ "${#agent_checked[@]}" -gt 0 ] || fail "no version had a Wazuh agent image: the device audit file never went through a real agent"
+
+echo "The folder for github.com/wazuh/integrations, installed as its README says"
+bash "$here/integrations/check.sh" "${versions[@]}" || fail "the folder for wazuh/integrations (integrations/check.sh)"
 
 echo "Installing Playwright and headless Chromium for both dashboard checks"
 export WZ_DASH_PYTHON="$tmp/dashboard-browser/bin/python"
