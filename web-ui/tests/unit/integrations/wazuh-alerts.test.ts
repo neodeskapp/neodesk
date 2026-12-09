@@ -327,7 +327,8 @@ describe('The alert rule type "Wazuh alert"', () => {
 				unlinked: false,
 				neodesk_events: false,
 				open_ticket: true,
-				brake_per_hour_count: 60
+				brake_per_hour_count: 60,
+				actions: []
 			}
 		});
 		expect(wazuhRulePart({ ...v, min_level: 17 })).toEqual({ ok: false, field: 'min_level' });
@@ -354,6 +355,40 @@ describe('The alert rule type "Wazuh alert"', () => {
 			ok: false,
 			field: 'brake_per_hour_count'
 		});
+	});
+
+	it('takes the rule actions the server takes, an isolation always with its end', () => {
+		const go = goSource('console/alerts/wazuh.go');
+		for (const name of ['end_sessions', 'block_sessions', 'lock_screen', 'isolate'])
+			expect(go).toContain(`"${name}":`);
+		const stored = wazuhRuleValues({
+			actions: [{ action: 'isolate', until_hours: 6, dry_run: true }],
+			actions_by: 'alice'
+		});
+		expect(stored.actions.isolate).toEqual({ on: true, dry_run: true });
+		expect(stored.isolate_hours).toBe(6);
+		const v = wazuhRuleValues(null);
+		v.actions.lock_screen.on = true;
+		v.actions.isolate.on = true;
+		const ok = wazuhRulePart(v);
+		expect(ok.ok && ok.part.actions).toEqual([
+			{ action: 'lock_screen' },
+			{ action: 'isolate', until_hours: 4 }
+		]);
+		expect(ok.ok && 'actions_by' in ok.part).toBe(false);
+		for (const h of [0, 25, null])
+			expect(wazuhRulePart({ ...v, isolate_hours: h })).toEqual({ ok: false, field: 'isolate_hours' });
+		// An action switched off sends nothing, whatever its hours say
+		v.actions.isolate.on = false;
+		const off = wazuhRulePart({ ...v, isolate_hours: null });
+		expect(off.ok && off.part.actions).toEqual([{ action: 'lock_screen' }]);
+		// A block carries its own end, like an isolation
+		const blocked = wazuhRuleValues({ actions: [{ action: 'block_sessions', until_hours: 3 }] });
+		expect(blocked.block_hours).toBe(3);
+		const b = wazuhRulePart(blocked);
+		expect(b.ok && b.part.actions).toEqual([{ action: 'block_sessions', until_hours: 3 }]);
+		expect(wazuhRulePart({ ...blocked, block_hours: 30 })).toEqual({ ok: false, field: 'block_hours' });
+		expect(go).toContain(`a.Action != "block_sessions"`);
 	});
 
 	it('saves a rule that compares gte its lowest level and carries its Wazuh part', () => {

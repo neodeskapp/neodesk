@@ -37,6 +37,7 @@
 		STEP_DEFS,
 		STEP_FIELDS,
 		STEP_GROUPS,
+		STEP_PERMISSION,
 		STEP_H,
 		STEP_W,
 		stepTitle,
@@ -220,6 +221,11 @@
 		}
 	}
 
+	/** The permissions the account lacks for steps of a group: those steps are off */
+	function missingFor(types: readonly string[]): string[] {
+		return [...new Set(types.map((ty) => STEP_PERMISSION[ty]).filter((p): p is string => !!p && !can(p)))];
+	}
+
 	/** Click or Enter in the step list: in the middle of the visible canvas, a little apart from the last one */
 	function addAtCentre(type: string) {
 		const c = canvas?.centre() ?? { x: 0, y: 0 };
@@ -374,14 +380,20 @@
 			<div class="palette-group">
 				<h3><span class={['dot', `is-${group.cat}`]} aria-hidden="true"></span>{t(group.key)}</h3>
 				{#each group.types as type (type)}
+					{@const needs = STEP_PERMISSION[type] && !can(STEP_PERMISSION[type]) ? STEP_PERMISSION[type] : ''}
 					<button
 						type="button"
 						class="palette-step"
-						draggable="true"
+						draggable={needs ? 'false' : 'true'}
+						disabled={!!needs}
+						title={needs ? t('auto_response.needs_permission', { permission: needs }) : undefined}
 						ondragstart={(e) => e.dataTransfer?.setData('text/plain', type)}
 						onclick={() => addAtCentre(type)}>{stepName(type)}</button
 					>
 				{/each}
+				{#if missingFor(group.types).length > 0}<p class="palette-why">
+						{t('fleet.steps_need_permission', { permissions: missingFor(group.types).join(', ') })}
+					</p>{/if}
 			</div>
 		{/each}
 	</nav>
@@ -487,8 +499,9 @@
 											{...f}
 											options={(field.options ?? []).map((o) => ({
 												value: o,
-												label:
-													o === '' && field.emptyLabel
+												label: field.optionKeys?.[o]
+													? t(field.optionKeys[o])
+													: o === '' && field.emptyLabel
 														? t(field.emptyLabel)
 														: field.optionLabels
 															? labelFor(t, field.optionLabels, o)
@@ -645,8 +658,17 @@
 		text-align: start;
 		cursor: grab;
 	}
-	.palette-step:hover {
+	.palette-step:hover:not(:disabled) {
 		background: var(--hover);
+	}
+	.palette-step:disabled {
+		color: var(--text-secondary);
+		cursor: not-allowed;
+	}
+	.palette-why {
+		margin: var(--space-1) 0 0;
+		color: var(--text-secondary);
+		font-size: var(--font-sm, 0.85rem);
 	}
 	.palette-step:active {
 		cursor: grabbing;

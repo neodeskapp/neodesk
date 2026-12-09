@@ -49,6 +49,12 @@ export const STEP_DEFS: Readonly<Record<string, StepDef>> = {
 	action_restart: { cat: 'action', key: 'fleet.node_restart', label: 'Restart service' },
 	action_file_deploy: { cat: 'action', key: 'fleet.node_file_deploy', label: 'Deploy file' },
 	action_message: { cat: 'action', key: 'fleet.node_send_message', label: 'Send message' },
+	action_end_sessions: { cat: 'action', key: 'fleet.node_end_sessions', label: 'End sessions' },
+	action_block_sessions: { cat: 'action', key: 'fleet.node_block_sessions', label: 'Block new sessions' },
+	action_lock: { cat: 'action', key: 'fleet.node_lock', label: 'Lock the screen' },
+	action_isolate: { cat: 'action', key: 'fleet.node_isolate', label: 'Isolate from the network' },
+	action_release: { cat: 'action', key: 'fleet.node_release', label: 'End the isolation' },
+	action_wazuh_ar: { cat: 'action', key: 'fleet.node_wazuh_ar', label: 'Wazuh active response' },
 	result_log: { cat: 'result', key: 'fleet.node_log_output', label: 'Log output' },
 	result_alert: { cat: 'result', key: 'fleet.node_send_alert', label: 'Send alert' },
 	result_chain: { cat: 'result', key: 'fleet.node_chain', label: 'Start another workflow' },
@@ -72,7 +78,19 @@ export const STEP_GROUPS: readonly { cat: StepCategory; key: string; types: stri
 	{
 		cat: 'action',
 		key: 'fleet.node_actions',
-		types: ['action_script', 'action_install', 'action_restart', 'action_file_deploy', 'action_message']
+		types: [
+			'action_script',
+			'action_install',
+			'action_restart',
+			'action_file_deploy',
+			'action_message',
+			'action_end_sessions',
+			'action_block_sessions',
+			'action_lock',
+			'action_isolate',
+			'action_release',
+			'action_wazuh_ar'
+		]
 	},
 	{ cat: 'result', key: 'fleet.node_results', types: ['result_log', 'result_alert', 'result_chain'] },
 	{
@@ -124,6 +142,8 @@ export interface StepField {
 	optionLabels?: string;
 	/** Translation key of the label of a select's empty option ('') */
 	emptyLabel?: string;
+	/** Translation keys of a select's options, by value */
+	optionKeys?: Readonly<Record<string, string>>;
 	/** Translation key of the sentence under the field */
 	hint?: string;
 	required?: boolean;
@@ -167,6 +187,39 @@ const PER_HOUR_ALL: StepField = {
 const PER_HOUR: StepField = {
 	...F('per_hour', 'Runs per device and hour', '3'),
 	hint: 'fleet.prop_per_hour_hint'
+};
+
+/**
+ * The response steps (api/fleet_response_steps.go): on the devices they
+ * name, else on those that reach them (an alert's device in a run the
+ * alert started); a dry run records what would happen and sends nothing
+ */
+const RESPONSE_DEVICES: StepField = {
+	...F('devices', 'Devices', 'ID, group, org:<id>, tag:<tag>', true),
+	hint: 'fleet.prop_response_devices_hint'
+};
+const DRY_RUN: StepField = {
+	...S('dry_run', 'Dry run', ['', 'true']),
+	optionKeys: { '': 'fleet.prop_dry_run_off', true: 'fleet.prop_dry_run_on' }
+};
+const RESPONSE: readonly StepField[] = [{ ...RESPONSE_DEVICES, hint: 'fleet.node_response_hint' }, DRY_RUN];
+/**
+ * Wazuh's stock commands a workflow may run by itself (api/response_auto.go
+ * WazuhARRunsByItself): only one that leaves nothing to end, because Wazuh
+ * doesn't end a command NeoDesk sends. The others run by hand from a
+ * device's Security tab.
+ */
+export const WAZUH_AR_COMMANDS = ['restart-wazuh'] as const;
+
+/** The permission a step needs to be saved and to run (api/fleet_workflow.go workflowResponseSteps) */
+export const STEP_PERMISSION: Readonly<Record<string, string>> = {
+	action_message: 'device.respond',
+	action_end_sessions: 'device.respond',
+	action_block_sessions: 'device.respond',
+	action_lock: 'device.respond',
+	action_isolate: 'device.isolate',
+	action_release: 'device.isolate',
+	action_wazuh_ar: 'device.isolate'
 };
 
 export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
@@ -227,6 +280,24 @@ export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
 			optionLabels: 'severity'
 		},
 		CHANNELS('channels.flow.alert_hint')
+	],
+	action_end_sessions: RESPONSE,
+	action_block_sessions: [
+		{ ...RESPONSE_DEVICES, hint: 'fleet.node_response_hint' },
+		F('until_hours', 'Ends after hours', '4'),
+		DRY_RUN
+	],
+	action_lock: RESPONSE,
+	action_isolate: [
+		{ ...RESPONSE_DEVICES, hint: 'fleet.node_isolate_hint' },
+		F('until_hours', 'Ends after hours', '4'),
+		DRY_RUN
+	],
+	action_release: RESPONSE,
+	action_wazuh_ar: [
+		{ ...S('command', 'Command', WAZUH_AR_COMMANDS), hint: 'fleet.node_wazuh_ar_hint' },
+		RESPONSE_DEVICES,
+		DRY_RUN
 	],
 	result_chain: [F('workflow_id', 'Workflow ID', '', true)],
 	transform_delay: [F('seconds', 'Wait in seconds', '10')],
