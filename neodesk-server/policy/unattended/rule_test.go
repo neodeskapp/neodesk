@@ -154,3 +154,22 @@ func TestDeviceAccess(t *testing.T) {
 		}
 	}
 }
+
+// TestStrictest: off in any organization wins, on needs none off.
+func TestStrictest(t *testing.T) {
+	for _, c := range []struct {
+		in   []string
+		want string
+	}{
+		{nil, AccessNone},
+		{[]string{AccessNone, AccessNone}, AccessNone},
+		{[]string{AccessNone, AccessOn}, AccessOn},
+		{[]string{AccessOn, AccessOff}, AccessOff},
+		{[]string{AccessOff, AccessOn}, AccessOff},
+		{[]string{AccessOn, "?"}, AccessOff},
+	} {
+		if got := Strictest(c.in); got != c.want {
+			t.Errorf("%v: %s, want %s", c.in, got, c.want)
+		}
+	}
+}

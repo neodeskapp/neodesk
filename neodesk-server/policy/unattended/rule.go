@@ -280,3 +280,22 @@ func DeviceAccess(mode string, modeKnown bool, row *bool) string {
 	}
 	return AccessOff
 }
+
+// Strictest is the device's unattended access over several answers (one
+// per organization the device is in): off when any is off, on when none
+// is off and one is on, none otherwise.
+func Strictest(answers []string) string {
+	out := AccessNone
+	for _, a := range answers {
+		switch a {
+		case AccessOff:
+			return AccessOff
+		case AccessOn:
+			out = AccessOn
+		case AccessNone:
+		default:
+			return AccessOff
+		}
+	}
+	return out
+}
