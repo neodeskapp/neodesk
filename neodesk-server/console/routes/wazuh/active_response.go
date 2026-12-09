@@ -38,11 +38,82 @@ func (h *handlers) activeResponse(w http.ResponseWriter, r *http.Request) {
 		h.badQuery(w, r, "connection_id")
 		return
 	}
+	connID, named, state, ok := h.arConnection(w, r, s, connID, SecurityViewPermission, false)
+	if !ok {
+		return
+	}
+	if state != "" {
+		kit.OK(w, r, core.ActiveResponse{State: state, Commands: []core.ARCommand{}})
+		return
+	}
 	got, err := s.DeviceActiveResponse(r.Context(), r.PathValue("id"), connID)
 	if h.arRefused(w, r, err) {
 		return
 	}
+	if !named {
+		got.ConnectionID = ""
+	}
 	kit.OK(w, r, got)
+}
+
+// arConnection picks the connection the active response of the device
+// goes through, as the device's state lists do (deviceRows): a read only
+// through a connection whose rows the account reads on the device, a run
+// only through one the account may use itself (Reach.Connection: never
+// another organization's, and a connection of the server only for a
+// server-wide account). The device routes follow the console's device
+// scope (W102); what comes through a connection follows the connection.
+// Without connID the one such link of the device is taken; state is
+// "not_linked" or "connection_required" when there is none or several.
+// A run through a connection the account may not use answers 404, as
+// one that isn't there; ok is false when it answered.
+func (h *handlers) arConnection(w http.ResponseWriter, r *http.Request, s *core.Service, connID, permission string, run bool) (string, bool, string, bool) {
+	rows, err := h.deviceRows(r, r.PathValue("id"), permission)
+	if err != nil {
+		h.fail(w, r, err)
+		return "", false, "", false
+	}
+	usable := func(id string) (bool, bool) {
+		named, ok := rows(id)
+		if run {
+			return named, named
+		}
+		return named, ok
+	}
+	if connID != "" {
+		named, ok := usable(connID)
+		if !ok {
+			h.refused(w, r, core.ErrNotFound)
+		}
+		return connID, named, "", ok
+	}
+	agents, err := s.DeviceAgents(r.Context(), r.PathValue("id"))
+	if err != nil {
+		h.fail(w, r, err)
+		return "", false, "", false
+	}
+	found := map[string]bool{}
+	for _, a := range agents {
+		if named, ok := usable(a.ConnectionID); ok {
+			found[a.ConnectionID] = named
+		}
+	}
+	switch {
+	case len(found) == 0 && run:
+		h.refused(w, r, core.ErrNotFound)
+		return "", false, "", false
+	case len(found) == 0:
+		return "", false, "not_linked", true
+	case len(found) > 1 && run:
+		kit.FailCode(w, r, http.StatusConflict, (&core.ARRefusal{State: "connection_required"}).Error(), "connection_required")
+		return "", false, "", false
+	case len(found) > 1:
+		return "", false, "connection_required", true
+	}
+	for id, named := range found {
+		return id, named, "", true
+	}
+	return "", false, "", true
 }
 
 // runActiveResponse answers POST .../active-response {command, fields,
@@ -69,6 +140,10 @@ func (h *handlers) runActiveResponse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := r.PathValue("id")
+	connID, _, _, ok = h.arConnection(w, r, s, strings.TrimSpace(connID), ActiveResponsePermission, true)
+	if !ok {
+		return
+	}
 	run, err := s.RunDeviceActiveResponse(r.Context(), id, connID, command, fields)
 	if h.arRefused(w, r, err) {
 		return

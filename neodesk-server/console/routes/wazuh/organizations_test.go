@@ -109,7 +109,10 @@ type orgWorld struct {
 }
 
 // orgPermissions are the permissions the organizations' admins get.
-var orgPermissions = map[string]bool{auth.PermServerConfig: true, auth.PermDeviceSecurityView: true, auth.PermOrgManageDevices: true}
+var orgPermissions = map[string]bool{auth.PermServerConfig: true, auth.PermDeviceSecurityView: true, auth.PermOrgManageDevices: true,
+	// the active response's run (W102: its device routes follow the device
+	// scope, what goes through a connection follows the connection)
+	auth.PermDeviceIsolate: true}
 
 func newOrgWorld(t *testing.T, shared bool) *orgWorld {
 	t.Helper()
@@ -257,6 +260,8 @@ func bodyOf(method, path, conn string) string {
 	switch {
 	case method == http.MethodGet || method == http.MethodDelete:
 		return ""
+	case strings.HasSuffix(path, "/active-response"):
+		return `{"connection_id":"` + conn + `","command":"firewall-drop","fields":{"srcip":"203.0.113.9"},"confirm":true}`
 	case strings.HasPrefix(path, "/api/devices/"):
 		return `{"connection_id":"` + conn + `"}`
 	case strings.HasSuffix(path, "/link"):
@@ -285,6 +290,7 @@ var routeCases = map[string]string{
 	"DELETE /api/integrations/wazuh/connections/{id}/agents/{agent}/link":         "connection",
 	"DELETE /api/integrations/wazuh/connections/{id}/fields":                      "connection",
 	"GET /api/devices/{id}/wazuh":                                                 "device",
+	"GET /api/devices/{id}/wazuh/active-response":                                 "device",
 	"GET /api/devices/{id}/wazuh/alerts":                                          "device",
 	"GET /api/devices/{id}/wazuh/inventory/{kind}":                                "device",
 	"GET /api/devices/{id}/wazuh/sca/{policy}/checks":                             "device",
@@ -312,6 +318,7 @@ var routeCases = map[string]string{
 	"PATCH /api/integrations/wazuh/connections/{id}/alert-import":                 "connection",
 	"PATCH /api/integrations/wazuh/connections/{id}/events":                       "connection",
 	"PATCH /api/integrations/wazuh/connections/{id}/rollout":                      "connection",
+	"POST /api/devices/{id}/wazuh/active-response":                                "device",
 	"POST /api/devices/{id}/wazuh/agent":                                          "device",
 	"POST /api/devices/{id}/wazuh/agent/manage":                                   "device",
 	"POST /api/devices/{id}/wazuh/agent/remove":                                   "device",
@@ -680,5 +687,27 @@ func TestACappedTokenOfTheSuperAdminIsNotServerWide(t *testing.T) {
 	full := apiToken(t, o.w, true)
 	if res := withToken(o.w, full, "GET", base+"/"+o.server, ""); res.Status != http.StatusOK {
 		t.Errorf("a full token of the super admin reads the server's connection: %d", res.Status)
+	}
+}
+
+// Wazuh's active response on a device goes only through a connection the
+// account may use (W102): the device route follows the device scope, the
+// command the connection. On Globex's device, which Acme's admin sees,
+// the offer names no connection and a run without one is refused as one
+// that isn't there; on Acme's own device a run gets past the check.
+func TestActiveResponseGoesThroughTheAccountsConnection(t *testing.T) {
+	o := newOrgWorld(t, false)
+	path := "/api/devices/" + globexDevice + "/wazuh/active-response"
+	res := o.adminA.Do("GET", path, "")
+	if res.Status != http.StatusOK || !strings.Contains(res.Body, `"state":"not_linked"`) || strings.Contains(res.Body, o.b) {
+		t.Errorf("Acme's admin reads Globex's device's offer: %d %s", res.Status, res.Body)
+	}
+	run := `{"command":"firewall-drop","fields":{"srcip":"203.0.113.9"},"confirm":true}`
+	if res := o.adminA.Do("POST", path, run); res.Status != http.StatusNotFound || strings.Contains(res.Body, o.b) {
+		t.Errorf("Acme's admin runs on Globex's device: %d %s", res.Status, res.Body)
+	}
+	own := `{"connection_id":"` + o.a + `","command":"firewall-drop","fields":{"srcip":"203.0.113.9"},"confirm":true}`
+	if res := o.adminA.Do("POST", "/api/devices/"+acmeDevice+"/wazuh/active-response", own); res.Status == http.StatusNotFound || res.Status == http.StatusForbidden {
+		t.Errorf("Acme's admin runs on its own device through its connection: %d %s", res.Status, res.Body)
 	}
 }
