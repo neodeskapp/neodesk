@@ -1133,6 +1133,13 @@ func (pg *PostgresDB) UpsertPeer(p *Peer) error {
 		lastOnline = &p.LastOnline.Time
 	}
 
+	// The address the device leaves is kept a day, as UpdatePeerStatus
+	// keeps it: a registration from a new address must not free the old
+	// one for a ban (device_response_addresses); best effort
+	_, _ = pg.pool.Exec(pg.ctx, `INSERT INTO device_response_addresses (device_id, ip, last_seen)
+		SELECT id, ip, $1 FROM peers WHERE id = $2 AND soft_deleted = FALSE AND ip <> '' AND ip <> $3
+		ON CONFLICT (device_id, ip) DO UPDATE SET last_seen = EXCLUDED.last_seen`, time.Now().UTC().Format(time.RFC3339), p.ID, p.IP)
+
 	_, err := pg.pool.Exec(pg.ctx, `
 		INSERT INTO peers (id, uuid, pk, ip, "user", hostname, os, version,
 		                    status, nat_type, last_online, disabled, note, tags, heartbeat_seq,

@@ -1215,6 +1215,13 @@ func (s *SQLiteDB) UpsertPeer(p *Peer) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	// The address the device leaves is kept a day, as UpdatePeerStatus
+	// keeps it: a registration from a new address must not free the old
+	// one for a ban (device_response_addresses); best effort
+	_, _ = s.db.Exec(`INSERT INTO device_response_addresses (device_id, ip, last_seen)
+		SELECT id, ip, ? FROM peers WHERE id = ? AND soft_deleted = 0 AND ip <> '' AND ip <> ?
+		ON CONFLICT (device_id, ip) DO UPDATE SET last_seen = excluded.last_seen`, time.Now().UTC().Format(time.RFC3339), p.ID, p.IP)
+
 	_, err := s.db.Exec(`
 		INSERT INTO peers (id, uuid, pk, ip, user, hostname, os, version, 
 		                    status, nat_type, last_online, disabled, note, tags, heartbeat_seq,
