@@ -31,6 +31,41 @@ GOLDEN = "neodesk-server/console/contract/testdata/golden"
 ROUTES = "neodesk-server/console/contract/testdata/routes.json"
 OUT = "docs/api-renames-4.0.0.md"
 
+# Answers the comparison can't see: at BASE openapi.json described other
+# members than these routes sent (module status) or left the route out (the
+# bundle's download page), and no golden recorded the members. Each old name
+# is what the route's code sent at BASE; the new name must be in the route's
+# description in the working tree.
+HAND = {
+    ("GET", "/api/generator/module/status"): [
+        "binariesPresent", "buildCapabilities", "buildReadiness", "buildReady", "buildsPossible",
+        "installedCommit", "packageFormats", "providerConfigured", "remoteCommit",
+        "signingKeyGenerated", "signingPublicKey", "signingSeedPath", "signingSeedPresent",
+        "sourceDir", "sourceReady", "syncStartedAt", "syncedAt", "templatesPresent",
+        "termsAccepted", "updateAvailable", "updateError",
+    ],
+    ("GET", "/api/d/{publicId}/page"): ["companyName", "defaultLang", "publicId", "shortText", "showPoweredBy"],
+}
+
+# Members openapi.json described at BASE that the route never sent, so
+# their disappearance is no rename
+NEVER_SENT = {
+    ("GET", "/api/generator/module/status"): {
+        "clientRepo", "installedAt", "installedVersion", "manifestError", "manifestValid",
+        "manifestVersion", "moduleDir", "templateCount", "templatesDir",
+    },
+}
+
+# Request members the route read only under the new name already at BASE:
+# openapi.json or a contract case named them in camelCase, so a request
+# with the old name never worked and isn't refused now
+NEVER_READ = {
+    ("POST", "/api/files/transfer"): {"deviceId", "mimeType"},
+    ("GET", "/api/files/transfers"): {"deviceId"},
+    ("POST", "/api/generator/preview"): {"textMutedColor"},
+    ("POST", "/api/nd/file-transfer"): {"deviceId", "transferId"},
+}
+
 CAMEL = re.compile(r"^[a-z][a-z0-9]*[A-Z]")
 PLACEHOLDER = re.compile(r"\{([^}/]+)\}")
 METHODS = {"get", "put", "post", "patch", "delete", "head", "options"}
@@ -59,6 +94,9 @@ class API:
         # route key (METHOD, shape) -> the template as written, its members
         self.templates = {}
         self.members = {}
+        # route key -> the members a request sends (body, query), apart
+        # from those of the answers
+        self.requests = {}
         self.operations = set()
         self.patterns = []
         for path, item in spec.get("paths", {}).items():
@@ -68,9 +106,11 @@ class API:
                 key = (method.upper(), shape(path))
                 self.templates[key] = path
                 self.operations.add(key)
-                names = set()
+                names, sent = set(), set()
                 self.walk(op, names, set())
+                self.walk({k: op.get(k) for k in ("parameters", "requestBody")}, sent, set())
                 self.members.setdefault(key, set()).update(names)
+                self.requests.setdefault(key, set()).update(sent)
                 rx = "^" + PLACEHOLDER.sub("[^/]+", re.escape(path).replace(r"\{", "{").replace(r"\}", "}")) + "/?$"
                 # the console takes other spellings of a route (/API/Stats/)
                 self.patterns.append((path.count("{"), method.upper(), re.compile(rx, re.IGNORECASE), key))
@@ -79,7 +119,8 @@ class API:
         for r in routes:
             if r.get("app") != "console" or r.get("method") in (None, "ALL"):
                 continue
-            path = re.sub(r":([A-Za-z_]+)", r"{\1}", r["path"])
+            # /api/nd/commands/:id(\d+) as /api/nd/commands/{id}
+            path = re.sub(r":([A-Za-z_]+)(\([^)]*\))?", r"{\1}", r["path"])
             key = (r["method"], shape(path))
             if key in self.operations:
                 continue
@@ -98,10 +139,13 @@ class API:
                 continue
             key = self.route(method, path)
             names = self.members.setdefault(key, set())
-            keys(req.get("body"), names)
-            keys(req.get("query"), names)
+            sent = set()
+            keys(req.get("body"), sent)
+            keys(req.get("query"), sent)
             if "?" in (req.get("path") or ""):
-                names.update(n.removesuffix("[]") for n in parse_qs(req["path"].split("?", 1)[1], keep_blank_values=True))
+                sent.update(n.removesuffix("[]") for n in parse_qs(req["path"].split("?", 1)[1], keep_blank_values=True))
+            names.update(sent)
+            self.requests.setdefault(key, set()).update(sent)
             for a in g.get("answers") or []:
                 keys(((a.get("body") or {}).get("json")), names)
 
@@ -192,16 +236,27 @@ def main():
             if not CAMEL.match(name):
                 continue
             if snake(name) in new:
-                rows.add((name, snake(name), route))
-            else:
+                request = snake(name) in after.requests.get(key, set()) or name in before.requests.get(key, set())
+                request = request and name not in NEVER_READ.get((key[0], after.templates[key]), set())
+                answer = snake(name) in new - after.requests.get(key, set()) or name in old - before.requests.get(key, set())
+                if request or answer:
+                    rows.add((name, snake(name), route, " and ".join(w for w, on in (("request", request), ("answer", answer)) if on)))
+            elif name not in NEVER_SENT.get((key[0], before.templates[key]), set()):
                 lost.add((name, route))
+    for (method, path), names in HAND.items():
+        key = (method, shape(path))
+        for name in names:
+            if snake(name) not in after.members.get(key, set()):
+                sys.exit(f"HAND: {method} {path} does not describe {snake(name)}")
+            if not any(r[0] == name and r[2] == f"{method} {after.templates[key]}" for r in rows):
+                rows.add((name, snake(name), f"{method} {after.templates[key]}", "answer"))
     for key, template in before.templates.items():
         now = after.templates.get(key)
         if now is None or now == template:
             continue
         for a, b in zip(PLACEHOLDER.findall(template), PLACEHOLDER.findall(now)):
             if a != b and CAMEL.match(a) and b == snake(a):
-                rows.add(("{" + a + "}", "{" + b + "}", f"{key[0]} {now}"))
+                rows.add(("{" + a + "}", "{" + b + "}", f"{key[0]} {now}", "path"))
     removed = sorted(f"{key[0]} {before.templates[key]}" for key in before.operations - after.operations)
 
     lines = [
@@ -212,16 +267,19 @@ def main():
         "takes or answers it. Members the RustDesk client protocol and SCIM fix",
         "keep their names.",
         "",
+        "Sent in says where the member goes: a request that sends a member under",
+        "its old name gets 400 with the new name, an answer only has the new one.",
+        "",
         "Generated by `scripts/api-renames.py` from openapi.json and the contract",
         "goldens; run it again after a change instead of editing this file.",
         "",
-        "| Old name | New name | Route |",
-        "|---|---|---|",
+        "| Old name | New name | Route | Sent in |",
+        "|---|---|---|---|",
     ]
-    for old, new, route in sorted(rows, key=lambda r: (r[2].split(" ", 1)[1], r[2], r[0])):
-        lines.append(f"| `{old}` | `{new}` | `{route}` |")
+    for old, new, route, where in sorted(rows, key=lambda r: (r[2].split(" ", 1)[1], r[2], r[0])):
+        lines.append(f"| `{old}` | `{new}` | `{route}` | {where} |")
     if removed:
-        lines += ["", "## Removed routes", "", "These routes had no caller and are gone:", ""]
+        lines += ["", "## Removed routes", "", "These routes are gone:", ""]
         lines += [f"- `{r}`" for r in removed]
     text = "\n".join(lines) + "\n"
 

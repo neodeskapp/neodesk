@@ -4311,7 +4311,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 166,
+       "id": 165,
        "ip_address": "<client-ip>",
        "user_id": 5,
        "username": "e2e_admin"
@@ -4321,7 +4321,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 165,
+       "id": 164,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
@@ -4331,7 +4331,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 164,
+       "id": 163,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4341,7 +4341,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 163,
+       "id": 162,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4351,7 +4351,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 162,
+       "id": 161,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4361,7 +4361,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 161,
+       "id": 160,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4371,7 +4371,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 160,
+       "id": 159,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4381,7 +4381,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 159,
+       "id": 158,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4391,7 +4391,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 158,
+       "id": 157,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4401,7 +4401,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 157,
+       "id": 156,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4411,7 +4411,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 156,
+       "id": 155,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4421,23 +4421,13 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 155,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "clipboard.set",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
        "id": 154,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
       },
       {
-       "action": "backup_downloaded",
+       "action": "clipboard.set",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5302,6 +5292,16 @@
        "details": "<volatile>",
        "display_name": "",
        "id": 67,
+       "ip_address": "127.0.0.1",
+       "user_id": 1,
+       "username": "admin"
+      },
+      {
+       "action": "devices_moved",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 66,
        "ip_address": "127.0.0.1",
        "user_id": 1,
        "username": "admin"

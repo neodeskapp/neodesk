@@ -257,11 +257,35 @@ func (s *Session) Do(r Request) Answer {
 				continue
 			}
 		}
-		answer := NewAnswer(res.StatusCode, res.Header, raw, undecoded, c.norm())
+		page := raw
+		if method == http.MethodHead && !undecoded && mediaTypeOf(res.Header.Get("Content-Type")) == "text/html" {
+			page = s.headPage(r, target)
+		}
+		answer := newAnswer(res.StatusCode, res.Header, raw, undecoded, c.norm(), page)
 		answer.Redirects = redirects
-		answer.raw = &rawAnswer{status: res.StatusCode, header: res.Header.Clone(), body: raw, undecoded: undecoded}
+		answer.raw = &rawAnswer{status: res.StatusCode, header: res.Header.Clone(), body: raw, undecoded: undecoded, page: page}
 		return answer
 	}
+}
+
+// headPage is the page a GET of target sends, for a HEAD answer: a HEAD
+// answer has no body, so the inline scripts its policy allows by their
+// hashes are those of the page the GET gets. The GET's cookies are not
+// kept. Without an HTML page the policy's hashes stay as sent.
+func (s *Session) headPage(r Request, target string) []byte {
+	c := s.client
+	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base.String()+target, nil)
+	if err != nil {
+		return nil
+	}
+	s.setHeaders(req, r, nil)
+	res, raw, undecoded, err := c.send(req)
+	if err != nil || undecoded || mediaTypeOf(res.Header.Get("Content-Type")) != "text/html" {
+		return nil
+	}
+	return raw
 }
 
 // remask normalizes an answer again from what the console sent, so the
@@ -270,7 +294,7 @@ func (c *Client) remask(a Answer) Answer {
 	if a.raw == nil {
 		return a
 	}
-	again := NewAnswer(a.raw.status, a.raw.header, a.raw.body, a.raw.undecoded, c.norm())
+	again := newAnswer(a.raw.status, a.raw.header, a.raw.body, a.raw.undecoded, c.norm(), a.raw.page)
 	for _, location := range a.Redirects {
 		again.Redirects = append(again.Redirects, c.secrets.mask(location))
 	}

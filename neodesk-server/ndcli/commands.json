@@ -14519,14 +14519,6 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/appearance",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "GET /api/nd/branding",
-   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
    "route": "GET /api/nd/chat/history",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },

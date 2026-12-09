@@ -3,9 +3,15 @@ package contract
 import (
 	"crypto/sha256"
 	"encoding/base64"
+	"io"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // shellPage is the web app's page as a build writes it: the policy in a
@@ -117,5 +123,40 @@ func TestStablePageKeepsOtherScripts(t *testing.T) {
 	page := `<html><head><script>window.x = 1</script></head><body><script src="/a.js"></script></body></html>`
 	if got := stablePage(page, nil); got != page {
 		t.Errorf("stable page = %s, want it unchanged", got)
+	}
+}
+
+// A HEAD answer has no page, so its policy's hashes are checked against
+// the page a GET of the same path gets: the hash of that page's script is
+// a word, a hash of no script on it stays as sent.
+func TestHeadPolicyHashOfThePagesScriptIsAWord(t *testing.T) {
+	page, hash := shellPage("U1O-cXFv", "1794272287207", "")
+	other := strings.Repeat("A", 43) + "="
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Security-Policy", "script-src 'self' 'sha256-"+hash+"' 'sha256-"+other+"'")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = io.WriteString(w, page)
+	}))
+	t.Cleanup(srv.Close)
+	passwordFile := filepath.Join(t.TempDir(), "e2e_password")
+	if err := os.WriteFile(passwordFile, []byte("the-password\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	base, _ := url.Parse(srv.URL)
+	client, err := NewClient(&Settings{BaseURL: base, PasswordFile: passwordFile, Timeout: 2 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := client.NewSession("signed-out").Do(Request{Method: http.MethodHead, Path: "/_ui/immutable/contract-missing"})
+	if a.Body.Kind != BodyEmpty {
+		t.Fatalf("HEAD answer has a body: %+v", a.Body)
+	}
+	want := "script-src 'self' 'sha256-<inline-script>' 'sha256-" + other + "'"
+	if got := a.Headers["content-security-policy"][0]; got != want {
+		t.Errorf("policy\n got %s\nwant %s", got, want)
+	}
+	if got := client.remask(a).Headers["content-security-policy"][0]; got != want {
+		t.Errorf("policy after remask\n got %s\nwant %s", got, want)
 	}
 }

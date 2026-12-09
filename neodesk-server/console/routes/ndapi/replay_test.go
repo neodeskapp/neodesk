@@ -221,6 +221,14 @@ func (p *replayer) run() {
 		if step.Name == firstSessionHistory {
 			p.sameSecond()
 		}
+		// GET /api/nd/branding and /api/nd/appearance are gone since 4.0.0:
+		// nothing called them
+		if step.Method == http.MethodGet && (step.Path == "/api/nd/branding" || step.Path == "/api/nd/appearance") {
+			if status, _, _ := p.send(step); status != http.StatusNotFound {
+				report("step %d %q: %d, want 404 for a route that is gone", i, step.Name, status)
+			}
+			continue
+		}
 		want := outcomeOf(step)
 		entry, isFixed := fixed[step.Name]
 		if isFixed {

@@ -52,8 +52,6 @@
   {"id":"POST /api/nd/smtp/test","method":"POST","path":"/api/nd/smtp/test","app":"console","group":"automation","csrf":"gate","file":"routes/automation.routes.js","unreachable":true},
   {"id":"GET /api/users/:id/avatar","method":"GET","path":"/api/users/:id/avatar","app":"console","group":"avatars","csrf":"gate","file":"routes/avatars.routes.js"},
   {"id":"GET /api/users/avatars","method":"GET","path":"/api/users/avatars","app":"console","group":"avatars","csrf":"gate","file":"routes/avatars.routes.js"},
-  {"id":"GET /api/nd/appearance","method":"GET","path":"/api/nd/appearance","app":"console","group":"nd-api","csrf":"none","file":"routes/bd-api.routes.js"},
-  {"id":"GET /api/nd/branding","method":"GET","path":"/api/nd/branding","app":"console","group":"nd-api","csrf":"none","file":"routes/bd-api.routes.js"},
   {"id":"GET /api/nd/chat/history","method":"GET","path":"/api/nd/chat/history","app":"console","group":"nd-api","csrf":"none","file":"routes/bd-api.routes.js"},
   {"id":"POST /api/nd/chat/send","method":"POST","path":"/api/nd/chat/send","app":"console","group":"nd-api","csrf":"none","file":"routes/bd-api.routes.js"},
   {"id":"POST /api/nd/connect","method":"POST","path":"/api/nd/connect","app":"console","group":"nd-api","csrf":"none","file":"routes/bd-api.routes.js"},

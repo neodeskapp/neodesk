@@ -59,10 +59,8 @@ func init() {
 	long := strings.Repeat("x", 4097)
 
 	contract.Group("nd-api",
-		// Public: who the panel is and how it looks
+		// Public: who the panel is
 		contract.Case{Name: "server-info", Path: "/api/nd/server-info"},
-		contract.Case{Name: "branding", Path: "/api/nd/branding"},
-		contract.Case{Name: "appearance", Path: "/api/nd/appearance"},
 		dev(contract.Case{Name: "server-info-as-a-device", Path: "/api/nd/server-info", Headers: device}),
 
 		// Registration: who may register, and how a known device is refreshed
