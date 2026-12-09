@@ -20,6 +20,12 @@
   settings; organization owners outside those no longer define their
   organization's fields. Filling in values stays with Edit device fields.
 
+### Fixed
+- An organization's "Ask always" connection mode, or a device's access
+  rule with unattended access off, now also stops NeoDesk Desktop from
+  taking its permanent password (from Desktop 1.6.0). The server tells
+  the device its decision in the sealed heartbeat answer (#1017).
+
 ---
 
 ## [4.0.0-rc.3] — 2026-12-05

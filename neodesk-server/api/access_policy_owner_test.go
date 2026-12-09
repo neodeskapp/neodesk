@@ -230,3 +230,75 @@ func TestGetAccessPolicyNamesTheOrganization(t *testing.T) {
 		t.Errorf("without an organization: %v", got)
 	}
 }
+
+// TestUnattendedAccessOnlyInTheSealedHeartbeat: the sealed heartbeat
+// answer tells the device whether anyone gets in without the person at
+// the computer (#1017), from the organization's connection mode first and
+// then the device's access policy row; the plain answer never says it.
+func TestUnattendedAccessOnlyInTheSealedHeartbeat(t *testing.T) {
+	srv, deviceID, deviceUUID, priv, responsePub, responsePriv := newConnectionModeFixture(t)
+	raw, _ := json.Marshal(map[string]any{"id": deviceID, "uuid": deviceUUID})
+	req := httptest.NewRequest(http.MethodPost, "/api/heartbeat", bytes.NewReader(raw))
+	req.RemoteAddr = "198.51.100.10:1234"
+	rec := httptest.NewRecorder()
+	srv.handleClientHeartbeat(rec, req)
+	if bytes.Contains(rec.Body.Bytes(), []byte("unattended_access")) {
+		t.Fatalf("the plain answer carries unattended_access: %s", rec.Body.String())
+	}
+
+	seq := uint64(0)
+	sealed := func() any {
+		seq++
+		answer := openSealedHeartbeat(t, srv, postHeartbeat(t, srv, deviceID, deviceUUID,
+			sealClientHeartbeat(t, srv, deviceID, priv, seq, desktopIdentity(deviceID, deviceUUID, "normal"), responsePub)), responsePriv)
+		return answer["unattended_access"]
+	}
+	check := func(what, want string) {
+		t.Helper()
+		if got := sealed(); got != want {
+			t.Errorf("%s: unattended_access %v, want %q", what, got, want)
+		}
+	}
+	setRow := func(on bool) {
+		t.Helper()
+		p := adminPolicy(deviceID)
+		p.UnattendedEnabled = on
+		if err := srv.db.SaveAccessPolicy(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setMode := func(value string) {
+		t.Helper()
+		if err := srv.db.SetOrgSetting("org-ua", "policy_connection", value); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	check("no organization, no access policy", "none")
+	setRow(true)
+	check("access policy on", "on")
+	setRow(false)
+	check("access policy off", "off")
+
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-ua", Name: "Org UA", Slug: "org-ua"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-ua", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	setMode(`{"mode":"unattended"}`)
+	check("unattended mode over the row off", "on")
+	setRow(true)
+	setMode(`{"mode":"ask_always"}`)
+	check("ask_always over the row on", "off")
+	setMode(`{"mode":"attended"}`)
+	check("attended with the row on", "on")
+	if err := srv.db.DeleteAccessPolicy(deviceID); err != nil {
+		t.Fatal(err)
+	}
+	check("attended without a row", "off")
+	setMode(`{"mode":7}`)
+	check("a mode of another shape", "off")
+	setMode(`not json`)
+	check("a policy that is no JSON", "off")
+}

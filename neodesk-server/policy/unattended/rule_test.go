@@ -124,3 +124,33 @@ func TestOrgInputs(t *testing.T) {
 		}
 	}
 }
+
+// TestDeviceAccess: the mode first, then the row; no mode and no row says
+// nothing, and a policy that can't be read is off.
+func TestDeviceAccess(t *testing.T) {
+	on, off := true, false
+	for _, c := range []struct {
+		mode  string
+		known bool
+		row   *bool
+		want  string
+	}{
+		{"", true, nil, AccessNone},
+		{"", true, &on, AccessOn},
+		{"", true, &off, AccessOff},
+		{" attended ", true, nil, AccessOff},
+		{"attended", true, &on, AccessOn},
+		{"attended", true, &off, AccessOff},
+		{"something new", true, nil, AccessOff},
+		{"ask_always", true, &on, AccessOff},
+		{"ask_always", true, nil, AccessOff},
+		{"unattended", true, &off, AccessOn},
+		{"unattended", true, nil, AccessOn},
+		{"unattended", false, &on, AccessOff},
+		{"", false, nil, AccessOff},
+	} {
+		if got := DeviceAccess(c.mode, c.known, c.row); got != c.want {
+			t.Errorf("mode %q (known %v), row %v: %s, want %s", c.mode, c.known, c.row, got, c.want)
+		}
+	}
+}

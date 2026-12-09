@@ -323,6 +323,9 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	if policy, ok := s.accessPolicyWire(deviceID); ok {
 		payload["access_policy"] = policy
 	}
+	// Whether anyone gets in without the person at the computer, which
+	// NeoDesk Desktop applies to its permanent password (#1017)
+	payload["unattended_access"] = s.unattendedAccessWire(deviceID)
 	// The password the console set, while it waits for the device, sealed
 	// once more to the device's key
 	// The oldest key exchange version the server accepts: the app refuses
@@ -387,4 +390,37 @@ func (s *Server) accessPolicyWire(deviceID string) (map[string]any, bool) {
 		"schedule_timezone":  a.ScheduleTimezone,
 		"allowed_operators":  a.AllowedOperators,
 	}, true
+}
+
+// unattendedAccessWire is the device's unattended access as the sealed
+// heartbeat carries it: "on", "off" or "none" (unattended.DeviceAccess,
+// the organization's connection mode first, then the device's access
+// policy row). What can't be read is off, as the caller check refuses
+// then: a device that can't be told its policy keeps nobody's password
+// open until the next heartbeat reads it.
+func (s *Server) unattendedAccessWire(deviceID string) string {
+	orgID, err := s.db.GetDeviceOrgID(deviceID)
+	if err != nil && !db.IsNoRows(err) {
+		log.Printf("[api] organization of %s for its heartbeat: %v", deviceID, err)
+		return unattended.AccessOff
+	}
+	policies, err := s.orgPoliciesOf(orgID)
+	if err != nil {
+		log.Printf("[api] organization policy of %s for its heartbeat: %v", deviceID, err)
+		return unattended.AccessOff
+	}
+	mode, _, err := unattended.OrgInputs(policies)
+	if err != nil {
+		return unattended.AccessOff
+	}
+	var row *bool
+	policy, err := s.db.GetAccessPolicy(deviceID)
+	switch {
+	case err != nil && !db.IsNoRows(err):
+		log.Printf("[api] access policy of %s for its heartbeat: %v", deviceID, err)
+		return unattended.AccessOff
+	case err == nil && policy != nil:
+		row = &policy.UnattendedEnabled
+	}
+	return unattended.DeviceAccess(mode, true, row)
 }

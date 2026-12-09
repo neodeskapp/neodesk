@@ -243,3 +243,40 @@ func OrgInputs(policies map[string]any) (mode string, operators []string, err er
 	}
 	return mode, operators, nil
 }
+
+// The device's unattended access as a whole, as the sealed heartbeat
+// answer tells NeoDesk Desktop (unattended_access) and the Wazuh
+// configuration check reads it: whether anyone gets in without the
+// person at the computer, a permanent password included.
+const (
+	AccessOn   = "on"
+	AccessOff  = "off"
+	AccessNone = "none"
+)
+
+// DeviceAccess is the device's unattended access for the organization's
+// connection mode (modeKnown false when its policy can't be read) and the
+// device's access policy row (nil for none): the mode first (ask_always:
+// off, unattended: on), then the row. No mode and no row is none: the
+// server says nothing and the device keeps its own settings. An attended
+// mode (or one this server doesn't know) without a row, or a policy that
+// can't be read, is off, as Evaluate refuses then.
+func DeviceAccess(mode string, modeKnown bool, row *bool) string {
+	if !modeKnown {
+		return AccessOff
+	}
+	switch strings.TrimSpace(mode) {
+	case ModeAskAlways:
+		return AccessOff
+	case ModeUnattended:
+		return AccessOn
+	case "":
+		if row == nil {
+			return AccessNone
+		}
+	}
+	if row != nil && *row {
+		return AccessOn
+	}
+	return AccessOff
+}

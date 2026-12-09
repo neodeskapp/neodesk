@@ -527,21 +527,13 @@ func productOf(sku string) string {
 // policy that can't be read is off, as the server refuses then.
 func unattendedOf(mode string, modeKnown bool, row *bool) *bool {
 	off, on := false, true
-	if !modeKnown {
-		return &off
-	}
-	switch strings.TrimSpace(mode) {
-	case unattended.ModeAskAlways:
-		return &off
-	case unattended.ModeUnattended:
+	switch unattended.DeviceAccess(mode, modeKnown, row) {
+	case unattended.AccessOn:
 		return &on
-	case "":
-		return row
-	}
-	if row == nil {
+	case unattended.AccessOff:
 		return &off
 	}
-	return row
+	return nil
 }
 
 // orgMode is an organization's connection mode as the unattended rule
