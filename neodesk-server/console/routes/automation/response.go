@@ -8,12 +8,20 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	wazuhroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/wazuh"
 )
 
 // The fence of automatic isolation and the log of automatic responses
 // (api/response_auto.go): GET /api/automation/response shows both, PUT
 // /api/automation/response/fence switches automatic isolation on or off
 // and sets its caps. The log is the server's table device_response_auto.
+//
+// Both are the whole server's: the fence and its caps hold for every
+// device, the log names every device's automatic actions, the address
+// bans of the server's own Wazuh rule and the proposals to revoke API
+// tokens. Only an account of the whole server reads or changes them
+// (routes/wazuh Reach.ServerWide); an organization's admin, also one
+// with server.config, gets 403.
 
 // The caps' bounds as the API server applies them.
 const (
@@ -88,6 +96,9 @@ type responseAnswer struct {
 
 // responseLog answers GET /api/automation/response?source=&outcome=&limit=.
 func (h *handlers) responseLog(w http.ResponseWriter, r *http.Request) {
+	if !h.serverWide(w, r) {
+		return
+	}
 	q := r.URL.Query()
 	limit := 100
 	if v := q.Get("limit"); v != "" {
@@ -156,6 +167,9 @@ func utcTime(s string) string {
 // server.config. Switching it on needs confirm, and the caps the caller
 // saw (the stored ones) are the ones that hold.
 func (h *handlers) setFence(w http.ResponseWriter, r *http.Request) {
+	if !h.serverWide(w, r) {
+		return
+	}
 	var body struct {
 		AutoIsolate               *bool `json:"auto_isolate"`
 		PerHourCount              *int  `json:"per_hour_count"`
@@ -285,4 +299,19 @@ func (h *handlers) fenceViewOf(r *http.Request, f alerts.ResponseFence) fenceVie
 		v.BanFileMode = w.BanTransport(r.Context())
 	}
 	return v
+}
+
+// serverWide answers 403 for an account that doesn't act on the whole
+// server; false when it answered.
+func (h *handlers) serverWide(w http.ResponseWriter, r *http.Request) bool {
+	x, err := wazuhroutes.ReachOf(h.d, r)
+	if err != nil {
+		h.serverError(w, r, "Automatic responses reach", err)
+		return false
+	}
+	if !x.ServerWide() {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil), "server_wide_only")
+		return false
+	}
+	return true
 }
