@@ -307,12 +307,12 @@ var fields = []Field{
 	{Path: "neodesk.security.waiting_s", Type: Number,
 		Description: "How long a join request has waited, in seconds."},
 
-	{Path: "neodesk.change.setting", Type: String, Values: []string{"permanent_password", "approve_mode", "verification_method", "rendezvous_server", "relay_server", "api_server", "audit_file", "audit_file_names", "response_state"},
+	{Path: "neodesk.change.setting", Type: String, Values: []string{"permanent_password", "approve_mode", "verification_method", "rendezvous_server", "relay_server", "api_server", "audit_file", "audit_file_names", "response_state", "server_decision"},
 		Description: "Device audit file: the setting of the device that changed."},
 	{Path: "neodesk.change.action", Type: String, Values: []string{"set", "changed", "removed"},
 		Description: "Device audit file: whether the setting was set, changed or removed."},
 	{Path: "neodesk.change.old", Type: String,
-		Description: "Device audit file: the value before, as a host for a server, the mode's name, on or off for a switch, the parts released for the response state; never the permanent password."},
+		Description: "Device audit file: the value before, as a host for a server, the mode's name, on or off for a switch or the server's unattended access decision, the parts released for the response state; never the permanent password."},
 	{Path: "neodesk.change.new", Type: String,
 		Description: "Device audit file: the value after, written like neodesk.change.old."},
 }
