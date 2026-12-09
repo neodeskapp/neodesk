@@ -88,11 +88,11 @@ func TestAnOrganizationsAgentJoinsItsGroupAfterItsFirstConnection(t *testing.T) 
 			DateAdd: fl.now.Add(-AgentSyncEvery).UTC().Format(time.RFC3339)})
 		fl.next()
 		fl.sync(c)
-		if len(f.reg.groups) != 1 || f.reg.groups[0] != agent+":neodesk-acme" || len(f.reg.ungrouped) != 0 {
+		if len(f.reg.groups) != 1 || f.reg.groups[0] != agent+":neodesk-acme" || !slices.Equal(f.reg.ungrouped, []string{agent + ":default"}) {
 			t.Fatalf("moved %v, taken out %v", f.reg.groups, f.reg.ungrouped)
 		}
 		// In its group only: out of default, where another one-group login
-		// could take it (W102)
+		// could take it (W102, W104)
 		if got := f.groupsOf(agent); len(got) != 1 || got[0] != "neodesk-acme" {
 			t.Errorf("the agent's groups after the move: %v", got)
 		}
@@ -199,6 +199,61 @@ func TestAWaitingRegistrationIsGivenUp(t *testing.T) {
 		}
 		if len(f.reg.groups) != 0 {
 			t.Errorf("moved %v", f.reg.groups)
+		}
+	})
+}
+
+// An agent that passed its check but couldn't be taken out of default
+// stays waiting: it is not stored or listed as the organization's agent,
+// the device still waits, and the next sync does both steps again and
+// ends with the agent in its group only (W104).
+func TestAnAgentWaitsUntilItLeavesTheDefaultGroup(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, _ := groupWorld(t, db)
+		ctx := t.Context()
+		view, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001", Account: "admin"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		agent := view.AgentID
+		fl.s.RunAnswered(ctx, "100000001", view.RunID, "success", success(agent, testKeys[1]))
+		f.set(Agent{ID: agent, Name: "PC-01-100000001", Status: "active", Version: "Wazuh v4.14.11", Groups: []string{"default"},
+			DateAdd: fl.now.UTC().Format(time.RFC3339)})
+		stored := func() int {
+			var n int
+			_ = fl.db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`, c.ID, agent).Scan(&n)
+			return n
+		}
+		pending := func() bool {
+			states, _ := fl.s.DeviceAgentStates(ctx, "100000001")
+			for _, s := range states {
+				if s.ConnectionID == c.ID && s.Code == CodeGroupPending {
+					return true
+				}
+			}
+			return false
+		}
+		f.reg.failUngroup = 1
+		fl.next()
+		res := fl.sync(c)
+		if w, _ := fl.waiting(c, agent); !w || stored() != 0 || !pending() {
+			t.Errorf("a refused removal from default: waiting %v, stored %d, device waits %v; notes %q", w, stored(), pending(), res.Notes)
+		}
+		if got := f.groupsOf(agent); !slices.Equal(got, []string{"default", "neodesk-acme"}) {
+			t.Errorf("the agent's groups after the refusal: %v", got)
+		}
+		fl.next()
+		fl.sync(c)
+		if got := f.groupsOf(agent); !slices.Equal(got, []string{"neodesk-acme"}) {
+			t.Errorf("the agent's groups after the next sync: %v", got)
+		}
+		if w, _ := fl.waiting(c, agent); w || pending() {
+			t.Errorf("still waiting after the agent left default: %v", w)
+		}
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, agent); a.AgentID != agent || a.DeviceID != "100000001" {
+			t.Errorf("Acme's connection doesn't list its agent: %+v", a)
 		}
 	})
 }

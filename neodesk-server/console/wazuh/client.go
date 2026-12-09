@@ -53,9 +53,6 @@ type Client interface {
 	AgentKey(ctx context.Context, id, name string) (*Registration, error)
 	// AssignAgentGroup puts an agent into a group.
 	AssignAgentGroup(ctx context.Context, id, group string) error
-	// SetAgentGroup puts an agent into this group only
-	// (force_single_group): it leaves every other group, default too.
-	SetAgentGroup(ctx context.Context, id, group string) error
 	// RemoveAgentGroup takes an agent out of a group again.
 	RemoveAgentGroup(ctx context.Context, id, group string) error
 	// AgentGroupExists reports whether Wazuh has an agent group of this

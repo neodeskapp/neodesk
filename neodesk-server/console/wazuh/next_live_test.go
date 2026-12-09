@@ -159,7 +159,7 @@ var nextCalls = []nextCall{
 // nextWrites are the calls of Client that change Wazuh, and the ones that
 // make no request: the check leaves them out.
 var nextWrites = []string{
-	"RegisterAgent", "AssignAgentGroup", "SetAgentGroup", "RemoveAgentGroup", "CreateAgentGroup", "UpgradeAgents", "RemoveAgent", "IngestEvents", "RunActiveResponse",
+	"RegisterAgent", "AssignAgentGroup", "RemoveAgentGroup", "CreateAgentGroup", "UpgradeAgents", "RemoveAgent", "IngestEvents", "RunActiveResponse",
 	"SetUp", "Teardown", "PutFile", "DeleteFile", "Reload", "Logtest", "CloseLogtest",
 	"Supported", "Untested", "Capabilities", "Roles", "PatternAvailable", "ManagerAgent", "DeviceStateAvailable", "CanReload",
 }

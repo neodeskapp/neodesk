@@ -80,9 +80,10 @@ func (lv *liveRollout) organization(t *testing.T) {
 	if st := org.state(groupDevice); st.Code != core.CodeGroupPending && !slices.Contains(groups(), "neodesk-initech") {
 		t.Errorf("the device before the move: %+v", st)
 	}
-	// The agent connects with its key (the container took it); the syncs
-	// move it once Wazuh has it in default, into Initech's group only
-	// (W102), and the next one lists it
+	// The agent connects with its key (the container took it); once Wazuh
+	// has it in default, the syncs put it into Initech's group and take it
+	// out of default with the narrowed login (W104), and the next one
+	// lists it
 	moved := false
 	for deadline := time.Now().Add(3 * time.Minute); time.Now().Before(deadline); time.Sleep(5 * time.Second) {
 		org.sync()
@@ -92,6 +93,9 @@ func (lv *liveRollout) organization(t *testing.T) {
 		}
 	}
 	t.Logf("Wazuh %s: the new agent's groups after the syncs: %v", lv.version, groups())
+	if moved {
+		t.Logf("Wazuh %s: the narrowed login put the agent into neodesk-initech and took it out of default (DELETE /agents/%s/group/default answered)", lv.version, agent)
+	}
 	if !moved {
 		// What the narrowed login hears from Wazuh, step by step, so the
 		// job says which permission the move lacks
@@ -110,7 +114,6 @@ func (lv *liveRollout) organization(t *testing.T) {
 			}
 			return fmt.Sprint(err)
 		}
-		t.Logf("Wazuh %s: the narrowed login's forced move into neodesk-initech: %s", lv.version, answer(cl.SetAgentGroup(t.Context(), agent, "neodesk-initech")))
 		t.Logf("Wazuh %s: the narrowed login's plain assign to neodesk-initech: %s", lv.version, answer(cl.AssignAgentGroup(t.Context(), agent, "neodesk-initech")))
 		t.Logf("Wazuh %s: the narrowed login takes the agent out of default: %s", lv.version, answer(cl.RemoveAgentGroup(t.Context(), agent, "default")))
 		t.Logf("Wazuh %s: the agent's groups after these: %v", lv.version, groups())

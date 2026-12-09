@@ -217,6 +217,12 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 				continue
 			}
 			ok, denied := grants.Check(p)
+			// A role NeoDesk's setup made gets what a newer NeoDesk needs
+			// from the setup run again
+			again := ""
+			if c.Owned.API != nil {
+				again = " Run the connection's setup again: it adds the permission."
+			}
 			switch {
 			case ok:
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateOK, Message: strings.TrimRight(p.Purpose, ".") + "."})
@@ -225,11 +231,11 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 				res.MissingPermissions = append(res.MissingPermissions, p)
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
 					Message: "The role of " + c.APIUser + " denies " + p.Action + " on " + strings.Join(denied, ", ") +
-						": NeoDesk needs it on " + p.Resource + " to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "."})
+						": NeoDesk needs it on " + p.Resource + " to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "." + again})
 			default:
 				res.MissingPermissions = append(res.MissingPermissions, p)
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
-					Message: "The role of " + c.APIUser + " lacks " + p.Action + " on " + p.Resource + ": NeoDesk needs it to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "."})
+					Message: "The role of " + c.APIUser + " lacks " + p.Action + " on " + p.Resource + ": NeoDesk needs it to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "." + again})
 			}
 		}
 		// A role wider than the one NeoDesk needs: the one of an older

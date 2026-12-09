@@ -218,6 +218,8 @@ type fakeRegistry struct {
 	failRemove bool
 	// failIDReads fails that many reads of single agents
 	failIDReads int
+	// failUngroup refuses that many removals from a group (403, 4000)
+	failUngroup int
 	// known are the agent groups Wazuh has, made those NeoDesk made
 	known []string
 	made  []string
@@ -282,32 +284,13 @@ func (f *fakeAgents) AssignAgentGroup(ctx context.Context, id, group string) err
 	return nil
 }
 
-// SetAgentGroup is the move with force_single_group: the agent's groups
-// become exactly this one, under the same refusal before its first
-// connection.
-func (f *fakeAgents) SetAgentGroup(ctx context.Context, id, group string) error {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.reg.failGroups > 0 {
-		f.reg.failGroups--
-		return &RequestError{Target: TargetAPI, Kind: KindFailed, Status: 403, Message: "permission denied"}
-	}
-	for i, a := range f.agents {
-		if a.ID != id {
-			continue
-		}
-		if f.reg.beforeConnect && (a.Status == "never_connected" || a.Status == "") {
-			return &RequestError{Target: TargetAPI, Kind: KindDenied, Status: 403, Code: 4000, Message: "Permission denied: Resource type: agent:id"}
-		}
-		f.agents[i].Groups = []string{group}
-	}
-	f.reg.groups = append(f.reg.groups, id+":"+group)
-	return nil
-}
-
 func (f *fakeAgents) RemoveAgentGroup(ctx context.Context, id, group string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.reg.failUngroup > 0 {
+		f.reg.failUngroup--
+		return &RequestError{Target: TargetAPI, Kind: KindDenied, Status: 403, Code: 4000, Message: "Permission denied"}
+	}
 	f.reg.ungrouped = append(f.reg.ungrouped, id+":"+group)
 	for i, a := range f.agents {
 		if a.ID == id {

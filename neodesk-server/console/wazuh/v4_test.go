@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -418,6 +419,13 @@ func TestGrantsOfANarrowedRole(t *testing.T) {
 	}
 	roles := v4RolesFor("x", V(4, 14, 11), "neodesk-acme")
 	noted := map[string]bool{}
+	// Taking its agent out of default needs the default group's
+	// assignments (W104); the server's role has it on every group
+	if !slices.ContainsFunc(roles.API.Permissions, func(p Permission) bool {
+		return p.Action == "group:modify_assignments" && p.Resource == "group:id:default"
+	}) {
+		t.Error("the narrowed role can't take its agent out of the default group")
+	}
 	for _, perm := range roles.API.Permissions {
 		if perm.Resource == "agent:id:*" || perm.Resource == "group:id:*" {
 			t.Errorf("the narrowed role names %s", perm)

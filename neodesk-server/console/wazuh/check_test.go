@@ -142,6 +142,23 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 	if st.State != StateFailed || !strings.Contains(st.Message, "can't read wazuh-states-vulnerabilities-*") {
 		t.Errorf("vulnerabilities: %+v", st)
 	}
+	// A connection whose role NeoDesk's setup made is told to run it again,
+	// which adds what a newer NeoDesk needs
+	if err := claimSetup(t.Context(), s.o.DB, c.ID, "t1", time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	set, _ := s.Connection(t.Context(), c.ID)
+	set.Owned = Owned{API: &OwnedAPI{User: &OwnedObject{Name: "neodesk-1a2b3c4d5e6f7a8b", ID: 9}}}
+	if err := saveSetup(t.Context(), s.o.DB, set, "t1", 1); err != nil {
+		t.Fatal(err)
+	}
+	releaseSetup(t.Context(), s.o.DB, c.ID, "t1")
+	if res, err = s.Test(t.Context(), c.ID); err != nil {
+		t.Fatal(err)
+	}
+	if st := stagesOf(res)["api.permission agent:upgrade on agent:id:*"]; !strings.HasSuffix(st.Message, "upgrade agents and read the results. Run the connection's setup again: it adds the permission.") {
+		t.Errorf("agent:upgrade of a connection NeoDesk set up: %+v", st)
+	}
 	failed := 0
 	for _, st := range res.Stages {
 		if st.State == StateFailed {

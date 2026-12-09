@@ -3,6 +3,7 @@ package wazuh
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
@@ -15,11 +16,15 @@ import (
 // default, so it can't move the agent at registration: Wazuh answers 403,
 // error 4000, "Resource type: agent:id". On a one-group connection the
 // install registers and notes the registration as waiting for its group
-// (W100); each agents sync then asks Wazuh to move every waiting
+// (W100); each agents sync then asks Wazuh to put every waiting
 // registration into the organization's group, and refusals before the
-// agent's first connection mean "not yet". After a move NeoDesk reads the
+// agent's first connection mean "not yet". After that NeoDesk reads the
 // agent and checks it is the registration it noted; one that isn't is
-// taken out of the group again at once.
+// taken out of the group again at once. One that is, is then taken out
+// of default (W104: the role holds group:modify_assignments on
+// group:id:default for it), so it is in its organization's group only and
+// no other one-group login can take it. Wazuh's force_single_group isn't
+// used: it answers 1752 to the narrowed role (4.14.11 and 4.10.5).
 //
 // The narrowed role can't read the agent before the move (no agent:read
 // on default, so an organization's login never lists other
@@ -80,9 +85,9 @@ func (s *Service) groupWaiting(ctx context.Context, connID, deviceID, agentID st
 }
 
 // moveWaitingRegistrations asks Wazuh to put each waiting registration of
-// a one-group connection into the organization's group (W100). It is the
-// only code that uses the role's permission on the default group's
-// agents (TestOnlyTheWaitingRegistrationsLeaveTheDefaultGroup). A refusal
+// a one-group connection into the organization's group only (W100, W104).
+// It is the only code that uses the role's permissions on the default
+// group and its agents (TestOnlyTheWaitingRegistrationsLeaveTheDefaultGroup). A refusal
 // is "not yet": the agent hasn't connected. A registration whose install
 // ended without the device taking it, or that waited longer than
 // groupWaitBound, is given up and listed for removal.
@@ -108,21 +113,30 @@ func (s *Service) moveWaitingRegistrations(wazuhCtx, dbCtx context.Context, cl C
 			res.Notes = append(res.Notes, "Agent "+w.agentID+" never connected to Wazuh: NeoDesk stopped waiting to put it into the group "+group+".")
 			continue
 		}
-		// From here until the check holds, the agent is not stored
+		// From here until the agent is in its group only, it is not stored
 		hold[w.agentID] = true
-		if err := cl.SetAgentGroup(wazuhCtx, w.agentID, group); err != nil {
+		if err := cl.AssignAgentGroup(wazuhCtx, w.agentID, group); err != nil {
 			// Before its first connection Wazuh refuses (403, 4000): not yet
 			continue
 		}
 		a, err := readRegistration(wazuhCtx, cl, w.agentID)
 		if err != nil {
-			// Moved but not read: the next sync moves it again (a no-op
-			// in Wazuh) and checks it then; its listing waits for that
+			// In the group but not read: the next sync puts it there again
+			// (a no-op in Wazuh) and checks it then; its listing waits
 			res.Notes = append(res.Notes, "Agent "+w.agentID+" is in the group "+group+" but couldn't be read back yet: it isn't listed until it is.")
 			continue
 		}
 		if a != nil && a.Name == w.name && a.RegisteredMS >= w.askedMS-registrationSkew.Milliseconds() &&
 			a.RegisteredMS <= w.answeredMS+registrationSkew.Milliseconds() {
+			// The agent NeoDesk registered: out of default, then it is the
+			// organization's. A failed removal leaves it waiting, and the
+			// next sync does both steps again.
+			if slices.Contains(a.Groups, "default") {
+				if err := cl.RemoveAgentGroup(wazuhCtx, w.agentID, "default"); err != nil {
+					res.Notes = append(res.Notes, "Agent "+w.agentID+" is in the group "+group+" but couldn't be taken out of the default group yet: it isn't listed until it is. If this stays, run the connection's setup again (the role needs group:modify_assignments on group:id:default). "+err.Error())
+					continue
+				}
+			}
 			s.groupJoined(dbCtx, c, w, a.RegisteredMS)
 			delete(hold, w.agentID)
 			continue

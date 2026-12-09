@@ -11,13 +11,15 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// The one-group role may move an agent out of Wazuh's default group
-// (W97, W100). The only code that puts an agent into a group is the
-// install's own registration (registerFor, on the agent it registered a
-// moment before, for a connection with the full role) and the agents
-// sync's step for the registrations NeoDesk noted as waiting for their
-// group (moveWaitingRegistrations, on a waiting registration's id). No
-// route or job (a link, a confirmed suggestion, "manage", the rollout)
+// The one-group role may move an agent of Wazuh's default group into its
+// own group and take it out of default (W97, W100, W104). The only code
+// that changes an agent's groups is the install's own registration
+// (registerFor, on the agent it registered a moment before, for a
+// connection with the full role) and the agents sync's step for the
+// registrations NeoDesk noted as waiting for their group
+// (moveWaitingRegistrations, on a waiting registration's id: into the
+// group, out of default, and the undo), and only that step names default.
+// No route or job (a link, a confirmed suggestion, "manage", the rollout)
 // can have NeoDesk move another agent out of default.
 func TestOnlyTheWaitingRegistrationsLeaveTheDefaultGroup(t *testing.T) {
 	files, err := os.ReadDir(".")
@@ -56,7 +58,7 @@ func TestOnlyTheWaitingRegistrationsLeaveTheDefaultGroup(t *testing.T) {
 					return true
 				}
 				sel, ok := call.Fun.(*ast.SelectorExpr)
-				if !ok || (sel.Sel.Name != "AssignAgentGroup" && sel.Sel.Name != "SetAgentGroup" && sel.Sel.Name != "RemoveAgentGroup") || types(fn) == "v4" || types(fn) == "v5" {
+				if !ok || (sel.Sel.Name != "AssignAgentGroup" && sel.Sel.Name != "RemoveAgentGroup") || types(fn) == "v4" || types(fn) == "v5" {
 					return true
 				}
 				where := fset.Position(call.Pos()).String()
@@ -70,13 +72,16 @@ func TestOnlyTheWaitingRegistrationsLeaveTheDefaultGroup(t *testing.T) {
 				if !own && !waiting {
 					t.Errorf("%s: %s moves an agent that is neither the one it just registered nor a waiting registration", where, fn.Name.Name)
 				}
+				if lit, ok := call.Args[2].(*ast.BasicLit); ok && lit.Value == `"default"` && !(waiting && sel.Sel.Name == "RemoveAgentGroup") {
+					t.Errorf("%s: %s names the default group", where, fn.Name.Name)
+				}
 				calls = append(calls, where)
 				return true
 			})
 		}
 	}
-	if len(calls) != 3 {
-		t.Errorf("the group is changed %d times, want three times (registerFor, and moveWaitingRegistrations's move and undo): %v", len(calls), calls)
+	if len(calls) != 4 {
+		t.Errorf("the group is changed %d times, want four times (registerFor, and moveWaitingRegistrations's move, leaving default and undo): %v", len(calls), calls)
 	}
 	// and a waiting registration is one NeoDesk noted as waiting
 	src, err := os.ReadFile("group_wait.go")

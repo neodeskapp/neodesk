@@ -450,16 +450,19 @@ func narrowPermissions(perms []Permission, group string) []Permission {
 	}
 	// An agent NeoDesk registers is in no group until its first
 	// connection, then in Wazuh's default group: moving it into the
-	// organization's group needs the action on the default group's agents
-	// (the agents sync does it then, group_wait.go)
+	// organization's group needs the action on the default group's agents,
+	// and taking it out of default the default group's assignments (W104;
+	// the agents sync does both then, group_wait.go)
 	return append(out, Permission{Action: "agent:modify_group", Resource: "agent:group:default",
 		Purpose: "Put an agent NeoDesk registered into the organization's group once it has connected and sits in the default group",
-		Note:    defaultGroupNote})
+		Note:    defaultGroupNote},
+		Permission{Action: "group:modify_assignments", Resource: "group:id:default",
+			Purpose: "Take that agent out of the default group, so it is in the organization's group only"})
 }
 
 // defaultGroupNote is said next to the one-group role's action on the
 // default group: what it allows on a Wazuh several organizations share.
-const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group. A new agent is in no group until its first connection, then in the default group until NeoDesk's next sync moves it into the organization's group only. NeoDesk moves only an agent it registered for a device and checks afterwards that it moved that agent. The setup makes this login for NeoDesk alone and shows it to nobody: a provider who hands such a login to an organization lets it take any agent still in the default group."
+const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group, and with group:modify_assignments on group:id:default take it out of the default group. A new agent is in no group until its first connection, then in the default group until NeoDesk's next sync puts it into the organization's group and takes it out of the default group. NeoDesk moves only an agent it registered for a device and checks that it is that agent before it takes it out of the default group. The setup makes this login for NeoDesk alone and shows it to nobody: a provider who hands such a login to an organization lets it take any agent still in the default group, and take a provider's agent that is in the default group and another group out of the default group."
 
 // createAgentNote and createGroupNote are said next to the two actions of
 // the one-group role that Wazuh can't narrow to a group.
@@ -1183,22 +1186,8 @@ func (c *v4) AssignAgentGroup(ctx context.Context, id, group string) error {
 	return err
 }
 
-// SetAgentGroup is PUT /agents/{id}/group/{group}?force_single_group=true:
-// Wazuh replaces the agent's groups with this one (W102), so no other
-// one-group login can take it out of default afterwards.
-func (c *v4) SetAgentGroup(ctx context.Context, id, group string) error {
-	if !agentIDPattern.MatchString(id) || !wazuhName.MatchString(group) {
-		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent or group is not one Wazuh allows"}
-	}
-	q := url.Values{}
-	q.Set("force_single_group", "true")
-	path := "/agents/" + id + "/group/" + group
-	_, err := c.call(ctx, http.MethodPut, path, q, nil, false)
-	return err
-}
-
 // RemoveAgentGroup is DELETE /agents/{id}/group/{group}: the one-group
-// role may do it for its own group (agent:modify_group and
+// role may do it for its own group and for default (agent:modify_group and
 // group:modify_assignments on it).
 func (c *v4) RemoveAgentGroup(ctx context.Context, id, group string) error {
 	if !agentIDPattern.MatchString(id) || !wazuhName.MatchString(group) {
