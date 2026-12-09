@@ -7,7 +7,7 @@
    "changes": {
     "LOG_LEVEL": "debug"
    },
-   "dryRun": "true"
+   "dry_run": "true"
   }
  },
  "recordings": 2,
@@ -199,12 +199,12 @@
         "update": {}
        },
        "paths": {
-        "backupPath": "/app/data/backups",
-        "consolePath": "/repo/web-nodejs",
-        "dataPath": "/app/data",
-        "envPath": "/repo/web-nodejs/.env",
-        "examplePath": "/repo/web-nodejs/.env.example",
-        "serverPath": "/opt/rustdesk"
+        "backup_path": "/app/data/backups",
+        "console_path": "/repo/web-nodejs",
+        "data_path": "/app/data",
+        "env_path": "/repo/web-nodejs/.env",
+        "example_path": "/repo/web-nodejs/.env.example",
+        "server_path": "/opt/rustdesk"
        },
        "platform": "linux",
        "services": [],
@@ -213,7 +213,7 @@
       "changes": {
        "LOG_LEVEL": "debug"
       },
-      "dryRun": true
+      "dry_run": true
      },
      "success": true
     }

@@ -333,8 +333,8 @@ type File struct {
 	ID              string  `json:"id"`
 	Path            string  `json:"path"`
 	Category        string  `json:"category"`
-	RequiresRestart string  `json:"requiresRestart"`
-	CanCreate       bool    `json:"canCreate"`
+	RequiresRestart string  `json:"requires_restart"`
+	CanCreate       bool    `json:"can_create"`
 	Exists          bool    `json:"exists"`
 	Size            int64   `json:"size_bytes"`
 	Mtime           *string `json:"mtime"`
@@ -423,7 +423,7 @@ type Content struct {
 	Path            string `json:"path"`
 	Size            int64  `json:"size_bytes"`
 	Mtime           string `json:"mtime"`
-	RequiresRestart string `json:"requiresRestart"`
+	RequiresRestart string `json:"requires_restart"`
 	Content         Text   `json:"content"`
 }
 
@@ -471,8 +471,8 @@ type Written struct {
 	Path            string  `json:"path"`
 	Size            int64   `json:"size_bytes"`
 	Mtime           string  `json:"mtime"`
-	BackupPath      *string `json:"backupPath"`
-	RequiresRestart string  `json:"requiresRestart"`
+	BackupPath      *string `json:"backup_path"`
+	RequiresRestart string  `json:"requires_restart"`
 	Created         bool    `json:"created"`
 }
 

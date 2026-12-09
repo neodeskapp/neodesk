@@ -354,7 +354,7 @@ func TestNodeVectors(t *testing.T) {
 					t.Errorf("%s: error %v", name, err)
 				case op != "restore":
 					got := cleanJSON(t, asJSON(t, result), root)
-					want := decimalResult(t, step.Result)
+					want := withNamesNow(decimalResult(t, step.Result))
 					if op == "list" && runtime.GOOS != "windows" && os.Geteuid() != 0 {
 						want = listAsNonRoot(want, step.Tree)
 					}
@@ -590,4 +590,31 @@ func decimalTree(want, got []vectorFile) []vectorFile {
 		}
 	}
 	return out
+}
+
+// namesNow are the members of a file's answer as Node named them, with
+// their names now (docs/api-renames-4.0.0.md).
+var namesNow = map[string]string{"canCreate": "can_create", "requiresRestart": "requires_restart", "backupPath": "backup_path"}
+
+// withNamesNow is a recorded result with its members under their names
+// now, at every depth.
+func withNamesNow(v any) any {
+	switch x := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(x))
+		for k, e := range x {
+			if name, renamed := namesNow[k]; renamed {
+				k = name
+			}
+			out[k] = withNamesNow(e)
+		}
+		return out
+	case []any:
+		out := make([]any, len(x))
+		for i, e := range x {
+			out[i] = withNamesNow(e)
+		}
+		return out
+	}
+	return v
 }

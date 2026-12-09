@@ -192,7 +192,7 @@ func (w *oracleWorld) boot() {
 				return serverinfo.RestartResult{}, errors.New(*w.script.Restart.Throw)
 			}
 			var result serverinfo.RestartResult
-			if err := json.Unmarshal(w.script.Restart.Result, &result); err != nil {
+			if err := json.Unmarshal([]byte(fileNames.Replace(string(w.script.Restart.Result))), &result); err != nil {
 				w.t.Fatalf("restart result of the vector: %v", err)
 			}
 			return result, nil
@@ -242,7 +242,7 @@ func (w *oracleWorld) run(step vectorStep) (out *string, err error) {
 		if err := os.MkdirAll(w.dir, 0o755); err != nil {
 			w.t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(w.dir, stateFile), []byte(*step.Content), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(w.dir, stateFile), []byte(fileNames.Replace(*step.Content)), 0o600); err != nil {
 			w.t.Fatal(err)
 		}
 	case "read":
@@ -269,6 +269,24 @@ func (w *oracleWorld) run(step vectorStep) (out *string, err error) {
 		w.t.Fatalf("unknown step %q", step.Op)
 	}
 	return nil, nil
+}
+
+// outNames are the members of the answers as Node named them, with their
+// names now (docs/api-renames-4.0.0.md); fileNames those of the
+// transaction file, which keeps the state's own names and holds the
+// restart's answer.
+var (
+	outNames  = strings.NewReplacer(`"startedAt":`, `"started_at":`, `"updatedAt":`, `"updated_at":`, `"daemonReload":`, `"daemon_reload":`)
+	fileNames = strings.NewReplacer(`"daemonReload":`, `"daemon_reload":`)
+)
+
+// namesNow is a recorded text with the names of r.
+func namesNow(s *string, r *strings.Replacer) *string {
+	if s == nil {
+		return nil
+	}
+	out := r.Replace(*s)
+	return &out
 }
 
 func describe(s *string) string {
@@ -335,8 +353,13 @@ func TestNodeVectors(t *testing.T) {
 					problem("kind of error", err.Error(), step.Err.Type)
 				}
 			default:
-				if describe(out) != describe(step.Out) {
-					problem("result", describe(out), describe(step.Out))
+				// read gives the transaction as the file has it
+				names := outNames
+				if step.Op == "read" {
+					names = fileNames
+				}
+				if want := describe(namesNow(step.Out, names)); describe(out) != want {
+					problem("result", describe(out), want)
 				}
 			}
 
@@ -345,8 +368,8 @@ func TestNodeVectors(t *testing.T) {
 				s := string(raw)
 				have = &s
 			}
-			if describe(have) != describe(step.File) {
-				problem("file", describe(have), describe(step.File))
+			if want := describe(namesNow(step.File, fileNames)); describe(have) != want {
+				problem("file", describe(have), want)
 			}
 			var calls []string
 			for _, call := range step.Calls {

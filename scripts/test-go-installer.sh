@@ -900,9 +900,9 @@ test_set_config_says_what_changed() (
     server_cmd() {
         case "$*" in
             *LOG_LEVEL=info*) printf 'LOG_LEVEL=info\nTRUST_PROXY=Y\n' >> "$CONSOLE_PATH/.env"
-                printf '{\n  "envPath": "/x/.env",\n  "backupPath": "/x/.env.bak",\n  "changed": [\n    "LOG_LEVEL",\n    "TRUST_PROXY"\n  ],\n  "values": {}\n}\n' ;;
+                printf '{\n  "env_path": "/x/.env",\n  "backup_path": "/x/.env.bak",\n  "changed": [\n    "LOG_LEVEL",\n    "TRUST_PROXY"\n  ],\n  "values": {}\n}\n' ;;
             # The server lists every key it set, also one that had the value
-            *LOG_LEVEL=same*) printf '{\n  "envPath": "/x/.env",\n  "changed": [\n    "LOG_LEVEL"\n  ],\n  "values": {}\n}\n' ;;
+            *LOG_LEVEL=same*) printf '{\n  "env_path": "/x/.env",\n  "changed": [\n    "LOG_LEVEL"\n  ],\n  "values": {}\n}\n' ;;
             *) echo "FOO is not a setting this command changes" >&2; return 1 ;;
         esac
     }
@@ -911,7 +911,7 @@ test_set_config_says_what_changed() (
     MANAGED_CONFIG_CHANGES=(LOG_LEVEL=info TRUST_PROXY=Y)
     out=$(apply_managed_config 2>&1) || fail "the change failed: $out"
     case "$out" in *"Changed in $CONSOLE_PATH/.env: LOG_LEVEL, TRUST_PROXY"*) ;; *) fail "the run does not name the changed keys: $out" ;; esac
-    case "$out" in *envPath*|*backupPath*) fail "the server's report reached the screen: $out" ;; esac
+    case "$out" in *env_path*|*backup_path*) fail "the server's report reached the screen: $out" ;; esac
     [ "$(grep -c '^restart$' "$TEST_DIR/calls")" = 1 ] || fail "not one restart: $(cat "$TEST_DIR/calls")"
     if grep -q 'systemctl restart' "$TEST_DIR/calls"; then fail "the server was restarted twice: $(cat "$TEST_DIR/calls")"; fi
 

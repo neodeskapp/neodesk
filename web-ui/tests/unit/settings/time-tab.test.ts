@@ -33,9 +33,9 @@ function routes() {
 				trust_os_ntp: true,
 				server_timezone: 'Europe/Berlin'
 			},
-			dockerMode: false
+			docker_mode: false
 		}),
-		[`PUT ${SETTINGS}`]: new Reply({ settings: null, dockerMode: false }),
+		[`PUT ${SETTINGS}`]: new Reply({ settings: null, docker_mode: false }),
 		'GET /api/panel/settings/sources': {
 			'clock.ntp_servers': {
 				value_source: 'environment',

@@ -36,6 +36,9 @@ const (
 	GeneratorConfig = "client generator config"
 	BundleList      = "client bundle list"
 	BundleBranding  = "client bundle branding"
+	// the advanced settings files' restart and the managed configuration
+	AdvancedRestart = "advanced settings restart"
+	ManagedConfig   = "managed configuration"
 )
 
 // Field is a request field under its old name and its name now.
@@ -107,6 +110,8 @@ var Fields = []Field{
 	{BundleBranding, "useHttps", "use_https", ""},
 	{BundleBranding, "productLabel", "product_label", ""},
 	{BundleBranding, "hideProductType", "hide_product_type", ""},
+	{AdvancedRestart, "fileId", "file_id", ""},
+	{ManagedConfig, "dryRun", "dry_run", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

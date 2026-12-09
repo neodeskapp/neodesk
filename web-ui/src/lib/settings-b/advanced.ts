@@ -22,16 +22,16 @@ export interface FileGroups {
 
 export function groupFiles(files: readonly ConfigFile[]): FileGroups {
 	const editable = files
-		.filter((f) => (f.exists && f.writable) || (!f.exists && f.canCreate))
+		.filter((f) => (f.exists && f.writable) || (!f.exists && f.can_create))
 		.sort((a, b) => Number(b.exists) - Number(a.exists));
 	const readOnly = files.filter((f) => f.exists && !f.writable);
-	const unavailable = files.filter((f) => !f.exists && !f.canCreate);
+	const unavailable = files.filter((f) => !f.exists && !f.can_create);
 	return { editable, readOnly, unavailable };
 }
 
 /** The sentence under the editor: which service a save needs */
-export function restartHintKey(requiresRestart: string | null | undefined): string {
-	switch (requiresRestart) {
+export function restartHintKey(requires_restart: string | null | undefined): string {
+	switch (requires_restart) {
 		case 'none':
 			return 'settings.advanced_restart_none';
 		case 'console':
@@ -47,9 +47,9 @@ export function restartHintKey(requiresRestart: string | null | undefined): stri
 
 /** The restart row under the editor shows for files whose saves need one */
 export function showsRestart(
-	file: Pick<ConfigFile, 'requiresRestart' | 'exists' | 'canCreate'> | null
+	file: Pick<ConfigFile, 'requires_restart' | 'exists' | 'can_create'> | null
 ): boolean {
-	return !!file && file.requiresRestart !== 'none' && !!(file.exists || file.canCreate);
+	return !!file && file.requires_restart !== 'none' && !!(file.exists || file.can_create);
 }
 
 /** A file that doesn't exist yet opens with this line, so saving creates it */

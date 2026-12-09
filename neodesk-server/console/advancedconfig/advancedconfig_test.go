@@ -155,7 +155,7 @@ func TestWriteKeepsTheModeOfAFileAndCreatesNewOnesPrivate(t *testing.T) {
 	if info, _ := os.Stat(created.Path); info.Mode().Perm() != 0o600 {
 		t.Errorf("new file mode %v", info.Mode())
 	}
-	if b, _ := json.Marshal(created); !strings.Contains(string(b), `"backupPath":null,"requiresRestart":"console","created":true}`) {
+	if b, _ := json.Marshal(created); !strings.Contains(string(b), `"backup_path":null,"requires_restart":"console","created":true}`) {
 		t.Errorf("json %s", b)
 	}
 }

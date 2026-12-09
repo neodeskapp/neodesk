@@ -73,7 +73,7 @@ var (
 		// Process numbers and how long the servers have been up. Two
 		// recordings can agree on these by chance. nodeVersion as above.
 		"GET /api/server-management/info":  {"pid", "server.uptimeSeconds", "~nodeVersion"},
-		"GET /api/settings/restart-status": {"data.uptimeSeconds"},
+		"GET /api/settings/restart-status": {"data.uptime_seconds"},
 		"GET /api/server/status":           {"data.uptime_seconds"},
 		// What the last look at a public time server found.
 		"GET /api/panel/billing/timesync/status": {"stratum", "offset_ms", "%last_check_at"},
@@ -95,7 +95,7 @@ var (
 		// "51.3s", "1m3.2s", "1h0m5s". nodeVersion names the runtime of
 		// the console that answers: Node's version, Go's in the Go console.
 		"GET /api/stats":         {"~data.hbbs.uptime_seconds"},
-		"GET /api/settings/info": {"~data.goServer.uptime_seconds", "data.server.uptimeSeconds", "data.server.heapUsedBytes", "~data.app.nodeVersion"},
+		"GET /api/settings/info": {"~data.go_server.uptime_seconds", "data.server.uptime_seconds", "data.server.heap_used_bytes", "~data.app.node_version"},
 		// DECISIONS A29: updates install release binaries, so the Go toolchain
 		// facts describe no toolchain; the install has one service, a
 		// restart is the exit under a supervisor, and an update needs the

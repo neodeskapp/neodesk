@@ -166,10 +166,10 @@ func TestRestartStatus(t *testing.T) {
 	res := s.SignedOut().Do("GET", "/api/settings/restart-status", "")
 	got := decode(t, res.Body)
 	data := got["data"].(map[string]any)
-	// uptimeSeconds is whole seconds since the start, which on a busy machine
+	// uptime_seconds is whole seconds since the start, which on a busy machine
 	// can be past the first second when the request arrives
-	uptime, isNumber := data["uptimeSeconds"].(float64)
-	if data["status"] != "ok" || !strings.HasPrefix(data["cacheVersion"].(string), "4.5.6.") || !isNumber || uptime < 0 || uptime > 30 || uptime != float64(int(uptime)) {
+	uptime, isNumber := data["uptime_seconds"].(float64)
+	if data["status"] != "ok" || !strings.HasPrefix(data["cache_version"].(string), "4.5.6.") || !isNumber || uptime < 0 || uptime > 30 || uptime != float64(int(uptime)) {
 		t.Errorf("liveness: %s", res.Body)
 	}
 	for _, query := range []string{"?job=a&token=b", "?job=a&job=b&token=t", "?job[x]=1&token=t"} {
@@ -207,14 +207,14 @@ func TestAdvancedFileChain(t *testing.T) {
 		res := admin.Do("PUT", "/api/settings/advanced/files/console-session-secret", `{"content":"first-secret-0123456789abcdef0123\n"}`)
 		got := decode(t, res.Body)
 		data, _ := got["data"].(map[string]any)
-		if res.Status != http.StatusOK || data["created"] != true || data["backupPath"] != nil || got["message"] != "settings.advanced_saved" {
+		if res.Status != http.StatusOK || data["created"] != true || data["backup_path"] != nil || got["message"] != "settings.advanced_saved" {
 			t.Fatalf("create: %d %s", res.Status, res.Body)
 		}
-		if keys := keyOrder(t, res.Body); keys != "success,data,message,restartRequired" {
+		if keys := keyOrder(t, res.Body); keys != "success,data,message,restart_required" {
 			t.Errorf("keys %s", keys)
 		}
-		tx := got["restartRequired"].(map[string]any)["id"].(string)
-		if !reflect.DeepEqual(data["restartRequired"], got["restartRequired"]) {
+		tx := got["restart_required"].(map[string]any)["id"].(string)
+		if !reflect.DeepEqual(data["restart_required"], got["restart_required"]) {
 			t.Errorf("two transactions: %s", res.Body)
 		}
 		if row := lastAudit(t, s.World); row != "advanced_config_saved|Saved advanced config: "+secret+"|127.0.0.1|1" {
@@ -265,14 +265,14 @@ func TestAdvancedFileChain(t *testing.T) {
 		}
 		res = admin.Do("PUT", "/api/settings/advanced/files/console-session-secret", `{"content":"second-secret-0123456789abcdef0123\n"}`)
 		got = decode(t, res.Body)
-		backup, _ := got["data"].(map[string]any)["backupPath"].(string)
+		backup, _ := got["data"].(map[string]any)["backup_path"].(string)
 		if !strings.HasPrefix(backup, secret+".bak.") {
 			t.Fatalf("second save: %s", res.Body)
 		}
 		if row := lastAudit(t, s.World); row != "advanced_config_saved|Saved advanced config: "+secret+" (backup: "+backup+")|127.0.0.1|1" {
 			t.Errorf("audit %s", row)
 		}
-		tx = got["restartRequired"].(map[string]any)["id"].(string)
+		tx = got["restart_required"].(map[string]any)["id"].(string)
 		res = admin.Do("POST", "/api/settings/restart/cancel", `{"id":"`+tx+`"}`)
 		if res.Body != `{"success":true,"data":{"canceled":true,"id":"`+tx+`"}}` {
 			t.Errorf("cancel: %s", res.Body)
@@ -306,7 +306,7 @@ func TestConnectionModeWaitsForAnotherOperatorsChange(t *testing.T) {
 		t.Fatal(err)
 	}
 	res := s.As("admin").Do("PUT", "/api/settings/connection-mode", `{"mode":"relay_only"}`)
-	if res.Status != http.StatusOK || !strings.Contains(res.Body, `"restartRequired":{`) {
+	if res.Status != http.StatusOK || !strings.Contains(res.Body, `"restart_required":{`) {
 		t.Fatalf("the admin's save: %d %s", res.Status, res.Body)
 	}
 	saved, err := os.ReadFile(compose)
@@ -340,13 +340,13 @@ func TestConfirm(t *testing.T) {
 	s := newSite(t, nil, nil, nil)
 	admin := s.As("admin")
 	for _, route := range []string{"/api/settings/advanced/restart", "/api/settings/connection-mode/restart"} {
-		body := `{"fileId":"console-env"}`
+		body := `{"file_id":"console-env"}`
 		res := admin.Do("POST", route, body)
 		if res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "settings.") {
 			t.Errorf("%s without a transaction: %d %s", route, res.Status, res.Body)
 		}
 		res = admin.Do("PUT", "/api/settings/advanced/files/go-blocklist", `{"content":"x\n"}`)
-		tx := decode(t, res.Body)["restartRequired"].(map[string]any)["id"].(string)
+		tx := decode(t, res.Body)["restart_required"].(map[string]any)["id"].(string)
 		res = admin.Do("POST", route, body)
 		if res.Status != http.StatusInternalServerError || res.Body != `{"success":false,"error":"no_restart"}` {
 			t.Errorf("%s: %d %s", route, res.Status, res.Body)
@@ -359,7 +359,11 @@ func TestConfirm(t *testing.T) {
 			t.Errorf("complete: %d %s", res.Status, res.Body)
 		}
 	}
-	res := admin.Do("POST", "/api/settings/advanced/restart", `{"fileId":7}`)
+	if res := admin.Do("POST", "/api/settings/advanced/restart", `{"fileId":"console-env"}`); res.Status != 400 ||
+		res.Body != `{"success":false,"error":"fileId is now named file_id; send file_id"}` {
+		t.Errorf("restart with fileId: %d %s", res.Status, res.Body)
+	}
+	res := admin.Do("POST", "/api/settings/advanced/restart", `{"file_id":7}`)
 	if res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"settings.advanced_error_unknown"}` {
 		t.Errorf("number file id: %d %s", res.Status, res.Body)
 	}
@@ -405,12 +409,12 @@ func TestAdvancedFileRefusals(t *testing.T) {
 		envFile := filepath.Join(t.TempDir(), "build.env")
 		s2 := newSite(t, nil, nil, map[string]string{"NEODESK_BUILD_ENV_FILE": envFile})
 		res := s2.As("admin").Do("PUT", "/api/settings/advanced/files/build-env", `{"content":"A=1\n"}`)
-		if res.Status != http.StatusOK || !strings.HasSuffix(res.Body, `"created":true,"restartRequired":null},"message":"settings.advanced_saved","restartRequired":null}`) {
+		if res.Status != http.StatusOK || !strings.HasSuffix(res.Body, `"created":true,"restart_required":null},"message":"settings.advanced_saved","restart_required":null}`) {
 			t.Errorf("build env: %d %s", res.Status, res.Body)
 		}
 	}
 	res := admin.Do("GET", "/api/settings/advanced/files", "")
-	if res.Status != http.StatusOK || !strings.Contains(res.Body, `{"id":"console-env","path":"`+filepath.Join(s.Console, ".env")+`","category":"console","requiresRestart":"console","canCreate":false,"exists":false,"size_bytes":0,"mtime":null,"readable":false,"writable":false}`) {
+	if res.Status != http.StatusOK || !strings.Contains(res.Body, `{"id":"console-env","path":"`+filepath.Join(s.Console, ".env")+`","category":"console","requires_restart":"console","can_create":false,"exists":false,"size_bytes":0,"mtime":null,"readable":false,"writable":false}`) {
 		t.Errorf("list: %s", res.Body)
 	}
 }
@@ -511,7 +515,7 @@ func TestInfoAndServerInfo(t *testing.T) {
 		}
 		for _, role := range []string{"global_admin"} {
 			res := s.As(role).Do("GET", "/api/settings/info", "")
-			if want := `{"success":true,"data":{"app":{"name":"NeoDesk Console","version":"4.5.6"},"goServer":{"status":"running","version":"9.9.9"}}}`; res.Status != http.StatusOK || res.Body != want {
+			if want := `{"success":true,"data":{"app":{"name":"NeoDesk Console","version":"4.5.6"},"go_server":{"status":"running","version":"9.9.9"}}}`; res.Status != http.StatusOK || res.Body != want {
 				t.Errorf("%s: %d %s, want %s", role, res.Status, res.Body, want)
 			}
 		}
@@ -522,11 +526,11 @@ func TestInfoAndServerInfo(t *testing.T) {
 		res = s.As("admin").Do("GET", "/api/settings/info", "")
 		got := decode(t, res.Body)
 		data := got["data"].(map[string]any)
-		if keys := keyOrder(t, rawField(t, res.Body, "data")); keys != "app,server,goServer,backend,paths,stats" {
+		if keys := keyOrder(t, rawField(t, res.Body, "data")); keys != "app,server,go_server,backend,paths,stats" {
 			t.Errorf("keys %s", keys)
 		}
 		app := data["app"].(map[string]any)
-		if app["name"] != "NeoDesk Console" || app["nodeVersion"] != runtime.Version() || app["env"] != "production" || app["version"] != "4.5.6" {
+		if app["name"] != "NeoDesk Console" || app["node_version"] != runtime.Version() || app["env"] != "production" || app["version"] != "4.5.6" {
 			t.Errorf("app %v", app)
 		}
 		server := data["server"].(map[string]any)
@@ -541,11 +545,11 @@ func TestInfoAndServerInfo(t *testing.T) {
 		if runtime.GOARCH == "amd64" && server["arch"] != "x64" {
 			t.Errorf("arch %v", server["arch"])
 		}
-		if goServer := data["goServer"].(map[string]any); goServer["status"] != "running" || goServer["version"] != "9.9.9" || goServer["backend"] != "neodesk" {
+		if goServer := data["go_server"].(map[string]any); goServer["status"] != "running" || goServer["version"] != "9.9.9" || goServer["backend"] != "neodesk" {
 			t.Errorf("goServer %v", goServer)
 		}
 		if data["backend"] != "neodesk" || !reflect.DeepEqual(data["paths"], map[string]any{
-			"database": "/srv/db_v2.sqlite3", "publicKey": "/srv/id_ed25519.pub", "apiKey": filepath.Join(s.Keys, ".api_key"),
+			"database": "/srv/db_v2.sqlite3", "public_key": "/srv/id_ed25519.pub", "api_key": filepath.Join(s.Keys, ".api_key"),
 		}) || !reflect.DeepEqual(data["stats"], map[string]any{"total": 2.0, "online": 1.0, "banned": 1.0, "offline": 1.0}) {
 			t.Errorf("info %s", res.Body)
 		}

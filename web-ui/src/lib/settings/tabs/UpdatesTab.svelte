@@ -267,7 +267,7 @@
 			// Under a supervisor the console ends two seconds after the answer: wait for it before reading
 			const end = await awaitRestart(
 				before,
-				{ version: async () => (await getConsoleStatus()).cacheVersion ?? '', sleep: sleepMs },
+				{ version: async () => (await getConsoleStatus()).cache_version ?? '', sleep: sleepMs },
 				{ settleMs: 6000 }
 			);
 			if (end === 'restarted') location.reload();
@@ -325,7 +325,7 @@
 		const r = new InstallRun({
 			install: installUpdate,
 			status: getInstallStatus,
-			consoleVersion: async () => (await getConsoleStatus()).cacheVersion ?? '',
+			consoleVersion: async () => (await getConsoleStatus()).cache_version ?? '',
 			sleep: (ms) => new Promise((res) => setTimeout(res, ms)),
 			now: () => Date.now(),
 			clock: () => formatTime(Date.now(), { seconds: true })

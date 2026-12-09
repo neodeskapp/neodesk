@@ -1,7 +1,7 @@
 /**
  * Settings changes that need a NeoDesk service restart
  * (services/restartCoordinator.js, routes/settings.routes.js). A save that
- * needs one answers with `restartRequired`; the person then restarts or
+ * needs one answers with `restart_required`; the person then restarts or
  * cancels, which puts the previous values back. Everything but the status
  * probe needs server.config.
  */

@@ -18,7 +18,7 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 			sizeBytes: 10
 		}
 	]),
-	getConsoleStatus: vi.fn(async () => ({ status: 'ok', cacheVersion: 'v1' })),
+	getConsoleStatus: vi.fn(async () => ({ status: 'ok', cache_version: 'v1' })),
 	restoreUpdateBackup: vi.fn(async () => ({
 		restored: 1,
 		consoleRestartBlocked: 'Start the server again to finish the update'

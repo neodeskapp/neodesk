@@ -420,7 +420,7 @@ func TestManagementConfig(t *testing.T) {
 	_ = os.WriteFile(env, []byte("PORT=5000\nSESSION_SECRET=s3cret\nNOT_ALLOWED=1\n"), 0o600)
 
 	got := data(t, admin.Do("GET", "/api/settings/management/config", "").Body)["data"].(map[string]any)
-	if got["envPath"] != env || fmt.Sprint(got["values"]) != "map[PORT:5000 SESSION_SECRET:********]" || len(got["keys"].([]any)) < 50 {
+	if got["env_path"] != env || fmt.Sprint(got["values"]) != "map[PORT:5000 SESSION_SECRET:********]" || len(got["keys"].([]any)) < 50 {
 		t.Errorf("config %v", got)
 	}
 	for body, want := range map[string]struct {
@@ -443,22 +443,33 @@ func TestManagementConfig(t *testing.T) {
 	}
 	// The secrets and the release keys are set on the host only (L410)
 	for _, key := range []string{"SESSION_SECRET", "UPDATE_MANIFEST_PUBLIC_KEY", "UPDATE_REQUIRE_SIGNED_MANIFEST"} {
-		refused := admin.Do("PUT", "/api/settings/management/config", `{"changes":{"`+key+`":"x","PORT":5001},"dryRun":"true"}`)
+		refused := admin.Do("PUT", "/api/settings/management/config", `{"changes":{"`+key+`":"x","PORT":5001},"dry_run":"true"}`)
 		if want := `{"success":false,"error":"` + key + ` is set on the server's host only, not in the console"}`; refused.Status != 400 || refused.Body != want {
 			t.Errorf("%s: %d %s, want 400 %s", key, refused.Status, refused.Body, want)
 		}
 	}
-	dry := admin.Do("PUT", "/api/settings/management/config", `{"changes":{"SMTP_PASS":"x","PORT":5001},"dryRun":"true"}`)
-	if !strings.HasPrefix(dry.Body, `{"success":true,"data":{"dryRun":true,"changes":{"SMTP_PASS":"********","PORT":"5001"},"capabilities":{`) {
+	dry := admin.Do("PUT", "/api/settings/management/config", `{"changes":{"SMTP_PASS":"x","PORT":5001},"dry_run":"true"}`)
+	if !strings.HasPrefix(dry.Body, `{"success":true,"data":{"dry_run":true,"changes":{"SMTP_PASS":"********","PORT":"5001"},"capabilities":{`) {
 		t.Errorf("dry run %s", dry.Body)
 	}
 	if text, _ := os.ReadFile(env); !strings.Contains(string(text), "PORT=5000") {
 		t.Error("a dry run wrote")
 	}
+	// dryRun, the name before 4.0.0, is refused: it would write for real
+	old := admin.Do("PUT", "/api/settings/management/config", `{"changes":{"PORT":5001},"dryRun":true}`)
+	if old.Status != 400 || old.Body != `{"success":false,"error":"dryRun is now named dry_run; send dry_run"}` {
+		t.Errorf("a save with dryRun: %d %s", old.Status, old.Body)
+	}
+	if text, _ := os.ReadFile(env); !strings.Contains(string(text), "PORT=5000") {
+		t.Error("a save with dryRun wrote")
+	}
+	if pending := admin.Do("GET", "/api/settings/restart/pending", ""); strings.Contains(pending.Body, "managed-env") {
+		t.Errorf("a save with dryRun registered a restart: %s", pending.Body)
+	}
 
 	saved := admin.Do("PUT", "/api/settings/management/config", `{"changes":{"PORT":"5443"}}`)
 	out := data(t, saved.Body)
-	pending := out["data"].(map[string]any)["pendingRestart"].(map[string]any)
+	pending := out["data"].(map[string]any)["pending_restart"].(map[string]any)
 	if saved.Status != 200 || out["message"] != "Configuration saved; service restart confirmation is required" || pending["phase"] != "pending" ||
 		fmt.Sprint(out["data"].(map[string]any)["values"]) != "map[PORT:5443]" {
 		t.Fatalf("save %d %s", saved.Status, saved.Body)

@@ -123,8 +123,8 @@ func configSet(args []string, env Env, managed *managedconfig.Config) int {
 		changed = []string{}
 	}
 	out := orderedJSON{
-		keys:   []string{"envPath", "backupPath", "changed", "values"},
-		values: map[string]any{"envPath": applied.EnvPath, "backupPath": applied.BackupPath, "changed": changed, "values": values},
+		keys:   []string{"env_path", "backup_path", "changed", "values"},
+		values: map[string]any{"env_path": applied.EnvPath, "backup_path": applied.BackupPath, "changed": changed, "values": values},
 	}
 	text, err := jsonText(out, true)
 	if err != nil {

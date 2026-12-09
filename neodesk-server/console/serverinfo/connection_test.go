@@ -452,8 +452,8 @@ func TestConnectionServiceAgainstNode(t *testing.T) {
 		default:
 			setKinds[write.Source+" "+write.Method]++
 			// A route adds its restart note the way the Node route did.
-			answer := write.Object().Set("restartRequired", "PENDING")
-			if text := st.scrub(jsonText(t, answer)); text != *c.Set.JSON {
+			answer := write.Object().Set("restart_required", "PENDING")
+			if text := st.scrub(jsonText(t, answer)); text != strings.NewReplacer(`"restartRequired":`, `"restart_required":`, `"dockerMode":`, `"docker_mode":`).Replace(*c.Set.JSON) {
 				m.errorf("%s set: answer\n%s\nNode answers\n%s", label, text, *c.Set.JSON)
 			}
 		}
@@ -490,7 +490,7 @@ func TestConnectionServiceAgainstNode(t *testing.T) {
 			m.errorf("%s restart: error %v, Node answers %s", label, err, *c.Restart.Out)
 		default:
 			restartKinds[restart.Source]++
-			if text := jsonText(t, restart); text != *c.Restart.Out {
+			if text := jsonText(t, restart); text != strings.ReplaceAll(*c.Restart.Out, `"daemonReload":`, `"daemon_reload":`) {
 				m.errorf("%s restart: answer\n%s\nNode answers\n%s", label, text, *c.Restart.Out)
 			}
 		}
@@ -785,7 +785,7 @@ func TestConnectionModeSplitDocker(t *testing.T) {
 		t.Errorf("write %+v", write)
 	}
 	want := `{"source":"go-api","settings":{"mode":"relay_only","p2p_fallback_ms":3500,"same_nat_relay":false,"allow_shared_nat_initiator":true,` +
-		`"logged_in_only_initiator":true,"operator_only_outbound":true,"source":"go-api","writable":true},"restart":null,"restartRequired":null,"dockerMode":true}`
+		`"logged_in_only_initiator":true,"operator_only_outbound":true,"source":"go-api","writable":true},"restart":null,"restart_required":null,"docker_mode":true}`
 	if got := jsonText(t, write.Object()); got != want {
 		t.Errorf("answer\n%s\nwant\n%s", got, want)
 	}
@@ -849,7 +849,7 @@ func TestConnectionModeSavedThroughServer(t *testing.T) {
 			if write.Source != ConnectionSourceGoAPI || !write.Settings.OperatorOnlyOutbound || write.Settings.P2PFallbackMs != 3000 {
 				t.Errorf("write %+v", write)
 			}
-			if !write.Object().Bool("dockerMode") || write.Object().Get("restartRequired") != nil {
+			if !write.Object().Bool("docker_mode") || write.Object().Get("restart_required") != nil {
 				t.Errorf("answer %s asks for a restart", jsonText(t, write.Object()))
 			}
 			if text, _ := os.ReadFile(compose); string(text) != sampleCompose {

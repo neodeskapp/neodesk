@@ -196,8 +196,8 @@ func publicState(state *goapi.Object) (*Public, error) {
 	}
 	out.Set("ready", phaseOf(state) == PhaseReady)
 	out.Set("failed", phaseOf(state) == PhaseFailed)
-	out.Set("startedAt", orNull(state.Get("startedAt")))
-	out.Set("updatedAt", orNull(state.Get("updatedAt")))
+	out.Set("started_at", orNull(state.Get("startedAt")))
+	out.Set("updated_at", orNull(state.Get("updatedAt")))
 	list, err := listOf(orEmpty(state.Get("changes")), "(state.changes || []).map")
 	if err != nil {
 		return nil, err
