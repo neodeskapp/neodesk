@@ -14,7 +14,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -1678,11 +1677,12 @@ func (s *Service) auditJob(ctx context.Context, connID, deviceID string, runID i
 	if s.o.Audit == nil {
 		return
 	}
-	label, org := connID, ""
-	if c, err := loadConnection(ctx, s.o.DB, connID); err == nil {
-		label, org = Label(c), s.deviceOrgOf(ctx, c, deviceID)
+	label := connID
+	c, err := loadConnection(ctx, s.o.DB, connID)
+	if err == nil {
+		label = Label(c)
 	}
-	s.o.Audit(auditlog.WithRefs(ctx, deviceID, org), "wazuh_agent_install_finished",
+	s.o.Audit(ConnectionRefs(ctx, c, deviceID), "wazuh_agent_install_finished",
 		fmt.Sprintf("%s: device %s, run %d: %s", label, deviceID, runID, outcome))
 }
 

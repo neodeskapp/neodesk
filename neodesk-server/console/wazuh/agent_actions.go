@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -544,10 +543,11 @@ func (s *Service) auditAction(ctx context.Context, j *jobRow, outcome string) {
 		return
 	}
 	label := j.ConnectionID
-	if c, err := loadConnection(ctx, s.o.DB, j.ConnectionID); err == nil {
+	c, err := loadConnection(ctx, s.o.DB, j.ConnectionID)
+	if err == nil {
 		label = Label(c)
 	}
-	ctx = auditlog.WithRefs(ctx, j.DeviceID, j.OrgID)
+	ctx = ConnectionRefs(ctx, c, j.DeviceID)
 	details := fmt.Sprintf("%s: agent %s of device %s, run %d: %s", label, j.AgentID, j.DeviceID, j.RunID, outcome)
 	switch j.Action {
 	case ActionRemove:

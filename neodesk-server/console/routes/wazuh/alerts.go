@@ -83,7 +83,7 @@ func (h *handlers) updateAlertImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(changed) > 0 {
-		_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_alert_import_changed", fmt.Sprintf("%s: changed %s; import %s, from level %d, kept %d days, backfill %d hours, reach %d minutes",
+		_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_alert_import_changed", fmt.Sprintf("%s: changed %s; import %s, from level %d, kept %d days, backfill %d hours, reach %d minutes",
 			core.Label(c), strings.Join(changed, ", "), onOff(st.Enabled), st.MinLevel, st.KeepDays, st.BackfillHours, st.ReachMinutes))
 	}
 	kit.OK(w, r, st)

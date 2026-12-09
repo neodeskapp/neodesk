@@ -12,7 +12,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -411,7 +410,7 @@ func (s *Service) relink(ctx context.Context, c *Connection, run *syncRun, now i
 				note := "agent " + next.AgentID + " linked to device " + next.DeviceID + " by " + proofName(next.LinkKind) + "; " + ch.note
 				res.Notes = append(res.Notes, note)
 				if s.o.Audit != nil {
-					s.o.Audit(auditlog.WithRefs(ctx, next.DeviceID, next.OrgID), "wazuh_agent_linked", Label(c)+": "+note)
+					s.o.Audit(ConnectionRefs(ctx, c, next.DeviceID), "wazuh_agent_linked", Label(c)+": "+note)
 				}
 			}
 		case errors.Is(err, errRaced), errors.Is(err, ErrDeviceNotVisible):

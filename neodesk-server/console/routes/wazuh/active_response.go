@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
@@ -152,7 +153,12 @@ func (h *handlers) runActiveResponse(w http.ResponseWriter, r *http.Request) {
 	for k, v := range fields {
 		details = append(details, k+"="+v)
 	}
-	_ = h.d.LogAction(withRefs(r, id, run.OrgID), "wazuh_active_response_requested", strings.Join(details, ", "))
+	// a connection of the server's entry is server-wide (core.ConnectionRefs)
+	logged := r.WithContext(auditlog.WithRefs(r.Context(), id, run.OrgID))
+	if c, err := s.Connection(r.Context(), run.ConnectionID); err == nil {
+		logged = withConnRefs(r, c, id)
+	}
+	_ = h.d.LogAction(logged, "wazuh_active_response_requested", strings.Join(details, ", "))
 	kit.JSON(w, r, http.StatusAccepted, struct {
 		Success bool       `json:"success"`
 		Run     core.ARRun `json:"run"`

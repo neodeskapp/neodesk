@@ -346,7 +346,7 @@ func TestEventOrganizationAndFields(t *testing.T) {
 			t.Fatal(err)
 		}
 		view := setEvents(t, s, c.ID, EventInput{Enabled: ptr(true)})
-		if view.ScopeHint == "" || slices.Contains(view.EligibleTypes, integrations.SignInFailed) || slices.Contains(view.EligibleTypes, integrations.AuditEntry) {
+		if view.ScopeHint == "" || slices.Contains(view.EligibleTypes, integrations.SignInFailed) || !slices.Contains(view.EligibleTypes, integrations.AuditEntry) {
 			t.Fatalf("organization event settings: %+v", view)
 		}
 		ev := integrations.Event{Type: integrations.DeviceOnline, OrganizationID: "acme", Device: &integrations.Device{ID: "B"}}
@@ -354,21 +354,36 @@ func TestEventOrganizationAndFields(t *testing.T) {
 		wrongOrg := ev
 		wrongOrg.OrganizationID = "other"
 		q.Emit(ctx, wrongOrg)
+		// Audit entries: the organization's own reach it, a server-wide
+		// one (an account changed) and another organization's don't, nor
+		// sign-ins or the server's own detections
+		audit := func(org, action string, seq int64) integrations.Event {
+			return integrations.Event{Type: integrations.AuditEntry, OrganizationID: org, Key: fmt.Sprintf("audit:%d", seq),
+				Data: map[string]any{"audit": integrations.AuditData{ID: seq, Seq: seq, Action: action, OrgID: org}}}
+		}
+		q.Emit(ctx, audit("acme", "wazuh_connection_changed", 1))
+		q.Emit(ctx, audit("acme", "user_updated", 2))
+		// A sign-in with Acme's reference is the account's, never Acme's
+		q.Emit(ctx, audit("acme", "api_login_success", 5))
+		q.Emit(ctx, audit("other", "wazuh_connection_changed", 3))
+		q.Emit(ctx, audit("", "wazuh_connection_changed", 4))
 		q.Emit(ctx, integrations.Event{Type: integrations.AuditEntry, OrganizationID: "acme"})
 		q.Emit(ctx, integrations.Event{Type: integrations.SignInFailed, OrganizationID: "acme"})
+		q.Emit(ctx, integrations.Event{Type: integrations.SecurityAddressBlocked, OrganizationID: "acme"})
 		q.Step(ctx, nil, nil)
 		lines := readEventFile(t, s.o.DataDir)
-		if len(lines) != 1 || strings.Contains(lines[0], `"fields"`) {
-			t.Fatalf("default delivery leaked events or fields: %v", lines)
+		if len(lines) != 2 || strings.Contains(lines[0], `"fields"`) || !strings.Contains(strings.Join(lines, "\n"), "wazuh_connection_changed") {
+			t.Fatalf("an organization's delivery: %v", lines)
 		}
+		lines = lines[:1]
 		setEvents(t, s, c.ID, EventInput{CustomFields: ptr(true)})
 		q.Emit(ctx, ev)
 		q.Step(ctx, nil, nil)
 		lines = readEventFile(t, s.o.DataDir)
-		if len(lines) != 2 {
-			t.Fatalf("two scoped lines: %v", lines)
+		if len(lines) != 3 {
+			t.Fatalf("three scoped lines: %v", lines)
 		}
-		device := checkedFields(t, lines[1])["device"].(map[string]any)
+		device := checkedFields(t, lines[2])["device"].(map[string]any)
 		if want := map[string]any{"own": "own", "shared": "shared"}; !reflect.DeepEqual(device["fields"], want) {
 			t.Fatalf("shared fields: %v, want %v", device["fields"], want)
 		}

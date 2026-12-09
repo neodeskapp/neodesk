@@ -122,12 +122,12 @@ func (s *Service) eventView(ctx context.Context, c *Connection, st EventSettings
 		out.FilePath, _ = filepath.Abs(filepath.Join(s.o.DataDir, "wazuh", "neodesk.json"))
 	}
 	for _, t := range integrations.Types {
-		if c.Scope != ScopeOrganization || !integrations.IsAuditType(t) {
+		if c.Scope != ScopeOrganization || !integrations.IsAuditType(t) || t == integrations.AuditEntry {
 			out.EligibleTypes = append(out.EligibleTypes, t)
 		}
 	}
 	if c.Scope == ScopeOrganization {
-		out.ScopeHint = "This target only receives events from its organization. Audit entries and sign-ins are unavailable for organization targets."
+		out.ScopeHint = "This target only receives its organization's events and audit entries. Sign-ins and what concerns the whole server stay out."
 		if st.Mode == ModeFile {
 			out.ScopeHint += " The host agent sends these events to the manager it is enrolled with."
 		}
@@ -207,7 +207,7 @@ func (s *Service) UpdateEventTarget(ctx context.Context, c *Connection, in Event
 	if in.Events != nil {
 		st.Events = []integrations.Type{}
 		for _, t := range *in.Events {
-			if !integrations.KnownType(t) || (c.Scope == ScopeOrganization && integrations.IsAuditType(t)) {
+			if !integrations.KnownType(t) || (c.Scope == ScopeOrganization && integrations.IsAuditType(t) && t != integrations.AuditEntry) {
 				return EventTarget{}, false, invalid("events", "Choose event types available to this connection.")
 			}
 			if !slices.Contains(st.Events, t) {

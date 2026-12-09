@@ -1125,7 +1125,7 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 				if names := c.Owned.Names(); len(names) > 0 {
 					details += "; left in Wazuh: " + strings.Join(names, ", ")
 				}
-				s.o.Audit(ctx, "wazuh_connection_deleted", details)
+				s.o.Audit(ConnectionRefs(ctx, c, ""), "wazuh_connection_deleted", details)
 			}
 		}
 	}

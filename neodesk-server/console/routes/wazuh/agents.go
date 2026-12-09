@@ -42,7 +42,6 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
@@ -197,7 +196,7 @@ func (h *handlers) link(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(withRefs(r, a.DeviceID, a.OrgID), "wazuh_agent_linked", fmt.Sprintf("%s: agent %s linked to device %s by hand", core.Label(c), a.AgentID, a.DeviceID))
+	_ = h.d.LogAction(withConnRefs(r, c, a.DeviceID), "wazuh_agent_linked", fmt.Sprintf("%s: agent %s linked to device %s by hand", core.Label(c), a.AgentID, a.DeviceID))
 	v, err := s.Agent(r.Context(), c.ID, a.AgentID)
 	if h.refused(w, r, err) {
 		return
@@ -215,7 +214,7 @@ func (h *handlers) unlink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if was != "" {
-		_ = h.d.LogAction(withRefs(r, was, s.DeviceOrg(r.Context(), c, was)), "wazuh_agent_unlinked", fmt.Sprintf("%s: agent %s unlinked from device %s", core.Label(c), a.AgentID, was))
+		_ = h.d.LogAction(withConnRefs(r, c, was), "wazuh_agent_unlinked", fmt.Sprintf("%s: agent %s unlinked from device %s", core.Label(c), a.AgentID, was))
 	}
 	v, err := s.Agent(r.Context(), c.ID, a.AgentID)
 	if h.refused(w, r, err) {
@@ -273,10 +272,11 @@ func (h *handlers) pairs(w http.ResponseWriter, r *http.Request) ([]core.Pair, b
 	return in.Pairs, true
 }
 
-// withRefs is the request with the audit entry's structured references:
-// the device and its organization.
-func withRefs(r *http.Request, deviceID, orgID string) *http.Request {
-	return r.WithContext(auditlog.WithRefs(r.Context(), deviceID, orgID))
+// withConnRefs is the request with the references of an entry about a
+// connection and a device (core.ConnectionRefs): a connection of the
+// server's entries are server-wide.
+func withConnRefs(r *http.Request, c *core.Connection, deviceID string) *http.Request {
+	return r.WithContext(core.ConnectionRefs(r.Context(), c, deviceID))
 }
 
 // logPairs writes the audit entries of a bulk action: one per
@@ -301,7 +301,7 @@ func (h *handlers) logPairs(r *http.Request, c *core.Connection, out []core.Outc
 		if len(list) == 1 {
 			device = list[0].DeviceID
 		}
-		_ = h.d.LogAction(withRefs(r, device, org), action, core.Label(c)+": "+verb+" "+strings.Join(pairList(list, outcome), ", "))
+		_ = h.d.LogAction(withConnRefs(r, c, device), action, core.Label(c)+": "+verb+" "+strings.Join(pairList(list, outcome), ", "))
 	}
 }
 
@@ -381,7 +381,7 @@ func (h *handlers) sync(w http.ResponseWriter, r *http.Request) {
 	case !res.Complete:
 		outcome = "read part of the list"
 	}
-	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_agents_synced", fmt.Sprintf("%s: %s; %d agents, %d new, %d gone, %d linked, %d unlinked, %d requests",
+	_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_agents_synced", fmt.Sprintf("%s: %s; %d agents, %d new, %d gone, %d linked, %d unlinked, %d requests",
 		core.Label(c), outcome, res.Agents, res.New, res.Gone, res.Linked, res.Unlinked, res.Requests))
 	kit.OK(w, r, res)
 }
@@ -401,7 +401,7 @@ func (h *handlers) readSCA(w http.ResponseWriter, r *http.Request) {
 	if res.Error != "" {
 		outcome = "failed: " + res.Error
 	}
-	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_sca_read", fmt.Sprintf("%s: %s; %d agents read now, %d waiting, %d requests",
+	_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_sca_read", fmt.Sprintf("%s: %s; %d agents read now, %d waiting, %d requests",
 		core.Label(c), outcome, res.Agents, res.Waiting, res.Requests))
 	kit.OK(w, r, res)
 }
@@ -524,7 +524,7 @@ func (h *handlers) installAgent(w http.ResponseWriter, r *http.Request) {
 	if h.installRefused(w, r, err) || h.refused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_install_requested",
+	_ = h.d.LogAction(withConnRefs(r, c, id), "wazuh_agent_install_requested",
 		fmt.Sprintf("%s: device %s, agent %s, task %d", core.Label(c), id, view.AgentID, view.TaskID))
 	kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
 }
@@ -611,7 +611,7 @@ func (h *handlers) upgradeAgent(w http.ResponseWriter, r *http.Request) {
 	if view.Upgrade != nil {
 		to = view.Upgrade.ToVersion + ", " + view.Upgrade.State
 	}
-	_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_upgrade_requested",
+	_ = h.d.LogAction(withConnRefs(r, c, id), "wazuh_agent_upgrade_requested",
 		fmt.Sprintf("%s: device %s, agent %s, upgrade to %s", core.Label(c), id, view.AgentID, to))
 	kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
 }
@@ -653,9 +653,9 @@ func (h *handlers) agentAction(action string) http.HandlerFunc {
 		}
 		details := fmt.Sprintf("%s: device %s, agent %s, task %d", core.Label(c), id, view.AgentID, view.TaskID)
 		if action == core.ActionRemove {
-			_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_remove_requested", details)
+			_ = h.d.LogAction(withConnRefs(r, c, id), "wazuh_agent_remove_requested", details)
 		} else {
-			_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_manage_requested", details)
+			_ = h.d.LogAction(withConnRefs(r, c, id), "wazuh_agent_manage_requested", details)
 		}
 		kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
 	}
@@ -813,7 +813,7 @@ func (h *handlers) keepFields(w http.ResponseWriter, r *http.Request) {
 	if len(in.Release) > 0 {
 		message += "; no longer keeps " + strings.Join(in.Release, ", ") + " and cleared their values"
 	}
-	_ = h.d.LogAction(r, "wazuh_fields_kept", message)
+	_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_fields_kept", message)
 	kit.OK(w, r, v)
 }
 
@@ -831,7 +831,7 @@ func (h *handlers) releaseFields(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if n > 0 {
-		_ = h.d.LogAction(r, "wazuh_fields_released", core.Label(c)+": no longer keeps the device fields "+fieldKeys(before)+"; their values were cleared")
+		_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_fields_released", core.Label(c)+": no longer keeps the device fields "+fieldKeys(before)+"; their values were cleared")
 	}
 	v, err := s.Fields(r.Context(), c.ID)
 	if h.refused(w, r, err) {

@@ -45,7 +45,7 @@ func (h *handlers) updateEvents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if changed {
-		_ = h.d.LogAction(r, "wazuh_events_changed", core.Label(c)+" ("+target.Mode+", enabled="+strconv.FormatBool(target.Enabled)+")")
+		_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_events_changed", core.Label(c)+" ("+target.Mode+", enabled="+strconv.FormatBool(target.Enabled)+")")
 	}
 	kit.OK(w, r, target)
 }
@@ -86,6 +86,6 @@ func (h *handlers) testEvents(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(r, "wazuh_events_tested", core.Label(c)+" ("+result.State+", "+result.Stage+")")
+	_ = h.d.LogAction(withConnRefs(r, c, ""), "wazuh_events_tested", core.Label(c)+" ("+result.State+", "+result.Stage+")")
 	kit.OK(w, r, result)
 }

@@ -501,6 +501,14 @@ func TestOrganizationsSeeOnlyTheirOwnWazuh(t *testing.T) {
 					t.Errorf("%s suggests %+v", conn, suggestions.Suggestions)
 				}
 			}
+			// What Acme's admin does on Acme's connection is Acme's in the
+			// audit log
+			data(t, o.adminA.Do("PATCH", base+"/"+o.a, `{"min_level":8}`), nil)
+			var org string
+			if err := o.w.DB.QueryRow(context.Background(), `SELECT COALESCE(r.org_id, '') FROM audit_log l LEFT JOIN audit_refs r ON r.seq = l.chain_seq
+				WHERE l.action = 'wazuh_connection_changed' ORDER BY l.id DESC LIMIT 1`).Scan(&org); err != nil || org != "acme" {
+				t.Errorf("Acme's change is in the audit log for %q (%v)", org, err)
+			}
 			// Globex's admin reads its own, by id
 			for _, path := range []string{base + "/" + o.b, base + "/" + o.b + "/agents/" + agentB, base + "/" + o.b + "/rollout"} {
 				if res := o.adminB.Do("GET", path, ""); res.Status != http.StatusOK {
@@ -1185,6 +1193,71 @@ func TestAMadeUpIndexerLoginTiesNothing(t *testing.T) {
 		}
 		if res := o.superAdmin.Do("POST", base+"/"+victim+"/pack/install", "{}"); strings.Contains(res.Body, "pack_elsewhere") || strings.Contains(res.Body, "manager_shared") {
 			t.Errorf("%s's pack refused: %s", victim, res.Body)
+		}
+	}
+}
+
+// What is written, not which helper is called: every Wazuh audit entry of
+// the proof's world names its connection's organization in audit_refs
+// (Acme's or Globex's), and an entry of the server's connection is
+// server-wide, also when it acts on an organization's device (W94).
+func TestWazuhAuditEntriesNameTheirOrganization(t *testing.T) {
+	o := newOrgWorld(t, false)
+	conn := base + "/" + o.a
+	for _, c := range []struct{ method, path, body string }{
+		{"PATCH", conn, `{"min_level":8}`},
+		{"POST", conn + "/test", `{}`},
+		{"POST", conn + "/sync", `{}`},
+		{"PATCH", conn + "/events", `{"enabled":true,"mode":"file"}`},
+		{"PATCH", conn + "/alert-import", `{"min_level":9}`},
+		{"PATCH", conn + "/rollout", `{"version":"4.10.5"}`},
+		{"POST", conn + "/sca/read", `{}`},
+		{"POST", conn + "/fields", `{"keys":["wazuh_agent"]}`},
+		{"DELETE", conn + "/fields", ``},
+		{"DELETE", conn + "/agents/001/link", ``},
+		{"PUT", conn + "/agents/001/link", `{"device_id":"` + acmeDevice + `"}`},
+	} {
+		if res := o.adminA.Do(c.method, c.path, c.body); res.Status >= 500 {
+			t.Fatalf("%s %s: %d %s", c.method, c.path, res.Status, res.Body)
+		}
+	}
+	// The server's connection links its agent to Acme's device
+	data(t, o.superAdmin.Do("DELETE", base+"/"+o.server+"/agents/005/link", ""), nil)
+	data(t, o.superAdmin.Do("PUT", base+"/"+o.server+"/agents/005/link", `{"device_id":"`+acmeDevice+`"}`), nil)
+
+	rows, err := o.w.DB.Query(context.Background(), `SELECT l.action, l.details, COALESCE(r.org_id, ''), COALESCE(r.device_id, '')
+		FROM audit_log l LEFT JOIN audit_refs r ON r.seq = l.chain_seq WHERE l.action LIKE 'wazuh_%' ORDER BY l.id`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	seen := map[string]bool{}
+	for rows.Next() {
+		var action, details, org, device string
+		if err := rows.Scan(&action, &details, &org, &device); err != nil {
+			t.Fatal(err)
+		}
+		want := ""
+		switch {
+		case strings.Contains(details, o.a):
+			want = "acme"
+		case strings.Contains(details, o.b):
+			want = "globex"
+		case strings.Contains(details, o.server):
+			want = ""
+		default:
+			continue
+		}
+		seen[action] = true
+		if org != want || (want == "" && device != "") {
+			t.Errorf("%s names organization %q, device %q, want %q: %s", action, org, device, want, details)
+		}
+	}
+	for _, action := range []string{"wazuh_connection_created", "wazuh_connection_changed", "wazuh_connection_tested", "wazuh_agents_synced",
+		"wazuh_events_changed", "wazuh_alert_import_changed", "wazuh_rollout_changed", "wazuh_sca_read", "wazuh_fields_kept",
+		"wazuh_fields_released", "wazuh_agent_linked", "wazuh_agent_unlinked"} {
+		if !seen[action] {
+			t.Errorf("the proof wrote no %s", action)
 		}
 	}
 }

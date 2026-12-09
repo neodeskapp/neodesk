@@ -1203,7 +1203,7 @@ func (s *Service) stopRollout(ctx context.Context, c *Connection, stop RolloutSt
 		return &stop, nil
 	}
 	if s.o.Audit != nil {
-		s.o.Audit(ctx, "wazuh_rollout_stopped", Label(c)+": stopped, "+why)
+		s.o.Audit(ConnectionRefs(ctx, c, ""), "wazuh_rollout_stopped", Label(c)+": stopped, "+why)
 	}
 	if s.rolloutNotice != nil {
 		_ = s.rolloutNotice(context.WithoutCancel(ctx), RolloutNotice{ConnectionID: c.ID, ConnectionName: c.Name, OrgID: c.OrgID, Stop: stop})
