@@ -2,7 +2,7 @@
  "id": "generator/bundles-with-revoked-and-legacy",
  "request": {
   "method": "GET",
-  "path": "/api/generator/bundles?includeLegacy=1&includeRevoked=1"
+  "path": "/api/generator/bundles?include_legacy=1&include_revoked=1"
  },
  "recordings": 2,
  "answers": [

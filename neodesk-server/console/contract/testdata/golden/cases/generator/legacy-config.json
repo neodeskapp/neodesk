@@ -34,7 +34,7 @@
    },
    "volatile": [
     "data.defaults.key",
-    "data.publicKey"
+    "data.public_key"
    ],
    "body": {
     "kind": "json",
@@ -77,7 +77,7 @@
    },
    "volatile": [
     "data.defaults.key",
-    "data.publicKey"
+    "data.public_key"
    ],
    "body": {
     "kind": "json",
@@ -124,7 +124,7 @@
      "pattern": "^[9aA+/_=-]{44}$"
     },
     {
-     "path": "data.publicKey",
+     "path": "data.public_key",
      "pattern": "^[9aA+/_=-]{44}$"
     }
    ],
@@ -133,12 +133,12 @@
     "json": {
      "data": {
       "defaults": {
-       "apiServer": "",
+       "api_server": "",
        "key": "<volatile>",
-       "rendezvousServer": ""
+       "rendezvous_server": ""
       },
-      "publicKey": "<volatile>",
-      "serverUrl": "http://127.0.0.1:21121"
+      "public_key": "<volatile>",
+      "server_url": "http://127.0.0.1:21121"
      },
      "success": true
     }

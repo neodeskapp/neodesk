@@ -353,7 +353,7 @@ func (b *localBuilder) toolchainStatus() *goapi.Object {
 			missing = append(missing, "llvm")
 		}
 	}
-	return goapi.NewObject("ready", len(missing) == 0, "missing", missing, "packageFormats", b.linuxPackageFormats())
+	return goapi.NewObject("ready", len(missing) == 0, "missing", missing, "package_formats", b.linuxPackageFormats())
 }
 
 func (b *localBuilder) capabilities() *goapi.Object {
@@ -361,7 +361,7 @@ func (b *localBuilder) capabilities() *goapi.Object {
 	toolchain := b.toolchainStatus()
 	var formats []any
 	if platform == "linux" {
-		formats, _ = toolchain.Get("packageFormats").([]any)
+		formats, _ = toolchain.Get("package_formats").([]any)
 	} else {
 		formats = []any{"portable"}
 	}

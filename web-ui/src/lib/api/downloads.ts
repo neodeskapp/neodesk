@@ -39,16 +39,16 @@ export type BundlePlatform = v.InferOutput<typeof BundlePlatform>;
 
 /** GET /api/d/:publicId/page: the bundle's branding and installers (no enrollment token) */
 export const BundlePage = v.object({
-	publicId: v.string(),
-	companyName: v.string(),
-	shortText: v.string(),
+	public_id: v.string(),
+	company_name: v.string(),
+	short_text: v.string(),
 	logo: v.string(),
 	contact: v.object({ email: v.string(), phone: v.string(), url: v.string() }),
 	accent: v.string(),
 	background: v.string(),
-	showPoweredBy: v.boolean(),
+	show_powered_by: v.boolean(),
 	product: v.object({ type: v.string(), label: v.string(), hidden: v.boolean() }),
-	defaultLang: v.nullable(v.string()),
+	default_lang: v.nullable(v.string()),
 	platforms: v.array(BundlePlatform)
 });
 export type BundlePage = v.InferOutput<typeof BundlePage>;

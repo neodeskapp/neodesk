@@ -77,7 +77,7 @@ func TestWithoutEmbeddedModeTheModuleIsUnavailable(t *testing.T) {
 	}
 	w := httptest.NewRecorder()
 	h.moduleStatus(w, httptest.NewRequest(http.MethodGet, "/api/generator/module/status", nil))
-	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"status":"unavailable"`) || !strings.Contains(w.Body.String(), `"buildsPossible":false`) {
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"status":"unavailable"`) || !strings.Contains(w.Body.String(), `"builds_possible":false`) {
 		t.Errorf("status: %d %s", w.Code, w.Body.String())
 	}
 	if probe.calls != 0 {
