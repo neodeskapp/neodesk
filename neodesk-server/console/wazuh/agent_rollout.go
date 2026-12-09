@@ -1841,9 +1841,9 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 			}
 		}
 		if j == nil || j.State == AgentInstalled {
-			// The same proofs as the agent actions' (managedAgent): a stale
-			// report no longer counts
-			s.expireReports(ctx, c.ID)
+			// The same proofs as the agent actions' (managedAgent); the view
+			// writes nothing, so a report expires when the rollout or an
+			// action next looks
 			linked, err := loadAgents(ctx, s.o.DB, `connection_id = ? AND device_id = ? AND gone_ms = 0`, c.ID, deviceID)
 			if err != nil {
 				return nil, err
