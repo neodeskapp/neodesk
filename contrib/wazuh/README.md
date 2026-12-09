@@ -89,8 +89,9 @@ sudo bash install.sh
 The script:
 
 1. Checks the pack against its manifest and the Wazuh version.
-2. Copies `0011-neodesk_rules.xml`, `0012-neodesk_correlation.xml` and
-   `0011-neodesk_decoders.xml` into `/var/ossec/etc/rules` and
+2. Copies `0011-neodesk_rules.xml`, `0012-neodesk_correlation.xml`,
+   `1000-neodesk_endpoint.xml`, `0011-neodesk_decoders.xml` and
+   `0005-neodesk_device_decoders.xml` into `/var/ossec/etc/rules` and
    `/var/ossec/etc/decoders`, and the lists into `/var/ossec/etc/lists`
    where there are none yet. A list that holds entries (NeoDesk's or
    yours) is kept as it is.
@@ -178,9 +179,14 @@ including after a removal on the master.
 By hand, without the script:
 
 ```sh
-sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_rules.xml pack/0012-neodesk_correlation.xml /var/ossec/etc/rules/
-sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_decoders.xml /var/ossec/etc/decoders/
-sudo install -m 0660 -o wazuh -g wazuh pack/neodesk-* /var/ossec/etc/lists/
+sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_rules.xml pack/0012-neodesk_correlation.xml \
+    pack/1000-neodesk_endpoint.xml /var/ossec/etc/rules/
+sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_decoders.xml pack/0005-neodesk_device_decoders.xml \
+    /var/ossec/etc/decoders/
+# the lists only where there are none yet, so an update keeps their entries
+for f in pack/neodesk-*; do
+    [ -e "/var/ossec/etc/lists/${f##*/}" ] || sudo install -m 0660 -o wazuh -g wazuh "$f" /var/ossec/etc/lists/
+done
 # add <list>etc/lists/neodesk-servers</list> and the four others inside <ruleset> in /var/ossec/etc/ossec.conf
 sudo /var/ossec/bin/wazuh-analysisd -t
 sudo systemctl restart wazuh-manager
