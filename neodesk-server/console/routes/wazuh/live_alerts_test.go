@@ -435,15 +435,37 @@ func TestLiveAlerts(t *testing.T) {
 }
 
 // liveAgentSteady waits until the fixture's agent has been quiet for a
-// minute: connected (its state file fresh, by its last keepalive), its
-// log collector started after its last stop, and no start, stop or
-// connect since. A restart of the manager makes an agent restart or
-// reload for its shared configuration about 20 seconds after it
-// reconnects; in the 4.10 agent's container (no init) that restart takes
-// minutes, and lines fed meanwhile are lost.
+// minute: connected (its state file fresh, by its last keepalive), no stop
+// after its log collector's last start, and no start, stop or connect
+// since. A restart of the manager makes an agent restart or reload for its
+// shared configuration about 20 seconds after it reconnects; in the 4.10
+// agent's container (no init) that restart takes minutes, and lines fed
+// meanwhile are lost.
 func liveAgentSteady(t *testing.T, prefix string) {
 	t.Helper()
 	agent := prefix + "-agent"
+	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(5 * time.Second) {
+		out, err := liveDocker(t.Context(), nil, "exec", agent, "sh", "-c",
+			"date -u '+%Y/%m/%d %H:%M:%S'; tail -n 500 /var/ossec/logs/ossec.log; grep -c \"status='connected'\" /var/ossec/var/run/wazuh-agentd.state; "+
+				"sed -n \"s/^last_keepalive='\\(.*\\)'$/\\1/p\" /var/ossec/var/run/wazuh-agentd.state")
+		if err == nil && agentSteady(strings.Split(strings.TrimSpace(string(out)), "\n")) {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the agent is not steady: %v\n%s", err, out)
+		}
+	}
+}
+
+// agentSteady reads what liveAgentSteady asked the agent's container for:
+// the time now, the end of the agent's log, whether its state file says
+// connected, and its last keepalive. Wazuh starts a new log at midnight
+// UTC, so the log may hold no start line at all: an agent whose log shows
+// no stop either has been up since before midnight.
+func agentSteady(lines []string) bool {
+	if len(lines) < 3 {
+		return false
+	}
 	stamp := func(line, layout string) time.Time {
 		if len(line) < 19 {
 			return time.Time{}
@@ -451,36 +473,23 @@ func liveAgentSteady(t *testing.T, prefix string) {
 		at, _ := time.Parse(layout, line[:19])
 		return at
 	}
-	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(5 * time.Second) {
-		out, err := liveDocker(t.Context(), nil, "exec", agent, "sh", "-c",
-			"date -u '+%Y/%m/%d %H:%M:%S'; tail -n 500 /var/ossec/logs/ossec.log; grep -c \"status='connected'\" /var/ossec/var/run/wazuh-agentd.state; "+
-				"sed -n \"s/^last_keepalive='\\(.*\\)'$/\\1/p\" /var/ossec/var/run/wazuh-agentd.state")
-		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
-		if err == nil && len(lines) >= 3 {
-			now := stamp(lines[0], "2006/01/02 15:04:05")
-			var started, stopped, last time.Time
-			for _, line := range lines[1 : len(lines)-2] {
-				at := stamp(line, "2006/01/02 15:04:05")
-				switch {
-				case strings.Contains(line, "wazuh-logcollector: INFO: Started"):
-					started = at
-				case strings.Contains(line, "Shutdown received"), strings.Contains(line, "restarting due to"), strings.Contains(line, "SIGNAL [(15)"):
-					stopped = at
-				case !strings.Contains(line, "Connected to the server") && !strings.Contains(line, "SIGNAL [(10)"):
-					continue
-				}
-				last = at
-			}
-			state, keepalive := lines[len(lines)-2], stamp(lines[len(lines)-1], "2006-01-02 15:04:05")
-			fresh := !keepalive.IsZero() && now.Sub(keepalive) <= 45*time.Second
-			if state == "1" && fresh && started.After(stopped) && now.Sub(last) >= time.Minute {
-				return
-			}
+	now := stamp(lines[0], "2006/01/02 15:04:05")
+	var started, stopped, last time.Time
+	for _, line := range lines[1 : len(lines)-2] {
+		at := stamp(line, "2006/01/02 15:04:05")
+		switch {
+		case strings.Contains(line, "wazuh-logcollector: INFO: Started"):
+			started = at
+		case strings.Contains(line, "Shutdown received"), strings.Contains(line, "restarting due to"), strings.Contains(line, "SIGNAL [(15)"):
+			stopped = at
+		case !strings.Contains(line, "Connected to the server") && !strings.Contains(line, "SIGNAL [(10)"):
+			continue
 		}
-		if time.Now().After(deadline) {
-			t.Fatalf("the agent is not steady: %v\n%s", err, out)
-		}
+		last = at
 	}
+	state, keepalive := lines[len(lines)-2], stamp(lines[len(lines)-1], "2006-01-02 15:04:05")
+	fresh := !keepalive.IsZero() && now.Sub(keepalive) <= 45*time.Second
+	return state == "1" && fresh && !stopped.After(started) && now.Sub(last) >= time.Minute
 }
 
 func contains(list []string, v string) bool {
