@@ -221,7 +221,9 @@ var NavAreas = []NavArea{
 		}},
 		{ID: "mail", Label: "nav.mail_and_notifications", Tabs: []NavTab{
 			navTab("settings:email", "email smtp mail", "/settings?tab=email", "settings.tab_email", withPermission("server.config")),
-			navTab("settings:integrations", "notification channels integrations webhooks slack teams discord ntfy gotify pushover events neopbx", "/settings?tab=integrations", "channels.ui.title", withPermission("server.config")),
+			// wazuh.manage opens Integrations with the Wazuh part alone, and
+			// the Wazuh pages, for an organization's connections
+			navTab("settings:integrations", "notification channels integrations webhooks slack teams discord ntfy gotify pushover events neopbx", "/settings?tab=integrations", "channels.ui.title", withPermission("server.config", "wazuh.manage")),
 			navTab("settings:quicksupport", "quick support form quick support feedback form questions survey", "/settings?tab=quicksupport", "settings.tab_quicksupport", withPermission("server.config")),
 		}},
 		{ID: "device-options", Label: "nav.device_options", Tabs: []NavTab{
@@ -240,7 +242,7 @@ var NavAreas = []NavArea{
 		}},
 		{ID: "integrations", Label: "integrations.title", Tabs: []NavTab{
 			navTab("settings:meshcentral", "meshcentral mesh meshagent", "/settings?tab=meshcentral", "nav.meshcentral", withPermission("server.config")),
-			navTab("settings:wazuh", "wazuh agents alerts security siem", "/settings/wazuh", "wazuh.title", withPermission("server.config"), alsoActiveFor("settings:wazuh:alerts")),
+			navTab("settings:wazuh", "wazuh agents alerts security siem", "/settings/wazuh", "wazuh.title", withPermission("server.config", "wazuh.manage"), alsoActiveFor("settings:wazuh:alerts")),
 			// The audit log page asks audit.view; only server.config changes
 			// the forwarding (see the head of this file)
 			navTab("security-audit:forwarding", "log forwarding forwarding siem syslog retention hash chain verify", "/security-audit?tab=forwarding", "nav.log_forwarding", withAllPermissions("audit.view", "server.config")),

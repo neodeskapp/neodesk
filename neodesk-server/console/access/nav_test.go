@@ -260,12 +260,14 @@ var oldPages = []oldPage{
 	perm("server.config").named("settings:meshcentral"),
 	perm("server.config").named("settings:quicksupport"),
 	perm("server.config", "recording.manage").named("settings:recordings"),
-	perm("server.config").named("settings:integrations"),
+	// wazuh.manage: the Wazuh part of Integrations and the Wazuh pages,
+	// for the connections of the account's organizations
+	perm("server.config", "wazuh.manage").named("settings:integrations"),
 	{page: "settings:device-fields", rule: navAdminOrConfigPermission, permissions: []string{"device.fields_edit"}},
 	perm("server.config").named("languages"),
 	perm("cdap.command").named("cdap-studio"),
 	// Outside the menu until now: Wazuh, linked from Settings, Integrations
-	perm("server.config").named("settings:wazuh"),
+	perm("server.config", "wazuh.manage").named("settings:wazuh"),
 }
 
 // menuExceptions are the pages an account may open but the new menu shows
@@ -481,6 +483,24 @@ func TestLogForwardingNeedsTheAuditLog(t *testing.T) {
 		if got != c.want {
 			t.Errorf("holding %v: Log forwarding in the menu %v, want %v", c.perms, got, c.want)
 		}
+	}
+}
+
+// wazuh.manage alone opens the two Wazuh entries of the menu,
+// Integrations (with its Wazuh part) and Wazuh, and no other settings;
+// the dashboard is every account's.
+func TestWazuhManageOpensTheWazuhEntries(t *testing.T) {
+	nav := BuildNav(NavInput{Can: func(name string) bool { return name == "wazuh.manage" }, Role: "custom"})
+	var got []string
+	for _, area := range nav.Areas {
+		for _, entry := range area.Entries {
+			for _, tab := range entry.Tabs {
+				got = append(got, tab.Page)
+			}
+		}
+	}
+	if want := []string{"dashboard", "settings:integrations", "settings:wazuh"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("wazuh.manage alone: %v, want %v", got, want)
 	}
 }
 
