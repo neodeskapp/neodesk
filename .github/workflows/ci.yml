@@ -972,12 +972,21 @@ jobs:
   contrib:
     needs: changes
     if: needs.changes.outputs.contrib == 'true' || needs.changes.outputs.monitoring_metrics == 'true' || needs.changes.outputs.wazuh_pack == 'true'
-    name: contrib
+    name: contrib (${{ matrix.part.name }})
     runs-on: ubuntu-latest
-    # The Wazuh check pulls a manager image per version and starts it, and
-    # the dashboard check starts a dashboard per version and opens every
-    # dashboard twice (only a heartbeat, then sample data): about 32 minutes
-    timeout-minutes: 45
+    # The Wazuh check pulls a manager image, starts it, checks the pack and
+    # opens every dashboard twice (only a heartbeat, then sample data):
+    # about 22 minutes per version. Each version runs on a runner of its
+    # own; the other folders' checks run with the first.
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          # Wazuh has agent images for some versions only; the version with
+          # one must run the device audit file through a real agent
+          - { name: 'Wazuh 4.14.11', wazuh: '4.14.11', agent: 'yes', others: 'yes' }
+          - { name: 'Wazuh 4.10.5', wazuh: '4.10.5', agent: 'no', others: 'no' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -994,6 +1003,9 @@ jobs:
         env:
           CHECKS: ${{ needs.changes.outputs.contrib_checks }}
           REQUIRED: ${{ needs.changes.outputs.contrib_required }}
+          WAZUH_VERSIONS: ${{ matrix.part.wazuh }}
+          WAZUH_AGENT_REQUIRED: ${{ matrix.part.agent }}
+          OTHERS: ${{ matrix.part.others }}
         run: |
           set -euo pipefail
           if [ "$CHECKS" = all ]; then
@@ -1003,6 +1015,9 @@ jobs:
           fi
           ran=0
           for dir in $dirs; do
+            if [ "$dir" != wazuh ] && [ "$OTHERS" != yes ]; then
+              continue
+            fi
             check="contrib/$dir/check.sh"
             if [ ! -f "$check" ]; then
               case " $REQUIRED " in
