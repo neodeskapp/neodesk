@@ -17,7 +17,8 @@ import (
 // second one, leaves one of two (Acme's admin taking a shared device out
 // of Acme) and leaves its last. No release action is asked, no audit entry
 // is written. The device's response state then says it was set before the
-// device joined, and not who set it.
+// device joined, and not who set it, and an admin of its organization
+// lifts it like any other.
 func TestAMoveReleasesNothing(t *testing.T) {
 	d := newResponseDevice(t, CapResponseBlockSessions, CapResponseIsolate)
 	var audits []string
@@ -72,4 +73,12 @@ func TestAMoveReleasesNothing(t *testing.T) {
 	change(http.MethodPost, "globex")
 	change(http.MethodDelete, "acme")
 	change(http.MethodDelete, "globex")
+	// An admin of the device's organization lifts it like any other
+	change(http.MethodPost, "acme")
+	if code, body := callResponse(t, d.srv, http.MethodPost, d.id, "admin", "acme", map[string]any{"action": "release"}); code >= 300 {
+		t.Errorf("Acme's admin releases the device it now holds: %d %v", code, body)
+	}
+	if open, _ := d.srv.db.Response().ListOpenResponseActions(d.id); len(open) != 1 || open[0].Kind != db.ResponseRelease {
+		t.Errorf("the release is not open: %+v", open)
+	}
 }
