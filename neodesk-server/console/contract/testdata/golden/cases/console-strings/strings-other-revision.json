@@ -1663,6 +1663,7 @@
       "save_caps": "Obergrenzen speichern",
       "save_failed": "Speichern fehlgeschlagen.",
       "saved": "Gespeichert.",
+      "server_wide_only": "Automatische Reaktionen gehören dem ganzen Server: Nur ein Konto des ganzen Servers sieht und ändert sie.",
       "tab": "Reaktionen",
       "until": "bis"
      },
@@ -14749,6 +14750,7 @@
       "save_caps": "Obergrenzen speichern",
       "save_failed": "Speichern fehlgeschlagen.",
       "saved": "Gespeichert.",
+      "server_wide_only": "Automatische Reaktionen gehören dem ganzen Server: Nur ein Konto des ganzen Servers sieht und ändert sie.",
       "tab": "Reaktionen",
       "until": "bis"
      },
