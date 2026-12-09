@@ -17,6 +17,10 @@ const (
 	// message)
 	FenceActionsPerHourKey       = "response_auto_actions_per_hour"
 	FenceActionsPerSourceHourKey = "response_auto_actions_per_source_hour"
+	// The rule on the server itself: ban an address after many failed
+	// sign-ins (Wazuh correlation rule 117900), off until switched on
+	BanFailedSigninsKey = "response_ban_failed_signins"
+	BanMinutesKey       = "response_ban_minutes"
 )
 
 // ResponseFence is the fence as stored: the switch and the caps (0 for
@@ -27,13 +31,17 @@ type ResponseFence struct {
 	PerSourceHour        int
 	ActionsPerHour       int
 	ActionsPerSourceHour int
+	// BanFailedSignins bans the address of many failed sign-ins for
+	// BanMinutes (0 for 60)
+	BanFailedSignins bool
+	BanMinutes       int
 }
 
 // ReadResponseFence reads the fence; a fence that can't be read is off.
 func ReadResponseFence(ctx context.Context, db *store.DB) ResponseFence {
 	var f ResponseFence
-	rows, err := db.Query(ctx, `SELECT key, value FROM settings WHERE key IN (?, ?, ?, ?, ?)`, FenceAutoIsolateKey, FencePerHourKey,
-		FencePerSourceHourKey, FenceActionsPerHourKey, FenceActionsPerSourceHourKey)
+	rows, err := db.Query(ctx, `SELECT key, value FROM settings WHERE key IN (?, ?, ?, ?, ?, ?, ?)`, FenceAutoIsolateKey, FencePerHourKey,
+		FencePerSourceHourKey, FenceActionsPerHourKey, FenceActionsPerSourceHourKey, BanFailedSigninsKey, BanMinutesKey)
 	if err != nil {
 		return ResponseFence{}
 	}
@@ -54,6 +62,10 @@ func ReadResponseFence(ctx context.Context, db *store.DB) ResponseFence {
 			f.ActionsPerHour, _ = strconv.Atoi(value)
 		case FenceActionsPerSourceHourKey:
 			f.ActionsPerSourceHour, _ = strconv.Atoi(value)
+		case BanFailedSigninsKey:
+			f.BanFailedSignins = value == "true"
+		case BanMinutesKey:
+			f.BanMinutes, _ = strconv.Atoi(value)
 		}
 	}
 	if rows.Err() != nil {
@@ -71,6 +83,8 @@ func WriteResponseFence(ctx context.Context, db *store.DB, f ResponseFence) erro
 			FencePerSourceHourKey:        strconv.Itoa(f.PerSourceHour),
 			FenceActionsPerHourKey:       strconv.Itoa(f.ActionsPerHour),
 			FenceActionsPerSourceHourKey: strconv.Itoa(f.ActionsPerSourceHour),
+			BanFailedSigninsKey:          strconv.FormatBool(f.BanFailedSignins),
+			BanMinutesKey:                strconv.Itoa(f.BanMinutes),
 		} {
 			if _, err := tx.Exec(ctx, `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
 				key, value); err != nil {

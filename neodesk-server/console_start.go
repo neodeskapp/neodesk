@@ -198,6 +198,11 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	apiSrv.SetResponseCapAlert(func(a api.ResponseCapAlert) {
 		srv.ResponseCapHit(a.SourceName, a.Source, a.DeviceID, a.Scope, a.Group, a.Limit)
 	})
+	srv.SetAddressBanner(func(b console.AddressBanRequest) console.AddressBanResult {
+		res := apiSrv.BanByRule(api.AddressBan{IP: b.IP, Minutes: b.Minutes, Source: b.Source, SourceName: b.SourceName,
+			Alert: b.Alert, Protected: b.Protected})
+		return console.AddressBanResult{Outcome: res.Outcome, Reason: res.Reason}
+	})
 	srv.SetRuleResponder(func(_ context.Context, r alerts.RuleResponse) {
 		apiSrv.RunAutoResponse(api.AutoResponse{DeviceID: r.DeviceID, Kind: r.Action, Account: r.Account,
 			Source: "rule:" + r.RuleID, SourceName: r.RuleName, Alert: r.Alert, DryRun: r.DryRun, UntilHours: r.UntilHours})
@@ -249,6 +254,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetResponseFence(nil)
 		apiSrv.SetResponseCapAlert(nil)
 		srv.SetRuleResponder(nil)
+		srv.SetAddressBanner(nil)
 		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetCompanionUpdates(nil)
 		apiSrv.SetCompanionUpdateFiles(nil)

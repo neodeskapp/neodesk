@@ -86,6 +86,15 @@ func parseRange(s string) (*net.IPNet, error) {
 	return ipnet, nil
 }
 
+// Ranges are the trusted proxies' ranges, as CIDR; none for a hop count.
+func (tp TrustProxy) Ranges() []string {
+	out := make([]string, 0, len(tp.nets))
+	for _, n := range tp.nets {
+		out = append(out, n.String())
+	}
+	return out
+}
+
 // Enabled reports whether any hop is trusted.
 func (tp TrustProxy) Enabled() bool { return tp.hops > 0 || len(tp.nets) > 0 }
 

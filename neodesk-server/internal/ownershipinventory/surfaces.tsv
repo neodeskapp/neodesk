@@ -1950,6 +1950,7 @@ table	device_passwords	db/device_passwords	device
 table	device_response_actions	db/response	device
 table	device_response_state	db/response	device
 table	device_response_auto	db/response	device
+table	device_response_addresses	db/response	device
 table	device_sealed_signin	db/sqlite	device
 table	device_signin	db/sqlite	device
 table	device_telemetry	console/store	device

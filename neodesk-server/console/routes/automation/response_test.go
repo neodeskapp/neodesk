@@ -91,7 +91,7 @@ func TestResponseFenceRoute(t *testing.T) {
 			return w.Do(req)
 		}
 		if got := do("admin", "GET", "/api/automation/response", ""); got.Status != 200 ||
-			!strings.Contains(got.Body, `"fence":{"auto_isolate":false,"per_hour_count":10,"per_source_hour_count":5,"actions_per_hour_count":60,"actions_per_source_hour_count":20},"entries":[]`) {
+			!strings.Contains(got.Body, `"fence":{"auto_isolate":false,"per_hour_count":10,"per_source_hour_count":5,"actions_per_hour_count":60,"actions_per_source_hour_count":20,"ban_failed_signins":false,"ban_minutes":60,"ban_file_mode":false},"entries":[]`) {
 			t.Fatalf("default: %d %s", got.Status, got.Body)
 		}
 		if got := do("admin", "PUT", "/api/automation/response/fence", `{"auto_isolate":true}`); got.Status != 400 || !strings.Contains(got.Body, "confirm") {
@@ -109,6 +109,33 @@ func TestResponseFenceRoute(t *testing.T) {
 		}
 		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"per_hour_count":8}`); got.Status != 403 {
 			t.Fatalf("a server admin raises the cap: %d %s", got.Status, got.Body)
+		}
+		// The ban after many failed sign-ins: off by default, 5 to 10080 minutes
+		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_minutes":2}`); got.Status != 400 {
+			t.Fatalf("a ban of 2 minutes: %d %s", got.Status, got.Body)
+		}
+		// in the console's language
+		german := w.Do(replay.Request{Role: "admin", Method: "PUT", Path: "/api/automation/response/fence", Body: replay.Text(`{"ban_minutes":2}`),
+			Headers: map[string]string{"Accept-Language": "de"}})
+		if german.Status != 400 || !strings.Contains(german.Body, "Ungültiger Wert für ban_minutes") {
+			t.Fatalf("a ban of 2 minutes in German: %d %s", german.Status, german.Body)
+		}
+		// Switching it on needs device.isolate and confirm, which says what a
+		// ban cuts
+		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"confirm":true}`); got.Status != 403 ||
+			!strings.Contains(got.Body, "device.isolate") {
+			t.Fatalf("the ban on by a server admin: %d %s", got.Status, got.Body)
+		}
+		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"ban_minutes":30}`); got.Status != 400 ||
+			!strings.Contains(got.Body, "NeoDesk Desktop behind the address") {
+			t.Fatalf("the ban on without confirm: %d %s", got.Status, got.Body)
+		}
+		if got := do("admin", "PUT", "/api/automation/response/fence", `{"ban_failed_signins":true,"ban_minutes":30,"confirm":true}`); got.Status != 200 ||
+			!strings.Contains(got.Body, `"ban_failed_signins":true,"ban_minutes":30`) {
+			t.Fatalf("the ban on: %d %s", got.Status, got.Body)
+		}
+		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"ban_minutes":60}`); got.Status != 403 {
+			t.Fatalf("a server admin changes the ban's length: %d %s", got.Status, got.Body)
 		}
 		if got := do("server_admin", "PUT", "/api/automation/response/fence", `{"auto_isolate":false}`); got.Status != 200 {
 			t.Fatalf("off by a server admin: %d %s", got.Status, got.Body)
@@ -128,7 +155,7 @@ func TestResponseFenceRoute(t *testing.T) {
 			t.Fatalf("a source cap over the installation's: %d %s", got.Status, got.Body)
 		}
 		got = do("admin", "PUT", "/api/automation/response/fence", `{"actions_per_hour_count":30,"actions_per_source_hour_count":3}`)
-		if got.Status != 200 || !strings.Contains(got.Body, `"actions_per_hour_count":30,"actions_per_source_hour_count":3}`) {
+		if got.Status != 200 || !strings.Contains(got.Body, `"actions_per_hour_count":30,"actions_per_source_hour_count":3,`) {
 			t.Fatalf("the actions' caps: %d %s", got.Status, got.Body)
 		}
 		// Switching on needs confirm, and holds the stored caps

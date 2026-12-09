@@ -56,6 +56,9 @@ type cleanedAlert struct {
 	AboutNeoDesk bool
 	OwnEvent     bool
 	Hidden       int
+	// Location is where the manager read the event (not stored): a rule
+	// on the server acts only on its own transport's
+	Location string
 }
 
 // cleanAlert checks an alert's members. ok is false for an alert that
@@ -111,6 +114,9 @@ func cleanAlert(doc AlertDoc, ownInstance string) (a cleanedAlert, ok bool) {
 		}
 	}
 	a.Data = boundData(doc.Data)
+	if loc, ok := jsonText(doc.Location); ok && len(loc) <= maxLocation {
+		a.Location = loc
+	}
 	// The loop guard: an alert about an event NeoDesk sent. The rule
 	// group alone says so too (a site's rule may hang on ours without
 	// the field); the installation id says whose event it was. A line of

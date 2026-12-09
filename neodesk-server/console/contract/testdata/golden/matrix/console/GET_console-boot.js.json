@@ -4,7 +4,7 @@
   "method": "GET",
   "path": "/console-boot.js"
  },
- "recordings": 2,
+ "recordings": 1,
  "answers": [
   {
    "roles": [
@@ -32,7 +32,7 @@
     "kind": "bytes",
     "type": "application/javascript",
     "length": 5485,
-    "sha256": "87c80f1607ab0d2ea892e140b7f076745ca10e0587cc1ca5d8b583f6fe6543d3",
+    "sha256": "2cee46eb5a2dcef95a4136e5a7f8bcac4a2eec7c03cbc18501ef58f6e4bc68ab",
     "head": "(function (boot) {\n    var root = document.documentElement;\n    var VARS = {\n        bgPrimary: '--bg-primary', bgSecondary: '--bg-secondary', bgTertiary: '--bg-tertiary',\n        bgElevated: '--bg-elevated', textPrimary: '--text-primary', textSecondary: '--text-secondary',\n        accentBlue: '--ac"
    }
   },
@@ -70,7 +70,7 @@
     "kind": "bytes",
     "type": "application/javascript",
     "length": 5485,
-    "sha256": "87c80f1607ab0d2ea892e140b7f076745ca10e0587cc1ca5d8b583f6fe6543d3",
+    "sha256": "2cee46eb5a2dcef95a4136e5a7f8bcac4a2eec7c03cbc18501ef58f6e4bc68ab",
     "head": "(function (boot) {\n    var root = document.documentElement;\n    var VARS = {\n        bgPrimary: '--bg-primary', bgSecondary: '--bg-secondary', bgTertiary: '--bg-tertiary',\n        bgElevated: '--bg-elevated', textPrimary: '--text-primary', textSecondary: '--text-secondary',\n        accentBlue: '--ac"
    }
   }

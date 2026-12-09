@@ -1358,3 +1358,132 @@ func TestAlertRetention(t *testing.T) {
 		}
 	})
 }
+
+// A live alert of a correlation rule about this installation's own events
+// that the server acts on (117900) is handed to the server's responder
+// once, with its data; another installation's alert, and the same alert
+// read again, are not.
+func TestOwnCorrelationAlertReachesTheServerResponder(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		own, err := af.s.installationID(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []ServerAlert
+		af.s.SetServerResponder(func(_ context.Context, a ServerAlert) { got = append(got, a) })
+		af.switchOn(0)
+		af.poll()
+		t0 := af.now
+		mine := alertDoc(t0.Add(time.Second), "master", "15.1", "000", 10, "117900", "neodesk", "neodesk_correlation")
+		mine.Integration, mine.Instance = raw("neodesk"), raw(own)
+		mine.Data = raw(map[string]any{"neodesk": map[string]any{"actor": map[string]any{"ip": "198.51.100.9"}}})
+		other := alertDoc(t0.Add(2*time.Second), "master", "15.2", "001", 10, "117900", "neodesk", "neodesk_correlation")
+		other.Integration, other.Instance = raw("neodesk"), raw("another-installation")
+		af.idx.add(mine, other)
+		af.poll()
+		af.poll()
+		if len(got) != 1 || got[0].RuleID != "117900" {
+			t.Fatalf("handed %+v", got)
+		}
+		if _, _, _, ip := got[0].Actor(); ip != "198.51.100.9" {
+			t.Fatalf("the alert's address: %q", ip)
+		}
+	})
+}
+
+// A server alert counts for the ban only when it came through this
+// installation's own transport: the agent and location of the heartbeat
+// the last delivery check found. An event anyone wrote to a log another
+// agent reads ("logger -t neodesk" on a monitored device) carries the
+// installation's id but another agent or location; before a heartbeat
+// was found the connection can't tell.
+func TestServerAlertTrustsOnlyItsOwnTransport(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		own, err := af.s.installationID(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []ServerAlert
+		af.s.SetServerResponder(func(_ context.Context, a ServerAlert) { got = append(got, a) })
+		af.switchOn(0)
+		af.poll()
+		t0 := af.now
+		const file = "/var/lib/neodesk/wazuh/neodesk.json"
+		sent := alertDoc(t0.Add(time.Second), "master", "16.1", "000", 10, "117900", "neodesk", "neodesk_correlation")
+		sent.Integration, sent.Instance, sent.Location = raw("neodesk"), raw(own), raw(file)
+		forged := alertDoc(t0.Add(2*time.Second), "master", "16.2", "007", 10, "117900", "neodesk", "neodesk_correlation")
+		forged.Integration, forged.Instance, forged.Location = raw("neodesk"), raw(own), raw("journald")
+		sameAgent := alertDoc(t0.Add(3*time.Second), "master", "16.3", "000", 10, "117902", "neodesk", "neodesk_correlation")
+		sameAgent.Integration, sameAgent.Instance, sameAgent.Location = raw("neodesk"), raw(own), raw("/var/log/syslog")
+		// The same path on another agent: its own copy of the file
+		samePath := alertDoc(t0.Add(4*time.Second), "master", "16.4", "008", 10, "117900", "neodesk", "neodesk_correlation")
+		samePath.Integration, samePath.Instance, samePath.Location = raw("neodesk"), raw(own), raw(file)
+		// A line of a device's own audit file (origin device), even with
+		// this installation's id: never this installation's event (#990),
+		// so it isn't handed over at all
+		deviceLine := alertDoc(t0.Add(5*time.Second), "master", "16.5", "009", 10, "117900", "neodesk", "neodesk_correlation")
+		deviceLine.Integration, deviceLine.Instance, deviceLine.Origin = raw("neodesk"), raw(own), raw("device")
+		deviceLine.Location = raw("/var/lib/neodesk-audit/device-audit.json")
+		af.idx.add(sent, forged, sameAgent, samePath, deviceLine)
+		af.poll()
+		af.poll()
+		if len(got) != 4 || got[0].AgentID != "000" || got[0].Location != file || got[1].AgentID != "007" || got[1].Location != "journald" {
+			t.Fatalf("handed %+v", got)
+		}
+		// Events in file mode, the one mode the ban acts on
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_settings = '{"enabled":true,"mode":"file"}' WHERE id = ?`, af.c.ID); err != nil {
+			t.Fatal(err)
+		}
+		// A check that didn't find its heartbeat proves nothing, whatever
+		// it holds
+		missed, _ := json.Marshal(LoopbackResult{State: "not_found", Stage: "pipeline", AgentID: "000", Location: file})
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_loopback = ? WHERE id = ?`, string(missed), af.c.ID); err != nil {
+			t.Fatal(err)
+		}
+		for i, want := range []string{"unknown", "unknown", "unknown", "unknown"} {
+			if ok, why := af.s.OwnTransport(t.Context(), got[i]); ok || why != want {
+				t.Errorf("alert %d before a heartbeat was found: %v %q", i, ok, why)
+			}
+		}
+		mode := func(m string) {
+			t.Helper()
+			if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_settings = ? WHERE id = ?`,
+				`{"enabled":true,"mode":"`+m+`"}`, af.c.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		// In API mode every event is agent 000 at API-Webhook, whoever sent
+		// it (the probe's case); in syslog mode the location is the
+		// sender's address: neither says it was NeoDesk's (W95)
+		apiHeartbeat, _ := json.Marshal(LoopbackResult{State: "found", Stage: "complete", AgentID: "000", Location: "API-Webhook"})
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_loopback = ? WHERE id = ?`, string(apiHeartbeat), af.c.ID); err != nil {
+			t.Fatal(err)
+		}
+		viaAPI := got[0]
+		viaAPI.AgentID, viaAPI.Location = "000", "API-Webhook"
+		for _, m := range []string{ModeAPI, ModeSyslog} {
+			mode(m)
+			if ok, why := af.s.OwnTransport(t.Context(), viaAPI); ok || why != "mode" {
+				t.Errorf("an alert through the %s mode: %v %q", m, ok, why)
+			}
+		}
+		if af.s.BanTransport(t.Context()) {
+			t.Error("the ban's transport is there without file mode")
+		}
+		mode(ModeFile)
+		if !af.s.BanTransport(t.Context()) {
+			t.Error("the ban's transport isn't there in file mode")
+		}
+		found, _ := json.Marshal(LoopbackResult{State: "found", Stage: "complete", AgentID: "000", Location: file})
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET event_loopback = ? WHERE id = ?`, string(found), af.c.ID); err != nil {
+			t.Fatal(err)
+		}
+		for i, want := range []string{"", "elsewhere", "elsewhere", "elsewhere"} {
+			if ok, why := af.s.OwnTransport(t.Context(), got[i]); ok != (want == "") || why != want {
+				t.Errorf("alert %d: %v %q, want %q", i, ok, why, want)
+			}
+		}
+	})
+}

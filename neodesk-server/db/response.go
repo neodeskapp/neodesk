@@ -201,6 +201,12 @@ type ResponseStore interface {
 	// ListResponseAutoEnded are the issued entries of kind whose end is at
 	// or before now: what is still in force and should end.
 	ListResponseAutoEnded(kind string, now time.Time, limit int) ([]*ResponseAutoEntry, error)
+	// RecentAddressUse counts the devices whose last connection came from
+	// ip and the desktop clients signed in from it, each seen since then.
+	RecentAddressUse(ip string, since time.Time) (devices, clients int, err error)
+	// PruneAddressHistory deletes the earlier addresses of devices seen
+	// last before then.
+	PruneAddressHistory(before time.Time) error
 }
 
 // Response returns the response tables of the SQLite database.
@@ -283,6 +289,17 @@ func responseSchema(serial, bigint string) []string {
 		// What has to end: the issued states with an end, by kind
 		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_ends ON device_response_auto(kind, outcome, until)`,
 		`CREATE INDEX IF NOT EXISTS idx_device_response_auto_action ON device_response_auto(action_id)`,
+		// The addresses a device connected from before its current one, for
+		// a day: a ban never takes one of them (RecentAddressUse). A row is
+		// written when the address changes, not per heartbeat, and pruned
+		// after a day
+		`CREATE TABLE IF NOT EXISTS device_response_addresses (
+			device_id TEXT NOT NULL,
+			ip TEXT NOT NULL,
+			last_seen TEXT NOT NULL DEFAULT '',
+			PRIMARY KEY (device_id, ip)
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_device_response_addresses_ip ON device_response_addresses(ip)`,
 	}
 }
 
