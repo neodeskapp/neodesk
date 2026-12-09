@@ -39,6 +39,9 @@ type SCAPolicy struct {
 	Fail          int64           `json:"fail_count"`
 	NotApplicable int64           `json:"not_applicable_count"`
 	ScannedAt     httpx.MilliTime `json:"last_scan_at"`
+	// FileHash is the SHA-256 of the policy file as Wazuh lists it, ""
+	// when Wazuh doesn't say
+	FileHash string `json:"file_hash"`
 }
 
 type SCAState struct {
@@ -78,8 +81,14 @@ func (s *Service) reserveSCA(ctx context.Context, run *syncRun, t stateTarget, n
 func (s *Service) runSCA(ctx context.Context) {
 	tick := time.NewTicker(10 * time.Second)
 	defer tick.Stop()
+	var pruned time.Time
 	for {
 		if s.o.SyncLease == nil || s.o.SyncLease() {
+			if now := s.o.Now(); now.Sub(pruned) >= prunePolicyFilesEvery {
+				if _, err := s.prunePolicyFiles(ctx); err == nil {
+					pruned = now
+				}
+			}
 			conns, err := listConnections(ctx, s.o.DB)
 			if err == nil {
 				now := s.o.Now()
@@ -141,14 +150,21 @@ func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*
 				}
 				continue
 			}
+			// The kept score leaves out an earlier text's results of the
+			// NeoDesk client's policy, as the device's view does
+			_, hash := s.placedPolicy(ctx, t.device.ID, t.agentID)
+			results := policyResults(&value, hash)
+			scoreCurrent(&value, results)
 			n, err := s.writeState(ctx, c, run, []stateTarget{t}, map[string]stateObservation{t.agentID: {value: value}}, started.UnixMilli(), false)
 			if err != nil {
 				return err
 			}
 			res.Agents += n
-			// No scan yet: Wazuh may finish the agent's first scan any time
+			// No scan yet, or the placed policy's results not listed yet:
+			// Wazuh may list them after any of the agent's scans
 			if n > 0 {
-				if err := s.backOffSCA(ctx, run, t, started.UnixMilli(), len(value.Policies) == 0); err != nil {
+				waiting := len(value.Policies) == 0 || results == PolicyResultsEarlier || results == PolicyResultsNotListed
+				if err := s.backOffSCA(ctx, run, t, started.UnixMilli(), waiting); err != nil {
 					return err
 				}
 			}
@@ -212,6 +228,12 @@ func (s *Service) readSCAState(ctx context.Context, c *Connection, a *AgentRow, 
 			return err
 		}
 		out.SCAAt, out.SCAState = httpx.MilliTime(observed), "available"
+		// The placed policy's results as of this read, and the score
+		// without an earlier text's results
+		var hash string
+		out.SCAPolicyFile, hash = s.placedPolicy(ctx, a.DeviceID, a.AgentID)
+		out.SCAPolicyResults = policyResults(out.SCA, hash)
+		scoreCurrent(out.SCA, out.SCAPolicyResults)
 		if len(out.SCA.Policies) > 0 {
 			return nil
 		}

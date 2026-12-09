@@ -12434,7 +12434,11 @@
     "read_now": "今すぐ読み取る",
     "read_done": "今読み取ったエージェント: {count}。待機中: {waiting}。NeoDesk は古いものから順に、接続のリクエスト予算の範囲内で読み取り処理のペースで読み取ります。",
     "read_failed": "Wazuh がエラーを返しました: {error}",
-    "read_busy": "NeoDesk は今この接続の構成チェックを読み取っており、次にこれらのエージェントを読み取ります。"
+    "read_busy": "NeoDesk は今この接続の構成チェックを読み取っており、次にこれらのエージェントを読み取ります。",
+    "client_policy_waiting": "NeoDesk クライアントのチェックのポリシーはデバイス上にあります。Wazuh はエージェントの次回のスキャン後に結果を表示します (変更していなければ 12 時間ごと)。",
+    "client_policy_earlier": "このポリシーの以前のバージョンの結果",
+    "client_policy_earlier_label": "{name} (以前のバージョンの結果)",
+    "score_without_earlier": "スコアには、NeoDesk クライアントのチェックのポリシーの以前のバージョンの結果を含めていません。"
   },
   "neopbx": {
     "title": "NeoPBX",

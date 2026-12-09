@@ -599,6 +599,7 @@ func (s *Service) devicePolicy(ctx context.Context, c *Connection, deviceID, org
 	if err != nil {
 		return nil
 	}
+	s.notePolicyFile(ctx, p)
 	return p
 }
 

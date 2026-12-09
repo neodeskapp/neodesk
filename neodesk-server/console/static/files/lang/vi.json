@@ -12440,7 +12440,11 @@
     "read_now": "Đọc ngay",
     "read_done": "Số tác nhân đã đọc ngay: {count}. Đang chờ: {waiting}. NeoDesk đọc từ tác nhân cũ nhất theo nhịp của trình đọc, trong ngân sách yêu cầu của kết nối.",
     "read_failed": "Wazuh trả về lỗi: {error}",
-    "read_busy": "NeoDesk đang đọc kiểm tra cấu hình của kết nối này và sẽ đọc các tác nhân này tiếp theo."
+    "read_busy": "NeoDesk đang đọc kiểm tra cấu hình của kết nối này và sẽ đọc các tác nhân này tiếp theo.",
+    "client_policy_waiting": "Chính sách kiểm tra máy khách NeoDesk đã có trên thiết bị. Wazuh hiển thị kết quả sau lần quét tiếp theo của tác nhân (12 giờ một lần nếu không thay đổi).",
+    "client_policy_earlier": "Kết quả của một phiên bản trước của chính sách này",
+    "client_policy_earlier_label": "{name}, kết quả của phiên bản trước",
+    "score_without_earlier": "Điểm không tính kết quả của phiên bản trước của chính sách kiểm tra máy khách NeoDesk."
   },
   "neopbx": {
     "title": "NeoPBX",

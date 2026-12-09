@@ -83,6 +83,8 @@
                   "sca": null,
                   "sca_at": null,
                   "sca_next_at": "<at>",
+                  "sca_policy_file": "",
+                  "sca_policy_results": "",
                   "sca_state": "awaiting_sync",
                   "vulnerabilities": null,
                   "vulnerabilities_at": null,

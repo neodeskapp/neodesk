@@ -65,6 +65,8 @@
         "sca": null,
         "sca_at": null,
         "sca_next_at": "\u003ctime\u003e",
+        "sca_policy_file": "",
+        "sca_policy_results": "",
         "sca_state": "awaiting_sync",
         "vulnerabilities": null,
         "vulnerabilities_at": null,

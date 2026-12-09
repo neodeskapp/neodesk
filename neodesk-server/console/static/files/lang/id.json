@@ -12440,7 +12440,11 @@
     "read_now": "Baca sekarang",
     "read_done": "Agen yang dibaca sekarang: {count}. Menunggu: {waiting}. NeoDesk membacanya dari yang paling lama sesuai laju pembaca, dalam anggaran permintaan koneksi.",
     "read_failed": "Wazuh menjawab dengan galat: {error}",
-    "read_busy": "NeoDesk sedang membaca pemeriksaan konfigurasi koneksi ini dan membaca agen-agen ini berikutnya."
+    "read_busy": "NeoDesk sedang membaca pemeriksaan konfigurasi koneksi ini dan membaca agen-agen ini berikutnya.",
+    "client_policy_waiting": "Kebijakan pemeriksaan klien NeoDesk sudah ada di perangkat. Wazuh menampilkan hasilnya setelah pemindaian agen berikutnya (setiap 12 jam kecuali diubah).",
+    "client_policy_earlier": "Hasil dari versi sebelumnya kebijakan ini",
+    "client_policy_earlier_label": "{name}, hasil versi sebelumnya",
+    "score_without_earlier": "Skor tidak menghitung hasil dari versi sebelumnya kebijakan pemeriksaan klien NeoDesk."
   },
   "neopbx": {
     "title": "NeoPBX",

@@ -6,6 +6,27 @@ import type {
 	StateStatus
 } from '#lib/api/wazuh-state.ts';
 
+/** The policy id of the NeoDesk client's configuration checks */
+export const clientPolicyID = 'neodesk_client';
+
+type PolicyResults = Pick<DeviceState, 'sca_policy_file' | 'sca_policy_results'>;
+
+/**
+ * Whether the device has NeoDesk's policy while Wazuh lists none or an
+ * earlier version's results: they follow at the agent's next scan.
+ */
+export function clientPolicyWaiting(state: PolicyResults): boolean {
+	return (
+		!!state.sca_policy_file &&
+		(state.sca_policy_results === 'earlier' || state.sca_policy_results === 'not_listed')
+	);
+}
+
+/** Whether a listed policy's results are of an earlier version of NeoDesk's policy */
+export function earlierClientPolicy(state: PolicyResults, policyID: string): boolean {
+	return policyID === clientPolicyID && state.sca_policy_results === 'earlier';
+}
+
 export function stateView(status: StateStatus, admin: boolean) {
 	switch (status) {
 		case 'available':

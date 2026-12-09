@@ -473,10 +473,16 @@ type DeviceState struct {
 	SCAState             string              `json:"sca_state"`
 	// SCANextAt is when NeoDesk asks Wazuh again while it has no scan
 	// result for the agent; 0 otherwise.
-	SCANextAt      httpx.MilliTime `json:"sca_next_at"`
-	Inventory      *InventoryState `json:"inventory"`
-	InventoryAt    httpx.MilliTime `json:"inventory_at"`
-	InventoryState string          `json:"inventory_state"`
+	SCANextAt httpx.MilliTime `json:"sca_next_at"`
+	// SCAPolicyFile is the NeoDesk client's policy file the device's
+	// report says NeoDesk placed for this agent, "" none; SCAPolicyResults
+	// where its results stand in what NeoDesk last read from Wazuh:
+	// current, earlier, not_listed, "" when that can't be told
+	SCAPolicyFile    string          `json:"sca_policy_file"`
+	SCAPolicyResults string          `json:"sca_policy_results"`
+	Inventory        *InventoryState `json:"inventory"`
+	InventoryAt      httpx.MilliTime `json:"inventory_at"`
+	InventoryState   string          `json:"inventory_state"`
 }
 
 func (s *Service) deviceState(ctx context.Context, c *Connection, a *AgentRow) (*DeviceState, error) {

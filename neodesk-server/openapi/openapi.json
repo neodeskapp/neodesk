@@ -130801,6 +130801,10 @@
       ],
       "description": "Time of the policy scan in UTC",
       "format": "date-time"
+     },
+     "file_hash": {
+      "type": "string",
+      "description": "SHA-256 of the policy file in hex as Wazuh lists it (hash_file), empty when Wazuh doesn't say"
      }
     },
     "required": [
@@ -130810,7 +130814,8 @@
      "pass_count",
      "fail_count",
      "not_applicable_count",
-     "last_scan_at"
+     "last_scan_at",
+     "file_hash"
     ]
    },
    "WazuhSCAState": {
@@ -130822,7 +130827,7 @@
        "number",
        "null"
       ],
-      "description": "Lowest score among the scanned policies in this answer, or null before a scan",
+      "description": "Lowest score among the scanned policies in this answer, without the NeoDesk client's policy while Wazuh lists an earlier text of it (sca_policy_results earlier), or null before a scan",
       "minimum": 0,
       "maximum": 100
      },
@@ -131016,6 +131021,20 @@
       "description": "While Wazuh has no scan result for the agent (no_scan) or NeoDesk has not read it yet (awaiting_sync): when NeoDesk asks Wazuh again, in UTC; null otherwise",
       "format": "date-time"
      },
+     "sca_policy_file": {
+      "type": "string",
+      "description": "The NeoDesk client's policy file the device's report says NeoDesk placed for this agent, empty when it names none"
+     },
+     "sca_policy_results": {
+      "type": "string",
+      "description": "Where the results of that policy stand in what NeoDesk last read from Wazuh, told apart by the file hash Wazuh lists: current (the placed file's), earlier (results of an earlier text, left out of the score), not_listed (none yet); empty when no policy is reported, NeoDesk didn't make the file, Wazuh lists no file hash or NeoDesk hasn't read the checks yet. Wazuh can take until the agent's next scan to list a new policy",
+      "enum": [
+       "",
+       "current",
+       "earlier",
+       "not_listed"
+      ]
+     },
      "inventory": {
       "oneOf": [
        {
@@ -131060,6 +131079,8 @@
      "sca_at",
      "sca_state",
      "sca_next_at",
+     "sca_policy_file",
+     "sca_policy_results",
      "inventory",
      "inventory_at",
      "inventory_state"

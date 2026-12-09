@@ -12508,7 +12508,11 @@
     "read_now": "Číst nyní",
     "read_done": "Agenti přečtení nyní: {count}. Čekající: {waiting}. NeoDesk je čte od nejstarších tempem čtečky, v rámci rozpočtu požadavků připojení.",
     "read_failed": "Wazuh odpověděl chybou: {error}",
-    "read_busy": "NeoDesk právě čte kontroly konfigurace tohoto připojení a tyto agenty přečte jako další."
+    "read_busy": "NeoDesk právě čte kontroly konfigurace tohoto připojení a tyto agenty přečte jako další.",
+    "client_policy_waiting": "Zásada kontroly klienta NeoDesk je na zařízení. Wazuh zobrazí její výsledky po příští kontrole agenta (každých 12 hodin, pokud se to nezmění).",
+    "client_policy_earlier": "Výsledky dřívější verze této zásady",
+    "client_policy_earlier_label": "{name}, výsledky dřívější verze",
+    "score_without_earlier": "Skóre nezahrnuje výsledky dřívější verze zásady kontroly klienta NeoDesk."
   },
   "neopbx": {
     "title": "NeoPBX",

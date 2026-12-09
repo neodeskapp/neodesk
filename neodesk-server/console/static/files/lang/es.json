@@ -12434,7 +12434,11 @@
     "read_now": "Leer ahora",
     "read_done": "Agentes leídos ahora: {count}. En espera: {waiting}. NeoDesk los lee de los más antiguos a los más recientes al ritmo del lector, dentro del presupuesto de solicitudes de la conexión.",
     "read_failed": "Wazuh respondió con un error: {error}",
-    "read_busy": "NeoDesk está leyendo ahora las comprobaciones de configuración de esta conexión y leerá estos agentes a continuación."
+    "read_busy": "NeoDesk está leyendo ahora las comprobaciones de configuración de esta conexión y leerá estos agentes a continuación.",
+    "client_policy_waiting": "La política de la comprobación del cliente NeoDesk está en el dispositivo. Wazuh muestra sus resultados tras el siguiente análisis del agente (cada 12 horas salvo que se cambie).",
+    "client_policy_earlier": "Resultados de una versión anterior de esta política",
+    "client_policy_earlier_label": "{name}, resultados de una versión anterior",
+    "score_without_earlier": "La puntuación no incluye los resultados de una versión anterior de la política de la comprobación del cliente NeoDesk."
   },
   "neopbx": {
     "title": "NeoPBX",

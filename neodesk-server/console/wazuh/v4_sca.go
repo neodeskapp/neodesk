@@ -61,6 +61,7 @@ func (c *v4) SCASummary(ctx context.Context, a stateAgent) (SCAState, error) {
 				Fail      *int64          `json:"fail"`
 				Invalid   *int64          `json:"invalid"`
 				ScannedAt string          `json:"end_scan"`
+				FileHash  string          `json:"hash_file"`
 			} `json:"affected_items"`
 		} `json:"data"`
 	}
@@ -83,7 +84,7 @@ func (c *v4) SCASummary(ctx context.Context, a stateAgent) (SCAState, error) {
 			continue
 		}
 		out.Policies = append(out.Policies, SCAPolicy{ID: p.ID, Name: stateText(p.Name, 256), Score: score,
-			Pass: *p.Pass, Fail: *p.Fail, NotApplicable: *p.Invalid, ScannedAt: scanned})
+			Pass: *p.Pass, Fail: *p.Fail, NotApplicable: *p.Invalid, ScannedAt: scanned, FileHash: fileHashOf(p.FileHash)})
 		if out.Score == nil || score < *out.Score {
 			out.Score = &score
 		}
