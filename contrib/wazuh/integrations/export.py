@@ -4,6 +4,7 @@
     export.py export --out DIR    write the folder (integrations/neodesk_wazuh_v4 in a clone)
     export.py check DIR           exit 1 when DIR differs from what export writes now
     export.py logtest DIR         run the folder's test files through the manager's logtest
+    export.py warnings DIR        sort new warnings of wazuh-analysisd -t (stdin) into expected and not
     export.py selftest            the script's own tests, without Wazuh
 
 Everything comes from ../pack (the files `neodesk-server wazuh pack export`
@@ -17,6 +18,7 @@ whose logtest client it uses.
 
 import argparse
 import configparser
+import re
 import filecmp
 import json
 import os
@@ -51,6 +53,14 @@ done
 """
 
 
+# Wazuh's own rules an endpoint rule hangs on that a tested version lacks:
+# analysisd warns (7617, then 7619 once no parent is left) and leaves the
+# endpoint rule out there
+MISSING_STOCK = {2946: "4.10"}
+MISSING_PARENT = re.compile(r"\(7617\): Signature ID '(\d+)' was not found .* of rule '(\d+)'")
+NO_PARENT_LEFT = re.compile(r"\(7619\): Empty 'if_sid' value\. Rule '(\d+)' will be ignored")
+
+
 class Problem(Exception):
     pass
 
@@ -72,8 +82,38 @@ def rules_of(path):
     for r in xml_body(read(path)).iter("rule"):
         mitre = [i.text.strip() for i in r.findall("mitre/id")]
         desc = (r.findtext("description") or "").strip()
-        out.append({"id": int(r.get("id")), "level": int(r.get("level")), "description": desc, "mitre": mitre})
+        parents = [int(x) for x in re.split(r"[\s,]+", r.findtext("if_sid") or "") if x]
+        out.append({"id": int(r.get("id")), "level": int(r.get("level")), "description": desc, "mitre": mitre,
+                    "if_sid": parents})
     return out
+
+
+def folder_rules(folder):
+    d = os.path.join(folder, "ruleset", "rules")
+    return [r for name in sorted(os.listdir(d)) for r in rules_of(os.path.join(d, name))]
+
+
+def sort_warnings(lines, rules):
+    """(expected, unexpected) among new warnings of wazuh-analysisd -t: a
+    rule of the folder whose if_sid names a rule of Wazuh's own that isn't
+    there (7617) is expected, and so is the 7619 for such a rule; anything
+    else isn't."""
+    ids = {r["id"] for r in rules}
+    gone, expected, unexpected = set(), [], []
+    for line in lines:
+        m = MISSING_PARENT.search(line)
+        if m and int(m.group(2)) in ids and int(m.group(1)) not in ids:
+            gone.add(int(m.group(2)))
+            expected.append(line)
+    for line in lines:
+        if line in expected:
+            continue
+        m = NO_PARENT_LEFT.search(line)
+        if m and int(m.group(1)) in gone:
+            expected.append(line)
+        else:
+            unexpected.append(line)
+    return expected, unexpected
 
 
 def ini_value(s):
@@ -457,6 +497,12 @@ def readme(m, rules, files, row_count, seq_count, untested, versions, sample_rul
         w("")
         w("Rules without a test in this folder, because a single logtest session can't")
         w("raise them: %s." % and_list(str(i) for i in untested))
+    for stock, version in sorted(MISSING_STOCK.items()):
+        on = [r["id"] for r in rules if stock in r["if_sid"]]
+        if on:
+            w("")
+            w("Wazuh %s has no rule %d. There `wazuh-analysisd -t` warns (7617, 7619) that it" % (version, stock))
+            w("leaves out %s, which hangs on it; the other rules load." % and_list(str(i) for i in on))
     w("")
     w("---")
     w("")
@@ -729,6 +775,24 @@ def selftest():
         if INSTALL_COMMANDS not in text:
             bad.append("the README's install commands aren't INSTALL_COMMANDS")
 
+        # A missing stock parent of a rule of the folder is expected, other
+        # warnings aren't
+        rules = folder_rules(a)
+        on_stock = [r for r in rules if r["if_sid"] and not set(r["if_sid"]) & {x["id"] for x in rules}]
+        if not on_stock:
+            bad.append("no rule of the folder hangs on a rule of Wazuh's own")
+        else:
+            r = on_stock[0]
+            lines = ["wazuh-analysisd: WARNING: (7617): Signature ID '%d' was not found and will be ignored in "
+                     "the 'if_sid' option of rule '%d'." % (r["if_sid"][0], r["id"]),
+                     "wazuh-analysisd: WARNING: (7619): Empty 'if_sid' value. Rule '%d' will be ignored." % r["id"],
+                     "wazuh-analysisd: WARNING: (7612): Rule ID '%d' is duplicated. Only the first occurrence will "
+                     "be considered." % r["id"],
+                     "wazuh-analysisd: WARNING: (7619): Empty 'if_sid' value. Rule '%d' will be ignored." % rules[1]["id"]]
+            exp, unexp = sort_warnings(lines, rules)
+            if exp != lines[:2] or unexp != lines[2:]:
+                bad.append("sort_warnings sorted %s as expected and %s as not" % (exp, unexp))
+
         # check sees a changed, a missing and an extra file
         with open(os.path.join(b, "ruleset", "rules", "0011-neodesk_rules.xml"), "a") as f:
             f.write("<!-- edited -->\n")
@@ -771,6 +835,8 @@ def main():
     lt = sub.add_parser("logtest", help="run the folder's test files through logtest (on a manager)")
     lt.add_argument("folder")
     lt.add_argument("--socket", default="/var/ossec/queue/sockets/logtest")
+    wa = sub.add_parser("warnings", help="sort new warnings of wazuh-analysisd -t, one per line on stdin")
+    wa.add_argument("folder")
     sub.add_parser("selftest", help="the script's own tests")
     args = p.parse_args()
     try:
@@ -788,6 +854,14 @@ def main():
                 return 1
             print("%s is what export.py writes" % args.folder)
             return 0
+        if args.cmd == "warnings":
+            lines = [l.rstrip("\n") for l in sys.stdin if l.strip()]
+            expected, unexpected = sort_warnings(lines, folder_rules(args.folder))
+            for l in expected:
+                print("expected: " + l)
+            for l in unexpected:
+                print("unexpected: " + l)
+            return 1 if unexpected else 0
         if args.cmd == "logtest":
             return 1 if run_logtest(args.folder, args.socket) else 0
         return selftest()

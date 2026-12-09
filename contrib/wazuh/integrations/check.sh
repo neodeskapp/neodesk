@@ -6,7 +6,9 @@
 # 2. For each version (arguments, else .github/test-wazuh/versions.txt), in a
 #    manager from Wazuh's image: the README's install commands copy the
 #    files, its <list> lines go into the <ruleset> section of ossec.conf,
-#    wazuh-analysisd -t passes with no warning it didn't give before, and
+#    wazuh-analysisd -t passes with no warning it didn't give before (but
+#    for a rule on a rule of Wazuh's own the version lacks, which the
+#    README names), and
 #    after a restart every case of neodesk.ini and neodesk_correlation.ini
 #    raises its rule, level and decoder through logtest.
 #
@@ -146,10 +148,11 @@ open(conf, "w").write(text.replace("</ruleset>", lines + "</ruleset>"))' || { fa
         cat "$tmp/after-$v.txt"
         fail "$v: wazuh-analysisd -t"
     fi
-    if new="$(grep -vxFf "$tmp/before-$v.txt" "$tmp/after-$v.txt")"; then
-        printf '  %s\n' "$new"
+    # New warnings: only a rule that hangs on a rule of Wazuh's own this
+    # version lacks may be left out, as the README says
+    grep -vxFf "$tmp/before-$v.txt" "$tmp/after-$v.txt" >"$tmp/new-$v.txt" || true
+    python3 "$here/export.py" warnings "$folder" <"$tmp/new-$v.txt" | sed 's/^/  /' ||
         fail "$v: wazuh-analysisd -t warns about the installed files"
-    fi
 
     docker exec "$c" /var/ossec/bin/wazuh-control restart >/dev/null 2>&1 || true
     if ! ready "$c" 180; then
