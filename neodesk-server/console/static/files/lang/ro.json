@@ -826,7 +826,9 @@
     "strategy_perm_audit_file_names": "Numele fișierelor în fișierul de audit al dispozitivului",
     "strategy_audit_file_hint": "Numele fișierelor transferate sunt date personale. Dispozitivele macOS și dispozitivele Linux altele decât NeoDesk Headless nu primesc încă cele două setări ale fișierului de audit.",
     "strategy_audit_file_names_needs": "Doar persoanele cu permisiunea „Modificarea setărilor serverului” pot schimba „Numele fișierelor în fișierul de audit al dispozitivului”: aceasta decide ce date personale scriu dispozitivele.",
-    "strategy_audit_file_names_forbidden": "Doar persoanele cu permisiunea „Modificarea setărilor serverului” pot schimba „Numele fișierelor în fișierul de audit al dispozitivului”."
+    "strategy_audit_file_names_forbidden": "Doar persoanele cu permisiunea „Modificarea setărilor serverului” pot schimba „Numele fișierelor în fișierul de audit al dispozitivului”.",
+    "unattended_line_desktop_off": "Nu acceptă parola permanentă: accesul nesupravegheat este oprit pentru acest calculator.",
+    "unattended_line_desktop_on": "Acceptă parola sa permanentă: accesul nesupravegheat este pornit pentru acest calculator."
   },
   "keys": {
     "download": "Descărcați fișierul cheii",
@@ -6208,7 +6210,7 @@
     "col_source": "Modificat de la",
     "audit_failed": "Modificările recente nu au putut fi încărcate.",
     "save_failed_groups": "Nesalvat: {groups}.",
-    "help_mode": "Ce face NeoDesk când personalul se conectează. Supravegheat: cineva de la calculator face clic pe Permite, cu excepția cazului în care politica de acces a calculatorului activează accesul nesupravegheat. Nesupravegheat: personalul conectat la NeoDesk care are voie să se conecteze la calculator intră fără să întrebe și fără parolă. Întreabă mereu: cineva de la calculator trebuie să facă mereu clic pe Permite, iar NeoDesk Desktop refuză și propria parolă permanentă. În celelalte două moduri, NeoDesk Desktop își păstrează propria parolă; NeoDesk Companion nu are niciuna.",
+    "help_mode": "Ce face NeoDesk când personalul se conectează. Supravegheat: cineva de la calculator face clic pe Permite, cu excepția cazului în care politica de acces a calculatorului activează accesul nesupravegheat. Nesupravegheat: personalul conectat la NeoDesk care are voie să se conecteze la calculator intră fără să întrebe și fără parolă. Întreabă mereu: cineva de la calculator trebuie să facă mereu clic pe Permite. Cât timp nimeni nu are voie să se conecteze fără să întrebe, nici NeoDesk Desktop, nici NeoDesk Companion nu acceptă o parolă permanentă; sesiunile deja pornite continuă. NeoDesk Headless nu urmează această setare.",
     "help_max_session": "O sesiune la distanță se încheie după acest număr de minute, între 0 și 1440.",
     "help_idle_lock": "Dispozitivul se blochează după acest număr de minute fără activitate, între 0 și 120.",
     "help_wallpaper": "Dacă imaginea de fundal a desktopului se vede cât timp cineva este conectat.",

@@ -824,7 +824,9 @@
     "strategy_perm_audit_file_names": "Tên tệp trong tệp kiểm tra của thiết bị",
     "strategy_audit_file_hint": "Tên tệp trong các lần truyền là dữ liệu cá nhân. Thiết bị macOS và thiết bị Linux không phải NeoDesk Headless chưa nhận được hai cài đặt của tệp kiểm tra.",
     "strategy_audit_file_names_needs": "Chỉ người có quyền “Thay đổi cài đặt máy chủ” mới thay đổi được “Tên tệp trong tệp kiểm tra của thiết bị”: cài đặt này quyết định thiết bị ghi những dữ liệu cá nhân nào.",
-    "strategy_audit_file_names_forbidden": "Chỉ người có quyền “Thay đổi cài đặt máy chủ” mới thay đổi được “Tên tệp trong tệp kiểm tra của thiết bị”."
+    "strategy_audit_file_names_forbidden": "Chỉ người có quyền “Thay đổi cài đặt máy chủ” mới thay đổi được “Tên tệp trong tệp kiểm tra của thiết bị”.",
+    "unattended_line_desktop_off": "Không nhận mật khẩu cố định: truy cập không cần giám sát đang tắt cho máy tính này.",
+    "unattended_line_desktop_on": "Nhận mật khẩu cố định của nó: truy cập không cần giám sát đang bật cho máy tính này."
   },
   "keys": {
     "download": "Tải xuống tệp khóa",
@@ -6163,7 +6165,7 @@
     "col_source": "Thay đổi từ",
     "audit_failed": "Không tải được các thay đổi gần đây.",
     "save_failed_groups": "Chưa lưu: {groups}.",
-    "help_mode": "NeoDesk làm gì khi nhân viên kết nối. Có người giám sát: người ở máy tính bấm Cho phép, trừ khi chính sách truy cập của máy tính bật truy cập không cần giám sát. Không cần giám sát: nhân viên đã đăng nhập NeoDesk và được phép kết nối với máy tính sẽ vào mà không cần hỏi và không cần mật khẩu. Luôn hỏi: người ở máy tính luôn phải bấm Cho phép, và NeoDesk Desktop cũng từ chối mật khẩu cố định của chính nó. Ở hai chế độ còn lại, NeoDesk Desktop giữ mật khẩu riêng của nó; NeoDesk Companion không có mật khẩu.",
+    "help_mode": "NeoDesk làm gì khi nhân viên kết nối. Có người giám sát: người ở máy tính bấm Cho phép, trừ khi chính sách truy cập của máy tính bật truy cập không cần giám sát. Không cần giám sát: nhân viên đã đăng nhập NeoDesk và được phép kết nối với máy tính sẽ vào mà không cần hỏi và không cần mật khẩu. Luôn hỏi: người ở máy tính luôn phải bấm Cho phép. Khi không ai được kết nối mà không hỏi, NeoDesk Desktop và NeoDesk Companion cũng không nhận mật khẩu cố định; các phiên đang chạy vẫn tiếp tục. NeoDesk Headless không theo cài đặt này.",
     "help_max_session": "Phiên từ xa kết thúc sau số phút này, từ 0 đến 1440.",
     "help_idle_lock": "Thiết bị khóa sau số phút không thao tác này, từ 0 đến 120.",
     "help_wallpaper": "Hình nền màn hình có hiện khi có người kết nối không.",

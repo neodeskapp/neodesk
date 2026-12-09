@@ -824,7 +824,9 @@
     "strategy_perm_audit_file_names": "Filnavn i enhetens revisjonsfil",
     "strategy_audit_file_hint": "Filnavn i overføringer er personopplysninger. macOS-enheter og Linux-enheter som ikke er NeoDesk Headless, får ikke de to innstillingene for revisjonsfilen ennå.",
     "strategy_audit_file_names_needs": "Bare personer med tillatelsen «Endre serverinnstillinger» kan endre «Filnavn i enhetens revisjonsfil»: den avgjør hvilke personopplysninger enhetene skriver.",
-    "strategy_audit_file_names_forbidden": "Bare personer med tillatelsen «Endre serverinnstillinger» kan endre «Filnavn i enhetens revisjonsfil»."
+    "strategy_audit_file_names_forbidden": "Bare personer med tillatelsen «Endre serverinnstillinger» kan endre «Filnavn i enhetens revisjonsfil».",
+    "unattended_line_desktop_off": "Tar ikke imot fast passord: uovervåket tilgang er slått av for denne datamaskinen.",
+    "unattended_line_desktop_on": "Tar imot sitt faste passord: uovervåket tilgang er slått på for denne datamaskinen."
   },
   "keys": {
     "download": "Last ned nøkkelfil",
@@ -6163,7 +6165,7 @@
     "col_source": "Endret fra",
     "audit_failed": "Kunne ikke laste inn de siste endringene.",
     "save_failed_groups": "Ikke lagret: {groups}.",
-    "help_mode": "Hva NeoDesk gjør når ansatte kobler til. Overvåket: noen ved datamaskinen klikker på Tillat, med mindre tilgangspolicyen til datamaskinen slår på uovervåket tilgang. Uovervåket: ansatte som er logget på NeoDesk og kan koble til datamaskinen, kommer inn uten å spørre og uten passord. Spør alltid: noen ved datamaskinen må alltid klikke på Tillat, og NeoDesk Desktop avviser også sitt eget faste passord. I de to andre modusene beholder NeoDesk Desktop sitt eget passord; NeoDesk Companion har ikke noe.",
+    "help_mode": "Hva NeoDesk gjør når ansatte kobler til. Overvåket: noen ved datamaskinen klikker på Tillat, med mindre tilgangspolicyen til datamaskinen slår på uovervåket tilgang. Uovervåket: ansatte som er logget på NeoDesk og kan koble til datamaskinen, kommer inn uten å spørre og uten passord. Spør alltid: noen ved datamaskinen må alltid klikke på Tillat. Så lenge ingen kan koble til uten å spørre, tar NeoDesk Desktop og NeoDesk Companion heller ikke imot et fast passord; økter som allerede kjører, fortsetter. NeoDesk Headless følger ikke denne innstillingen.",
     "help_max_session": "En fjernøkt avsluttes etter så mange minutter, fra 0 til 1440.",
     "help_idle_lock": "Enheten låses etter så mange minutter uten inndata, fra 0 til 120.",
     "help_wallpaper": "Om skrivebordsbakgrunnen vises mens noen er tilkoblet.",

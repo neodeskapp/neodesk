@@ -822,7 +822,9 @@
         "strategy_perm_audit_file_names": "File names in the device audit file",
         "strategy_audit_file_hint": "File names in transfers are personal data. macOS devices and Linux devices other than NeoDesk Headless don't get the two audit file settings yet.",
         "strategy_audit_file_names_needs": "Only people with the permission “Change server settings” can change “File names in the device audit file”: it decides which personal data the devices write.",
-        "strategy_audit_file_names_forbidden": "Only people with the permission “Change server settings” can change “File names in the device audit file”."
+        "strategy_audit_file_names_forbidden": "Only people with the permission “Change server settings” can change “File names in the device audit file”.",
+        "unattended_line_desktop_off": "Takes no permanent password: unattended access is off for this computer.",
+        "unattended_line_desktop_on": "Takes its permanent password: unattended access is on for this computer."
     },
     "keys": {
         "download": "Download key file",
@@ -6575,7 +6577,7 @@
         "col_source": "Changed from",
         "audit_failed": "Could not load the recent changes.",
         "save_failed_groups": "Not saved: {groups}.",
-        "help_mode": "What NeoDesk does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow, and NeoDesk Desktop refuses its own permanent password too. NeoDesk Desktop keeps its own password in the other two modes; NeoDesk Companion has none.",
+        "help_mode": "What NeoDesk does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow. While nobody may connect without asking, NeoDesk Desktop and NeoDesk Companion take no permanent password either; sessions already running go on. NeoDesk Headless doesn't follow this setting.",
         "help_max_session": "A remote session ends after this many minutes, from 0 to 1440.",
         "help_idle_lock": "The device locks after this many minutes without input, from 0 to 120.",
         "help_wallpaper": "Whether the desktop picture shows while someone connects.",

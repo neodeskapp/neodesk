@@ -820,7 +820,9 @@
     "strategy_perm_audit_file_names": "Názvy souborů v auditním souboru zařízení",
     "strategy_audit_file_hint": "Názvy přenášených souborů jsou osobní údaje. Zařízení s macOS a zařízení s Linuxem kromě NeoDesk Headless zatím tato dvě nastavení auditního souboru nedostávají.",
     "strategy_audit_file_names_needs": "„Názvy souborů v auditním souboru zařízení“ mohou měnit jen lidé s oprávněním „Měnit nastavení serveru“: rozhoduje o tom, jaké osobní údaje zařízení zapisují.",
-    "strategy_audit_file_names_forbidden": "„Názvy souborů v auditním souboru zařízení“ mohou měnit jen lidé s oprávněním „Měnit nastavení serveru“."
+    "strategy_audit_file_names_forbidden": "„Názvy souborů v auditním souboru zařízení“ mohou měnit jen lidé s oprávněním „Měnit nastavení serveru“.",
+    "unattended_line_desktop_off": "Nepřijímá trvalé heslo: bezobslužný přístup je pro tento počítač vypnutý.",
+    "unattended_line_desktop_on": "Přijímá své trvalé heslo: bezobslužný přístup je pro tento počítač zapnutý."
   },
   "keys": {
     "download": "Stáhnout soubor s klíčem",
@@ -6202,7 +6204,7 @@
     "col_source": "Změněno z",
     "audit_failed": "Poslední změny se nepodařilo načíst.",
     "save_failed_groups": "Neuloženo: {groups}.",
-    "help_mode": "Co NeoDesk udělá, když se připojí pracovníci. S asistencí: někdo u počítače klikne na Povolit, pokud pravidlo přístupu počítače nezapne bezobslužný přístup. Bezobslužné: pracovníci přihlášení do NeoDesk, kteří se smějí k počítači připojit, se dostanou dovnitř bez ptaní a bez hesla. Vždy se zeptat: někdo u počítače musí pokaždé kliknout na Povolit a NeoDesk Desktop odmítne i své vlastní trvalé heslo. V ostatních dvou režimech si NeoDesk Desktop ponechá své vlastní heslo; NeoDesk Companion žádné nemá.",
+    "help_mode": "Co NeoDesk udělá, když se připojí pracovníci. S asistencí: někdo u počítače klikne na Povolit, pokud pravidlo přístupu počítače nezapne bezobslužný přístup. Bezobslužné: pracovníci přihlášení do NeoDesk, kteří se smějí k počítači připojit, se dostanou dovnitř bez ptaní a bez hesla. Vždy se zeptat: někdo u počítače musí pokaždé kliknout na Povolit. Dokud se nikdo nesmí připojit bez ptaní, NeoDesk Desktop ani NeoDesk Companion nepřijmou ani trvalé heslo; probíhající relace pokračují. NeoDesk Headless se tímto nastavením neřídí.",
     "help_max_session": "Vzdálená relace skončí po tomto počtu minut, od 0 do 1440.",
     "help_idle_lock": "Zařízení se zamkne po tomto počtu minut bez vstupu, od 0 do 120.",
     "help_wallpaper": "Zda je během připojení vidět tapeta plochy.",

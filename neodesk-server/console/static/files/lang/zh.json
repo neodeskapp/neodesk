@@ -818,7 +818,9 @@
     "strategy_perm_audit_file_names": "设备审计文件中的文件名",
     "strategy_audit_file_hint": "传输中的文件名属于个人数据。macOS 设备以及 NeoDesk Headless 以外的 Linux 设备暂时还不会收到这两项审计文件设置。",
     "strategy_audit_file_names_needs": "只有拥有“更改服务器设置”权限的人才能更改“设备审计文件中的文件名”：它决定设备写入哪些个人数据。",
-    "strategy_audit_file_names_forbidden": "只有拥有“更改服务器设置”权限的人才能更改“设备审计文件中的文件名”。"
+    "strategy_audit_file_names_forbidden": "只有拥有“更改服务器设置”权限的人才能更改“设备审计文件中的文件名”。",
+    "unattended_line_desktop_off": "不接受固定密码：此电脑的无人值守访问已关闭。",
+    "unattended_line_desktop_on": "接受其固定密码：此电脑的无人值守访问已开启。"
   },
   "keys": {
     "download": "下载密钥文件",
@@ -6509,7 +6511,7 @@
     "col_source": "更改来源",
     "audit_failed": "无法加载最近的更改。",
     "save_failed_groups": "未保存：{groups}。",
-    "help_mode": "员工连接时 NeoDesk 的做法。有人值守：除非电脑的访问策略开启无人值守访问，否则需由电脑前的人点击“允许”。无人值守：已登录 NeoDesk 且可以连接此电脑的员工，无需询问、无需密码即可进入。始终询问：每次都必须由电脑前的人点击“允许”，NeoDesk Desktop 也会拒绝它自己的固定密码。在另外两种模式下，NeoDesk Desktop 会保留自己的密码；NeoDesk Companion 没有密码。",
+    "help_mode": "员工连接时 NeoDesk 的做法。有人值守：除非电脑的访问策略开启无人值守访问，否则需由电脑前的人点击“允许”。无人值守：已登录 NeoDesk 且可以连接此电脑的员工，无需询问、无需密码即可进入。始终询问：每次都必须由电脑前的人点击“允许”。只要没有人可以不经询问就连接，NeoDesk Desktop 和 NeoDesk Companion 也不接受固定密码；已在进行的会话会继续。NeoDesk Headless 不遵循此设置。",
     "help_max_session": "远程会话在这么多分钟后结束，0 到 1440。",
     "help_idle_lock": "设备在这么多分钟无输入后锁定，0 到 120。",
     "help_wallpaper": "有人连接时是否显示桌面壁纸。",

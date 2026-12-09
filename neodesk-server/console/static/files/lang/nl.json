@@ -818,7 +818,9 @@
     "strategy_perm_audit_file_names": "Bestandsnamen in het auditbestand van het apparaat",
     "strategy_audit_file_hint": "Bestandsnamen in overdrachten zijn persoonsgegevens. macOS-apparaten en Linux-apparaten anders dan NeoDesk Headless krijgen de twee instellingen van het auditbestand nog niet.",
     "strategy_audit_file_names_needs": "Alleen mensen met de rechten ‘Serverinstellingen wijzigen’ kunnen ‘Bestandsnamen in het auditbestand van het apparaat’ wijzigen: het bepaalt welke persoonsgegevens de apparaten schrijven.",
-    "strategy_audit_file_names_forbidden": "Alleen mensen met de rechten ‘Serverinstellingen wijzigen’ kunnen ‘Bestandsnamen in het auditbestand van het apparaat’ wijzigen."
+    "strategy_audit_file_names_forbidden": "Alleen mensen met de rechten ‘Serverinstellingen wijzigen’ kunnen ‘Bestandsnamen in het auditbestand van het apparaat’ wijzigen.",
+    "unattended_line_desktop_off": "Neemt geen vast wachtwoord aan: onbeheerde toegang staat uit voor deze computer.",
+    "unattended_line_desktop_on": "Neemt zijn vaste wachtwoord aan: onbeheerde toegang staat aan voor deze computer."
   },
   "keys": {
     "download": "Sleutelbestand downloaden",
@@ -6157,7 +6159,7 @@
     "col_source": "Gewijzigd vanaf",
     "audit_failed": "De recente wijzigingen konden niet worden geladen.",
     "save_failed_groups": "Niet opgeslagen: {groups}.",
-    "help_mode": "Wat NeoDesk doet als medewerkers verbinden. Begeleid: iemand bij de computer klikt op Toestaan, tenzij het toegangsbeleid van de computer onbeheerde toegang aanzet. Onbegeleid: medewerkers die bij NeoDesk zijn aangemeld en met de computer mogen verbinden, komen binnen zonder te vragen en zonder wachtwoord. Altijd vragen: iemand bij de computer moet altijd op Toestaan klikken, en NeoDesk Desktop weigert ook zijn eigen vaste wachtwoord. In de andere twee modi houdt NeoDesk Desktop zijn eigen wachtwoord; NeoDesk Companion heeft er geen.",
+    "help_mode": "Wat NeoDesk doet als medewerkers verbinden. Begeleid: iemand bij de computer klikt op Toestaan, tenzij het toegangsbeleid van de computer onbeheerde toegang aanzet. Onbegeleid: medewerkers die bij NeoDesk zijn aangemeld en met de computer mogen verbinden, komen binnen zonder te vragen en zonder wachtwoord. Altijd vragen: iemand bij de computer moet altijd op Toestaan klikken. Zolang niemand zonder vragen mag verbinden, nemen NeoDesk Desktop en NeoDesk Companion ook geen vast wachtwoord aan; lopende sessies gaan door. NeoDesk Headless volgt deze instelling niet.",
     "help_max_session": "Een externe sessie eindigt na dit aantal minuten, van 0 tot 1440.",
     "help_idle_lock": "Het apparaat vergrendelt na dit aantal minuten zonder invoer, van 0 tot 120.",
     "help_wallpaper": "Of de bureaubladachtergrond te zien is terwijl iemand verbonden is.",

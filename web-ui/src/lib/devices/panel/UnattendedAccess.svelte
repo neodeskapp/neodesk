@@ -1,6 +1,7 @@
 <!--
-  Unattended access (Overview, NeoDesk Companion only): one sentence of what
-  the Companion does with staff who connect without someone at the computer
+  Unattended access (Overview, NeoDesk Companion and NeoDesk Desktop): one
+  sentence. For Desktop, whether it takes its permanent password, from the
+  server's decision (unattended_access). For the Companion, what it does with staff who connect without someone at the computer
   clicking Allow, from the organization's connection mode and allowed
   operators (the resolved policy) and the device's access policy, with the
   same precedence as the server's check (lib/devices/unattended.ts).
@@ -16,7 +17,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import { editAccessPolicy, may } from '../actions.svelte.ts';
 	import type { PanelDevice } from '../panel-logic.ts';
-	import { accessFromAnswer, companionSentence } from '../unattended.ts';
+	import { accessFromAnswer, companionSentence, desktopLine, isDesktopDevice } from '../unattended.ts';
 	import PanelSection from './PanelSection.svelte';
 
 	let { device }: { device: PanelDevice } = $props();
@@ -31,6 +32,11 @@
 		sentence = '';
 		(async () => {
 			const policy = await getAccessPolicy(id, ctrl.signal);
+			// NeoDesk Desktop: the server's decision itself
+			if (isDesktopDevice(device)) {
+				if (!ctrl.signal.aborted) sentence = desktopLine(policy.unattended_access, t) ?? '';
+				return;
+			}
 			let mode: string | null = null;
 			let operators: string[] = [];
 			if (policy.org_id) {

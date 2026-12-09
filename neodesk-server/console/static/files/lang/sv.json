@@ -824,7 +824,9 @@
     "strategy_perm_audit_file_names": "Filnamn i enhetens granskningsfil",
     "strategy_audit_file_hint": "Filnamn i överföringar är personuppgifter. macOS-enheter och Linux-enheter utom NeoDesk Headless får ännu inte de två inställningarna för granskningsfilen.",
     "strategy_audit_file_names_needs": "Bara personer med behörigheten ”Ändra serverinställningar” kan ändra ”Filnamn i enhetens granskningsfil”: den avgör vilka personuppgifter enheterna skriver.",
-    "strategy_audit_file_names_forbidden": "Bara personer med behörigheten ”Ändra serverinställningar” kan ändra ”Filnamn i enhetens granskningsfil”."
+    "strategy_audit_file_names_forbidden": "Bara personer med behörigheten ”Ändra serverinställningar” kan ändra ”Filnamn i enhetens granskningsfil”.",
+    "unattended_line_desktop_off": "Tar inte emot något permanent lösenord: oövervakad åtkomst är avstängd för den här datorn.",
+    "unattended_line_desktop_on": "Tar emot sitt permanenta lösenord: oövervakad åtkomst är påslagen för den här datorn."
   },
   "keys": {
     "download": "Ladda ner nyckelfil",
@@ -6163,7 +6165,7 @@
     "col_source": "Ändrad från",
     "audit_failed": "Det gick inte att läsa in de senaste ändringarna.",
     "save_failed_groups": "Inte sparat: {groups}.",
-    "help_mode": "Vad NeoDesk gör när personalen ansluter. Övervakad: någon vid datorn klickar på Tillåt, om inte datorns åtkomstpolicy slår på oövervakad åtkomst. Oövervakad: personal som är inloggad i NeoDesk och får ansluta till datorn kommer in utan att fråga och utan lösenord. Fråga alltid: någon vid datorn måste alltid klicka på Tillåt, och NeoDesk Desktop avvisar även sitt eget permanenta lösenord. I de två andra lägena behåller NeoDesk Desktop sitt eget lösenord; NeoDesk Companion har inget.",
+    "help_mode": "Vad NeoDesk gör när personalen ansluter. Övervakad: någon vid datorn klickar på Tillåt, om inte datorns åtkomstpolicy slår på oövervakad åtkomst. Oövervakad: personal som är inloggad i NeoDesk och får ansluta till datorn kommer in utan att fråga och utan lösenord. Fråga alltid: någon vid datorn måste alltid klicka på Tillåt. Så länge ingen får ansluta utan att fråga tar NeoDesk Desktop och NeoDesk Companion inte heller emot ett permanent lösenord; sessioner som redan pågår fortsätter. NeoDesk Headless följer inte den här inställningen.",
     "help_max_session": "En fjärrsession avslutas efter så här många minuter, från 0 till 1440.",
     "help_idle_lock": "Enheten låses efter så här många minuter utan inmatning, från 0 till 120.",
     "help_wallpaper": "Om skrivbordsbakgrunden syns medan någon är ansluten.",
