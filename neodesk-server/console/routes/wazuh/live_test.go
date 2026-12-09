@@ -108,6 +108,25 @@ func (a *admin) api(method, path string, body any) []byte {
 	return a.do(method, a.env["WAZUH_API_URL"], path, body, func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+a.token) })
 }
 
+// tryAPI is api for a call that may fail for a while (a manager still
+// filling its databases, a cleanup after a failed step): it answers the
+// status and the body and fails nothing; 0 is no answer.
+func (a *admin) tryAPI(method, path string) (int, []byte) {
+	a.t.Helper()
+	if a.token == "" {
+		a.api("GET", "/", nil)
+	}
+	req, _ := http.NewRequest(method, a.env["WAZUH_API_URL"]+path, nil)
+	req.Header.Set("Authorization", "Bearer "+a.token)
+	res, err := a.http.Do(req)
+	if err != nil {
+		return 0, nil
+	}
+	defer res.Body.Close()
+	out, _ := io.ReadAll(res.Body)
+	return res.StatusCode, out
+}
+
 func (a *admin) indexer(method, path string, body any) []byte {
 	a.t.Helper()
 	return a.do(method, a.env["WAZUH_INDEXER_URL"], path, body, func(r *http.Request) {

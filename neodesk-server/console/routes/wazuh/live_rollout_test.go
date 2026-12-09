@@ -72,7 +72,7 @@ func (lv *liveRollout) install(device, host, container string, version core.Vers
 	}
 	data(t, res, &out)
 	agent := out.AgentState.AgentID
-	lv.root.Cleanup(func() { lv.wz.api("DELETE", "/agents?agents_list="+agent+"&status=all&older_than=0s", nil) })
+	lv.root.Cleanup(func() { lv.removeAgent(agent) })
 	raw, decision := lv.svc.Enrolment(ctx, device, out.AgentState.RunID, lv.fleet.jobs[len(lv.fleet.jobs)-1], lv.fleet.DeviceKey(device))
 	var e struct {
 		AgentID   string `json:"agent_id"`
@@ -98,6 +98,16 @@ func (lv *liveRollout) install(device, host, container string, version core.Vers
 // still removing its own earlier registration of the device
 // (registration_pending), for at most a minute. Every answer it tries
 // again after is logged, so a run shows what failed.
+// removeAgent takes a test's agent out of Wazuh after the test. A manager
+// that refuses it then (Wazuh 4.10.5 answered 500 after a failed step) is
+// logged, not a failure of tests that passed.
+func (lv *liveRollout) removeAgent(agent string) {
+	path := "/agents?agents_list=" + agent + "&status=all&older_than=0s"
+	if status, body := lv.wz.tryAPI("DELETE", path); status != 200 {
+		lv.root.Logf("Wazuh %s: removing agent %s answered %d: %.200s", lv.version, agent, status, body)
+	}
+}
+
 func installRetrying(t *testing.T, do func() routetest.Answer) routetest.Answer {
 	t.Helper()
 	for deadline := time.Now().Add(time.Minute); ; time.Sleep(3 * time.Second) {
@@ -288,7 +298,7 @@ func (lv *liveRollout) adopt(t *testing.T) {
 		t.Fatal("the hand-installed agent's key line is not one NeoDesk reads")
 	}
 	agent, fp := fields[0], core.KeyFingerprint(fields[3])
-	t.Cleanup(func() { lv.wz.api("DELETE", "/agents?agents_list="+agent+"&status=all&older_than=0s", nil) })
+	t.Cleanup(func() { lv.removeAgent(agent) })
 	var registeredBefore httpx.MilliTime
 	for deadline := time.Now().Add(2 * time.Minute); ; time.Sleep(5 * time.Second) {
 		lv.sync()
@@ -401,20 +411,40 @@ func (lv *liveRollout) policy(t *testing.T) {
 	// read until the checks are all there
 	var got *summary
 	var raw []byte
+	// Wazuh 4.10.5 also answers 500 for a while after the first scan
+	// ("Error querying policy monitoring database" in its log): that is
+	// waited out like a missing row
+	notReady := func(path string, status int) bool {
+		if status == 0 || status >= 500 {
+			t.Logf("Wazuh %s: GET %s answered %d, asking again", lv.version, path, status)
+			return true
+		}
+		if status != 200 {
+			t.Fatalf("GET %s: status %d", path, status)
+		}
+		return false
+	}
 	for deadline := time.Now().Add(8 * time.Minute); ; time.Sleep(10 * time.Second) {
 		got = nil
-		raw = lv.wz.api("GET", "/sca/"+agent, nil)
-		_ = json.Unmarshal(raw, &listed)
-		for i, s := range listed.Data.Items {
-			if s.PolicyID == core.SCAPolicyID && s.Pass+s.Fail+s.Invalid == s.Total && s.Total > 0 {
-				got = &listed.Data.Items[i]
+		listed.Data.Items = nil
+		checks.Data.Items = nil
+		status, body := lv.wz.tryAPI("GET", "/sca/"+agent)
+		if !notReady("/sca/"+agent, status) {
+			raw = body
+			_ = json.Unmarshal(raw, &listed)
+			for i, s := range listed.Data.Items {
+				if s.PolicyID == core.SCAPolicyID && s.Pass+s.Fail+s.Invalid == s.Total && s.Total > 0 {
+					got = &listed.Data.Items[i]
+				}
 			}
 		}
-		checks.Data.Items = nil
 		if got != nil {
-			_ = json.Unmarshal(lv.wz.api("GET", "/sca/"+agent+"/checks/"+core.SCAPolicyID+"?limit=100", nil), &checks)
-			if len(checks.Data.Items) == got.Total {
-				break
+			path := "/sca/" + agent + "/checks/" + core.SCAPolicyID
+			if status, body := lv.wz.tryAPI("GET", path+"?limit=100"); !notReady(path, status) {
+				_ = json.Unmarshal(body, &checks)
+				if len(checks.Data.Items) == got.Total {
+					break
+				}
 			}
 		}
 		if time.Now().After(deadline) {
