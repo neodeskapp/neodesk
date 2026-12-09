@@ -37,6 +37,8 @@ type wazuhWorld struct {
 	// devices are the devices of the imported alerts' rows now (DeviceNow)
 	devices map[int64]string
 	nextRow int64
+	// responses are the rules' response actions handed to the server
+	responses []RuleResponse
 }
 
 // openedTicket is a ticket the door opened, on the device it was given.
@@ -102,6 +104,11 @@ func eachWazuhWorld(t *testing.T, fn func(t *testing.T, w *wazuhWorld)) {
 				defer w.mu.Unlock()
 				d := w.devices[row]
 				return d, d != "", nil
+			},
+			Respond: func(_ context.Context, r RuleResponse) {
+				w.mu.Lock()
+				defer w.mu.Unlock()
+				w.responses = append(w.responses, r)
 			},
 			// A paused rule: the gate drops what it raises from then on
 			Paused: func(_ context.Context, id int64) {

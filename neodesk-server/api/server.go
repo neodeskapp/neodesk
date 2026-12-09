@@ -238,6 +238,8 @@ type Server struct {
 	fleet fleetState
 	// response is the response actions' runtime (response.go)
 	response responseRuntime
+	// auto holds the fence of automatic responses (response_auto.go)
+	auto autoRuntime
 	// admissionNow is the clock of quick support admissions
 	// (companion_admission.go); nil is time.Now. Tests set it.
 	admissionNow func() time.Time

@@ -634,3 +634,6 @@
 915	correlation	device.gpasswd_after_session
 916	correlation	session.direct
 917	correlation	session.direct_past_the_servers
+742	audit_action	device_response_dry_run
+743	audit_action	device_response_capped
+744	audit_action	response_fence_changed

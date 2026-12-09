@@ -58,6 +58,9 @@ func Register(d *kit.Deps) {
 	notOnDeviceMount, id := kit.Middleware(devicemount.Not), kit.Digits("id")
 	canConfigure, canConnect := d.RequirePermission("server.config"), d.RequirePermission("device.connect")
 
+	// Automatic responses: the fence of automatic isolation and the log
+	r.Get("/response", h.responseLog, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Put("/response/fence", h.setFence, notOnDeviceMount, d.RequireAuth, canConfigure)
 	r.Get("/rules", h.rules, notOnDeviceMount, d.RequireAuth, canConfigure)
 	r.Post("/rules", h.createRule, notOnDeviceMount, d.RequireAuth, canConfigure)
 	r.Get("/rules/{id}", h.rule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
@@ -227,6 +230,9 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 		var refused string
 		if wazuhPart, refused = wazuhOf(body, defaultWazuhPart); refused != "" {
 			fail(w, r, http.StatusBadRequest, refused)
+			return
+		}
+		if !actionsAllowed(w, r, &wazuhPart) {
 			return
 		}
 		op = jsbind.String("gte")

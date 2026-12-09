@@ -213,6 +213,9 @@ type Server struct {
 	// Options.MetricsAccess (metrics.go)
 	metrics       *metrics.Collector
 	metricsAccess metrics.Access
+	// ruleResponder takes the response actions of "Wazuh alert" rules
+	// (SetRuleResponder)
+	ruleResponder ruleResponderHook
 }
 
 // clientAPIPort is the client API port while the console listens on it
@@ -675,6 +678,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		TicketEvent: s.alertTicketEvent,
 		DeviceNow:   s.wazuhDeviceNow,
 		Paused:      s.alertRulePaused,
+		Respond:     s.ruleResponder.respond,
 		Audit:       s.serverAudit,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {

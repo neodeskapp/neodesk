@@ -19,6 +19,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
 	consoleconfig "github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -186,6 +187,21 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	if in := srv.Deps().Integrations; in != nil {
 		in.AddSink(workflowSink{api: apiSrv})
 	}
+	// Automatic responses: the fence is the console's setting, a cap that
+	// is hit raises an alert there, and "Wazuh alert" rules take their
+	// actions through the API server like workflows do
+	apiSrv.SetResponseFence(func() api.ResponseFence {
+		f := srv.ResponseFence()
+		return api.ResponseFence{AutoIsolate: f.AutoIsolate, PerHour: f.PerHour, PerSourceHour: f.PerSourceHour,
+			ActionsPerHour: f.ActionsPerHour, ActionsPerSourceHour: f.ActionsPerSourceHour}
+	})
+	apiSrv.SetResponseCapAlert(func(a api.ResponseCapAlert) {
+		srv.ResponseCapHit(a.SourceName, a.Source, a.DeviceID, a.Scope, a.Group, a.Limit)
+	})
+	srv.SetRuleResponder(func(_ context.Context, r alerts.RuleResponse) {
+		apiSrv.RunAutoResponse(api.AutoResponse{DeviceID: r.DeviceID, Kind: r.Action, Account: r.Account,
+			Source: "rule:" + r.RuleID, SourceName: r.RuleName, Alert: r.Alert, DryRun: r.DryRun, UntilHours: r.UntilHours})
+	})
 	// Each run of a fleet task that holds alerts, whatever started it,
 	// gets a maintenance window for its devices (#618)
 	// The Wazuh agent's task: the console registers and queues, the fleet
@@ -213,6 +229,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetResponseEndAudit(nil)
 		apiSrv.SetResponseEndpoints(nil)
 		apiSrv.SetFleetPermission(nil)
+		apiSrv.SetResponseFence(nil)
+		apiSrv.SetResponseCapAlert(nil)
+		srv.SetRuleResponder(nil)
 		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetCompanionUpdates(nil)
 		apiSrv.SetCompanionUpdateFiles(nil)

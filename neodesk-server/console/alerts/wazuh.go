@@ -3,6 +3,7 @@ package alerts
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
@@ -83,7 +84,34 @@ type WazuhRule struct {
 	// BrakePerHour is how many alerts the rule may raise within an hour
 	// before it pauses itself (DefaultBrakePerHour).
 	BrakePerHour int `json:"brake_per_hour_count"`
+	// Actions are the response actions the rule takes on the alert's
+	// device when it raises, as the account that saved them last
+	// (ActionsBy), with that account's permissions at each raise.
+	Actions   []RuleAction `json:"actions,omitempty"`
+	ActionsBy string       `json:"actions_by,omitempty"`
 }
+
+// RuleAction is a response action of a "Wazuh alert" rule.
+type RuleAction struct {
+	// Action is end_sessions, block_sessions, lock_screen or isolate
+	Action string `json:"action"`
+	// DryRun records what the action would do and sends nothing
+	DryRun bool `json:"dry_run,omitempty"`
+	// UntilHours ends an isolation or a block (1 to 24, 4 when 0)
+	UntilHours int `json:"until_hours,omitempty"`
+}
+
+// RuleActionNames are the actions a rule takes, with the permission
+// each needs.
+var RuleActionNames = map[string]string{
+	"end_sessions":   "device.respond",
+	"block_sessions": "device.respond",
+	"lock_screen":    "device.respond",
+	"isolate":        "device.isolate",
+}
+
+// maxRuleActions is how many actions a rule takes at most.
+const maxRuleActions = 4
 
 // What a rule's lists hold, at most.
 var (
@@ -128,6 +156,22 @@ func CheckWazuhRule(r WazuhRule) string {
 	if r.BrakePerHour < 1 || r.BrakePerHour > maxBrakePerHour {
 		return "Invalid wazuh.brake_per_hour_count: alerts an hour from 1 to 10000"
 	}
+	if len(r.Actions) > maxRuleActions {
+		return "Invalid wazuh.actions: at most 4"
+	}
+	seen := map[string]bool{}
+	for _, a := range r.Actions {
+		if RuleActionNames[a.Action] == "" {
+			return "Invalid wazuh.actions: " + strconv.Quote(a.Action) + " is not end_sessions, block_sessions, lock_screen or isolate"
+		}
+		if seen[a.Action] {
+			return "Invalid wazuh.actions: " + a.Action + " twice"
+		}
+		seen[a.Action] = true
+		if a.UntilHours != 0 && ((a.Action != "isolate" && a.Action != "block_sessions") || a.UntilHours < 1 || a.UntilHours > 24) {
+			return "Invalid wazuh.actions: until_hours is 1 to 24, for isolate and block_sessions only"
+		}
+	}
 	return ""
 }
 
@@ -153,13 +197,20 @@ func SetWazuhRule(ctx context.Context, q store.Querier, ruleID int64, r WazuhRul
 	if r.BrakePerHour == 0 {
 		r.BrakePerHour = DefaultBrakePerHour
 	}
+	actions := []byte("[]")
+	if len(r.Actions) > 0 {
+		actions, _ = json.Marshal(r.Actions)
+	} else {
+		r.ActionsBy = ""
+	}
 	_, err := q.Exec(ctx, `INSERT INTO alert_rule_wazuh (rule_id, min_level, rule_groups, rule_ids, mitre, devices, connection_id, unlinked,
-		neodesk_events, open_ticket, brake_per_hour) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		neodesk_events, open_ticket, brake_per_hour, actions, actions_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (rule_id) DO UPDATE SET min_level = excluded.min_level, rule_groups = excluded.rule_groups, rule_ids = excluded.rule_ids,
 		mitre = excluded.mitre, devices = excluded.devices, connection_id = excluded.connection_id, unlinked = excluded.unlinked,
-		neodesk_events = excluded.neodesk_events, open_ticket = excluded.open_ticket, brake_per_hour = excluded.brake_per_hour`,
+		neodesk_events = excluded.neodesk_events, open_ticket = excluded.open_ticket, brake_per_hour = excluded.brake_per_hour,
+		actions = excluded.actions, actions_by = excluded.actions_by`,
 		ruleID, r.MinLevel, joinNames(r.Groups), joinNames(r.RuleIDs), joinNames(r.MITRE), r.Devices, r.ConnectionID,
-		b2i(r.Unlinked), b2i(r.NeoDeskEvents), b2i(r.OpenTicket), r.BrakePerHour)
+		b2i(r.Unlinked), b2i(r.NeoDeskEvents), b2i(r.OpenTicket), r.BrakePerHour, string(actions), r.ActionsBy)
 	if err != nil {
 		return fmt.Errorf("set the Wazuh part of alert rule %d: %w", ruleID, err)
 	}
@@ -184,7 +235,7 @@ func b2i(b bool) int {
 // WazuhRules reads the Wazuh part of every rule, by rule id as text.
 func WazuhRules(ctx context.Context, q store.Querier) (map[string]*WazuhRule, error) {
 	rows, err := q.Query(ctx, `SELECT rule_id, min_level, rule_groups, rule_ids, mitre, devices, connection_id, unlinked, neodesk_events,
-		open_ticket, brake_per_hour FROM alert_rule_wazuh`)
+		open_ticket, brake_per_hour, actions, actions_by FROM alert_rule_wazuh`)
 	if err != nil {
 		return nil, fmt.Errorf("read the Wazuh alert rules: %w", err)
 	}
@@ -193,11 +244,16 @@ func WazuhRules(ctx context.Context, q store.Querier) (map[string]*WazuhRule, er
 	for rows.Next() {
 		var id int64
 		var r WazuhRule
-		var groups, ids, mitre string
+		var groups, ids, mitre, actions string
 		var unlinked, neodesk, ticket int
 		if err := rows.Scan(&id, &r.MinLevel, &groups, &ids, &mitre, &r.Devices, &r.ConnectionID, &unlinked, &neodesk, &ticket,
-			&r.BrakePerHour); err != nil {
+			&r.BrakePerHour, &actions, &r.ActionsBy); err != nil {
 			return nil, fmt.Errorf("read the Wazuh alert rules: %w", err)
+		}
+		if actions != "" && actions != "[]" {
+			if err := json.Unmarshal([]byte(actions), &r.Actions); err != nil {
+				return nil, fmt.Errorf("read the actions of alert rule %d: %w", id, err)
+			}
 		}
 		r.Groups, r.RuleIDs, r.MITRE = splitNames(groups), splitNames(ids), splitNames(mitre)
 		r.Unlinked, r.NeoDeskEvents, r.OpenTicket = unlinked != 0, neodesk != 0, ticket != 0
@@ -572,7 +628,21 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 				return err
 			}
 			if wr.OpenTicket && a.DeviceID != "" {
-				return enqueueWork(ctx, tx, id, a.ConnectionID, workTicket, wazuhTicket(id, rule.ID.ToString(), name, sev, a))
+				if err := enqueueWork(ctx, tx, id, a.ConnectionID, workTicket, wazuhTicket(id, rule.ID.ToString(), name, sev, a)); err != nil {
+					return err
+				}
+			}
+			// The rule's response actions, on the alert's device
+			if a.DeviceID != "" {
+				alert := "alert #" + strconv.FormatInt(id, 10) + " of rule " + strconv.Quote(name) + ": Wazuh rule " + a.RuleID +
+					", level " + strconv.Itoa(a.Level)
+				for _, act := range wr.Actions {
+					if err := enqueueWork(ctx, tx, id, a.ConnectionID, workResponse, RuleResponse{RuleID: rule.ID.ToString(), RuleName: name,
+						Action: act.Action, DryRun: act.DryRun, UntilHours: act.UntilHours, Account: wr.ActionsBy, WazuhRow: a.RowID,
+						Alert: alert}); err != nil {
+						return err
+					}
+				}
 			}
 			return nil
 		}

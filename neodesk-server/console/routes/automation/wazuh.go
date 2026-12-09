@@ -9,6 +9,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 )
 
@@ -35,6 +36,9 @@ type wazuhInput struct {
 	NeoDeskEvents *bool     `json:"neodesk_events"`
 	OpenTicket    *bool     `json:"open_ticket"`
 	BrakePerHour  *int      `json:"brake_per_hour_count"`
+	// Actions are the response actions the rule takes; actions_by is set
+	// by the server, never taken from the body
+	Actions *[]alerts.RuleAction `json:"actions"`
 }
 
 // defaultWazuhPart is a new rule's part before its member is applied.
@@ -54,13 +58,16 @@ func wazuhOf(body middleware.JSONObject, part alerts.WazuhRule) (alerts.WazuhRul
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if raw[0] != '{' || dec.Decode(&in) != nil {
-		return part, "Invalid wazuh: an object with min_level, groups, rule_ids, mitre_ids, devices, connection_id, unlinked, neodesk_events, open_ticket and brake_per_hour_count"
+		return part, "Invalid wazuh: an object with min_level, groups, rule_ids, mitre_ids, devices, connection_id, unlinked, neodesk_events, open_ticket, brake_per_hour_count and actions"
 	}
 	if in.MinLevel != nil {
 		part.MinLevel = *in.MinLevel
 	}
 	if in.BrakePerHour != nil {
 		part.BrakePerHour = *in.BrakePerHour
+	}
+	if in.Actions != nil {
+		part.Actions = *in.Actions
 	}
 	for _, l := range []struct {
 		dst *[]string
@@ -170,6 +177,15 @@ func (h *handlers) wazuhChange(w http.ResponseWriter, r *http.Request, rule *rec
 		fail(w, r, http.StatusBadRequest, refused)
 		return u, false
 	}
+	// Who changes anything of a rule with actions (what it matches, its
+	// level, its cooldown, its actions) or switches it on must hold its
+	// actions' permissions and becomes their account; switching it off,
+	// renaming it or changing its description needs neither
+	if !u.wasWazuh || !onlyHarmless(body) {
+		if !actionsAllowed(w, r, &part) {
+			return u, false
+		}
+	}
 	u.part = part
 	b1, _ := json.Marshal(before)
 	b2, _ := json.Marshal(part)
@@ -187,4 +203,50 @@ func (u wazuhUpdate) store(ctx context.Context, h *handlers) error {
 		return alerts.ClearWazuhRule(ctx, h.db, u.id)
 	}
 	return nil
+}
+
+// actionsAllowed checks that whoever saves a rule may take every response
+// action the rule carries after the save (the request's own permissions,
+// a narrow API token's included), and makes that account the one the
+// actions run as. It answers the refusal itself; ok is false when it did.
+func actionsAllowed(w http.ResponseWriter, r *http.Request, part *alerts.WazuhRule) bool {
+	if len(part.Actions) == 0 {
+		part.ActionsBy = ""
+		return true
+	}
+	if refused := actionsRefusal(r, part.Actions); refused != "" {
+		fail(w, r, http.StatusForbidden, refused)
+		return false
+	}
+	part.ActionsBy = kit.User(r).Username
+	return true
+}
+
+// actionsRefusal says, in the request's language, which action of a rule
+// the request may not take; "" when it may take them all.
+func actionsRefusal(r *http.Request, actions []alerts.RuleAction) string {
+	for _, a := range actions {
+		perm := alerts.RuleActionNames[a.Action]
+		if !kit.HasPermission(r, perm) {
+			return kit.T(r, "api_errors.response_action_permission", kit.Vars("action", a.Action, "permission", perm))
+		}
+	}
+	return ""
+}
+
+// onlyHarmless is whether a change only renames a rule, changes its
+// description or switches it off.
+func onlyHarmless(body middleware.JSONObject) bool {
+	for _, key := range body.Keys() {
+		switch key {
+		case "name", "description":
+		case "enabled":
+			if !turnedOff(jsbind.Of(body.Get("enabled"))) {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }

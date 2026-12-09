@@ -1881,6 +1881,7 @@ func (pg *PostgresDB) cascadePeerIDInTx(ctx context.Context, tx pgx.Tx, oldID, n
 		{`UPDATE device_telemetry_commands SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		// Response actions and the block or isolation stay with the device
 		{`UPDATE device_response_actions SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
+		{`UPDATE device_response_auto SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`DELETE FROM device_response_state WHERE device_id = $1 AND EXISTS
 			(SELECT 1 FROM device_response_state WHERE device_id = $2)`, []any{newID, oldID}},
 		{`UPDATE device_response_state SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},

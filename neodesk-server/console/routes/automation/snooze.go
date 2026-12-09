@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -107,6 +108,19 @@ func (h *handlers) resumeRule(w http.ResponseWriter, r *http.Request) {
 	rule, id, ok := h.snoozeRule(w, r)
 	if !ok {
 		return
+	}
+	// A rule with response actions starts acting again: who resumes it
+	// must hold their permissions
+	parts, err := alerts.WazuhRules(r.Context(), h.db)
+	if err != nil {
+		h.serverError(w, r, "Rule resume error", err)
+		return
+	}
+	if p := parts[strconv.FormatInt(id, 10)]; p != nil && rule.text("condition_type") == alerts.RuleTypeWazuh {
+		if refused := actionsRefusal(r, p.Actions); refused != "" {
+			fail(w, r, http.StatusForbidden, refused)
+			return
+		}
 	}
 	was, err := maintenance.ClearSnooze(r.Context(), h.db, id, "", h.now())
 	if err != nil {
