@@ -2,7 +2,6 @@ package devices
 
 import (
 	"encoding/json"
-	wazuhroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/wazuh"
 	"net/http"
 	"net/url"
 
@@ -25,9 +24,6 @@ import (
 
 // response answers GET /api/devices/{id}/response.
 func (h *handlers) response(w http.ResponseWriter, r *http.Request) {
-	if !h.respondsIn(w, r) {
-		return
-	}
 	a, err := h.askAsAccount(r, http.MethodGet, "/peers/"+url.PathEscape(r.PathValue("id"))+"/response", nil)
 	h.passResponse(w, r, a, err)
 }
@@ -36,9 +32,6 @@ func (h *handlers) response(w http.ResponseWriter, r *http.Request) {
 // its members (title, text, wait_seconds, duration_minutes,
 // override_protected).
 func (h *handlers) takeResponse(w http.ResponseWriter, r *http.Request) {
-	if !h.respondsIn(w, r) {
-		return
-	}
 	body := goapipath.RequestBody(r)
 	action := ""
 	if o, ok := body.(*goapi.Object); ok && o != nil {
@@ -53,9 +46,6 @@ func (h *handlers) takeResponse(w http.ResponseWriter, r *http.Request) {
 
 // cancelResponse answers POST /api/devices/{id}/response/{actionId}/cancel.
 func (h *handlers) cancelResponse(w http.ResponseWriter, r *http.Request) {
-	if !h.respondsIn(w, r) {
-		return
-	}
 	// Withdrawing needs the permission of the action it withdraws
 	device := "/peers/" + url.PathEscape(r.PathValue("id")) + "/response"
 	view, err := h.askAsAccount(r, http.MethodGet, device, nil)
@@ -121,31 +111,4 @@ func (h *handlers) passResponse(w http.ResponseWriter, r *http.Request, a apiAns
 		return
 	}
 	answer(w, r, a.status, data)
-}
-
-// respondsIn holds the response actions of a device to the accounts whose
-// device it is by organization (routes/wazuh Reach.Device): an
-// organization's admin sees another organization's device in its device
-// scope but neither reads nor takes its response actions. A device that
-// isn't the account's answers as one that isn't there; false when it
-// answered.
-func (h *handlers) respondsIn(w http.ResponseWriter, r *http.Request) bool {
-	if h.d.Wazuh == nil {
-		return true
-	}
-	x, err := wazuhroutes.ReachOf(h.d, r)
-	if err != nil {
-		h.serverError(w, r, "Response actions error:", err)
-		return false
-	}
-	ok, err := x.Device(r.Context(), r.PathValue("id"), "device.view")
-	if err != nil {
-		h.serverError(w, r, "Response actions error:", err)
-		return false
-	}
-	if !ok {
-		fail(w, r, http.StatusNotFound, "devices.not_found")
-		return false
-	}
-	return true
 }

@@ -1402,23 +1402,18 @@ func TestAWazuhAlertRuleNamesAConnectionItsAuthorReaches(t *testing.T) {
 	}
 }
 
-// The response actions of a device follow its organization like its
-// Wazuh rows: Acme's admin reads and takes them on Acme's device and on
-// none of Globex's, although Globex's device is in its device scope.
-func TestResponseActionsFollowTheDevicesOrganization(t *testing.T) {
+// The response actions of a device follow the console's device scope,
+// like every other action on a device (W102): Acme's admin reads them on
+// Globex's device, which its device scope holds. Holding device actions
+// to organizations is the tenant plan's; what this build holds to them
+// comes through a Wazuh connection.
+func TestResponseActionsFollowTheDeviceScope(t *testing.T) {
 	o := newOrgWorldWith(t, false, map[string]bool{auth.PermWazuhManage: true, auth.PermDeviceSecurityView: true,
 		auth.PermOrgManageDevices: true, auth.PermDeviceRespond: true})
-	for _, c := range []struct{ method, path, body string }{
-		{"GET", "/api/devices/" + globexDevice + "/response", ""},
-		{"POST", "/api/devices/" + globexDevice + "/response", `{"action":"lock_screen"}`},
-		{"POST", "/api/devices/" + globexDevice + "/response/act_1/cancel", `{}`},
-	} {
-		if res := o.adminA.Do(c.method, c.path, c.body); res.Status != http.StatusNotFound {
-			t.Errorf("Acme's admin: %s %s: %d %s", c.method, c.path, res.Status, res.Body)
+	for _, device := range []string{acmeDevice, globexDevice} {
+		if res := o.adminA.Do("GET", "/api/devices/"+device+"/response", ""); res.Status != http.StatusOK {
+			t.Errorf("Acme's admin on %s: %d %s", device, res.Status, res.Body)
 		}
-	}
-	if res := o.adminA.Do("GET", "/api/devices/"+acmeDevice+"/response", ""); res.Status != http.StatusOK {
-		t.Errorf("Acme's admin on Acme's device: %d %s", res.Status, res.Body)
 	}
 	if res := o.superAdmin.Do("GET", "/api/devices/"+globexDevice+"/response", ""); res.Status != http.StatusOK {
 		t.Errorf("the super admin on Globex's device: %d %s", res.Status, res.Body)
