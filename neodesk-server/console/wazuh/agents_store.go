@@ -461,11 +461,27 @@ func forgetAgents(ctx context.Context, q store.Querier, connID string) error {
 }
 
 // forgetConnectionRows removes what NeoDesk keeps of a connection's
-// agents: called when the connection is deleted.
-func forgetConnectionRows(ctx context.Context, q store.Querier, connID string) {
+// agents: called in the transaction that deletes the connection, so a
+// failed statement keeps the connection and all of its rows.
+func forgetConnectionRows(ctx context.Context, q store.Querier, connID string) error {
 	for _, t := range ConnectionTables {
-		_, _ = q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID)
+		if _, err := q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID); err != nil {
+			return err
+		}
 	}
+	return nil
+}
+
+// deleteConnection deletes a connection and the rows it owns in one
+// transaction, when the statement (a DELETE of the connection with its
+// conditions) still finds it; ErrChanged when it doesn't.
+func deleteConnection(ctx context.Context, db *store.DB, connID, stmt string, args ...any) error {
+	return db.InTx(ctx, func(tx *store.Tx) error {
+		if err := affected(tx.Exec(ctx, stmt, args...)); err != nil {
+			return err
+		}
+		return forgetConnectionRows(ctx, tx, connID)
+	})
 }
 
 // ConnectionTables are the tables whose rows a connection owns: deleting
