@@ -3,6 +3,7 @@
  * bounds as the server applies them, and the words and tones of the log's
  * outcomes.
  */
+import { ApiError } from '#lib/api/client.ts';
 
 export const FENCE_LIMITS = {
 	/** The installation's cap an hour when none was set */
@@ -40,4 +41,14 @@ export function outcomeTone(outcome: string): string {
 			return 'warning';
 	}
 	return 'neutral';
+}
+
+/**
+ * Whether the server answered that the automatic responses are the whole
+ * server's: an account that isn't server-wide, also an organization's
+ * admin with server.config, gets 403 server_wide_only, and the tab says so
+ * instead of a load error.
+ */
+export function serverWideOnly(err: unknown): boolean {
+	return err instanceof ApiError && err.status === 403 && err.code === 'server_wide_only';
 }

@@ -12777,6 +12777,7 @@
     "tab": "Responser",
     "note": "Hva varselregler og arbeidsflyter gjør på enheter av seg selv.",
     "load_failed": "De automatiske responsene kunne ikke lastes inn.",
+    "server_wide_only": "Automatiske reaksjoner hører til hele serveren: bare en konto for hele serveren ser og endrer dem.",
     "loading": "Laster inn automatiske responser…",
     "saved": "Lagret.",
     "save_failed": "Kunne ikke lagre.",

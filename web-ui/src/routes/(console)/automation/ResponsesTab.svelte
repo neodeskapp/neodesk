@@ -30,7 +30,7 @@
 	import Time from '#lib/ui/Time.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { outcomeLabel, outcomeTone, FENCE_LIMITS, OUTCOMES } from '#lib/rules/responses.ts';
+	import { outcomeLabel, outcomeTone, serverWideOnly, FENCE_LIMITS, OUTCOMES } from '#lib/rules/responses.ts';
 	import Status from '#lib/ui/Status.svelte';
 	import { can } from '#lib/state/session.svelte.ts';
 
@@ -46,6 +46,7 @@
 	let entries = $state.raw<AutoResponseEntry[]>([]);
 	let loaded = $state(false);
 	let loadError = $state<string | null>(null);
+	let wholeServer = $state(false);
 	let outcome = $state('');
 	let saving = $state(false);
 	let perHour = $state<number | null>(null);
@@ -70,7 +71,8 @@
 			entries = got.entries;
 			loadError = null;
 		} catch (err) {
-			loadError = `${t('auto_response.load_failed')} ${message(err)}`.trim();
+			if (serverWideOnly(err)) wholeServer = true;
+			else loadError = `${t('auto_response.load_failed')} ${message(err)}`.trim();
 		} finally {
 			loaded = true;
 		}
@@ -167,6 +169,7 @@
 <div class="panel">
 	<p class="note">{t('auto_response.note')}</p>
 	{#if loadError}<Notice tone="danger" message={loadError} />{/if}
+	{#if wholeServer}<p>{t('auto_response.server_wide_only')}</p>{/if}
 	{#if fence}
 		<section class="block" aria-labelledby="fence-title">
 			<h3 id="fence-title">{t('auto_response.fence_title')}</h3>

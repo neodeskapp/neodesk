@@ -12775,6 +12775,7 @@
     "tab": "Réponses",
     "note": "Ce que les règles d'alerte et les workflows font d'eux-mêmes sur les appareils.",
     "load_failed": "Impossible de charger les réponses automatiques.",
+    "server_wide_only": "Les réponses automatiques appartiennent à tout le serveur : seul un compte de tout le serveur les voit et les modifie.",
     "loading": "Chargement des réponses automatiques…",
     "saved": "Enregistré.",
     "save_failed": "Échec de l'enregistrement.",

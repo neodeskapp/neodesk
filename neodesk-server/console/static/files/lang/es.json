@@ -12771,6 +12771,7 @@
     "tab": "Respuestas",
     "note": "Lo que las reglas de alerta y los flujos de trabajo hacen por sí solos en los dispositivos.",
     "load_failed": "No se pudieron cargar las respuestas automáticas.",
+    "server_wide_only": "Las respuestas automáticas son de todo el servidor: solo una cuenta de todo el servidor las ve y las cambia.",
     "loading": "Cargando respuestas automáticas…",
     "saved": "Guardado.",
     "save_failed": "No se pudo guardar.",

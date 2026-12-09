@@ -12845,6 +12845,7 @@
     "tab": "Reakce",
     "note": "Co pravidla upozornění a pracovní postupy dělají na zařízeních samy.",
     "load_failed": "Automatické reakce se nepodařilo načíst.",
+    "server_wide_only": "Automatické reakce patří celému serveru: vidí a mění je jen účet celého serveru.",
     "loading": "Načítání automatických reakcí…",
     "saved": "Uloženo.",
     "save_failed": "Uložení se nezdařilo.",

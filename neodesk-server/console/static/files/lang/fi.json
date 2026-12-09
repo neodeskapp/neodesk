@@ -12777,6 +12777,7 @@
     "tab": "Vasteet",
     "note": "Mitä hälytyssäännöt ja työnkulut tekevät laitteilla itsestään.",
     "load_failed": "Automaattisia vasteita ei voitu ladata.",
+    "server_wide_only": "Automaattiset reaktiot kuuluvat koko palvelimelle: vain koko palvelimen tili näkee ja muuttaa niitä.",
     "loading": "Ladataan automaattisia vasteita…",
     "saved": "Tallennettu.",
     "save_failed": "Tallennus epäonnistui.",

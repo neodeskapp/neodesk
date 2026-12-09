@@ -12777,6 +12777,7 @@
     "tab": "Respons",
     "note": "Apa yang dilakukan aturan peringatan dan alur kerja di perangkat dengan sendirinya.",
     "load_failed": "Respons otomatis tidak dapat dimuat.",
+    "server_wide_only": "Respons otomatis milik seluruh server: hanya akun seluruh server yang dapat melihat dan mengubahnya.",
     "loading": "Memuat respons otomatis…",
     "saved": "Tersimpan.",
     "save_failed": "Tidak dapat menyimpan.",

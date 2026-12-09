@@ -12777,6 +12777,7 @@
     "tab": "Responser",
     "note": "Vad larmregler och arbetsflöden gör på enheter av sig själva.",
     "load_failed": "De automatiska responserna kunde inte läsas in.",
+    "server_wide_only": "Automatiska reaktioner hör till hela servern: bara ett konto för hela servern ser och ändrar dem.",
     "loading": "Läser in automatiska responser…",
     "saved": "Sparat.",
     "save_failed": "Det gick inte att spara.",

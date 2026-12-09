@@ -12777,6 +12777,7 @@
     "tab": "Válaszok",
     "note": "Amit a riasztási szabályok és a munkafolyamatok maguktól tesznek az eszközökön.",
     "load_failed": "Az automatikus válaszokat nem sikerült betölteni.",
+    "server_wide_only": "Az automatikus válaszok az egész szerverhez tartoznak: csak az egész szerver fiókja látja és módosítja őket.",
     "loading": "Automatikus válaszok betöltése…",
     "saved": "Mentve.",
     "save_failed": "A mentés nem sikerült.",

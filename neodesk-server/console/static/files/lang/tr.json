@@ -12777,6 +12777,7 @@
     "tab": "Yanıtlar",
     "note": "Uyarı kurallarının ve iş akışlarının cihazlarda kendiliğinden yaptıkları.",
     "load_failed": "Otomatik yanıtlar yüklenemedi.",
+    "server_wide_only": "Otomatik yanıtlar sunucunun tamamına aittir: onları yalnızca sunucunun tamamına ait bir hesap görür ve değiştirir.",
     "loading": "Otomatik yanıtlar yükleniyor…",
     "saved": "Kaydedildi.",
     "save_failed": "Kaydedilemedi.",

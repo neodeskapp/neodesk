@@ -12771,6 +12771,7 @@
     "tab": "Reaktionen",
     "note": "Was Alarmregeln und Workflows von sich aus auf Geräten tun.",
     "load_failed": "Die automatischen Reaktionen konnten nicht geladen werden.",
+    "server_wide_only": "Automatische Reaktionen gehören dem ganzen Server: Nur ein Konto des ganzen Servers sieht und ändert sie.",
     "loading": "Automatische Reaktionen werden geladen…",
     "saved": "Gespeichert.",
     "save_failed": "Speichern fehlgeschlagen.",

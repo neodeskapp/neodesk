@@ -12852,6 +12852,7 @@
     "tab": "Răspunsuri",
     "note": "Ce fac singure regulile de alertă și fluxurile de lucru pe dispozitive.",
     "load_failed": "Răspunsurile automate nu au putut fi încărcate.",
+    "server_wide_only": "Răspunsurile automate aparțin întregului server: doar un cont al întregului server le vede și le modifică.",
     "loading": "Se încarcă răspunsurile automate…",
     "saved": "Salvat.",
     "save_failed": "Salvarea nu a reușit.",

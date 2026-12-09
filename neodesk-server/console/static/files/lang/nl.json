@@ -12771,6 +12771,7 @@
     "tab": "Reacties",
     "note": "Wat waarschuwingsregels en workflows uit zichzelf op apparaten doen.",
     "load_failed": "De automatische reacties konden niet worden geladen.",
+    "server_wide_only": "Automatische reacties horen bij de hele server: alleen een account van de hele server ziet en wijzigt ze.",
     "loading": "Automatische reacties laden…",
     "saved": "Opgeslagen.",
     "save_failed": "Opslaan is mislukt.",

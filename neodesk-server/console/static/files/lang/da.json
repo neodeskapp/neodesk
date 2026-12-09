@@ -12777,6 +12777,7 @@
     "tab": "Reaktioner",
     "note": "Hvad alarmregler og workflows selv gør på enheder.",
     "load_failed": "De automatiske reaktioner kunne ikke indlæses.",
+    "server_wide_only": "Automatiske reaktioner hører til hele serveren: kun en konto for hele serveren ser og ændrer dem.",
     "loading": "Indlæser automatiske reaktioner…",
     "saved": "Gemt.",
     "save_failed": "Kunne ikke gemme.",

@@ -12771,6 +12771,7 @@
         "tab": "Responses",
         "note": "What alert rules and workflows do on devices by themselves.",
         "load_failed": "The automatic responses could not be loaded.",
+        "server_wide_only": "Automatic responses are the whole server's: only an account of the whole server sees and changes them.",
         "loading": "Loading automatic responses…",
         "saved": "Saved.",
         "save_failed": "Could not save.",

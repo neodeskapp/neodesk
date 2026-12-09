@@ -12771,6 +12771,7 @@
     "tab": "Risposte",
     "note": "Ciò che le regole di avviso e i flussi di lavoro fanno da soli sui dispositivi.",
     "load_failed": "Impossibile caricare le risposte automatiche.",
+    "server_wide_only": "Le risposte automatiche sono dell'intero server: solo un account dell'intero server le vede e le modifica.",
     "loading": "Caricamento delle risposte automatiche…",
     "saved": "Salvato.",
     "save_failed": "Impossibile salvare.",

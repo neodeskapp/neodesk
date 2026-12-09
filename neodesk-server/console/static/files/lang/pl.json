@@ -12910,6 +12910,7 @@
     "tab": "Reakcje",
     "note": "Co reguły alertów i przepływy pracy same robią na urządzeniach.",
     "load_failed": "Nie udało się wczytać automatycznych reakcji.",
+    "server_wide_only": "Automatyczne reakcje należą do całego serwera: widzi je i zmienia tylko konto całego serwera.",
     "loading": "Wczytywanie automatycznych reakcji…",
     "saved": "Zapisano.",
     "save_failed": "Nie udało się zapisać.",

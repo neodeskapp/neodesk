@@ -12777,6 +12777,7 @@
     "tab": "Phản hồi",
     "note": "Những gì quy tắc cảnh báo và quy trình tự làm trên thiết bị.",
     "load_failed": "Không tải được các phản hồi tự động.",
+    "server_wide_only": "Phản hồi tự động thuộc về toàn bộ máy chủ: chỉ tài khoản của toàn bộ máy chủ mới xem và thay đổi được.",
     "loading": "Đang tải phản hồi tự động…",
     "saved": "Đã lưu.",
     "save_failed": "Không lưu được.",
