@@ -413,7 +413,10 @@ jobs:
     if: needs.changes.outputs.go == 'true'
     name: go test (${{ matrix.db }} ${{ matrix.shard }} of ${{ matrix.shards }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The race build of a full run takes about nine minutes when the
+    # day's test cache isn't there yet (a new go.sum, or evicted), and a
+    # warm race shard up to 25: 45 lets a cold full run finish.
+    timeout-minutes: ${{ needs.changes.outputs.full == 'true' && 45 || 30 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.tests) }}
