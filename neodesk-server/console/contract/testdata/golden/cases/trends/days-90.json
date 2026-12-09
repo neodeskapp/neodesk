@@ -72,7 +72,7 @@
      "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "generatedAt",
+     "path": "generated_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -81,8 +81,8 @@
     "json": {
      "data": {
       "days": 90,
-      "devicesChecked": 30,
-      "devicesTotal": 30,
+      "devices_checked": 30,
+      "devices_total": 30,
       "help": [
        {
         "created_at": "<volatile>",
@@ -98,7 +98,7 @@
       ],
       "since": "<volatile>"
      },
-     "generatedAt": "<volatile>",
+     "generated_at": "<volatile>",
      "success": true
     }
    }

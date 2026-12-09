@@ -935,7 +935,7 @@ func TestFontsAreStoredByTheirBytes(t *testing.T) {
 	} {
 		s := oracleService(t)
 		font, err := s.UploadFont("Face", tc.name, []byte(tc.content))
-		if err != nil || font.Text("cssPath") != "/fonts/face/font.css" {
+		if err != nil || font.Text("css_path") != "/fonts/face/font.css" {
 			t.Fatalf("%q as %s: %v %s", tc.content[:4], tc.name, err, Stringify(font))
 		}
 		if got := Stringify(tree(t, s.opts.FontsDir)); !strings.Contains(got, `"face/`+tc.stored+` = `) || strings.Count(got, `"face/`) != 4 {

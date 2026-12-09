@@ -39,6 +39,7 @@ const (
 	// the advanced settings files' restart and the managed configuration
 	AdvancedRestart = "advanced settings restart"
 	ManagedConfig   = "managed configuration"
+	SMTPSettings    = "SMTP settings"
 )
 
 // Field is a request field under its old name and its name now.
@@ -112,6 +113,7 @@ var Fields = []Field{
 	{BundleBranding, "hideProductType", "hide_product_type", ""},
 	{AdvancedRestart, "fileId", "file_id", ""},
 	{ManagedConfig, "dryRun", "dry_run", ""},
+	{SMTPSettings, "tlsVerify", "tls_verify", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

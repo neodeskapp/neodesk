@@ -108,12 +108,12 @@
     "kind": "json",
     "json": {
      "data": {
-      "failedDevices": [],
+      "failed_devices": [],
       "from": "CONTRACT-TAG",
       "skipped": 0,
       "to": "contract-tag-2",
-      "updatedDevices": 1,
-      "updatedGroups": 1
+      "updated_devices": 1,
+      "updated_groups": 1
      },
      "success": true
     }

@@ -34,7 +34,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.expiry.remainingSeconds"
+    "data.expiry.remaining_seconds"
    ],
    "body": {
     "kind": "json",
@@ -67,7 +67,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.expiry.remainingSeconds"
+    "data.expiry.remaining_seconds"
    ],
    "body": {
     "kind": "json",
@@ -105,7 +105,7 @@
    },
    "volatile": [
     {
-     "path": "data.expiry.remainingSeconds",
+     "path": "data.expiry.remaining_seconds",
      "integer": true
     }
    ],
@@ -116,9 +116,9 @@
       "expiry": {
        "date": "1970-01-01T00:00:16.000Z",
        "expired": true,
-       "remainingSeconds": 0
+       "remaining_seconds": 0
       },
-      "hasSig": false,
+      "has_sig": false,
       "header": {
        "alg": "HS256",
        "typ": "JWT"

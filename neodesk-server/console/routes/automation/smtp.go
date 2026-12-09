@@ -30,7 +30,7 @@ func (h *handlers) smtp(w http.ResponseWriter, r *http.Request) {
 }
 
 // saveSMTP answers PUT smtp with the body {host, port, secure, user, pass,
-// from, alert_email, tlsVerify}. Only the host is required. An empty or
+// from, alert_email, tls_verify}. Only the host is required. An empty or
 // masked password keeps the stored one.
 func (h *handlers) saveSMTP(w http.ResponseWriter, r *http.Request) {
 	h.smtpAnswer(w, r, h.d.Mail.PutSMTPSettings(r.Context(), kit.Body(r)))

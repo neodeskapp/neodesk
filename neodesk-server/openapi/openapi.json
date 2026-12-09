@@ -3166,7 +3166,7 @@
           ],
           "description": "Plain addresses separated by commas"
          },
-         "tlsVerify": {
+         "tls_verify": {
           "type": "boolean",
           "description": "Whether to check the mail server's certificate; left out of the settings when not given"
          }
@@ -32422,10 +32422,10 @@
                "group": {
                 "type": "string"
                },
-               "readPermission": {
+               "read_permission": {
                 "type": "string"
                },
-               "writePermission": {
+               "write_permission": {
                 "type": [
                  "string",
                  "null"
@@ -32445,7 +32445,7 @@
                "label": {
                 "type": "string"
                },
-               "hardLock": {
+               "hard_lock": {
                 "type": "boolean"
                }
               }
@@ -35886,7 +35886,7 @@
         "schema": {
          "type": "object",
          "properties": {
-          "totalOnline": {
+          "total_online": {
            "type": "integer"
           },
           "codecs": {
@@ -35905,7 +35905,7 @@
           }
          },
          "required": [
-          "totalOnline",
+          "total_online",
           "codecs",
           "features"
          ]
@@ -52890,16 +52890,16 @@
              },
              "description": "Help requests made or changed in the period; null for a time that cannot be read"
             },
-            "devicesChecked": {
+            "devices_checked": {
              "type": "integer",
              "description": "Devices whose sessions were read"
             },
-            "devicesTotal": {
+            "devices_total": {
              "type": "integer"
             }
            }
           },
-          "generatedAt": {
+          "generated_at": {
            "type": "string",
            "format": "date-time",
            "description": "When the result was collected"
@@ -59147,7 +59147,7 @@
            "type": "string",
            "description": "Addresses for alert mails, separated by commas"
           },
-          "tlsVerify": {
+          "tls_verify": {
            "type": "boolean",
            "description": "Whether the server's certificate is checked"
           }
@@ -59209,7 +59209,7 @@
           "type": "string",
           "description": "Plain addresses separated by commas"
          },
-         "tlsVerify": {
+         "tls_verify": {
           "type": "boolean"
          }
         },
@@ -59918,7 +59918,7 @@
               "type": "string"
              }
             },
-            "cssPath": {
+            "css_path": {
              "type": "string"
             }
            },
@@ -59926,7 +59926,7 @@
             "success",
             "path",
             "files",
-            "cssPath"
+            "css_path"
            ]
           }
          },
@@ -60006,14 +60006,14 @@
              "family": {
               "type": "string"
              },
-             "safeName": {
+             "safe_name": {
               "type": "string",
               "description": "The font's folder name"
              },
              "category": {
               "type": "string"
              },
-             "cssPath": {
+             "css_path": {
               "type": "string",
               "description": "Such as /fonts/<safeName>/font.css"
              },
@@ -60023,14 +60023,14 @@
                "type": "string"
               }
              },
-             "fileCount": {
+             "file_count": {
               "type": "integer"
              }
             },
             "required": [
              "family",
-             "safeName",
-             "cssPath"
+             "safe_name",
+             "css_path"
             ]
            }
           }
@@ -68556,11 +68556,11 @@
           "data": {
            "type": "object",
            "properties": {
-            "affectedGroups": {
+            "affected_groups": {
              "type": "integer",
              "description": "Tag groups that selected by the tag"
             },
-            "failedDevices": {
+            "failed_devices": {
              "type": "array",
              "items": {
               "type": "string"
@@ -68574,7 +68574,7 @@
             "tag": {
              "type": "string"
             },
-            "updatedDevices": {
+            "updated_devices": {
              "type": "integer"
             }
            }
@@ -68659,7 +68659,7 @@
           "data": {
            "type": "object",
            "properties": {
-            "failedDevices": {
+            "failed_devices": {
              "type": "array",
              "items": {
               "type": "string"
@@ -68676,10 +68676,10 @@
             "to": {
              "type": "string"
             },
-            "updatedDevices": {
+            "updated_devices": {
              "type": "integer"
             },
-            "updatedGroups": {
+            "updated_groups": {
              "type": "integer"
             }
            }
@@ -71406,12 +71406,12 @@
               "expired": {
                "type": "boolean"
               },
-              "remainingSeconds": {
+              "remaining_seconds": {
                "type": "integer"
               }
              }
             },
-            "hasSig": {
+            "has_sig": {
              "type": "boolean",
              "description": "Whether the token has a third part"
             }
@@ -71420,7 +71420,7 @@
             "header",
             "payload",
             "expiry",
-            "hasSig"
+            "has_sig"
            ]
           }
          },
@@ -71551,7 +71551,7 @@
              "type": "integer",
              "description": "Bits, rounded"
             },
-            "charsetSize": {
+            "charset_size": {
              "type": "integer"
             }
            },
@@ -71559,7 +71559,7 @@
             "password",
             "length",
             "entropy",
-            "charsetSize"
+            "charset_size"
            ]
           }
          },
@@ -71673,15 +71673,15 @@
                 "type": "string"
                }
               },
-              "validFrom": {
+              "valid_from": {
                "type": "string",
                "format": "date-time"
               },
-              "validTo": {
+              "valid_to": {
                "type": "string",
                "format": "date-time"
               },
-              "remainingDays": {
+              "remaining_days": {
                "type": "integer"
               },
               "serial": {
@@ -71692,7 +71692,7 @@
                "type": "string",
                "description": "SHA-256 fingerprint"
               },
-              "altNames": {
+              "alt_names": {
                "type": "array",
                "items": {
                 "type": "string"
@@ -71708,7 +71708,7 @@
                 "name": {
                  "type": "string"
                 },
-                "standardName": {
+                "standard_name": {
                  "type": "string"
                 },
                 "version": {
@@ -118411,7 +118411,7 @@
       "type": "string",
       "description": "Addresses separated by commas that get alert mails"
      },
-     "tlsVerify": {
+     "tls_verify": {
       "type": "boolean",
       "description": "Whether the mail server's certificate is checked; left out when the settings don't say"
      }

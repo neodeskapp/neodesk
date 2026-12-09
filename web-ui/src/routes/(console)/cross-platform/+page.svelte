@@ -119,8 +119,8 @@
 	);
 	const versions = $derived(distribution ? countRows(distribution.versions, distribution.total) : []);
 	const archs = $derived(distribution ? countRows(distribution.archs, distribution.total) : []);
-	const codecs = $derived(protocols ? countRows(protocols.codecs, protocols.totalOnline) : []);
-	const features = $derived(protocols ? countRows(protocols.features, protocols.totalOnline) : []);
+	const codecs = $derived(protocols ? countRows(protocols.codecs, protocols.total_online) : []);
+	const features = $derived(protocols ? countRows(protocols.features, protocols.total_online) : []);
 
 	const archName = (r: CountRow) => (r.name === 'unknown' || !r.name ? t('cross_platform.unknown') : r.name);
 
@@ -363,7 +363,7 @@
 									{#if codecs.length}
 										<CountLine
 											text={t('cross_platform.online_count')}
-											values={{ count: protocols.totalOnline }}
+											values={{ count: protocols.total_online }}
 										/>
 										{@render countTable(
 											codecs,
@@ -380,7 +380,7 @@
 									{#if features.length}
 										<CountLine
 											text={t('cross_platform.online_count')}
-											values={{ count: protocols.totalOnline }}
+											values={{ count: protocols.total_online }}
 										/>
 										{@render countTable(
 											features,

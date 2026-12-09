@@ -141,10 +141,10 @@ func (h *handlers) renameTag(w http.ResponseWriter, r *http.Request) {
 type renamed struct {
 	From           string   `json:"from"`
 	To             string   `json:"to"`
-	UpdatedDevices int      `json:"updatedDevices"`
-	UpdatedGroups  int      `json:"updatedGroups"`
+	UpdatedDevices int      `json:"updated_devices"`
+	UpdatedGroups  int      `json:"updated_groups"`
 	Skipped        int      `json:"skipped"`
-	FailedDevices  []string `json:"failedDevices"`
+	FailedDevices  []string `json:"failed_devices"`
 }
 
 // deleteTag answers POST /api/tags/delete with {tag}.
@@ -183,10 +183,10 @@ func (h *handlers) deleteTag(w http.ResponseWriter, r *http.Request) {
 
 type tagDeleted struct {
 	Tag            string   `json:"tag"`
-	UpdatedDevices int      `json:"updatedDevices"`
+	UpdatedDevices int      `json:"updated_devices"`
 	Skipped        int      `json:"skipped"`
-	AffectedGroups int      `json:"affectedGroups"`
-	FailedDevices  []string `json:"failedDevices"`
+	AffectedGroups int      `json:"affected_groups"`
+	FailedDevices  []string `json:"failed_devices"`
 }
 
 // setTags answers PUT /api/devices/{id}/tags with {tags: [...]}: the

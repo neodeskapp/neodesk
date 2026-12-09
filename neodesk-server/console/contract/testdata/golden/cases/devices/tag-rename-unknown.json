@@ -108,12 +108,12 @@
     "kind": "json",
     "json": {
      "data": {
-      "failedDevices": [],
+      "failed_devices": [],
       "from": "no-device-has-this",
       "skipped": 0,
       "to": "nor-this",
-      "updatedDevices": 0,
-      "updatedGroups": 0
+      "updated_devices": 0,
+      "updated_groups": 0
      },
      "success": true
     }

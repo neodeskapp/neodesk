@@ -8970,7 +8970,7 @@
      "in": "body",
      "type": "bool",
      "help": "check the server's certificate",
-     "field": "tlsVerify"
+     "field": "tls_verify"
     }
    ],
    "permission": "server.config",

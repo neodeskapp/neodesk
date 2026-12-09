@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // The three functions in this file are the handlers of the SMTP settings
@@ -132,7 +133,7 @@ func bodyValue(body middleware.JSONObject, name string) value {
 // password for another host, port or user is answered "SMTP password is
 // required when the host, port or user changes", and one that would keep
 // it while it turns the certificate check off "SMTP password is required
-// when tlsVerify is turned off". What is stored:
+// when tls_verify is turned off". What is stored:
 //
 //	host         text, without the white space around it
 //	port         a whole number from 1 to 65535, or text of its digits,
@@ -150,12 +151,15 @@ func bodyValue(body middleware.JSONObject, name string) value {
 //	alert_email  plain addresses separated by commas (PlainAddressList),
 //	             without the white space around them; "" when null or
 //	             missing with none stored
-//	tlsVerify    true or false when the request or the stored row has
+//	tls_verify   true or false when the request or the stored row has
 //	             the member, left out when neither has
 //
 // A failing database answers 500 {"error":"Internal server error"}.
 func (s *Service) PutSMTPSettings(ctx context.Context, body middleware.JSONObject) Answer {
 	const failed = "SMTP update error:"
+	if refused := renamed.Refusal(renamed.SMTPSettings, body.Has); refused != "" {
+		return Answer{Status: http.StatusBadRequest, Body: errorBody{Error: refused}}
+	}
 	existing, err := s.storedConfig(ctx)
 	if err != nil {
 		return serverError(failed, err)
@@ -235,9 +239,9 @@ func nextConfig(body middleware.JSONObject, existing value, defaultVerify bool) 
 	if !PlainAddressList(alertEmail) {
 		return undefined, "Invalid alert_email"
 	}
-	tlsVerify := sent("tlsVerify")
+	tlsVerify := sent(tlsVerifyMember)
 	if tlsVerify.kind != kindUndefined && tlsVerify.kind != kindBool {
-		return undefined, "Invalid tlsVerify"
+		return undefined, "Invalid tls_verify"
 	}
 	if jsbind.Trim(texts["from"]) == "" {
 		return undefined, "SMTP sender is required"
@@ -262,7 +266,7 @@ func nextConfig(body middleware.JSONObject, existing value, defaultVerify bool) 
 			if !sameAccount(existing, jsbind.Trim(host.str), port, texts["user"]) {
 				return undefined, passwordRequired
 			}
-			if verifies(existing.member("tlsVerify"), defaultVerify) && !verifies(tlsVerify, defaultVerify) {
+			if verifies(existing.member(tlsVerifyMember), defaultVerify) && !verifies(tlsVerify, defaultVerify) {
 				return undefined, passwordRequiredUnverified
 			}
 			pass = kept
@@ -278,13 +282,13 @@ func nextConfig(body middleware.JSONObject, existing value, defaultVerify bool) 
 		"alert_email", stringValue(alertEmail),
 	)
 	if tlsVerify.kind == kindBool {
-		config.set("tlsVerify", tlsVerify)
+		config.set(tlsVerifyMember, tlsVerify)
 	}
 	return config, ""
 }
 
 // smtpMembers are the members of the SMTP settings a save takes.
-var smtpMembers = []string{"host", "port", "secure", "user", "pass", "from", "alert_email", "tlsVerify"}
+var smtpMembers = []string{"host", "port", "secure", "user", "pass", "from", "alert_email", tlsVerifyMember}
 
 // maxFromLength is the longest sender a save takes, in characters: the
 // longest line a mail header may have.
@@ -296,7 +300,7 @@ const passwordRequired = "SMTP password is required when the host, port or user 
 
 // passwordRequiredUnverified refuses a save that keeps the stored password
 // while it turns the certificate check off.
-const passwordRequiredUnverified = "SMTP password is required when tlsVerify is turned off"
+const passwordRequiredUnverified = "SMTP password is required when tls_verify is turned off"
 
 // verifies is whether settings with this tlsVerify member check the mail
 // server's certificate: the flag when it is one, else the console's

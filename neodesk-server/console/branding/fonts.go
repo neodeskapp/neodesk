@@ -320,9 +320,9 @@ func (s *Service) getLocalFont(family any) *Object {
 	files, weights := woff2Files(dir)
 	return object(
 		"available", true,
-		"cssPath", "/fonts/"+safeName+"/font.css",
+		"css_path", "/fonts/"+safeName+"/font.css",
 		"weights", weights,
-		"fileCount", float64(len(files)),
+		"file_count", float64(len(files)),
 	)
 }
 
@@ -379,11 +379,11 @@ func (s *Service) ListLocalFonts() (fonts []any, err error) {
 		}
 		fonts = append(fonts, object(
 			"family", family,
-			"safeName", name,
+			"safe_name", name,
 			"category", category,
-			"cssPath", "/fonts/"+name+"/font.css",
+			"css_path", "/fonts/"+name+"/font.css",
 			"weights", weights,
-			"fileCount", float64(len(files)),
+			"file_count", float64(len(files)),
 		))
 	}
 	return fonts, nil
@@ -461,8 +461,8 @@ func (s *Service) RegisterUploadedFont(family any, filePath, fileName string) (f
 	}
 	return object(
 		"family", display,
-		"safeName", safeName,
-		"cssPath", "/fonts/"+safeName+"/font.css",
+		"safe_name", safeName,
+		"css_path", "/fonts/"+safeName+"/font.css",
 		"downloaded", true,
 	), nil
 }
@@ -529,13 +529,13 @@ func (s *Service) generateFontCSS(headingFont, bodyFont any) string {
 	heading := trimmedFont(headingFont, "headingFont")
 	if heading != "" {
 		if local := s.getLocalFont(heading); local != nil {
-			imports = append(imports, "@import url('"+local.Text("cssPath")+"');")
+			imports = append(imports, "@import url('"+local.Text("css_path")+"');")
 		}
 		vars = append(vars, "    --font-heading: '"+escapeCSSString(heading)+"', sans-serif;")
 	}
 	if body := trimmedFont(bodyFont, "bodyFont"); body != "" {
 		if local := s.getLocalFont(body); local != nil && body != heading {
-			imports = append(imports, "@import url('"+local.Text("cssPath")+"');")
+			imports = append(imports, "@import url('"+local.Text("css_path")+"');")
 		}
 		vars = append(vars, "    --font-family: '"+escapeCSSString(body)+"', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;")
 	}
@@ -737,7 +737,7 @@ func (s *Service) DownloadFont(ctx context.Context, family string, weights any) 
 		"success", len(files) > 0,
 		"path", "/fonts/"+safeName,
 		"files", files,
-		"cssPath", "/fonts/"+safeName+"/font.css",
+		"css_path", "/fonts/"+safeName+"/font.css",
 	), nil
 }
 
