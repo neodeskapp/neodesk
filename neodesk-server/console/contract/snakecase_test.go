@@ -25,6 +25,7 @@ var snakeCaseGroups = map[string][]string{
 	"users and sessions lists": {"/api/users"},
 	"devices and folders":      {"/api/devices", "/api/folders", "/api/stats"},
 	"file transfers":           {"/api/files", "/api/nd/file-transfer"},
+	"remote session record":    {"/api/nd/session"},
 }
 
 // notMembers are camelCase keys the goldens hold that are no member of the
