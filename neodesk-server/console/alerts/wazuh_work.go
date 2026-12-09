@@ -94,6 +94,13 @@ type RuleResponse struct {
 	DeviceID string `json:"device_id,omitempty"`
 	// Alert names the alert in the audit entry
 	Alert string `json:"alert"`
+	// RuleConnection is the connection the rule names, "" for a rule on
+	// every connection (only an account of the whole server makes one);
+	// OrgID is its organization when the action is taken, "" for a
+	// connection of the server: the device must then be one of that
+	// organization's (W102)
+	RuleConnection string `json:"rule_connection,omitempty"`
+	OrgID          string `json:"org_id,omitempty"`
 }
 
 // enqueueWork queues a step of an alert in the caller's transaction.
@@ -331,6 +338,17 @@ func (e *Engine) respond(ctx context.Context, b RuleResponse) error {
 		return nil
 	}
 	b.DeviceID = device
+	if b.RuleConnection != "" && e.opts.ConnectionOrg != nil {
+		org, found, err := e.opts.ConnectionOrg(ctx, b.RuleConnection)
+		if err != nil {
+			return err
+		}
+		if !found {
+			e.log.Info("Wazuh alert rule #" + b.RuleID + ": no " + b.Action + ", the rule's connection is gone")
+			return nil
+		}
+		b.OrgID = org
+	}
 	e.opts.Respond(ctx, b)
 	return nil
 }

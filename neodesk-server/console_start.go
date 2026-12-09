@@ -205,7 +205,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	})
 	srv.SetRuleResponder(func(_ context.Context, r alerts.RuleResponse) {
 		apiSrv.RunAutoResponse(api.AutoResponse{DeviceID: r.DeviceID, Kind: r.Action, Account: r.Account,
-			Source: "rule:" + r.RuleID, SourceName: r.RuleName, Alert: r.Alert, DryRun: r.DryRun, UntilHours: r.UntilHours})
+			Source: "rule:" + r.RuleID, SourceName: r.RuleName, Alert: r.Alert, DryRun: r.DryRun, UntilHours: r.UntilHours, OrgID: r.OrgID})
 	})
 	// Each run of a fleet task that holds alerts, whatever started it,
 	// gets a maintenance window for its devices (#618)

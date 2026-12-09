@@ -682,7 +682,9 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		DeviceNow:   s.wazuhDeviceNow,
 		Paused:      s.alertRulePaused,
 		Respond:     s.ruleResponder.respond,
-		Audit:       s.serverAudit,
+		// a rule's actions keep to its connection's organization (W102)
+		ConnectionOrg: s.wazuhConnectionOrg,
+		Audit:         s.serverAudit,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
 		<-ctx.Done()

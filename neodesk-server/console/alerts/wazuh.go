@@ -641,7 +641,7 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 				for _, act := range wr.Actions {
 					if err := enqueueWork(ctx, tx, id, a.ConnectionID, workResponse, RuleResponse{RuleID: rule.ID.ToString(), RuleName: name,
 						Action: act.Action, DryRun: act.DryRun, UntilHours: act.UntilHours, Account: wr.ActionsBy, WazuhRow: a.RowID,
-						Alert: alert}); err != nil {
+						Alert: alert, RuleConnection: wr.ConnectionID}); err != nil {
 						return err
 					}
 				}
