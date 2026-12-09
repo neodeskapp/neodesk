@@ -398,22 +398,29 @@ func (s *Server) accessPolicyWire(deviceID string) (map[string]any, bool) {
 // unattendedAccessWire is the device's unattended access as the sealed
 // heartbeat carries it: "on", "off" or "none" (unattended.DeviceAccess
 // per organization the device is in, the organization's connection mode
-// first, then the device's access policy row). A device in several
+// first, then the device's access policy row, when an administrator saved
+// it). A device in several
 // organizations is off when any of them says off, on when none says off
-// and one says on. NeoDesk Headless is "none": nobody is at it to allow a
-// session, and its device password has the shell's own rules (A282,
-// W108). An organization policy of another shape than the policy check
+// and one says on. NeoDesk Headless (by its verified identity) is
+// "none": nobody is at it to allow a session, and its device password has
+// the shell's own rules (A282, W108). An organization policy of another shape than the policy check
 // stores is off, as the caller check refuses then. ok is false when the
 // database could not be read: the answer then carries no decision and the
 // device keeps its last one.
 func (s *Server) unattendedAccessWire(deviceID string) (string, bool) {
-	peer, err := s.db.GetPeer(deviceID)
+	// Headless by the device's verified identity (the signed heartbeat's
+	// product), as the shell rule reads it, not by the stored device type
+	// that an enrolment request or an unverified heartbeat can write too
+	snap, err := s.db.GetTelemetrySnapshot(deviceID, db.VerifiedIdentityKind)
 	if err != nil && !db.IsNoRows(err) {
-		log.Printf("[api] device %s for its heartbeat's unattended access: %v", deviceID, err)
+		log.Printf("[api] verified identity of %s for its heartbeat's unattended access: %v", deviceID, err)
 		return "", false
 	}
-	if peer != nil && peer.DeviceType == headlessSKU {
-		return unattended.AccessNone, true
+	if snap != nil && snap.Payload != "" {
+		var identity verifiedDeviceIdentity
+		if json.Unmarshal([]byte(snap.Payload), &identity) == nil && identity.ProductSKU == headlessSKU {
+			return unattended.AccessNone, true
+		}
 	}
 	var row *bool
 	policy, err := s.db.GetAccessPolicy(deviceID)
@@ -421,7 +428,9 @@ func (s *Server) unattendedAccessWire(deviceID string) (string, bool) {
 	case err != nil && !db.IsNoRows(err):
 		log.Printf("[api] access policy of %s for its heartbeat: %v", deviceID, err)
 		return "", false
-	case err == nil && policy != nil:
+	case err == nil && policy.SavedByAdmin():
+		// Only a rule an administrator saved counts: the row the device's
+		// own password report makes is no rule (#1017)
 		row = &policy.UnattendedEnabled
 	}
 	memberships, err := s.db.DeviceMembershipsOf(deviceID)

@@ -276,6 +276,15 @@ func TestUnattendedAccessOnlyInTheSealedHeartbeat(t *testing.T) {
 	}
 
 	check("no organization, no access policy", "none")
+	// The device's own password report makes a row with unattended access
+	// off; no administrator saved it, so it is no rule (#1017)
+	if err := srv.db.SetAccessPolicyPasswordMarker(deviceID, true); err != nil {
+		t.Fatal(err)
+	}
+	if p, err := srv.db.GetAccessPolicy(deviceID); err != nil || p.UnattendedEnabled {
+		t.Fatalf("the marker made no row with unattended access off: %+v %v", p, err)
+	}
+	check("only the device's own password marker", "none")
 	setRow(true)
 	check("access policy on", "on")
 	setRow(false)
@@ -390,5 +399,30 @@ func TestHeadlessGetsNoUnattendedDecision(t *testing.T) {
 	}
 	if p, _ := srv.db.GetPeer(deviceID); p == nil || p.DeviceType != headlessSKU {
 		t.Fatalf("the device is no Headless device: %+v", p)
+	}
+}
+
+// TestHeadlessOnlyByTheVerifiedIdentity: a stored device type that says
+// Headless (an enrolment request or an unverified heartbeat can write it)
+// doesn't take a Desktop out of the rule; its verified identity decides.
+func TestHeadlessOnlyByTheVerifiedIdentity(t *testing.T) {
+	srv, deviceID, deviceUUID, priv, responsePub, responsePriv := newConnectionModeFixture(t)
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-hv", Name: "Org HV", Slug: "org-hv"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-hv", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.SetOrgSetting("org-hv", "policy_connection", `{"mode":"ask_always"}`); err != nil {
+		t.Fatal(err)
+	}
+	// A signed heartbeat of NeoDesk Desktop: its verified identity
+	openSealedHeartbeat(t, srv, postHeartbeat(t, srv, deviceID, deviceUUID,
+		sealClientHeartbeat(t, srv, deviceID, priv, 1, desktopIdentity(deviceID, deviceUUID, "normal"), responsePub)), responsePriv)
+	if err := srv.db.UpdatePeerFields(deviceID, map[string]string{"device_type": headlessSKU}); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := srv.unattendedAccessWire(deviceID); !ok || got != "off" {
+		t.Fatalf("a Desktop whose stored type says Headless: %q (%v), want off", got, ok)
 	}
 }
