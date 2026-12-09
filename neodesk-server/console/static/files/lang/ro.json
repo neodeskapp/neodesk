@@ -12022,6 +12022,13 @@
     "wazuh_agent_managed_already": "NeoDesk gestionează deja acest agent Wazuh.",
     "wazuh_agent_none_linked": "Niciun agent Wazuh al acestei conexiuni nu este legat de dispozitiv. Leagă mai întâi agentul.",
     "wazuh_agent_not_reported": "Dispozitivul nu raportează agentul Wazuh legat ca instalat. Așteaptă următorul raport, apoi încearcă din nou.",
+    "wazuh_whole_manager_server_only": "Doar un administrator al întregului server decide că un Wazuh servește o singură organizație.",
+    "wazuh_agent_group_server_only": "Conexiunea unei organizații citește grupul de agenți al propriei organizații. Doar un administrator al întregului server indică altul.",
+    "wazuh_manager_shared": "O altă conexiune citește acest manager Wazuh. Ce îl schimbă pentru toți, precum pachetul de conținut, ține de un administrator al întregului server.",
+    "wazuh_pack_server_only": "Mai multe organizații pot folosi acest Wazuh: pachetul de conținut îl instalează un administrator al întregului server.",
+    "wazuh_indexer_server_only": "Indexatorul unui Wazuh pe care îl pot folosi mai multe organizații nu le ține separate: doar un administrator al întregului server dă acestei conexiuni o autentificare la indexator.",
+    "wazuh_event_mode_server_only": "Trimiterea evenimentelor prin API-ul unui Wazuh pe care îl pot folosi mai multe organizații ține de un administrator al întregului server. Alege modul fișier.",
+    "wazuh_pack_elsewhere": "Pachetul de conținut de pe acest manager Wazuh este instalat prin altă conexiune. El schimbă managerul pentru fiecare conexiune, deci doar acea conexiune îl instalează, actualizează sau elimină.",
     "wazuh_agents_sync_off": "Instalarea, preluarea și actualizarea agenților Wazuh au nevoie de sincronizarea agenților conexiunii. Activeaz-o mai întâi.",
     "wazuh_sca_policy_none": "NeoDesk nu are o politică de client pentru acest sistem și produs, sau serverul de ID și cheia acestei instalări nu sunt cunoscute.",
     "wazuh_agent_registration_pending": "NeoDesk încă elimină înregistrarea sa anterioară a acestui dispozitiv în Wazuh. Încearcă din nou peste un minut; dacă rămâne așa, șterge în Wazuh agentul cu numele acestui dispozitiv."

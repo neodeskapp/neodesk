@@ -11957,6 +11957,13 @@
     "wazuh_agent_managed_already": "NeoDesk hallinnoi jo tätä Wazuh-agenttia.",
     "wazuh_agent_none_linked": "Laitteeseen ei ole liitetty tämän yhteyden Wazuh-agenttia. Liitä agentti ensin.",
     "wazuh_agent_not_reported": "Laite ei ilmoita liitettyä Wazuh-agenttia asennetuksi. Odota sen seuraavaa raporttia ja yritä sitten uudelleen.",
+    "wazuh_whole_manager_server_only": "Vain koko palvelimen ylläpitäjä päättää, että Wazuh palvelee vain yhtä organisaatiota.",
+    "wazuh_agent_group_server_only": "Organisaation yhteys lukee oman organisaationsa agenttiryhmää. Vain koko palvelimen ylläpitäjä nimeää toisen.",
+    "wazuh_manager_shared": "Toinen yhteys lukee tätä Wazuh-hallintapalvelinta. Kaikille sitä muuttava, kuten sisältöpaketti, kuuluu koko palvelimen ylläpitäjälle.",
+    "wazuh_pack_server_only": "Useampi organisaatio voi jakaa tämän Wazuhin: sen sisältöpaketin asentaa koko palvelimen ylläpitäjä.",
+    "wazuh_indexer_server_only": "Wazuhin indeksoija, jota useampi organisaatio voi jakaa, ei pidä niitä erillään: vain koko palvelimen ylläpitäjä antaa tälle yhteydelle indeksoijan kirjautumisen.",
+    "wazuh_event_mode_server_only": "Tapahtumien lähettäminen sellaisen Wazuhin API:n kautta, jota useampi organisaatio voi jakaa, kuuluu koko palvelimen ylläpitäjälle. Valitse tiedostotila.",
+    "wazuh_pack_elsewhere": "Tämän Wazuh-hallintapalvelimen sisältöpaketti on asennettu toisen yhteyden kautta. Se muuttaa palvelinta kaikille sen yhteyksille, joten vain se yhteys asentaa, päivittää tai poistaa sen.",
     "wazuh_agents_sync_off": "Wazuh-agenttien asentaminen, haltuunotto ja päivittäminen tarvitsee yhteyden agenttien synkronoinnin. Ota se ensin käyttöön.",
     "wazuh_sca_policy_none": "NeoDeskillä ei ole asiakasohjelman käytäntöä tälle järjestelmälle ja tuotteelle, tai tämän asennuksen ID-palvelinta ja avainta ei tunneta.",
     "wazuh_agent_registration_pending": "NeoDesk poistaa vielä tämän laitteen aiempaa rekisteröintiään Wazuhista. Yritä uudelleen minuutin kuluttua; jos tilanne jatkuu, poista Wazuhista agentti, joka on nimetty tämän laitteen mukaan."

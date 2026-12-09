@@ -11951,6 +11951,13 @@
     "wazuh_agent_managed_already": "NeoDesk verwaltet diesen Wazuh-Agenten schon.",
     "wazuh_agent_none_linked": "Mit dem Gerät ist kein Wazuh-Agent dieser Verbindung verknüpft. Verknüpfe zuerst den Agenten.",
     "wazuh_agent_not_reported": "Das Gerät meldet den verknüpften Wazuh-Agenten nicht als installiert. Warte auf seine nächste Meldung und versuche es dann erneut.",
+    "wazuh_whole_manager_server_only": "Nur eine Administratorin oder ein Administrator des ganzen Servers legt fest, dass ein Wazuh nur einer Organisation dient.",
+    "wazuh_agent_group_server_only": "Die Verbindung einer Organisation liest die eigene Agentengruppe der Organisation. Eine andere Gruppe legt nur eine Administratorin oder ein Administrator des ganzen Servers fest.",
+    "wazuh_manager_shared": "Eine andere Verbindung liest diesen Wazuh-Manager. Was ihn für alle ändert, etwa das Inhaltspaket, ist Sache einer Administratorin oder eines Administrators des ganzen Servers.",
+    "wazuh_pack_server_only": "Mehrere Organisationen können sich diesen Wazuh teilen: Sein Inhaltspaket installiert eine Administratorin oder ein Administrator des ganzen Servers.",
+    "wazuh_indexer_server_only": "Der Indexer eines Wazuh, den sich mehrere Organisationen teilen können, hält sie nicht auseinander: Eine Indexer-Anmeldung gibt dieser Verbindung nur eine Administratorin oder ein Administrator des ganzen Servers.",
+    "wazuh_event_mode_server_only": "Ereignisse über die API eines Wazuh zu senden, den sich mehrere Organisationen teilen können, ist Sache einer Administratorin oder eines Administrators des ganzen Servers. Wähle den Dateimodus.",
+    "wazuh_pack_elsewhere": "Das Inhaltspaket auf diesem Wazuh-Manager ist über eine andere Verbindung installiert. Es ändert den Manager für jede Verbindung darauf, daher installiert, aktualisiert oder entfernt es nur diese Verbindung.",
     "wazuh_agents_sync_off": "Wazuh-Agenten zu installieren, zu übernehmen und zu aktualisieren braucht den Abgleich der Agenten dieser Verbindung. Schalte ihn zuerst ein.",
     "wazuh_sca_policy_none": "NeoDesk hat für dieses System und Produkt keine Client-Richtlinie, oder ID-Server und Schlüssel dieser Installation sind nicht bekannt.",
     "wazuh_agent_registration_pending": "NeoDesk entfernt seine frühere Registrierung dieses Geräts in Wazuh noch. Versuche es in einer Minute noch einmal; bleibt es dabei, lösche in Wazuh den Agenten, der nach diesem Gerät benannt ist."

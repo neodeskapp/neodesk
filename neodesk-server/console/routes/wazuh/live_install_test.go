@@ -300,4 +300,5 @@ func TestLiveAgentInstall(t *testing.T) {
 	t.Run("remove", lv.remove)
 	t.Run("adopt", lv.adopt)
 	t.Run("policy", lv.policy)
+	t.Run("organization", lv.organization)
 }

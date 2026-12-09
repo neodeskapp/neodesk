@@ -30,7 +30,7 @@ type Client interface {
 	// and why not where it can't.
 	Capabilities(v Version) []Capability
 	// Roles is what NeoDesk's API and indexer users need on version v.
-	Roles(v Version) Roles
+	Roles(v Version, group string) Roles
 	// PatternAvailable says whether version v has an index pattern's
 	// indices, and why not.
 	PatternAvailable(p IndexPattern, v Version) (bool, string)
@@ -53,6 +53,8 @@ type Client interface {
 	AgentKey(ctx context.Context, id, name string) (*Registration, error)
 	// AssignAgentGroup puts an agent into a group.
 	AssignAgentGroup(ctx context.Context, id, group string) error
+	// RemoveAgentGroup takes an agent out of a group again.
+	RemoveAgentGroup(ctx context.Context, id, group string) error
 	// AgentGroupExists reports whether Wazuh has an agent group of this
 	// name.
 	AgentGroupExists(ctx context.Context, group string) (bool, error)
@@ -237,10 +239,12 @@ type EventReceipt struct {
 // Info is what the API says about the server. Names that aren't ones
 // Wazuh allows are left out; Hidden says which.
 type Info struct {
-	Version  Version  `json:"-"`
-	Hostname string   `json:"hostname"`
-	Cluster  Cluster  `json:"cluster"`
-	Hidden   []string `json:"-"`
+	Version  Version `json:"-"`
+	Hostname string  `json:"hostname"`
+	// CertSHA256 is the fingerprint of the API's certificate.
+	CertSHA256 string   `json:"-"`
+	Cluster    Cluster  `json:"cluster"`
+	Hidden     []string `json:"-"`
 }
 
 // Cluster is whether Wazuh runs as a cluster, and its name and the
@@ -281,6 +285,10 @@ func (g Grants) Check(p Permission) (ok bool, denied []string) {
 			effect = rules[p.Resource[:i]+":*"]
 		}
 	}
+	// Every agent includes the agents of one group
+	if effect == "" && strings.HasPrefix(p.Resource, "agent:group:") {
+		effect = rules["agent:id:*"]
+	}
 	if effect == "" {
 		effect = rules["*:*:*"]
 	}
@@ -304,7 +312,11 @@ func (g Grants) Wider(p Permission) []string {
 		return nil
 	}
 	var out []string
-	for _, res := range []string{p.Resource[:i] + ":*", "*:*:*"} {
+	wider := []string{p.Resource[:i] + ":*", "*:*:*"}
+	if strings.HasPrefix(p.Resource, "agent:group:") {
+		wider = append(wider, "agent:id:*")
+	}
+	for _, res := range wider {
 		if g.Actions[p.Action][res] == "allow" {
 			out = append(out, res)
 		}
@@ -431,7 +443,9 @@ func (a AdminLogin) Half() string {
 type SetupPlan struct {
 	Version Version
 	// Suffix names the connection's objects: neodesk-<suffix>.
-	Suffix          string
+	Suffix string
+	// Group narrows the role to one agent group (RoleGroup).
+	Group           string
 	APIPassword     string
 	IndexerPassword string
 	Owned           Owned

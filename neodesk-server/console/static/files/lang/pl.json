@@ -12081,6 +12081,13 @@
     "wazuh_agent_managed_already": "NeoDesk już zarządza tym agentem Wazuh.",
     "wazuh_agent_none_linked": "Z urządzeniem nie jest powiązany żaden agent Wazuh z tego połączenia. Najpierw powiąż agenta.",
     "wazuh_agent_not_reported": "Urządzenie nie zgłasza powiązanego agenta Wazuh jako zainstalowanego. Poczekaj na jego następny raport i spróbuj ponownie.",
+    "wazuh_whole_manager_server_only": "Tylko administrator całego serwera decyduje, że Wazuh obsługuje tylko jedną organizację.",
+    "wazuh_agent_group_server_only": "Połączenie organizacji odczytuje grupę agentów własnej organizacji. Inną grupę wskazuje tylko administrator całego serwera.",
+    "wazuh_manager_shared": "Ten menedżer Wazuh odczytuje też inne połączenie. To, co zmienia go dla wszystkich, jak pakiet treści, należy do administratora całego serwera.",
+    "wazuh_pack_server_only": "Z tego Wazuh może korzystać kilka organizacji: jego pakiet treści instaluje administrator całego serwera.",
+    "wazuh_indexer_server_only": "Indekser Wazuh, z którego może korzystać kilka organizacji, nie rozdziela ich: logowanie do indeksera daje temu połączeniu tylko administrator całego serwera.",
+    "wazuh_event_mode_server_only": "Wysyłanie zdarzeń przez API Wazuh, z którego może korzystać kilka organizacji, należy do administratora całego serwera. Wybierz tryb pliku.",
+    "wazuh_pack_elsewhere": "Pakiet treści na tym menedżerze Wazuh zainstalowano przez inne połączenie. Zmienia menedżera dla każdego połączenia, więc instaluje, aktualizuje lub usuwa go tylko to połączenie.",
     "wazuh_agents_sync_off": "Instalowanie, przejmowanie i aktualizowanie agentów Wazuh wymaga synchronizacji agentów tego połączenia. Najpierw ją włącz.",
     "wazuh_sca_policy_none": "NeoDesk nie ma zasad klienta dla tego systemu i produktu albo serwer ID i klucz tej instalacji są nieznane.",
     "wazuh_agent_registration_pending": "NeoDesk wciąż usuwa swoją wcześniejszą rejestrację tego urządzenia w Wazuh. Spróbuj ponownie za minutę; jeśli to się utrzyma, usuń w Wazuh agenta nazwanego tak jak to urządzenie."

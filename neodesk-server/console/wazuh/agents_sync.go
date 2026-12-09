@@ -276,9 +276,10 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 	}
 	// The version the manager answers now: a manager that moved to
 	// Wazuh 5 gets the Wazuh 5 client from here on, without a test
-	if chosen, v, ok := answeredClient(wazuhCtx, cl); ok {
+	chosen, root, rootRead := answeredClient(wazuhCtx, cl)
+	if rootRead {
 		cl = chosen
-		if v.String() != c.Version {
+		if v := root.Version; v.String() != c.Version {
 			if _, err := s.o.DB.Exec(dbCtx, `UPDATE wazuh_connections SET version = ? WHERE id = ?`, v.String(), c.ID); err == nil {
 				c.Version = v.String()
 			}
@@ -293,6 +294,28 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 	seen, complete, err := listAgents(wazuhCtx, cl, c.AgentGroup, res)
 	if err != nil {
 		res.Error = err.Error()
+	} else {
+		// Signed in under its own login: the connection counts on its
+		// manager from now, and only now may it hear about the others
+		// (a refusal before any login would let an address be probed).
+		// What the manager said of itself in this run's root read goes
+		// with the proof (W98); the write holds only while the address
+		// and login are still the ones this run signed in with
+		s.proveBySync(dbCtx, c, root, rootRead)
+		if refusal, err := s.sharedRefusal(dbCtx, c); err != nil || refusal != "" {
+			res.Error, res.Complete = refusal, false
+			if err != nil {
+				res.Error = err.Error()
+			}
+			return res
+		}
+		// The agents NeoDesk registered that wait for the organization's
+		// group join it once they connected; the next sync lists them. An
+		// agent whose check isn't done, or that was taken out again, is
+		// not stored, also when the group listed it this time
+		for id := range s.moveWaitingRegistrations(wazuhCtx, dbCtx, cl, c, res) {
+			delete(seen, id)
+		}
 	}
 	// On a version NeoDesk doesn't support, what is stored stays as it is:
 	// nothing is marked gone, relinked or suggested
@@ -814,4 +837,31 @@ func (s *Service) agentGauges() *agentGauges {
 	read(`SELECT connection_id, 'open', COUNT(*) FROM wazuh_link_suggestions WHERE state = 'open' GROUP BY 1`,
 		func(conn, _ string, n float64) { g.suggestions[conn] = n })
 	return g
+}
+
+// proveBySync keeps a sync's sign-in as the connection's API proof, with
+// the identity the root answered in the same run. A client of no base (a
+// test's) reads no root: the proof is kept without an identity, which
+// ties no connection to another.
+func (s *Service) proveBySync(ctx context.Context, c *Connection, root Info, rootRead bool) {
+	host, cert := c.ManagerHost, c.APICertSHA256
+	if rootRead {
+		host, cert = root.Hostname, root.CertSHA256
+	}
+	proven := c.ProvenMS
+	if proven == 0 {
+		proven = s.o.Now().UnixMilli()
+	}
+	if proven == c.ProvenMS && host == c.ManagerHost && cert == c.APICertSHA256 {
+		return
+	}
+	res, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET proven_ms = ?, manager_host = ?, api_cert_sha256 = ?
+		WHERE id = ? AND api_url = ? AND api_user = ? AND api_password_sealed = ?`,
+		proven, host, cert, c.ID, c.APIURL, c.APIUser, c.APIPasswordSealed)
+	if err != nil {
+		return
+	}
+	if n, err := res.RowsAffected(); err == nil && n > 0 {
+		c.ProvenMS, c.ManagerHost, c.APICertSHA256 = proven, host, cert
+	}
 }

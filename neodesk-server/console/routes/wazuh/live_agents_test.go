@@ -1,8 +1,11 @@
 package wazuh_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -203,4 +206,227 @@ func TestLiveAgents(t *testing.T) {
 	if len(list.Agents) != 1 || list.Agents[0].AgentID != live.AgentID {
 		t.Errorf("the group's agents: %+v", list.Agents)
 	}
+
+	// An organization's connection: its setup makes a user whose role
+	// acts on the agents of its group (neodesk-acme) only, the test
+	// passes against that user, and the sync reads that group. The
+	// server's connections leave the manager first: an organization's
+	// connection doesn't share one with them.
+	for _, c := range []string{conn, grouped} {
+		data(t, a.Do("DELETE", c, "{}"), nil)
+	}
+	for _, q := range []string{`INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme')`,
+		`INSERT INTO org_devices (org_id, device_id) VALUES ('acme', '` + labelled + `')`} {
+		if _, err := db.Exec(context.Background(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wz.api("POST", "/groups", map[string]string{"group_id": "neodesk-acme"})
+	wz.api("PUT", "/agents/"+live.AgentID+"/group/neodesk-acme", nil)
+	body, _ := json.Marshal(map[string]any{"name": "Acme " + version.String(), "scope": "organization", "org_id": "acme",
+		"api_url": env["WAZUH_API_URL"], "ca_certs": env["CA"], "sync": map[string]bool{"agents": true}})
+	var made struct {
+		ID         string `json:"id"`
+		AgentGroup string `json:"agent_group"`
+	}
+	data(t, a.Do("POST", base, string(body)), &made)
+	if made.AgentGroup != "neodesk-acme" {
+		t.Fatalf("Acme's connection reads %q", made.AgentGroup)
+	}
+	acme := base + "/" + made.ID
+	login, _ := json.Marshal(map[string]string{"api_user": env["WAZUH_API_ADMIN_USER"], "api_password": env["WAZUH_API_ADMIN_PASSWORD"]})
+	var setup core.SetupResult
+	data(t, a.Do("POST", acme+"/setup", string(login)), &setup)
+	if !setup.OK {
+		t.Fatalf("Acme's setup: %s", setup.Error)
+	}
+	c, err := w.Server.Deps().Wazuh.Connection(t.Context(), made.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var policies struct {
+		Data struct {
+			Items []item `json:"affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(wz.api("GET", "/security/policies?limit=500", nil), &policies)
+	granted := map[string]bool{}
+	for _, p := range policies.Data.Items {
+		if strings.HasPrefix(p.Name, c.APIUser+"-") {
+			for _, act := range p.Policy.Actions {
+				for _, r := range p.Policy.Resources {
+					granted[act+" on "+r] = true
+				}
+			}
+		}
+	}
+	for _, want := range []string{"agent:read on agent:group:neodesk-acme", "agent:upgrade on agent:group:neodesk-acme",
+		"group:read on group:id:neodesk-acme"} {
+		if !granted[want] {
+			t.Errorf("Acme's role in Wazuh lacks %s", want)
+		}
+	}
+	for g := range granted {
+		if strings.HasSuffix(g, " on agent:id:*") || strings.HasSuffix(g, " on group:id:*") {
+			t.Errorf("Acme's role in Wazuh acts on every agent or group: %s", g)
+		}
+	}
+	// The test against the narrowed user: every permission it checks is
+	// there, on the group, and the role is no wider
+	// Right after the setup Wazuh can answer with the old permissions, or
+	// not let the new user in, for a moment: ask again until every
+	// permission stage has an answer and none is missing
+	settled := func(res liveResult) bool {
+		states, _ := stageStates(res)
+		for k, v := range states {
+			if strings.HasPrefix(k, "api.permission ") && v != "ok" {
+				return false
+			}
+		}
+		return len(res.Missing) == 0 && states["api.login"] == "ok"
+	}
+	deadline := time.Now().Add(time.Minute)
+	var tested liveResult
+	for {
+		tested = liveResult{}
+		data(t, a.Do("POST", acme+"/test", "{}"), &tested)
+		if settled(tested) || time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(2 * time.Second)
+	}
+	states, _ := stageStates(tested)
+	onGroup := 0
+	for k, v := range states {
+		if strings.HasPrefix(k, "api.permission ") && v != "ok" {
+			t.Errorf("Acme's test: %s is %s", k, v)
+		}
+		if strings.HasPrefix(k, "api.permission ") && strings.HasSuffix(k, " on agent:group:neodesk-acme") {
+			onGroup++
+		}
+	}
+	if onGroup < 5 || states["api.role_scope"] != "ok" || len(tested.Missing) != 0 {
+		t.Errorf("Acme's test on %s: %d permissions on the group, role scope %q, missing %v", version, onGroup, states["api.role_scope"], tested.Missing)
+	}
+	res = syncUntil(acme, func(r core.SyncResult) bool { return r.Complete && r.Agents == 1 })
+	if res.Error != "" || !res.Complete || res.Agents != 1 {
+		t.Fatalf("Acme's sync: %+v", res)
+	}
+	data(t, a.Do("GET", acme+"/agents", ""), &list)
+	if len(list.Agents) != 1 || list.Agents[0].AgentID != live.AgentID {
+		t.Errorf("Acme's agents: %+v", list.Agents)
+	}
+
+	// What Wazuh answers the narrowed role right after it registered an
+	// agent (W100): the agent is in no group yet, the role can't read it,
+	// and moving it into Acme's group is refused until its first
+	// connection (TestLiveAgentInstall's organization step does the rest).
+	// Done as the setup's user, whose password the test sets for this
+	// last step.
+	var users struct {
+		Data struct {
+			Items []item `json:"affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(wz.api("GET", "/security/users?limit=500", nil), &users)
+	uid := 0
+	for _, u := range users.Data.Items {
+		if u.Username == c.APIUser {
+			uid = u.ID
+		}
+	}
+	if uid == 0 {
+		t.Fatalf("the setup's user %s is not in Wazuh", c.APIUser)
+	}
+	const narrowPassword = "Nd-Live-Narrow-7x!"
+	wz.api("PUT", fmt.Sprintf("/security/users/%d", uid), map[string]string{"password": narrowPassword})
+	as := func(method, path string, body any, token string) (int, []byte) {
+		var rd io.Reader
+		if body != nil {
+			raw, _ := json.Marshal(body)
+			rd = bytes.NewReader(raw)
+		}
+		req, _ := http.NewRequest(method, env["WAZUH_API_URL"]+path, rd)
+		req.Header.Set("Content-Type", "application/json")
+		if token == "" {
+			req.SetBasicAuth(c.APIUser, narrowPassword)
+		} else {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		res, err := wz.http.Do(req)
+		if err != nil {
+			t.Fatalf("%s %s: no answer", method, path)
+		}
+		defer res.Body.Close()
+		out, _ := io.ReadAll(res.Body)
+		return res.StatusCode, out
+	}
+	// Wazuh revokes the tokens of a user whose password changed, also one
+	// issued within the same second: sign in again until a token works
+	var token string
+	var status int
+	var got []byte
+	for deadline := time.Now().Add(30 * time.Second); ; {
+		time.Sleep(2 * time.Second)
+		st, out := as("POST", "/security/user/authenticate", nil, "")
+		var tok struct {
+			Data struct{ Token string } `json:"data"`
+		}
+		_ = json.Unmarshal(out, &tok)
+		if token = tok.Data.Token; st == 200 && token != "" {
+			if status, got = as("POST", "/agents", map[string]string{"name": "nd-org-new-01"}, token); status != http.StatusUnauthorized {
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			break
+		}
+	}
+	if token == "" {
+		t.Fatal("the narrowed user can't sign in")
+	}
+	var made2 struct {
+		Data struct {
+			ID string `json:"id"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(got, &made2)
+	if status != 200 || made2.Data.ID == "" {
+		t.Fatalf("the narrowed role registers an agent: status %d", status)
+	}
+	// In no group, and not the role's to read
+	var groups struct {
+		Data struct {
+			Items []struct {
+				Group []string `json:"group"`
+			} `json:"affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(wz.api("GET", "/agents?agents_list="+made2.Data.ID+"&select=group", nil), &groups)
+	if len(groups.Data.Items) != 1 || len(groups.Data.Items[0].Group) != 0 {
+		t.Errorf("the new agent's groups right after POST /agents: %+v", groups.Data.Items)
+	}
+	readStatus, read := as("GET", "/agents?agents_list="+made2.Data.ID, nil, token)
+	var readBack struct {
+		Data struct {
+			Total int `json:"total_affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(read, &readBack)
+	t.Logf("Wazuh %s: the narrowed role reads the new agent back: status %d, %d agents", version, readStatus, readBack.Data.Total)
+	if readBack.Data.Total != 0 {
+		t.Errorf("the narrowed role reads an agent that is in no group: status %d", readStatus)
+	}
+	status, got = as("PUT", "/agents/"+made2.Data.ID+"/group/neodesk-acme", nil, token)
+	var answer struct {
+		Error  int    `json:"error"`
+		Title  string `json:"title"`
+		Detail string `json:"detail"`
+	}
+	_ = json.Unmarshal(got, &answer)
+	t.Logf("Wazuh %s: the narrowed role puts the new agent into its group: status %d, error %d, %s %s", version, status, answer.Error, answer.Title, answer.Detail)
+	if status != http.StatusForbidden || answer.Error != 4000 || !strings.Contains(answer.Detail, "agent:id") {
+		t.Errorf("Wazuh's answer to moving an agent of no group changed: status %d, error %d, %s", status, answer.Error, answer.Detail)
+	}
+	wz.api("DELETE", "/agents?agents_list="+made2.Data.ID+"&status=all&older_than=0s", nil)
 }

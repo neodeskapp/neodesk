@@ -30,7 +30,7 @@ func switchOnRefusal(c *Connection) string {
 		return noIndexerForAlerts
 	case c.Scope == ScopeOrganization && !c.Sync.Agents:
 		return noAgentsForAlerts
-	case c.Scope == ScopeOrganization && c.AgentGroup == "":
+	case c.Scope == ScopeOrganization && c.AgentGroup == "" && !c.WholeManager:
 		return noGroupForAlerts
 	}
 	return ""
@@ -134,7 +134,7 @@ func (s *Service) AlertImportOf(ctx context.Context, c *Connection) (*AlertImpor
 		out.State, out.Reason = "no_indexer", noIndexerForAlerts
 	case c.Scope == ScopeOrganization && !c.Sync.Agents:
 		out.State, out.Reason = "no_agents", noAgentsForAlerts
-	case c.Scope == ScopeOrganization && c.AgentGroup == "":
+	case c.Scope == ScopeOrganization && c.AgentGroup == "" && !c.WholeManager:
 		out.State, out.Reason = "no_group", noGroupForAlerts
 	case block == noManagerName:
 		out.State, out.Reason = "no_manager", block

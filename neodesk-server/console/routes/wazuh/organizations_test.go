@@ -2,6 +2,7 @@ package wazuh_test
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -10,7 +11,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -35,6 +39,45 @@ type fakeAgent struct {
 	ID, Name, Group string
 }
 
+// Every fake manager is a manager of its own: it answers GET / with a
+// host name of its own. They all show httptest's one certificate, so a
+// test makes two of them one manager by identity (one manager under two
+// addresses) with sameManager.
+var (
+	fakeHostCount atomic.Int64
+	fakeHosts     sync.Map // the fake's URL: its *atomic.Value host name
+)
+
+// sameManager makes the fake managers of these connections answer GET /
+// with the first one's host name.
+func sameManager(t *testing.T, o *orgWorld, conns ...string) {
+	t.Helper()
+	var name string
+	for i, conn := range conns {
+		var api string
+		if err := o.w.DB.QueryRow(context.Background(), `SELECT api_url FROM wazuh_connections WHERE id = ?`, conn).Scan(&api); err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		fakeHosts.Range(func(k, v any) bool {
+			if strings.HasPrefix(api, k.(string)) {
+				host := v.(*atomic.Value)
+				if i == 0 {
+					name = host.Load().(string)
+				} else {
+					host.Store(name)
+				}
+				found = true
+				return false
+			}
+			return true
+		})
+		if !found {
+			t.Fatalf("no fake manager at %s", api)
+		}
+	}
+}
+
 // fakeManager is a Wazuh API that answers the recorded answers of
 // testdata/v4 and lists its own agents, by group when asked.
 func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
@@ -45,6 +88,8 @@ func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
 		"GET /cluster/status":              "cluster_status",
 		"GET /security/users/me/policies":  "me_policies",
 	}
+	host := &atomic.Value{}
+	host.Store(fmt.Sprintf("manager-%d.example", fakeHostCount.Add(1)))
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodGet && r.URL.Path == "/agents" {
@@ -82,14 +127,16 @@ func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
 		}
 		_ = json.Unmarshal(raw, &rec)
 		w.WriteHeader(rec.Status)
+		body := rec.Body
 		var text string
 		if json.Unmarshal(rec.Body, &text) == nil {
-			_, _ = w.Write([]byte(text))
-			return
+			body = []byte(text)
 		}
-		_, _ = w.Write(rec.Body)
+		_, _ = w.Write(bytes.ReplaceAll(body, []byte("wazuh.manager"), []byte(host.Load().(string))))
 	}))
 	t.Cleanup(srv.Close)
+	fakeHosts.Store(srv.URL, host)
+	t.Cleanup(func() { fakeHosts.Delete(srv.URL) })
 	return srv
 }
 
@@ -98,14 +145,19 @@ func fakeManager(t *testing.T, agents []fakeAgent) *httptest.Server {
 // every kind this build keeps. Acme's admin is e2e_operator, Globex's
 // e2e_viewer; both roles get every permission a Wazuh route asks for.
 type orgWorld struct {
-	w          *routetest.World
-	a, b       string // the connections of Acme and Globex
-	server     string // a connection of the server
-	deliveryB  string
-	shared     bool
-	adminA     *routetest.Agent
-	adminB     *routetest.Agent
-	superAdmin *routetest.Agent
+	w         *routetest.World
+	a, b      string // the connections of Acme and Globex
+	server    string // a connection of the server
+	sharedURL string // the shared manager's API address
+	sharedCA  string // and its certificate
+	// sharedAgents are the shared manager's agents; a test may move one
+	// to another group
+	sharedAgents []fakeAgent
+	deliveryB    string
+	shared       bool
+	adminA       *routetest.Agent
+	adminB       *routetest.Agent
+	superAdmin   *routetest.Agent
 }
 
 // orgPermissions are the permissions the organizations' admins get.
@@ -164,15 +216,19 @@ func newOrgWorld(t *testing.T, shared bool) *orgWorld {
 	if shared {
 		// One manager for both, a group per organization, and an agent in
 		// neither group
-		srv := fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", "neodesk-acme"},
-			{"002", "globex-pc", "neodesk-globex"}, {"003", "loose-pc", "default"}})
+		o.sharedAgents = []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", "neodesk-acme"},
+			{"002", "globex-pc", "neodesk-globex"}, {"003", "loose-pc", "default"}}
+		srv := fakeManager(t, o.sharedAgents)
+		o.sharedURL, o.sharedCA = srv.URL, caOf(srv)
 		o.a = make(srv, map[string]any{"name": "Acme Wazuh", "scope": "organization", "org_id": "acme", "agent_group": "neodesk-acme"})
 		o.b = make(srv, map[string]any{"name": "Globex Wazuh", "scope": "organization", "org_id": "globex", "agent_group": "neodesk-globex"})
 	} else {
-		// Two managers whose agent ids are the same
-		o.a = make(fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", ""}}),
+		// Two managers whose agent ids are the same; each connection
+		// reads its organization's group, neodesk-<organization id>, by
+		// default
+		o.a = make(fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", "neodesk-acme"}, {"002", "acme-old", "default"}}),
 			map[string]any{"name": "Acme Wazuh", "scope": "organization", "org_id": "acme"})
-		o.b = make(fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "globex-pc", ""}}),
+		o.b = make(fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "globex-pc", "neodesk-globex"}}),
 			map[string]any{"name": "Globex Wazuh", "scope": "organization", "org_id": "globex"})
 	}
 	o.server = make(fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"005", "loose-pc", ""}}), map[string]any{"name": "Server Wazuh"})
@@ -424,6 +480,25 @@ func TestOrganizationsSeeOnlyTheirOwnWazuh(t *testing.T) {
 				base + "/" + o.b + "/events/deliveries/" + o.deliveryB, "/api/devices/" + globexDevice + "/wazuh"} {
 				if res := o.superAdmin.Do("GET", path, ""); res.Status != http.StatusOK {
 					t.Errorf("the server admin reads %s: %d %s", path, res.Status, res.Body)
+				}
+			}
+			// Each connection lists the agents of its group only: an agent
+			// in neither group is no organization's, listed and suggested
+			// nowhere
+			for conn, want := range map[string]string{o.a: "acme-pc", o.b: "globex-pc"} {
+				var agents struct {
+					Agents []core.AgentView `json:"agents"`
+				}
+				data(t, o.superAdmin.Do("GET", base+"/"+conn+"/agents?gone=all", ""), &agents)
+				if len(agents.Agents) != 1 || agents.Agents[0].Name != want {
+					t.Errorf("%s lists %+v, want %s only", conn, agents.Agents, want)
+				}
+				var suggestions struct {
+					Suggestions []map[string]any `json:"suggestions"`
+				}
+				data(t, o.superAdmin.Do("GET", base+"/"+conn+"/suggestions?state=all", ""), &suggestions)
+				if len(suggestions.Suggestions) != 0 {
+					t.Errorf("%s suggests %+v", conn, suggestions.Suggestions)
 				}
 			}
 			// Globex's admin reads its own, by id
@@ -687,6 +762,430 @@ func TestACappedTokenOfTheSuperAdminIsNotServerWide(t *testing.T) {
 	full := apiToken(t, o.w, true)
 	if res := withToken(o.w, full, "GET", base+"/"+o.server, ""); res.Status != http.StatusOK {
 		t.Errorf("a full token of the super admin reads the server's connection: %d", res.Status)
+	}
+}
+
+// An organization's connection reads one agent group, neodesk-<org id>
+// by default, and its role is narrowed to that group: the roles route
+// answers it for the setup sheet, and only to accounts that see the
+// connection.
+func TestAnOrganizationsRoleIsNarrowedToItsGroup(t *testing.T) {
+	o := newOrgWorld(t, false)
+	var c view
+	data(t, o.adminA.Do("GET", base+"/"+o.a, ""), &c)
+	var group struct {
+		AgentGroup string `json:"agent_group"`
+	}
+	data(t, o.adminA.Do("GET", base+"/"+o.a, ""), &group)
+	if group.AgentGroup != "neodesk-acme" {
+		t.Errorf("Acme's connection reads the group %q, want neodesk-acme", group.AgentGroup)
+	}
+	if res := o.adminA.Do("PATCH", base+"/"+o.a, `{"agent_group":""}`); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "invalid_agent_group") {
+		t.Errorf("Acme's connection without a group: %d %s", res.Status, res.Body)
+	}
+
+	resources := func(roles core.Roles) map[string]bool {
+		out := map[string]bool{}
+		for _, p := range roles.API.Permissions {
+			out[p.Action+" on "+p.Resource] = true
+		}
+		return out
+	}
+	var roles core.Roles
+	data(t, o.adminA.Do("GET", "/api/integrations/wazuh/roles?connection_id="+o.a, ""), &roles)
+	got := resources(roles)
+	for _, want := range []string{"agent:read on agent:group:neodesk-acme", "agent:delete on agent:group:neodesk-acme",
+		"agent:upgrade on agent:group:neodesk-acme", "sca:read on agent:group:neodesk-acme", "active-response:command on agent:group:neodesk-acme",
+		"group:read on group:id:neodesk-acme", "group:modify_assignments on group:id:neodesk-acme"} {
+		if !got[want] {
+			t.Errorf("Acme's role lacks %s", want)
+		}
+	}
+	for p := range got {
+		if strings.HasSuffix(p, " on agent:id:*") || strings.HasSuffix(p, " on group:id:*") {
+			t.Errorf("Acme's role acts on every agent or group: %s", p)
+		}
+		// Nothing that changes the manager for the others on it
+		for _, action := range []string{"rules:", "decoders:", "lists:", "logtest:", "manager:restart", "event:ingest", "manager:read", "cluster:read"} {
+			if strings.HasPrefix(p, action) {
+				t.Errorf("Acme's one-group role changes the manager: %s", p)
+			}
+		}
+	}
+	for _, pol := range roles.API.Policies {
+		for _, res := range pol.Resources {
+			if res == "agent:id:*" || res == "group:id:*" {
+				t.Errorf("Acme's policy %s names %s", pol.Name, res)
+			}
+		}
+	}
+	// The server's role stays whole
+	data(t, o.superAdmin.Do("GET", "/api/integrations/wazuh/roles?connection_id="+o.server, ""), &roles)
+	if got := resources(roles); !got["agent:read on agent:id:*"] || got["agent:read on agent:group:neodesk-acme"] {
+		t.Errorf("the server connection's role: %v", got)
+	}
+	for _, id := range []string{o.b, o.server, "wzc_none"} {
+		if res := o.adminA.Do("GET", "/api/integrations/wazuh/roles?connection_id="+id, ""); res.Status != http.StatusNotFound {
+			t.Errorf("Acme's admin reads the role of %s: %d", id, res.Status)
+		}
+	}
+}
+
+// Two organizations' connections on one manager: no two read the same
+// group, a connection of the server doesn't read the manager beside
+// them, and one connection installs the content pack, which only a
+// server admin may do there.
+func TestOneManagerForTwoOrganizations(t *testing.T) {
+	o := newOrgWorld(t, true)
+	sync := func(conn string) core.SyncResult {
+		t.Helper()
+		var res core.SyncResult
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/sync", "{}"), &res)
+		return res
+	}
+	if res := sync(o.a); res.Error != "" {
+		t.Fatalf("Acme's sync: %s", res.Error)
+	}
+	// Globex's connection asks for Acme's group: refused at the sync,
+	// whose words name no other connection
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.b, `{"agent_group":"neodesk-acme"}`), nil)
+	if res := sync(o.b); !strings.Contains(res.Error, "Another connection reads the agent group neodesk-acme") || strings.Contains(res.Error, "Acme Wazuh") {
+		t.Errorf("two connections read one group: %+v", res)
+	}
+	if res := sync(o.a); res.Error != "" {
+		t.Errorf("the older connection of the group stops: %s", res.Error)
+	}
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.b, `{"agent_group":"neodesk-globex"}`), nil)
+	if res := sync(o.b); res.Error != "" {
+		t.Errorf("Globex's own group again: %s", res.Error)
+	}
+
+	// The content pack: Acme's is installed; Globex's connection may not
+	// install another, and Globex's admin may not change the shared
+	// manager at all
+	if _, err := o.w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET pack_state = ? WHERE id = ?`,
+		`{"installed":{"version":1,"sha256":"x","base":117000,"files":[],"installed_ms":1,"installed_by":"e2e_super_admin"}}`, o.a); err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range []string{"install", "uninstall"} {
+		if res := o.superAdmin.Do("POST", base+"/"+o.b+"/pack/"+op, "{}"); res.Status != http.StatusConflict || !strings.Contains(res.Body, "pack_elsewhere") {
+			t.Errorf("a second pack %s on one manager: %d %s", op, res.Status, res.Body)
+		}
+		if res := o.adminB.Do("POST", base+"/"+o.b+"/pack/"+op, "{}"); res.Status != http.StatusForbidden || !strings.Contains(res.Body, "pack_server_only") {
+			t.Errorf("Globex's admin changes the shared manager (%s): %d %s", op, res.Status, res.Body)
+		}
+	}
+
+	// A connection of the server beside them: the newer one stops, the
+	// older ones go on
+	body, _ := json.Marshal(map[string]any{"name": "Everything", "api_url": o.sharedURL, "ca_certs": o.sharedCA, "api_user": "neodesk", "api_password": "Api-Passw0rd.",
+		"sync": map[string]bool{"agents": true}})
+	var server view
+	data(t, o.superAdmin.Do("POST", base, string(body)), &server)
+	if res := sync(server.ID); !strings.Contains(res.Error, "An organization's connection reads this Wazuh manager") {
+		t.Errorf("the server's connection beside the organizations': %+v", res)
+	}
+	if res := sync(o.a); res.Error != "" {
+		t.Errorf("Acme's older connection stopped beside the server's: %+v", res)
+	}
+}
+
+// Nobody stops another's Wazuh (W94, the review's probes): a connection
+// counts on a manager only once it signed in there under its own login
+// and is switched on, and only the newer of two stops. Acme's admin
+// names the server connection's API address, or only its indexer, or
+// Globex's address, on a connection that is off and has a made-up
+// password: the server's and Globex's connections sync and install as
+// before, and nothing tells Acme's admin about them.
+func TestNobodyStopsAnothersWazuh(t *testing.T) {
+	o := newOrgWorld(t, false)
+	var server, globex view
+	data(t, o.superAdmin.Do("GET", base+"/"+o.server, ""), &server)
+	data(t, o.superAdmin.Do("GET", base+"/"+o.b, ""), &globex)
+	if _, err := o.w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET indexer_url = 'https://idx.example.org:9200', state_manager = 'wazuh.manager' WHERE id = ?`, o.server); err != nil {
+		t.Fatal(err)
+	}
+	made := 0
+	make := func(api, indexer string) string {
+		made++
+		body := map[string]any{"name": fmt.Sprintf("probe %d", made), "scope": "organization", "org_id": "acme", "enabled": false,
+			"api_url": api, "api_user": "nobody", "api_password": "Made-up-1!", "sync": map[string]bool{"agents": true}}
+		raw, _ := json.Marshal(body)
+		var v view
+		data(t, o.adminA.Do("POST", base, string(raw)), &v)
+		if indexer != "" {
+			if _, err := o.w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET indexer_url = ? WHERE id = ?`, indexer, v.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return v.ID
+	}
+	probes := []string{make(server.APIURL, ""), make("https://other.example.org:55000", "https://idx.example.org:9200"), make(globex.APIURL, "")}
+	// Switched on as well, still with a made-up password: never signed in
+	for _, id := range probes {
+		if _, err := o.w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET enabled = 1 WHERE id = ?`, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, conn := range []string{o.server, o.b} {
+		var res core.SyncResult
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/sync", "{}"), &res)
+		if res.Error != "" {
+			t.Errorf("%s stopped by a probe: %s", conn, res.Error)
+		}
+		if res := o.superAdmin.Do("POST", base+"/"+conn+"/pack/install", "{}"); res.Status == http.StatusConflict && strings.Contains(res.Body, "pack_elsewhere") {
+			t.Errorf("%s's pack refused because of a probe: %s", conn, res.Body)
+		}
+	}
+	// A probe made before the connection it names counts for nothing
+	// either: it never signed in there
+	srv := fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "new-pc", ""}})
+	early := make(srv.URL, "")
+	if _, err := o.w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET enabled = 1 WHERE id = ?`, early); err != nil {
+		t.Fatal(err)
+	}
+	probes = append(probes, early)
+	raw, _ := json.Marshal(map[string]any{"name": "Later", "api_url": srv.URL, "ca_certs": caOf(srv), "api_user": "neodesk",
+		"api_password": "Api-Passw0rd.", "sync": map[string]bool{"agents": true}})
+	var later view
+	data(t, o.superAdmin.Do("POST", base, string(raw)), &later)
+	var res core.SyncResult
+	data(t, o.superAdmin.Do("POST", base+"/"+later.ID+"/sync", "{}"), &res)
+	if res.Error != "" {
+		t.Errorf("a connection made after a probe of its address stopped: %s", res.Error)
+	}
+	for _, id := range probes {
+		var res core.SyncResult
+		data(t, o.adminA.Do("POST", base+"/"+id+"/sync", "{}"), &res)
+		if strings.Contains(res.Error, "connection") && strings.Contains(res.Error, "manager") {
+			t.Errorf("a probe that never signed in hears about the others: %s", res.Error)
+		}
+	}
+}
+
+// An organization's connection reads one group, or, when a server-wide
+// account says this Wazuh serves only that organization, every agent of
+// the manager (a customer's own Wazuh has its agents in default). An
+// organization's admin makes neither choice, and names no other group.
+func TestOneGroupOrTheWholeManager(t *testing.T) {
+	o := newOrgWorld(t, false)
+	conn := base + "/" + o.a
+	for _, body := range []string{`{"whole_manager":true}`, `{"agent_group":"neodesk-globex"}`, `{"agent_group":"default"}`} {
+		if res := o.adminA.Do("PATCH", conn, body); res.Status != http.StatusForbidden {
+			t.Errorf("Acme's admin sets %s: %d %s", body, res.Status, res.Body)
+		}
+	}
+	// On its one-group connection the indexer login, the API event mode and
+	// the content pack are a server-wide account's, each refused in its
+	// own words
+	for _, c := range []struct{ method, path, body, code string }{
+		{"PATCH", conn, `{"indexer_url":"https://idx.example.org:9200","indexer_user":"x","indexer_password":"y"}`, "indexer_server_only"},
+		{"PATCH", conn + "/events", `{"mode":"api"}`, "event_mode_server_only"},
+		{"POST", conn + "/pack/install", `{}`, "pack_server_only"},
+	} {
+		if res := o.adminA.Do(c.method, c.path, c.body); res.Status != http.StatusForbidden || !strings.Contains(res.Body, c.code) ||
+			strings.Contains(res.Body, "access to this device") {
+			t.Errorf("Acme's admin: %s %s: %d %s", c.method, c.path, res.Status, res.Body)
+		}
+	}
+	made := `{"name":"x","api_url":"https://wazuh.example:55000","api_user":"u","api_password":"p","scope":"organization","org_id":"acme"`
+	for _, extra := range []string{`,"whole_manager":true}`, `,"agent_group":"neodesk-globex"}`, `,"indexer_url":"https://idx.example.org:9200","indexer_user":"x"}`} {
+		if res := o.adminA.Do("POST", base, made+extra); res.Status != http.StatusForbidden {
+			t.Errorf("Acme's admin makes a connection with %s: %d %s", extra, res.Status, res.Body)
+		}
+	}
+	list := func() []string {
+		var agents struct {
+			Agents []core.AgentView `json:"agents"`
+		}
+		data(t, o.superAdmin.Do("GET", conn+"/agents", ""), &agents)
+		var names []string
+		for _, a := range agents.Agents {
+			names = append(names, a.Name)
+		}
+		sort.Strings(names)
+		return names
+	}
+	if got := strings.Join(list(), ","); got != "acme-pc" {
+		t.Fatalf("Acme's group: %s", got)
+	}
+	var v struct {
+		AgentGroup   string `json:"agent_group"`
+		WholeManager bool   `json:"whole_manager"`
+	}
+	data(t, o.superAdmin.Do("PATCH", conn, `{"whole_manager":true}`), &v)
+	if !v.WholeManager || v.AgentGroup != "" {
+		t.Fatalf("the whole manager: %+v", v)
+	}
+	var sync core.SyncResult
+	data(t, o.superAdmin.Do("POST", conn+"/sync", "{}"), &sync)
+	if got := strings.Join(list(), ","); sync.Error != "" || got != "acme-old,acme-pc,wazuh.manager" {
+		t.Errorf("the whole manager lists %s (%s)", got, sync.Error)
+	}
+	var roles core.Roles
+	data(t, o.superAdmin.Do("GET", "/api/integrations/wazuh/roles?connection_id="+o.a, ""), &roles)
+	full := false
+	for _, p := range roles.API.Permissions {
+		full = full || p.Resource == "agent:id:*"
+	}
+	if !full {
+		t.Error("a whole manager's connection gets the narrowed role")
+	}
+	// On a one-group connection the indexer login and the API event mode
+	// are a server-wide account's
+	if res := o.adminA.Do("PATCH", base+"/"+o.b, `{"indexer_url":"https://idx.example.org:9200"}`); res.Status != http.StatusNotFound {
+		t.Errorf("Acme's admin on Globex's connection: %d", res.Status)
+	}
+	// Back to one group: the default again
+	data(t, o.superAdmin.Do("PATCH", conn, `{"whole_manager":false}`), &v)
+	if v.WholeManager || v.AgentGroup != "neodesk-acme" {
+		t.Errorf("back to one group: %+v", v)
+	}
+	// A whole manager chosen when the connection is made is stored, not
+	// only answered: read back, it names no group and reads every agent
+	var made2 struct {
+		ID string `json:"id"`
+	}
+	data(t, o.superAdmin.Do("POST", base, made+`,"whole_manager":true}`), &made2)
+	var stored struct {
+		AgentGroup   string `json:"agent_group"`
+		WholeManager bool   `json:"whole_manager"`
+	}
+	data(t, o.superAdmin.Do("GET", base+"/"+made2.ID, ""), &stored)
+	if !stored.WholeManager || stored.AgentGroup != "" {
+		t.Errorf("a connection made with the whole manager reads back as %+v", stored)
+	}
+}
+
+// A whole manager is no other connection's: on the shared manager,
+// Globex's connection stops once Acme's reads the whole of it.
+func TestAWholeManagerSharesWithNoOne(t *testing.T) {
+	o := newOrgWorld(t, true)
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.a, `{"whole_manager":true}`), nil)
+	var res core.SyncResult
+	data(t, o.superAdmin.Do("POST", base+"/"+o.b+"/sync", "{}"), &res)
+	if !strings.Contains(res.Error, "serves only one organization") || strings.Contains(res.Error, "Acme") {
+		t.Errorf("Globex beside a whole manager: %+v", res)
+	}
+	data(t, o.superAdmin.Do("POST", base+"/"+o.a+"/sync", "{}"), &res)
+	if res.Error != "" {
+		t.Errorf("the whole manager's own sync: %s", res.Error)
+	}
+}
+
+// One manager reached under two addresses is one manager once both
+// connections heard what it says of itself, in the sync that proves each:
+// its host name and its API certificate. Two managers on one group name
+// stay two.
+func TestOneManagerUnderTwoNames(t *testing.T) {
+	o := newOrgWorld(t, false)
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.b, `{"agent_group":"neodesk-acme"}`), nil)
+	sync := func(conn string) string {
+		var res core.SyncResult
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/sync", "{}"), &res)
+		return res.Error
+	}
+	if msg := sync(o.b); msg != "" {
+		t.Fatalf("two managers, one group name: %s", msg)
+	}
+	// Globex's address now answers as Acme's manager does
+	sameManager(t, o, o.a, o.b)
+	if msg := sync(o.a); msg != "" {
+		t.Fatalf("Acme's (the older) sync: %s", msg)
+	}
+	msg := sync(o.b)
+	var host, cert string
+	if err := o.w.DB.QueryRow(context.Background(), `SELECT manager_host, api_cert_sha256 FROM wazuh_connections WHERE id = ?`, o.b).Scan(&host, &cert); err != nil || host == "" || len(cert) != 64 {
+		t.Fatalf("what the manager said of itself: %q %q (%v)", host, cert, err)
+	}
+	if !strings.Contains(msg, "Another connection reads the agent group neodesk-acme") {
+		t.Errorf("one manager under two names: %q", msg)
+	}
+}
+
+// What a connection's manager said of itself goes with its proof (W98): a
+// connection that moved to another manager no longer ties itself to the
+// old one, also after a sync proved its new address without reading the
+// manager's name and certificate.
+func TestAMovedConnectionLeavesItsOldManager(t *testing.T) {
+	o := newOrgWorld(t, false)
+	sync := func(conn string) string {
+		var res core.SyncResult
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/sync", "{}"), &res)
+		return res.Error
+	}
+	// Both on one manager by what the fakes say of themselves, Globex's
+	// on Acme's group: Globex's (the newer) stops
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.b, `{"agent_group":"neodesk-acme"}`), nil)
+	sameManager(t, o, o.a, o.b)
+	for _, conn := range []string{o.a, o.b} {
+		data(t, o.superAdmin.Do("POST", base+"/"+conn+"/test", "{}"), nil)
+	}
+	if msg := sync(o.b); msg == "" {
+		t.Fatal("two connections on one group of one manager both read")
+	}
+	// Acme's moves to another manager and proves it there by a sync
+	other := fakeManager(t, []fakeAgent{{"000", "wazuh.manager", ""}, {"001", "acme-pc", "neodesk-acme"}})
+	raw, _ := json.Marshal(map[string]any{"api_url": other.URL, "ca_certs": caOf(other), "api_user": "neodesk", "api_password": "Api-Passw0rd-2."})
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.a, string(raw)), nil)
+	if msg := sync(o.a); msg != "" {
+		t.Fatalf("Acme's sync on its new manager: %s", msg)
+	}
+	if msg := sync(o.b); msg != "" {
+		t.Errorf("Acme's connection still stops Globex's on the manager it left: %s", msg)
+	}
+}
+
+// An agent that left its organization's group is not used from the first
+// sync that misses it (W94): its device shows it no more, before the
+// link ends at the second miss.
+func TestAnAgentThatLeftTheGroupIsNotUsed(t *testing.T) {
+	o := newOrgWorld(t, true)
+	var device struct {
+		Agents []struct {
+			AgentID string `json:"agent_id"`
+		} `json:"agents"`
+	}
+	data(t, o.superAdmin.Do("GET", "/api/devices/"+acmeDevice+"/wazuh", ""), &device)
+	if len(device.Agents) != 1 {
+		t.Fatalf("Acme's device before: %+v", device.Agents)
+	}
+	o.sharedAgents[1].Group = "neodesk-globex"
+	var res core.SyncResult
+	data(t, o.superAdmin.Do("POST", base+"/"+o.a+"/sync", "{}"), &res)
+	data(t, o.superAdmin.Do("GET", "/api/devices/"+acmeDevice+"/wazuh", ""), &device)
+	if len(device.Agents) != 0 {
+		t.Errorf("an agent that left Acme's group still shows on Acme's device: %+v", device.Agents)
+	}
+}
+
+// Each address proves itself (W98): Acme's older connection, a whole
+// manager, names the server connection's (and then Globex's) indexer with
+// a made-up login and proves itself again through its own API. The
+// victim's sync and pack go on, and Acme's admin hears nothing of it.
+func TestAMadeUpIndexerLoginTiesNothing(t *testing.T) {
+	// Three managers, each its own
+	o := newOrgWorld(t, false)
+	data(t, o.superAdmin.Do("PATCH", base+"/"+o.a, `{"whole_manager":true}`), nil)
+	for _, victim := range []string{o.server, o.b} {
+		// The victim reads its indexer for real (its login worked there)
+		if _, err := o.w.DB.Exec(context.Background(), `UPDATE wazuh_connections SET indexer_url = 'https://idx-victim.example.org:9200',
+			indexer_proven_ms = 1, state_manager = 'wazuh.manager' WHERE id = ?`, victim); err != nil {
+			t.Fatal(err)
+		}
+		data(t, o.adminA.Do("PATCH", base+"/"+o.a, `{"indexer_url":"https://idx-victim.example.org:9200","indexer_user":"x","indexer_password":"Made-up-1!"}`), nil)
+		var res core.SyncResult
+		data(t, o.adminA.Do("POST", base+"/"+o.a+"/sync", "{}"), &res)
+		if res.Error != "" {
+			t.Errorf("Acme's own sync hears about %s: %s", victim, res.Error)
+		}
+		data(t, o.superAdmin.Do("POST", base+"/"+victim+"/sync", "{}"), &res)
+		if res.Error != "" {
+			t.Errorf("%s stopped by a made-up indexer login: %s", victim, res.Error)
+		}
+		if res := o.superAdmin.Do("POST", base+"/"+victim+"/pack/install", "{}"); strings.Contains(res.Body, "pack_elsewhere") || strings.Contains(res.Body, "manager_shared") {
+			t.Errorf("%s's pack refused: %s", victim, res.Body)
+		}
 	}
 }
 

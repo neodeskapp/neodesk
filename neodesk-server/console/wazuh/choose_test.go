@@ -267,7 +267,7 @@ func TestV5AnswersOnlyWhatIsSafeToSay(t *testing.T) {
 			t.Errorf("capability %s: %+v", cp.ID, cp)
 		}
 	}
-	if r := cl.Roles(v); len(r.API.Permissions) != 0 || len(r.Indexer.Indices) != 0 {
+	if r := cl.Roles(v, ""); len(r.API.Permissions) != 0 || len(r.Indexer.Indices) != 0 {
 		t.Errorf("roles: %+v", r)
 	}
 

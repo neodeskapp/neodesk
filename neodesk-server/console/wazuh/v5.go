@@ -66,7 +66,7 @@ func (c *v5) Capabilities(v Version) []Capability {
 }
 
 // Roles is empty: NeoDesk's users on Wazuh 5 are not known yet.
-func (c *v5) Roles(Version) Roles { return Roles{Notes: []string{}} }
+func (c *v5) Roles(Version, string) Roles { return Roles{Notes: []string{}} }
 
 func (c *v5) PatternAvailable(IndexPattern, Version) (bool, string) {
 	return false, notInWazuh5(TargetIndexer).Error()
@@ -98,6 +98,8 @@ func (c *v5) AgentKey(context.Context, string, string) (*Registration, error) {
 }
 
 func (c *v5) AssignAgentGroup(context.Context, string, string) error { return notInWazuh5(TargetAPI) }
+
+func (c *v5) RemoveAgentGroup(context.Context, string, string) error { return notInWazuh5(TargetAPI) }
 
 func (c *v5) AgentGroupExists(context.Context, string) (bool, error) {
 	return false, notInWazuh5(TargetAPI)

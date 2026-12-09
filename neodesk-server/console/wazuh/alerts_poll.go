@@ -206,7 +206,7 @@ type AlertPollResult struct {
 
 // alertImportOn reports whether a connection's alerts are read.
 func alertImportOn(c *Connection) bool {
-	return c.Enabled && c.Sync.Alerts && hasIndexerLogin(c) && (c.Scope != ScopeOrganization || (c.Sync.Agents && c.AgentGroup != ""))
+	return c.Enabled && c.Sync.Alerts && hasIndexerLogin(c) && (c.Scope != ScopeOrganization || (c.Sync.Agents && (c.AgentGroup != "" || c.WholeManager)))
 }
 
 // alertSource is the manager or the cluster whose alerts the connection
@@ -322,6 +322,15 @@ func (s *Service) pollAlerts(wazuhCtx, dbCtx context.Context, c *Connection, run
 		} else if res.Error == "" {
 			res.Error = err.Error()
 		}
+	}
+	// A manager two connections may not share imports nothing: the same
+	// alert would come into one device twice
+	if refusal, err := s.sharedRefusal(dbCtx, c); c.ProvenMS > 0 && (err != nil || refusal != "") {
+		if err == nil {
+			err = errors.New(refusal)
+		}
+		fail(err)
+		return res
 	}
 	st, feed, err := s.alertSettings(dbCtx, s.o.DB, c.ID)
 	if err != nil {
@@ -921,7 +930,7 @@ func (w *alertWalk) link(ctx context.Context, tx *store.Tx, agentID string) (age
 	if agentID != "" {
 		var org *string
 		err := tx.QueryRow(ctx, `SELECT row_key, device_id, org_id FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`+
-			tx.Pick(``, ` FOR SHARE`), w.c.ID, agentID).Scan(&l.row, &l.device, &org)
+			leftGroup(w.c)+tx.Pick(``, ` FOR SHARE`), w.c.ID, agentID).Scan(&l.row, &l.device, &org)
 		switch {
 		case err == nil:
 			l.known = true
@@ -1051,8 +1060,8 @@ func (s *Service) fitsNow(ctx context.Context, c *Connection, a *AlertRow, orgs 
 		return a.OrgID, true, nil
 	}
 	var one int
-	err := s.o.DB.QueryRow(ctx, `SELECT 1 FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND row_key = ? AND gone_ms = 0`,
-		c.ID, a.AgentID, a.DeviceID, a.AgentRow).Scan(&one)
+	err := s.o.DB.QueryRow(ctx, `SELECT 1 FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND row_key = ? AND gone_ms = 0`+
+		leftGroup(c), c.ID, a.AgentID, a.DeviceID, a.AgentRow).Scan(&one)
 	if isNoRows(err) {
 		return "", false, nil
 	}

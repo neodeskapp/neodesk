@@ -187,6 +187,7 @@ func fileKindOfDir(dir string) (FileKind, bool) {
 // the setup calls them neodesk-<suffix>-<key>.
 var v4PolicyKeys = map[string]string{
 	"agent:id":     "agents",
+	"agent:group":  "agents",
 	"group:id":     "groups",
 	"rule:file":    "rules",
 	"decoder:file": "decoders",
@@ -248,8 +249,15 @@ func V4Roles() Roles { return v4Roles("<suffix>", v4ReloadSince) }
 
 // v4Roles is the role for a manager of version v (manager:restart only
 // from 4.13; an unknown version doesn't get it).
-func v4Roles(suffix string, v Version) Roles {
-	perms := v4Permissions(v)
+func v4Roles(suffix string, v Version) Roles { return v4RolesFor(suffix, v, "") }
+
+// v4RolesFor is v4Roles narrowed to one agent group: an organization's
+// connection acts on the agents of its group only (RoleGroup). Wazuh
+// takes agent:group:<name> for every action on agents, and the group's
+// own id for the actions on groups. Registering an agent and making a
+// group can't be narrowed in Wazuh.
+func v4RolesFor(suffix string, v Version, group string) Roles {
+	perms := narrowPermissions(v4Permissions(v), group)
 	role := APIRole{Name: ObjectName(suffix, ""), Permissions: perms}
 	// One policy per kind of resource, in the order the kinds first
 	// appear, with every action and resource of that kind
@@ -407,7 +415,76 @@ func (c *v4) Capabilities(v Version) []Capability {
 	return out
 }
 
-func (c *v4) Roles(v Version) Roles { return v4Roles("<suffix>", v) }
+func (c *v4) Roles(v Version, group string) Roles { return v4RolesFor("<suffix>", v, group) }
+
+// narrowPermissions narrows the actions on every agent and every group to
+// one group; group "" leaves them as they are. A one-group role can't
+// change the manager for the others on it: it has no rule, decoder or
+// list actions, no logtest, no restart, no event ingest (W94) and no
+// reading of the manager or the cluster's nodes (W98). The
+// content pack and the API event mode on such a manager are a server
+// administrator's.
+func narrowPermissions(perms []Permission, group string) []Permission {
+	if group == "" {
+		return perms
+	}
+	out := make([]Permission, 0, len(perms))
+	for _, p := range perms {
+		if managesManager(p.Action) {
+			continue
+		}
+		switch p.Resource {
+		case "agent:id:*":
+			p.Resource = "agent:group:" + group
+		case "group:id:*":
+			p.Resource = "group:id:" + group
+		}
+		// What Wazuh can't narrow is said next to it
+		switch p.Action {
+		case "agent:create":
+			p.Note = createAgentNote
+		case "group:create":
+			p.Note = createGroupNote
+		}
+		out = append(out, p)
+	}
+	// An agent NeoDesk registers is in no group until its first
+	// connection, then in Wazuh's default group: moving it into the
+	// organization's group needs the action on the default group's agents,
+	// and taking it out of default the default group's assignments (W104;
+	// the agents sync does both then, group_wait.go)
+	return append(out, Permission{Action: "agent:modify_group", Resource: "agent:group:default",
+		Purpose: "Put an agent NeoDesk registered into the organization's group once it has connected and sits in the default group",
+		Note:    defaultGroupNote},
+		Permission{Action: "group:modify_assignments", Resource: "group:id:default",
+			Purpose: "Take that agent out of the default group, so it is in the organization's group only"})
+}
+
+// defaultGroupNote is said next to the one-group role's action on the
+// default group: what it allows on a Wazuh several organizations share.
+const defaultGroupNote = "On a Wazuh several organizations share, this lets the role move any agent that is still in the default group into its organization's group, and with group:modify_assignments on group:id:default take it out of the default group. A new agent is in no group until its first connection, then in the default group until NeoDesk's next sync puts it into the organization's group and takes it out of the default group. NeoDesk moves only an agent it registered for a device and checks that it is that agent before it takes it out of the default group. The setup makes this login for NeoDesk alone and shows it to nobody: a provider who hands such a login to an organization lets it take any agent still in the default group, and take a provider's agent that is in the default group and another group out of the default group."
+
+// createAgentNote and createGroupNote are said next to the two actions of
+// the one-group role that Wazuh can't narrow to a group.
+const (
+	createAgentNote = "Wazuh can't narrow this to a group. On a Wazuh several organizations share, the role can register agents; they start in the default group, which a connection of the server or of a whole manager reads. NeoDesk registers an agent only when it installs one on a device."
+	createGroupNote = "Wazuh can't narrow this to a group. On a Wazuh several organizations share, the role can make any group, also one named for another organization before that organization's connection makes it. NeoDesk makes no group but its organization's."
+)
+
+// managesManager reports whether an action changes the manager for every
+// connection on it.
+func managesManager(action string) bool {
+	for _, prefix := range []string{"rules:", "decoders:", "lists:", "logtest:"} {
+		if strings.HasPrefix(action, prefix) {
+			return true
+		}
+	}
+	// Nor does it read the manager itself: its logs and configuration
+	// name every organization's agents (W98). Without cluster:read the
+	// connection shows no cluster or node name; the version comes from the
+	// API's root, which needs no permission
+	return action == "manager:restart" || action == "event:ingest" || action == "manager:read" || action == "cluster:read"
+}
 
 func (c *v4) PatternAvailable(p IndexPattern, v Version) (bool, string) {
 	if v.IsZero() || v.AtLeast(p.since) {
@@ -823,6 +900,7 @@ func rootInfo(v Version, host string) Info {
 // host name host: the cluster comes on top.
 func (c *v4) infoAfterRoot(ctx context.Context, v Version, host string) (Info, error) {
 	info := rootInfo(v, host)
+	info.CertSHA256 = c.api.certFingerprint()
 	// The cluster: without cluster:status it stays unknown, which the
 	// permission stage of the test names
 	if env, err := c.call(ctx, http.MethodGet, "/cluster/status", nil, nil, false); err == nil {
@@ -1105,6 +1183,18 @@ func (c *v4) AssignAgentGroup(ctx context.Context, id, group string) error {
 	}
 	path := "/agents/" + id + "/group/" + group
 	_, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
+	return err
+}
+
+// RemoveAgentGroup is DELETE /agents/{id}/group/{group}: the one-group
+// role may do it for its own group and for default (agent:modify_group and
+// group:modify_assignments on it).
+func (c *v4) RemoveAgentGroup(ctx context.Context, id, group string) error {
+	if !agentIDPattern.MatchString(id) || !wazuhName.MatchString(group) {
+		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent or group is not one Wazuh allows"}
+	}
+	path := "/agents/" + id + "/group/" + group
+	_, err := c.call(ctx, http.MethodDelete, path, nil, nil, false)
 	return err
 }
 
@@ -1561,7 +1651,7 @@ func (c *v4) indexerExists(ctx context.Context, kind, name string) (bool, error)
 }
 
 func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record Recorder) ([]SetupStep, error) {
-	roles := v4Roles(plan.Suffix, plan.Version)
+	roles := v4RolesFor(plan.Suffix, plan.Version, plan.Group)
 	owned := plan.Owned
 	var steps []SetupStep
 	add := func(target, what, done string, err error) {
@@ -1603,7 +1693,7 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 		}
 		if plan.Version.IsZero() {
 			plan.Version = v
-			roles = v4Roles(plan.Suffix, v)
+			roles = v4RolesFor(plan.Suffix, v, plan.Group)
 		}
 		if err := api.knowsRole(ctx, roles.API); err != nil {
 			return fail(TargetAPI, "role "+roles.API.Name, err)

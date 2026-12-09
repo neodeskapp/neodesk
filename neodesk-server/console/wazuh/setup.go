@@ -89,7 +89,7 @@ func (s *Service) SetUp(ctx context.Context, id string, admin AdminLogin) (*Setu
 
 	// Seal both new passwords before anything is written to Wazuh: a
 	// server that can't store secrets stops here
-	plan := SetupPlan{}
+	plan := SetupPlan{Group: RoleGroup(c)}
 	plan.Version, _ = ParseVersion(c.Version)
 	var apiSealed, indexerSealed string
 	if admin.APIUser != "" {

@@ -204,7 +204,13 @@ type fakeRegistry struct {
 	keys      map[string]string
 	groups    []string
 	removed   []string
-	failIDs   bool
+	// ungrouped are the agents taken out of a group again
+	ungrouped []string
+	// beforeConnect refuses a group for an agent that never connected, as
+	// Wazuh does for the one-group role (403, 4000: the agent is in no
+	// group yet)
+	beforeConnect bool
+	failIDs       bool
 	// failGroups fails that many group assignments, failRemove every
 	// delete (as Wazuh does right after the setup, with the old
 	// permissions)
@@ -212,6 +218,8 @@ type fakeRegistry struct {
 	failRemove bool
 	// failIDReads fails that many reads of single agents
 	failIDReads int
+	// failUngroup refuses that many removals from a group (403, 4000)
+	failUngroup int
 	// known are the agent groups Wazuh has, made those NeoDesk made
 	known []string
 	made  []string
@@ -261,7 +269,34 @@ func (f *fakeAgents) AssignAgentGroup(ctx context.Context, id, group string) err
 		f.reg.failGroups--
 		return &RequestError{Target: TargetAPI, Kind: KindFailed, Status: 403, Message: "permission denied"}
 	}
+	for i, a := range f.agents {
+		if a.ID != id {
+			continue
+		}
+		if f.reg.beforeConnect && (a.Status == "never_connected" || a.Status == "") {
+			return &RequestError{Target: TargetAPI, Kind: KindDenied, Status: 403, Code: 4000, Message: "Permission denied: Resource type: agent:id"}
+		}
+		if !slices.Contains(a.Groups, group) {
+			f.agents[i].Groups = append(slices.Clone(a.Groups), group)
+		}
+	}
 	f.reg.groups = append(f.reg.groups, id+":"+group)
+	return nil
+}
+
+func (f *fakeAgents) RemoveAgentGroup(ctx context.Context, id, group string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.reg.failUngroup > 0 {
+		f.reg.failUngroup--
+		return &RequestError{Target: TargetAPI, Kind: KindDenied, Status: 403, Code: 4000, Message: "Permission denied"}
+	}
+	f.reg.ungrouped = append(f.reg.ungrouped, id+":"+group)
+	for i, a := range f.agents {
+		if a.ID == id {
+			f.agents[i].Groups = slices.DeleteFunc(slices.Clone(a.Groups), func(g string) bool { return g == group })
+		}
+	}
 	return nil
 }
 

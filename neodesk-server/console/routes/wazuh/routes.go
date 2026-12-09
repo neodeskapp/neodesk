@@ -14,7 +14,7 @@
 //	DELETE /api/integrations/wazuh/connections/{id}         optional {api_user, api_password, indexer_user, indexer_password}: remove the setup's objects from Wazuh first
 //	POST   /api/integrations/wazuh/connections/{id}/test    every stage, every missing permission and unreadable index
 //	POST   /api/integrations/wazuh/connections/{id}/setup   {api_user, api_password, indexer_user, indexer_password} of a Wazuh admin
-//	GET    /api/integrations/wazuh/roles                    the API role and indexer role NeoDesk's users need
+//	GET    /api/integrations/wazuh/roles                    the API role and indexer role NeoDesk's users need; ?connection_id= those of one connection
 //	GET    /api/integrations/wazuh/connections/{id}/pack           the content pack: shipped, installed, the run in work or the last one; ?live=true reads the files on the manager
 //	POST   /api/integrations/wazuh/connections/{id}/pack/install   start an install or update of the pack: 202 with the run
 //	POST   /api/integrations/wazuh/connections/{id}/pack/uninstall start the removal of the pack's rule and decoder files: 202 with the run
@@ -182,6 +182,17 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, s.ViewOf(r.Context(), c))
 }
 
+// indexerChange reports whether an input sets the indexer's address or
+// login.
+func indexerChange(in core.Input, c *core.Connection) bool {
+	changed := func(v *string, now string) bool { return v != nil && strings.TrimSpace(*v) != now }
+	if c == nil {
+		return (in.IndexerURL != nil && strings.TrimSpace(*in.IndexerURL) != "") || (in.IndexerUser != nil && strings.TrimSpace(*in.IndexerUser) != "")
+	}
+	return changed(in.IndexerURL, c.IndexerURL) || changed(in.IndexerUser, c.IndexerUser) ||
+		(in.IndexerPassword != nil && *in.IndexerPassword != integrations.Mask && *in.IndexerPassword != "")
+}
+
 // mayCreate holds a new connection to the account's reach: one of the
 // server only for a server-wide account, one of an organization for an
 // account that reaches it. An organization the account doesn't reach is
@@ -190,6 +201,20 @@ func (h *handlers) mayCreate(w http.ResponseWriter, r *http.Request, in core.Inp
 	x, ok := h.reach(w, r)
 	if !ok {
 		return false
+	}
+	if in.WholeManager != nil && *in.WholeManager && !x.ServerWide() {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_whole_manager_server_only", nil), "whole_manager_server_only")
+		return false
+	}
+	if !x.ServerWide() && indexerChange(in, nil) {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_indexer_server_only", nil), "indexer_server_only")
+		return false
+	}
+	if in.AgentGroup != nil && !x.ServerWide() && in.OrgID != nil {
+		if g := strings.TrimSpace(*in.AgentGroup); g != "" && g != core.OrgGroupName(strings.TrimSpace(*in.OrgID)) {
+			kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_agent_group_server_only", nil), "agent_group_server_only")
+			return false
+		}
 	}
 	if in.Scope == nil || strings.TrimSpace(*in.Scope) != core.ScopeOrganization {
 		if ok, _ := x.Allow(r.Context(), Request{Platform: true, Permission: Permission}); ok {
@@ -277,6 +302,28 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	before := c.ClientMinVersion
+	// Whether this Wazuh serves only the organization is a server-wide
+	// account's call: it gives the connection the full role and every
+	// agent of the manager
+	x, ok := h.reach(w, r)
+	if !ok {
+		return
+	}
+	if in.WholeManager != nil && *in.WholeManager != c.WholeManager && !x.ServerWide() {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_whole_manager_server_only", nil), "whole_manager_server_only")
+		return
+	}
+	if !x.ServerWide() && core.OneGroup(c) && indexerChange(in, c) {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_indexer_server_only", nil), "indexer_server_only")
+		return
+	}
+	// The group too: another group could be another organization's
+	if in.AgentGroup != nil && strings.TrimSpace(*in.AgentGroup) != c.AgentGroup && !x.ServerWide() {
+		if g := strings.TrimSpace(*in.AgentGroup); g != "" && g != core.OrgGroupName(c.OrgID) {
+			kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_agent_group_server_only", nil), "agent_group_server_only")
+			return
+		}
+	}
 	after, changes, err := s.Update(r.Context(), c.ID, in)
 	if h.refused(w, r, err) {
 		return
@@ -396,6 +443,15 @@ func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) roles(w http.ResponseWriter, r *http.Request) {
+	// With a connection, the role of that connection: an organization's
+	// is narrowed to its agent group
+	if id := r.URL.Query().Get("connection_id"); id != "" {
+		s, c, ok := h.connectionWith(w, r, id, Permission)
+		if ok {
+			kit.OK(w, r, s.RolesFor(c))
+		}
+		return
+	}
 	s, ok := h.svc(w, r)
 	if !ok {
 		return
@@ -412,6 +468,10 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 		return false
 	}
 	if h.agentRefused(w, r, err) {
+		return true
+	}
+	if errors.Is(err, core.ErrPackElsewhere) {
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_pack_elsewhere", nil), "pack_elsewhere")
 		return true
 	}
 	if bad, ok := core.IsInvalid(err); ok {
@@ -454,6 +514,42 @@ func (h *handlers) packStatus(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, st)
 }
 
+// mayChangeManager holds what changes a Wazuh manager for every
+// connection on it (the content pack) to a server-wide account when
+// another connection reads the same manager: an organization's admin
+// changes only a manager its organization has to itself.
+func (h *handlers) mayChangeManager(w http.ResponseWriter, r *http.Request, s *core.Service, c *core.Connection) bool {
+	x, ok := h.reach(w, r)
+	if !ok {
+		return false
+	}
+	if x.ServerWide() {
+		return true
+	}
+	// A one-group connection's pack changes a manager others may share
+	if core.OneGroup(c) {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_pack_server_only", nil), "pack_server_only")
+		return false
+	}
+	others, err := s.SharingManager(r.Context(), c)
+	if h.refused(w, r, err) {
+		return false
+	}
+	// The newer connection yields: only an older one on the manager
+	// makes it shared for this one
+	older := 0
+	for _, o := range others {
+		if core.MadeBefore(o, c) {
+			older++
+		}
+	}
+	if older > 0 {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.wazuh_manager_shared", nil), "manager_shared")
+		return false
+	}
+	return true
+}
+
 // runActor is who starts a run, captured from the request: the run goes
 // on when its request ends, and writes its audit entry as them.
 func runActor(r *http.Request) core.RunActor {
@@ -478,7 +574,7 @@ func (h *handlers) noFields(w http.ResponseWriter, r *http.Request) bool {
 
 func (h *handlers) packInstall(w http.ResponseWriter, r *http.Request) {
 	s, c, ok := h.connection(w, r)
-	if !ok || !h.noFields(w, r) {
+	if !ok || !h.noFields(w, r) || !h.mayChangeManager(w, r, s, c) {
 		return
 	}
 	run, err := s.StartPackInstall(r.Context(), c.ID, runActor(r))
@@ -490,7 +586,7 @@ func (h *handlers) packInstall(w http.ResponseWriter, r *http.Request) {
 
 func (h *handlers) packUninstall(w http.ResponseWriter, r *http.Request) {
 	s, c, ok := h.connection(w, r)
-	if !ok || !h.noFields(w, r) {
+	if !ok || !h.noFields(w, r) || !h.mayChangeManager(w, r, s, c) {
 		return
 	}
 	run, err := s.StartPackUninstall(r.Context(), c.ID, runActor(r))

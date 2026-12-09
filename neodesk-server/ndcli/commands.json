@@ -13358,6 +13358,14 @@
    "name": "wazuh roles",
    "summary": "Show the API role and the indexer role NeoDesk's Wazuh users need, to create them by hand.",
    "route": "GET /api/integrations/wazuh/roles",
+   "flags": [
+    {
+     "name": "connection_id",
+     "in": "query",
+     "type": "string",
+     "help": "the role of this connection: an organization's is narrowed to its agent group"
+    }
+   ],
    "permission": "server.config"
   },
   {

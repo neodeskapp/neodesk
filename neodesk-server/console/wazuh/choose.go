@@ -41,9 +41,11 @@ func clientAndInfo(ctx context.Context, cl Client) (Client, Info, error) {
 }
 
 // answeredClient reads the version the manager answers now with cl's
-// base and answers it with the client for it; ok is false for a client of
-// no base (a test's), or when the root can't be read.
-func answeredClient(ctx context.Context, cl Client) (Client, Version, bool) {
+// base and answers it with the client for it, and what the root said: the
+// version, the host name and the API certificate's fingerprint (the
+// manager's identity, shared.go). ok is false for a client of no base (a
+// test's), or when the root can't be read.
+func answeredClient(ctx context.Context, cl Client) (Client, Info, bool) {
 	var base *v4
 	switch x := cl.(type) {
 	case *v4:
@@ -52,13 +54,15 @@ func answeredClient(ctx context.Context, cl Client) (Client, Version, bool) {
 		base = x.base
 	}
 	if base == nil {
-		return cl, Version{}, false
+		return cl, Info{}, false
 	}
-	v, _, err := base.apiVersion(ctx)
+	v, host, err := base.apiVersion(ctx)
 	if err != nil {
-		return cl, Version{}, false
+		return cl, Info{}, false
 	}
-	return chooseClient(v, base), v, true
+	info := rootInfo(v, host)
+	info.CertSHA256 = base.api.certFingerprint()
+	return chooseClient(v, base), info, true
 }
 
 // storedVersion is the version the connection's last test found; zero

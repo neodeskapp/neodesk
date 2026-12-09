@@ -11957,6 +11957,13 @@
     "wazuh_agent_managed_already": "NeoDesk administrerer allerede denne Wazuh-agenten.",
     "wazuh_agent_none_linked": "Ingen Wazuh-agent fra denne tilkoblingen er knyttet til enheten. Knytt agenten først.",
     "wazuh_agent_not_reported": "Enheten melder ikke den tilknyttede Wazuh-agenten som installert. Vent på neste rapport, og prøv igjen.",
+    "wazuh_whole_manager_server_only": "Bare en administrator for hele serveren bestemmer at en Wazuh bare betjener én organisasjon.",
+    "wazuh_agent_group_server_only": "En organisasjons tilkobling leser organisasjonens egen agentgruppe. Bare en administrator for hele serveren angir en annen.",
+    "wazuh_manager_shared": "En annen tilkobling leser denne Wazuh-manageren. Det som endrer den for alle, som innholdspakken, er for en administrator for hele serveren.",
+    "wazuh_pack_server_only": "Flere organisasjoner kan dele denne Wazuh: innholdspakken installeres av en administrator for hele serveren.",
+    "wazuh_indexer_server_only": "Indekseren i en Wazuh som flere organisasjoner kan dele, kan ikke holde dem fra hverandre: bare en administrator for hele serveren gir denne tilkoblingen en indekser-pålogging.",
+    "wazuh_event_mode_server_only": "Å sende hendelser gjennom API-et til en Wazuh som flere organisasjoner kan dele, er for en administrator for hele serveren. Velg filmodus.",
+    "wazuh_pack_elsewhere": "Innholdspakken på denne Wazuh-manageren er installert gjennom en annen tilkobling. Den endrer manageren for alle tilkoblinger, så bare den tilkoblingen installerer, oppdaterer eller fjerner den.",
     "wazuh_agents_sync_off": "Installering, overtakelse og oppgradering av Wazuh-agenter trenger tilkoblingens synkronisering av agenter. Slå den på først.",
     "wazuh_sca_policy_none": "NeoDesk har ingen klientpolicy for dette systemet og produktet, eller ID-serveren og nøkkelen til denne installasjonen er ikke kjent.",
     "wazuh_agent_registration_pending": "NeoDesk fjerner fortsatt sin tidligere registrering av denne enheten i Wazuh. Prøv igjen om et minutt; hvis det vedvarer, slett agenten i Wazuh som har navnet til denne enheten."

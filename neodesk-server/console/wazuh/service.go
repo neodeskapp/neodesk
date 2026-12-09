@@ -252,7 +252,34 @@ func (s *Service) Client(c *Connection) (Client, error) {
 
 // Roles is what NeoDesk's users need on Wazuh, from the client of the
 // newest version NeoDesk knows: the setup makes it, the test checks it.
-func (s *Service) Roles() Roles { return newestClient().Roles(v4ReloadSince) }
+func (s *Service) Roles() Roles { return newestClient().Roles(v4ReloadSince, "") }
+
+// RolesFor is the role a connection's users need: an organization's
+// connection's narrowed to its agent group, unless it reads a whole
+// manager of its own.
+func (s *Service) RolesFor(c *Connection) Roles {
+	v, ok := ParseVersion(c.Version)
+	if !ok {
+		v = v4ReloadSince
+	}
+	return newestClient().Roles(v, RoleGroup(c))
+}
+
+// OneGroup reports whether a connection reads one agent group of a
+// manager others may share: an organization's connection that doesn't
+// read a whole manager of its own.
+func OneGroup(c *Connection) bool {
+	return c.Scope == ScopeOrganization && !c.WholeManager
+}
+
+// RoleGroup is the agent group a connection's role is narrowed to: an
+// organization's connection's group, "" for a connection of the server.
+func RoleGroup(c *Connection) string {
+	if c.Scope == ScopeOrganization && !c.WholeManager {
+		return c.AgentGroup
+	}
+	return ""
+}
 
 // privateClient signs in afresh and keeps its token to itself: the test
 // sees the role as it is now, and the setup's admin login is never mixed
@@ -367,7 +394,10 @@ type Input struct {
 	// check asks for (X.Y.Z, "" for none).
 	SCAPolicy        *bool   `json:"sca_policy"`
 	ClientMinVersion *string `json:"client_min_version"`
-	Sync             *struct {
+	// WholeManager: this Wazuh serves only the connection's organization
+	// (Connection.WholeManager).
+	WholeManager *bool `json:"whole_manager"`
+	Sync         *struct {
 		Agents          *bool `json:"agents"`
 		Alerts          *bool `json:"alerts"`
 		Vulnerabilities *bool `json:"vulnerabilities"`
@@ -394,6 +424,7 @@ type View struct {
 	MinLevel        int    `json:"min_level"`
 	AgentGroup      string `json:"agent_group"`
 	AuditFile       bool   `json:"audit_file"`
+	WholeManager    bool   `json:"whole_manager"`
 	SCAPolicy       bool   `json:"sca_policy"`
 	// ClientMinVersion is the client version the policy asks for, "" none;
 	// SCAPolicyWarnings name the policy's checks left out because a value
@@ -429,7 +460,7 @@ func (s *Service) ViewOf(ctx context.Context, c *Connection) View {
 		ID: c.ID, Scope: c.Scope, OrgID: c.OrgID, Name: c.Name, Enabled: c.Enabled, APIURL: c.APIURL, APIUser: c.APIUser,
 		APIPassword: integrations.Masked(c.APIPasswordSealed), IndexerURL: c.IndexerURL, IndexerUser: c.IndexerUser,
 		IndexerPassword: integrations.Masked(c.IndexerPasswordSealed), CACerts: c.CACerts, DashboardURL: c.DashboardURL,
-		MinLevel: c.MinLevel, AgentGroup: c.AgentGroup, AuditFile: c.AuditFile, SCAPolicy: c.SCAPolicy, ClientMinVersion: c.ClientMinVersion,
+		MinLevel: c.MinLevel, AgentGroup: c.AgentGroup, AuditFile: c.AuditFile, WholeManager: c.WholeManager, SCAPolicy: c.SCAPolicy, ClientMinVersion: c.ClientMinVersion,
 		SCAPolicyWarnings: s.policyWarnings(ctx, c), Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
 		DetectedAt: httpx.MilliTime(c.DetectedMS), LastTestAt: httpx.MilliTime(c.LastTestMS), LastTestOK: c.LastTestOK,
 		SetupObjects: c.Owned, SetupRunning: c.ClaimToken != "" && c.ClaimUntilMS > s.o.Now().UnixMilli(),
@@ -663,6 +694,45 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 			changed = append(changed, "client_min_version")
 		}
 	}
+	if in.WholeManager != nil && *in.WholeManager != c.WholeManager {
+		if c.Scope != ScopeOrganization {
+			return nil, invalid("whole_manager", "Only an organization's connection can read a Wazuh of its own; a connection of the server reads every agent anyway.")
+		}
+		c.WholeManager = *in.WholeManager
+		changed = append(changed, "whole_manager")
+	}
+	switch {
+	case c.WholeManager && c.AgentGroup != "":
+		// A Wazuh of the organization's own: every agent is its
+		if in.AgentGroup != nil && strings.TrimSpace(*in.AgentGroup) != "" {
+			return nil, invalid("agent_group", "A connection to a Wazuh that serves only its organization reads every agent: it names no group.")
+		}
+		c.AgentGroup = ""
+		changed = append(changed, "agent_group")
+	case c.Scope == ScopeOrganization && !c.WholeManager && c.AgentGroup == "":
+		// An organization's connection reads the agents of one group, so
+		// that on a manager it shares it never lists another
+		// organization's
+		if !creating && !contains(changed, "whole_manager") {
+			return nil, invalid("agent_group", "An organization's connection reads the agents of one Wazuh group: name the group, "+OrgGroupName(c.OrgID)+" by default.")
+		}
+		c.AgentGroup = OrgGroupName(c.OrgID)
+		if !creating && !contains(changed, "agent_group") {
+			changed = append(changed, "agent_group")
+		}
+	}
+	// Another address or login has proven nothing yet, and what the
+	// manager said of itself goes with the proof (shared.go, W98)
+	for _, f := range []string{"api_url", "api_user", "api_password"} {
+		if contains(changed, f) {
+			c.ProvenMS, c.ManagerHost, c.APICertSHA256 = 0, "", ""
+		}
+	}
+	for _, f := range []string{"indexer_url", "indexer_user", "indexer_password"} {
+		if contains(changed, f) {
+			c.IndexerProvenMS = 0
+		}
+	}
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
 		flag("sync.alerts", &c.Sync.Alerts, in.Sync.Alerts)
@@ -736,9 +806,9 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection,
 	if err := insertConnection(ctx, s.o.DB, c); err != nil {
 		return nil, err
 	}
-	if c.AgentGroup != "" || c.AuditFile || c.SCAPolicy || c.ClientMinVersion != "" {
-		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ?, audit_file = ?, sca_policy = ?, client_min_version = ? WHERE id = ?`,
-			c.AgentGroup, boolInt(c.AuditFile), boolInt(c.SCAPolicy), c.ClientMinVersion, c.ID); err != nil {
+	if c.AgentGroup != "" || c.AuditFile || c.SCAPolicy || c.ClientMinVersion != "" || c.WholeManager {
+		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ?, audit_file = ?, sca_policy = ?, client_min_version = ?, whole_manager = ? WHERE id = ?`,
+			c.AgentGroup, boolInt(c.AuditFile), boolInt(c.SCAPolicy), c.ClientMinVersion, boolInt(c.WholeManager), c.ID); err != nil {
 			return nil, err
 		}
 	}
@@ -778,7 +848,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 	// way for the old ones writes nothing (syncRun.guard). A run of the
 	// content pack can leave files to put back after the row was read:
 	// the write itself checks for that when the address changes
-	agentsRepoint := contains(changed, "api_url") || contains(changed, "agent_group")
+	agentsRepoint := contains(changed, "api_url") || contains(changed, "agent_group") || contains(changed, "whole_manager")
 	repoint := agentsRepoint || contains(changed, "indexer_url")
 	// Switching the connection or its agent sync off clears the values of
 	// its kept fields in the same transaction: a sync that writes them

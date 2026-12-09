@@ -305,6 +305,16 @@ func ensureRollout(ctx context.Context, db *store.DB) error {
 			return fmt.Errorf("wazuh: %w", err)
 		}
 	}
+	// A one-group connection's registration that waits for its group
+	// (group_wait.go), and when it was asked for
+	for _, c := range []struct{ name, def string }{
+		{"group_pending", "INTEGER NOT NULL DEFAULT 0"},
+		{"asked_ms", "BIGINT NOT NULL DEFAULT 0"},
+	} {
+		if err := ensureColumn(ctx, db, "wazuh_registrations", c.name, c.def); err != nil {
+			return fmt.Errorf("wazuh: %w", err)
+		}
+	}
 	return nil
 }
 
@@ -667,6 +677,20 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	if rep, at, ok := s.deviceReportAt(ctx, d.ID); ok && rep.Installed && !rep.Managed && at.After(s.lastInstallEnd(ctx, c.ID, d.ID)) {
 		return nil, ErrAgentNotManaged
 	}
+	// Nor does it replace an agent another connection manages on the
+	// device (a device of two organizations, W98): the device reports an
+	// agent NeoDesk registered or took over through another connection
+	if rep, _, ok := s.deviceReportAt(ctx, d.ID); ok && rep.Installed && rep.Managed && rep.AgentID != "" {
+		var n int
+		if err := s.o.DB.QueryRow(ctx, `SELECT (SELECT COUNT(*) FROM wazuh_registrations WHERE device_id = ? AND agent_id = ? AND connection_id <> ?)
+			+ (SELECT COUNT(*) FROM wazuh_adoptions WHERE device_id = ? AND agent_id = ? AND connection_id <> ?)`,
+			d.ID, rep.AgentID, c.ID, d.ID, rep.AgentID, c.ID).Scan(&n); err != nil {
+			return nil, err
+		}
+		if n > 0 {
+			return nil, ErrAgentManagedAlready
+		}
+	}
 	address := req.ManagerAddress
 	if address == "" {
 		address = managerHost(c.APIURL)
@@ -861,7 +885,7 @@ func (s *Service) reserveJob(ctx context.Context, j *jobRow, now time.Time) erro
 func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d device, ref string, groups []string) (*Registration, error) {
 	// A registration waiting for its removal proves nothing and isn't
 	// reused, nor one made on the manager before a re-point (W74)
-	rows, err := s.o.DB.Query(ctx, `SELECT r.agent_id, r.registered_ms, r.key_fp FROM wazuh_registrations r
+	rows, err := s.o.DB.Query(ctx, `SELECT r.agent_id, r.registered_ms, r.key_fp, r.group_pending FROM wazuh_registrations r
 		WHERE r.connection_id = ? AND r.device_id = ? AND r.device_key = ? AND r.conn_gen = ? AND r.manager = ? AND NOT EXISTS (
 			SELECT 1 FROM wazuh_removals m WHERE m.connection_id = r.connection_id AND m.agent_id = r.agent_id AND m.registered_ms = r.registered_ms)
 		ORDER BY r.created_ms DESC`, c.ID, d.ID, d.Key, c.InventoryGen, c.ClusterName)
@@ -869,14 +893,15 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 		return nil, err
 	}
 	type rec struct {
-		agent string
-		at    int64
-		fp    string
+		agent   string
+		at      int64
+		fp      string
+		waiting int
 	}
 	var recs []rec
 	for rows.Next() {
 		var r rec
-		if err := rows.Scan(&r.agent, &r.at, &r.fp); err != nil {
+		if err := rows.Scan(&r.agent, &r.at, &r.fp, &r.waiting); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -887,6 +912,12 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 		return nil, err
 	}
 	for _, r := range recs {
+		// A registration that waits for its group can't be read by the
+		// one-group role yet (group_wait.go): the device's install isn't
+		// over until the agent connected and joined the group
+		if r.waiting == 1 {
+			return nil, ErrAgentJobBusy
+		}
 		a, err := readRegistration(ctx, cl, r.agent)
 		if err != nil {
 			return nil, err
@@ -908,9 +939,10 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 			return nil, errRegistrationUnreadable
 		}
 		reg.RegisteredMS = a.RegisteredMS
-		return reg, s.noteRegistration(ctx, c, d, ref, reg, false)
+		return reg, s.noteRegistration(ctx, c, d, ref, reg, false, 0)
 	}
 	name := AgentNameFor(d.Host, d.ID)
+	asked := s.o.Now().UnixMilli()
 	reg, err := cl.RegisterAgent(ctx, name)
 	if errors.Is(err, ErrAgentNameTaken) {
 		// The name may be NeoDesk's own earlier registration for this
@@ -932,6 +964,13 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 	}
 	if err != nil {
 		return nil, err
+	}
+	// A one-group connection's agent is in no group until it first
+	// connects, which the role can neither read nor move yet: it is noted
+	// as waiting, and the agents sync puts it into the group (W100)
+	if RoleGroup(c) != "" {
+		reg.RegisteredMS = 0
+		return reg, s.noteRegistration(ctx, c, d, ref, reg, true, asked)
 	}
 	// The registration's id, name and time are read back before anything
 	// else can fail: a removal noted with them can be carried out (W74),
@@ -975,7 +1014,7 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 	if err := s.storeAgentRow(ctx, c, a); err != nil {
 		return fresh(err)
 	}
-	return reg, s.noteRegistration(ctx, c, d, ref, reg, true)
+	return reg, s.noteRegistration(ctx, c, d, ref, reg, true, 0)
 }
 
 // sleepCtx waits d or until ctx ends.
@@ -1141,7 +1180,9 @@ func (s *Service) storeAgentRowOnce(ctx context.Context, c *Connection, a *Agent
 // noteRegistration records the registration with the key's fingerprint
 // and puts it on the job, against the connection's generation and the
 // job it was made for.
-func (s *Service) noteRegistration(ctx context.Context, c *Connection, d device, ref string, reg *Registration, fresh bool) error {
+// asked is when the registration was asked for, for one that waits for
+// its group (group_wait.go); 0 for one in its groups.
+func (s *Service) noteRegistration(ctx context.Context, c *Connection, d device, ref string, reg *Registration, fresh bool, asked int64) error {
 	nowMS := s.o.Now().UnixMilli()
 	fp := KeyFingerprint(reg.Key)
 	err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
@@ -1160,8 +1201,10 @@ func (s *Service) noteRegistration(ctx context.Context, c *Connection, d device,
 		if _, err := tx.Exec(ctx, `DELETE FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ?`, c.ID, reg.ID); err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO wazuh_registrations (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, device_key, org_id, key_fp, created_ms)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, c.ID, reg.ID, reg.RegisteredMS, reg.Name, c.InventoryGen, c.ClusterName, d.ID, d.Key, nullable(d.OrgID), fp, nowMS)
+		_, err = tx.Exec(ctx, `INSERT INTO wazuh_registrations (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, device_key, org_id, key_fp, created_ms,
+			group_pending, asked_ms)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, c.ID, reg.ID, reg.RegisteredMS, reg.Name, c.InventoryGen, c.ClusterName, d.ID, d.Key, nullable(d.OrgID), fp, nowMS,
+			boolInt(asked != 0), asked)
 		return err
 	})
 	if err != nil && fresh {
@@ -1787,6 +1830,11 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 			v.RequestedAt, v.UpdatedAt = httpx.MilliTime(j.RequestedMS), httpx.MilliTime(j.UpdatedMS)
 			if j.queueing() {
 				v.State = AgentInstalling
+			}
+			// Installed on the device, but the agent waits for its first
+			// connection before NeoDesk puts it into the group (W100)
+			if (j.State == AgentInstalling || j.State == AgentInstalled) && j.AgentID != "" && s.groupWaiting(ctx, c.ID, deviceID, j.AgentID) {
+				v.State, v.Code, v.Message = AgentInstalling, CodeGroupPending, groupPendingMessage
 			}
 		}
 		if j == nil || j.State == AgentInstalled {

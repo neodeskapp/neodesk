@@ -11957,6 +11957,13 @@
     "wazuh_agent_managed_already": "NeoDesk hanterar redan den här Wazuh-agenten.",
     "wazuh_agent_none_linked": "Ingen Wazuh-agent från den här anslutningen är kopplad till enheten. Koppla agenten först.",
     "wazuh_agent_not_reported": "Enheten rapporterar inte den kopplade Wazuh-agenten som installerad. Vänta på nästa rapport och försök sedan igen.",
+    "wazuh_whole_manager_server_only": "Bara en administratör för hela servern bestämmer att en Wazuh bara betjänar en organisation.",
+    "wazuh_agent_group_server_only": "En organisations anslutning läser organisationens egen agentgrupp. Bara en administratör för hela servern anger en annan.",
+    "wazuh_manager_shared": "En annan anslutning läser den här Wazuh-hanteraren. Det som ändrar den för alla, som innehållspaketet, är för en administratör för hela servern.",
+    "wazuh_pack_server_only": "Flera organisationer kan dela den här Wazuh: innehållspaketet installeras av en administratör för hela servern.",
+    "wazuh_indexer_server_only": "Indexeraren i en Wazuh som flera organisationer kan dela kan inte hålla isär dem: bara en administratör för hela servern ger den här anslutningen en indexerarinloggning.",
+    "wazuh_event_mode_server_only": "Att skicka händelser via API:et i en Wazuh som flera organisationer kan dela är för en administratör för hela servern. Välj filläget.",
+    "wazuh_pack_elsewhere": "Innehållspaketet på den här Wazuh-hanteraren är installerat via en annan anslutning. Det ändrar hanteraren för alla anslutningar, så bara den anslutningen installerar, uppdaterar eller tar bort det.",
     "wazuh_agents_sync_off": "Att installera, ta över och uppgradera Wazuh-agenter behöver anslutningens synkronisering av agenter. Slå på den först.",
     "wazuh_sca_policy_none": "NeoDesk har ingen klientpolicy för det här systemet och produkten, eller så är installationens ID-server och nyckel inte kända.",
     "wazuh_agent_registration_pending": "NeoDesk håller fortfarande på att ta bort sin tidigare registrering av den här enheten i Wazuh. Försök igen om en minut; om det kvarstår, ta bort agenten i Wazuh som har den här enhetens namn."

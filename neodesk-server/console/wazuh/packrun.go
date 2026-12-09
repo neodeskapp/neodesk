@@ -556,6 +556,14 @@ func (s *Service) startPack(ctx context.Context, id, op string, who RunActor) (*
 			return nil, ErrPackBusy
 		}
 	}
+	// One connection of a manager installs the pack (shared.go)
+	if elsewhere, err := s.packElsewhere(ctx, c); err != nil || elsewhere {
+		letGo(false)
+		if err == nil {
+			err = ErrPackElsewhere
+		}
+		return nil, err
+	}
 	if err := claimSetup(ctx, s.o.DB, id, token, s.timing.claim()); err != nil {
 		letGo(false)
 		return nil, ErrBusy

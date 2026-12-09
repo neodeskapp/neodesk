@@ -56,7 +56,9 @@ type Stage struct {
 // against it.
 type TestResult struct {
 	stateManager *string
-	OK           bool `json:"ok"`
+	// certSHA256 is the fingerprint of the API's certificate the test saw.
+	certSHA256 string
+	OK         bool `json:"ok"`
 	// Stored is false when the connection changed or went away while the
 	// test ran: the findings were then not kept.
 	Stored   bool            `json:"stored"`
@@ -103,8 +105,23 @@ func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 	res.TestedAt = httpx.MilliTimeOf(now)
 	if res.Version != "" {
 		c.Version, c.ClusterName, c.DetectedMS = res.Version, res.Cluster.Name, now.UnixMilli()
+		c.ManagerHost, c.APICertSHA256 = res.Hostname, res.certSHA256
 	}
 	c.LastTestMS, c.LastTestOK = now.UnixMilli(), res.OK
+	// Signed in under its own login: the connection counts on its manager
+	// The identity read in this test counts only with its proof
+	c.ProvenMS, c.IndexerProvenMS = 0, 0
+	for _, st := range res.Stages {
+		if st.ID == StageAPILogin && st.State == StateOK {
+			c.ProvenMS = now.UnixMilli()
+		}
+		if st.ID == StageIndexerLogin && st.State == StateOK {
+			c.IndexerProvenMS = now.UnixMilli()
+		}
+	}
+	if c.ProvenMS == 0 {
+		c.ManagerHost, c.APICertSHA256 = "", ""
+	}
 	res.Stored = true
 	raw, err := json.Marshal(res)
 	if err != nil {
@@ -160,7 +177,7 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: client.Supported(info.Version)})
 		default:
 			version = info.Version
-			res.Version, res.Hostname, res.Cluster = info.Version.String(), info.Hostname, info.Cluster
+			res.Version, res.Hostname, res.Cluster, res.certSHA256 = info.Version.String(), info.Hostname, info.Cluster, info.CertSHA256
 			name := stateManagerName(info)
 			res.stateManager = &name
 			res.HiddenValues = append(res.HiddenValues, info.Hidden...)
@@ -179,7 +196,7 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 		res.add(Stage{ID: StageAPIVersion, State: StateSkipped, Message: "The API user could not sign in."})
 	}
 
-	roles := client.Roles(version)
+	roles := client.Roles(version, RoleGroup(c))
 	if version.IsZero() {
 		for _, p := range roles.API.Permissions {
 			res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateSkipped, Message: "The version is not known."})
@@ -200,6 +217,12 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 				continue
 			}
 			ok, denied := grants.Check(p)
+			// A role NeoDesk's setup made gets what a newer NeoDesk needs
+			// from the setup run again
+			again := ""
+			if c.Owned.API != nil {
+				again = " Run the connection's setup again: it adds the permission."
+			}
 			switch {
 			case ok:
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateOK, Message: strings.TrimRight(p.Purpose, ".") + "."})
@@ -208,11 +231,11 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 				res.MissingPermissions = append(res.MissingPermissions, p)
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
 					Message: "The role of " + c.APIUser + " denies " + p.Action + " on " + strings.Join(denied, ", ") +
-						": NeoDesk needs it on " + p.Resource + " to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "."})
+						": NeoDesk needs it on " + p.Resource + " to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "." + again})
 			default:
 				res.MissingPermissions = append(res.MissingPermissions, p)
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
-					Message: "The role of " + c.APIUser + " lacks " + p.Action + " on " + p.Resource + ": NeoDesk needs it to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "."})
+					Message: "The role of " + c.APIUser + " lacks " + p.Action + " on " + p.Resource + ": NeoDesk needs it to " + lowerFirst(strings.TrimRight(p.Purpose, ".")) + "." + again})
 			}
 		}
 		// A role wider than the one NeoDesk needs: the one of an older

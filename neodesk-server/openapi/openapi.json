@@ -27745,9 +27745,20 @@
    "get": {
     "operationId": "wazuhRoles",
     "summary": "Show the roles NeoDesk's Wazuh users need",
-    "description": "The API role with its permissions and policies, and the indexer role, as the setup creates them and the test checks them.",
+    "description": "The API role with its permissions and policies, and the indexer role, as the setup creates them and the test checks them. With connection_id, the role of that connection: an organization's connection's role acts on the agents of its agent group only.",
     "tags": [
      "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "connection_id",
+      "in": "query",
+      "required": false,
+      "description": "The role of this connection",
+      "schema": {
+       "type": "string"
+      }
+     }
     ],
     "responses": {
      "200": {
@@ -27777,6 +27788,16 @@
      },
      "403": {
       "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection the account may see",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
      },
      "500": {
       "description": "Something failed on the server (the text of errors.server_error)",
@@ -134453,7 +134474,11 @@
      },
      "agent_group": {
       "type": "string",
-      "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
+      "description": "The Wazuh group whose agents the agent sync reads. A connection of an organization reads one group, neodesk-<organization id> by default, unless it reads the whole manager; only a server-wide account names another group. Empty reads every agent. A change drops what was read before"
+     },
+     "whole_manager": {
+      "type": "boolean",
+      "description": "A connection of an organization to a Wazuh that serves only that organization: it reads every agent, its role is the full one, and no other connection may use the manager. Only a server-wide account sets it"
      },
      "sca_policy": {
       "type": "boolean",
@@ -134613,7 +134638,11 @@
      },
      "agent_group": {
       "type": "string",
-      "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
+      "description": "The Wazuh group whose agents the agent sync reads. A connection of an organization reads one group, neodesk-<organization id> by default, unless it reads the whole manager; only a server-wide account names another group. Empty reads every agent. A change drops what was read before"
+     },
+     "whole_manager": {
+      "type": "boolean",
+      "description": "A connection of an organization to a Wazuh that serves only that organization: it reads every agent, its role is the full one, and no other connection may use the manager. Only a server-wide account sets it"
      },
      "sca_policy": {
       "type": "boolean",

@@ -1190,8 +1190,9 @@ func TestAlertOrganizationConnection(t *testing.T) {
 		if _, _, err := af.s.UpdateAlertImport(t.Context(), af.c.ID, AlertImportInput{Enabled: ptr(true)}); err == nil || !strings.Contains(err.Error(), "agent sync") {
 			t.Fatalf("switched on without the agents sync: %v", err)
 		}
-		af.exec(`UPDATE wazuh_connections SET sync_agents = 1 WHERE id = ?`, af.c.ID)
+		af.exec(`UPDATE wazuh_connections SET sync_agents = 1, agent_group = '' WHERE id = ?`, af.c.ID)
 		// Without an agent group every agent of a shared manager would count
+		// (a connection made before groups were required)
 		if _, _, err := af.s.UpdateAlertImport(t.Context(), af.c.ID, AlertImportInput{Enabled: ptr(true)}); err == nil || !strings.Contains(err.Error(), "agent group") {
 			t.Fatalf("switched on without an agent group: %v", err)
 		}
