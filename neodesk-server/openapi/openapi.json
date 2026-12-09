@@ -101231,6 +101231,10 @@
             "isolated_by": {
              "type": "string"
             },
+            "set_before_join": {
+             "type": "boolean",
+             "description": "The block or isolation in force was set while the device was in another organization or in none; who set it is not shown"
+            },
             "isolation": {
              "type": "string",
              "enum": [
