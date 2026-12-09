@@ -636,12 +636,16 @@ jobs:
           path: ~/go/pkg/mod
           key: go-mod-${{ hashFiles('neodesk-server/go.sum') }}
 
-      # Saved once a day; the contract jobs restore it
+      # Saved once a day by a run on main; the contract jobs restore it.
+      # A pull request only restores it: each one saving a cache of its
+      # own (about 900 MB a day) took the repository over its 10 GB, and
+      # GitHub then dropped main's test caches that the nightly run needs.
       - name: Name today's build cache
         id: key
         run: echo "key=go-build-${{ hashFiles('neodesk-server/go.sum') }}-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: build-cache
         with:
           path: ~/.cache/go-build
           key: ${{ steps.key.outputs.key }}
@@ -668,6 +672,12 @@ jobs:
           "$RUNNER_TEMP/bin/neodesk-server" -version
           go build -o "$RUNNER_TEMP/bin/devseed" ./cmd/devseed
           go test -tags contract -c -o /dev/null ./console/contract
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.event_name != 'pull_request' && steps.build-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/go-build
+          key: ${{ steps.key.outputs.key }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: needs.changes.outputs.console == 'true'
