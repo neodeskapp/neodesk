@@ -3,6 +3,8 @@ package wazuh_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"slices"
 	"testing"
 	"time"
@@ -91,6 +93,27 @@ func (lv *liveRollout) organization(t *testing.T) {
 	}
 	t.Logf("Wazuh %s: the new agent's groups after the syncs: %v", lv.version, groups())
 	if !moved {
+		// What the narrowed login hears from Wazuh, step by step, so the
+		// job says which permission the move lacks
+		c, err := lv.svc.Connection(t.Context(), made.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cl, err := lv.svc.Client(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		answer := func(err error) string {
+			var re *core.RequestError
+			if errors.As(err, &re) {
+				return fmt.Sprintf("%v; failed items %+v", err, re.Failed)
+			}
+			return fmt.Sprint(err)
+		}
+		t.Logf("Wazuh %s: the narrowed login's forced move into neodesk-initech: %s", lv.version, answer(cl.SetAgentGroup(t.Context(), agent, "neodesk-initech")))
+		t.Logf("Wazuh %s: the narrowed login's plain assign to neodesk-initech: %s", lv.version, answer(cl.AssignAgentGroup(t.Context(), agent, "neodesk-initech")))
+		t.Logf("Wazuh %s: the narrowed login takes the agent out of default: %s", lv.version, answer(cl.RemoveAgentGroup(t.Context(), agent, "default")))
+		t.Logf("Wazuh %s: the agent's groups after these: %v", lv.version, groups())
 		t.Fatalf("the agent never joined Initech's group and Initech's list: groups %v, listed %v", groups(), listed())
 	}
 	if st := org.state(groupDevice); st.Code == core.CodeGroupPending {
