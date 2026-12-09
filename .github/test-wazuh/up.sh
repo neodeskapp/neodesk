@@ -52,9 +52,12 @@
 set -euo pipefail
 
 # Ubuntu's mirrors are sometimes mid-sync ("File has unexpected size ...
-# Mirror sync in progress?") or unreachable from a runner for a moment:
-# apt then installs nothing and the step after it fails on a missing
-# curl. The agent containers try again instead (six times, 20 s apart).
+# Mirror sync in progress?", for an hour and more) or unreachable from a
+# runner for a moment: apt then installs nothing and the step after it
+# fails on a missing curl. So the agent containers judge a step by its
+# install, not by the index refresh before it (one index that didn't
+# refresh doesn't stop a package of another), and try it again six times,
+# 20 s apart.
 # shellcheck disable=SC2016
 apt_retry='again() { local n; for n in 1 2 3 4 5 6; do "$@" && return 0; echo "up.sh: apt failed (try $n), again in 20 s" >&2; sleep 20; done; return 1; }'
 
@@ -242,11 +245,10 @@ start_agent() {
         docker exec -e DEBIAN_FRONTEND=noninteractive "$agent" bash -c '
             set -e
             '"$apt_retry"'
-            again sh -c "apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null"
+            again sh -c "apt-get update -qq; apt-get install -y -qq curl gnupg ca-certificates >/dev/null"
             curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg
             echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
-            again apt-get update -qq
-            WAZUH_MANAGER='"$manager_ip"' WAZUH_AGENT_NAME='"$agent_name"' again apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null'
+            WAZUH_MANAGER='"$manager_ip"' WAZUH_AGENT_NAME='"$agent_name"' again sh -c "apt-get update -qq; apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null"'
         docker exec "$agent" /var/ossec/bin/wazuh-control stop >/dev/null 2>&1 || true
         add_label
         docker exec "$agent" /var/ossec/bin/wazuh-control start >/dev/null 2>&1 || true
@@ -570,11 +572,10 @@ device_agent() {
     docker exec -e DEBIAN_FRONTEND=noninteractive "$name" bash -c '
         set -e
         '"$apt_retry"'
-        again sh -c "apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null"
+        again sh -c "apt-get update -qq; apt-get install -y -qq curl gnupg ca-certificates >/dev/null"
         curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg
         echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
-        again apt-get update -qq
-        WAZUH_MANAGER='"$manager_ip"' again apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null 2>&1'
+        WAZUH_MANAGER='"$manager_ip"' again sh -c "apt-get update -qq; apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null 2>&1"'
     echo "up.sh: agent $version installed in $name"
 }
 
