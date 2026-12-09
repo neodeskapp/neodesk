@@ -88,6 +88,7 @@
       "schedule_end_time": null,
       "schedule_start_time": null,
       "schedule_timezone": "",
+      "unattended_access": "none",
       "unattended_enabled": false,
       "updated_at": null,
       "updated_by": ""
