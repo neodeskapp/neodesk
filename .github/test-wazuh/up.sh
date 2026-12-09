@@ -51,6 +51,13 @@
 #
 set -euo pipefail
 
+# Ubuntu's mirrors are sometimes mid-sync ("File has unexpected size ...
+# Mirror sync in progress?") or unreachable from a runner for a moment:
+# apt then installs nothing and the step after it fails on a missing
+# curl. The agent containers try again instead (six times, 20 s apart).
+# shellcheck disable=SC2016
+apt_retry='again() { local n; for n in 1 2 3 4 5 6; do "$@" && return 0; echo "up.sh: apt failed (try $n), again in 20 s" >&2; sleep 20; done; return 1; }'
+
 cmd="${1:?start, stop or logs}"
 prefix="${WZ_PREFIX:-wz-conn}"
 subnet="${WZ_SUBNET:-10.213.0.0/24}"
@@ -234,11 +241,12 @@ start_agent() {
         docker run -d --init --name "$agent" --hostname "$agent_name" --network "$network" --ip "$agent_ip" ubuntu:22.04 sleep infinity >/dev/null
         docker exec -e DEBIAN_FRONTEND=noninteractive "$agent" bash -c '
             set -e
-            apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null
+            '"$apt_retry"'
+            again sh -c "apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null"
             curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg
             echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
-            apt-get update -qq
-            WAZUH_MANAGER='"$manager_ip"' WAZUH_AGENT_NAME='"$agent_name"' apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null'
+            again apt-get update -qq
+            WAZUH_MANAGER='"$manager_ip"' WAZUH_AGENT_NAME='"$agent_name"' again apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null'
         docker exec "$agent" /var/ossec/bin/wazuh-control stop >/dev/null 2>&1 || true
         add_label
         docker exec "$agent" /var/ossec/bin/wazuh-control start >/dev/null 2>&1 || true
@@ -561,11 +569,12 @@ device_agent() {
     docker run -d --init --name "$name" --hostname "$2" --network "$network" ubuntu:22.04 sleep infinity >/dev/null
     docker exec -e DEBIAN_FRONTEND=noninteractive "$name" bash -c '
         set -e
-        apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null
+        '"$apt_retry"'
+        again sh -c "apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null"
         curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg
         echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
-        apt-get update -qq
-        WAZUH_MANAGER='"$manager_ip"' apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null 2>&1'
+        again apt-get update -qq
+        WAZUH_MANAGER='"$manager_ip"' again apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null 2>&1'
     echo "up.sh: agent $version installed in $name"
 }
 
