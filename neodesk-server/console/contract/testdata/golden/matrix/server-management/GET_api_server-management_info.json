@@ -33,9 +33,9 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "nodeVersion",
+    "node_version",
     "pid",
-    "server.uptimeSeconds"
+    "server.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -74,9 +74,9 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "nodeVersion",
+    "node_version",
     "pid",
-    "server.uptimeSeconds"
+    "server.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -118,13 +118,13 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "nodeVersion",
+    "node_version",
     {
      "path": "pid",
      "integer": true
     },
     {
-     "path": "server.uptimeSeconds",
+     "path": "server.uptime_seconds",
      "integer": true
     }
    ],
@@ -133,7 +133,7 @@
     "json": {
      "arch": "x64",
      "beta": true,
-     "fileRoots": [
+     "file_roots": [
       "/opt/rustdesk",
       "/repo/web-nodejs",
       "/root",
@@ -141,12 +141,12 @@
       "/tmp",
       "/var/tmp"
      ],
-     "nodeVersion": "<volatile>",
+     "node_version": "<volatile>",
      "pid": 0,
      "platform": "linux",
      "server": {
       "running": true,
-      "uptimeSeconds": 0,
+      "uptime_seconds": 0,
       "version": "<version>"
      },
      "success": true

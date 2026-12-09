@@ -178,14 +178,17 @@ func normalize(v any, base, sys string, uid, gid float64) any {
 		if m, ok := out["mtime"].(string); ok && isoFormat.MatchString(m) {
 			out["mtime"] = "<time>"
 		}
-		// Node named the size without its unit (the formats standard)
-		if size, ok := out["size"]; ok {
-			out["sizeBytes"] = size
-			delete(out, "size")
+		// Node named the size without its unit (the formats standard) and
+		// the flags in camelCase (docs/api-renames-4.0.0.md)
+		for old, name := range map[string]string{"size": "size_bytes", "isDirectory": "is_directory", "isFile": "is_file", "isSymlink": "is_symlink", "isBinary": "is_binary"} {
+			if v, ok := out[old]; ok {
+				out[name] = v
+				delete(out, old)
+			}
 		}
-		if dir, _ := out["isDirectory"].(bool); dir {
-			if _, ok := out["sizeBytes"].(float64); ok {
-				out["sizeBytes"] = "<size>"
+		if dir, _ := out["is_directory"].(bool); dir {
+			if _, ok := out["size_bytes"].(float64); ok {
+				out["size_bytes"] = "<size>"
 			}
 		}
 		for _, key := range []string{"uid", "gid"} {
@@ -441,7 +444,7 @@ func withMovedFiles(want, got any) any {
 			}
 			if path, ok := x["path"].(string); ok && movedFiles[path] {
 				if g, ok := gotOf[path]; ok {
-					for _, k := range []string{"sizeBytes", "size", "content", "truncated"} {
+					for _, k := range []string{"size_bytes", "size", "content", "truncated"} {
 						if _, has := x[k]; has {
 							out[k] = g[k]
 						}

@@ -325,7 +325,7 @@ func TestFilesAreReadOnly(t *testing.T) {
 			t.Fatal(err)
 		}
 		rec := s.call(admin, "GET", "/api/server-management/files/read?path="+base+"/d/a.txt", "")
-		if got := decode(t, rec.Body.String()); got["content"] != "héllo" || got["isBinary"] != false || got["truncated"] != false || got["mode"] != 420.0 && runtime.GOOS != "windows" {
+		if got := decode(t, rec.Body.String()); got["content"] != "héllo" || got["is_binary"] != false || got["truncated"] != false || got["mode"] != 420.0 && runtime.GOOS != "windows" {
 			t.Errorf("read %v", got)
 		}
 		rec = s.call(admin, "GET", "/api/server-management/files?path="+base+"/d", "")
@@ -395,7 +395,7 @@ func TestServiceRoutes(t *testing.T) {
 	admin := s.signIn("admin")
 	s.run.stdout, s.run.code = "active\n", 3
 	rec := s.call(admin, "POST", "/api/server-management/services/hbbs.service/status", "{}")
-	if strings.TrimSpace(rec.Body.String()) != `{"success":true,"name":"hbbs.service","action":"status","exitCode":3,"stdout":"active\n","stderr":""}` {
+	if strings.TrimSpace(rec.Body.String()) != `{"success":true,"name":"hbbs.service","action":"status","exit_code":3,"stdout":"active\n","stderr":""}` {
 		t.Errorf("status %d %s", rec.Code, rec.Body.String())
 	}
 	if got := audits(t, db); len(got) != 1 || got[0] != [4]string{"1", "server_service_control", "name=hbbs.service action=status exit=3", "203.0.113.7"} {
@@ -456,11 +456,11 @@ func TestInfo(t *testing.T) {
 	s := newSite(t, db)
 	rec := s.call(s.signIn("admin"), "GET", "/api/server-management/info", "")
 	got := decode(t, rec.Body.String())
-	if got["nodeVersion"] != runtime.Version() || got["pid"] != float64(os.Getpid()) || got["beta"] != true ||
+	if got["node_version"] != runtime.Version() || got["pid"] != float64(os.Getpid()) || got["beta"] != true ||
 		got["platform"] != "linux" || got["arch"] != servermgmt.Arch() {
 		t.Errorf("info %v", got)
 	}
-	if !reflect.DeepEqual(got["server"], map[string]any{"running": true, "uptimeSeconds": 3723.0, "version": "3.5.264"}) {
+	if !reflect.DeepEqual(got["server"], map[string]any{"running": true, "uptime_seconds": 3723.0, "version": "3.5.264"}) {
 		t.Errorf("server %v", got["server"])
 	}
 	// The console has no terminal (A194): info says nothing of one
@@ -470,8 +470,8 @@ func TestInfo(t *testing.T) {
 		}
 	}
 	want := []any{s.root + "/server", s.root + "/console", s.root + "/home", s.root + "/log", s.root + "/tmp"}
-	if !reflect.DeepEqual(got["fileRoots"], want) {
-		t.Errorf("roots %v", got["fileRoots"])
+	if !reflect.DeepEqual(got["file_roots"], want) {
+		t.Errorf("roots %v", got["file_roots"])
 	}
 
 	// The server's folder as the update routes name it: RUSTDESK_PATH, as
@@ -480,7 +480,7 @@ func TestInfo(t *testing.T) {
 	for value, folder := range map[string]string{s.root + "/rd": s.root + "/rd", "": "/opt/neodesk"} {
 		s.env["RUSTDESK_PATH"] = value
 		got := decode(t, s.call(s.signIn("admin"), "GET", "/api/server-management/info", "").Body.String())
-		if read := got["fileRoots"].([]any); read[0] != folder {
+		if read := got["file_roots"].([]any); read[0] != folder {
 			t.Errorf("RUSTDESK_PATH %q: roots %v", value, read)
 		}
 	}
@@ -534,8 +534,20 @@ func TestNodeHealthVectors(t *testing.T) {
 		b, _ := json.Marshal(serverFromHealth(health))
 		var got any
 		_ = json.Unmarshal(b, &got)
-		if !reflect.DeepEqual(got, v.Server) {
-			t.Errorf("health %d %v: got %v, want %v", i, v.Health, got, v.Server)
+		// The answer names the uptime uptime_seconds since 4.0.0
+		want := v.Server
+		if server, ok := v.Server.(map[string]any); ok {
+			renamed := map[string]any{}
+			for k, val := range server {
+				if k == "uptimeSeconds" {
+					k = "uptime_seconds"
+				}
+				renamed[k] = val
+			}
+			want = renamed
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("health %d %v: got %v, want %v", i, v.Health, got, want)
 		}
 	}
 	if len(rec.Health) < 40 {

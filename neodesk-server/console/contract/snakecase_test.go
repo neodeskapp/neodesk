@@ -29,6 +29,7 @@ var snakeCaseGroups = map[string][]string{
 	"generator":                {"/api/generator", "/api/d"},
 	"server settings and restart": {"/api/settings/info", "/api/settings/management", "/api/settings/advanced", "/api/settings/connection-mode",
 		"/api/settings/restart", "/api/settings/restart-status", "/api/panel/billing/clock/settings"},
+	"server management": {"/api/server-management", "/api/system/info"},
 }
 
 // notMembers are camelCase keys the goldens hold that are no member of the

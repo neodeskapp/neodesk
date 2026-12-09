@@ -128,7 +128,7 @@ func parseGetService(raw string) []Unit {
 type ControlResult struct {
 	Name     string `json:"name"`
 	Action   string `json:"action"`
-	ExitCode int    `json:"exitCode"`
+	ExitCode int    `json:"exit_code"`
 	Stdout   string `json:"stdout"`
 	Stderr   string `json:"stderr"`
 }

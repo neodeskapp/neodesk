@@ -40,7 +40,7 @@ func TestHostSnapshot(t *testing.T) {
 		t.Errorf("third %+v", third)
 	}
 	b, _ := json.Marshal(third.Mem)
-	if string(b) != `{"totalBytes":0,"freeBytes":0,"usedBytes":0,"usedPercent":null}` {
+	if string(b) != `{"total_bytes":0,"free_bytes":0,"used_bytes":0,"used_percent":null}` {
 		t.Errorf("memory without a total: %s", b)
 	}
 	for i := 0; i < 200; i++ {
