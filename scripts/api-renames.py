@@ -23,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+from urllib.parse import parse_qs
 
 BASE = "e52ee72bc170960298dbe88aa694beae22ac012e"
 SPEC = "neodesk-server/openapi/openapi.json"
@@ -69,8 +70,9 @@ class API:
                 names = set()
                 self.walk(op, names, set())
                 self.members.setdefault(key, set()).update(names)
-                rx = "^" + PLACEHOLDER.sub("[^/]+", re.escape(path).replace(r"\{", "{").replace(r"\}", "}")) + "$"
-                self.patterns.append((path.count("{"), method.upper(), re.compile(rx), key))
+                rx = "^" + PLACEHOLDER.sub("[^/]+", re.escape(path).replace(r"\{", "{").replace(r"\}", "}")) + "/?$"
+                # the console takes other spellings of a route (/API/Stats/)
+                self.patterns.append((path.count("{"), method.upper(), re.compile(rx, re.IGNORECASE), key))
         # a path without placeholders before one with them
         self.patterns.sort(key=lambda p: p[0])
         for g in goldens:
@@ -83,6 +85,8 @@ class API:
             names = self.members.setdefault(key, set())
             keys(req.get("body"), names)
             keys(req.get("query"), names)
+            if "?" in (req.get("path") or ""):
+                names.update(n.removesuffix("[]") for n in parse_qs(req["path"].split("?", 1)[1], keep_blank_values=True))
             for a in g.get("answers") or []:
                 keys(((a.get("body") or {}).get("json")), names)
 

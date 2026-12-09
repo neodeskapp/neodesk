@@ -2,7 +2,7 @@
  "id": "devices/list-include-deleted",
  "request": {
   "method": "GET",
-  "path": "/api/devices?includeDeleted=true&sortBy=id&sortOrder=asc"
+  "path": "/api/devices?include_deleted=true&sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

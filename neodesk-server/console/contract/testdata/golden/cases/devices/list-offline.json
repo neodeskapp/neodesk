@@ -2,7 +2,7 @@
  "id": "devices/list-offline",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=id&sortOrder=asc&status=offline"
+  "path": "/api/devices?sort_by=id&sort_order=asc&status=offline"
  },
  "recordings": 2,
  "answers": [

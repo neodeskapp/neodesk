@@ -9977,7 +9977,7 @@
       }
      },
      {
-      "name": "hasNotes",
+      "name": "has_notes",
       "in": "query",
       "description": "true for only devices with a note",
       "schema": {
@@ -9988,7 +9988,7 @@
       }
      },
      {
-      "name": "includeDeleted",
+      "name": "include_deleted",
       "in": "query",
       "description": "true to list deleted devices too",
       "schema": {
@@ -9999,7 +9999,7 @@
       }
      },
      {
-      "name": "sortBy",
+      "name": "sort_by",
       "in": "query",
       "description": "Order by this field, compared as text, or by a device field the account sees: field.<key> (numbers and dates as numbers, choices in the order of their list, devices without a value last). A field the account doesn't see is ignored like any other unknown value.",
       "schema": {
@@ -10026,7 +10026,7 @@
       }
      },
      {
-      "name": "sortOrder",
+      "name": "sort_order",
       "in": "query",
       "schema": {
        "type": "string",
@@ -11186,7 +11186,7 @@
        "schema": {
         "type": "object",
         "properties": {
-         "newId": {
+         "new_id": {
           "type": "string",
           "minLength": 6,
           "maxLength": 16,
@@ -11194,7 +11194,7 @@
          }
         },
         "required": [
-         "newId"
+         "new_id"
         ]
        }
       }
@@ -12624,7 +12624,7 @@
        "schema": {
         "type": "object",
         "properties": {
-         "folderId": {
+         "folder_id": {
           "type": [
            "integer",
            "string",
@@ -12782,7 +12782,7 @@
        "schema": {
         "type": "object",
         "properties": {
-         "groupGuids": {
+         "group_guids": {
           "type": "array",
           "items": {
            "type": "string",
@@ -12793,7 +12793,7 @@
          }
         },
         "required": [
-         "groupGuids"
+         "group_guids"
         ]
        }
       }
@@ -12813,7 +12813,7 @@
           "data": {
            "type": "object",
            "properties": {
-            "groupGuids": {
+            "group_guids": {
              "type": "array",
              "items": {
               "type": "string"
@@ -16938,7 +16938,7 @@
        "schema": {
         "type": "object",
         "properties": {
-         "deviceIds": {
+         "device_ids": {
           "type": "array",
           "items": {
            "type": "string"
@@ -16947,7 +16947,7 @@
          }
         },
         "required": [
-         "deviceIds"
+         "device_ids"
         ]
        }
       }
@@ -66750,7 +66750,7 @@
               "banned": {
                "type": "integer"
               },
-              "withNotes": {
+              "with_notes": {
                "type": "integer",
                "description": "Devices with a note"
               }
@@ -66857,7 +66857,7 @@
             "backend": {
              "const": "neodesk"
             },
-            "publicKey": {
+            "public_key": {
              "type": "boolean",
              "description": "true when the server has a public key"
             }

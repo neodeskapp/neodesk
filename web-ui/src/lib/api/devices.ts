@@ -144,10 +144,10 @@ export function getDevicesList(q: ListQuery = {}, signal?: AbortSignal) {
 		query: {
 			search: q.search,
 			status: q.status,
-			hasNotes: q.hasNotes ? 'true' : undefined,
-			includeDeleted: q.includeDeleted ? 'true' : undefined,
-			sortBy: q.sortBy,
-			sortOrder: q.sortOrder
+			has_notes: q.hasNotes ? 'true' : undefined,
+			include_deleted: q.includeDeleted ? 'true' : undefined,
+			sort_by: q.sortBy,
+			sort_order: q.sortOrder
 		}
 	});
 }
@@ -248,7 +248,10 @@ export function bulkDeleteDevices(ids: string[]) {
 }
 
 export function changeDeviceId(id: string, newId: string) {
-	return api(Ok, `/api/devices/${encodeURIComponent(id)}/change-id`, { method: 'POST', body: { newId } });
+	return api(Ok, `/api/devices/${encodeURIComponent(id)}/change-id`, {
+		method: 'POST',
+		body: { new_id: newId }
+	});
 }
 
 /** The computer's new key becomes its key; it rejoins with its invite, its old tokens end */
@@ -340,7 +343,7 @@ export function deleteFolder(id: number) {
 
 /** Move devices into a folder; folderId 0 takes them out of any folder */
 export function moveToFolder(folderId: number, deviceIds: string[]) {
-	return api(Ok, `/api/folders/${folderId}/devices`, { method: 'POST', body: { deviceIds } });
+	return api(Ok, `/api/folders/${folderId}/devices`, { method: 'POST', body: { device_ids: deviceIds } });
 }
 
 /* ── Tags and device groups ── */
@@ -377,7 +380,7 @@ const enc = encodeURIComponent;
 
 /** Put one device in a folder, or take it out of any folder (null) */
 export function setDeviceFolder(id: string, folderId: number | null) {
-	return api(Ok, `/api/devices/${enc(id)}/folder`, { method: 'PATCH', body: { folderId } });
+	return api(Ok, `/api/devices/${enc(id)}/folder`, { method: 'PATCH', body: { folder_id: folderId } });
 }
 
 /** Every group the user can see, and the ones this device is in (tag matches and manual) */
@@ -396,7 +399,7 @@ export function getDeviceMemberships(id: string, signal?: AbortSignal) {
 
 /** Replace the device's manual groups (the server allows at most one) */
 export function setDeviceGroups(id: string, groupGuids: string[]) {
-	return api(Ok, `/api/devices/${enc(id)}/groups`, { method: 'PUT', body: { groupGuids } });
+	return api(Ok, `/api/devices/${enc(id)}/groups`, { method: 'PUT', body: { group_guids: groupGuids } });
 }
 
 /** Soft-delete several devices at once (no revoke, cascade or hard delete) */

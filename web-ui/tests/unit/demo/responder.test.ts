@@ -101,7 +101,7 @@ describe('writes', () => {
 	});
 
 	test('a PATCH on a field of a record merges the field', () => {
-		send('PATCH', '/api/devices/900100002/folder', { folderId: 1 });
+		send('PATCH', '/api/devices/900100002/folder', { folder_id: 1 });
 		expect(devices().devices[1]).toMatchObject({ folder_id: 1 });
 	});
 

@@ -2,9 +2,9 @@
  "id": "HEAD /api/devices (2)",
  "request": {
   "method": "HEAD",
-  "path": "/api/devices?sortBy=id&sortOrder=asc"
+  "path": "/api/devices?sort_by=id&sort_order=asc"
  },
- "recordings": 1,
+ "recordings": 2,
  "answers": [
   {
    "roles": [

@@ -4,7 +4,7 @@
   "method": "PUT",
   "path": "/api/devices/900100018/groups",
   "body": {
-   "groupGuids": [
+   "group_guids": [
     "{group}",
     "{group}",
     "contract-no-such-group",
@@ -109,7 +109,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "groupGuids": []
+      "group_guids": []
      },
      "success": true
     }
@@ -144,7 +144,7 @@
    },
    "volatile": [
     {
-     "path": "data.groupGuids[*]",
+     "path": "data.group_guids[*]",
      "pattern": "^[9aA+/_=-]{36}$"
     }
    ],
@@ -152,7 +152,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "groupGuids": [
+      "group_guids": [
        "<volatile>"
       ]
      },

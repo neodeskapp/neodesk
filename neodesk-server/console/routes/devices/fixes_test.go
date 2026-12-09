@@ -526,13 +526,13 @@ func TestMembershipIsOneWrite(t *testing.T) {
 
 	api.Calls()
 	api.On(write, 200, `{"device_id":"A","guid":"g-b"}`)
-	if got := operator.Do("PUT", "/api/devices/A/groups", `{"groupGuids":["g-b"]}`); got.Status != http.StatusOK {
+	if got := operator.Do("PUT", "/api/devices/A/groups", `{"group_guids":["g-b"]}`); got.Status != http.StatusOK {
 		t.Fatalf("move into g-b: %d %s", got.Status, got.Body)
 	}
 	if got, want := panelCalls(), []string{write + ` {"guid":"g-b","groups":["g-a","g-b"]}`}; strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("calls of the operator, who may not see g-viewer: %q, want %q", got, want)
 	}
-	admin.Do("PUT", "/api/devices/A/groups", `{"groupGuids":[]}`)
+	admin.Do("PUT", "/api/devices/A/groups", `{"group_guids":[]}`)
 	if got, want := panelCalls(), []string{write + ` {"guid":"","groups":["g-a","g-b","g-viewer"]}`}; strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("calls of admin: %q, want %q", got, want)
 	}
@@ -541,7 +541,7 @@ func TestMembershipIsOneWrite(t *testing.T) {
 	}
 
 	api.On(write, 400, `{"error":"invalid JSON"}`)
-	got := admin.Do("PUT", "/api/devices/A/groups", `{"groupGuids":["g-b"]}`)
+	got := admin.Do("PUT", "/api/devices/A/groups", `{"group_guids":["g-b"]}`)
 	if got.Status != http.StatusBadRequest || got.Body != `{"success":false,"error":"Request failed with status code 400"}` {
 		t.Errorf("a refused write: %d %s", got.Status, got.Body)
 	}
@@ -553,7 +553,7 @@ func TestMembershipIsOneWrite(t *testing.T) {
 	}
 
 	api.On(write, 404, `{"error":"not found"}`)
-	if got := admin.Do("PUT", "/api/devices/A/groups", `{"groupGuids":["g-b"]}`); got.Status != http.StatusOK {
+	if got := admin.Do("PUT", "/api/devices/A/groups", `{"group_guids":["g-b"]}`); got.Status != http.StatusOK {
 		t.Errorf("a write the API server does not have: %d %s", got.Status, got.Body)
 	}
 	if got := memberOf(); got != `[{"guid":"g-b"}]` {
@@ -579,7 +579,7 @@ func TestMembershipAuditNamesTheGroup(t *testing.T) {
 	}
 	api.On("PUT /api/panel/devices/A/device-group", 200, `{"device_id":"A","guid":"g-b"}`)
 	admin := w.As("admin")
-	for _, body := range []string{`{"groupGuids":["g-b"]}`, `{"groupGuids":[]}`} {
+	for _, body := range []string{`{"group_guids":["g-b"]}`, `{"group_guids":[]}`} {
 		if got := admin.Do("PUT", "/api/devices/A/groups", body); got.Status != http.StatusOK {
 			t.Fatalf("%s: %d %s", body, got.Status, got.Body)
 		}
@@ -619,7 +619,7 @@ func TestCutsKeepWholeCharacters(t *testing.T) {
 	}
 }
 
-// TestListIgnoresQueryLists: search and sortOrder given as a list or an
+// TestListIgnoresQueryLists: search and sort_order given as a list or an
 // object are ignored like the other parameters, and the list answers
 // (BUGS DE4).
 func TestListIgnoresQueryLists(t *testing.T) {
@@ -629,7 +629,7 @@ func TestListIgnoresQueryLists(t *testing.T) {
 	if want.Status != http.StatusOK || !strings.Contains(want.Body, `"id":"A"`) {
 		t.Fatalf("the list: %d %s", want.Status, want.Body)
 	}
-	for _, query := range []string{"search[]=x", "search[a]=1", "search[]=a&search[]=b", "sortOrder[]=asc", "sortOrder[x]=1", "search[]=x&sortOrder[]=asc"} {
+	for _, query := range []string{"search[]=x", "search[a]=1", "search[]=a&search[]=b", "sort_order[]=asc", "sort_order[x]=1", "search[]=x&sort_order[]=asc"} {
 		if got := admin.Do("GET", "/api/devices?"+query, ""); got.Status != http.StatusOK || got.Body != want.Body {
 			t.Errorf("?%s: %d %s, want the list without it", query, got.Status, got.Body)
 		}
@@ -641,11 +641,11 @@ func TestListIgnoresQueryLists(t *testing.T) {
 func TestChangeIDTakesTextOnly(t *testing.T) {
 	w, api := world(t, storetest.Migrated(t), nil, nil)
 	admin := w.As("admin")
-	refused := admin.Do("POST", "/api/devices/A/change-id", `{"newId":"abc"}`)
+	refused := admin.Do("POST", "/api/devices/A/change-id", `{"new_id":"abc"}`)
 	if refused.Status != http.StatusBadRequest {
 		t.Fatalf("a short id: %d %s", refused.Status, refused.Body)
 	}
-	for _, body := range []string{`{"newId":1234567}`, `{"newId":true}`, `{"newId":{"length":8}}`, `{"newId":["ABCDEFG"]}`, `{"newId":null}`} {
+	for _, body := range []string{`{"new_id":1234567}`, `{"new_id":true}`, `{"new_id":{"length":8}}`, `{"new_id":["ABCDEFG"]}`, `{"new_id":null}`} {
 		api.Calls()
 		if got := admin.Do("POST", "/api/devices/A/change-id", body); got.Status != refused.Status || got.Body != refused.Body {
 			t.Errorf("%s: %d %s, want %d %s", body, got.Status, got.Body, refused.Status, refused.Body)
@@ -656,12 +656,12 @@ func TestChangeIDTakesTextOnly(t *testing.T) {
 			}
 		}
 	}
-	if got := admin.Do("POST", "/api/devices/A/change-id", `{"newId":"NEWID1"}`); got.Status != http.StatusOK {
+	if got := admin.Do("POST", "/api/devices/A/change-id", `{"new_id":"NEWID1"}`); got.Status != http.StatusOK {
 		t.Errorf("a new id as text: %d %s", got.Status, got.Body)
 	}
 }
 
-// TestSetGroupsNeedsAList: groupGuids that is missing or no list is
+// TestSetGroupsNeedsAList: group_guids that is missing or no list is
 // refused and leaves the device in its group; an empty list still takes
 // it out of every manual group (BUGS DE6).
 func TestSetGroupsNeedsAList(t *testing.T) {
@@ -676,11 +676,11 @@ func TestSetGroupsNeedsAList(t *testing.T) {
 			}
 			return n
 		}
-		refused := admin.Do("PUT", "/api/devices/C/groups", `{"groupGuids":["not a guid!"]}`)
+		refused := admin.Do("PUT", "/api/devices/C/groups", `{"group_guids":["not a guid!"]}`)
 		if refused.Status != http.StatusBadRequest {
 			t.Fatalf("an invalid guid: %d %s", refused.Status, refused.Body)
 		}
-		for _, body := range []string{`{}`, `{"groupGuids":null}`, `{"groupGuids":"g-viewer"}`, `{"groupGuids":{"0":"g-viewer"}}`, `{"groupGuids":5}`} {
+		for _, body := range []string{`{}`, `{"group_guids":null}`, `{"group_guids":"g-viewer"}`, `{"group_guids":{"0":"g-viewer"}}`, `{"group_guids":5}`} {
 			api.Calls()
 			if got := admin.Do("PUT", "/api/devices/C/groups", body); got.Status != refused.Status || got.Body != refused.Body {
 				t.Errorf("%s: %d %s, want %d %s", body, got.Status, got.Body, refused.Status, refused.Body)
@@ -689,7 +689,7 @@ func TestSetGroupsNeedsAList(t *testing.T) {
 				t.Fatalf("%s took C out of its group", body)
 			}
 		}
-		if got := admin.Do("PUT", "/api/devices/C/groups", `{"groupGuids":[]}`); got.Status != http.StatusOK || member() != 0 {
+		if got := admin.Do("PUT", "/api/devices/C/groups", `{"group_guids":[]}`); got.Status != http.StatusOK || member() != 0 {
 			t.Errorf("an empty list: %d %s, %d memberships left", got.Status, got.Body, member())
 		}
 	})

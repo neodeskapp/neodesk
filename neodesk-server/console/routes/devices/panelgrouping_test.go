@@ -122,7 +122,7 @@ func TestPanelTrustActsAsTheOperator(t *testing.T) {
 		if _, err := w.DB.Exec(ctx, `UPDATE users SET role = 'viewer' WHERE username = 'e2e_operator'`); err != nil {
 			t.Fatal(err)
 		}
-		operator.Do("PUT", "/api/devices/A/groups", `{"groupGuids":["g-one"]}`)
+		operator.Do("PUT", "/api/devices/A/groups", `{"group_guids":["g-one"]}`)
 		expect(t, a, "members as a viewer in the table", "PUT /api/panel/devices/A/device-group as e2e_operator/viewer")
 
 		// A role the API server does not know: no role, 401
@@ -185,7 +185,7 @@ func TestNodeOwnerKeepsTheWrites(t *testing.T) {
 	if err := json.Unmarshal([]byte(got.Body), &saved); err != nil || got.Status != http.StatusOK || saved.Data.ID == nil || saved.Data.Note != "n" {
 		t.Fatalf("save: %d %s", got.Status, got.Body)
 	}
-	if got := admin.Do("PUT", "/api/devices/A/groups", `{"groupGuids":["`+saved.Data.GUID+`"]}`); got.Status != http.StatusOK {
+	if got := admin.Do("PUT", "/api/devices/A/groups", `{"group_guids":["`+saved.Data.GUID+`"]}`); got.Status != http.StatusOK {
 		t.Errorf("members: %d %s", got.Status, got.Body)
 	}
 	var member string

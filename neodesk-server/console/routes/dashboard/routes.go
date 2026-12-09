@@ -88,7 +88,7 @@ type statsData struct {
 	Hbbs    *goapi.Object `json:"hbbs"`
 	// Backend names the server the console works with: always neodesk.
 	Backend   string `json:"backend"`
-	PublicKey bool   `json:"publicKey"`
+	PublicKey bool   `json:"public_key"`
 }
 
 // stats answers GET /api/stats: the device counts, the server's health,

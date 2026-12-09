@@ -3088,7 +3088,7 @@
      "type": "string",
      "help": "the new ID",
      "required": true,
-     "field": "newId"
+     "field": "new_id"
     }
    ],
    "permission": "device.change_id"
@@ -3317,7 +3317,7 @@
      "type": "list",
      "help": "the device groups",
      "required": true,
-     "field": "groupGuids"
+     "field": "group_guids"
     }
    ],
    "permission": "device.edit"
@@ -3348,7 +3348,7 @@
      "in": "query",
      "type": "string",
      "help": "order by last_online, id, hostname, created_at, os, version, username or note, or by a device field: field.<key>",
-     "field": "sortBy"
+     "field": "sort_by"
     },
     {
      "name": "order",
@@ -3359,14 +3359,14 @@
       "asc",
       "desc"
      ],
-     "field": "sortOrder"
+     "field": "sort_order"
     },
     {
      "name": "include-deleted",
      "in": "query",
      "type": "bool",
      "help": "list deleted devices too",
-     "field": "includeDeleted"
+     "field": "include_deleted"
     },
     {
      "name": "filter",
@@ -4667,7 +4667,7 @@
      "type": "list",
      "help": "the devices",
      "required": true,
-     "field": "deviceIds"
+     "field": "device_ids"
     }
    ],
    "permission": "device.edit"
@@ -4734,7 +4734,7 @@
      "in": "body",
      "type": "int",
      "help": "the folder ID; leave out to take it out of its folder",
-     "field": "folderId"
+     "field": "folder_id"
     }
    ],
    "permission": "device.edit"

@@ -56,7 +56,7 @@ func (b *Backend) IsNeoDesk() bool { return true }
 // GetHealth is Client.GetHealth.
 func (b *Backend) GetHealth(ctx context.Context) *Object { return b.api.GetHealth(ctx) }
 
-// GetStats returns {total, online, offline, banned, withNotes} from
+// GetStats returns {total, online, offline, banned, with_notes} from
 // Client.GetServerStats, or the counts of the console's own tables when
 // that call fails.
 func (b *Backend) GetStats(ctx context.Context) (any, error) {
@@ -69,7 +69,7 @@ func (b *Backend) GetStats(ctx context.Context) (any, error) {
 			"online", online,
 			"offline", jsNumber(total)-jsNumber(online),
 			"banned", firstSet(float64(0), prop(d, "peers_banned"), prop(d, "banned_peers"), prop(d, "banned")),
-			"withNotes", firstSet(float64(0), prop(d, "with_notes")),
+			"with_notes", firstSet(float64(0), prop(d, "with_notes")),
 		), nil
 	}
 	stats, err := b.store.GetStats(ctx)

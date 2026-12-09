@@ -73,7 +73,7 @@ func TestEveryRouteChecksTheScope(t *testing.T) {
 	for _, c := range []struct{ method, path, body string }{
 		{"GET", "/api/devices/C", ""},
 		{"GET", "/api/devices/C/groups", ""},
-		{"PUT", "/api/devices/C/groups", `{"groupGuids":[]}`},
+		{"PUT", "/api/devices/C/groups", `{"group_guids":[]}`},
 		{"GET", "/api/devices/C/availability", ""},
 		{"GET", "/api/devices/C/connection-sessions", ""},
 		{"POST", "/api/devices/C/telemetry/refresh", `{}`},
@@ -84,7 +84,7 @@ func TestEveryRouteChecksTheScope(t *testing.T) {
 		{"POST", "/api/devices/C/connection-mode", `{"mode":"normal","reason":"x"}`},
 		{"POST", "/api/devices/C/ban", `{}`},
 		{"POST", "/api/devices/C/unban", `{}`},
-		{"POST", "/api/devices/C/change-id", `{"newId":"NEWID1"}`},
+		{"POST", "/api/devices/C/change-id", `{"new_id":"NEWID1"}`},
 		{"PUT", "/api/devices/C/tags", `{"tags":["x"]}`},
 		{"POST", "/api/devices/bulk-delete", `{"ids":["A","C"]}`},
 		{"GET", "/api/devices/C/access-policy", ""},
@@ -109,10 +109,10 @@ func TestEveryRouteChecksTheScope(t *testing.T) {
 		t.Errorf("PATCH of a device in scope: %d %s", got.Status, got.Body)
 	}
 	// The list leaves C out, the viewer sees it
-	if got := operator.Do("GET", "/api/devices?sortBy=id&sortOrder=asc", ""); strings.Contains(got.Body, `"id":"C"`) || !strings.Contains(got.Body, `"id":"A"`) {
+	if got := operator.Do("GET", "/api/devices?sort_by=id&sort_order=asc", ""); strings.Contains(got.Body, `"id":"C"`) || !strings.Contains(got.Body, `"id":"A"`) {
 		t.Errorf("operator's list: %s", got.Body)
 	}
-	if got := w.As("viewer").Do("GET", "/api/devices?sortBy=id&sortOrder=asc", ""); !strings.Contains(got.Body, `"id":"C"`) {
+	if got := w.As("viewer").Do("GET", "/api/devices?sort_by=id&sort_order=asc", ""); !strings.Contains(got.Body, `"id":"C"`) {
 		t.Errorf("viewer's list: %s", got.Body)
 	}
 }
@@ -188,7 +188,7 @@ func TestPermissions(t *testing.T) {
 		{"operator", "POST", "/api/devices/bulk-delete", `{"ids":["A"]}`, "device.delete"},
 		{"operator", "POST", "/api/devices/A/ban", "{}", "device.ban"},
 		{"operator", "POST", "/api/devices/A/unban", "{}", "device.ban"},
-		{"operator", "POST", "/api/devices/A/change-id", `{"newId":"NEWID1"}`, "device.change_id"},
+		{"operator", "POST", "/api/devices/A/change-id", `{"new_id":"NEWID1"}`, "device.change_id"},
 		{"operator", "POST", "/api/remote-targets", "{}", "remote_target.edit"},
 		{"operator", "PATCH", "/api/remote-targets/rt_1", "{}", "remote_target.edit"},
 		{"operator", "PUT", "/api/remote-targets/rt_1/credentials", "{}", "remote_target.edit"},
@@ -322,14 +322,14 @@ func TestListSortFields(t *testing.T) {
 		return body[i+6 : i+8]
 	}
 	for _, field := range []string{"id", "hostname", "created_at", "os", "version", "username", "note"} {
-		if got := first("sortBy=" + field + "&sortOrder=asc"); got != "P1" {
-			t.Errorf("sortBy=%s ascending: %s first, want P1", field, got)
+		if got := first("sort_by=" + field + "&sort_order=asc"); got != "P1" {
+			t.Errorf("sort_by=%s ascending: %s first, want P1", field, got)
 		}
-		if got := first("sortBy=" + field + "&sortOrder=DESC"); got != "P2" {
-			t.Errorf("sortBy=%s descending: %s first, want P2", field, got)
+		if got := first("sort_by=" + field + "&sort_order=DESC"); got != "P2" {
+			t.Errorf("sort_by=%s descending: %s first, want P2", field, got)
 		}
 	}
-	if got := first("sortBy=password&sortOrder=asc"); got != "P2" {
+	if got := first("sort_by=password&sort_order=asc"); got != "P2" {
 		t.Errorf("an unknown field orders by last contact: %s first, want P2", got)
 	}
 	if got := first(""); got != "P1" {

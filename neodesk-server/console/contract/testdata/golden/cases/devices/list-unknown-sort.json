@@ -2,7 +2,7 @@
  "id": "devices/list-unknown-sort",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=password&sortOrder=sideways&status=banned"
+  "path": "/api/devices?sort_by=password&sort_order=sideways&status=banned"
  },
  "recordings": 2,
  "answers": [

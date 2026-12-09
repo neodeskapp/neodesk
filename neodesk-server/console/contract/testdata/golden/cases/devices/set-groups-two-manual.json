@@ -4,7 +4,7 @@
   "method": "PUT",
   "path": "/api/devices/900100018/groups",
   "body": {
-   "groupGuids": [
+   "group_guids": [
     "{group}",
     "{restricted}"
    ]
@@ -107,7 +107,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "groupGuids": []
+      "group_guids": []
      },
      "success": true
     }

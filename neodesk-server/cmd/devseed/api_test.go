@@ -240,7 +240,7 @@ func TestSeedViaAPISkipsWhatThereIsAndSendsTheBodies(t *testing.T) {
 	folderOf := map[string]string{"Office": "1", "Warehouse": "2", "Servers": "3", "Lab": "9"}
 	for _, dv := range devices {
 		if dv.Folder != "" && !dv.Deleted {
-			want = append(want, `PATCH /api/devices/`+dv.ID+`/folder {"folderId":`+folderOf[dv.Folder]+`}`)
+			want = append(want, `PATCH /api/devices/`+dv.ID+`/folder {"folder_id":`+folderOf[dv.Folder]+`}`)
 		}
 	}
 	want = append(want,
@@ -248,8 +248,8 @@ func TestSeedViaAPISkipsWhatThereIsAndSendsTheBodies(t *testing.T) {
 		// The manual group has no tag filter: the key is left out
 		`POST /api/device-groups {"name":"Critical servers","source_type":"tag","tag_filter":"critical"}`,
 		`POST /api/device-groups {"name":"Support team devices","source_type":"manual"}`,
-		`PUT /api/devices/900100022/groups {"groupGuids":["g-support"]}`,
-		`PUT /api/devices/900100023/groups {"groupGuids":["g-support"]}`,
+		`PUT /api/devices/900100022/groups {"group_guids":["g-support"]}`,
+		`PUT /api/devices/900100023/groups {"group_guids":["g-support"]}`,
 	)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("requests:\n%s\n\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))

@@ -4,7 +4,7 @@
   "method": "PATCH",
   "path": "/api/devices/900100020/folder",
   "body": {
-   "folderId": "{restricted}"
+   "folder_id": "{restricted}"
   }
  },
  "recordings": 2,

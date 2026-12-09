@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/devices/900100019/change-id",
   "body": {
-   "newId": "12345678901234567"
+   "new_id": "12345678901234567"
   }
  },
  "recordings": 2,

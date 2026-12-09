@@ -2,6 +2,7 @@ package devices
 
 import (
 	"errors"
+	oldnames "github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -460,16 +461,20 @@ type membershipList struct {
 	Memberships []*goapi.Object `json:"memberships"`
 }
 
-// setMemberships answers PUT /api/devices/{id}/groups with {groupGuids}:
+// setMemberships answers PUT /api/devices/{id}/groups with {group_guids}:
 // the device becomes a member of the one manual group of the list the
 // account may see and leaves the other manual groups it may see; an empty
-// list takes it out of all of them. groupGuids that is missing or no list
+// list takes it out of all of them. group_guids that is missing or no list
 // is refused like an invalid guid. A device is in at most one manual
 // group; tag groups and field groups are not touched.
 func (h *handlers) setMemberships(w http.ResponseWriter, r *http.Request) {
+	if refused := oldnames.Refusal(oldnames.Device, kit.Body(r).Has); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	ctx := r.Context()
 	id := r.PathValue("id")
-	list, isList := value(r, "groupGuids").([]any)
+	list, isList := value(r, "group_guids").([]any)
 	if !isList {
 		fail(w, r, http.StatusBadRequest, "devices.group_invalid")
 		return
@@ -580,5 +585,5 @@ func (h *handlers) setMemberships(w http.ResponseWriter, r *http.Request) {
 }
 
 type groupGUIDs struct {
-	GroupGUIDs []string `json:"groupGuids"`
+	GroupGUIDs []string `json:"group_guids"`
 }

@@ -136,7 +136,7 @@ describe('the guided first join', () => {
 		await user.selectOptions(await screen.findByLabelText('onboard.guide.step_folder'), '7');
 		await user.click(screen.getByRole('button', { name: 'onboard.guide.next' }));
 		await waitFor(() =>
-			expect(calls.find((c) => c.path === '/api/devices/523456789/folder')?.body).toEqual({ folderId: 7 })
+			expect(calls.find((c) => c.path === '/api/devices/523456789/folder')?.body).toEqual({ folder_id: 7 })
 		);
 
 		// How you reach it: what exists today, no buttons

@@ -62,19 +62,19 @@ func TestStats(t *testing.T) {
 	w.api.set("/api/health", health)
 	w.api.set("/api/server/stats", `{"peers_total":30,"peers_online":14,"peers_banned":2,"relay_active_sessions":1}`)
 	want(t, "stats", w.get("viewer", "/api/stats"), 200,
-		`{"success":true,"data":{"devices":{"total":30,"online":14,"offline":16,"banned":2,"withNotes":0},`+
+		`{"success":true,"data":{"devices":{"total":30,"online":14,"offline":16,"banned":2,"with_notes":0},`+
 			`"hbbs":{"status":"running","version":"3.5.224","uptime":"1h2m3s","peers_online":14,"backend":"neodesk"},`+
-			`"backend":"neodesk","publicKey":true}}`)
+			`"backend":"neodesk","public_key":true}}`)
 
-	// No key in the file and none from the server: publicKey is false.
+	// No key in the file and none from the server: public_key is false.
 	// A server that does not answer its health check is "unreachable".
 	w = newWorld(t, nil, nil)
 	w.api.set("/api/server/stats", `{"total":3,"online":"1","with_notes":2}`)
 	w.api.setStatus("/api/health", 503, `{"error":"down"}`)
 	want(t, "no key, no health", w.get("viewer", "/api/stats"), 200,
-		`{"success":true,"data":{"devices":{"total":3,"online":"1","offline":2,"banned":0,"withNotes":2},`+
+		`{"success":true,"data":{"devices":{"total":3,"online":"1","offline":2,"banned":0,"with_notes":2},`+
 			`"hbbs":{"status":"unreachable","backend":"neodesk","error":"Request failed with status code 503"},`+
-			`"backend":"neodesk","publicKey":false}}`)
+			`"backend":"neodesk","public_key":false}}`)
 }
 
 func TestStatsFromTheConsoleTablesWhenTheServerGivesNone(t *testing.T) {

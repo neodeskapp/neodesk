@@ -2,7 +2,7 @@
  "id": "devices/list-search-note",
  "request": {
   "method": "GET",
-  "path": "/api/devices?search=fan+is&sortBy=id&sortOrder=asc"
+  "path": "/api/devices?search=fan+is&sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

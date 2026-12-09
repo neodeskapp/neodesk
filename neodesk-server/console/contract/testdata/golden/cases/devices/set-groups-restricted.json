@@ -4,7 +4,7 @@
   "method": "PUT",
   "path": "/api/devices/900100019/groups",
   "body": {
-   "groupGuids": []
+   "group_guids": []
   }
  },
  "recordings": 2,

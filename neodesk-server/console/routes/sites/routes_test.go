@@ -503,7 +503,7 @@ func TestPins(t *testing.T) {
 		t.Errorf("folder list: %s", body)
 	}
 	// A device in the folder is at the folder's site
-	if got := admin.Do("PATCH", "/api/devices/B/folder", `{"folderId":1}`); got.Status != 200 {
+	if got := admin.Do("PATCH", "/api/devices/B/folder", `{"folder_id":1}`); got.Status != 200 {
 		t.Fatalf("move: %d %s", got.Status, got.Body)
 	}
 	want(t, "pin no folder", admin.Do("PATCH", "/api/folders/9/site", `{"site_id":"`+office.ID+`"}`), 404, `{"success":false,"error":"Folder not found"}`)

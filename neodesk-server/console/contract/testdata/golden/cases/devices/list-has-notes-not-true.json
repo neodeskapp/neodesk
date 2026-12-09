@@ -2,7 +2,7 @@
  "id": "devices/list-has-notes-not-true",
  "request": {
   "method": "GET",
-  "path": "/api/devices?hasNotes=TRUE&status=banned"
+  "path": "/api/devices?has_notes=TRUE&status=banned"
  },
  "recordings": 2,
  "answers": [

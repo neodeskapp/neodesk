@@ -212,14 +212,14 @@ func TestListFiltersByFields(t *testing.T) {
 		{[]string{"region:eq:nordwest"}, []string{"PC2", "PC3", "PC4"}},
 		{[]string{"acme_site:empty"}, []string{"PC4"}},
 	} {
-		pairs := []string{"sortBy", "id", "sortOrder", "asc"}
+		pairs := []string{"sort_by", "id", "sort_order", "asc"}
 		for _, f := range c.filters {
 			pairs = append(pairs, "f", f)
 		}
 		wantIDs(t, strings.Join(c.filters, " "), mustList(t, admin, q(pairs...)).IDs, c.want...)
 	}
 	// Combined with the search and the status
-	wantIDs(t, "search and filter", mustList(t, admin, q("search", "pc-t", "f", "seats:max:10", "sortBy", "id", "sortOrder", "asc")).IDs, "PC2", "PC3")
+	wantIDs(t, "search and filter", mustList(t, admin, q("search", "pc-t", "f", "seats:max:10", "sort_by", "id", "sort_order", "asc")).IDs, "PC2", "PC3")
 
 	for _, f := range []string{"nosuch:eq:x", "seats:contains:1", "seats:min:many", "tier:eq:Platinum", "broken"} {
 		got := list(t, admin, q("f", f))
@@ -229,7 +229,7 @@ func TestListFiltersByFields(t *testing.T) {
 	}
 }
 
-// sortBy=field.<key> orders by the typed value, devices without one last
+// sort_by=field.<key> orders by the typed value, devices without one last
 // in both directions.
 func TestListSortsByField(t *testing.T) {
 	w := fieldWorld(t, nil)
@@ -238,13 +238,13 @@ func TestListSortsByField(t *testing.T) {
 		query string
 		want  []string
 	}{
-		{"sortBy=field.seats&sortOrder=asc", []string{"PC2", "PC3", "PC1", "PC4", "rt_1"}},
-		{"sortBy=field.seats&sortOrder=desc", []string{"PC1", "PC3", "PC2", "PC4", "rt_1"}},
-		{"sortBy=field.until&sortOrder=asc", []string{"PC3", "PC2", "PC1", "PC4", "rt_1"}},
-		{"sortBy=field.customer&sortOrder=asc", []string{"PC1", "PC3", "PC2", "PC4", "rt_1"}},
+		{"sort_by=field.seats&sort_order=asc", []string{"PC2", "PC3", "PC1", "PC4", "rt_1"}},
+		{"sort_by=field.seats&sort_order=desc", []string{"PC1", "PC3", "PC2", "PC4", "rt_1"}},
+		{"sort_by=field.until&sort_order=asc", []string{"PC3", "PC2", "PC1", "PC4", "rt_1"}},
+		{"sort_by=field.customer&sort_order=asc", []string{"PC1", "PC3", "PC2", "PC4", "rt_1"}},
 		// Choices in the order of the list: Gold, Silver, Bronze
-		{"sortBy=field.tier&sortOrder=asc", []string{"PC2", "PC1", "PC3", "PC4", "rt_1"}},
-		{"sortBy=field.managed&sortOrder=desc", []string{"PC1", "PC2", "PC3", "PC4", "rt_1"}},
+		{"sort_by=field.tier&sort_order=asc", []string{"PC2", "PC1", "PC3", "PC4", "rt_1"}},
+		{"sort_by=field.managed&sort_order=desc", []string{"PC1", "PC2", "PC3", "PC4", "rt_1"}},
 	} {
 		wantIDs(t, c.query, mustList(t, admin, c.query).IDs, c.want...)
 	}
@@ -257,7 +257,7 @@ func TestListSearchFindsFieldValues(t *testing.T) {
 	admin := w.As("super_admin")
 	wantIDs(t, "search initech", mustList(t, admin, "search=INITECH").IDs, "PC2")
 	wantIDs(t, "search kreuz", mustList(t, admin, "search=kreuz").IDs, "PC1")
-	wantIDs(t, "search default", mustList(t, admin, "search=nordwest&sortBy=id&sortOrder=asc").IDs, "PC2", "PC3", "PC4")
+	wantIDs(t, "search default", mustList(t, admin, "search=nordwest&sort_by=id&sort_order=asc").IDs, "PC2", "PC3", "PC4")
 	wantIDs(t, "search hostname still", mustList(t, admin, "search=pc-four").IDs, "PC4")
 	// Numbers are not text
 	wantIDs(t, "search number", mustList(t, admin, "search=120").IDs)
@@ -292,13 +292,13 @@ func TestListRestrictedFieldsNeverLeave(t *testing.T) {
 			t.Errorf("secret:%s is refused unlike a key that doesn't exist:\n%s\n%s", op, restricted.Body, unknown.Body)
 		}
 	}
-	wantIDs(t, "admin filters by secret", mustList(t, admin, q("f", "secret:notempty", "sortBy", "id", "sortOrder", "asc")).IDs, "PC1", "PC2")
+	wantIDs(t, "admin filters by secret", mustList(t, admin, q("f", "secret:notempty", "sort_by", "id", "sort_order", "asc")).IDs, "PC1", "PC2")
 
 	// A sort by it is ignored like one by a key that doesn't exist
-	adminOrder := mustList(t, admin, "sortBy=field.secret&sortOrder=asc").IDs
+	adminOrder := mustList(t, admin, "sort_by=field.secret&sort_order=asc").IDs
 	wantIDs(t, "admin sorts by secret", adminOrder, "PC2", "PC1", "PC3", "PC4", "rt_1")
-	unknownOrder := mustList(t, viewer, "sortBy=field.nosuch&sortOrder=asc").IDs
-	wantIDs(t, "viewer sorts by secret", mustList(t, viewer, "sortBy=field.secret&sortOrder=asc").IDs, unknownOrder...)
+	unknownOrder := mustList(t, viewer, "sort_by=field.nosuch&sort_order=asc").IDs
+	wantIDs(t, "viewer sorts by secret", mustList(t, viewer, "sort_by=field.secret&sort_order=asc").IDs, unknownOrder...)
 }
 
 // An organization's field is invisible outside the organization: not in

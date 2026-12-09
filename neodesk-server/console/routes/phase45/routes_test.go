@@ -109,7 +109,7 @@ func TestActivateKeepsToTheDeviceScope(t *testing.T) {
 				t.Fatalf("folder %s: %d %s", folder, res.Status, res.Body)
 			}
 		}
-		if res := admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":["agent-closed"]}`); res.Status != http.StatusOK {
+		if res := admin.Do("POST", "/api/folders/1/devices", `{"device_ids":["agent-closed"]}`); res.Status != http.StatusOK {
 			t.Fatalf("assign: %d %s", res.Status, res.Body)
 		}
 		api.Calls()

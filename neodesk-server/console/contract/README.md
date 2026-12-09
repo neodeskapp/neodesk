@@ -273,7 +273,7 @@ suite's side. The sockets of a turn are closed when the turn ends.
 ```go
 contract.Case{Name: "open", Path: "/ws/device-status", Socket: &contract.Socket{Name: "status"}},
 contract.Case{Name: "change-id", Method: "POST", Path: "/api/devices/900100018/change-id", As: "admin",
-	Body: map[string]any{"newId": "900100098"}},
+	Body: map[string]any{"new_id": "900100098"}},
 contract.Case{Name: "id-changed", Path: "/ws/device-status",
 	Socket: &contract.Socket{Name: "status", Expect: 1, Filter: map[string]string{"type": "device_id_changed"}}},
 ```
@@ -622,7 +622,7 @@ something that exists (`matrixRouteParams`, seeded devices are `900100001`
 to `900100020`). Writes always get IDs that do not exist. `matrixQueries`
 gives a GET route a query where its default order changes by the minute
 (`GET /api/devices` is sorted by last contact; the matrix asks for
-`sortBy=id`). `matrixHeaders` gives a request headers of its own where
+`sort_by=id`). `matrixHeaders` gives a request headers of its own where
 the answer would otherwise depend on the machine (`GET
 /api/server-management/resources` is asked for uncompressed: its size, and
 so whether the console compresses it, follows the machine's disks and

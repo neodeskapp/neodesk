@@ -4,7 +4,7 @@
   "method": "PATCH",
   "path": "/api/devices/900100021/folder",
   "body": {
-   "folderId": null
+   "folder_id": null
   },
   "notes": [
    "sent as admin in every role's turn"

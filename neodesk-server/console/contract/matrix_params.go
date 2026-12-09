@@ -27,7 +27,7 @@ var matrixPaths = map[string]string{}
 var matrixQueries = map[string]string{
 	// The default order is by last contact, newest first, and the seeded
 	// devices report in every few seconds.
-	"GET /api/devices (2)": "sortBy=id&sortOrder=asc",
+	"GET /api/devices (2)": "sort_by=id&sort_order=asc",
 }
 
 // matrixHeaders holds request headers for single matrix requests, by
