@@ -78,7 +78,8 @@
 #
 # A failed step doesn't stop the others; the script exits 1 at the end
 # and lists what failed. WAZUH_VERSIONS="4.14.11" runs only the versions
-# named.
+# named; WAZUH_AGENT_REQUIRED=no lets a run whose versions have no agent
+# image pass without the real agent check.
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
@@ -682,7 +683,11 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     echo "  Wazuh $v took $((SECONDS - started))s"
 done
 
-[ "${#agent_checked[@]}" -gt 0 ] || fail "no version had a Wazuh agent image: the device audit file never went through a real agent"
+# WAZUH_AGENT_REQUIRED=no: a run of versions without agent images (CI runs
+# each version on its own runner; the one with an image requires it)
+if [ "${WAZUH_AGENT_REQUIRED:-yes}" != no ]; then
+    [ "${#agent_checked[@]}" -gt 0 ] || fail "no version had a Wazuh agent image: the device audit file never went through a real agent"
+fi
 
 echo "The folder for github.com/wazuh/integrations, installed as its README says"
 bash "$here/integrations/check.sh" "${versions[@]}" || fail "the folder for wazuh/integrations (integrations/check.sh)"
