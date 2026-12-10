@@ -7384,7 +7384,7 @@
     "proxy_timeout_recovering": "Gateway-/Proxy-Timeout — prüfe, ob das Update auf dem Server noch läuft…",
     "install_still_running": "Update läuft auf dem Server noch…",
     "install_recovered": "Update auf dem Server nach Verbindungsabbruch abgeschlossen",
-    "install_recovery_timeout": "Zeitüberschreitung beim Warten auf das Update nach Gateway-Trennung. Lade diese Seite neu: Sie zeigt die laufende Version und Fehler des letzten Updates. Um zur Version davor zurückzukehren, führe auf dem Server neodesk-server rollback aus und starte den Dienst neu.",
+    "install_recovery_timeout": "Zeitüberschreitung beim Warten auf das Update nach Gateway-Trennung. Lade diese Seite neu, dann zeigt sie die laufende Version und Fehler des letzten Updates. Um zur Version davor zurückzukehren, führe auf dem Server neodesk-server rollback aus und starte den Dienst neu.",
     "check_failed": "Updates konnten nicht geprüft werden",
     "restart_timeout": "Die Konsole ist nicht rechtzeitig wieder erreichbar. Lade die Seite in einer Minute neu, oder prüfe die Dienstprotokolle.",
     "step_waiting": "Wartet",
