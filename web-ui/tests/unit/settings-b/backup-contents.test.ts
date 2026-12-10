@@ -22,8 +22,8 @@ const docker = v.parse(BackupStats, {
 	users: 1,
 	settings: 3,
 	backend: 'neodesk',
-	dbType: 'sqlite',
-	components: { env: false, goPrivKey: true, goApiKey: true, uploads: 2 },
+	db_type: 'sqlite',
+	components: { env: false, go_priv_key: true, go_api_key: true, uploads: 2 },
 	parts: [
 		{ id: 'database', included: true, files: 1, secret: true },
 		{ id: 'server_data', included: true, files: 1, secret: false },

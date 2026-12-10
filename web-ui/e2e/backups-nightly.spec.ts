@@ -13,8 +13,8 @@ import { UI } from './roles.ts';
 const START = { timeout: 20000 };
 
 interface ScheduleAnswer {
-	schedule: Record<string, unknown> & { timeOfDay?: string; retentionCount?: number; enabled?: boolean };
-	next: { at: string | null; timeZone: string };
+	schedule: Record<string, unknown> & { time_of_day?: string; retention_count?: number; enabled?: boolean };
+	next: { at: string | null; time_zone: string };
 }
 
 async function schedule(page: Page): Promise<ScheduleAnswer> {
@@ -63,16 +63,16 @@ async function expectNightly(page: Page): Promise<void> {
 	const saved = await schedule(page);
 	expect(saved.schedule).toMatchObject({
 		enabled: true,
-		intervalHours: 24,
-		timeOfDay: '02:00',
-		retentionCount: 14
+		interval_hours: 24,
+		time_of_day: '02:00',
+		retention_count: 14
 	});
 	expect(saved.next.at).not.toBeNull();
 	const at = new Date(saved.next.at as string);
 	const now = Date.now();
 	expect(at.getTime()).toBeGreaterThan(now);
 	expect(at.getTime() - now).toBeLessThanOrEqual(24 * 3600 * 1000 + 60 * 1000);
-	if (saved.next.timeZone === 'UTC') expect([at.getUTCHours(), at.getUTCMinutes()]).toEqual([2, 0]);
+	if (saved.next.time_zone === 'UTC') expect([at.getUTCHours(), at.getUTCMinutes()]).toEqual([2, 0]);
 	// The page says when, once, and not "within a minute", unless the run
 	// is that close (a test that runs just before 02:00 UTC)
 	await expect(page.getByText(/^The next backup runs on this schedule: /)).toBeVisible();
@@ -94,7 +94,7 @@ test.describe('back up the server every night and keep 14 copies', () => {
 		await expectPlace(page, 'Backup and updates', 'Backups');
 		before = (await schedule(page)).schedule;
 		// Start from a schedule that is off, as on a new server
-		expect(await putSchedule(page, { ...before, enabled: false, timeOfDay: '' })).toBe(200);
+		expect(await putSchedule(page, { ...before, enabled: false, time_of_day: '' })).toBe(200);
 		await page.reload();
 	});
 

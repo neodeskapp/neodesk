@@ -72,7 +72,7 @@ func TestDailyAtATimeOfDay(t *testing.T) {
 	loc := time.UTC
 	s, fb, clk := newClockedService(t, loc)
 	setClock(clk, at(t, loc, "2026-11-10 10:00"))
-	c := mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"02:00","retentionCount":14}`)
+	c := mustSave(t, s, `{"enabled":true,"interval_hours":24,"time_of_day":"02:00","retention_count":14}`)
 	if c.TimeOfDay != "02:00" || c.RetentionCount != 14 {
 		t.Fatalf("saved %+v", c)
 	}
@@ -103,7 +103,7 @@ func TestTimeOfDayIsTheServersZone(t *testing.T) {
 	}
 	s, _, clk := newClockedService(t, berlin)
 	setClock(clk, at(t, time.UTC, "2026-11-10 10:00"))
-	mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"02:00"}`)
+	mustSave(t, s, `{"enabled":true,"interval_hours":24,"time_of_day":"02:00"}`)
 	wantNext(t, s, at(t, time.UTC, "2026-11-11 01:00"))
 	if got := s.TimeZone(); got != "Europe/Berlin" {
 		t.Errorf("time zone %q, want Europe/Berlin", got)
@@ -114,7 +114,7 @@ func TestWeeklyAtATimeOfDay(t *testing.T) {
 	loc := time.UTC
 	s, _, clk := newClockedService(t, loc)
 	setClock(clk, at(t, loc, "2026-11-10 10:00"))
-	mustSave(t, s, `{"enabled":true,"intervalHours":168,"timeOfDay":"03:30"}`)
+	mustSave(t, s, `{"enabled":true,"interval_hours":168,"time_of_day":"03:30"}`)
 	wantNext(t, s, at(t, loc, "2026-11-11 03:30"))
 	setClock(clk, at(t, loc, "2026-11-11 03:30"))
 	wantRun(t, s)
@@ -127,15 +127,15 @@ func TestSavingOtherSettingsKeepsTheTime(t *testing.T) {
 	loc := time.UTC
 	s, _, clk := newClockedService(t, loc)
 	setClock(clk, at(t, loc, "2026-11-10 10:00"))
-	mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"02:00"}`)
+	mustSave(t, s, `{"enabled":true,"interval_hours":24,"time_of_day":"02:00"}`)
 	// A new number to keep at 01:00 does not move tonight's backup
 	setClock(clk, at(t, loc, "2026-11-11 01:00"))
-	mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"02:00","retentionCount":14}`)
+	mustSave(t, s, `{"enabled":true,"interval_hours":24,"time_of_day":"02:00","retention_count":14}`)
 	wantNext(t, s, at(t, loc, "2026-11-11 02:00"))
 	// A new time counts from the save
-	mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"01:30"}`)
+	mustSave(t, s, `{"enabled":true,"interval_hours":24,"time_of_day":"01:30"}`)
 	wantNext(t, s, at(t, loc, "2026-11-11 01:30"))
-	mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"00:30"}`)
+	mustSave(t, s, `{"enabled":true,"interval_hours":24,"time_of_day":"00:30"}`)
 	wantNext(t, s, at(t, loc, "2026-11-12 00:30"))
 }
 
@@ -143,7 +143,7 @@ func TestIntervalWithoutATimeCountsFromTheLastBackup(t *testing.T) {
 	loc := time.UTC
 	s, _, clk := newClockedService(t, loc)
 	setClock(clk, at(t, loc, "2026-11-10 10:00"))
-	mustSave(t, s, `{"enabled":true,"intervalHours":24}`)
+	mustSave(t, s, `{"enabled":true,"interval_hours":24}`)
 	// As before: the first backup within a minute, then 24 hours after it
 	wantNext(t, s, at(t, loc, "2026-11-10 10:00"))
 	wantRun(t, s)
@@ -156,17 +156,17 @@ func TestIntervalWithoutATimeCountsFromTheLastBackup(t *testing.T) {
 
 func TestTimeOfDayValues(t *testing.T) {
 	for _, c := range []struct{ body, want string }{
-		{`{"intervalHours":24,"timeOfDay":"02:00"}`, "02:00"},
-		{`{"intervalHours":168,"timeOfDay":"23:59"}`, "23:59"},
-		{`{"intervalHours":48,"timeOfDay":"00:00"}`, "00:00"},
+		{`{"interval_hours":24,"time_of_day":"02:00"}`, "02:00"},
+		{`{"interval_hours":168,"time_of_day":"23:59"}`, "23:59"},
+		{`{"interval_hours":48,"time_of_day":"00:00"}`, "00:00"},
 		// only a whole number of days has a time of day
-		{`{"intervalHours":6,"timeOfDay":"02:00"}`, ""},
-		{`{"intervalHours":24,"timeOfDay":"2:00"}`, ""},
-		{`{"intervalHours":24,"timeOfDay":"24:00"}`, ""},
-		{`{"intervalHours":24,"timeOfDay":"02:60"}`, ""},
-		{`{"intervalHours":24,"timeOfDay":2}`, ""},
-		{`{"intervalHours":24,"timeOfDay":""}`, ""},
-		{`{"intervalHours":24}`, ""},
+		{`{"interval_hours":6,"time_of_day":"02:00"}`, ""},
+		{`{"interval_hours":24,"time_of_day":"2:00"}`, ""},
+		{`{"interval_hours":24,"time_of_day":"24:00"}`, ""},
+		{`{"interval_hours":24,"time_of_day":"02:60"}`, ""},
+		{`{"interval_hours":24,"time_of_day":2}`, ""},
+		{`{"interval_hours":24,"time_of_day":""}`, ""},
+		{`{"interval_hours":24}`, ""},
 	} {
 		got, err := Normalize(mustParse(t, c.body))
 		if err != nil || got.TimeOfDay != c.want {
@@ -174,10 +174,10 @@ func TestTimeOfDayValues(t *testing.T) {
 		}
 	}
 	// A schedule without a time of day is stored and answered as before
-	if got := ConfigJSON(Config{IntervalHours: 24, RetentionCount: 7, DestinationType: "local"}); strings.Contains(got, "timeOfDay") || strings.Contains(got, "changedAt") {
+	if got := ConfigJSON(Config{IntervalHours: 24, RetentionCount: 7, DestinationType: "local"}); strings.Contains(got, "time_of_day") || strings.Contains(got, "changed_at") {
 		t.Errorf("no time of day, but %s", got)
 	}
-	if got := ConfigJSON(Config{IntervalHours: 24, RetentionCount: 7, DestinationType: "local", TimeOfDay: "02:00"}); !strings.Contains(got, `"timeOfDay":"02:00"`) {
+	if got := ConfigJSON(Config{IntervalHours: 24, RetentionCount: 7, DestinationType: "local", TimeOfDay: "02:00"}); !strings.Contains(got, `"time_of_day":"02:00"`) {
 		t.Errorf("time of day missing: %s", got)
 	}
 }
@@ -194,7 +194,7 @@ func TestTimeOfDayFollowsTheServerZone(t *testing.T) {
 	// The service as the console makes it, with no zone of its own
 	s, _, clk, _ := newTestService(t)
 	setClock(clk, at(t, time.UTC, "2026-03-14 10:00"))
-	mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"00:30"}`)
+	mustSave(t, s, `{"enabled":true,"interval_hours":24,"time_of_day":"00:30"}`)
 	wantNext(t, s, at(t, time.UTC, "2026-03-14 11:30"))
 	if got := s.TimeZone(); got != "Pacific/Auckland" {
 		t.Errorf("time zone %q, want Pacific/Auckland", got)

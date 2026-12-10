@@ -55864,14 +55864,14 @@
        "schema": {
         "type": "object",
         "properties": {
-         "destinationType": {
+         "destination_type": {
           "type": "string",
           "enum": [
            "local",
            "path"
           ]
          },
-         "destinationPath": {
+         "destination_path": {
           "type": "string",
           "description": "An absolute folder, for the path type"
          }
@@ -56138,14 +56138,14 @@
                ],
                "format": "date-time"
               },
-              "timeZone": {
+              "time_zone": {
                "type": "string",
                "description": "The server's time zone, like Europe/Berlin"
               }
              },
              "required": [
               "at",
-              "timeZone"
+              "time_zone"
              ]
             }
            },
@@ -56192,21 +56192,21 @@
           "type": "boolean",
           "description": "Turn scheduled backups on or off"
          },
-         "intervalHours": {
+         "interval_hours": {
           "type": "integer",
           "description": "Hours between backups, rounded and held between 1 and 720",
           "default": 24,
           "minimum": 1,
           "maximum": 720
          },
-         "retentionCount": {
+         "retention_count": {
           "type": "integer",
           "description": "How many backups to keep: a whole number from 1 to 365",
           "default": 7,
           "minimum": 1,
           "maximum": 365
          },
-         "destinationType": {
+         "destination_type": {
           "type": "string",
           "enum": [
            "local",
@@ -56215,13 +56215,13 @@
           "default": "local",
           "description": "Anything but path is local"
          },
-         "destinationPath": {
+         "destination_path": {
           "type": "string",
           "description": "An absolute folder, not the file system root, for the path type"
          },
-         "timeOfDay": {
+         "time_of_day": {
           "type": "string",
-          "description": "HH:MM, kept only when intervalHours is a whole number of days"
+          "description": "HH:MM, kept only when interval_hours is a whole number of days"
          }
         }
        }
@@ -56252,7 +56252,7 @@
       }
      },
      "400": {
-      "description": "retentionCount is not a whole number from 1 to 365, or the path is not usable",
+      "description": "retention_count is not a whole number from 1 to 365, or the path is not usable",
       "content": {
        "application/json": {
         "schema": {
@@ -56323,7 +56323,7 @@
               "valid": {
                "type": "boolean"
               },
-              "sizeBytes": {
+              "size_bytes": {
                "type": "integer"
               },
               "components": {
@@ -56467,22 +56467,22 @@
             "folders": {
              "type": "integer"
             },
-            "userGroups": {
+            "user_groups": {
              "type": "integer"
             },
-            "deviceGroups": {
+            "device_groups": {
              "type": "integer"
             },
             "strategies": {
              "type": "integer"
             },
-            "addressBooks": {
+            "address_books": {
              "type": "integer"
             },
             "backend": {
              "const": "neodesk"
             },
-            "dbType": {
+            "db_type": {
              "type": "string"
             },
             "components": {
@@ -56492,29 +56492,29 @@
               "env": {
                "type": "boolean"
               },
-              "sessionSecret": {
+              "session_secret": {
                "type": "boolean"
               },
-              "consoleDb": {
+              "console_db": {
                "type": "boolean"
               },
               "uploads": {
                "type": "integer",
                "description": "Uploaded files"
               },
-              "goPrivKey": {
+              "go_priv_key": {
                "type": "boolean"
               },
-              "goPubKey": {
+              "go_pub_key": {
                "type": "boolean"
               },
-              "goApiKey": {
+              "go_api_key": {
                "type": "boolean"
               },
-              "goDb": {
+              "go_db": {
                "type": "boolean"
               },
-              "meshAgentCert": {
+              "mesh_agent_cert": {
                "type": "boolean"
               }
              }
@@ -56579,7 +56579,7 @@
            },
            "required": [
             "backend",
-            "dbType",
+            "db_type",
             "components",
             "parts"
            ]
@@ -63005,7 +63005,7 @@
    "post": {
     "operationId": "backupsRestore",
     "summary": "Restore a backup file. Replaces the current data",
-    "description": "Only a super admin may restore. Takes a multipart form with the file in the field backup, at most 200 MB, and the parts to restore as text fields \"true\" or \"false\". A gzip file is a full backup: restoreDatabase and restoreUploads are on unless \"false\", restoreSecrets, restoreEnv and restoreGoDb off unless \"true\". Anything else is read as a settings snapshot: restoreUsers is off unless \"true\", the other parts on unless \"false\". The restore runs to its end even when the caller goes away, for at most 30 minutes, and goes into the audit log.",
+    "description": "Only a super admin may restore. Takes a multipart form with the file in the field backup, at most 200 MB, and the parts to restore as text fields \"true\" or \"false\". A gzip file is a full backup: restore_database and restore_uploads are on unless \"false\", restore_secrets, restore_env and restore_go_db off unless \"true\". Anything else is read as a settings snapshot: restore_users is off unless \"true\", the other parts on unless \"false\". The restore runs to its end even when the caller goes away, for at most 30 minutes, and goes into the audit log.",
     "tags": [
      "backups"
     ],
@@ -63021,77 +63021,77 @@
           "format": "binary",
           "description": "The backup file: a .tar.gz full backup or a JSON settings snapshot"
          },
-         "restoreDatabase": {
+         "restore_database": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreUploads": {
+         "restore_uploads": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreSecrets": {
+         "restore_secrets": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreEnv": {
+         "restore_env": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreGoDb": {
+         "restore_go_db": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreSettings": {
+         "restore_settings": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreBranding": {
+         "restore_branding": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreUsers": {
+         "restore_users": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreFolders": {
+         "restore_folders": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreGroups": {
+         "restore_groups": {
           "type": "string",
           "enum": [
            "true",
            "false"
           ]
          },
-         "restoreAddressBooks": {
+         "restore_address_books": {
           "type": "string",
           "enum": [
            "true",
@@ -63145,11 +63145,11 @@
               "type": "string"
              }
             },
-            "requiresRestart": {
+            "requires_restart": {
              "type": "boolean",
              "description": "Full backups only: restart the server to finish"
             },
-            "backupDate": {
+            "backed_up_at": {
              "type": [
               "string",
               "null"
@@ -63157,7 +63157,7 @@
              "description": "Settings snapshots only: when the snapshot was made",
              "format": "date-time"
             },
-            "backupVersion": {
+            "backup_version": {
              "type": "string",
              "description": "Settings snapshots only: the console version that made it"
             }
@@ -118437,31 +118437,31 @@
      "enabled": {
       "type": "boolean"
      },
-     "intervalHours": {
+     "interval_hours": {
       "type": "integer",
       "description": "Hours between backups, 1 to 720"
      },
-     "retentionCount": {
+     "retention_count": {
       "type": "integer",
       "description": "How many scheduled backups to keep, 1 to 365"
      },
-     "destinationType": {
+     "destination_type": {
       "type": "string",
       "enum": [
        "local",
        "path"
       ],
-      "description": "local writes to the console's backup folder, path to destinationPath"
+      "description": "local writes to the console's backup folder, path to destination_path"
      },
-     "destinationPath": {
+     "destination_path": {
       "type": "string",
       "description": "The absolute folder for the path type; empty for local, except in the answer to a save, which names the local folder"
      },
-     "timeOfDay": {
+     "time_of_day": {
       "type": "string",
       "description": "The time of day as HH:MM, on intervals of whole days only"
      },
-     "changedAt": {
+     "changed_at": {
       "type": "string",
       "format": "date-time",
       "description": "When the timing was last changed; a time of day counts from then"
@@ -118469,44 +118469,44 @@
     },
     "required": [
      "enabled",
-     "intervalHours",
-     "retentionCount",
-     "destinationType",
-     "destinationPath"
+     "interval_hours",
+     "retention_count",
+     "destination_type",
+     "destination_path"
     ]
    },
    "BackupScheduleStatus": {
     "type": "object",
     "description": "The state of the last scheduled runs",
     "properties": {
-     "lastAttemptAt": {
+     "last_attempt_at": {
       "type": [
        "string",
        "null"
       ],
       "format": "date-time"
      },
-     "lastSuccessAt": {
+     "last_success_at": {
       "type": [
        "string",
        "null"
       ],
       "format": "date-time"
      },
-     "lastFile": {
+     "last_file": {
       "type": [
        "string",
        "null"
       ],
       "description": "The file name of the last backup"
      },
-     "lastSha256": {
+     "last_sha256": {
       "type": [
        "string",
        "null"
       ]
      },
-     "lastValidation": {
+     "last_validation": {
       "oneOf": [
        {
         "type": "object",
@@ -118515,7 +118515,7 @@
          "valid": {
           "type": "boolean"
          },
-         "sizeBytes": {
+         "size_bytes": {
           "type": "integer"
          },
          "components": {
@@ -118532,13 +118532,13 @@
        }
       ]
      },
-     "lastError": {
+     "last_error": {
       "type": [
        "string",
        "null"
       ]
      },
-     "lastPruned": {
+     "last_pruned": {
       "type": "integer",
       "description": "Old backups deleted after the last run"
      }

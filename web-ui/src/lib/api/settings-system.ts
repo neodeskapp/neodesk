@@ -38,16 +38,16 @@ export const BackupStats = v.looseObject({
 	users: Num,
 	settings: Num,
 	folders: Num,
-	userGroups: Num,
-	deviceGroups: Num,
+	user_groups: Num,
+	device_groups: Num,
 	strategies: Num,
 	backend: Text,
-	dbType: Text,
+	db_type: Text,
 	components: v.optional(
 		v.looseObject({
 			env: BoolLike,
-			goPrivKey: BoolLike,
-			goApiKey: BoolLike,
+			go_priv_key: BoolLike,
+			go_api_key: BoolLike,
 			uploads: Num
 		}),
 		{}
@@ -62,23 +62,23 @@ export function getBackupStats(signal?: AbortSignal) {
 
 export const Schedule = v.looseObject({
 	enabled: BoolLike,
-	intervalHours: v.optional(NumLike, 24),
-	retentionCount: v.optional(NumLike, 7),
-	destinationType: v.pipe(
+	interval_hours: v.optional(NumLike, 24),
+	retention_count: v.optional(NumLike, 7),
+	destination_type: v.pipe(
 		v.optional(v.nullable(v.string())),
 		v.transform((d): 'local' | 'path' => (d === 'path' ? 'path' : 'local'))
 	),
-	destinationPath: Text,
+	destination_path: Text,
 	/** "02:00": a daily or weekly backup runs at this time in the server's zone; absent: counts from the last one */
-	timeOfDay: Text
+	time_of_day: Text
 });
 export type Schedule = v.InferOutput<typeof Schedule>;
 
 export const ScheduleStatus = v.looseObject({
-	lastAttemptAt: NullableText,
-	lastSuccessAt: NullableText,
-	lastFile: NullableText,
-	lastError: NullableText
+	last_attempt_at: NullableText,
+	last_success_at: NullableText,
+	last_file: NullableText,
+	last_error: NullableText
 });
 export type ScheduleStatus = v.InferOutput<typeof ScheduleStatus>;
 
@@ -87,7 +87,7 @@ const ScheduleInfo = wrapped(
 		schedule: v.optional(v.nullable(Schedule)),
 		status: v.optional(v.nullable(ScheduleStatus)),
 		/** When the next scheduled backup runs (null while off) and the server's time zone */
-		next: v.optional(v.nullable(v.looseObject({ at: NullableText, timeZone: Text })))
+		next: v.optional(v.nullable(v.looseObject({ at: NullableText, time_zone: Text })))
 	})
 );
 
@@ -97,12 +97,12 @@ export function getBackupSchedule(signal?: AbortSignal) {
 
 export interface ScheduleInput {
 	enabled: boolean;
-	intervalHours: number;
+	interval_hours: number;
 	/** "HH:MM" for daily and weekly backups; '' counts from the last backup */
-	timeOfDay: string;
-	retentionCount: number;
-	destinationType: 'local' | 'path';
-	destinationPath: string;
+	time_of_day: string;
+	retention_count: number;
+	destination_type: 'local' | 'path';
+	destination_path: string;
 }
 
 export function saveBackupSchedule(input: ScheduleInput) {
@@ -112,7 +112,7 @@ export function saveBackupSchedule(input: ScheduleInput) {
 	});
 }
 
-export function testBackupDestination(input: Pick<ScheduleInput, 'destinationType' | 'destinationPath'>) {
+export function testBackupDestination(input: Pick<ScheduleInput, 'destination_type' | 'destination_path'>) {
 	return api(
 		wrapped(v.optional(v.nullable(v.looseObject({ destination: Text })))),
 		'/api/settings/backup/destination/test',
@@ -133,8 +133,8 @@ export const RestoreResult = v.looseObject({
 	restored: v.optional(v.array(v.string()), []),
 	skipped: v.optional(v.array(v.string()), []),
 	warnings: v.optional(v.array(v.string()), []),
-	requiresRestart: BoolLike,
-	backupDate: NullableText
+	requires_restart: BoolLike,
+	backed_up_at: NullableText
 });
 export type RestoreResult = v.InferOutput<typeof RestoreResult>;
 

@@ -112,22 +112,22 @@
      "data": {
       "next": {
        "at": null,
-       "timeZone": "UTC"
+       "time_zone": "UTC"
       },
       "schedule": {
-       "destinationPath": "",
-       "destinationType": "local",
+       "destination_path": "",
+       "destination_type": "local",
        "enabled": false,
-       "intervalHours": 24,
-       "retentionCount": 7
+       "interval_hours": 24,
+       "retention_count": 7
       },
       "status": {
-       "lastAttemptAt": null,
-       "lastError": null,
-       "lastFile": null,
-       "lastSha256": null,
-       "lastSuccessAt": null,
-       "lastValidation": null
+       "last_attempt_at": null,
+       "last_error": null,
+       "last_file": null,
+       "last_sha256": null,
+       "last_success_at": null,
+       "last_validation": null
       }
      },
      "success": true
@@ -164,27 +164,27 @@
    },
    "volatile": [
     {
-     "path": "data.status.lastAttemptAt",
+     "path": "data.status.last_attempt_at",
      "format": "9999-99-99A99:99:99.999A",
      "nullable": true
     },
     {
-     "path": "data.status.lastFile",
+     "path": "data.status.last_file",
      "format": "/aaa/aaaa/aaaaaaaaa-aaaaaaa/aaaaaaa-aaaaaa-9999-99-99-99-99-99.aaa.aa",
      "nullable": true
     },
     {
-     "path": "data.status.lastSha256",
+     "path": "data.status.last_sha256",
      "pattern": "^[9aA+/_=-]{64}$",
      "nullable": true
     },
     {
-     "path": "data.status.lastSuccessAt",
+     "path": "data.status.last_success_at",
      "format": "9999-99-99A99:99:99.999A",
      "nullable": true
     },
     {
-     "path": "data.status.lastValidation.sizeBytes",
+     "path": "data.status.last_validation.size_bytes",
      "integer": true
     }
    ],
@@ -194,23 +194,23 @@
      "data": {
       "next": {
        "at": null,
-       "timeZone": "UTC"
+       "time_zone": "UTC"
       },
       "schedule": {
-       "destinationPath": "",
-       "destinationType": "local",
+       "destination_path": "",
+       "destination_type": "local",
        "enabled": false,
-       "intervalHours": 24,
-       "retentionCount": 7
+       "interval_hours": 24,
+       "retention_count": 7
       },
       "status": {
-       "lastAttemptAt": "<volatile>",
-       "lastError": null,
-       "lastFile": "<volatile>",
-       "lastPruned": 0,
-       "lastSha256": "<volatile>",
-       "lastSuccessAt": "<volatile>",
-       "lastValidation": {
+       "last_attempt_at": "<volatile>",
+       "last_error": null,
+       "last_file": "<volatile>",
+       "last_pruned": 0,
+       "last_sha256": "<volatile>",
+       "last_success_at": "<volatile>",
+       "last_validation": {
         "components": [
          "console/data.json",
          "goserver/data.json",
@@ -222,7 +222,7 @@
          "goserver/db_v2.sqlite3",
          "goserver/mesh_agent_server.pem"
         ],
-        "sizeBytes": 0,
+        "size_bytes": 0,
         "valid": true
        }
       }

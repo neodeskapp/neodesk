@@ -37,7 +37,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Unsupported backup version: 2 (max supported: 1)",
+     "error": "Unsupported backup version: 3 (max supported: 2)",
      "success": false
     }
    }

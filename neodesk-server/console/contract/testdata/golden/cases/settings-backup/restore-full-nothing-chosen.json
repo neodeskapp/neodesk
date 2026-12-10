@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/settings/restore",
   "notes": [
-   "multipart form: backup (file backup.tar.gz, 202 bytes), restoreDatabase, restoreUploads"
+   "multipart form: backup (file backup.tar.gz, 202 bytes), restore_database, restore_uploads"
   ]
  },
  "recordings": 2,
@@ -134,7 +134,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "requiresRestart": false,
+      "requires_restart": false,
       "restored": [],
       "skipped": [
        "database",

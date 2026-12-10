@@ -4,10 +4,10 @@
   "method": "PUT",
   "path": "/api/settings/backup/schedule",
   "body": {
-   "destinationType": "LOCAL",
+   "destination_type": "LOCAL",
    "enabled": "true",
-   "intervalHours": null,
-   "retentionCount": "0x10"
+   "interval_hours": null,
+   "retention_count": "0x10"
   }
  },
  "recordings": 2,

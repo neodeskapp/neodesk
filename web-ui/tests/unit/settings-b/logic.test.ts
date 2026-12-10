@@ -149,12 +149,12 @@ describe('backup', () => {
 	});
 
 	test('every part is sent, ticked or not', () => {
-		expect(restoreFields(new Set(['restoreEnv']))).toEqual({
-			restoreDatabase: false,
-			restoreUploads: false,
-			restoreSecrets: false,
-			restoreEnv: true,
-			restoreGoDb: false
+		expect(restoreFields(new Set(['restore_env']))).toEqual({
+			restore_database: false,
+			restore_uploads: false,
+			restore_secrets: false,
+			restore_env: true,
+			restore_go_db: false
 		});
 	});
 
@@ -165,7 +165,7 @@ describe('backup', () => {
 			skipped,
 			warnings
 		});
-		const picked = new Set(['restoreDatabase', 'restoreEnv'] as const);
+		const picked = new Set(['restore_database', 'restore_env'] as const);
 		expect(restoreOutcome(full(['database (52 tables)', '.env'], ['uploads']), picked)).toBe('ok');
 		// the archive of a Docker install has no .env
 		expect(restoreOutcome(full(['database (52 tables)'], ['uploads', '.env']), picked)).toBe('partial');
@@ -193,38 +193,38 @@ describe('backup', () => {
 	});
 
 	test('keys, the env file and the server database need a restart; console data does not', () => {
-		expect(restoreNeedsRestart('archive', new Set(['restoreDatabase', 'restoreUploads']))).toBe(false);
-		expect(restoreNeedsRestart('archive', new Set(['restoreGoDb']))).toBe(true);
-		expect(restoreNeedsRestart('json', new Set(['restoreSecrets']))).toBe(false);
+		expect(restoreNeedsRestart('archive', new Set(['restore_database', 'restore_uploads']))).toBe(false);
+		expect(restoreNeedsRestart('archive', new Set(['restore_go_db']))).toBe(true);
+		expect(restoreNeedsRestart('json', new Set(['restore_secrets']))).toBe(false);
 	});
 
 	test('next scheduled backup', () => {
 		const now = Date.parse('2026-11-09T12:00:00Z');
 		const on = {
 			enabled: true,
-			intervalHours: 6,
-			retentionCount: 7,
-			destinationType: 'local' as const,
-			destinationPath: ''
+			interval_hours: 6,
+			retention_count: 7,
+			destination_type: 'local' as const,
+			destination_path: ''
 		};
 		expect(nextBackup(null, null, now)).toEqual({ kind: 'unknown' });
 		expect(nextBackup({ ...on, enabled: false }, null, now)).toEqual({ kind: 'off' });
 		// Never ran: due now
 		expect(
-			nextBackup(on, { lastAttemptAt: null, lastSuccessAt: null, lastFile: null, lastError: null }, now)
+			nextBackup(on, { last_attempt_at: null, last_success_at: null, last_file: null, last_error: null }, now)
 		).toEqual({
 			kind: 'soon'
 		});
 		const at = nextBackup(
 			on,
-			{ lastAttemptAt: '2026-11-09T10:00:00Z', lastSuccessAt: null, lastFile: null, lastError: null },
+			{ last_attempt_at: '2026-11-09T10:00:00Z', last_success_at: null, last_file: null, last_error: null },
 			now
 		);
 		expect(at).toEqual({ kind: 'at', at: new Date('2026-11-09T16:00:00Z') });
 		// Due within the minute the server waits between checks
 		const soon = nextBackup(
 			on,
-			{ lastAttemptAt: '2026-11-09T06:00:30Z', lastSuccessAt: null, lastFile: null, lastError: null },
+			{ last_attempt_at: '2026-11-09T06:00:30Z', last_success_at: null, last_file: null, last_error: null },
 			now
 		);
 		expect(soon).toEqual({ kind: 'soon' });

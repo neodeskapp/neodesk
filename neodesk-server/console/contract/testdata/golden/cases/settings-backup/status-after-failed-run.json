@@ -36,7 +36,7 @@
    },
    "volatile": [
     {
-     "path": "data.lastAttemptAt",
+     "path": "data.last_attempt_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -44,12 +44,12 @@
     "kind": "json",
     "json": {
      "data": {
-      "lastAttemptAt": "<volatile>",
-      "lastError": "ENOTDIR: not a directory, mkdir '/etc/hostname/bk-contract'",
-      "lastFile": null,
-      "lastSha256": null,
-      "lastSuccessAt": null,
-      "lastValidation": {
+      "last_attempt_at": "<volatile>",
+      "last_error": "ENOTDIR: not a directory, mkdir '/etc/hostname/bk-contract'",
+      "last_file": null,
+      "last_sha256": null,
+      "last_success_at": null,
+      "last_validation": {
        "valid": false
       }
      },

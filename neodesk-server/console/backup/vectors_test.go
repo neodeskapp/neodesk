@@ -448,6 +448,7 @@ func TestValidationMatchesNode(t *testing.T) {
 			buf, _ = CreateTarGz([]Entry{{Name: "manifest.json", Data: unb64(t, c.Manifest)}}, 0)
 		}
 		got := s.ValidateFullBackup(buf)
+		c.Valid, c.Errors = readsVersion2(c.Valid, c.Errors)
 		if c.Error != nil {
 			t.Errorf("full %d (%q): Node threw %q", i, unb64(t, c.Manifest), c.Error.Message)
 			continue
@@ -470,6 +471,9 @@ func TestValidationMatchesNode(t *testing.T) {
 			}{false, want}
 		}
 		valid, errs := ValidateBackup(data)
+		if c.Result != nil {
+			c.Result.Valid, c.Result.Errors = readsVersion2(c.Result.Valid, c.Result.Errors)
+		}
 		if c.Error != nil {
 			t.Errorf("snapshot %d %s: Node threw %q", i, c.Data, c.Error.Message)
 			continue
@@ -515,4 +519,27 @@ func TestNumbersAndBase64MatchNode(t *testing.T) {
 			t.Errorf("Buffer.from(%q, 'base64'): got %s, want %s", c[0], got, c[1])
 		}
 	}
+}
+
+// readsVersion2 is what Node said about a manifest or snapshot as a
+// console that reads format version 2 (NeoDesk 4.0.0) says it: version 2
+// is no longer refused, and the highest version a snapshot may have is 2.
+func readsVersion2(valid bool, errs []string) (bool, []string) {
+	var out []string
+	for _, e := range errs {
+		switch {
+		case e == "Unsupported full-backup version: 2", e == "Unsupported backup version: 2 (max supported: 1)":
+			continue
+		case strings.HasSuffix(e, " (max supported: 1)"):
+			e = strings.TrimSuffix(e, "1)") + "2)"
+		}
+		out = append(out, e)
+	}
+	if len(out) < len(errs) && len(out) == 0 {
+		return true, nil
+	}
+	if out == nil && errs != nil {
+		out = []string{}
+	}
+	return valid, out
 }

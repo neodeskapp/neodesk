@@ -15,6 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // stats answers GET /api/settings/backup/stats: what a full backup would
@@ -83,9 +84,9 @@ const restoreTimeout = 30 * time.Minute
 
 // restore answers POST /api/settings/restore: a multipart upload with the
 // file in "backup" and the parts to restore as text fields. A gzip file
-// is a full backup (restoreDatabase and restoreUploads default to on,
-// restoreSecrets, restoreEnv and restoreGoDb to off); anything else is
-// read as a settings snapshot (restoreUsers defaults to off, the other
+// is a full backup (restore_database and restore_uploads default to on,
+// restore_secrets, restore_env and restore_go_db to off); anything else is
+// read as a settings snapshot (restore_users defaults to off, the other
 // parts to on).
 func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 	upload, err := middleware.ParseUpload(r, middleware.UploadOptions{Field: "backup", MaxFileSize: maxUpload})
@@ -109,6 +110,12 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	buf := upload.File.Buffer
+	if refused := renamed.Refusal(renamed.Backup, func(name string) bool {
+		return upload.Fields.Get(name).Kind() != middleware.KindUndefined
+	}); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	notFalse := func(name string) bool {
 		s, ok := upload.Fields.Get(name).Str()
 		return !ok || s != "false"
@@ -135,11 +142,11 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 	}
 	if gzipped {
 		result, err := h.backups.RestoreFullBackup(ctx, buf, backup.RestoreOptions{
-			Database: notFalse("restoreDatabase"),
-			Uploads:  notFalse("restoreUploads"),
-			Secrets:  isTrue("restoreSecrets"),
-			Env:      isTrue("restoreEnv"),
-			GoDB:     isTrue("restoreGoDb"),
+			Database: notFalse("restore_database"),
+			Uploads:  notFalse("restore_uploads"),
+			Secrets:  isTrue("restore_secrets"),
+			Env:      isTrue("restore_env"),
+			GoDB:     isTrue("restore_go_db"),
 		})
 		if err != nil {
 			kit.Fail(w, r, http.StatusBadRequest, errText(err))
@@ -151,7 +158,7 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 		data.Set("restored", strings2any(result.Restored))
 		data.Set("skipped", strings2any(result.Skipped))
 		data.Set("warnings", strings2any(result.Warnings))
-		data.Set("requiresRestart", result.RequiresRestart)
+		data.Set("requires_restart", result.RequiresRestart)
 		writeData(w, r, branding.Stringify(data))
 		return
 	}
@@ -167,12 +174,12 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result := h.backups.RestoreBackup(ctx, parsed, backup.SnapshotOptions{
-		Settings:     notFalse("restoreSettings"),
-		Branding:     notFalse("restoreBranding"),
-		Users:        isTrue("restoreUsers"),
-		Folders:      notFalse("restoreFolders"),
-		Groups:       notFalse("restoreGroups"),
-		AddressBooks: notFalse("restoreAddressBooks"),
+		Settings:     notFalse("restore_settings"),
+		Branding:     notFalse("restore_branding"),
+		Users:        isTrue("restore_users"),
+		Folders:      notFalse("restore_folders"),
+		Groups:       notFalse("restore_groups"),
+		AddressBooks: notFalse("restore_address_books"),
 	})
 	h.audit(r, "Config restore | Restored: "+strings.Join(result.Restored, ", ")+" | Skipped: "+strings.Join(result.Skipped, ", "))
 	data := branding.NewObject()
@@ -180,8 +187,8 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 	data.Set("restored", strings2any(result.Restored))
 	data.Set("skipped", strings2any(result.Skipped))
 	data.Set("warnings", strings2any(result.Warnings))
-	data.Set("backupDate", backupTime(member(parsed, "_created")))
-	data.Set("backupVersion", member(parsed, "_console_version"))
+	data.Set("backed_up_at", backupTime(member(parsed, "_created")))
+	data.Set("backup_version", member(parsed, "_console_version"))
 	writeData(w, r, branding.Stringify(data))
 }
 

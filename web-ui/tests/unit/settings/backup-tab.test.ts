@@ -23,12 +23,12 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 		users: 1,
 		settings: 1,
 		folders: 0,
-		userGroups: 0,
-		deviceGroups: 0,
+		user_groups: 0,
+		device_groups: 0,
 		strategies: 0,
 		backend: 'neodesk',
-		dbType: 'sqlite',
-		components: { env: false, goPrivKey: true, goApiKey: true, uploads: 0 },
+		db_type: 'sqlite',
+		components: { env: false, go_priv_key: true, go_api_key: true, uploads: 0 },
 		parts: [
 			{ id: 'database', included: true, files: 1, secret: true },
 			{ id: 'env', included: false, reason: 'docker', files: 0, secret: true }
@@ -41,14 +41,14 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 		return {
 			schedule: {
 				enabled: false,
-				intervalHours: 24,
-				retentionCount: 7,
-				destinationType: 'local',
-				destinationPath: '',
-				timeOfDay: ''
+				interval_hours: 24,
+				retention_count: 7,
+				destination_type: 'local',
+				destination_path: '',
+				time_of_day: ''
 			},
 			status: null,
-			next: { at: null, timeZone: 'UTC' }
+			next: { at: null, time_zone: 'UTC' }
 		};
 	}),
 	saveBackupSchedule: vi.fn(async () => ({})),
@@ -155,11 +155,11 @@ describe('Backups page', () => {
 		await vi.waitFor(() =>
 			expect(api.saveBackupSchedule).toHaveBeenCalledWith({
 				enabled: true,
-				intervalHours: 24,
-				timeOfDay: '02:00',
-				retentionCount: 14,
-				destinationType: 'local',
-				destinationPath: ''
+				interval_hours: 24,
+				time_of_day: '02:00',
+				retention_count: 14,
+				destination_type: 'local',
+				destination_path: ''
 			})
 		);
 		expect(api.setBackupRetention).toHaveBeenCalledWith(10);
@@ -218,7 +218,7 @@ describe('Backups page', () => {
 		await vi.waitFor(() => expect(api.listUpdateBackups).toHaveBeenCalled());
 		expect(screen.queryByRole('button', { name: /Delete older update backups/ })).toBeNull();
 		cleanup();
-		const one = { timestamp: null, sha: 'abc1234', fileCount: 1, filesBackedUp: 1, sizeBytes: 10 };
+		const one = { timestamp: null, sha: 'abc1234', fileCount: 1, filesBackedUp: 1, size_bytes: 10 };
 		vi.mocked(api.listUpdateBackups).mockResolvedValueOnce([
 			{ ...one, name: 'update-a' },
 			{ ...one, name: 'update-b' }
@@ -272,14 +272,14 @@ describe('Backups page', () => {
 		vi.mocked(api.getBackupSchedule).mockResolvedValueOnce({
 			schedule: {
 				enabled: true,
-				intervalHours: 24,
-				retentionCount: 7,
-				destinationType: 'local',
-				destinationPath: '',
-				timeOfDay: '02:00'
+				interval_hours: 24,
+				retention_count: 7,
+				destination_type: 'local',
+				destination_path: '',
+				time_of_day: '02:00'
 			},
 			status: null,
-			next: { at, timeZone: 'Pacific/Auckland' }
+			next: { at, time_zone: 'Pacific/Auckland' }
 		} as Awaited<ReturnType<typeof api.getBackupSchedule>>);
 		render(BackupTab);
 		await ready();

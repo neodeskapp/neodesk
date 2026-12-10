@@ -270,12 +270,12 @@ func spread(v any) *branding.Object {
 // Config is a schedule as normalizeConfig made it.
 type Config struct {
 	Enabled         bool    `json:"enabled"`
-	IntervalHours   float64 `json:"intervalHours"`
-	RetentionCount  float64 `json:"retentionCount"`
-	DestinationType string  `json:"destinationType"`
-	DestinationPath string  `json:"destinationPath"`
-	TimeOfDay       string  `json:"timeOfDay,omitempty"`
-	ChangedAt       string  `json:"changedAt,omitempty"`
+	IntervalHours   float64 `json:"interval_hours"`
+	RetentionCount  float64 `json:"retention_count"`
+	DestinationType string  `json:"destination_type"`
+	DestinationPath string  `json:"destination_path"`
+	TimeOfDay       string  `json:"time_of_day,omitempty"`
+	ChangedAt       string  `json:"changed_at,omitempty"`
 }
 
 // Normalize is normalizeConfig: the interval in whole hours from 1 to 720
@@ -283,11 +283,11 @@ type Config struct {
 // "path", and the path only for "path". A time of day ("02:00") stays
 // only on an interval of whole days; the old console had none.
 func Normalize(v any) (Config, error) {
-	interval, err := jsNumber(prop(v, "intervalHours"))
+	interval, err := jsNumber(prop(v, "interval_hours"))
 	if err != nil {
 		return Config{}, err
 	}
-	retention, err := jsNumber(prop(v, "retentionCount"))
+	retention, err := jsNumber(prop(v, "retention_count"))
 	if err != nil {
 		return Config{}, err
 	}
@@ -296,9 +296,9 @@ func Normalize(v any) (Config, error) {
 		RetentionCount:  DefaultRetention,
 		DestinationType: "local",
 	}
-	if prop(v, "destinationType") == "path" {
+	if prop(v, "destination_type") == "path" {
 		c.DestinationType = "path"
-		if p, ok := prop(v, "destinationPath").(string); ok {
+		if p, ok := prop(v, "destination_path").(string); ok {
 			c.DestinationPath = jsbind.Trim(p)
 		}
 	}
@@ -310,9 +310,9 @@ func Normalize(v any) (Config, error) {
 	if !math.IsNaN(retention) && !math.IsInf(retention, 0) {
 		c.RetentionCount = math.Min(maxRetention, math.Max(1, jsRound(retention)))
 	}
-	if at, ok := prop(v, "timeOfDay").(string); ok && clockTime.MatchString(at) && int(c.IntervalHours)%24 == 0 {
+	if at, ok := prop(v, "time_of_day").(string); ok && clockTime.MatchString(at) && int(c.IntervalHours)%24 == 0 {
 		c.TimeOfDay = at
-		if since, ok := prop(v, "changedAt").(string); ok {
+		if since, ok := prop(v, "changed_at").(string); ok {
 			c.ChangedAt = since
 		}
 	}
@@ -325,7 +325,7 @@ var clockTime = regexp.MustCompile(`^([01][0-9]|2[0-3]):[0-5][0-9]$`)
 // ErrRetention refuses a save whose number of archives to keep is not a
 // whole number from 1 to 365, which Normalize would turn into 1, 7 or 365
 // without a word (L418).
-var ErrRetention = errors.New("retentionCount must be a whole number from 1 to 365")
+var ErrRetention = errors.New("retention_count must be a whole number from 1 to 365")
 
 // retentionGiven reports whether a save gave a number of archives to keep
 // that it takes as it is: a whole number from 1 to 365, as a number or as
@@ -399,7 +399,7 @@ func (s *Service) GetConfig(ctx context.Context) (Config, error) {
 // SaveConfig stores a schedule and returns it as Public shows it. A path
 // destination is checked first.
 func (s *Service) SaveConfig(ctx context.Context, v any) (Config, error) {
-	if keep := prop(v, "retentionCount"); keep != branding.Undefined && !retentionGiven(keep) {
+	if keep := prop(v, "retention_count"); keep != branding.Undefined && !retentionGiven(keep) {
 		return Config{}, ErrRetention
 	}
 	c, err := Normalize(v)
@@ -431,14 +431,14 @@ func (s *Service) SaveConfig(ctx context.Context, v any) (Config, error) {
 func configObject(c Config) *branding.Object {
 	o := branding.NewObject()
 	o.Set("enabled", c.Enabled)
-	o.Set("intervalHours", c.IntervalHours)
-	o.Set("retentionCount", c.RetentionCount)
-	o.Set("destinationType", c.DestinationType)
-	o.Set("destinationPath", c.DestinationPath)
+	o.Set("interval_hours", c.IntervalHours)
+	o.Set("retention_count", c.RetentionCount)
+	o.Set("destination_type", c.DestinationType)
+	o.Set("destination_path", c.DestinationPath)
 	if c.TimeOfDay != "" {
-		o.Set("timeOfDay", c.TimeOfDay)
+		o.Set("time_of_day", c.TimeOfDay)
 		if c.ChangedAt != "" {
-			o.Set("changedAt", c.ChangedAt)
+			o.Set("changed_at", c.ChangedAt)
 		}
 	}
 	return o
@@ -450,7 +450,7 @@ func ConfigJSON(c Config) string { return branding.Stringify(configObject(c)) }
 // defaultStatus is the state before the first run.
 func defaultStatus() *branding.Object {
 	o := branding.NewObject()
-	for _, k := range []string{"lastAttemptAt", "lastSuccessAt", "lastFile", "lastSha256", "lastValidation", "lastError"} {
+	for _, k := range []string{"last_attempt_at", "last_success_at", "last_file", "last_sha256", "last_validation", "last_error"} {
 		o.Set(k, nil)
 	}
 	return o
@@ -502,8 +502,8 @@ func (s *Service) CreateScheduledBackup(ctx context.Context) (*Result, error) {
 		return nil, err
 	}
 	status := spread(stored)
-	status.Set("lastAttemptAt", startedAt)
-	status.Set("lastError", nil)
+	status.Set("last_attempt_at", startedAt)
+	status.Set("last_error", nil)
 	if err := s.saveStatus(ctx, status); err != nil {
 		return nil, err
 	}
@@ -513,8 +513,8 @@ func (s *Service) CreateScheduledBackup(ctx context.Context) (*Result, error) {
 		failed := spread(status)
 		validation := branding.NewObject()
 		validation.Set("valid", false)
-		failed.Set("lastValidation", validation)
-		failed.Set("lastError", err.Error())
+		failed.Set("last_validation", validation)
+		failed.Set("last_error", err.Error())
 		if saveErr := s.saveStatus(ctx, failed); saveErr != nil {
 			return nil, saveErr
 		}
@@ -579,14 +579,14 @@ func (s *Service) write(ctx context.Context, status *branding.Object) (*Result, 
 	validation := branding.NewObject()
 	validation.Set("valid", true)
 	validation.Set("components", components)
-	validation.Set("sizeBytes", float64(len(persisted)))
+	validation.Set("size_bytes", float64(len(persisted)))
 	done := spread(status)
-	done.Set("lastSuccessAt", s.iso(s.o.Now()))
-	done.Set("lastFile", finalPath)
-	done.Set("lastSha256", digest)
-	done.Set("lastValidation", validation)
-	done.Set("lastPruned", float64(len(deleted)))
-	done.Set("lastError", nil)
+	done.Set("last_success_at", s.iso(s.o.Now()))
+	done.Set("last_file", finalPath)
+	done.Set("last_sha256", digest)
+	done.Set("last_validation", validation)
+	done.Set("last_pruned", float64(len(deleted)))
+	done.Set("last_error", nil)
 	if err := s.saveStatus(ctx, done); err != nil {
 		return nil, err
 	}
@@ -727,7 +727,7 @@ func (s *Service) NextRun(ctx context.Context) (next time.Time, on bool, err err
 // that set the timing, and the first one a whole interval less a day after
 // the last attempt.
 func (s *Service) nextRun(c Config, status any) time.Time {
-	last, attempted := parseDate(prop(status, "lastAttemptAt"))
+	last, attempted := parseDate(prop(status, "last_attempt_at"))
 	if c.TimeOfDay == "" {
 		if !attempted {
 			return s.o.Now()

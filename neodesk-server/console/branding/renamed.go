@@ -264,3 +264,8 @@ func convertOldKeys(ctx context.Context, db *store.DB) error {
 		return nil
 	})
 }
+
+// WithNewNames is a parsed setting, set of settings or theme with every
+// member named as before 4.0.0 renamed, at any depth (renameOldKeys). A
+// restore of an older settings snapshot reads its branding with it.
+func WithNewNames(v any) any { return renameOldKeys(v) }

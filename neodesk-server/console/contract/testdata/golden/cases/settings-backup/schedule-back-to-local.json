@@ -36,11 +36,11 @@
     "kind": "json",
     "json": {
      "data": {
-      "destinationPath": "/app/data/scheduled-backups",
-      "destinationType": "local",
+      "destination_path": "/app/data/scheduled-backups",
+      "destination_type": "local",
       "enabled": false,
-      "intervalHours": 24,
-      "retentionCount": 7
+      "interval_hours": 24,
+      "retention_count": 7
      },
      "success": true
     }

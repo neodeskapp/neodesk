@@ -1,0 +1,74 @@
+package store_test
+
+import (
+	"context"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+)
+
+// The settings a version before 4.0.0 stored as JSON with camelCase
+// members get the snake_case names at start; a second start changes
+// nothing, and a setting with the new names stays as it is.
+func TestMigrationNamesStoredSettingsInSnakeCase(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		for key, c := range map[string]struct{ old, want string }{
+			"scheduled_backup_config": {
+				`{"enabled":true,"intervalHours":24,"retentionCount":7,"destinationType":"path","destinationPath":"/srv/b","timeOfDay":"03:00","changedAt":"2026-12-01T10:00:00.000Z"}`,
+				`{"enabled":true,"interval_hours":24,"retention_count":7,"destination_type":"path","destination_path":"/srv/b","time_of_day":"03:00","changed_at":"2026-12-01T10:00:00.000Z"}`,
+			},
+			"scheduled_backup_status": {
+				`{"lastAttemptAt":"a","lastSuccessAt":"b","lastFile":"f","lastSha256":"s","lastValidation":"ok","lastError":null,"lastPruned":["p"],"sizeBytes":5}`,
+				`{"last_attempt_at":"a","last_success_at":"b","last_file":"f","last_sha256":"s","last_validation":"ok","last_error":null,"last_pruned":["p"],"size_bytes":5}`,
+			},
+		} {
+			if _, err := db.Exec(ctx, "DELETE FROM settings WHERE key = ?", key); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := db.Exec(ctx, "INSERT INTO settings (key, value) VALUES (?, ?)", key, c.old); err != nil {
+				t.Fatal(err)
+			}
+			for start := 1; start <= 2; start++ {
+				if err := db.Migrate(ctx); err != nil {
+					t.Fatal(err)
+				}
+				var value string
+				if err := db.QueryRow(ctx, "SELECT value FROM settings WHERE key = ?", key).Scan(&value); err != nil {
+					t.Fatal(err)
+				}
+				if value != c.want {
+					t.Errorf("%s after start %d:\n got  %s\n want %s", key, start, value, c.want)
+				}
+			}
+		}
+	})
+}
+
+// TestMigrationKeepsTheNewNameOfASettingStoredUnderBoth: a setting that an
+// older version edited after the conversion can hold a member under both
+// names; the start keeps the new one and drops the old, so the value read
+// back is the one 4.0.0 stored.
+func TestMigrationKeepsTheNewNameOfASettingStoredUnderBoth(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		if _, err := db.Exec(ctx, "DELETE FROM settings WHERE key = 'scheduled_backup_config'"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, "INSERT INTO settings (key, value) VALUES ('scheduled_backup_config', ?)",
+			`{"enabled":true,"interval_hours":12,"intervalHours":6,"retentionCount":3}`); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Migrate(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var value string
+		if err := db.QueryRow(ctx, "SELECT value FROM settings WHERE key = 'scheduled_backup_config'").Scan(&value); err != nil {
+			t.Fatal(err)
+		}
+		if want := `{"enabled":true,"interval_hours":12,"retention_count":3}`; value != want {
+			t.Errorf("stored:\n got  %s\n want %s", value, want)
+		}
+	})
+}

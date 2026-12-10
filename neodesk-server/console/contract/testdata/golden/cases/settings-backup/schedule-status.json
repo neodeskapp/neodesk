@@ -32,7 +32,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.lastValidation.components"
+    "data.last_validation.components"
    ],
    "body": {
     "kind": "json",
@@ -68,7 +68,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.lastValidation.components"
+    "data.last_validation.components"
    ],
    "body": {
     "kind": "json",
@@ -109,18 +109,18 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.lastValidation.components"
+    "data.last_validation.components"
    ],
    "body": {
     "kind": "json",
     "json": {
      "data": {
-      "lastAttemptAt": null,
-      "lastError": null,
-      "lastFile": null,
-      "lastSha256": null,
-      "lastSuccessAt": null,
-      "lastValidation": null
+      "last_attempt_at": null,
+      "last_error": null,
+      "last_file": null,
+      "last_sha256": null,
+      "last_success_at": null,
+      "last_validation": null
      },
      "success": true
     }

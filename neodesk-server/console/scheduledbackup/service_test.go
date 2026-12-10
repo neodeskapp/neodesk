@@ -132,8 +132,8 @@ func TestRunWritesArchiveAndChecksum(t *testing.T) {
 		t.Errorf("leftovers in the folder: %v", entries)
 	}
 	st := status(t, s)
-	if got := branding.Stringify(st); got != `{"lastAttemptAt":"2026-11-10T10:00:00.000Z","lastSuccessAt":"2026-11-10T10:00:00.000Z","lastFile":"`+res.Filename+
-		`","lastSha256":"`+res.SHA256+`","lastValidation":{"valid":true,"components":["console/data.json"],"sizeBytes":`+strconv.Itoa(len(archive))+`},"lastError":null,"lastPruned":0}` {
+	if got := branding.Stringify(st); got != `{"last_attempt_at":"2026-11-10T10:00:00.000Z","last_success_at":"2026-11-10T10:00:00.000Z","last_file":"`+res.Filename+
+		`","last_sha256":"`+res.SHA256+`","last_validation":{"valid":true,"components":["console/data.json"],"size_bytes":`+strconv.Itoa(len(archive))+`},"last_error":null,"last_pruned":0}` {
 		t.Errorf("status %s", got)
 	}
 }
@@ -141,7 +141,7 @@ func TestRunWritesArchiveAndChecksum(t *testing.T) {
 func TestRetentionKeepsTheNewest(t *testing.T) {
 	s, _, clk, data := newTestService(t)
 	ctx := context.Background()
-	if _, err := s.SaveConfig(ctx, mustParse(t, `{"retentionCount":2}`)); err != nil {
+	if _, err := s.SaveConfig(ctx, mustParse(t, `{"retention_count":2}`)); err != nil {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(data, "scheduled-backups")
@@ -193,7 +193,7 @@ func TestFailedRunsAreRecorded(t *testing.T) {
 		t.Errorf("corrupt: %v", err)
 	}
 	st := branding.Stringify(status(t, s))
-	if !strings.Contains(st, `"lastValidation":{"valid":false},"lastError":"Generated backup failed validation`) {
+	if !strings.Contains(st, `"last_validation":{"valid":false},"last_error":"Generated backup failed validation`) {
 		t.Errorf("status %s", st)
 	}
 	fb.corrupt = false
@@ -209,7 +209,7 @@ func TestFailedRunsAreRecorded(t *testing.T) {
 	if err := os.WriteFile(blocker, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.SaveConfig(ctx, mustParse(t, `{"destinationType":"path","destinationPath":"`+filepath.Join(blocker, "sub")+`"}`)); err != nil {
+	if _, err := s.SaveConfig(ctx, mustParse(t, `{"destination_type":"path","destination_path":"`+filepath.Join(blocker, "sub")+`"}`)); err != nil {
 		t.Fatal(err)
 	}
 	_, err := s.CreateScheduledBackup(ctx)
@@ -217,7 +217,7 @@ func TestFailedRunsAreRecorded(t *testing.T) {
 	if err == nil || err.Error() != want {
 		t.Errorf("unwritable: %v, want %s", err, want)
 	}
-	if !strings.Contains(branding.Stringify(status(t, s)), `"lastError":"`+want+`"`) {
+	if !strings.Contains(branding.Stringify(status(t, s)), `"last_error":"`+want+`"`) {
 		t.Errorf("status %s", branding.Stringify(status(t, s)))
 	}
 	// the service is free again after every failure
@@ -358,7 +358,7 @@ func TestRunIfDue(t *testing.T) {
 	if skip, _, _ := s.RunIfDue(ctx); skip == nil || skip.Reason != "disabled" {
 		t.Errorf("disabled: %+v", skip)
 	}
-	if _, err := s.SaveConfig(ctx, mustParse(t, `{"enabled":true,"intervalHours":2}`)); err != nil {
+	if _, err := s.SaveConfig(ctx, mustParse(t, `{"enabled":true,"interval_hours":2}`)); err != nil {
 		t.Fatal(err)
 	}
 	if skip, res, err := s.RunIfDue(ctx); skip != nil || res == nil || err != nil {
@@ -400,7 +400,7 @@ func TestJobRunsOnItsTicker(t *testing.T) {
 		interval = d
 		return tick, func() {}
 	}
-	if _, err := s.SaveConfig(context.Background(), mustParse(t, `{"enabled":true,"intervalHours":1}`)); err != nil {
+	if _, err := s.SaveConfig(context.Background(), mustParse(t, `{"enabled":true,"interval_hours":1}`)); err != nil {
 		t.Fatal(err)
 	}
 	done := make(chan struct{})
@@ -433,7 +433,7 @@ func TestJobRunsOnlyOnTheLeaseHolder(t *testing.T) {
 		s.o.Lease = func() bool { return held }
 		tick := make(chan time.Time)
 		s.o.Ticker = func(time.Duration) (<-chan time.Time, func()) { return tick, func() {} }
-		if _, err := s.SaveConfig(context.Background(), mustParse(t, `{"enabled":true,"intervalHours":1}`)); err != nil {
+		if _, err := s.SaveConfig(context.Background(), mustParse(t, `{"enabled":true,"interval_hours":1}`)); err != nil {
 			t.Fatal(err)
 		}
 		ctx, cancel := context.WithCancel(context.Background())
@@ -456,7 +456,7 @@ func TestJobRunsOnlyOnTheLeaseHolder(t *testing.T) {
 func TestDestinationProbe(t *testing.T) {
 	s, _, _, data := newTestService(t)
 	dir := filepath.Join(data, "probe", "deep")
-	got, err := s.TestDestination(mustParse(t, `{"destinationType":"path","destinationPath":" `+dir+` "}`))
+	got, err := s.TestDestination(mustParse(t, `{"destination_type":"path","destination_path":" `+dir+` "}`))
 	if err != nil || got != dir {
 		t.Fatalf("%q %v", got, err)
 	}
@@ -464,7 +464,7 @@ func TestDestinationProbe(t *testing.T) {
 	if len(entries) != 0 {
 		t.Errorf("the probe stayed: %v", entries)
 	}
-	if _, err := s.TestDestination(mustParse(t, `{"destinationType":"path","destinationPath":"/app/console/sub"}`)); err == nil ||
+	if _, err := s.TestDestination(mustParse(t, `{"destination_type":"path","destination_path":"/app/console/sub"}`)); err == nil ||
 		err.Error() != "The NeoDesk application directory cannot be used as a backup destination" {
 		t.Errorf("app folder: %v", err)
 	}
@@ -479,7 +479,7 @@ func TestDestinationBelowProc(t *testing.T) {
 	s, _, _, _ := newTestService(t)
 	done := make(chan error, 1)
 	go func() {
-		_, err := s.TestDestination(mustParse(t, `{"destinationType":"path","destinationPath":"/proc/bk-test"}`))
+		_, err := s.TestDestination(mustParse(t, `{"destination_type":"path","destination_path":"/proc/bk-test"}`))
 		done <- err
 	}()
 	select {

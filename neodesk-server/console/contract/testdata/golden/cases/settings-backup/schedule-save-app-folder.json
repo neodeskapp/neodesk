@@ -4,8 +4,8 @@
   "method": "PUT",
   "path": "/api/settings/backup/schedule",
   "body": {
-   "destinationPath": "/repo/web-nodejs/backups",
-   "destinationType": "path"
+   "destination_path": "/repo/web-nodejs/backups",
+   "destination_type": "path"
   }
  },
  "recordings": 2,

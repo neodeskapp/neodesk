@@ -321,9 +321,9 @@ func (f fakeGoServer) GetAllPeers(context.Context, bool) []*goapi.Object {
 }
 func (f fakeGoServer) GetBlocklist(context.Context) *goapi.Object { return f.data.Object("blocklist") }
 func (f fakeGoServer) GetAuditEvents(context.Context, any) *goapi.Object {
-	return f.data.Object("auditEvents")
+	return f.data.Object("audit_events")
 }
-func (f fakeGoServer) GetHealth(context.Context) *goapi.Object { return f.data.Object("serverHealth") }
+func (f fakeGoServer) GetHealth(context.Context) *goapi.Object { return f.data.Object("server_health") }
 
 func (in *install) service(t *testing.T, appVersion string) *Service {
 	return New(Options{
@@ -459,7 +459,7 @@ func restoreResultJSON(r RestoreResult) string {
 	o.Set("restored", toAny(r.Restored))
 	o.Set("skipped", toAny(r.Skipped))
 	o.Set("warnings", toAny(r.Warnings))
-	o.Set("requiresRestart", r.RequiresRestart)
+	o.Set("requires_restart", r.RequiresRestart)
 	return branding.Stringify(o)
 }
 
@@ -521,7 +521,8 @@ func resultOfGo(t *testing.T, dialect, result string) string {
 	if _, err := fmt.Sscanf(list[0].(string), "database (%d tables)", &n); err == nil {
 		list[0] = fmt.Sprintf("database (%d tables)", n+more)
 	}
-	return branding.Stringify(o)
+	// Node named it requiresRestart, 4.0.0 requires_restart
+	return strings.Replace(branding.Stringify(o), `"requiresRestart":`, `"requires_restart":`, 1)
 }
 
 // withServerPart is a result of Node's restore as the Go console gives it
@@ -552,7 +553,7 @@ func withServerPart(t *testing.T, result string, server int) string {
 			kept = []any{}
 		}
 		o.Set("skipped", kept)
-		o.Set("requiresRestart", true)
+		o.Set("requires_restart", true)
 	}
 	return branding.Stringify(o)
 }

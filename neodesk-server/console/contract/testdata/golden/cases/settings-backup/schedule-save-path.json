@@ -4,8 +4,8 @@
   "method": "PUT",
   "path": "/api/settings/backup/schedule",
   "body": {
-   "destinationPath": "/tmp/bk-contract/../bk-contract-dest/",
-   "destinationType": "path"
+   "destination_path": "/tmp/bk-contract/../bk-contract-dest/",
+   "destination_type": "path"
   }
  },
  "recordings": 2,
@@ -39,11 +39,11 @@
     "kind": "json",
     "json": {
      "data": {
-      "destinationPath": "/tmp/bk-contract/../bk-contract-dest/",
-      "destinationType": "path",
+      "destination_path": "/tmp/bk-contract/../bk-contract-dest/",
+      "destination_type": "path",
       "enabled": false,
-      "intervalHours": 24,
-      "retentionCount": 7
+      "interval_hours": 24,
+      "retention_count": 7
      },
      "success": true
     }

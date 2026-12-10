@@ -4,8 +4,8 @@
   "method": "POST",
   "path": "/api/settings/backup/destination/test",
   "body": {
-   "destinationPath": "/tmp/bk-contract-probe",
-   "destinationType": "path"
+   "destination_path": "/tmp/bk-contract-probe",
+   "destination_type": "path"
   }
  },
  "recordings": 2,

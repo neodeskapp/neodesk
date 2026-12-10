@@ -33,7 +33,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.components.sessionSecret",
+    "data.components.session_secret",
     "data.settings"
    ],
    "body": {
@@ -73,7 +73,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.components.sessionSecret",
+    "data.components.session_secret",
     "data.settings"
    ],
    "body": {
@@ -118,28 +118,28 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.components.sessionSecret",
+    "data.components.session_secret",
     "data.settings"
    ],
    "body": {
     "kind": "json",
     "json": {
      "data": {
-      "addressBooks": 0,
+      "address_books": 0,
       "backend": "neodesk",
       "components": {
-       "consoleDb": true,
+       "console_db": true,
        "env": false,
-       "goApiKey": true,
-       "goDb": true,
-       "goPrivKey": true,
-       "goPubKey": true,
-       "meshAgentCert": true,
-       "sessionSecret": false,
+       "go_api_key": true,
+       "go_db": true,
+       "go_priv_key": true,
+       "go_pub_key": true,
+       "mesh_agent_cert": true,
+       "session_secret": false,
        "uploads": 0
       },
-      "dbType": "sqlite",
-      "deviceGroups": 7,
+      "db_type": "sqlite",
+      "device_groups": 7,
       "folders": 4,
       "parts": [
        {
@@ -230,7 +230,7 @@
       ],
       "settings": 0,
       "strategies": 0,
-      "userGroups": 1,
+      "user_groups": 1,
       "users": 12
      },
      "success": true

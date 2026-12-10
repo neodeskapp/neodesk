@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/settings/restore",
   "notes": [
-   "multipart form: backup (file backup.json, 152 bytes), restoreSettings, restoreBranding, restoreFolders, restoreGroups, restoreAddressBooks"
+   "multipart form: backup (file backup.json, 152 bytes), restore_settings, restore_branding, restore_folders, restore_groups, restore_address_books"
   ]
  },
  "recordings": 2,
@@ -134,8 +134,8 @@
     "kind": "json",
     "json": {
      "data": {
-      "backupDate": "2026-01-02T03:04:05.000Z",
-      "backupVersion": "3.5.0",
+      "backed_up_at": "2026-01-02T03:04:05.000Z",
+      "backup_version": "3.5.0",
       "restored": [],
       "skipped": [
        "settings",
@@ -143,7 +143,7 @@
        "users",
        "folders",
        "groups",
-       "addressBooks"
+       "address_books"
       ],
       "type": "config",
       "warnings": []

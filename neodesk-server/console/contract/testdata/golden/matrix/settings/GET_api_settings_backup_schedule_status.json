@@ -110,12 +110,12 @@
     "kind": "json",
     "json": {
      "data": {
-      "lastAttemptAt": null,
-      "lastError": null,
-      "lastFile": null,
-      "lastSha256": null,
-      "lastSuccessAt": null,
-      "lastValidation": null
+      "last_attempt_at": null,
+      "last_error": null,
+      "last_file": null,
+      "last_sha256": null,
+      "last_success_at": null,
+      "last_validation": null
      },
      "success": true
     }
@@ -151,27 +151,27 @@
    },
    "volatile": [
     {
-     "path": "data.lastAttemptAt",
+     "path": "data.last_attempt_at",
      "format": "9999-99-99A99:99:99.999A",
      "nullable": true
     },
     {
-     "path": "data.lastFile",
+     "path": "data.last_file",
      "format": "/aaa/aaaa/aaaaaaaaa-aaaaaaa/aaaaaaa-aaaaaa-9999-99-99-99-99-99.aaa.aa",
      "nullable": true
     },
     {
-     "path": "data.lastSha256",
+     "path": "data.last_sha256",
      "pattern": "^[9aA+/_=-]{64}$",
      "nullable": true
     },
     {
-     "path": "data.lastSuccessAt",
+     "path": "data.last_success_at",
      "format": "9999-99-99A99:99:99.999A",
      "nullable": true
     },
     {
-     "path": "data.lastValidation.sizeBytes",
+     "path": "data.last_validation.size_bytes",
      "integer": true
     }
    ],
@@ -179,13 +179,13 @@
     "kind": "json",
     "json": {
      "data": {
-      "lastAttemptAt": "<volatile>",
-      "lastError": null,
-      "lastFile": "<volatile>",
-      "lastPruned": 0,
-      "lastSha256": "<volatile>",
-      "lastSuccessAt": "<volatile>",
-      "lastValidation": {
+      "last_attempt_at": "<volatile>",
+      "last_error": null,
+      "last_file": "<volatile>",
+      "last_pruned": 0,
+      "last_sha256": "<volatile>",
+      "last_success_at": "<volatile>",
+      "last_validation": {
        "components": [
         "console/data.json",
         "goserver/data.json",
@@ -197,7 +197,7 @@
         "goserver/db_v2.sqlite3",
         "goserver/mesh_agent_server.pem"
        ],
-       "sizeBytes": 0,
+       "size_bytes": 0,
        "valid": true
       }
      },

@@ -65,12 +65,12 @@ func TestSnapshotRestoresAddressBooks(t *testing.T) {
 		in := newInstall(t, dialect)
 		in.seed(t)
 		s := in.snapshotService(t)
-		snapshot := parsedJSON(t, `{"_format":"neodesk-backup","_version":1,"console":{"addressBooks":[`+
+		snapshot := parsedJSON(t, `{"_format":"neodesk-backup","_version":1,"console":{"address_books":[`+
 			`{"user_id":50,"ab_type":"legacy","data":"{\"tags\":[\"a\"]}"},`+
 			`{"username":"second","ab_type":"personal","data":"{\"peers\":[]}"},`+
 			`{"username":"nobody","ab_type":"legacy","data":"{}"},`+
 			`{"user_id":51,"ab_type":"shared"}]}}`)
-		if res := s.RestoreBackup(ctx, snapshot, SnapshotOptions{AddressBooks: true}); len(res.Warnings) != 0 || !slices.Contains(res.Restored, "addressBooks") {
+		if res := s.RestoreBackup(ctx, snapshot, SnapshotOptions{AddressBooks: true}); len(res.Warnings) != 0 || !slices.Contains(res.Restored, "address_books") {
 			t.Fatalf("restore: %+v", res)
 		}
 		want := "second|personal|{\"peers\":[]}\nsecond|shared|{}\nseed_admin|legacy|{\"tags\":[\"a\"]}"

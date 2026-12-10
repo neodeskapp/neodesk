@@ -152,7 +152,7 @@ func setSetting(ctx context.Context, db *store.DB, key string, value any) error 
 	return err
 }
 
-// restoreUsers is restoreUsers of the adapters: in one transaction every
+// restoreUsers is restoreUsers of the Node adapters: in one transaction every
 // account is deleted (which deletes what hangs on accounts with ON DELETE
 // CASCADE) and the backup's accounts are written with the columns the
 // table has. The same transaction sets the accounts' sign-in token times

@@ -16,6 +16,7 @@ in `roundtrip_test.go`).
 | `node-archives/sqlite.tar.gz`, `node-archives/postgres.tar.gz` | full backups the Node console made of the install `seed` builds | `TestNodeArchiveFixtures` (`roundtrip_test.go`) |
 | `node-archives/sqlite.restored.json`, `node-archives/postgres.restored.json` | what the Node console's own restore made of them: its answer and every table | `TestNodeArchiveFixtures` |
 | `goserver.json` | what the stub of the API server answered while the archives were made | `fakeGoServer` (`roundtrip_test.go`) |
+| `before-4.0.0/full.tar.gz`, `before-4.0.0/snapshot.json` | a full backup (format version 1) and a settings snapshot the Go console made on main at e52ee72bc, before the snake_case names of 4.0.0, with old-named rows of every stored group the rename touches | `TestRestoresAFullBackupFromBefore400`, `TestRestoresASnapshotFromBefore400` (`before400_test.go`) |
 
 ## What is recorded
 

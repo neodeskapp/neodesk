@@ -106,7 +106,7 @@ export function fileKind(name: string | null | undefined): FileKind {
 
 export interface RestorePart {
 	/** The form field the server reads */
-	field: 'restoreDatabase' | 'restoreUploads' | 'restoreSecrets' | 'restoreEnv' | 'restoreGoDb';
+	field: 'restore_database' | 'restore_uploads' | 'restore_secrets' | 'restore_env' | 'restore_go_db';
 	/** Element id (old page) */
 	id: string;
 	label: string;
@@ -117,35 +117,35 @@ export interface RestorePart {
 
 export const RESTORE_PARTS: readonly RestorePart[] = [
 	{
-		field: 'restoreDatabase',
+		field: 'restore_database',
 		id: 'restore-database',
 		label: 'settings.backup_tab.opt_database',
 		desc: 'settings.backup_tab.opt_database_desc',
 		restart: false
 	},
 	{
-		field: 'restoreUploads',
+		field: 'restore_uploads',
 		id: 'restore-uploads',
 		label: 'settings.backup_tab.opt_uploads',
 		desc: 'settings.backup_tab.opt_uploads_desc',
 		restart: false
 	},
 	{
-		field: 'restoreSecrets',
+		field: 'restore_secrets',
 		id: 'restore-secrets',
 		label: 'settings.backup_tab.opt_secrets',
 		desc: 'settings.backup_tab.opt_secrets_desc',
 		restart: true
 	},
 	{
-		field: 'restoreEnv',
+		field: 'restore_env',
 		id: 'restore-env',
 		label: 'settings.backup_tab.opt_env',
 		desc: 'settings.backup_tab.opt_env_desc',
 		restart: true
 	},
 	{
-		field: 'restoreGoDb',
+		field: 'restore_go_db',
 		id: 'restore-godb',
 		label: 'settings.backup_tab.opt_godb',
 		desc: 'settings.backup_tab.opt_godb_desc',
@@ -181,11 +181,11 @@ export function restoreFields(picked: ReadonlySet<RestorePart['field']>): Record
 
 /** The name the server gives each part of a full backup in its result */
 const PART_IDS: Record<RestorePart['field'], string> = {
-	restoreDatabase: 'database',
-	restoreUploads: 'uploads',
-	restoreSecrets: 'secrets/keys',
-	restoreEnv: '.env',
-	restoreGoDb: 'goserver-db'
+	restore_database: 'database',
+	restore_uploads: 'uploads',
+	restore_secrets: 'secrets/keys',
+	restore_env: '.env',
+	restore_go_db: 'goserver-db'
 };
 
 /**
@@ -237,11 +237,11 @@ export function nextBackup(
 	if (!schedule) return { kind: 'unknown' };
 	if (!schedule.enabled) return { kind: 'off' };
 	const named = Date.parse(serverNext ?? '');
-	const last = Date.parse(status?.lastAttemptAt ?? '');
+	const last = Date.parse(status?.last_attempt_at ?? '');
 	const due = Number.isFinite(named)
 		? named
 		: Number.isFinite(last)
-			? last + (Number(schedule.intervalHours) || 24) * 3600 * 1000
+			? last + (Number(schedule.interval_hours) || 24) * 3600 * 1000
 			: now;
 	return due <= now + 60 * 1000 ? { kind: 'soon' } : { kind: 'at', at: new Date(due) };
 }
@@ -281,25 +281,25 @@ export function updateKeepToStored(k: KeepValue): number {
 export interface BackupValues {
 	[field: string]: unknown;
 	enabled: boolean;
-	intervalHours: number;
-	timeOfDay: string;
-	retentionCount: number | null;
-	destinationType: 'local' | 'path';
-	destinationPath: string;
+	interval_hours: number;
+	time_of_day: string;
+	retention_count: number | null;
+	destination_type: 'local' | 'path';
+	destination_path: string;
 	updateKeep: KeepValue;
 }
 
 export function backupValues(
-	schedule: (Partial<Schedule> & { timeOfDay?: string }) | null | undefined,
+	schedule: (Partial<Schedule> & { time_of_day?: string }) | null | undefined,
 	updateKeep: number | null | undefined
 ): BackupValues {
 	return {
 		enabled: !!schedule?.enabled,
-		intervalHours: Number(schedule?.intervalHours) || 24,
-		timeOfDay: schedule?.timeOfDay ?? '',
-		retentionCount: Number(schedule?.retentionCount) || 7,
-		destinationType: schedule?.destinationType === 'path' ? 'path' : 'local',
-		destinationPath: schedule?.destinationPath ?? '',
+		interval_hours: Number(schedule?.interval_hours) || 24,
+		time_of_day: schedule?.time_of_day ?? '',
+		retention_count: Number(schedule?.retention_count) || 7,
+		destination_type: schedule?.destination_type === 'path' ? 'path' : 'local',
+		destination_path: schedule?.destination_path ?? '',
 		updateKeep: updateKeepFromStored(updateKeep)
 	};
 }
@@ -307,11 +307,11 @@ export function backupValues(
 /** The fields the schedule's save carries */
 export const SCHEDULE_FIELDS = [
 	'enabled',
-	'intervalHours',
-	'timeOfDay',
-	'retentionCount',
-	'destinationType',
-	'destinationPath'
+	'interval_hours',
+	'time_of_day',
+	'retention_count',
+	'destination_type',
+	'destination_path'
 ] as const;
 
 /** Which of the two saves the changed fields need */
@@ -323,16 +323,16 @@ export function savePlan(changed: readonly string[]): { schedule: boolean; updat
 }
 
 /** Daily, weekly and every other whole number of days can run at a time of day */
-export function takesTimeOfDay(intervalHours: number): boolean {
-	return Number.isInteger(intervalHours) && intervalHours > 0 && intervalHours % 24 === 0;
+export function takesTimeOfDay(interval_hours: number): boolean {
+	return Number.isInteger(interval_hours) && interval_hours > 0 && interval_hours % 24 === 0;
 }
 
 /** A new interval; an interval of hours has no time of day */
 export function withInterval(
-	timeOfDay: string,
-	intervalHours: number
-): { intervalHours: number; timeOfDay: string } {
-	return { intervalHours, timeOfDay: takesTimeOfDay(intervalHours) ? timeOfDay : '' };
+	time_of_day: string,
+	interval_hours: number
+): { interval_hours: number; time_of_day: string } {
+	return { interval_hours, time_of_day: takesTimeOfDay(interval_hours) ? time_of_day : '' };
 }
 
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -347,11 +347,11 @@ export function timeOfDayOptions(current: string): string[] {
 export function scheduleBody(v: BackupValues): ScheduleInput {
 	return {
 		enabled: v.enabled,
-		intervalHours: v.intervalHours,
-		timeOfDay: takesTimeOfDay(v.intervalHours) ? v.timeOfDay : '',
-		retentionCount: Number(v.retentionCount),
-		destinationType: v.destinationType,
-		destinationPath: v.destinationPath
+		interval_hours: v.interval_hours,
+		time_of_day: takesTimeOfDay(v.interval_hours) ? v.time_of_day : '',
+		retention_count: Number(v.retention_count),
+		destination_type: v.destination_type,
+		destination_path: v.destination_path
 	};
 }
 
@@ -360,15 +360,15 @@ type Say = (key: string, fallback: string, params?: Record<string, string | numb
 const whole = (n: unknown, min: number, max: number): boolean =>
 	typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max;
 
-export type BackupErrors = Partial<Record<'retentionCount' | 'destinationPath' | 'updateKeep', string>>;
+export type BackupErrors = Partial<Record<'retention_count' | 'destination_path' | 'updateKeep', string>>;
 
 /** Why a value is refused, by field; a schedule that is off is not checked */
 export function backupErrors(v: BackupValues, say: Say): BackupErrors {
 	const out: BackupErrors = {};
-	if (v.enabled && !whole(v.retentionCount, 1, 365))
-		out.retentionCount = say('settings.backup_tab.retention_error', 'Enter a whole number from 1 to 365.');
-	if (v.enabled && v.destinationType === 'path' && !v.destinationPath.trim())
-		out.destinationPath = say('backups_page.path_required', 'Enter the folder on the server.');
+	if (v.enabled && !whole(v.retention_count, 1, 365))
+		out.retention_count = say('settings.backup_tab.retention_error', 'Enter a whole number from 1 to 365.');
+	if (v.enabled && v.destination_type === 'path' && !v.destination_path.trim())
+		out.destination_path = say('backups_page.path_required', 'Enter the folder on the server.');
 	if (!v.updateKeep.all && !whole(v.updateKeep.count, 1, 1000))
 		out.updateKeep = say('backups_page.update_keep_error', 'Enter a whole number from 1 to 1000.');
 	return out;

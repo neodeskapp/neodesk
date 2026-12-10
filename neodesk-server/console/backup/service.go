@@ -18,11 +18,14 @@ import (
 )
 
 // The format names and versions an archive and a settings snapshot carry.
+// Version 2 (NeoDesk 4.0.0) names the members of the manifest, of
+// goserver/data.json and of the snapshot in snake_case; a restore reads
+// version 1 too (oldArchiveNames).
 const (
 	FormatName        = "neodesk-backup"
-	FormatVersion     = 1
+	FormatVersion     = 2
 	FullFormatName    = "neodesk-full-backup"
-	FullFormatVersion = 1
+	FullFormatVersion = 2
 )
 
 // Branding is the part of the branding service a backup reads and writes.
@@ -185,7 +188,7 @@ func (s *Service) serverDBFile() string {
 	return s.o.ServerDB
 }
 
-// dbType is config.dbType.
+// dbType is config.dbType of the Node console: the database kind.
 func (s *Service) dbType() string { return s.o.Store.Dialect().String() }
 
 // isoNow is new Date().toISOString().
@@ -198,10 +201,10 @@ type Stats struct {
 	Users        int64 `json:"users"`
 	Settings     int64 `json:"settings"`
 	Folders      int64 `json:"folders"`
-	UserGroups   int64 `json:"userGroups"`
-	DeviceGroups int64 `json:"deviceGroups"`
+	UserGroups   int64 `json:"user_groups"`
+	DeviceGroups int64 `json:"device_groups"`
 	Strategies   int64 `json:"strategies"`
-	AddressBooks int64 `json:"addressBooks"`
+	AddressBooks int64 `json:"address_books"`
 }
 
 // FullStats is the answer of getFullBackupStats: the counts, the backend,
@@ -211,7 +214,7 @@ type Stats struct {
 type FullStats struct {
 	Stats
 	Backend    string     `json:"backend"`
-	DBType     string     `json:"dbType"`
+	DBType     string     `json:"db_type"`
 	Components Components `json:"components"`
 	Parts      []Part     `json:"parts"`
 }
@@ -235,14 +238,14 @@ type Part struct {
 // Components says which files exist, and how many uploads there are.
 type Components struct {
 	Env           bool `json:"env"`
-	SessionSecret bool `json:"sessionSecret"`
-	ConsoleDB     bool `json:"consoleDb"`
+	SessionSecret bool `json:"session_secret"`
+	ConsoleDB     bool `json:"console_db"`
 	Uploads       int  `json:"uploads"`
-	GoPrivKey     bool `json:"goPrivKey"`
-	GoPubKey      bool `json:"goPubKey"`
-	GoAPIKey      bool `json:"goApiKey"`
-	GoDB          bool `json:"goDb"`
-	MeshAgentCert bool `json:"meshAgentCert"`
+	GoPrivKey     bool `json:"go_priv_key"`
+	GoPubKey      bool `json:"go_pub_key"`
+	GoAPIKey      bool `json:"go_api_key"`
+	GoDB          bool `json:"go_db"`
+	MeshAgentCert bool `json:"mesh_agent_cert"`
 }
 
 // BackupStats is getBackupStats: the counts and the backend.
@@ -340,7 +343,7 @@ type Manifest struct {
 	Created        string   `json:"_created"`
 	ConsoleVersion string   `json:"_console_version"`
 	Backend        string   `json:"_backend"`
-	DBType         string   `json:"dbType"`
+	DBType         string   `json:"db_type"`
 	Components     []string `json:"components"`
 }
 
@@ -488,8 +491,8 @@ func (s *Service) goServerData(ctx context.Context) *goapi.Object {
 	return goapi.NewObject(
 		"peers", peers,
 		"blocklist", s.o.GoAPI.GetBlocklist(ctx),
-		"auditEvents", s.o.GoAPI.GetAuditEvents(ctx, float64(500)),
-		"serverHealth", s.o.GoAPI.GetHealth(ctx),
+		"audit_events", s.o.GoAPI.GetAuditEvents(ctx, float64(500)),
+		"server_health", s.o.GoAPI.GetHealth(ctx),
 	)
 }
 
@@ -582,7 +585,8 @@ type Validation struct {
 
 // ValidateFullBackup unpacks an archive and checks its manifest: it must
 // be a JSON object with _format "neodesk-full-backup" and a numeric
-// _version of at most 1. A manifest that is no object (null, a list, text)
+// _version of at most 2; the manifest of version 1 is read with the names
+// of version 2. A manifest that is no object (null, a list, text)
 // has neither.
 func (s *Service) ValidateFullBackup(buf []byte) Validation {
 	files, err := ExtractTarGz(buf, s.o.Limits)
@@ -604,6 +608,8 @@ func (s *Service) ValidateFullBackup(buf []byte) Validation {
 	version := prop(manifest, "_version")
 	if n, isNumber := version.(float64); !isNumber || n > FullFormatVersion {
 		errs = append(errs, "Unsupported full-backup version: "+jsString(version))
+	} else if n < 2 {
+		manifest = withNewArchiveNames(manifest)
 	}
 	return Validation{Valid: len(errs) == 0, Errors: errs, Manifest: manifest, Files: files}
 }
@@ -803,6 +809,9 @@ func (s *Service) importDump(ctx context.Context, dump any, keep func(string) bo
 			consoleTables++
 		}
 	}
+	if consoleTables > 0 {
+		s.migrateRestored(ctx, res)
+	}
 	// The branding mode is a row of server_config. A restore that brought
 	// server_config brought the mode, or none from a backup older than the
 	// mode, which the load then derives. A restore of the console's
@@ -974,4 +983,17 @@ func writeFile(path string, data []byte, mode os.FileMode) error {
 		return NodeFSError(err, "open", path)
 	}
 	return nil
+}
+
+// migrateRestored runs the console's start-up migration again on what a
+// restore put back, so the rows of an archive from an older version get
+// what the migration gives them at start (the snake_case names of 4.0.0
+// among them) without waiting for a restart.
+func (s *Service) migrateRestored(ctx context.Context, res *RestoreResult) {
+	if s.o.Store == nil {
+		return
+	}
+	if err := s.o.Store.Migrate(ctx); err != nil {
+		res.Warnings = append(res.Warnings, "Migration after the restore failed: "+driverMessage(err))
+	}
 }
