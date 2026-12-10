@@ -17,6 +17,11 @@ the pack installed:
   a time frame are tried. Wazuh compares whole seconds: after a pause of
   3 seconds the five still counted (4.14.11).
 
+analysisd takes the weekday from when it last received anything on its
+queue socket, and logtest events don't arrive there (see clock.py). So
+each case first sends one line into the queue: after midnight, on a
+manager that got nothing since, 117905 would otherwise see yesterday.
+
 It writes etc/rules/local_rules.xml and etc/lists/neodesk-critical-devices
 and neodesk-work-hours for each case and puts them back after. Exit
 status 0 when every case raised the rule it should.
@@ -31,6 +36,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import neodesk_pack as n  # noqa: E402
+from clock import nudge  # noqa: E402
 
 RULES = "/var/ossec/etc/rules"
 LISTS = "/var/ossec/etc/lists"
@@ -129,6 +135,7 @@ def main():
             for f in ("neodesk-work-hours.cdb", "neodesk-critical-devices.cdb"):
                 if os.path.exists(os.path.join(LISTS, f)):
                     os.unlink(os.path.join(LISTS, f))
+            nudge()
             s = n.Session("/var/ossec/queue/sockets/logtest")
             problem = None
             try:
