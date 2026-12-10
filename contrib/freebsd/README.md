@@ -29,10 +29,10 @@ Go must satisfy `neodesk-server/go.mod` (see its toolchain line). Node.js 22.17 
 
 ## Build
 
-The web app in `web-ui/` is built first and then embedded into the binary.
+The web app in `web-ui/` is built first and then embedded into the binary. It is built with the shared UI kit, the submodule `web-ui/kit` ([neodeskapp/ui](https://github.com/neodeskapp/ui)), so clone with it.
 
 ```sh
-git clone https://github.com/neodeskapp/neodesk.git
+git clone --recurse-submodules https://github.com/neodeskapp/neodesk.git
 cd neodesk/web-ui
 npx -y npm@11.6.2 ci --no-audit --no-fund   # npm 10 can't resolve its dependencies
 npm run build
@@ -47,7 +47,7 @@ touch /usr/local/neodesk/.env
 # Generate or copy id_ed25519 / id_ed25519.pub into /usr/local/neodesk
 ```
 
-The build dependencies take about 220 MB in `web-ui/node_modules`; only builds need them. Repeat the build after every `git pull`.
+The build dependencies take about 220 MB in `web-ui/node_modules`; only builds need them. After every `git pull`, run `git submodule update --init web-ui/kit` and build again.
 
 Settings go in `/usr/local/neodesk/.env` (see [Configuration](https://neode.sk/docs/operations/configuration)). The rc script points the server at that file, and at that folder for the console's state.
 

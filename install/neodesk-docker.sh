@@ -1327,6 +1327,20 @@ move_old_data_path() {
         || say "Changed $OLD_DATA_PATH to /opt/neodesk/data, the data volume's place since 3.6.0-rc.5, in: ${moved[*]}"
 }
 
+# git_checkout DIR ARGS...: git in the checkout DIR, as the user who owns
+# it when this script runs as root: git refuses a repository another user
+# owns, and what it writes there stays that user's
+git_checkout() {
+    local dir=$1 owner
+    shift
+    owner=$(stat -c %U "$dir" 2>/dev/null || echo root)
+    if [ "${EUID:-0}" -eq 0 ] && [ "$owner" != root ] && command -v sudo >/dev/null 2>&1; then
+        sudo -u "$owner" -H git -C "$dir" "$@"
+    else
+        git -C "$dir" "$@"
+    fi
+}
+
 build_image() {
     # The checkout this script is in: its install/ folder holds the script,
     # docker/ the Dockerfile
@@ -1334,12 +1348,25 @@ build_image() {
     checkout=$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd)
     [ -f "$checkout/docker/Dockerfile" ] && [ -d "$checkout/neodesk-server" ] \
         || die "--build needs a checkout of the repository, with this script in its install/ folder." \
-            "git clone https://github.com/neodeskapp/neodesk.git && sudo bash neodesk/install/neodesk-docker.sh --build"
+            "git clone --recurse-submodules https://github.com/neodeskapp/neodesk.git && sudo bash neodesk/install/neodesk-docker.sh --build"
+    # The console is built with the shared UI kit, the submodule web-ui/kit.
+    # A clone without --recurse-submodules lacks it, one updated with git
+    # pull can hold an older one, and the image's build has no git to fetch
+    # it: bring it to the commit the checkout pins
+    if git_checkout "$checkout" rev-parse --git-dir >/dev/null 2>&1; then
+        step "Bringing the shared UI kit (web-ui/kit) to the commit this checkout pins"
+        git_checkout "$checkout" submodule update --init web-ui/kit \
+            || die "Could not fetch the shared UI kit (web-ui/kit) into $checkout." \
+                "Run it yourself and try again: git -C $checkout submodule update --init web-ui/kit"
+    fi
+    [ -f "$checkout/web-ui/kit/package.json" ] \
+        || die "$checkout has no shared UI kit (web-ui/kit), which the console is built with." \
+            "Clone the repository with it: git clone --recurse-submodules https://github.com/neodeskapp/neodesk.git"
     NEODESK_IMAGE_TAG_SET="local"
     env_set NEODESK_IMAGE_TAG local
     step "Building $(image_ref) from $checkout (several minutes)"
     local commit
-    commit=$(git -C "$checkout" rev-parse HEAD 2>/dev/null || true)
+    commit=$(git_checkout "$checkout" rev-parse HEAD 2>/dev/null || true)
     docker build -f "$checkout/docker/Dockerfile" -t "$(image_ref)" --build-arg NEODESK_COMMIT_SHA="$commit" "$checkout" \
         || die "The image did not build (output above); the running container was not changed."
 }
