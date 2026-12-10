@@ -3,6 +3,7 @@ package contract
 import (
 	"net/http"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -232,5 +233,30 @@ func TestNormalizerLeavesAVersionInsideADottedNumber(t *testing.T) {
 	n := NewNormalizer("http://bdgo-c1:5000", "")
 	if got := n.Text(`{"oid":"1.3.6.1.2.1.1.3.0","v":"3.6.1","c":"NeoDesk/3.6.1"}`); got != `{"oid":"1.3.6.1.2.1.1.3.0","v":"<version>","c":"NeoDesk/<version>"}` {
 		t.Errorf("got %s", got)
+	}
+}
+
+// A text that names the running version on purpose ("from a NeoDesk version
+// before 4.0.0" on a server that is 4.0.0) matches its golden: the answer's
+// side writes the version as <version>, and so does the comparison on the
+// golden's side. The mask still tells another version apart.
+func TestAStringThatNamesTheRunningVersionMatchesItsGolden(t *testing.T) {
+	saved := goldenVersion
+	goldenVersion = func() *regexp.Regexp { return addressPattern("4.0.0") }
+	defer func() { goldenVersion = saved }()
+	n := NewNormalizer("http://bdgo-c1:5000", "")
+	n.version = addressPattern("4.0.0")
+	header := http.Header{"Content-Type": {"application/json"}}
+	answer := func(body string, n *Normalizer) Answer {
+		return NewAnswer(200, header, []byte(body), false, n)
+	}
+	got := answer(`{"text":"Diese Datei stammt aus einer NeoDesk-Version vor 4.0.0.","version":"4.0.0","oid":"1.3.4.0.0.1"}`, n)
+	want := newGoldenAnswer(answer(`{"text":"Diese Datei stammt aus einer NeoDesk-Version vor 4.0.0.","version":"<version>","oid":"1.3.4.0.0.1"}`, nil), nil, nil)
+	if diffs := CompareAnswers(want, got); len(diffs) > 0 {
+		t.Errorf("a text naming the running version differs from its golden: %v", diffs)
+	}
+	older := newGoldenAnswer(answer(`{"text":"Diese Datei stammt aus einer NeoDesk-Version vor 4.0.0.","version":"3.6.0","oid":"1.3.4.0.0.1"}`, nil), nil, nil)
+	if diffs := CompareAnswers(older, got); len(diffs) != 1 || diffs[0].Where != "body version" {
+		t.Errorf("another version in the golden: %v", diffs)
 	}
 }

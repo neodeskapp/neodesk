@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"regexp"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // Diff is one difference between the answer a golden expects and the answer
@@ -97,7 +99,7 @@ func compareHeaders(want, got map[string][]string, volatile []string) []Diff {
 		case !hasWant:
 			diffs = append(diffs, Diff{Where: where, What: "unexpected", Want: "no header", Got: quoteList(g)})
 		case skipValue[name]:
-		case !equalStrings(w, g):
+		case !equalStrings(w, g) && !equalStrings(maskGoldenVersions(w), g):
 			diffs = append(diffs, Diff{Where: where, Want: quoteList(w), Got: quoteList(g)})
 		}
 	}
@@ -245,7 +247,7 @@ func compareJSON(p path, want, got any, at volatileAt, diffs *[]Diff) {
 			compareJSON(p.with(step{kind: stepIndex, index: i}), w[i], g[i], at.element(i), diffs)
 		}
 	default:
-		if !equalScalar(want, got) {
+		if !equalScalar(want, got) && !equalScalar(maskGoldenVersion(want), got) {
 			*diffs = append(*diffs, Diff{Where: where, Want: show(want), Got: show(got)})
 		}
 	}
@@ -367,4 +369,33 @@ func short(hash string) string {
 // show prints a JSON value for a diff, as JSON.
 func show(value any) string {
 	return clip(string(encodeJSON(value)))
+}
+
+// goldenVersion matches the running version as the Normalizer does. The
+// Normalizer writes it as <version> in every answer, also inside a text
+// that names it on purpose ("from a NeoDesk version before 4.0.0" on a
+// server that is 4.0.0), where the golden keeps the number. Tests replace
+// it.
+var goldenVersion = sync.OnceValue(func() *regexp.Regexp {
+	if version := productVersion(); version != "" {
+		return addressPattern(version)
+	}
+	return nil
+})
+
+// maskGoldenVersion is a golden's string with the running version masked
+// as the answer's is, so the mask means the same on both sides.
+func maskGoldenVersion(v any) any {
+	if s, ok := v.(string); ok {
+		return replaceAddress(s, goldenVersion(), "<version>")
+	}
+	return v
+}
+
+func maskGoldenVersions(values []string) []string {
+	out := make([]string, len(values))
+	for i, v := range values {
+		out[i] = maskGoldenVersion(v).(string)
+	}
+	return out
 }
