@@ -122,7 +122,7 @@ function as(permissions: string[], navPages: string[] = []) {
 				id: page,
 				text: page,
 				href: '/' + page,
-				countId: null,
+				count_id: null,
 				tabs: [
 					{
 						page,
@@ -130,7 +130,7 @@ function as(permissions: string[], navPages: string[] = []) {
 						text: page,
 						keywords: '',
 						external: false,
-						countId: null
+						count_id: null
 					}
 				]
 			}))

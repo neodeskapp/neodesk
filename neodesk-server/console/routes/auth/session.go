@@ -77,15 +77,15 @@ type verified struct {
 }
 
 type verifiedSession struct {
-	CreatedAt         httpx.Time      `json:"createdAt"`
-	LastActivityAt    httpx.Time      `json:"lastActivityAt"`
-	LoginIP           json.RawMessage `json:"loginIp"`
-	IdleTimeoutMs     int64           `json:"idleTimeoutMs"`
-	MaxAgeMs          int64           `json:"maxAgeMs"`
-	WarnBeforeMs      int64           `json:"warnBeforeMs"`
-	IdleExpiresAt     httpx.Time      `json:"idleExpiresAt"`
-	AbsoluteExpiresAt httpx.Time      `json:"absoluteExpiresAt"`
-	ServerNow         httpx.Time      `json:"serverNow"`
+	CreatedAt         httpx.Time      `json:"created_at"`
+	LastActivityAt    httpx.Time      `json:"last_activity_at"`
+	LoginIP           json.RawMessage `json:"login_ip"`
+	IdleTimeoutMs     int64           `json:"idle_timeout_ms"`
+	MaxAgeMs          int64           `json:"max_age_ms"`
+	WarnBeforeMs      int64           `json:"warn_before_ms"`
+	IdleExpiresAt     httpx.Time      `json:"idle_expires_at"`
+	AbsoluteExpiresAt httpx.Time      `json:"absolute_expires_at"`
+	ServerNow         httpx.Time      `json:"server_now"`
 }
 
 // verify answers GET /api/auth/verify: the session's user and when the

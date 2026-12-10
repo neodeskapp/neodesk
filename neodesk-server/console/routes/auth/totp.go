@@ -46,7 +46,7 @@ func (h *handlers) totpSetup(w http.ResponseWriter, r *http.Request) {
 
 type totpEnabledAnswer struct {
 	Success       bool     `json:"success"`
-	RecoveryCodes []string `json:"recoveryCodes"`
+	RecoveryCodes []string `json:"recovery_codes"`
 }
 
 // totpEnable answers POST /api/auth/totp/enable with the body {code}: the

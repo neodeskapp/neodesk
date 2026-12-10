@@ -23,7 +23,7 @@ async function bootstrap(page: Page): Promise<{ csrf: string; maxSessions: numbe
 			headers: { Accept: 'application/json' }
 		});
 		const b = await r.json();
-		return { csrf: b.csrfToken, maxSessions: b.sessionPolicy?.maxSessionsPerUser ?? 0 };
+		return { csrf: b.csrf_token, maxSessions: b.session_policy?.max_sessions_per_user ?? 0 };
 	});
 }
 

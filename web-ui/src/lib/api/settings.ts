@@ -296,10 +296,10 @@ export function recordingHref(id: string): string {
 
 /* ── Sign-in: your account ── */
 
-export function changePassword(currentPassword: string, newPassword: string, confirmPassword: string) {
+export function changePassword(current: string, next: string, confirm: string) {
 	return api(Ok, '/api/auth/password', {
 		method: 'POST',
-		body: { currentPassword, newPassword, confirmPassword }
+		body: { current_password: current, new_password: next, confirm_password: confirm }
 	});
 }
 
@@ -322,7 +322,7 @@ export async function getTotpEnabled(signal?: AbortSignal): Promise<boolean> {
 	return (await getTotpStatus(signal)).enabled;
 }
 
-export const TotpSetup = v.looseObject({ qrCode: Text, secret: Text });
+export const TotpSetup = v.looseObject({ qr_code: Text, secret: Text });
 
 export function setupTotp() {
 	return api(TotpSetup, '/api/auth/totp/setup', { method: 'POST' });
@@ -330,21 +330,21 @@ export function setupTotp() {
 
 export async function enableTotp(code: string): Promise<string[]> {
 	const out = await api(
-		v.looseObject({ recoveryCodes: v.optional(v.nullable(v.array(v.string())), []) }),
+		v.looseObject({ recovery_codes: v.optional(v.nullable(v.array(v.string())), []) }),
 		'/api/auth/totp/enable',
 		{ method: 'POST', body: { code } }
 	);
-	return out.recoveryCodes ?? [];
+	return out.recovery_codes ?? [];
 }
 
 /** A current code makes eight new recovery codes; the old ones stop working */
 export async function renewRecoveryCodes(code: string): Promise<string[]> {
 	const out = await api(
-		v.looseObject({ recoveryCodes: v.optional(v.nullable(v.array(v.string())), []) }),
+		v.looseObject({ recovery_codes: v.optional(v.nullable(v.array(v.string())), []) }),
 		'/api/auth/totp/recovery-codes',
 		{ method: 'POST', body: { code } }
 	);
-	return out.recoveryCodes ?? [];
+	return out.recovery_codes ?? [];
 }
 
 /** A local account sends its password, a directory or single sign-on account a current code */

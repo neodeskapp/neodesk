@@ -14,7 +14,7 @@ import { UI } from './roles.ts';
 
 async function headers(page: Page): Promise<Record<string, string>> {
 	const r = await page.request.get('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
-	const { csrfToken } = (await r.json()) as { csrfToken: string };
+	const { csrf_token: csrfToken } = (await r.json()) as { csrf_token: string };
 	return { Accept: 'application/json', 'X-CSRF-Token': csrfToken };
 }
 

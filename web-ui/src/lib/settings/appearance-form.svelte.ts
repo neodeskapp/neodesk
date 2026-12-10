@@ -411,7 +411,7 @@ export class AppearanceForm {
 		onProgress?: (p: number) => void
 	): Promise<unknown> {
 		const job = (async () => {
-			const r = await uploadBackground(file, '', session.raw?.csrfToken ?? '', onProgress);
+			const r = await uploadBackground(file, '', session.raw?.csrf_token ?? '', onProgress);
 			const values = this.draft.values as Record<string, unknown>;
 			values[urlField] = r.url;
 			values[typeField] = 'image';
@@ -423,7 +423,7 @@ export class AppearanceForm {
 	/** Upload a slide's picture; it becomes the slide's picture address */
 	uploadSlide(file: File, index: number): Promise<unknown> {
 		const job = (async () => {
-			const r = await uploadBackground(file, '', session.raw?.csrfToken ?? '');
+			const r = await uploadBackground(file, '', session.raw?.csrf_token ?? '');
 			const slide = this.draft.values.login_slides[index];
 			if (slide) slide.image_url = r.url;
 		})();

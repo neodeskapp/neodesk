@@ -79,7 +79,7 @@
 		void (async () => {
 			try {
 				const page = await getLoginPage();
-				setCsrfToken(page.csrfToken);
+				setCsrfToken(page.csrf_token);
 				appName = page.app_name;
 			} catch {
 				phase = 'failed';

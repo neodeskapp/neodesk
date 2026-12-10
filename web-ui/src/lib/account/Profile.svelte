@@ -27,8 +27,8 @@
 			? {
 					id: user.id,
 					username: user.username,
-					display_name: user.displayName,
-					avatar_version: user.avatarVersion ?? null
+					display_name: user.display_name,
+					avatar_version: user.avatar_version ?? null
 				}
 			: null
 	);
@@ -44,7 +44,7 @@
 
 	function setVersion(version: string | null) {
 		if (!session.user) return;
-		session.user = { ...session.user, avatarVersion: version };
+		session.user = { ...session.user, avatar_version: version };
 		setDirectoryVersion(session.user.id, version, session.user.username);
 	}
 
@@ -97,8 +97,8 @@
 	<div class="person">
 		<Avatar user={person} size="lg" presence={myPresence.status} />
 		<div class="person-text">
-			<span class="person-name">{user?.displayName || user?.username || ''}</span>
-			{#if user?.displayName && user.displayName !== user.username}<span class="person-role"
+			<span class="person-name">{user?.display_name || user?.username || ''}</span>
+			{#if user?.display_name && user.display_name !== user.username}<span class="person-role"
 					>{user.username}</span
 				>{/if}
 			{#if role}<span class="person-role">{role}</span>{/if}
@@ -122,9 +122,9 @@
 				disabled={!!busy && busy !== 'upload'}
 				aria-describedby="profile-picture-note"
 				onclick={() => input?.click()}
-				>{user?.avatarVersion ? t('account.picture_change') : t('account.picture_upload')}</Button
+				>{user?.avatar_version ? t('account.picture_change') : t('account.picture_upload')}</Button
 			>
-			{#if user?.avatarVersion}
+			{#if user?.avatar_version}
 				<Button
 					size="sm"
 					variant="ghost"

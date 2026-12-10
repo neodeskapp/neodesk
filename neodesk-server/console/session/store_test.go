@@ -682,8 +682,8 @@ func TestList(t *testing.T) {
 		}
 		// The times are API times, the same on both databases
 		created := `"` + httpx.ISOTime(time.UnixMilli(now-1000)) + `"`
-		want := fmt.Sprintf(`{"id":%q,"current":true,"username":"user80","ipAddress":"198.51.100.20","userAgent":"Agent/2.0",`+
-			`"clientFingerprint":"fp_abcdef12","createdAt":%s,"lastActivityAt":%s,"endedAt":null,"endReason":null,"active":true,"expiresAt":%q}`,
+		want := fmt.Sprintf(`{"id":%q,"current":true,"username":"user80","ip_address":"198.51.100.20","user_agent":"Agent/2.0",`+
+			`"client_fingerprint":"fp_abcdef12","created_at":%s,"last_activity_at":%s,"ended_at":null,"end_reason":null,"active":true,"expires_at":%q}`,
 			Handle("second"), created, created, httpx.ISOTime(time.UnixMilli(list[0].ExpiresAt)))
 		if string(raw) != want {
 			t.Fatalf("JSON:\n got %s\nwant %s", raw, want)
@@ -701,8 +701,8 @@ func TestList(t *testing.T) {
 			t.Fatalf("an entry without times sorts last on both databases, got order ending in %s", last.ID)
 		}
 		raw, _ = json.Marshal(last)
-		want = fmt.Sprintf(`{"id":%q,"current":false,"username":null,"ipAddress":null,"userAgent":null,"clientFingerprint":null,`+
-			`"createdAt":null,"lastActivityAt":null,"endedAt":null,"endReason":null,"active":true,"expiresAt":%q}`, Handle("first"), httpx.ISOTime(time.UnixMilli(last.ExpiresAt)))
+		want = fmt.Sprintf(`{"id":%q,"current":false,"username":null,"ip_address":null,"user_agent":null,"client_fingerprint":null,`+
+			`"created_at":null,"last_activity_at":null,"ended_at":null,"end_reason":null,"active":true,"expires_at":%q}`, Handle("first"), httpx.ISOTime(time.UnixMilli(last.ExpiresAt)))
 		if string(raw) != want {
 			t.Fatalf("JSON:\n got %s\nwant %s", raw, want)
 		}

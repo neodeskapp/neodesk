@@ -23,7 +23,7 @@ describe('the pages outside the console use what the boot script started', () =>
 		w.__ND_BOOT__ = {
 			lang: 'de',
 			dir: 'ltr',
-			stringsUrl: '/api/console/strings/de?v=1',
+			strings_url: '/api/console/strings/de?v=1',
 			strings: Promise.resolve(ok({ from: 'boot' }))
 		};
 
@@ -49,7 +49,7 @@ describe('the pages outside the console use what the boot script started', () =>
 		w.__ND_BOOT__ = {
 			lang: 'fr',
 			dir: 'ltr',
-			stringsUrl: '/api/console/strings/fr?v=1',
+			strings_url: '/api/console/strings/fr?v=1',
 			strings: Promise.resolve(ok({ from: 'boot' }))
 		};
 
@@ -58,4 +58,21 @@ describe('the pages outside the console use what the boot script started', () =>
 		expect(i18n.lang).toBe('fr');
 		expect(i18n.strings).toEqual({ from: 'boot' });
 	});
+
+	test.each([
+		['public', startPublic],
+		['remote', startRemotePage]
+	])(
+		'a %s page without an early request asks for the strings at the address the boot script names',
+		async (_, start) => {
+			const fetchMock = vi.fn(() => Promise.resolve(ok({ from: 'fetch' })));
+			vi.stubGlobal('fetch', fetchMock);
+			w.__ND_BOOT__ = { lang: 'fr', dir: 'ltr', strings_url: '/api/console/strings/fr?v=7' };
+
+			await start();
+			expect(fetchMock).toHaveBeenCalledTimes(1);
+			expect((fetchMock.mock.calls[0] as unknown[])[0]).toBe('/api/console/strings/fr?v=7');
+			expect(i18n.strings).toEqual({ from: 'fetch' });
+		}
+	);
 });

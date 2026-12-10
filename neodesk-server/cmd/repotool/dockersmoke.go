@@ -478,7 +478,7 @@ func (s *smoke) login(panelURL string) error {
 			return err
 		}
 		var payload struct {
-			CSRFToken any `json:"csrfToken"`
+			CSRFToken any `json:"csrf_token"`
 		}
 		if json.Unmarshal([]byte(boot.body), &payload) == nil {
 			if token, ok := payload.CSRFToken.(string); ok {

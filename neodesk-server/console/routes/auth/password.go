@@ -56,17 +56,20 @@ func strictEqual(a, b middleware.Value) bool {
 }
 
 // changePassword answers POST /api/auth/password with the body
-// {currentPassword, newPassword, confirmPassword}: the signed-in account
+// {current_password, new_password, confirm_password}: the signed-in account
 // changes its own password. Its other sessions end and its access tokens
 // are revoked; the session that changed it goes on.
 func (h *handlers) changePassword(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
-	current, next := body.Get("currentPassword"), body.Get("newPassword")
+	if refuseOldNames(w, r, body) {
+		return
+	}
+	current, next := body.Get("current_password"), body.Get("new_password")
 	if !current.Truthy() || !next.Truthy() {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "auth.password_required", nil))
 		return
 	}
-	if !strictEqual(next, body.Get("confirmPassword")) {
+	if !strictEqual(next, body.Get("confirm_password")) {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "auth.passwords_mismatch", nil))
 		return
 	}

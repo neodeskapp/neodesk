@@ -12,11 +12,11 @@ const { i18n, setStrings } = await import('#lib/i18n/i18n.svelte.ts');
 function page(over: Partial<LoginPage> = {}, branding: Partial<LoginPage['branding']> = {}): LoginPage {
 	return {
 		success: true,
-		csrfToken: 'tok',
+		csrf_token: 'tok',
 		app_name: 'NeoDesk',
-		appVersion: '3.5.0',
-		desktopMode: false,
-		signedIn: false,
+		app_version: '3.5.0',
+		desktop_mode: false,
+		signed_in: false,
 		branding: {
 			logo_type: 'default',
 			logo_svg: '',
@@ -94,7 +94,7 @@ describe('sign-in', () => {
 			remember: false,
 			return: '/devices?open=7'
 		});
-		expect(body.clientFingerprint).toMatch(/^[0-9a-f]{16}$/);
+		expect(body.client_fingerprint).toMatch(/^[0-9a-f]{16}$/);
 	});
 
 	test('a sign-in link fills the username and puts the cursor in the password', async () => {
@@ -146,7 +146,7 @@ describe('sign-in', () => {
 
 	test('two-factor: the sixth digit sends the code, then the return path', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
-		reply('/api/auth/login', { body: { success: true, totpRequired: true } });
+		reply('/api/auth/login', { body: { success: true, totp_required: true } });
 		reply('/api/auth/totp/verify', { status: 401, body: { success: false, error: 'Invalid code.' } });
 		reply('/api/auth/totp/verify', { body: { success: true, redirect: '/tickets' } });
 		const go = vi.fn();
@@ -170,7 +170,7 @@ describe('sign-in', () => {
 
 	test('two-factor: a recovery code instead, and back to the password', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
-		reply('/api/auth/login', { body: { success: true, totpRequired: true } });
+		reply('/api/auth/login', { body: { success: true, totp_required: true } });
 		reply('/api/auth/totp/verify', { body: { success: true } });
 		const go = vi.fn();
 		render(LoginView, { page: page(), query: readLoginQuery(''), go });
@@ -183,12 +183,12 @@ describe('sign-in', () => {
 		expect(screen.getByRole('alert')).toHaveTextContent('auth.totp_enter_recovery');
 		await userEvent.type(rc, 'ABCD-1234{Enter}');
 		await waitFor(() => expect(go).toHaveBeenCalledWith('/'));
-		expect(posted('/api/auth/totp/verify')[0]).toMatchObject({ recoveryCode: 'ABCD-1234' });
+		expect(posted('/api/auth/totp/verify')[0]).toMatchObject({ recovery_code: 'ABCD-1234' });
 	});
 
 	test('back to the password step from two-factor', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
-		reply('/api/auth/login', { body: { success: true, totpRequired: true } });
+		reply('/api/auth/login', { body: { success: true, totp_required: true } });
 		render(LoginView, { page: page(), query: readLoginQuery(''), go: vi.fn() });
 		await userEvent.type(screen.getByLabelText(label('auth.username')), 'demo');
 		await userEvent.type(screen.getByLabelText(label('auth.password')), 'secret{Enter}');
@@ -324,7 +324,7 @@ describe('notices, branding and the compact sign-in', () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
 		reply('/api/console/strings/de', { body: {} });
 		reply('/api/i18n/set/de', { body: { success: true } });
-		reply('/api/auth/login-page', { body: page({ csrfToken: 'tok2' }) });
+		reply('/api/auth/login-page', { body: page({ csrf_token: 'tok2' }) });
 		const user = userEvent.setup();
 		render(LoginView, { page: p, query: readLoginQuery(''), go: vi.fn() });
 		await user.click(screen.getByRole('button', { name: 'settings.language: English' }));
@@ -358,7 +358,7 @@ describe('notices, branding and the compact sign-in', () => {
 	test('the "Powered by" line gives way to the badge the layout draws (custom branding)', () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
 		const w = window as unknown as { __ND_BOOT__?: Record<string, unknown> };
-		w.__ND_BOOT__ = { poweredBy: true };
+		w.__ND_BOOT__ = { powered_by: true };
 		try {
 			render(LoginView, { page: page({ app_name: 'Acme' }), query: readLoginQuery(''), go: vi.fn() });
 			expect(document.querySelector('.login-version')).toBeNull();
@@ -399,8 +399,8 @@ describe('notices, branding and the compact sign-in', () => {
 		expect(go).not.toHaveBeenCalled();
 	});
 
-	test('the old desktop-mode cookie (desktopMode) also gives the compact sign-in', () => {
-		render(LoginView, { page: page({ desktopMode: true }), query: readLoginQuery(''), go: vi.fn() });
+	test('the old desktop-mode cookie (desktop_mode) also gives the compact sign-in', () => {
+		render(LoginView, { page: page({ desktop_mode: true }), query: readLoginQuery(''), go: vi.fn() });
 		expect(screen.queryByLabelText(label('auth.remember_me'))).toBeNull();
 	});
 

@@ -69,7 +69,7 @@ func TestPasswordChangedNotice(t *testing.T) {
 	makeAccount(t, w, admin, "lou", "lou@example.test")
 	lou := w.SignedOut()
 	expect(t, "sign in", lou.Do("POST", "/api/auth/login", `{"username":"lou","password":"Old-Pass-123!"}`), 200, "")
-	expect(t, "change", lou.Do("POST", "/api/auth/password", `{"currentPassword":"Old-Pass-123!","newPassword":"New-Pass-456!","confirmPassword":"New-Pass-456!"}`), 200, "")
+	expect(t, "change", lou.Do("POST", "/api/auth/password", `{"current_password":"Old-Pass-123!","new_password":"New-Pass-456!","confirm_password":"New-Pass-456!"}`), 200, "")
 	got := mailsTo(box, "lou@example.test", 300*time.Millisecond)
 	if len(got) != 1 || got[0].Subject != "The password of lou was changed" || !strings.Contains(*got[0].Text, "The password of your account lou") {
 		t.Fatalf("mails: %q", subjects(got))
@@ -89,7 +89,7 @@ func TestPasswordChangedNotice(t *testing.T) {
 	}
 
 	switchNotice(t, w, "security_notice_password_changed", "false")
-	expect(t, "change again", lou.Do("POST", "/api/auth/password", `{"currentPassword":"New-Pass-456!","newPassword":"Third-Pass-789!","confirmPassword":"Third-Pass-789!"}`), 200, "")
+	expect(t, "change again", lou.Do("POST", "/api/auth/password", `{"current_password":"New-Pass-456!","new_password":"Third-Pass-789!","confirm_password":"Third-Pass-789!"}`), 200, "")
 	if got := mailsTo(box, "lou@example.test", 300*time.Millisecond); len(got) != 1 {
 		t.Errorf("mails with the switch off: %q", subjects(got))
 	}

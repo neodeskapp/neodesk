@@ -22,7 +22,7 @@ async function permissions(
 		const b = await r.json();
 		return {
 			permissions: b.permissions as string[],
-			superAdmin: !!b.isSuperAdmin,
+			superAdmin: !!b.is_super_admin,
 			username: b.user?.username ?? ''
 		};
 	});

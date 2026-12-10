@@ -16,8 +16,8 @@ const ADMIN_ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_adm
 
 interface Boot {
 	permissions: string[];
-	isSuperAdmin: boolean;
-	csrfToken: string;
+	is_super_admin: boolean;
+	csrf_token: string;
 }
 
 async function boot(page: Page): Promise<Boot> {
@@ -36,7 +36,7 @@ async function refused(
 	const r = await page.request.fetch(path, {
 		method,
 		data,
-		headers: { Accept: 'application/json', 'X-CSRF-Token': b.csrfToken }
+		headers: { Accept: 'application/json', 'X-CSRF-Token': b.csrf_token }
 	});
 	return r.status();
 }
@@ -78,7 +78,7 @@ for (const role of ROLES) {
 			const name = (await heading.innerText()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 			// The tab title starts with the unread chat count when there is one (A242)
 			await expect(page).toHaveTitle(new RegExp(`^(\\(\\d+\\) )?${name} - `));
-			if (!(b.isSuperAdmin || b.permissions.includes('org.edit'))) {
+			if (!(b.is_super_admin || b.permissions.includes('org.edit'))) {
 				// A83: saving policies needs org.edit (server_admin reads them)
 				await expect(page.getByText('You can view this page but not change it.')).toBeVisible();
 				await expect(page.getByLabel('Longest session (minutes)', { exact: true })).toBeDisabled();
@@ -114,7 +114,7 @@ for (const role of ROLES) {
 
 		test('alerts and automation', async ({ page }) => {
 			const b = await boot(page);
-			const allowed = b.isSuperAdmin || b.permissions.includes('server.config');
+			const allowed = b.is_super_admin || b.permissions.includes('server.config');
 			const automation: string[] = [];
 			page.on('request', (r) => {
 				if (new URL(r.url()).pathname.startsWith('/api/automation')) automation.push(r.url());
@@ -152,12 +152,12 @@ for (const role of ROLES) {
 			await page.keyboard.press('Escape');
 			await expect(sheet).toBeHidden();
 			// The tab is in the address. A80: remote commands also need device.connect
-			if (b.isSuperAdmin || b.permissions.includes('device.connect')) {
+			if (b.is_super_admin || b.permissions.includes('device.connect')) {
 				await page.getByRole('tab', { name: 'Remote commands' }).click();
 				await expect(page).toHaveURL(/[?&]tab=commands/);
 				// Commands go out as fleet tasks (#856): sending them needs org.manage_devices too
 				const send = page.getByRole('button', { name: 'Send command' });
-				if (b.isSuperAdmin || b.permissions.includes('org.manage_devices')) {
+				if (b.is_super_admin || b.permissions.includes('org.manage_devices')) {
 					await expect(send).toBeEnabled();
 					await send.click();
 					const dialog = page.getByRole('dialog');
@@ -195,7 +195,7 @@ for (const role of ROLES) {
 
 		test('data loss prevention', async ({ page }) => {
 			const b = await boot(page);
-			const allowed = b.isSuperAdmin || b.permissions.includes('server.config');
+			const allowed = b.is_super_admin || b.permissions.includes('server.config');
 			await page.goto(`${UI}/dataguard`);
 			if (!allowed) {
 				await expect(forbidden(page)).toBeVisible();
@@ -210,7 +210,7 @@ for (const role of ROLES) {
 			await expectNoAxeViolations(page);
 			await sheet.getByRole('button', { name: 'Cancel' }).click();
 			await expect(sheet).toBeHidden();
-			const events = b.isSuperAdmin || b.permissions.includes('audit.view');
+			const events = b.is_super_admin || b.permissions.includes('audit.view');
 			await expect(page.getByRole('tab', { name: 'Events' })).toHaveCount(events ? 1 : 0);
 			if (events) {
 				await page.getByRole('tab', { name: 'Events' }).click();
@@ -221,7 +221,7 @@ for (const role of ROLES) {
 
 		test('USB and drive access', async ({ page }) => {
 			const b = await boot(page);
-			const allowed = b.isSuperAdmin || b.permissions.includes('server.config');
+			const allowed = b.is_super_admin || b.permissions.includes('server.config');
 			await page.goto(`${UI}/resource-control`);
 			if (!allowed) {
 				await expect(forbidden(page)).toBeVisible();
@@ -266,7 +266,7 @@ for (const role of ROLES) {
 				expect(r.status()).toBe(403);
 				return;
 			}
-			expect(b.csrfToken).toBeTruthy();
+			expect(b.csrf_token).toBeTruthy();
 			await expectPlace(page, 'Rules', 'Device verification');
 			// The server can't receive fingerprints yet: the page says so instead of an empty table
 			await waitData(page.locator('.att-empty')).toBeVisible();

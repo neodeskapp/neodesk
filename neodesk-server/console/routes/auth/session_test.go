@@ -199,8 +199,8 @@ func TestVerify(t *testing.T) {
 		a.signIn("alice")
 		res := a.get("/api/auth/verify")
 		m := regexp.MustCompile(`^\{"success":true,"user":\{"id":(\d+),"username":"alice","role":"operator","preferred_language":"de"\},` +
-			`"session":\{"createdAt":"([^"]+)","lastActivityAt":"([^"]+)","loginIp":"127\.0\.0\.1","idleTimeoutMs":1800000,"maxAgeMs":86400000,"warnBeforeMs":60000,` +
-			`"idleExpiresAt":"([^"]+)","absoluteExpiresAt":"([^"]+)","serverNow":"([^"]+)"\}\}$`).FindStringSubmatch(res.body)
+			`"session":\{"created_at":"([^"]+)","last_activity_at":"([^"]+)","login_ip":"127\.0\.0\.1","idle_timeout_ms":1800000,"max_age_ms":86400000,"warn_before_ms":60000,` +
+			`"idle_expires_at":"([^"]+)","absolute_expires_at":"([^"]+)","server_now":"([^"]+)"\}\}$`).FindStringSubmatch(res.body)
 		if res.status != http.StatusOK || m == nil {
 			t.Fatalf("verify: %d %s", res.status, res.body)
 		}
@@ -230,7 +230,7 @@ func TestVerifyWithoutBackgroundCountsAsActivityAtOnce(t *testing.T) {
 		a.signIn("alice")
 		lastOf := func(res answer) int64 {
 			t.Helper()
-			m := regexp.MustCompile(`"lastActivityAt":"([^"]+)"`).FindStringSubmatch(res.body)
+			m := regexp.MustCompile(`"last_activity_at":"([^"]+)"`).FindStringSubmatch(res.body)
 			if res.status != http.StatusOK || m == nil {
 				t.Fatalf("verify: %d %s", res.status, res.body)
 			}
@@ -261,10 +261,10 @@ func TestVerifyOfSessionsWithOtherFields(t *testing.T) {
 	// fields this console does not write
 	a := w.agent()
 	a.setSession(`{"userId":"7","user":{"id":"7","username":"old","role":"viewer","extra":true}}`)
-	a.setSession(`{"loginIp":"","createdAt":"` + fmt.Sprint(time.Now().UnixMilli()) + `"}`)
+	a.setSession(`{"login_ip":"","created_at":"` + fmt.Sprint(time.Now().UnixMilli()) + `"}`)
 	res := a.get("/api/auth/verify")
-	if res.status != http.StatusOK || !strings.HasPrefix(res.body, `{"success":true,"user":{"id":"7","username":"old","role":"viewer","extra":true},"session":{"createdAt":"20`) ||
-		!strings.Contains(res.body, `"loginIp":null,`) {
+	if res.status != http.StatusOK || !strings.HasPrefix(res.body, `{"success":true,"user":{"id":"7","username":"old","role":"viewer","extra":true},"session":{"created_at":"20`) ||
+		!strings.Contains(res.body, `"login_ip":null,`) {
 		t.Errorf("verify: %d %s", res.status, res.body)
 	}
 	// Its row belongs to no account the list could find: the list is empty, not missing
@@ -275,7 +275,7 @@ func TestVerifyOfSessionsWithOtherFields(t *testing.T) {
 	b := w.agent()
 	b.setSession(`{"userId":7}`)
 	res = b.get("/api/auth/verify")
-	if res.status != http.StatusOK || !strings.HasPrefix(res.body, `{"success":true,"session":{"createdAt":`) {
+	if res.status != http.StatusOK || !strings.HasPrefix(res.body, `{"success":true,"session":{"created_at":`) {
 		t.Errorf("verify without a user: %d %s", res.status, res.body)
 	}
 }
@@ -295,13 +295,13 @@ func TestSessionList(t *testing.T) {
 		// The times are API times, the same on both databases
 		number := `"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"`
 		entry := func(current bool, fingerprint, ended, reason string) string {
-			return fmt.Sprintf(`\{"id":"[\w-]{32}","current":%t,"username":"alice","ipAddress":"127\.0\.0\.1","userAgent":"auth-test/1","clientFingerprint":%s,`+
-				`"createdAt":%s,"lastActivityAt":%s,"endedAt":%s,"endReason":%s,"active":%t,"expiresAt":%s\}`,
+			return fmt.Sprintf(`\{"id":"[\w-]{32}","current":%t,"username":"alice","ip_address":"127\.0\.0\.1","user_agent":"auth-test/1","client_fingerprint":%s,`+
+				`"created_at":%s,"last_activity_at":%s,"ended_at":%s,"end_reason":%s,"active":%t,"expires_at":%s\}`,
 				current, fingerprint, number, number, ended, reason, current, number)
 		}
 		wantBody := regexp.MustCompile(`^\{"success":true,"data":\{"sessions":\[` +
 			entry(true, "null", "null", "null") + `,` + entry(false, `"first-browser"`, number, `"replaced"`) +
-			`\],"policy":\{"idleTimeoutMs":1800000,"maxAgeMs":86400000,"warnBeforeMs":60000,"maxSessionsPerUser":1\}\}\}$`)
+			`\],"policy":\{"idle_timeout_ms":1800000,"max_age_ms":86400000,"warn_before_ms":60000,"max_sessions_per_user":1\}\}\}$`)
 		if res.status != http.StatusOK || !wantBody.MatchString(res.body) {
 			t.Errorf("sessions: %d %s", res.status, res.body)
 		}

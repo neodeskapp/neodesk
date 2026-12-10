@@ -11,11 +11,11 @@ const LoginView = (await import('../../../src/lib/public/LoginView.svelte')).def
 function page(over: Partial<LoginPage> = {}, branding: Partial<LoginPage['branding']> = {}): LoginPage {
 	return {
 		success: true,
-		csrfToken: 'tok',
+		csrf_token: 'tok',
 		app_name: 'NeoDesk',
-		appVersion: '3.5.0',
-		desktopMode: false,
-		signedIn: false,
+		app_version: '3.5.0',
+		desktop_mode: false,
+		signed_in: false,
 		branding: {
 			logo_type: 'default',
 			logo_svg: '',
@@ -76,11 +76,11 @@ const posted = (path: string) => sent.filter((s) => s.url.startsWith(path)).map(
 describe('mandatory two-factor sign-in (A153)', () => {
 	test('an account without it sets it up after the password, sees its recovery codes once, then goes on', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
-		reply('/api/auth/login', { body: { success: true, totpSetupRequired: true } });
+		reply('/api/auth/login', { body: { success: true, totp_setup_required: true } });
 		reply('/api/auth/totp/required/setup', {
 			body: {
 				success: true,
-				qrCode: 'data:image/png;base64,AAAA',
+				qr_code: 'data:image/png;base64,AAAA',
 				secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
 			}
 		});
@@ -89,7 +89,7 @@ describe('mandatory two-factor sign-in (A153)', () => {
 			body: { success: false, error: 'Invalid code.' }
 		});
 		reply('/api/auth/totp/required/enable', {
-			body: { success: true, redirect: '/tickets', recoveryCodes: ['AAAA-BBBB', 'CCCC-DDDD'] }
+			body: { success: true, redirect: '/tickets', recovery_codes: ['AAAA-BBBB', 'CCCC-DDDD'] }
 		});
 		const go = vi.fn();
 		render(LoginView, { page: page(), query: readLoginQuery('?return=%2Ftickets'), go });

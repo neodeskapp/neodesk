@@ -43,8 +43,8 @@ const boot = {
 	dir: 'ltr',
 	theme_mode: 'light',
 	palettes: { light: null, dark: null },
-	stringsUrl: '/api/console/strings/en',
-	publicPaths: ['/login']
+	strings_url: '/api/console/strings/en',
+	public_paths: ['/login']
 };
 const script = goString('bootScriptHead') + JSON.stringify(boot) + ');';
 

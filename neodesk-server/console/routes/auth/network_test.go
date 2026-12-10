@@ -91,7 +91,7 @@ func TestSecondFactorOutsideTheNetwork(t *testing.T) {
 	eachWorld(t, setup{}, func(t *testing.T, w *world) {
 		w.addUser(user{name: "tom", totpSecret: "JBSWY3DPEHPK3PXP", totpEnabled: true})
 		a := w.agent()
-		want(t, "password step", a.post("/api/auth/login", login("tom", password)), http.StatusOK, `{"success":true,"totpRequired":true}`)
+		want(t, "password step", a.post("/api/auth/login", login("tom", password)), http.StatusOK, `{"success":true,"totp_required":true}`)
 		w.allowFrom("192.0.2.0/24")
 		want(t, "code step", a.post("/api/auth/totp/verify", `{"code":"000000"}`), http.StatusForbidden, outsideNetwork)
 		equal(t, "audit", w.refusedFromOutside(), []string{refusedEntry("second factor", "127.0.0.1")})

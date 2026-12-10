@@ -168,8 +168,8 @@ describe('server events and sessions', () => {
 		expect(sessionState({ current: true, active: true })).toBe('current');
 		expect(sessionState({ current: false, active: true })).toBe('active');
 		expect(sessionState({ current: false, active: false })).toBe('ended');
-		expect(v.parse(PanelSession, { id: 'x', createdAt: 1, endReason: null })).toMatchObject({
-			endReason: '',
+		expect(v.parse(PanelSession, { id: 'x', created_at: 1, end_reason: null })).toMatchObject({
+			end_reason: '',
 			current: false
 		});
 	});

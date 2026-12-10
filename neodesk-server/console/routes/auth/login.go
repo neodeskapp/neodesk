@@ -43,10 +43,10 @@ const (
 )
 
 // clientMeta is what a sign-in records about the client. The fingerprint
-// is the body's clientFingerprint, else its fingerprint, else the header
+// is the body's client_fingerprint, else its fingerprint, else the header
 // X-Client-Fingerprint.
 func (h *handlers) clientMeta(r *http.Request, body middleware.JSONObject) session.Meta {
-	for _, key := range []string{"clientFingerprint", "fingerprint"} {
+	for _, key := range []string{"client_fingerprint", "fingerprint"} {
 		if v := body.Get(key); v.Truthy() {
 			text := jsString(v)
 			if text == "" {
@@ -212,9 +212,9 @@ type signedInUser struct {
 }
 
 type signedInPolicy struct {
-	ReplacedPriorSessions int   `json:"replacedPriorSessions"`
-	IdleTimeoutMs         int64 `json:"idleTimeoutMs"`
-	MaxAgeMs              int64 `json:"maxAgeMs"`
+	ReplacedPriorSessions int   `json:"replaced_prior_sessions"`
+	IdleTimeoutMs         int64 `json:"idle_timeout_ms"`
+	MaxAgeMs              int64 `json:"max_age_ms"`
 }
 
 func (h *handlers) signedInAnswer(r *http.Request, who account, replaced int, body middleware.JSONObject) signedIn {
@@ -239,7 +239,7 @@ func (h *handlers) sessionFailure(w http.ResponseWriter, r *http.Request, what s
 const sessionFailureText = "Server error"
 
 // login answers POST /api/auth/login with the body {username, password,
-// remember?, return?, clientFingerprint? or fingerprint?}. remember is
+// remember?, return?, client_fingerprint? or fingerprint?}. remember is
 // "Remember me": the session lasts the policy's RememberMs
 // (session.Policy.For) and its cookie outlives the browser.
 //
@@ -249,6 +249,9 @@ const sessionFailureText = "Server error"
 // reaches the password check is recorded.
 func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
+	if refuseOldNames(w, r, body) {
+		return
+	}
 	username, password := body.Get("username"), body.Get("password")
 	meta := h.clientMeta(r, body)
 	// "Remember me" lasts through the steps after the password
@@ -420,7 +423,7 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 
 type secondFactorDue struct {
 	Success      bool `json:"success"`
-	TOTPRequired bool `json:"totpRequired"`
+	TOTPRequired bool `json:"totp_required"`
 	// Methods are the ways the account can give its second factor:
 	// "passkey", "totp", "recovery" (authn.SecondFactors.Methods), for an
 	// account with a passkey. Without it the page offers the app's code
@@ -477,11 +480,14 @@ func (h *handlers) refuseLockedOut(w http.ResponseWriter, r *http.Request, locko
 }
 
 // totpVerify answers POST /api/auth/totp/verify with the body {code?,
-// recoveryCode?, return?}: the second step of a sign-in, on the session
+// recovery_code?, return?}: the second step of a sign-in, on the session
 // the password step left the account in.
 func (h *handlers) totpVerify(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
-	code, recoveryCode := body.Get("code"), body.Get("recoveryCode")
+	if refuseOldNames(w, r, body) {
+		return
+	}
+	code, recoveryCode := body.Get("code"), body.Get("recovery_code")
 	sess := kit.Session(r)
 
 	var rawID, rawUser json.RawMessage

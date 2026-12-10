@@ -15,7 +15,7 @@ interface BootWindow {
 		dir: 'ltr' | 'rtl';
 		theme_mode?: string;
 		palettes?: { light: Record<string, string> | null; dark: Record<string, string> | null };
-		stringsUrl: string;
+		strings_url: string;
 		strings?: Promise<Response>;
 	};
 }
@@ -30,7 +30,7 @@ export async function startRemotePage(): Promise<void> {
 	const early = boot?.strings;
 	if (boot) boot.strings = undefined;
 	const res = await (early ??
-		fetch(boot?.stringsUrl ?? `/api/console/strings/${encodeURIComponent(lang)}`, {
+		fetch(boot?.strings_url ?? `/api/console/strings/${encodeURIComponent(lang)}`, {
 			credentials: 'same-origin',
 			headers: { Accept: 'application/json' }
 		}));

@@ -160,13 +160,13 @@ export async function installDemo(): Promise<void> {
 		/* read-only in this browser: the beacons go nowhere anyway */
 	}
 	// The language the visitor picked: the boot script names the recording's
-	const boot = w.__ND_BOOT__ as { lang?: string; dir?: string; stringsUrl?: string } | undefined;
+	const boot = w.__ND_BOOT__ as { lang?: string; dir?: string; strings_url?: string } | undefined;
 	const lang = demoStore.lang;
 	if (boot && lang) {
 		const dir = ['ar', 'he', 'fa', 'ur'].includes(lang) ? 'rtl' : 'ltr';
 		boot.lang = lang;
 		boot.dir = dir;
-		boot.stringsUrl = `/api/console/strings/${lang}`;
+		boot.strings_url = `/api/console/strings/${lang}`;
 		document.documentElement.lang = lang;
 		document.documentElement.dir = dir;
 	}

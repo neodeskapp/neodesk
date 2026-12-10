@@ -515,10 +515,10 @@ export function getDeletePreview(id: number | string, signal?: AbortSignal): Pro
 }
 
 /** Needs user.edit (local accounts) */
-export function resetUserPassword(id: number | string, newPassword: string) {
+export function resetUserPassword(id: number | string, password: string) {
 	return api(Ok, `/api/users/${encodeURIComponent(String(id))}/reset-password`, {
 		method: 'POST',
-		body: { new_password: newPassword }
+		body: { new_password: password }
 	});
 }
 

@@ -81,7 +81,7 @@ async function shoot(browser: any) {
 				// From a page, so the requests take the browser's host resolver rules
 				await page.goto(BASE + '/api/auth/login-page');
 				await page.evaluate(async (calls: [string, string][]) => {
-					const { csrfToken } = await (await fetch('/api/auth/login-page')).json();
+					const { csrf_token: csrfToken } = await (await fetch('/api/auth/login-page')).json();
 					for (const [method, to] of calls) await fetch(to, { method, headers: { 'X-CSRF-Token': csrfToken, 'Content-Type': 'application/json' }, body: '{}' });
 				}, p.api);
 			}

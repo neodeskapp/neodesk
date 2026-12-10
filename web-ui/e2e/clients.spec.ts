@@ -15,8 +15,8 @@ const ADMIN_ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_adm
 async function permissions(page: Page): Promise<string[]> {
 	return page.evaluate(async () => {
 		const res = await fetch('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
-		const boot = (await res.json()) as { permissions: string[]; isSuperAdmin: boolean };
-		return boot.isSuperAdmin ? ['*'] : boot.permissions;
+		const boot = (await res.json()) as { permissions: string[]; is_super_admin: boolean };
+		return boot.is_super_admin ? ['*'] : boot.permissions;
 	});
 }
 

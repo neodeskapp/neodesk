@@ -77,7 +77,7 @@ func (p *fakePanel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, "<html>the console</html>")
 	case "/api/auth/login-page":
 		http.SetCookie(w, &http.Cookie{Name: "nd.sid", Value: "pre"})
-		fmt.Fprint(w, `{"csrfToken":"tok"}`)
+		fmt.Fprint(w, `{"csrf_token":"tok"}`)
 	case "/api/auth/login":
 		var body map[string]string
 		_ = json.NewDecoder(r.Body).Decode(&body)

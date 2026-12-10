@@ -162,7 +162,7 @@ test.describe('device password', () => {
 		// Asked outside the page: the refusal is expected, not a failed request of the console
 		const boot = await (await page.request.get(`${UI}/api/console/bootstrap`)).json();
 		const answer = await page.request.put(`${UI}/api/devices/${encodeURIComponent(deviceId)}/password`, {
-			headers: { 'X-CSRF-Token': boot.csrfToken },
+			headers: { 'X-CSRF-Token': boot.csrf_token },
 			data: { generate: true }
 		});
 		const refused = { status: answer.status(), body: await answer.json() };
@@ -185,7 +185,7 @@ test.describe('long device names', () => {
 					const r = await fetch(`/api/devices/${encodeURIComponent(id)}`, {
 						method: 'PATCH',
 						credentials: 'same-origin',
-						headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': boot.csrfToken },
+						headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': boot.csrf_token },
 						body: JSON.stringify({ display_name: name })
 					});
 					return r.status;

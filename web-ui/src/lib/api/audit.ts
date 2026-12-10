@@ -239,12 +239,12 @@ export const PanelSession = v.looseObject({
 		v.optional(v.nullable(v.boolean()), false),
 		v.transform((b) => !!b)
 	),
-	ipAddress: Str,
-	userAgent: Str,
-	createdAt: Time,
-	lastActivityAt: Time,
-	endedAt: Time,
-	endReason: Str
+	ip_address: Str,
+	user_agent: Str,
+	created_at: Time,
+	last_activity_at: Time,
+	ended_at: Time,
+	end_reason: Str
 });
 export type PanelSession = v.InferOutput<typeof PanelSession>;
 
@@ -258,8 +258,8 @@ export async function listMySessions(
 				policy: v.optional(
 					v.nullable(
 						v.looseObject({
-							idleTimeoutMs: v.optional(v.nullable(v.number())),
-							maxAgeMs: v.optional(v.nullable(v.number()))
+							idle_timeout_ms: v.optional(v.nullable(v.number())),
+							max_age_ms: v.optional(v.nullable(v.number()))
 						})
 					)
 				)
@@ -270,8 +270,8 @@ export async function listMySessions(
 	);
 	return {
 		sessions: out.sessions ?? [],
-		idleTimeoutMs: out.policy?.idleTimeoutMs ?? 0,
-		maxAgeMs: out.policy?.maxAgeMs ?? 0
+		idleTimeoutMs: out.policy?.idle_timeout_ms ?? 0,
+		maxAgeMs: out.policy?.max_age_ms ?? 0
 	};
 }
 

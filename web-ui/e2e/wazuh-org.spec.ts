@@ -23,7 +23,7 @@ async function api(page: Page) {
 	const boot = await safeRequestFetch(page, '/api/console/bootstrap', {
 		headers: { Accept: 'application/json' }
 	});
-	const { csrfToken } = (await boot.json()) as { csrfToken: string };
+	const { csrf_token: csrfToken } = (await boot.json()) as { csrf_token: string };
 	const headers = { Accept: 'application/json', 'X-CSRF-Token': csrfToken };
 	// A keep-alive connection the console closed after 5 s of quiet: send again (ECONNRESET)
 	return (method: string, url: string, data?: object) =>

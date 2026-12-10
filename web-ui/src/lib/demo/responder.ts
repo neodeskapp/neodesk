@@ -396,7 +396,7 @@ export class DemoResponder {
 		if (path === '/api/auth/login' && method === 'POST') {
 			s.signedIn = true;
 			s.flush();
-			return ok({ totpRequired: false, passwordChangeRequired: false });
+			return ok({ totp_required: false, password_change_required: false });
 		}
 		if (path === '/api/auth/logout') {
 			s.signedIn = false;
@@ -428,7 +428,7 @@ export class DemoResponder {
 			return ok({ lang: lang[1] });
 		}
 		if (/^\/api\/users\/me\/(language|preferences)$/.test(path) && isObj(req.body)) {
-			const code = req.body.language ?? req.body.preferredLanguage ?? req.body.lang;
+			const code = req.body.language ?? req.body.preferred_language ?? req.body.lang;
 			if (typeof code === 'string') s.lang = code;
 		}
 		// The viewer: every device draws the demo desktop

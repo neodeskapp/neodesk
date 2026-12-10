@@ -14,17 +14,17 @@ const boot = {
 		id: 1,
 		username: 'demo_ui_admin',
 		role: 'admin',
-		preferredLanguage: null as string | null,
-		avatarVersion: 'pic-1'
+		preferred_language: null as string | null,
+		avatar_version: 'pic-1'
 	},
 	permissions: ['device.view'],
-	isSuperAdmin: true,
-	emergencyMode: false,
+	is_super_admin: true,
+	emergency_mode: false,
 	nav: [],
 	lang: {
 		code: 'en',
 		dir: 'ltr',
-		stringsUrl: '/api/console/strings/en?v=1',
+		strings_url: '/api/console/strings/en?v=1',
 		available: [{ code: 'en', name: 'English', native: 'English', flag: 'en', rtl: false }]
 	},
 	branding: {
@@ -37,9 +37,9 @@ const boot = {
 		revision: 1
 	},
 	palettes: { light: null, dark: null },
-	sessionPolicy: null,
-	csrfToken: 'token',
-	appVersion: '3.0.0',
+	session_policy: null,
+	csrf_token: 'token',
+	app_version: '3.0.0',
 	server_time_zone: 'UTC'
 };
 
@@ -93,7 +93,7 @@ describe('startSession', () => {
 		(window as unknown as BootWindow).__ND_BOOT__ = {
 			lang: 'en',
 			dir: 'ltr',
-			stringsUrl: '/api/console/strings/en?v=1',
+			strings_url: '/api/console/strings/en?v=1',
 			strings: Promise.resolve(ok({})),
 			session: Promise.resolve(ok(boot))
 		};
@@ -126,7 +126,7 @@ describe('startSession', () => {
 			footer_text: '',
 			show_powered_by: false
 		});
-		expect(session.user?.avatarVersion).toBe('pic-1');
+		expect(session.user?.avatar_version).toBe('pic-1');
 		vi.unstubAllGlobals();
 	});
 
@@ -163,7 +163,7 @@ describe('startSession', () => {
 
 		test('stays away when the account has its own language, and the current one is remembered', async () => {
 			localStorage.setItem('neodesk_lang', 'de');
-			const urls = setup({ ...withDe, user: { ...withDe.user, preferredLanguage: 'en' } });
+			const urls = setup({ ...withDe, user: { ...withDe.user, preferred_language: 'en' } });
 			await startSession();
 			await new Promise((r) => setTimeout(r, 20));
 			expect(urls().some((u) => u.includes('/i18n/set/'))).toBe(false);

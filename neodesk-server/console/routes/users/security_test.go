@@ -142,14 +142,16 @@ func TestTemporaryPassword(t *testing.T) {
 
 	person := w.SignedOut()
 	expect(t, "sign-in with the temporary password", person.Do("POST", "/api/auth/login", `{"username":"carol","password":"`+temporary+`"}`),
-		200, `{"success":true,"passwordChangeRequired":true}`)
+		200, `{"success":true,"password_change_required":true}`)
 	if got := person.Do("GET", "/api/auth/verify", ""); got.Status != http.StatusUnauthorized {
 		t.Errorf("signed in before the new password: %d %s", got.Status, got.Body)
 	}
-	expect(t, "the temporary one again", person.Do("POST", "/api/auth/password/required", `{"newPassword":"`+temporary+`","confirmPassword":"`+temporary+`"}`), 400,
+	expect(t, "the name from before 4.0.0", person.Do("POST", "/api/auth/password/required", `{"newPassword":"Chosen-Pass-1!","confirm_password":"Chosen-Pass-1!"}`), 400,
+		`{"success":false,"error":"newPassword is now named new_password; send new_password"}`)
+	expect(t, "the temporary one again", person.Do("POST", "/api/auth/password/required", `{"new_password":"`+temporary+`","confirm_password":"`+temporary+`"}`), 400,
 		`{"success":false,"error":"Choose a password other than the one you signed in with."}`)
-	expect(t, "not the same twice", person.Do("POST", "/api/auth/password/required", `{"newPassword":"Chosen-Pass-1!","confirmPassword":"Chosen-Pass-2!"}`), 400, "")
-	got = person.Do("POST", "/api/auth/password/required", `{"newPassword":"Chosen-Pass-1!","confirmPassword":"Chosen-Pass-1!"}`)
+	expect(t, "not the same twice", person.Do("POST", "/api/auth/password/required", `{"new_password":"Chosen-Pass-1!","confirm_password":"Chosen-Pass-2!"}`), 400, "")
+	got = person.Do("POST", "/api/auth/password/required", `{"new_password":"Chosen-Pass-1!","confirm_password":"Chosen-Pass-1!"}`)
 	if got.Status != http.StatusOK || !strings.Contains(got.Body, `"username":"carol"`) {
 		t.Fatalf("new password: %d %s", got.Status, got.Body)
 	}
@@ -159,7 +161,7 @@ func TestTemporaryPassword(t *testing.T) {
 	if listedAs(t, admin, "carol").MustChangePassword {
 		t.Error("the list still says carol must change her password")
 	}
-	if got := signIn(w, "carol", "Chosen-Pass-1!"); got.Status != http.StatusOK || strings.Contains(got.Body, "passwordChangeRequired") {
+	if got := signIn(w, "carol", "Chosen-Pass-1!"); got.Status != http.StatusOK || strings.Contains(got.Body, "password_change_required") {
 		t.Errorf("sign-in with the new password: %d %s", got.Status, got.Body)
 	}
 	if got := signIn(w, "carol", temporary); got.Status != http.StatusUnauthorized {
@@ -221,7 +223,7 @@ func TestRequirePasswordChangeForSeveral(t *testing.T) {
 	if !listedAs(t, admin, "carol").MustChangePassword || listedAs(t, admin, "dirk").MustChangePassword {
 		t.Error("the list shows the wrong accounts")
 	}
-	if got := signIn(w, "carol", "Old-Pass-123!"); got.Body != `{"success":true,"passwordChangeRequired":true}` {
+	if got := signIn(w, "carol", "Old-Pass-123!"); got.Body != `{"success":true,"password_change_required":true}` {
 		t.Errorf("carol's sign-in: %s", got.Body)
 	}
 	expect(t, "again", admin.Do("POST", "/api/users/require-password-change", `{"ids":[`+carol+`]}`), 200,

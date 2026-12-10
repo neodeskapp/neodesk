@@ -89,7 +89,7 @@
 				...(list.needs_password ? { password } : {})
 			});
 			adding = false;
-			codes = res.recoveryCodes;
+			codes = res.recovery_codes;
 			line = { message: t('account.passkey_added'), tone: 'ok' };
 			await load();
 		} catch (err) {

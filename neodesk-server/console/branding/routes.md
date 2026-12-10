@@ -75,7 +75,7 @@ of a full backup). The writes are in `console/routes/settings`
 |---|---|---|
 | `GET /api/nd/server-info` | bd-api.routes.js:161 | `b.Text("app_name")` (or the configured app name when empty), `s.Revision()` |
 | `GET /api/auth/login-page` | auth.routes.js:91 | `app_name`: `s.AppName(config app name)`, and "NeoDesk" when that is empty too. `branding`: `s.SignInBranding()`, the whole object as the route sent it. The capacity badge (`attestationSummary`, auth.routes.js:51) takes `s.GetBranding().Text("app_name")` as the brand name |
-| `GET /console-boot.js` | console.routes.js:94 (`publicBoot`), :187 | `theme_mode`: `s.ThemeMode()`, `palettes`: `s.BootPalettes()`, `brandingRevision`: `s.Revision()` |
+| `GET /console-boot.js` | console.routes.js:94 (`publicBoot`), :187 | `theme_mode`: `s.ThemeMode()`, `palettes`: `s.BootPalettes()`, `branding_revision`: `s.Revision()` |
 | `GET /api/console/bootstrap` | :245 | `branding`: `s.BootstrapBranding(config app name)`, `palettes`: `s.BootPalettes()` |
 | `GET /api/d/:publicId/page` | generator.routes.js:754 | `b` (app_name, logo_type, logo_url, agent_show_powered_by), `branding.BuildBackgroundValue(agent_bg_type, agent_bg_color, agent_bg_gradient, agent_bg_image_url)` |
 | `GET /api/remote/login-info`, `guest-info` | remote.routes.js:191, :208 | `b`: app_name, logo_type, logo_icon, logo_svg, logo_url, logo_text, logo_text_accent |

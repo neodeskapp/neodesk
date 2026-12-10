@@ -230,12 +230,12 @@ func TestBootstrap(t *testing.T) {
 			t.Fatalf("viewer: %d, Cache-Control %q: %s", res.Status, res.Header.Get("Cache-Control"), res.Body)
 		}
 		keys := keyOrder(t, res.Body)
-		if keys != "success,user,permissions,access,isSuperAdmin,emergencyMode,nav,lang,branding,palettes,sessionPolicy,csrfToken,appVersion,server_time_zone,formats_locales" {
+		if keys != "success,user,permissions,access,is_super_admin,emergency_mode,nav,lang,branding,palettes,session_policy,csrf_token,app_version,server_time_zone,formats_locales" {
 			t.Errorf("keys = %s", keys)
 		}
 		got := decode(t, res.Body)
 		user, _ := json.Marshal(got["user"])
-		if string(user) != `{"accessibility":null,"avatarVersion":null,"clock":"auto","displayName":"e2e_viewer","formats":"auto","id":6,"preferredLanguage":null,"role":"viewer","time_zone":"","username":"e2e_viewer"}` {
+		if string(user) != `{"accessibility":null,"avatar_version":null,"clock":"auto","display_name":"e2e_viewer","formats":"auto","id":6,"preferred_language":null,"role":"viewer","time_zone":"","username":"e2e_viewer"}` {
 			t.Errorf("user = %s", user)
 		}
 		// The Formats list is humanize's, in its order
@@ -246,14 +246,14 @@ func TestBootstrap(t *testing.T) {
 		if _, err := db.Exec(ctx, `UPDATE users SET first_name = 'Vic', last_name = 'Viewer' WHERE id = 6`); err != nil {
 			t.Fatal(err)
 		}
-		if body := viewer.Do("GET", "/api/console/bootstrap", "").Body; !strings.Contains(body, `"displayName":"Vic Viewer"`) {
+		if body := viewer.Do("GET", "/api/console/bootstrap", "").Body; !strings.Contains(body, `"display_name":"Vic Viewer"`) {
 			t.Errorf("no display name in %.300s", body)
 		}
 		if _, err := db.Exec(ctx, `UPDATE users SET first_name = '', last_name = '' WHERE id = 6`); err != nil {
 			t.Fatal(err)
 		}
-		if got["appVersion"] != "9.8.7" || got["emergencyMode"] != false || got["isSuperAdmin"] != false {
-			t.Errorf("appVersion %v, emergencyMode %v, isSuperAdmin %v", got["appVersion"], got["emergencyMode"], got["isSuperAdmin"])
+		if got["app_version"] != "9.8.7" || got["emergency_mode"] != false || got["is_super_admin"] != false {
+			t.Errorf("app_version %v, emergency_mode %v, is_super_admin %v", got["app_version"], got["emergency_mode"], got["is_super_admin"])
 		}
 		// The server's time zone, which the pages name next to times the
 		// server schedules
@@ -267,16 +267,16 @@ func TestBootstrap(t *testing.T) {
 		if !strings.Contains(body, `"server_time_zone":"Pacific/Auckland"`) {
 			t.Errorf("no server_time_zone Pacific/Auckland in %.300s", body)
 		}
-		if token, _ := got["csrfToken"].(string); len(token) < 32 {
-			t.Errorf("csrfToken = %q", token)
+		if token, _ := got["csrf_token"].(string); len(token) < 32 {
+			t.Errorf("csrf_token = %q", token)
 		}
 		palettes, _ := json.Marshal(got["palettes"])
 		if !strings.Contains(string(palettes), `"light":{`) || !strings.Contains(string(palettes), `"dark":{`) || strings.Contains(string(palettes), `null`) {
 			t.Errorf("palettes = %s", palettes)
 		}
-		policy, _ := json.Marshal(got["sessionPolicy"])
-		if string(policy) != `{"idleTimeoutMs":1800000,"maxAgeMs":86400000,"maxSessionsPerUser":10,"warnBeforeMs":60000}` {
-			t.Errorf("sessionPolicy = %s", policy)
+		policy, _ := json.Marshal(got["session_policy"])
+		if string(policy) != `{"idle_timeout_ms":1800000,"max_age_ms":86400000,"max_sessions_per_user":10,"warn_before_ms":60000}` {
+			t.Errorf("session_policy = %s", policy)
 		}
 		branding, _ := got["branding"].(map[string]any)
 		if branding["app_name"] != "NeoDesk" || branding["revision"] != "0" || branding["show_powered_by"] != true || branding["mode"] != "neodesk" || branding["can_hide_powered_by"] != false {
@@ -289,8 +289,8 @@ func TestBootstrap(t *testing.T) {
 		w.Server.Deps().Avatars.ResetCache()
 		viewer.Do("GET", "/__test/emergency", "")
 		got = decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)
-		if user := got["user"].(map[string]any); user["avatarVersion"] != "0123456789abcdef" || got["emergencyMode"] != true {
-			t.Errorf("avatarVersion %v, emergencyMode %v", user["avatarVersion"], got["emergencyMode"])
+		if user := got["user"].(map[string]any); user["avatar_version"] != "0123456789abcdef" || got["emergency_mode"] != true {
+			t.Errorf("avatar_version %v, emergency_mode %v", user["avatar_version"], got["emergency_mode"])
 		}
 
 		// The branding as stored, once loaded: a name of its own puts the
@@ -317,13 +317,13 @@ func TestBootstrap(t *testing.T) {
 
 		german := w.SignedOut()
 		german.Do("GET", "/__test/signin-german", "")
-		if user := decode(t, german.Do("GET", "/api/console/bootstrap", "").Body)["user"].(map[string]any); user["preferredLanguage"] != "de" {
-			t.Errorf("preferredLanguage = %v", user["preferredLanguage"])
+		if user := decode(t, german.Do("GET", "/api/console/bootstrap", "").Body)["user"].(map[string]any); user["preferred_language"] != "de" {
+			t.Errorf("preferred_language = %v", user["preferred_language"])
 		}
 
 		admin := decode(t, w.As("admin").Do("GET", "/api/console/bootstrap", "").Body)
-		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 69 {
-			t.Errorf("admin: isSuperAdmin %v, %d permissions", admin["isSuperAdmin"], len(admin["permissions"].([]any)))
+		if admin["is_super_admin"] != true || len(admin["permissions"].([]any)) != 69 {
+			t.Errorf("admin: is_super_admin %v, %d permissions", admin["is_super_admin"], len(admin["permissions"].([]any)))
 		}
 	})
 }
@@ -392,7 +392,7 @@ func TestBrandingSavedShowsAtOnce(t *testing.T) {
 // bootRevision is the branding revision a boot script carries.
 func bootRevision(t *testing.T, script string) string {
 	t.Helper()
-	_, rest, ok := strings.Cut(script, `"brandingRevision":"`)
+	_, rest, ok := strings.Cut(script, `"branding_revision":"`)
 	revision, _, ok2 := strings.Cut(rest, `"`)
 	if !ok || !ok2 {
 		t.Fatalf("no revision in the boot script: %s", tailOf(script))
@@ -415,7 +415,7 @@ func TestBootScriptAnswer(t *testing.T) {
 			boot.Header.Get("Cache-Control") != "no-store" || boot.Header.Get("ETag") == "" {
 			t.Errorf("boot script: %d %v", boot.Status, boot.Header)
 		}
-		for _, part := range []string{`{"lang":"ar","dir":"rtl","theme_mode":"system","palettes":{"light":{`, `"brandingRevision":"0","poweredBy":false,"stringsUrl":"/api/console/strings/ar?v=`, `"publicPaths":["/login","/portal","/d","/remote","/join","/s","/invite","/set-password","/confirm-email","/error"]});` + "\n"} {
+		for _, part := range []string{`{"lang":"ar","dir":"rtl","theme_mode":"system","palettes":{"light":{`, `"branding_revision":"0","powered_by":false,"strings_url":"/api/console/strings/ar?v=`, `"public_paths":["/login","/portal","/d","/remote","/join","/s","/invite","/set-password","/confirm-email","/error"]});` + "\n"} {
 			if !strings.Contains(boot.Body, part) {
 				t.Errorf("boot script lacks %s:\n%s", part, tailOf(boot.Body))
 			}
@@ -526,7 +526,7 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 				return nil, false
 			}
 			if changedPages[name] != "" {
-				for _, key := range []string{"href", "keywords", "external", "text", "countId"} {
+				for _, key := range []string{"href", "keywords", "external", "text", "count_id"} {
 					delete(page, key)
 				}
 			}

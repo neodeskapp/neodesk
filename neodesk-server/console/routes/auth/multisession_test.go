@@ -295,7 +295,7 @@ func TestOneSessionPerAccountSettingRestoresTheOldRule(t *testing.T) {
 		first, second := w.agent(), w.agent()
 		first.signIn("alice")
 		want(t, "second sign-in", second.post("/api/auth/login", login("alice", password)), http.StatusOK,
-			strings.Replace(signedInAlice, `"replacedPriorSessions":0`, `"replacedPriorSessions":1`, 1))
+			strings.Replace(signedInAlice, `"replaced_prior_sessions":0`, `"replaced_prior_sessions":1`, 1))
 		want(t, "the first browser", first.get("/api/auth/verify"), http.StatusUnauthorized, signedOut("session_replaced", replacedElsewhere))
 		equal(t, "session rows", w.sessions(alice), []string{"replaced|0", "|1"})
 		audit := w.audit()

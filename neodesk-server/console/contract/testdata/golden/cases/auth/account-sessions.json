@@ -36,11 +36,11 @@
    },
    "volatile": [
     {
-     "path": "data.sessions[*].createdAt",
+     "path": "data.sessions[*].created_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.sessions[*].expiresAt",
+     "path": "data.sessions[*].expires_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
@@ -48,7 +48,7 @@
      "pattern": "^[9aA+/_=-]{32}$"
     },
     {
-     "path": "data.sessions[*].lastActivityAt",
+     "path": "data.sessions[*].last_activity_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -57,24 +57,24 @@
     "json": {
      "data": {
       "policy": {
-       "idleTimeoutMs": 1800000,
-       "maxAgeMs": 86400000,
-       "maxSessionsPerUser": 1,
-       "warnBeforeMs": 60000
+       "idle_timeout_ms": 1800000,
+       "max_age_ms": 86400000,
+       "max_sessions_per_user": 1,
+       "warn_before_ms": 60000
       },
       "sessions": [
        {
         "active": true,
-        "clientFingerprint": "contract-fingerprint-01",
-        "createdAt": "<volatile>",
+        "client_fingerprint": "contract-fingerprint-01",
+        "created_at": "<volatile>",
         "current": true,
-        "endReason": null,
-        "endedAt": null,
-        "expiresAt": "<volatile>",
+        "end_reason": null,
+        "ended_at": null,
+        "expires_at": "<volatile>",
         "id": "<volatile>",
-        "ipAddress": "<client-ip>",
-        "lastActivityAt": "<volatile>",
-        "userAgent": "bd-contract/1",
+        "ip_address": "<client-ip>",
+        "last_activity_at": "<volatile>",
+        "user_agent": "bd-contract/1",
         "username": "contract_auth_tmp"
        }
       ]

@@ -122,7 +122,7 @@
 		const shown = session.impersonation
 			? viewingTitle(
 					t('impersonation.tab_title', {
-						username: viewedName({ username: user?.username, display_name: user?.displayName })
+						username: viewedName({ username: user?.username, display_name: user?.display_name })
 					}),
 					base
 				)
@@ -133,7 +133,7 @@
 	/* ── Start: session watch, the bell, live events ── */
 
 	onMount(() => {
-		startGuard(session.raw?.sessionPolicy);
+		startGuard(session.raw?.session_policy);
 		const cleanups: (() => void)[] = [stopGuard, onImpersonationChange(() => location.reload())];
 		if (!embedded) {
 			startNotifications();
@@ -185,14 +185,14 @@
 	{#if session.impersonation}
 		{@const imp = session.impersonation}
 		<ViewingAsBanner
-			username={viewedName({ username: session.user?.username, display_name: session.user?.displayName })}
-			expiresAt={imp.expiresAt}
-			serverNow={imp.serverNow}
-			canExtend={imp.canExtend}
+			username={viewedName({ username: session.user?.username, display_name: session.user?.display_name })}
+			expiresAt={imp.expires_at}
+			serverNow={imp.server_now}
+			canExtend={imp.can_extend}
 			extendMinutes={15}
 			onextend={async () => {
 				const s = await extendImpersonation();
-				session.impersonation = { ...imp, expiresAt: s.expires_at, canExtend: s.can_extend };
+				session.impersonation = { ...imp, expires_at: s.expires_at, can_extend: s.can_extend };
 			}}
 			onstop={async () => {
 				try {

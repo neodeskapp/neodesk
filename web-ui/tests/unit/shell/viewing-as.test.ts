@@ -30,13 +30,13 @@ describe('the Sign in as bar', () => {
 describe('the console while viewing as someone', () => {
 	const boot = {
 		success: true as const,
-		user: { id: 5, username: 'olga', role: 'operator', preferredLanguage: null, avatarVersion: null },
+		user: { id: 5, username: 'olga', role: 'operator', preferred_language: null, avatar_version: null },
 		permissions: ['device.view', 'device.edit'],
 		access: null,
-		isSuperAdmin: false,
-		emergencyMode: false,
+		is_super_admin: false,
+		emergency_mode: false,
 		nav: [],
-		lang: { code: 'en', dir: 'ltr' as const, stringsUrl: '/x', available: [] },
+		lang: { code: 'en', dir: 'ltr' as const, strings_url: '/x', available: [] },
 		branding: {
 			app_name: 'NeoDesk',
 			app_description: '',
@@ -52,9 +52,9 @@ describe('the console while viewing as someone', () => {
 			revision: 1
 		},
 		palettes: { light: null, dark: null },
-		sessionPolicy: null,
-		csrfToken: 't',
-		appVersion: '1',
+		session_policy: null,
+		csrf_token: 't',
+		app_version: '1',
 		server_time_zone: 'UTC'
 	};
 
@@ -65,15 +65,15 @@ describe('the console while viewing as someone', () => {
 		applyBootstrap({
 			...boot,
 			impersonation: {
-				adminUsername: 'sam',
+				admin_username: 'sam',
 				reason: 'r',
-				startedAt: 1,
-				expiresAt: 2,
-				canExtend: true,
-				serverNow: 1
+				started_at: 1,
+				expires_at: 2,
+				can_extend: true,
+				server_now: 1
 			}
 		});
-		expect(session.impersonation?.adminUsername).toBe('sam');
+		expect(session.impersonation?.admin_username).toBe('sam');
 		expect(canWrite('device.edit')).toBe(false);
 		expect(sectionWritable()).toBe(false);
 		clearSession();

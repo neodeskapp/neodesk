@@ -142,7 +142,7 @@ export function enterDesk(): Promise<unknown> {
 
 const LoginAnswer = v.looseObject({
 	success: v.optional(v.boolean()),
-	totpRequired: v.optional(v.boolean()),
+	totp_required: v.optional(v.boolean()),
 	error: v.optional(v.string())
 });
 export type LoginAnswer = v.InferOutput<typeof LoginAnswer>;

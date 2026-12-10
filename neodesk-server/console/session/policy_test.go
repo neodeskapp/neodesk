@@ -109,7 +109,7 @@ func TestPolicyJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := `{"idleTimeoutMs":1,"maxAgeMs":2,"warnBeforeMs":3,"maxSessionsPerUser":4}`; string(raw) != want {
+	if want := `{"idle_timeout_ms":1,"max_age_ms":2,"warn_before_ms":3,"max_sessions_per_user":4}`; string(raw) != want {
 		t.Fatalf("got %s, want %s", raw, want)
 	}
 }

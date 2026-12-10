@@ -14,11 +14,11 @@ const code = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 const loginPage = {
 	success: true,
-	csrfToken: 'csrf-1',
+	csrf_token: 'csrf-1',
 	app_name: 'NeoDesk',
-	appVersion: '1',
-	desktopMode: false,
-	signedIn: false,
+	app_version: '1',
+	desktop_mode: false,
+	signed_in: false,
 	branding: {
 		logo_type: '',
 		logo_svg: '',

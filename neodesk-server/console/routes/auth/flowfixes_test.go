@@ -4,8 +4,11 @@ package auth_test
 
 import (
 	"encoding/json"
+	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/storedjson"
 )
 
 // The bug fixes of BUGS.md that change answers of testdata/flow.json, the
@@ -24,6 +27,57 @@ var flowFixes = []flowFix{
 	{"S1", signOutClearsOnlySessionCookies},
 	{"UM27", signOutPageAllowsPost},
 	{"L344", wrongPasswordKeepsTheSession},
+	{"4.0.0", snakeCaseNames},
+}
+
+// recordedNames are the members of the recording that NeoDesk 4.0.0 named
+// in snake_case.
+var recordedNames = map[string]string{
+	"absoluteExpiresAt": "absolute_expires_at", "clientFingerprint": "client_fingerprint",
+	"createdAt": "created_at", "endReason": "end_reason", "endedAt": "ended_at",
+	"expiresAt": "expires_at", "idleExpiresAt": "idle_expires_at", "idleTimeoutMs": "idle_timeout_ms",
+	"ipAddress": "ip_address", "lastActivityAt": "last_activity_at", "loginIp": "login_ip",
+	"maxAgeMs": "max_age_ms", "maxSessionsPerUser": "max_sessions_per_user", "otpauthUrl": "otpauth_url",
+	"qrCode": "qr_code", "recoveryCodes": "recovery_codes", "replacedPriorSessions": "replaced_prior_sessions",
+	"serverNow": "server_now", "totpRequired": "totp_required", "userAgent": "user_agent",
+	"warnBeforeMs": "warn_before_ms",
+}
+
+var recordedChanges = func() map[string]storedjson.Change {
+	out := map[string]storedjson.Change{}
+	for old, name := range recordedNames {
+		out[old] = storedjson.Change{Name: name}
+	}
+	return out
+}()
+
+var recordedName = regexp.MustCompile(`[A-Za-z]+`)
+
+// snakeCaseNames: the answers and their volatile paths use the names of
+// 4.0.0.
+func snakeCaseNames(t *testing.T, steps []flowStep) bool {
+	changed := false
+	for i := range steps {
+		answer := &steps[i].Answer
+		if len(answer.Body.JSON) > 0 {
+			renamed, did, err := storedjson.Rename(string(answer.Body.JSON), recordedChanges)
+			if err != nil {
+				t.Fatalf("%s: %v", steps[i].Name, err)
+			}
+			if did {
+				answer.Body.JSON, changed = json.RawMessage(renamed), true
+			}
+		}
+		for j, mark := range answer.Volatile {
+			answer.Volatile[j].Path = recordedName.ReplaceAllStringFunc(mark.Path, func(name string) string {
+				if renamed, ok := recordedNames[name]; ok {
+					return renamed
+				}
+				return name
+			})
+		}
+	}
+	return changed
 }
 
 // wrongPasswordKeepsTheSession: a wrong password to turn the second factor

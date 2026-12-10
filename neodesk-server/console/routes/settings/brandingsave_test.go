@@ -255,7 +255,7 @@ func TestASaveReachesEveryReader(t *testing.T) {
 			{"admin", "/api/settings/branding", []string{`"app_name":"Reached Everywhere"`, `"revision":"` + revision + `"`}},
 			{"admin", "/api/settings/appearance", []string{`"app_name":"Reached Everywhere"`, `"revision":"` + revision + `"`}},
 			{"admin", "/api/console/bootstrap", []string{`"app_name":"Reached Everywhere"`}},
-			{"visitor", "/console-boot.js", []string{`"theme_mode":"light"`, `"brandingRevision":"` + revision + `"`}},
+			{"visitor", "/console-boot.js", []string{`"theme_mode":"light"`, `"branding_revision":"` + revision + `"`}},
 			{"visitor", "/api/auth/login-page", []string{`"app_name":"Reached Everywhere"`}},
 			{"visitor", "/api/nd/server-info", []string{`"panel_name":"Reached Everywhere"`}},
 			{"visitor", "/css/branding.css", []string{".reached-everywhere{color:red}"}},

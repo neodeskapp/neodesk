@@ -46,7 +46,7 @@ afterEach(() => {
 function as(permissions: string[]) {
 	session.isSuperAdmin = false;
 	session.permissions = permissions;
-	session.user = { id: 1, username: 'demo', role: 'admin', preferredLanguage: null, avatarVersion: null };
+	session.user = { id: 1, username: 'demo', role: 'admin', preferred_language: null, avatar_version: null };
 }
 
 describe('pairing on the NeoDesk Companion tab', () => {

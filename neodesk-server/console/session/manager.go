@@ -662,15 +662,15 @@ func (i Info) MarshalJSON() ([]byte, error) {
 		ID                string     `json:"id"`
 		Current           bool       `json:"current"`
 		Username          any        `json:"username"`
-		IPAddress         any        `json:"ipAddress"`
-		UserAgent         any        `json:"userAgent"`
-		ClientFingerprint any        `json:"clientFingerprint"`
-		CreatedAt         httpx.Time `json:"createdAt"`
-		LastActivityAt    httpx.Time `json:"lastActivityAt"`
-		EndedAt           httpx.Time `json:"endedAt"`
-		EndReason         any        `json:"endReason"`
+		IPAddress         any        `json:"ip_address"`
+		UserAgent         any        `json:"user_agent"`
+		ClientFingerprint any        `json:"client_fingerprint"`
+		CreatedAt         httpx.Time `json:"created_at"`
+		LastActivityAt    httpx.Time `json:"last_activity_at"`
+		EndedAt           httpx.Time `json:"ended_at"`
+		EndReason         any        `json:"end_reason"`
 		Active            bool       `json:"active"`
-		ExpiresAt         httpx.Time `json:"expiresAt"`
+		ExpiresAt         httpx.Time `json:"expires_at"`
 	}{
 		i.ID, i.Current, text(i.Username), text(i.IPAddress), text(i.UserAgent), text(i.ClientFingerprint),
 		httpx.UnixMilliTime(i.CreatedAt), httpx.UnixMilliTime(i.LastActivityAt), httpx.UnixMilliTime(i.EndedAt),

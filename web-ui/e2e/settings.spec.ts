@@ -16,8 +16,8 @@ async function permissions(page: Page): Promise<string[]> {
 			credentials: 'same-origin',
 			headers: { Accept: 'application/json' }
 		});
-		const boot = (await r.json()) as { permissions: string[]; isSuperAdmin: boolean };
-		return boot.isSuperAdmin ? ['server.config', 'branding.edit', ...boot.permissions] : boot.permissions;
+		const boot = (await r.json()) as { permissions: string[]; is_super_admin: boolean };
+		return boot.is_super_admin ? ['server.config', 'branding.edit', ...boot.permissions] : boot.permissions;
 	});
 }
 

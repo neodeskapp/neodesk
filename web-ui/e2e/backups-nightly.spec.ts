@@ -41,7 +41,7 @@ async function putSchedule(page: Page, body: unknown): Promise<number> {
 			headers: {
 				Accept: 'application/json',
 				'Content-Type': 'application/json',
-				'X-CSRF-Token': boot.csrfToken as string
+				'X-CSRF-Token': boot.csrf_token as string
 			},
 			body: JSON.stringify(body)
 		});

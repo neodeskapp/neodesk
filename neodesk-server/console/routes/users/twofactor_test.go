@@ -46,13 +46,13 @@ func TestTwoFactorRequiredForOneAccount(t *testing.T) {
 	if s := listedAs(t, admin, "fred"); s.TwoFactorState != "required" || !s.TwoFactorRequired {
 		t.Errorf("required: %+v", s)
 	}
-	expect(t, "sign-in", signIn(w, "fred", "Old-Pass-123!"), 200, `{"success":true,"totpSetupRequired":true}`)
+	expect(t, "sign-in", signIn(w, "fred", "Old-Pass-123!"), 200, `{"success":true,"totp_setup_required":true}`)
 	got := w.SignedOut().Do("POST", "/api/login", `{"username":"fred","password":"Old-Pass-123!","id":"900400009"}`)
 	if got.Status != http.StatusForbidden || !strings.Contains(got.Body, `"code":"totp_setup_required"`) {
 		t.Errorf("client sign-in: %d %s", got.Status, got.Body)
 	}
 	expect(t, "take back", admin.Do("PUT", "/api/users/"+id+"/two-factor-required", `{"required":false}`), 200, `{"success":true}`)
-	if got := signIn(w, "fred", "Old-Pass-123!"); got.Status != http.StatusOK || strings.Contains(got.Body, "totpSetupRequired") {
+	if got := signIn(w, "fred", "Old-Pass-123!"); got.Status != http.StatusOK || strings.Contains(got.Body, "totp_setup_required") {
 		t.Errorf("sign-in after: %d %s", got.Status, got.Body)
 	}
 	withTwoFactor(t, w, id)
@@ -85,7 +85,7 @@ func TestResetTwoFactor(t *testing.T) {
 	withTwoFactor(t, w, id)
 	gina := w.SignedOut()
 	// The session as the second factor would leave it
-	if got := gina.Do("POST", "/api/auth/login", `{"username":"gina","password":"Old-Pass-123!"}`); !strings.Contains(got.Body, "totpRequired") {
+	if got := gina.Do("POST", "/api/auth/login", `{"username":"gina","password":"Old-Pass-123!"}`); !strings.Contains(got.Body, "totp_required") {
 		t.Fatalf("sign-in: %s", got.Body)
 	}
 
@@ -102,7 +102,7 @@ func TestResetTwoFactor(t *testing.T) {
 	if s := listedAs(t, admin, "gina"); s.TwoFactorState != "required" {
 		t.Errorf("after the reset: %+v", s)
 	}
-	expect(t, "sign-in", signIn(w, "gina", "Old-Pass-123!"), 200, `{"success":true,"totpSetupRequired":true}`)
+	expect(t, "sign-in", signIn(w, "gina", "Old-Pass-123!"), 200, `{"success":true,"totp_setup_required":true}`)
 	expect(t, "nothing to reset", admin.Do("POST", "/api/users/"+id+"/two-factor/reset", `{}`), 400,
 		`{"success":false,"error":"This account has no two-factor sign-in."}`)
 

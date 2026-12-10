@@ -44,8 +44,14 @@ afterEach(() => {
 	session.user = null;
 });
 
-function signIn(avatarVersion: string | null) {
-	session.user = { id: 7, username: 'hank', role: 'viewer', preferredLanguage: null, avatarVersion } as User;
+function signIn(avatar_version: string | null) {
+	session.user = {
+		id: 7,
+		username: 'hank',
+		role: 'viewer',
+		preferred_language: null,
+		avatar_version
+	} as User;
 }
 
 test('uploading a picture sends the file and shows the new picture', async () => {
@@ -62,7 +68,7 @@ test('uploading a picture sends the file and shows the new picture', async () =>
 	const file = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])], 'me.png', { type: 'image/png' });
 	await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, file);
 
-	await vi.waitFor(() => expect(session.user?.avatarVersion).toBe('abc123'));
+	await vi.waitFor(() => expect(session.user?.avatar_version).toBe('abc123'));
 	const put = calls.find((c) => c.method === 'PUT')!;
 	expect(put.path).toBe('/api/users/me/avatar');
 	expect(put.body).toBe(file);
@@ -89,7 +95,7 @@ test('a refused file says why and keeps the old picture', async () => {
 	await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, file);
 
 	await vi.waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('account.picture_not_image'));
-	expect(session.user?.avatarVersion).toBe('old1');
+	expect(session.user?.avatar_version).toBe('old1');
 	expect(container.querySelector('#profile .avatar img')).toHaveAttribute(
 		'src',
 		'/api/users/7/avatar?v=old1'
@@ -104,7 +110,7 @@ test('removing the picture goes back to the initials', async () => {
 
 	await user.click(screen.getByRole('button', { name: 'account.picture_remove' }));
 
-	await vi.waitFor(() => expect(session.user?.avatarVersion).toBeNull());
+	await vi.waitFor(() => expect(session.user?.avatar_version).toBeNull());
 	expect(calls.find((c) => c.method === 'DELETE')?.path).toBe('/api/users/me/avatar');
 	expect(container.querySelector('#profile .avatar img')).toBeNull();
 	expect(container.querySelector('#profile .avatar')?.textContent).toBe('HA');

@@ -168,7 +168,7 @@ export function kitNav(nav: readonly NavArea[]): KitArea[] {
 				text: t.text,
 				keywords: t.keywords,
 				external: t.external,
-				countId: t.countId
+				countId: t.count_id
 			}));
 			entries.push({
 				id: e.id,
@@ -177,7 +177,7 @@ export function kitNav(nav: readonly NavArea[]): KitArea[] {
 				// The server's words belong to the tabs: a tab is found by its own words only
 				keywords: '',
 				tabs,
-				countId: e.countId
+				countId: e.count_id
 			});
 		}
 		if (entries.length)

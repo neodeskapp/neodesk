@@ -54,7 +54,7 @@ func (h *handlers) holdForSetup(w http.ResponseWriter, r *http.Request, id, user
 
 type setupDue struct {
 	Success           bool `json:"success"`
-	TOTPSetupRequired bool `json:"totpSetupRequired"`
+	TOTPSetupRequired bool `json:"totp_setup_required"`
 }
 
 // pendingSetup is the account a session waits for the set-up of, or false
@@ -106,7 +106,7 @@ func (h *handlers) requiredSetup(w http.ResponseWriter, r *http.Request) {
 
 type requiredEnabled struct {
 	signedIn
-	RecoveryCodes []string `json:"recoveryCodes"`
+	RecoveryCodes []string `json:"recovery_codes"`
 }
 
 // requiredEnable answers POST /api/auth/totp/required/enable with the body

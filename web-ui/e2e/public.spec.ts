@@ -86,7 +86,7 @@ test.describe('sign-in page', () => {
 			r.fulfill({
 				status: 200,
 				contentType: 'application/json',
-				body: '{"success":true,"totpRequired":true}'
+				body: '{"success":true,"totp_required":true}'
 			})
 		);
 		await page.goto(`${UI}/login?autoLaunch=0`);
@@ -110,7 +110,10 @@ test.describe('sign-in page', () => {
 		// A server in custom branding mode with one picture beside the form
 		await page.route('**/console-boot.js*', async (r) => {
 			const res = await r.fetch();
-			await r.fulfill({ response: res, body: (await res.text()) + '\nwindow.__ND_BOOT__.poweredBy = true;' });
+			await r.fulfill({
+				response: res,
+				body: (await res.text()) + '\nwindow.__ND_BOOT__.powered_by = true;'
+			});
 		});
 		await page.route('**/api/auth/login-page*', async (r) => {
 			const res = await r.fetch();

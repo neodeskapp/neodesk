@@ -279,12 +279,12 @@ type passkeyAdded struct {
 	Data    *passkeys.Passkey `json:"data"`
 	// RecoveryCodes are new codes when this passkey is the account's first
 	// second factor, shown this once.
-	RecoveryCodes []string `json:"recoveryCodes,omitempty"`
+	RecoveryCodes []string `json:"recovery_codes,omitempty"`
 }
 
 type passkeySignedIn struct {
 	signedIn
-	RecoveryCodes []string `json:"recoveryCodes,omitempty"`
+	RecoveryCodes []string `json:"recovery_codes,omitempty"`
 }
 
 // passkeyRegister answers POST /api/auth/passkeys/register with the body
@@ -552,7 +552,7 @@ func (h *handlers) pendingSecondFactor(sess *session.Session) (account, bool) {
 }
 
 // passkeySignIn answers POST /api/auth/passkeys/signin with the body
-// {credential, step?, return?, clientFingerprint?}: the passkey's answer
+// {credential, step?, return?, client_fingerprint?}: the passkey's answer
 // to passkeySignInOptions. As the second step it finishes the password
 // sign-in the session waits for. Otherwise the account the passkey
 // belongs to signs in: refused when it is disabled, locked out, or a
@@ -562,6 +562,9 @@ func (h *handlers) passkeySignIn(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sess := kit.Session(r)
 	body := kit.Body(r)
+	if refuseOldNames(w, r, body) {
+		return
+	}
 	c := takeCeremony(sess)
 	rp, err := h.passkeyRP(r)
 	if err != nil {
@@ -678,7 +681,7 @@ func (h *handlers) passkeySignIn(w http.ResponseWriter, r *http.Request) {
 
 type passkeySetupDue struct {
 	Success              bool `json:"success"`
-	PasskeySetupRequired bool `json:"passkeySetupRequired"`
+	PasskeySetupRequired bool `json:"passkey_setup_required"`
 }
 
 // holdForPasskeySetup puts the account into a new session that waits for

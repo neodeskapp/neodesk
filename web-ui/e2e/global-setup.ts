@@ -86,7 +86,10 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 async function customBranding(browser: Browser, baseURL: string): Promise<void> {
 	const ctx = await browser.newContext({ baseURL, storageState: authFile('super_admin') });
 	const boot = await ctx.request.get('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
-	const { csrfToken, branding } = (await boot.json()) as { csrfToken: string; branding: { mode?: string } };
+	const { csrf_token: csrfToken, branding } = (await boot.json()) as {
+		csrf_token: string;
+		branding: { mode?: string };
+	};
 	if (branding.mode !== 'custom') {
 		const r = await ctx.request.post('/api/settings/branding', {
 			headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken },

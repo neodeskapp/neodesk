@@ -92,7 +92,7 @@ test('adds a passkey with the password and shows the recovery codes of a first s
 		body: { success: true, options: { publicKey: { challenge: 'AAEC', user: { id: 'AQID', name: 'ada' } } } }
 	});
 	reply('POST /api/auth/passkeys/register', {
-		body: { success: true, data: laptop, recoveryCodes: ['AAAA-BBBB'] }
+		body: { success: true, data: laptop, recovery_codes: ['AAAA-BBBB'] }
 	});
 	render(Passkeys);
 	const user = userEvent.setup();
