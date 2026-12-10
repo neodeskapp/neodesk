@@ -17,10 +17,10 @@ import (
 // sign-in form. No user data.
 type pageInfo struct {
 	AppName    any              `json:"app_name"`
-	AppVersion string           `json:"appVersion"`
+	AppVersion string           `json:"app_version"`
 	Branding   *branding.Object `json:"branding"`
 	Languages  []*i18n.Object   `json:"languages"`
-	CSRFToken  string           `json:"csrfToken"`
+	CSRFToken  string           `json:"csrf_token"`
 }
 
 func (h *handlers) pageInfo(r *http.Request) pageInfo {
@@ -78,8 +78,8 @@ func (h *handlers) languages() []*i18n.Object {
 // loginInfo is the answer of GET /api/remote/login-info.
 type loginInfo struct {
 	Success   bool   `json:"success"`
-	SignedIn  bool   `json:"signedIn"`
-	ReturnURL string `json:"returnUrl"`
+	SignedIn  bool   `json:"signed_in"`
+	ReturnURL string `json:"return_url"`
 	pageInfo
 }
 

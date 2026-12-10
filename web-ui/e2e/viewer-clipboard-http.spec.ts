@@ -31,7 +31,7 @@ function device(page: Page): Promise<Omit<MockDevice, 'copy'>> {
 
 async function streaming(page: Page): Promise<boolean> {
 	const r = await page.request.get(`/api/remote/viewer/${MOCK_DEVICE}?mock=1`);
-	if (!r.ok() || !(await r.json()).mockRemote) return false;
+	if (!r.ok() || !(await r.json()).mock_remote) return false;
 	await page.goto(`${UI}/devices`);
 	await page.waitForLoadState('networkidle');
 	await page.goto(`${UI}/remote/${MOCK_DEVICE}?mock=1`);

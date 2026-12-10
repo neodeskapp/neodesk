@@ -74,11 +74,11 @@
 				return;
 			}
 			await loadViewerClient({
-				deviceId: d.deviceId,
+				deviceId: d.device_id,
 				capabilities: d.capabilities,
-				guestToken: d.guestToken,
-				csrfToken: d.csrfToken,
-				mock: d.mockRemote
+				guestToken: d.guest_token,
+				csrfToken: d.csrf_token,
+				mock: d.mock_remote
 			});
 			data = d;
 		} catch (err) {

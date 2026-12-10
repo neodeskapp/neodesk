@@ -29,13 +29,13 @@ afterEach(() => {
 test('a password that needs a second factor leads to the code step', async () => {
 	calls.info.mockResolvedValue({
 		success: true,
-		signedIn: false,
-		returnUrl: '/remote',
+		signed_in: false,
+		return_url: '/remote',
 		app_name: 'NeoDesk',
-		appVersion: '1',
+		app_version: '1',
 		branding: {},
 		languages: [],
-		csrfToken: 'csrf-1'
+		csrf_token: 'csrf-1'
 	});
 	calls.signIn.mockResolvedValue({ success: true, totp_required: true });
 	const assign = vi.fn();

@@ -193,7 +193,7 @@ func keylessSessions(t *testing.T, vectors []vector) map[int]vector {
 	fixed := map[int]vector{}
 	for i, v := range vectors {
 		if !strings.HasPrefix(v.Request.Path, "/api/remote/viewer/") || v.Status != http.StatusOK ||
-			!strings.Contains(v.Body, `"serverPubKey":""`) || !strings.Contains(v.Body, `"capabilities":{"transport":"rd"`) {
+			!strings.Contains(v.Body, `"server_pub_key":""`) || !strings.Contains(v.Body, `"capabilities":{"transport":"rd"`) {
 			continue
 		}
 		calls := []apiCall{}

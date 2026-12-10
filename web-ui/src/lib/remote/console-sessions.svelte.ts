@@ -76,11 +76,11 @@ export class ConsoleSessions {
 			if (this.viewer && transportOf(caps) !== this.viewer.transport) return 'standalone';
 			if (!this.viewer) {
 				await loadViewerClient({
-					deviceId: data.deviceId,
+					deviceId: data.device_id,
 					capabilities: caps,
-					guestToken: data.guestToken,
-					csrfToken: data.csrfToken,
-					mock: data.mockRemote
+					guestToken: data.guest_token,
+					csrfToken: data.csrf_token,
+					mock: data.mock_remote
 				});
 				this.data = data;
 				this.viewer = new Viewer({ data, onleave: () => this.leave() });
@@ -88,7 +88,7 @@ export class ConsoleSessions {
 			}
 			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- read once here
 			const q = new URLSearchParams(search);
-			this.viewer.open(data.deviceId, data.device.name, data.device.platform, {
+			this.viewer.open(data.device_id, data.device.name, data.device.platform, {
 				filesOnConnect: q.get('panel') === 'files',
 				kind: q.get('session') === 'terminal' ? 'terminal' : 'screen'
 			});

@@ -68,16 +68,16 @@ const { ApiError } = await import('../../../src/lib/api/client.ts');
 function data(id: string, caps: Record<string, unknown> = { transport: 'rd' }, user = true) {
 	return {
 		success: true,
-		deviceId: id,
+		device_id: id,
 		device: { name: 'host-' + id, platform: 'Windows' },
 		capabilities: caps,
-		serverPubKey: 'KEY',
+		server_pub_key: 'KEY',
 		connection: null,
-		guestToken: '',
-		mockRemote: null,
+		guest_token: '',
+		mock_remote: null,
 		user: user ? { id: 1, name: 'admin' } : null,
-		workReports: false,
-		csrfToken: ''
+		work_reports: false,
+		csrf_token: ''
 	};
 }
 

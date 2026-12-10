@@ -35,15 +35,15 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "appVersion": "<version>",
      "app_name": "NeoDesk",
+     "app_version": "<version>",
      "branding": {
       "logo_icon": "dns",
       "logo_svg": "",
@@ -52,7 +52,7 @@
       "logo_type": "default",
       "logo_url": ""
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "languages": [
       {
        "code": "id",
@@ -237,8 +237,8 @@
        "rtl": false
       }
      ],
-     "returnUrl": "/remote",
-     "signedIn": false,
+     "return_url": "/remote",
+     "signed_in": false,
      "success": true
     }
    }
@@ -275,15 +275,15 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "appVersion": "<version>",
      "app_name": "NeoDesk",
+     "app_version": "<version>",
      "branding": {
       "logo_icon": "dns",
       "logo_svg": "",
@@ -292,7 +292,7 @@
       "logo_type": "default",
       "logo_url": ""
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "languages": [
       {
        "code": "id",
@@ -477,8 +477,8 @@
        "rtl": false
       }
      ],
-     "returnUrl": "/remote",
-     "signedIn": true,
+     "return_url": "/remote",
+     "signed_in": true,
      "success": true
     }
    }

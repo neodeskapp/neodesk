@@ -75,8 +75,15 @@ type scene struct {
 }
 
 type relayScene struct {
-	Sessions []string                             `json:"sessions"`
-	States   map[string]*remoterelay.SessionState `json:"states"`
+	Sessions []string                  `json:"sessions"`
+	States   map[string]*recordedState `json:"states"`
+}
+
+// recordedState is a session state as the Node recording names it.
+type recordedState struct {
+	AgentConnected bool `json:"agentConnected"`
+	ViewerCount    int  `json:"viewerCount"`
+	Streaming      bool `json:"streaming"`
 }
 
 type apiCall struct {
@@ -325,7 +332,11 @@ func (f *fakeRelay) SessionState(deviceID string) *remoterelay.SessionState {
 	if w.scene.Relay == nil {
 		return nil
 	}
-	return w.scene.Relay.States[deviceID]
+	state := w.scene.Relay.States[deviceID]
+	if state == nil {
+		return nil
+	}
+	return &remoterelay.SessionState{AgentConnected: state.AgentConnected, ViewerCount: state.ViewerCount, Streaming: state.Streaming}
 }
 
 func (f *fakeRelay) ActiveSessions() []string {
@@ -485,7 +496,7 @@ func loadVectors(t *testing.T) []vector {
 func appVersionOf(t *testing.T, vectors []vector) string {
 	for _, v := range vectors {
 		var page struct {
-			AppVersion *string `json:"appVersion"`
+			AppVersion *string `json:"app_version"`
 		}
 		if v.Request.Path == "/api/remote/login-info" && json.Unmarshal([]byte(v.Body), &page) == nil && page.AppVersion != nil {
 			return *page.AppVersion
@@ -532,7 +543,7 @@ func TestNodeVectors(t *testing.T) {
 			if devices[i] {
 				// RV30: an rt_ id no target has is a device
 				id := strings.TrimPrefix(v.Request.Path, "/api/remote/viewer/")
-				if body := rec.Body.String(); rec.Code != http.StatusOK || !strings.Contains(body, `"deviceId":"`+id+`"`) || !strings.Contains(body, `"remote_target":false`) {
+				if body := rec.Body.String(); rec.Code != http.StatusOK || !strings.Contains(body, `"device_id":"`+id+`"`) || !strings.Contains(body, `"remote_target":false`) {
 					t.Errorf("vector %d: %s answered %d %.200s, want the viewer's data of a device", i, v.Request.Path, rec.Code, body)
 				}
 				continue

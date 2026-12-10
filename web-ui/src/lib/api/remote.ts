@@ -27,17 +27,17 @@ const Caps = v.looseObject({
 
 export const ViewerData = v.object({
 	success: v.literal(true),
-	deviceId: v.string(),
+	device_id: v.string(),
 	device: v.object({ name: v.string(), platform: v.string() }),
 	capabilities: Caps,
-	serverPubKey: v.string(),
+	server_pub_key: v.string(),
 	connection: v.nullable(v.record(v.string(), v.unknown())),
-	guestToken: v.string(),
-	mockRemote: v.nullable(v.object({ scenario: v.string() })),
+	guest_token: v.string(),
+	mock_remote: v.nullable(v.object({ scenario: v.string() })),
 	user: v.nullable(v.object({ id: v.union([v.string(), v.number()]), name: v.string() })),
 	/** billing.reports: the work report after a billed session */
-	workReports: v.optional(v.boolean(), false),
-	csrfToken: v.string()
+	work_reports: v.optional(v.boolean(), false),
+	csrf_token: v.string()
 });
 export type ViewerData = v.InferOutput<typeof ViewerData>;
 
@@ -75,18 +75,18 @@ export type PublicBranding = v.InferOutput<typeof PublicBranding>;
 
 const PageInfo = v.object({
 	app_name: v.string(),
-	appVersion: v.string(),
+	app_version: v.string(),
 	branding: PublicBranding,
 	languages: v.array(Language),
-	csrfToken: v.string()
+	csrf_token: v.string()
 });
 export type PageInfo = v.InferOutput<typeof PageInfo>;
 
 const LoginInfo = v.object({
 	...PageInfo.entries,
 	success: v.literal(true),
-	signedIn: v.boolean(),
-	returnUrl: v.string()
+	signed_in: v.boolean(),
+	return_url: v.string()
 });
 export type LoginInfo = v.InferOutput<typeof LoginInfo>;
 

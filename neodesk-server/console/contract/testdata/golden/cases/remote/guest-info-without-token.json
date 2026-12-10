@@ -36,7 +36,7 @@
    },
    "volatile": [
     {
-     "path": "page.csrfToken",
+     "path": "page.csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -46,8 +46,8 @@
      "code": "missing_token",
      "error": "This guest link is missing a token.",
      "page": {
-      "appVersion": "<version>",
       "app_name": "NeoDesk",
+      "app_version": "<version>",
       "branding": {
        "logo_icon": "dns",
        "logo_svg": "",
@@ -56,7 +56,7 @@
        "logo_type": "default",
        "logo_url": ""
       },
-      "csrfToken": "<volatile>",
+      "csrf_token": "<volatile>",
       "languages": [
        {
         "code": "id",
@@ -284,7 +284,7 @@
    },
    "volatile": [
     {
-     "path": "page.csrfToken",
+     "path": "page.csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -294,8 +294,8 @@
      "code": "missing_token",
      "error": "This guest link is missing a token.",
      "page": {
-      "appVersion": "<version>",
       "app_name": "NeoDesk",
+      "app_version": "<version>",
       "branding": {
        "logo_icon": "dns",
        "logo_svg": "",
@@ -304,7 +304,7 @@
        "logo_type": "default",
        "logo_url": ""
       },
-      "csrfToken": "<volatile>",
+      "csrf_token": "<volatile>",
       "languages": [
        {
         "code": "id",

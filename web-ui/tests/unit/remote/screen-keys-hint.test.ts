@@ -84,18 +84,18 @@ describe('the remote screen', () => {
 	test('says that F8 leaves it, and shows that when it takes focus', async () => {
 		const data = {
 			success: true,
-			deviceId: '900100012',
+			device_id: '900100012',
 			device: { name: 'demo-build-server', platform: 'Ubuntu 24.04' },
 			capabilities: { transport: 'rd' },
-			serverPubKey: 'KEY',
+			server_pub_key: 'KEY',
 			connection: null,
-			guestToken: '',
-			mockRemote: null,
+			guest_token: '',
+			mock_remote: null,
 			user: { id: 1, name: 'demo_ui_admin' },
-			csrfToken: ''
+			csrf_token: ''
 		} as ViewerData;
 		const viewer = new Viewer({ data, onleave: () => {} });
-		viewer.open(data.deviceId, data.device.name, data.device.platform);
+		viewer.open(data.device_id, data.device.name, data.device.platform);
 		const session = viewer.sessions[0]!;
 		const { container } = render(SessionPanel, { viewer, session, active: true });
 		(session.client as unknown as FakeClient).emit('session_start');

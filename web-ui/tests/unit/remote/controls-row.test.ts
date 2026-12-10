@@ -62,18 +62,18 @@ const button = (name: string) => screen.queryByRole('button', { name });
 function streamingViewer(capabilities: ViewerData['capabilities']) {
 	const d = {
 		success: true,
-		deviceId: '900100012',
+		device_id: '900100012',
 		device: { name: 'demo-build-server', platform: 'Ubuntu 24.04' },
 		capabilities,
-		serverPubKey: 'KEY',
+		server_pub_key: 'KEY',
 		connection: null,
-		guestToken: capabilities.guest_access ? 'tok' : '',
-		mockRemote: null,
+		guest_token: capabilities.guest_access ? 'tok' : '',
+		mock_remote: null,
 		user: capabilities.guest_access ? null : { id: 1, name: 'demo_ui_admin' },
-		csrfToken: ''
+		csrf_token: ''
 	} as ViewerData;
 	const v = new Viewer({ data: d, onleave: () => {} });
-	v.open(d.deviceId, d.device.name, d.device.platform);
+	v.open(d.device_id, d.device.name, d.device.platform);
 	const s = v.sessions[0]!;
 	v.attach(s, document.createElement('canvas'));
 	(s.client as unknown as FakeClient).emit('session_start');
@@ -124,18 +124,18 @@ describe('remote viewer controls', () => {
 	test('a terminal session gets Files, More and Disconnect, and none of the screen controls', () => {
 		const d = {
 			success: true,
-			deviceId: '245884134',
+			device_id: '245884134',
 			device: { name: 'db-1', platform: 'Linux' },
 			capabilities: { transport: 'rd' },
-			serverPubKey: 'KEY',
+			server_pub_key: 'KEY',
 			connection: null,
-			guestToken: '',
-			mockRemote: null,
+			guest_token: '',
+			mock_remote: null,
 			user: { id: 1, name: 'demo_ui_admin' },
-			csrfToken: ''
+			csrf_token: ''
 		} as ViewerData;
 		const v = new Viewer({ data: d, onleave: () => {} });
-		v.open(d.deviceId, d.device.name, d.device.platform, { kind: 'terminal' });
+		v.open(d.device_id, d.device.name, d.device.platform, { kind: 'terminal' });
 		render(ControlsRow, { viewer: v, id: 'ctl' });
 		for (const gone of ['Keyboard', 'Settings', 'Chat']) expect(button(gone), gone).toBeNull();
 		for (const kept of ['Files', 'More', 'Disconnect']) expect(button(kept), kept).toBeInTheDocument();

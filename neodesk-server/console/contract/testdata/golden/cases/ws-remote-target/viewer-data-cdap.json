@@ -75,15 +75,15 @@
      "pattern": "^[9aA+/_=-]{35}$"
     },
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     },
     {
-     "path": "deviceId",
+     "path": "device_id",
      "pattern": "^[9aA+/_=-]{35}$"
     },
     {
-     "path": "serverPubKey",
+     "path": "server_pub_key",
      "pattern": "^[9aA+/_=-]{44}$"
     }
    ],
@@ -123,21 +123,21 @@
       "relay_servers": "",
       "same_nat_relay": true
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "device": {
       "name": "Contract gateway",
       "platform": ""
      },
-     "deviceId": "<volatile>",
-     "guestToken": "",
-     "mockRemote": null,
-     "serverPubKey": "<volatile>",
+     "device_id": "<volatile>",
+     "guest_token": "",
+     "mock_remote": null,
+     "server_pub_key": "<volatile>",
      "success": true,
      "user": {
       "id": 5,
       "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü�"
      },
-     "workReports": true
+     "work_reports": true
     }
    }
   }

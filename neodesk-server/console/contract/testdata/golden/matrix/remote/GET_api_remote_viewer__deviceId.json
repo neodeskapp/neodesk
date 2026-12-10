@@ -108,11 +108,11 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     },
     {
-     "path": "serverPubKey",
+     "path": "server_pub_key",
      "pattern": "^[9aA+/_=-]{44}$"
     }
    ],
@@ -145,21 +145,21 @@
       "relay_servers": "",
       "same_nat_relay": true
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "device": {
       "name": "",
       "platform": ""
      },
-     "deviceId": "999999999",
-     "guestToken": "",
-     "mockRemote": null,
-     "serverPubKey": "<volatile>",
+     "device_id": "999999999",
+     "guest_token": "",
+     "mock_remote": null,
+     "server_pub_key": "<volatile>",
      "success": true,
      "user": {
       "id": 9,
       "name": "e2e_operator"
      },
-     "workReports": true
+     "work_reports": true
     }
    }
   },
@@ -193,11 +193,11 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     },
     {
-     "path": "serverPubKey",
+     "path": "server_pub_key",
      "pattern": "^[9aA+/_=-]{44}$"
     }
    ],
@@ -230,21 +230,21 @@
       "relay_servers": "",
       "same_nat_relay": true
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "device": {
       "name": "",
       "platform": ""
      },
-     "deviceId": "999999999",
-     "guestToken": "",
-     "mockRemote": null,
-     "serverPubKey": "<volatile>",
+     "device_id": "999999999",
+     "guest_token": "",
+     "mock_remote": null,
+     "server_pub_key": "<volatile>",
      "success": true,
      "user": {
       "id": 8,
       "name": "e2e_global_admin"
      },
-     "workReports": true
+     "work_reports": true
     }
    }
   },
@@ -278,11 +278,11 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     },
     {
-     "path": "serverPubKey",
+     "path": "server_pub_key",
      "pattern": "^[9aA+/_=-]{44}$"
     }
    ],
@@ -315,21 +315,21 @@
       "relay_servers": "",
       "same_nat_relay": true
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "device": {
       "name": "",
       "platform": ""
      },
-     "deviceId": "999999999",
-     "guestToken": "",
-     "mockRemote": null,
-     "serverPubKey": "<volatile>",
+     "device_id": "999999999",
+     "guest_token": "",
+     "mock_remote": null,
+     "server_pub_key": "<volatile>",
      "success": true,
      "user": {
       "id": 6,
       "name": "e2e_super_admin"
      },
-     "workReports": true
+     "work_reports": true
     }
    }
   },
@@ -363,11 +363,11 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     },
     {
-     "path": "serverPubKey",
+     "path": "server_pub_key",
      "pattern": "^[9aA+/_=-]{44}$"
     }
    ],
@@ -400,21 +400,21 @@
       "relay_servers": "",
       "same_nat_relay": true
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "device": {
       "name": "",
       "platform": ""
      },
-     "deviceId": "999999999",
-     "guestToken": "",
-     "mockRemote": null,
-     "serverPubKey": "<volatile>",
+     "device_id": "999999999",
+     "guest_token": "",
+     "mock_remote": null,
+     "server_pub_key": "<volatile>",
      "success": true,
      "user": {
       "id": 5,
       "name": "e2e_admin"
      },
-     "workReports": true
+     "work_reports": true
     }
    }
   }

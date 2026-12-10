@@ -14,10 +14,10 @@ vi.mock('#lib/api/remote.ts', () => ({ getGuestInfo: calls.info }));
 
 const page = {
 	app_name: 'NeoDesk',
-	appVersion: '1',
+	app_version: '1',
 	branding: {},
 	languages: [],
-	csrfToken: ''
+	csrf_token: ''
 };
 
 beforeEach(() => {

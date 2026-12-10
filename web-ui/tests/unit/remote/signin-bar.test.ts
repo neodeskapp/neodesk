@@ -58,18 +58,18 @@ type ViewerData = ConstructorParameters<typeof Viewer>[0]['data'];
 async function barWith(offer: SigninOffer): Promise<string> {
 	const data = {
 		success: true,
-		deviceId: '900100012',
+		device_id: '900100012',
 		device: { name: 'lab-pc', platform: 'Windows' },
 		capabilities: { transport: 'rd' },
-		serverPubKey: 'KEY',
+		server_pub_key: 'KEY',
 		connection: null,
-		guestToken: '',
-		mockRemote: null,
+		guest_token: '',
+		mock_remote: null,
 		user: null,
-		csrfToken: ''
+		csrf_token: ''
 	} as ViewerData;
 	const viewer = new Viewer({ data, onleave: () => {} });
-	viewer.open(data.deviceId, data.device.name, data.device.platform);
+	viewer.open(data.device_id, data.device.name, data.device.platform);
 	const session = viewer.sessions[0]!;
 	const { container, unmount } = render(SessionPanel, { viewer, session, active: true });
 	(session.client as unknown as FakeClient).emit('session_start');

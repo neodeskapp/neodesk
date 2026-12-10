@@ -601,7 +601,7 @@
 			<MenuItem icon="info" onselect={() => viewer.toggleSheet('info')}
 				>{tf('remote_viewer.session_info', 'Session info')}</MenuItem
 			>
-			{#if hasPackage && viewer.data.workReports}
+			{#if hasPackage && viewer.data.work_reports}
 				<MenuItem icon="payments" onselect={() => viewer.markReportIntent()}
 					>{tf('commercialization.report.toolbar', 'Work report')}</MenuItem
 				>

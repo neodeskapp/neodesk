@@ -47,7 +47,7 @@
      "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "page.csrfToken",
+     "path": "page.csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -70,8 +70,8 @@
       "view_only": false
      },
      "page": {
-      "appVersion": "<version>",
       "app_name": "NeoDesk",
+      "app_version": "<version>",
       "branding": {
        "logo_icon": "dns",
        "logo_svg": "",
@@ -80,7 +80,7 @@
        "logo_type": "default",
        "logo_url": ""
       },
-      "csrfToken": "<volatile>",
+      "csrf_token": "<volatile>",
       "languages": [
        {
         "code": "id",

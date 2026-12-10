@@ -144,9 +144,9 @@
    "body": {
     "kind": "json",
     "json": {
-     "agentConnected": true,
+     "agent_connected": true,
      "streaming": false,
-     "viewerCount": 0
+     "viewer_count": 0
     }
    }
   }
