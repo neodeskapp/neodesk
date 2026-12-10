@@ -12,12 +12,14 @@
  *   branding.css, flags, OS icons, avatars), at their paths
  *
  * and tidies the recording on the way: the test accounts go, devices get
- * addresses that look like a real network, and the boot script starts no
+ * addresses that look like a real network, the test instance's name and
+ * Docker addresses become the demo's (hosts.ts), and the boot script starts no
  * requests of its own (the demo's responder isn't running yet when it runs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { DEMO_HOST, DOCKER_ADDRESS, TEST_HOST } from './hosts.ts';
 
 type Obj = Record<string, unknown>;
 interface Answer {
@@ -54,9 +56,20 @@ function addressFor(id: unknown): string {
 	return `${nets[h % nets.length]}.${20 + ((h >>> 8) % 200)}`;
 }
 const LOOPBACK = /^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/;
+/** The test instance's console address: the demo's on the console's default port, plain HTTP as recorded */
+const TEST_CONSOLE = new RegExp(String.raw`https?://(?:${TEST_HOST.source}):5000`, 'g');
+
+/** A text with the test instance's name and Docker addresses made the demo's */
+function presentable(s: string): string {
+	return s
+		.replace(TEST_CONSOLE, `http://${DEMO_HOST}:3375`)
+		.replace(TEST_HOST, DEMO_HOST)
+		.replace(DOCKER_ADDRESS, (ip) => addressFor(ip));
+}
 const IDS = ['id', 'device_id', 'deviceId', 'peer_id', 'peerId', 'hostname'];
 
 function tidy(v: unknown, owner?: unknown): unknown {
+	if (typeof v === 'string') return presentable(v);
 	if (Array.isArray(v)) return v.filter((x) => !testAccount(x)).map((x) => tidy(x, owner));
 	if (!isObj(v)) return v;
 	const ownId = IDS.map((k) => v[k]).find((x) => x !== undefined && x !== null && x !== '') ?? owner;
@@ -102,7 +115,7 @@ for (const [key, a] of Object.entries(answers)) {
 	}
 	if (p === '/console-boot.js') {
 		// No early requests: the demo's responder answers them once the app runs
-		const boot = String(a.body)
+		const boot = presentable(String(a.body))
 			.replace(/\n\s*window\.__ND_BOOT__\.strings = fetch\([^;]*\);/, '')
 			.replace(/\n\s*if \(!isPublic\) window\.__ND_BOOT__\.session = fetch\([^;]*\);/, '');
 		if (/fetch\(/.test(boot))
@@ -117,11 +130,15 @@ for (const [key, a] of Object.entries(answers)) {
 	}
 	// Files the pages load by address (<img src>, <link href>); API files stay in the data too
 	if (a.status === 200) {
+		// A text file (an agent's settings) may name the test instance too; an image never does
 		const file =
-			body && typeof body.base64 === 'string' ? Buffer.from(body.base64, 'base64') : String(a.body);
+			body && typeof body.base64 === 'string'
+				? Buffer.from(presentable(Buffer.from(body.base64, 'base64').toString('latin1')), 'latin1')
+				: presentable(String(a.body));
 		write(p.replace(/^\//, ''), file);
 		files++;
-		if (p.startsWith('/api/')) data[key] = a;
+		if (p.startsWith('/api/'))
+			data[key] = { ...a, body: typeof file === 'string' ? file : { base64: file.toString('base64') } };
 	}
 }
 
