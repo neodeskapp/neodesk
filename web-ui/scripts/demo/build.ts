@@ -51,7 +51,7 @@ function hash(s: unknown): number {
 function addressFor(id: unknown): string {
 	const h = hash(id);
 	const nets = ['192.168.10', '192.168.20', '10.40.1', '172.16.8'];
-	return `${nets[h % nets.length]}.${20 + ((h >> 8) % 200)}`;
+	return `${nets[h % nets.length]}.${20 + ((h >>> 8) % 200)}`;
 }
 const LOOPBACK = /^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/;
 const IDS = ['id', 'device_id', 'deviceId', 'peer_id', 'peerId', 'hostname'];
