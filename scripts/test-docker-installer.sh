@@ -1641,7 +1641,48 @@ test_reset_password_two_factor() (
     rm -rf "$TEST_DIR"
 )
 
+# W113: --build brings the shared UI kit (web-ui/kit) to the commit the
+# checkout pins before docker build: in a clone without
+# --recurse-submodules, and after a git pull that moved the pin. A folder
+# without git and without the kit stops and says how to clone.
+test_build_brings_the_kit() (
+    load
+    mkdir -p "$NEODESK_DIR" && : > "$NEODESK_DIR/.env"
+    export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@localhost GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@localhost
+    export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=protocol.file.allow GIT_CONFIG_VALUE_0=always
+    local kit="$TEST_DIR/kit" repo="$TEST_DIR/repo" clone="$TEST_DIR/clone" plain="$TEST_DIR/plain" out
+    git init -q "$kit" && printf '{"v":1}\n' > "$kit/package.json" && git -C "$kit" add . && git -C "$kit" commit -qm kit
+    git init -q "$repo" && mkdir -p "$repo/docker" "$repo/neodesk-server" "$repo/install"
+    : > "$repo/docker/Dockerfile" && : > "$repo/neodesk-server/main.go" && : > "$repo/install/.keep"
+    git -C "$repo" submodule add -q "$kit" web-ui/kit 2>/dev/null && git -C "$repo" add . && git -C "$repo" commit -qm repo
+    git clone -q "$repo" "$clone"
+    [ ! -f "$clone/web-ui/kit/package.json" ] || fail "the test's clone holds the kit already"
+    build() {
+        : > "$TEST_DIR/build"
+        mgr "SCRIPT_DIR=$(printf %q "$1/install")
+            docker() { if [ \"\$1\" = build ]; then cat $(printf %q "$1/web-ui/kit/package.json") > \"\$TEST_DIR/build\" 2>/dev/null || echo none > \"\$TEST_DIR/build\"; fi; return 0; }
+            build_image"
+    }
+    out=$(build "$clone" 2>&1) || fail "--build in a clone without the kit failed: $out"
+    [ "$(cat "$TEST_DIR/build")" = '{"v":1}' ] || fail "docker build ran without the kit: $(cat "$TEST_DIR/build") $out"
+    # the kit moves on, the superproject pins it, the clone pulls: the old kit stays until --build
+    printf '{"v":2}\n' > "$kit/package.json" && git -C "$kit" commit -qam v2
+    git -C "$repo/web-ui/kit" pull -q && git -C "$repo" commit -qam bump
+    git -C "$clone" pull -q
+    [ "$(cat "$clone/web-ui/kit/package.json")" = '{"v":1}' ] || fail "the test's pull moved the kit already"
+    out=$(build "$clone" 2>&1) || fail "--build after a pull failed: $out"
+    [ "$(cat "$TEST_DIR/build")" = '{"v":2}' ] || fail "docker build ran on the old kit: $(cat "$TEST_DIR/build") $out"
+    # no git, no kit
+    mkdir -p "$plain" && cp -r "$clone/docker" "$clone/neodesk-server" "$clone/install" "$plain/"
+    if out=$(build "$plain" 2>&1); then fail "--build without git and kit went on: $out"; fi
+    printf '%s' "$out" | grep -qF 'git clone --recurse-submodules https://github.com/neodeskapp/neodesk.git' \
+        || fail "the error does not say how to clone with the kit: $out"
+    [ ! -s "$TEST_DIR/build" ] || fail "docker build ran without the kit: $(cat "$TEST_DIR/build")"
+    rm -rf "$TEST_DIR"
+)
+
 test_fresh_install
+test_build_brings_the_kit
 test_no_release_image_runs_dev
 test_update_goes_back_when_unhealthy
 test_update_backs_up_the_files_from_before
