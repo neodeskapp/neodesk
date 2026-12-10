@@ -14,7 +14,6 @@ vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asse
 
 const LoginView = (await import('../../../src/lib/public/LoginView.svelte')).default;
 const LoginBrand = (await import('../../../src/lib/public/LoginBrand.svelte')).default;
-const Sidebar = (await import('../../../src/lib/shell/Sidebar.svelte')).default;
 
 type Branding = LoginPage['branding'];
 
@@ -77,7 +76,7 @@ describe('logo', () => {
 		expect(brand.textContent).toContain('Acme Remote');
 	});
 
-	test('the second line of a text logo is a line of its own, on the sign-in page and in the sidebar', () => {
+	test('the second line of a text logo is a line of its own on the sign-in page', () => {
 		render(LoginBrand, {
 			branding: branding({ logoType: 'text', logoText: 'Example', logoTextAccent: 'Core Server' }),
 			appName: 'x'
@@ -85,37 +84,6 @@ describe('logo', () => {
 		const login = document.querySelector('.brand-text-logo')!;
 		expect([...login.children].map((c) => c.textContent)).toEqual(['Example', 'Core Server']);
 		expect(login.classList.contains('has-second-line')).toBe(true);
-		cleanup();
-
-		render(Sidebar, {
-			id: 'sb',
-			model: {
-				areas: [],
-				activeArea: null,
-				shownArea: null,
-				activeEntry: null,
-				activeTab: null,
-				showAreaRail: false,
-				showEntryHead: false,
-				showEntryTabs: false,
-				isDetail: false,
-				isSettings: false
-			},
-			drawer: false,
-			branding: {
-				logoType: 'text',
-				logoText: 'Example',
-				logoTextAccent: 'Core Server',
-				logoIcon: '',
-				logoSvg: '',
-				logoUrl: '',
-				footerText: '',
-				showPoweredBy: false
-			}
-		});
-		const side = document.querySelector('.logo-text')!;
-		expect([...side.children].map((c) => c.textContent)).toEqual(['Example', 'Core Server']);
-		expect(side.classList.contains('has-second-line')).toBe(true);
 	});
 });
 

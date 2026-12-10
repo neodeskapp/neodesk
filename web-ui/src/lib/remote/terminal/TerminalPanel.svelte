@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
-	import Terminal from '#lib/ui/Terminal.svelte';
+	import Terminal from '#lib/remote/terminal/Terminal.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Notice from '#lib/ui/Notice.svelte';

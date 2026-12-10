@@ -12,7 +12,7 @@ import OrgDialog from '../../../src/lib/people/OrgDialog.svelte';
 import AddMemberDialog from '../../../src/routes/(console)/organizations/[id]/AddMemberDialog.svelte';
 import AssignDeviceDialog from '../../../src/routes/(console)/organizations/[id]/AssignDeviceDialog.svelte';
 import InviteDialog from '../../../src/routes/(console)/organizations/[id]/InviteDialog.svelte';
-import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 
 let writes: string[] = [];
 let reply: { status: number; body: unknown } = { status: 200, body: { success: true } };

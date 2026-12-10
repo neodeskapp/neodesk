@@ -15,7 +15,7 @@ import {
 	partsWithChanges,
 	saveInParts
 } from '../../../src/lib/settings/general.ts';
-import { PartlySaved } from '../../../src/lib/ui/settings/draft.svelte.ts';
+import { PartlySaved } from '#lib/ui/settings/draft.svelte.ts';
 
 const change = (field: string) => ({ field, label: field, from: '', to: '', fromValue: '', toValue: '' });
 

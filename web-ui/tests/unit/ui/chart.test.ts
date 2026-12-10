@@ -1,8 +1,8 @@
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
-import Chart from '../../../src/lib/ui/Chart.svelte';
-import ConnectionDiagram from '../../../src/lib/ui/ConnectionDiagram.svelte';
+import Chart from '#lib/ui/Chart.svelte';
+import ConnectionDiagram from '#lib/devices-area/ConnectionDiagram.svelte';
 
 const week = {
 	label: 'Devices online',

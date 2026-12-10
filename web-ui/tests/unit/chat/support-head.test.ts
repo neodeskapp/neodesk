@@ -9,7 +9,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import type { ConversationDetail } from '../../../src/lib/chat/api.ts';
 import type { Conversation, Device } from '../../../src/lib/chat/types.ts';
 

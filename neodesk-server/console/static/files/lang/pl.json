@@ -3622,7 +3622,9 @@
     "network": "Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.",
     "invalid_response": "Serwer wysłał odpowiedź, której konsola się nie spodziewała.",
     "request_failed": "Żądanie nie powiodło się (HTTP {status})",
-    "page_out_of_date": "Ta strona jest nieaktualna. Odśwież ją i spróbuj ponownie."
+    "page_out_of_date": "Ta strona jest nieaktualna. Odśwież ją i spróbuj ponownie.",
+    "go_start": "Przejdź do strony startowej",
+    "go_to": "Przejdź do: {page}"
   },
   "remote": {
     "title": "Pulpit Zdalny",
@@ -5303,7 +5305,8 @@
     "load_failed": "Nie udało się wczytać powiadomień.",
     "kind_ticket": "Nowe zgłoszenie z komputera",
     "kind_ticket_reply": "Odpowiedź z komputera",
-    "kind_restart_back": "Znowu online po Twoim restarcie"
+    "kind_restart_back": "Znowu online po Twoim restarcie",
+    "empty": "Brak danych do wyświetlenia."
   },
   "desktop": {
     "wp_images": "Obrazy",
@@ -6346,7 +6349,8 @@
     "auto": "Systemowy",
     "title": "Motyw",
     "custom": "Niestandardowy",
-    "console_default": "Domyślny konsoli"
+    "console_default": "Domyślny konsoli",
+    "system": "Jak w systemie"
   },
   "days": {
     "mon": "Pon",
@@ -9288,7 +9292,8 @@
   "shell": {
     "skip_to_content": "Przejdź do głównej treści",
     "start_failed": "Nie udało się uruchomić konsoli.",
-    "loading_console": "Wczytywanie konsoli"
+    "loading_console": "Wczytywanie konsoli",
+    "areas": "Obszary"
   },
   "sessions": {
     "title": "Zalogowane urządzenia",

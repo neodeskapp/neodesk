@@ -37,11 +37,9 @@ test.describe('one area', () => {
 	test('no area buttons on the rail; the entry list holds every entry', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		const [support] = await areas(page, 1);
-		await expect(page.locator('.shell-rail .rail-areas')).toHaveCount(0);
-		await expect(
-			page.locator('.shell-rail').getByRole('button', { name: 'Help', exact: true })
-		).toBeVisible();
-		await expect(page.locator('.shell-sidebar .area-list').getByRole('link')).toHaveText(
+		await expect(page.locator('.rail .rail-areas')).toHaveCount(0);
+		await expect(page.locator('.rail').getByRole('button', { name: 'Help', exact: true })).toBeVisible();
+		await expect(page.locator('.area-nav .area-list').getByRole('link')).toHaveText(
 			support!.entries.map((e) => new RegExp(`^${e.text}`))
 		);
 	});
@@ -51,7 +49,7 @@ test.describe('one area', () => {
 
 		test('no bottom bar, and Chat runs down to the edge of the screen', async ({ page }) => {
 			await areas(page, 1);
-			await expect(page.locator('.bottom-nav')).toHaveCount(0);
+			await expect(page.locator('.phone-bottom-rail')).toHaveCount(0);
 			await page.goto(`${UI}/chat`);
 			const chat = page.locator('.chat-page');
 			await expect(chat).toBeVisible();
@@ -77,12 +75,12 @@ test.describe('two areas', () => {
 	test('two area buttons on the rail, the open one marked', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		const kept = await areas(page, 2);
-		const buttons = page.locator('.shell-rail .rail-areas').getByRole('link');
+		const buttons = page.locator('.rail .rail-areas').getByRole('link');
 		await expect(buttons).toHaveText(kept.map((a) => new RegExp(`${a.text}$`)));
 		await expect(buttons.first()).toHaveAttribute('aria-current', 'true');
 		await buttons.nth(1).click();
 		await expect(buttons.nth(1)).toHaveAttribute('aria-current', 'true');
-		await expect(page.locator('.shell-sidebar .area-list').getByRole('link')).toHaveText(
+		await expect(page.locator('.area-nav .area-list').getByRole('link')).toHaveText(
 			kept[1]!.entries.map((e) => new RegExp(`^${e.text}`))
 		);
 	});
@@ -92,7 +90,7 @@ test.describe('two areas', () => {
 
 		test('a bottom bar with the two areas, and the bar keeps its room', async ({ page }) => {
 			const kept = await areas(page, 2);
-			const bar = page.locator('.bottom-nav');
+			const bar = page.locator('.phone-bottom-rail');
 			await expect(bar.getByRole('link')).toHaveCount(2);
 			for (const a of kept) await expect(bar.getByRole('link', { name: a.text, exact: true })).toBeVisible();
 			await page.goto(`${UI}/chat`);

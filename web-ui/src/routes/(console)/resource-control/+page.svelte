@@ -19,7 +19,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import Facts from '#lib/ui/Facts.svelte';
-	import Platform from '#lib/ui/Platform.svelte';
+	import Platform from '#lib/devices/Platform.svelte';
 	import ReadOnlyHint from '#lib/ui/ReadOnlyHint.svelte';
 	import SearchField from '#lib/ui/SearchField.svelte';
 	import ShareBar from '#lib/ui/ShareBar.svelte';

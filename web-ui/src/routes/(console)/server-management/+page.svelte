@@ -17,7 +17,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import ReadOnlyHint from '#lib/ui/ReadOnlyHint.svelte';
 	import Tabs from '#lib/ui/Tabs.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import FilesPanel from './FilesPanel.svelte';
 	import Overview from './Overview.svelte';
 	import ServicesPanel from './ServicesPanel.svelte';

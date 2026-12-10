@@ -170,7 +170,7 @@ describe('the actions the sheet offers', () => {
 
 describe('sizes in the file list', () => {
 	test("decimal units in the reader's format: 1,500,000 bytes are 1.5 MB", async () => {
-		const { setFormatPrefs } = await import('../../../src/lib/i18n/prefs.svelte.ts');
+		const { setFormatPrefs } = await import('#lib/i18n/prefs.svelte.ts');
 		setFormatPrefs({ formats: 'en-GB' });
 		const a = session('900100001');
 		const sheet = new FileTransferModal();

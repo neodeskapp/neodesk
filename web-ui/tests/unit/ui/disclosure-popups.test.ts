@@ -7,7 +7,7 @@ import { cleanup, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test } from 'vitest';
-import ColumnChooser from '../../../src/lib/ui/ColumnChooser.svelte';
+import ColumnChooser from '#lib/ui/ColumnChooser.svelte';
 import TagFilter from '../../../src/routes/(console)/devices/TagFilter.svelte';
 
 afterEach(cleanup);

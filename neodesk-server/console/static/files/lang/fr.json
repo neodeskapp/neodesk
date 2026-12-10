@@ -3580,7 +3580,9 @@
     "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
     "invalid_response": "Le serveur a envoyé une réponse inattendue pour la console.",
     "request_failed": "La requête a échoué (HTTP {status})",
-    "page_out_of_date": "Cette page n'est plus à jour. Rechargez-la et réessayez."
+    "page_out_of_date": "Cette page n'est plus à jour. Rechargez-la et réessayez.",
+    "go_start": "Aller à la page d’accueil",
+    "go_to": "Aller à {page}"
   },
   "remote": {
     "title": "Bureau à distance",
@@ -5237,7 +5239,8 @@
     "load_failed": "Impossible de charger les notifications.",
     "kind_ticket": "Nouveau ticket depuis un ordinateur",
     "kind_ticket_reply": "Réponse depuis un ordinateur",
-    "kind_restart_back": "De nouveau en ligne après votre redémarrage"
+    "kind_restart_back": "De nouveau en ligne après votre redémarrage",
+    "empty": "Rien à afficher."
   },
   "desktop": {
     "wp_images": "Images",
@@ -6260,7 +6263,8 @@
     "auto": "Système",
     "title": "Thème",
     "custom": "Personnalisé",
-    "console_default": "Par défaut de la console"
+    "console_default": "Par défaut de la console",
+    "system": "Comme le système"
   },
   "days": {
     "mon": "lun",
@@ -9192,7 +9196,8 @@
   "shell": {
     "skip_to_content": "Aller au contenu principal",
     "start_failed": "La console n’a pas pu démarrer.",
-    "loading_console": "Chargement de la console"
+    "loading_console": "Chargement de la console",
+    "areas": "Espaces"
   },
   "sessions": {
     "title": "Appareils connectés",

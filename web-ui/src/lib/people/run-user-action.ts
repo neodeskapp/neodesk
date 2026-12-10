@@ -23,7 +23,8 @@ import { t } from '#lib/i18n/i18n.svelte.ts';
 import { copyText } from '#lib/ui/clipboard.svelte.ts';
 import { confirm } from '#lib/ui/dialogs.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
-import { displayName, ICONS } from '#lib/util/display.ts';
+import { displayName } from '#lib/util/display.ts';
+import { ICONS } from '#lib/util/icons.ts';
 import { signInLink, type UserActionId } from './user-actions.ts';
 
 /** What changed, so the place loads it again */

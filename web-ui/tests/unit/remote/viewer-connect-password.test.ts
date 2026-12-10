@@ -75,7 +75,7 @@ vi.mock('../../../src/lib/remote/secure-store.ts', () => ({
 	})
 }));
 const confirm = vi.hoisted(() => vi.fn(async () => true));
-vi.mock('../../../src/lib/ui/dialogs.svelte.ts', () => ({ confirm }));
+vi.mock('#lib/ui/dialogs.svelte.ts', () => ({ confirm }));
 const answerApi = vi.hoisted(() => ({
 	answerConnectPassword: vi.fn(async (): Promise<Uint8Array | null> => null)
 }));

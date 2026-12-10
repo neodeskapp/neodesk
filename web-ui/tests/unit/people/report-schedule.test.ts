@@ -46,8 +46,8 @@ import {
 	scheduleValues,
 	weekdayOptions
 } from '../../../src/lib/people/reports.ts';
-import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { i18n } from '#lib/i18n/i18n.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 import ReportSchedule from '../../../src/routes/(console)/reports/ReportSchedule.svelte';
 

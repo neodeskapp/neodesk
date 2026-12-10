@@ -28,8 +28,8 @@ vi.mock('#lib/shell/live-events.svelte.ts', () => ({
 import HelpRequests from '../../src/routes/(console)/help-requests/+page.svelte';
 import Registrations from '../../src/routes/(console)/registrations/+page.svelte';
 import { session } from '../../src/lib/state/session.svelte.ts';
-import { setLivePaused } from '../../src/lib/state/live-updates.svelte.ts';
-import { dismissAll } from '../../src/lib/ui/toasts.svelte.ts';
+import { setLivePaused } from '#lib/state/live-updates.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 
 let requests: string[] = [];
 

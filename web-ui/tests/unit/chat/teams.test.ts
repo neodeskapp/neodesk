@@ -7,7 +7,7 @@
  */
 import { render, screen, within } from '@testing-library/svelte';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import type { Person, TeamItem } from '../../../src/lib/chat/types.ts';
 
 const person = { id: 2, name: 'Ben', username: 'ben', role: 'operator', status: 'online' as const };

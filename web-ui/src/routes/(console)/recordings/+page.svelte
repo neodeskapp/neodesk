@@ -58,7 +58,7 @@
 	import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	const allowed = can('recording.view');
 	const mayDownload = can('recording.download');

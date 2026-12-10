@@ -98,10 +98,10 @@ function refusals(page: Page): string[] {
 async function walkShell(page: Page, kept: Area[]): Promise<void> {
 	for (const area of kept) {
 		if (kept.length > 1)
-			await page.locator('.shell-rail .rail-areas').getByRole('link').nth(kept.indexOf(area)).click();
+			await page.locator('.rail .rail-areas').getByRole('link').nth(kept.indexOf(area)).click();
 		for (const entry of area.entries) {
 			await page
-				.locator('.shell-sidebar .area-list')
+				.locator('.area-nav .area-list')
 				.getByRole('link', { name: new RegExp(`^${entry.text}`) })
 				.click();
 			await settled(page);
@@ -112,15 +112,15 @@ async function walkShell(page: Page, kept: Area[]): Promise<void> {
 	await page.waitForTimeout(800);
 	await page.keyboard.press('Escape');
 	await page
-		.locator('.shell-topbar')
+		.locator('.topbar')
 		.getByRole('button', { name: /^Notifications/ })
 		.click();
 	await page.waitForTimeout(500);
 	await page.keyboard.press('Escape');
-	await page.locator('.shell-rail').getByRole('button', { name: 'Help', exact: true }).click();
+	await page.locator('.rail').getByRole('button', { name: 'Help', exact: true }).click();
 	await expect(page.locator('.help-panel')).toBeVisible();
 	await page.keyboard.press('Escape');
-	await page.locator('.shell-rail').locator('button').last().click();
+	await page.locator('.rail').locator('button').last().click();
 	await expect(page.getByRole('menu', { name: 'Account' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await page.waitForTimeout(500);
@@ -145,8 +145,8 @@ test.describe('the technician', () => {
 		expect(await menu(page)).toEqual(SUPPORT_MENU);
 		expect((await areas(page)).map((a) => a.id)).toEqual(['support']);
 		// One area: no area buttons on the rail; the entry list holds every entry
-		await expect(page.locator('.shell-rail .rail-areas')).toHaveCount(0);
-		await expect(page.locator('.shell-sidebar .area-list').getByRole('link')).toHaveText([
+		await expect(page.locator('.rail .rail-areas')).toHaveCount(0);
+		await expect(page.locator('.area-nav .area-list').getByRole('link')).toHaveText([
 			/^Home/,
 			/^Devices/,
 			/^Requests/,
@@ -155,8 +155,8 @@ test.describe('the technician', () => {
 		]);
 		// No bottom bar on a phone
 		await page.setViewportSize({ width: 390, height: 844 });
-		await expect(page.locator('.bottom-nav')).toHaveCount(0);
-		await expect(page.locator('.shell-topbar .phone-nav-btn')).toBeVisible();
+		await expect(page.locator('.phone-bottom-rail')).toHaveCount(0);
+		await expect(page.locator('.phone-topbar .phone-menu-trigger')).toBeVisible();
 	});
 
 	test('the shell asks for nothing the technician may not read', async ({ page }) => {

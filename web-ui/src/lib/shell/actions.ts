@@ -5,7 +5,7 @@
  * them.
  */
 
-import type { SearchAction } from './search.ts';
+import type { SearchAction } from '#lib/shell/search.ts';
 
 export type ActionId =
 	| 'quick-support'

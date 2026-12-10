@@ -11,7 +11,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	let {
 		tags,

@@ -25,7 +25,7 @@
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import { writeClientHost } from '#lib/devices-area/dashboard.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import type { WidgetProps } from './types.ts';
 
 	let { widget, data, actions }: WidgetProps = $props();

@@ -111,7 +111,7 @@ const PALETTE_VARS: Record<string, string> = {
 	borderSecondary: '--border-secondary'
 };
 
-const tokensCss = read('src/lib/styles/tokens.css');
+const tokensCss = read('kit/src/lib/styles/tokens.css') + read('src/lib/brand/brand.css');
 const tokenBlocks = blocks(tokensCss);
 const rootTokens = declarations(
 	tokenBlocks
@@ -142,7 +142,12 @@ for (const mode of ['light', 'dark'] as const) {
 	all.push({ name: mode, vars });
 }
 // Contrast modes: every block of the console's stylesheets that sets its own surface and text
-for (const file of ['src/lib/styles/a11y.css', 'src/lib/styles/tokens.css', 'src/lib/styles/base.css']) {
+for (const file of [
+	'kit/src/lib/styles/a11y.css',
+	'kit/src/lib/styles/tokens.css',
+	'src/lib/brand/brand.css',
+	'kit/src/lib/styles/base.css'
+]) {
 	if (!fs.existsSync(path.join(ROOT, file))) continue;
 	for (const b of blocks(read(file))) {
 		const own = declarations(b.body);

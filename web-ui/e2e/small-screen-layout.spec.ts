@@ -69,7 +69,12 @@ const DIALOGS: { name: string; url: string; open: Open; after?: Open }[] = [
 		name: 'Quick support',
 		url: '/devices',
 		// Opens on Connect by ID and Make a new link; no link is made until asked
-		open: (p) => p.locator('.shell-topbar').getByRole('button', { name: 'Quick support' }).click()
+		open: (p) =>
+			p
+				.locator('.phone-topbar, .topbar')
+				.filter({ visible: true })
+				.getByRole('button', { name: 'Quick support' })
+				.click()
 	},
 	{ name: 'Add a computer', url: '/devices', open: button(/^Add a computer$/) },
 	{ name: 'Device panel', url: '/devices', open: (p) => p.locator('.device-card, tbody tr').first().click() },

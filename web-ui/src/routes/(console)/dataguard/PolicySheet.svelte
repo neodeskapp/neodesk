@@ -37,7 +37,7 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { createForm, FormError } from '#lib/ui/form.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	let {
 		policy,

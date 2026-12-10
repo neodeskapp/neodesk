@@ -84,3 +84,9 @@ web-ui/.svelte-kit/
 web-ui/test-results/
 web-ui/playwright-report/
 web-ui/e2e/.auth/
+# The shared UI kit's own build and installs (a submodule; the console compiles its source)
+web-ui/kit/.git
+web-ui/kit/node_modules/
+web-ui/kit/build/
+web-ui/kit/.svelte-kit/
+web-ui/kit/test-results/

@@ -13,7 +13,7 @@ vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/app/device
 
 import Page from '../../../src/lib/devices-area/add/Companion.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 
 const STEP3 =
 	"Open Pair with code, generate a one-time code, and enter it in the Companion together with this server's address.";

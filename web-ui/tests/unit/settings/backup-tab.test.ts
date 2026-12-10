@@ -59,7 +59,7 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 
 import * as api from '../../../src/lib/api/settings-system.ts';
 import BackupTab from '../../../src/lib/settings/tabs/BackupTab.svelte';
-import { formatDateTime } from '../../../src/lib/i18n/format.ts';
+import { formatDateTime } from '#lib/i18n/format.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 
 const requests: string[] = [];

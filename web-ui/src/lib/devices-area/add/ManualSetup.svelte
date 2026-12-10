@@ -36,7 +36,7 @@
 	import { isAdminRole } from '#lib/rules/access.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import ConnectionDiagram from '#lib/ui/ConnectionDiagram.svelte';
+	import ConnectionDiagram from '#lib/devices-area/ConnectionDiagram.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
@@ -46,7 +46,7 @@
 	import States from '#lib/ui/States.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	const RUSTDESK_RELEASES = 'https://github.com/rustdesk/rustdesk/releases/latest';
 

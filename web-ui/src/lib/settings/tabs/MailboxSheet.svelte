@@ -49,7 +49,7 @@
 	import { createForm, FormError } from '#lib/ui/form.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { emailProblem } from '../email.ts';
 	import { checkText, outcomeText, portFor, reasonText, runText } from '../mail-intake.ts';
 

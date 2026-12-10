@@ -63,6 +63,6 @@ test.describe('a page outside the account menu', () => {
 		await expect(page.locator('.shell-entry-head')).toHaveCount(0);
 		await expect(page).toHaveTitle(/^(\(\d+\) )?Log forwarding - /);
 		await page.setViewportSize({ width: 390, height: 844 });
-		await expect(page.locator('.shell-topbar .phone-nav-label')).toHaveText('Log forwarding');
+		await expect(page.locator('.phone-topbar .trigger-text')).toHaveText('Log forwarding');
 	});
 });

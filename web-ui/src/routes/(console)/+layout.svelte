@@ -15,11 +15,11 @@
 	import { appPath } from '#lib/nav.ts';
 	import { session, sectionDenied, startSession } from '#lib/state/session.svelte.ts';
 	import { initPresence } from '#lib/state/presence.svelte.ts';
-	import { initTheme } from '#lib/state/theme.svelte.ts';
+	import { startTheme } from '#lib/shell/theme-choice.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import { announce } from '#lib/ui/announce.svelte.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
-	import Shell from '#lib/shell/Shell.svelte';
+	import Console from '#lib/shell/Console.svelte';
 	import IncomingCalls from '#lib/neopbx/IncomingCalls.svelte';
 	import { goLogin } from '#lib/shell/session-guard.svelte.ts';
 
@@ -33,7 +33,7 @@
 		try {
 			await startSession();
 			const boot = session.raw;
-			if (boot) initTheme(boot.branding.themeMode, boot.palettes);
+			if (boot) startTheme(boot.branding.themeMode, boot.palettes);
 			initPresence();
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) {
@@ -70,8 +70,8 @@
 </script>
 
 {#if session.ready}
-	<Shell {denied}
-		>{#if denied}<NoAccess />{:else}{@render children()}{/if}</Shell
+	<Console {denied}
+		>{#if denied}<NoAccess />{:else}{@render children()}{/if}</Console
 	>
 	<IncomingCalls />
 {:else if session.error}
@@ -97,13 +97,13 @@
 	.frame-rail {
 		flex: none;
 		width: var(--rail-w);
-		border-inline-end: 1px solid var(--rule);
-		background: var(--rail-bg);
+		border-inline-end: 1px solid var(--np-line);
+		background: var(--np-rail);
 	}
 	.frame-nav {
 		flex: none;
 		width: var(--nav-w);
-		border-inline-end: 1px solid var(--rule);
+		border-inline-end: 1px solid var(--np-line);
 		background: var(--bg);
 	}
 	.frame-main {
@@ -111,9 +111,9 @@
 	}
 	.frame-topbar {
 		height: var(--topbar-h);
-		border-bottom: 1px solid var(--rule);
+		border-bottom: 1px solid var(--np-line);
 	}
-	@media (max-width: 1099px) {
+	@media (max-width: 767px) {
 		.frame-rail,
 		.frame-nav {
 			display: none;

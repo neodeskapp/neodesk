@@ -3673,6 +3673,14 @@ embed_web_ui_build() {
             print_error "A build from source needs the web app: $web_ui/build, or Node.js 22 and npm to build it"
             return 1
         fi
+        # The shared UI kit is a submodule (web-ui/kit): a clone without --recurse-submodules lacks it
+        if [ ! -f "$web_ui/kit/package.json" ]; then
+            git -C "$REPO_DIR" submodule update --init web-ui/kit >/dev/null 2>&1 || true
+            if [ ! -f "$web_ui/kit/package.json" ]; then
+                print_error "web-ui/kit is missing: run \"git submodule update --init web-ui/kit\" in $REPO_DIR"
+                return 1
+            fi
+        fi
         print_step "Building the web app (npm, a few minutes)..."
         if ! (cd "$web_ui" && npx -y npm@11.6.2 ci --no-audit --no-fund && npm run build) > /tmp/neodesk-web-ui-build.log 2>&1; then
             print_error "The web app build failed (log: /tmp/neodesk-web-ui-build.log)"

@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, test } from 'vitest';
 import { readingText } from '../../../src/lib/automation/reading.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 
 const DE: Record<string, string> = {
 	'automation.type_cpu_usage': 'CPU-Auslastung (%)',

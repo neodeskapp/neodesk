@@ -88,11 +88,11 @@
 	import ChangesBar from '#lib/ui/settings/ChangesBar.svelte';
 	import SettingRow, { type Dependency } from '#lib/ui/settings/SettingRow.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
-	import SettingsPage from '#lib/ui/settings/SettingsPage.svelte';
+	import SettingsPage from '#lib/settings/SettingsPage.svelte';
 	import { SettingsDraft, inWords, saveAndConfirm } from '#lib/ui/settings/draft.svelte.ts';
 	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
-	import { roleLabel, roleOptions } from '#lib/ui/settings/pickers.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { roleLabel, roleOptions } from '#lib/settings/pickers.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import RoleDialog from './RoleDialog.svelte';
 
 	const allowed = session.isSuperAdmin;

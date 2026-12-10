@@ -148,7 +148,7 @@ export function applyBootstrap(boot: Bootstrap): void {
 	setViewingAs(!!session.impersonation);
 	setCsrfToken(boot.csrfToken);
 	// The account's accessibility settings win over the browser's copy
-	applyAccountA11y(boot.user.accessibility);
+	applyAccountA11y(boot.user.accessibility ?? null);
 }
 
 interface BootWindow {

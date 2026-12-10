@@ -10,7 +10,7 @@
 	import ForwardedDeliveryLog from '#lib/integrations/ForwardedDeliveryLog.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	let { target, onclose }: { target: SyslogTarget; onclose: () => void } = $props();
 	let log = $state<ForwardedDeliveryLog>();

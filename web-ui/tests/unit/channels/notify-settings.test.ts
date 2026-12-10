@@ -18,7 +18,7 @@ import BillingSettings from '../../../src/routes/(console)/billing/BillingSettin
 import ChatServerDialog from '../../../src/lib/chat/ChatServerDialog.svelte';
 import { Subscriptions } from '../../../src/lib/channels/subscriptions.svelte.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 
 interface Call {
 	method: string;

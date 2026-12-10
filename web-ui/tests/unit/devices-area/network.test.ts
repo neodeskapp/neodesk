@@ -18,7 +18,7 @@ import {
 	targetState,
 	type TargetForm
 } from '../../../src/lib/devices-area/network.ts';
-import { parseDate } from '../../../src/lib/i18n/format.ts';
+import { parseDate } from '#lib/i18n/format.ts';
 
 const target = (o: Record<string, unknown> = {}) =>
 	v.parse(Target, { id: 1, name: 'Router', host: '10.0.0.1', check_type: 'ping', enabled: 1, ...o });

@@ -23,14 +23,8 @@ import {
 	usageRows,
 	type AssignValues
 } from '../../../src/lib/serverarea/billing.ts';
-import {
-	formatDate,
-	formatMoney,
-	formatMonth,
-	moneyInput,
-	parseMoney
-} from '../../../src/lib/i18n/format.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { formatDate, formatMoney, formatMonth, moneyInput, parseMoney } from '#lib/i18n/format.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import { CURRENCY_CODES, MINOR_DIGITS } from '../../../src/lib/serverarea/currencies.ts';
 
 const contract = (over: Partial<Contract> = {}): Contract => ({

@@ -5,7 +5,7 @@
  * devices for the same filter and order them the same way.
  */
 import { describe, expect, test } from 'vitest';
-import { setFormatPrefs } from '../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import type { FieldDef } from '../../src/lib/api/deviceFieldList.ts';
 import {
 	checkCondition,
@@ -23,7 +23,7 @@ import {
 	type FieldCondition,
 	type FieldDevice
 } from '../../src/lib/devices/fields.ts';
-import { sortRows } from '../../src/lib/ui/table.ts';
+import { sortRows } from '#lib/ui/table.ts';
 
 function def(key: string, type: FieldDef['type'], more: Partial<FieldDef> = {}): FieldDef {
 	return {

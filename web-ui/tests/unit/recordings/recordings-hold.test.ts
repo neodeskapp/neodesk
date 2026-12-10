@@ -14,7 +14,7 @@ vi.mock('$app/state', () => ({ page: pageUrl }));
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceState: vi.fn() }));
 const dialogs = vi.hoisted(() => ({ reason: 'Case 2026-18' as string | null, asked: [] as string[] }));
-vi.mock('../../../src/lib/ui/dialogs.svelte.ts', async (load) => ({
+vi.mock('#lib/ui/dialogs.svelte.ts', async (load) => ({
 	...(await load<object>()),
 	confirm: (o: { title: string }) => {
 		dialogs.asked.push(o.title);
@@ -28,7 +28,7 @@ vi.mock('../../../src/lib/ui/dialogs.svelte.ts', async (load) => ({
 
 import Page from '../../../src/routes/(console)/recordings/+page.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dismissAll, toasts } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll, toasts } from '#lib/ui/toasts.svelte.ts';
 
 const base = {
 	org_id: 'acme',

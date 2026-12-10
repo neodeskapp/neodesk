@@ -21,7 +21,7 @@
 	import Time from '#lib/ui/Time.svelte';
 	import User from '#lib/ui/User.svelte';
 	import { createForm, FormError, type Form } from '#lib/ui/form.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { deviceName, type DeviceLike } from '../model.ts';
 
 	let {

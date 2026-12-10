@@ -9,7 +9,7 @@ import { listRoles } from '#lib/api/roles.ts';
 import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 import { customRoleNames, isCustomRoleName } from '#lib/state/custom-roles.svelte.ts';
 import type { Choice } from '#lib/ui/ChoiceList.svelte';
-import { roleOptions } from '#lib/ui/settings/pickers.ts';
+import { roleOptions } from '#lib/settings/pickers.ts';
 import type { PickOption } from '#lib/ui/settings/RecordPicker.svelte';
 
 const FALLBACK = ['viewer', 'operator', 'admin'];

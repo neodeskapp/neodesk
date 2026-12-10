@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { longOff, snoozeUntil } from '../../../src/lib/maintenance/snooze.ts';
 import { localInputValue } from '../../../src/lib/maintenance/rule-snooze.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 
 describe('pause a rule until a time', () => {
 	const now = new Date(2026, 10, 30, 22, 15, 0);

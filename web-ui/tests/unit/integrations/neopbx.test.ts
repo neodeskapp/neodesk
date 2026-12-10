@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import en from '../../../../neodesk-server/console/static/files/lang/en.json';
 import type { NeoPBXIncomingCall, NeoPBXLink } from '../../../src/lib/api/neopbx.ts';
 import { failureKey } from '../../../src/lib/api/neopbx.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import NeoPBXSection from '../../../src/lib/integrations/neopbx/NeoPBXSection.svelte';
 import NeoPBXSheet from '../../../src/lib/integrations/neopbx/NeoPBXSheet.svelte';
 import { hostOf, linkBody, linkProblems } from '../../../src/lib/integrations/neopbx/link.ts';

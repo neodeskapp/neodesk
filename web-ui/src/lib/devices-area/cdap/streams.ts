@@ -20,7 +20,7 @@
  *          file_delete_response { error }, error, end
  */
 
-import { socketUrl } from '#lib/ui/terminal.ts';
+import { socketUrl } from '#lib/remote/terminal/terminal.ts';
 import { qualityReport, type Counters, type StreamState, QUALITY_MS } from './desktop.ts';
 import { joinPath, parentPath, readEntries, type FileEntry } from './model.ts';
 

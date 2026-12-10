@@ -52,7 +52,7 @@
 	import Field from '#lib/ui/Field.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
-	import Platform from '#lib/ui/Platform.svelte';
+	import Platform from '#lib/devices/Platform.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import ShowWhen from '#lib/ui/ShowWhen.svelte';

@@ -14,7 +14,7 @@
 	import FormStatus from '#lib/ui/FormStatus.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 	import { createForm } from '#lib/ui/form.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { plainly } from './labels.ts';
 
 	let {

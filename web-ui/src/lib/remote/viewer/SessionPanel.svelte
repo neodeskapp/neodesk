@@ -24,7 +24,7 @@
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import LinkButton from '#lib/remote/LinkButton.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
-	import Platform from '#lib/ui/Platform.svelte';
+	import Platform from '#lib/devices/Platform.svelte';
 	import Status from '#lib/ui/Status.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';

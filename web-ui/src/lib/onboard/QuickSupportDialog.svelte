@@ -45,7 +45,7 @@
 	import Status from '#lib/ui/Status.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import { APP_NAMES, appLink, DESKTOP_APPS, type DesktopApp } from '#lib/util/app-links.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import CodeResult from './CodeResult.svelte';
 	import {
 		canConnect,

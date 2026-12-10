@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { setStrings, t } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings, t } from '#lib/i18n/i18n.svelte.ts';
 import { actionLabel, detailsText, formatDetails, hardeningText } from '../../../src/lib/people/audit.ts';
 import { groupNote } from '../../../src/lib/people/users.ts';
 

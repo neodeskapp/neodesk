@@ -8,13 +8,13 @@ import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { Reply, serve } from './serve.ts';
-import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { i18n } from '#lib/i18n/i18n.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: string) => '/' + p }));
 
 import IntegrationsTab from '../../../src/lib/settings/tabs/IntegrationsTab.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { toasts } from '../../../src/lib/ui/toasts.svelte.ts';
+import { toasts } from '#lib/ui/toasts.svelte.ts';
 
 const MASK = '********';
 const TARGETS = '/api/integrations/targets';

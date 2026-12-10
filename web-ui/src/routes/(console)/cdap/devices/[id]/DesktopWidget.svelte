@@ -28,7 +28,7 @@
 	import Select from '#lib/ui/Select.svelte';
 	import { copyText } from '#lib/ui/clipboard.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	interface Props {
 		deviceId: string;

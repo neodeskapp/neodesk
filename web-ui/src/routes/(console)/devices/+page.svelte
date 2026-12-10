@@ -106,8 +106,8 @@
 	import MenuButton from '#lib/ui/MenuButton.svelte';
 	import MenuDivider from '#lib/ui/MenuDivider.svelte';
 	import MenuItem from '#lib/ui/MenuItem.svelte';
-	import OsIcon from '#lib/ui/OsIcon.svelte';
-	import Platform from '#lib/ui/Platform.svelte';
+	import OsIcon from '#lib/devices/OsIcon.svelte';
+	import Platform from '#lib/devices/Platform.svelte';
 	import SearchField from '#lib/ui/SearchField.svelte';
 	import SegmentedFilter from '#lib/ui/SegmentedFilter.svelte';
 	import Status from '#lib/ui/Status.svelte';
@@ -123,7 +123,7 @@
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import AddComputerDialog from '#lib/onboard/AddComputerDialog.svelte';
 	import { takeIntent } from '#lib/shell/intent.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { lazy } from '#lib/util/lazy.ts';
 	import { readJsonPref, readPref, writeJsonPref, writePref } from '#lib/util/storage.ts';
 	import AccessRules from './AccessRules.svelte';

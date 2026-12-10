@@ -11,7 +11,7 @@
 	import Facts from '#lib/ui/Facts.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { APP_NAMES } from '#lib/util/app-links.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import * as actions from '../actions.svelte.ts';
 	import { identityOf, panelActions, type ActionId, type PanelDevice } from '../panel-logic.ts';
 	import PanelSection from './PanelSection.svelte';

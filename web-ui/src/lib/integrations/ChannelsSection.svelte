@@ -30,7 +30,7 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import ChannelSheet from './ChannelSheet.svelte';
 	import { CHANNEL_KINDS, eventsShort, serviceName } from './channels.ts';
 	import DeliveriesSheet from './DeliveriesSheet.svelte';

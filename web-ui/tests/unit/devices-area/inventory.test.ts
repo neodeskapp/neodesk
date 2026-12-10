@@ -16,7 +16,7 @@ import {
 	updatedAt
 } from '../../../src/lib/devices-area/inventory.ts';
 import { joinSentences } from '../../../src/lib/devices-area/sentences.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 
 const row = (o: Record<string, unknown>) => v.parse(InventoryRow, { device_id: '1', ...o });
 

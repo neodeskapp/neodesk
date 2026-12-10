@@ -10,7 +10,7 @@
 	import { getLoginPage } from '#lib/api/signin.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import Shell from '#lib/shell/Shell.svelte';
+	import Console from '#lib/shell/Console.svelte';
 	import { setPageTitle } from '#lib/shell/page.svelte.ts';
 	import { session, startSession } from '#lib/state/session.svelte.ts';
 	import { initTheme } from '#lib/state/theme.svelte.ts';
@@ -84,7 +84,7 @@
 </svelte:head>
 
 {#if phase === 'console'}
-	<Shell><ErrorView {status} {title} {message} {details} {user} home={link('/')} /></Shell>
+	<Console><ErrorView {status} {title} {message} {details} {user} home={link('/')} /></Console>
 {:else if phase === 'standalone'}
 	<ErrorView {status} {title} {message} {details} standalone {appName} />
 {/if}

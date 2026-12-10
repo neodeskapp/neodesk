@@ -13,7 +13,7 @@
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import Input from '#lib/ui/Input.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import type { DeviceLike } from '../model.ts';
 
 	type State = 'all' | 'some' | 'none';

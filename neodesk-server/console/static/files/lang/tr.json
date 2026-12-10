@@ -3565,7 +3565,9 @@
     "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
     "invalid_response": "Sunucu, konsolun beklemediği bir yanıt gönderdi.",
     "request_failed": "İstek başarısız oldu (HTTP {status})",
-    "page_out_of_date": "Bu sayfa güncel değil. Sayfayı yeniden yükleyip tekrar deneyin."
+    "page_out_of_date": "Bu sayfa güncel değil. Sayfayı yeniden yükleyip tekrar deneyin.",
+    "go_start": "Başlangıç sayfasına git",
+    "go_to": "Şuraya git: {page}"
   },
   "remote": {
     "title": "Uzak Masaüstü",
@@ -5893,7 +5895,8 @@
     "auto": "Sistem",
     "title": "Tema",
     "custom": "Özel",
-    "console_default": "Konsol varsayılanı"
+    "console_default": "Konsol varsayılanı",
+    "system": "Sistemdeki gibi"
   },
   "days": {
     "mon": "Pzt",
@@ -7747,7 +7750,8 @@
     "load_failed": "Bildirimler yüklenemedi.",
     "kind_ticket": "Bir bilgisayardan yeni talep",
     "kind_ticket_reply": "Bir bilgisayardan yanıt",
-    "kind_restart_back": "Yeniden başlatmanızın ardından yeniden çevrimiçi"
+    "kind_restart_back": "Yeniden başlatmanızın ardından yeniden çevrimiçi",
+    "empty": "Gösterilecek bir şey yok."
   },
   "accessibility": {
     "title": "Erişilebilirlik",
@@ -9194,7 +9198,8 @@
   "shell": {
     "skip_to_content": "Ana içeriğe geç",
     "start_failed": "Konsol başlatılamadı.",
-    "loading_console": "Konsol yükleniyor"
+    "loading_console": "Konsol yükleniyor",
+    "areas": "Alanlar"
   },
   "sessions": {
     "title": "Oturum açık cihazlar",

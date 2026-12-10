@@ -26,7 +26,7 @@
 	import Time from '#lib/ui/Time.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import DeliveryFacts from './DeliveryFacts.svelte';
 	import { DELIVERY_LIMIT, deliveryTone, durationText, mayRedeliver, prettyJson } from './webhooks.ts';
 	import { deliveryStatusLabel, eventLabel } from './words.ts';

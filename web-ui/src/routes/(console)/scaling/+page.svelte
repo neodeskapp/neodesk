@@ -44,7 +44,7 @@
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import BooleanStatus from '#lib/ui/BooleanStatus.svelte';
 	import Button from '#lib/ui/Button.svelte';
-	import ConnectionDiagram from '#lib/ui/ConnectionDiagram.svelte';
+	import ConnectionDiagram from '#lib/devices-area/ConnectionDiagram.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Meter from '#lib/ui/Meter.svelte';
@@ -58,7 +58,7 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import RelaySheet from './RelaySheet.svelte';
 	import RuleSheet from './RuleSheet.svelte';
 

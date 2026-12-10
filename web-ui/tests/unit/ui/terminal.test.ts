@@ -2,8 +2,8 @@ import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import Terminal from '../../../src/lib/ui/Terminal.svelte';
-import { cdapAdapter, meshAdapter, socketUrl, type TerminalSession } from '../../../src/lib/ui/terminal.ts';
+import Terminal from '#lib/remote/terminal/Terminal.svelte';
+import { cdapAdapter, meshAdapter, socketUrl, type TerminalSession } from '#lib/remote/terminal/terminal.ts';
 
 type KeyHandler = (e: KeyboardEvent) => boolean;
 

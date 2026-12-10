@@ -52,7 +52,7 @@
 	import Toolbar from '#lib/ui/Toolbar.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import type { Column } from '#lib/ui/table.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import PolicySheet from './PolicySheet.svelte';
 
 	$effect(() => setPageTitle(t('nav.dataguard')));

@@ -33,7 +33,7 @@
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { lazy } from '#lib/util/lazy.ts';
 
 	let { pair = false }: { pair?: boolean } = $props();

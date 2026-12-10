@@ -20,7 +20,7 @@
 	import CodeBlock from '#lib/ui/CodeBlock.svelte';
 	import ColorField from '#lib/ui/ColorField.svelte';
 	import ColumnChooser from '#lib/ui/ColumnChooser.svelte';
-	import ConnectionDiagram from '#lib/ui/ConnectionDiagram.svelte';
+	import ConnectionDiagram from '#lib/devices-area/ConnectionDiagram.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import DangerZone from '#lib/ui/DangerZone.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -41,7 +41,7 @@
 	import Meter from '#lib/ui/Meter.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Pagination from '#lib/ui/Pagination.svelte';
-	import Platform from '#lib/ui/Platform.svelte';
+	import Platform from '#lib/devices/Platform.svelte';
 	import Presence from '#lib/ui/Presence.svelte';
 	import QR from '#lib/ui/QR.svelte';
 	import Radio from '#lib/ui/Radio.svelte';
@@ -62,7 +62,7 @@
 	import Tabs from '#lib/ui/Tabs.svelte';
 	import Tag from '#lib/ui/Tag.svelte';
 	import TagSet from '#lib/ui/TagSet.svelte';
-	import Terminal from '#lib/ui/Terminal.svelte';
+	import Terminal from '#lib/remote/terminal/Terminal.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import Toast from '#lib/ui/Toast.svelte';
@@ -72,7 +72,7 @@
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import Version from '#lib/ui/Version.svelte';
 	import type { Column, SortState } from '#lib/ui/table.ts';
-	import type { TerminalConnect } from '#lib/ui/terminal.ts';
+	import type { TerminalConnect } from '#lib/remote/terminal/terminal.ts';
 
 	// Sample text: a developer page, so it is not in the translation files
 	const S = {

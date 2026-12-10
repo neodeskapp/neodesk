@@ -30,13 +30,13 @@ const toastMock = vi.hoisted(() => ({
 	info: vi.fn()
 }));
 vi.mock('#lib/ui/toasts.svelte.ts', async (orig) => ({
-	...(await orig<typeof import('../../../src/lib/ui/toasts.svelte.ts')>()),
+	...(await orig<typeof import('#lib/ui/toasts.svelte.ts')>()),
 	toast: toastMock
 }));
 
 import * as api from '../../../src/lib/api/settings-system.ts';
 import UpdatesTab from '../../../src/lib/settings/tabs/UpdatesTab.svelte';
-import { anyDirty } from '../../../src/lib/settings/dirty.ts';
+import { anyDirty } from '#lib/settings/dirty.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 
 beforeEach(() => {

@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import { allNavPages } from '#lib/shell/nav-model.ts';
+	import { allNavPages } from '#lib/shell/nav-pages.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import RowList from '#lib/ui/RowList.svelte';

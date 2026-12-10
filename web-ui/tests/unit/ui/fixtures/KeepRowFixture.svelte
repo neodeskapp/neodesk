@@ -1,6 +1,6 @@
 <script lang="ts">
-	import SettingRow from '../../../../src/lib/ui/settings/SettingRow.svelte';
-	import KeepCount from '../../../../src/lib/ui/settings/KeepCount.svelte';
+	import SettingRow from '#lib/ui/settings/SettingRow.svelte';
+	import KeepCount from '#lib/ui/settings/KeepCount.svelte';
 
 	let { error = '' }: { error?: string } = $props();
 	let keep = $state({ all: false, count: 0 });

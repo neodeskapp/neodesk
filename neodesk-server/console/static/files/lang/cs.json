@@ -3582,7 +3582,9 @@
     "network": "Server není dostupný. Zkontrolujte připojení a zkuste to znovu.",
     "invalid_response": "Server poslal odpověď, kterou konzole nečekala.",
     "request_failed": "Požadavek selhal (HTTP {status})",
-    "page_out_of_date": "Tato stránka už není aktuální. Načtěte ji znovu a zkuste to znovu."
+    "page_out_of_date": "Tato stránka už není aktuální. Načtěte ji znovu a zkuste to znovu.",
+    "go_start": "Přejít na úvodní stránku",
+    "go_to": "Přejít na: {page}"
   },
   "remote": {
     "title": "Vzdálená plocha",
@@ -5932,7 +5934,8 @@
     "auto": "Systémový",
     "title": "Motiv",
     "custom": "Vlastní",
-    "console_default": "Výchozí pro konzoli"
+    "console_default": "Výchozí pro konzoli",
+    "system": "Podle systému"
   },
   "days": {
     "mon": "Po",
@@ -7789,7 +7792,8 @@
     "load_failed": "Oznámení se nepodařilo načíst.",
     "kind_ticket": "Nový tiket z počítače",
     "kind_ticket_reply": "Odpověď z počítače",
-    "kind_restart_back": "Po vašem restartu znovu online"
+    "kind_restart_back": "Po vašem restartu znovu online",
+    "empty": "Není co zobrazit."
   },
   "accessibility": {
     "title": "Usnadnění",
@@ -9238,7 +9242,8 @@
   "shell": {
     "skip_to_content": "Přejít na hlavní obsah",
     "start_failed": "Konzoli se nepodařilo spustit.",
-    "loading_console": "Načítání konzole"
+    "loading_console": "Načítání konzole",
+    "areas": "Oblasti"
   },
   "sessions": {
     "title": "Přihlášená zařízení",

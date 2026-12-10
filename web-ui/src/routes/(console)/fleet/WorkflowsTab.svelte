@@ -59,7 +59,7 @@
 	import Toolbar from '#lib/ui/Toolbar.svelte';
 	import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
 	import { openLayers } from '#lib/ui/layers.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import Filter from './Filter.svelte';
 	import OutputSheet from './OutputSheet.svelte';
 

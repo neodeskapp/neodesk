@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { setStrings, t, tf, tn, pluralKey, has, i18n } from '../../src/lib/i18n/i18n.svelte.ts';
-import { setFormatPrefs } from '../../src/lib/i18n/prefs.svelte.ts';
+import { setStrings, t, tf, tn, pluralKey, has, i18n } from '#lib/i18n/i18n.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 
 const EN = {
 	common: { cancel: 'Cancel', copy_value: 'Copy {value}' },

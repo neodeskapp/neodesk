@@ -10,7 +10,7 @@ import RuleSheet from '../../../src/routes/(console)/automation/RuleSheet.svelte
 import PolicySheet from '../../../src/routes/(console)/dataguard/PolicySheet.svelte';
 import type { AlertRule } from '../../../src/lib/api/automation.ts';
 import type { DlpPolicy } from '../../../src/lib/api/dataguard.ts';
-import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 
 interface Call {
 	method: string;

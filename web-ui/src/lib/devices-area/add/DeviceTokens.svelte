@@ -49,7 +49,7 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import BulkDialog from './TokenBulkDialog.svelte';
 	import CreatedDialog from './TokenCreatedDialog.svelte';
 	import TokenDialog from './TokenDialog.svelte';

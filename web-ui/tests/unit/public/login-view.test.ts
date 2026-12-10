@@ -7,7 +7,7 @@ import { readLoginQuery } from '../../../src/lib/public/login.ts';
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 
 const LoginView = (await import('../../../src/lib/public/LoginView.svelte')).default;
-const { i18n, setStrings } = await import('../../../src/lib/i18n/i18n.svelte.ts');
+const { i18n, setStrings } = await import('#lib/i18n/i18n.svelte.ts');
 
 function page(over: Partial<LoginPage> = {}, branding: Partial<LoginPage['branding']> = {}): LoginPage {
 	return {

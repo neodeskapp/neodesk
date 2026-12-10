@@ -27,7 +27,7 @@ import {
 	RUN_GAP
 } from '../../../src/lib/chat/logic.ts';
 import type { Message, Party } from '../../../src/lib/chat/types.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 
 const anna: Party = { kind: 'user', id: '5', name: 'Anna' };
 const ben: Party = { kind: 'user', id: '6', name: 'Ben' };

@@ -4,7 +4,7 @@
  * field editor's draft, its checks and the body it saves.
  */
 import { describe, expect, test } from 'vitest';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import {
 	choiceProblem,
 	draftBody,

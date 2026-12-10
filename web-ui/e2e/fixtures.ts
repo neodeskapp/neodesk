@@ -83,11 +83,11 @@ export async function safeRequestFetch(
 }
 
 /** The shell's row of tabs under the entry's title */
-export const entryTabs = (page: Page) => page.locator('.shell-entry-tabs').getByRole('link');
+export const entryTabs = (page: Page) => page.locator('.page-tabs').getByRole('link');
 
 /** One tab of the shell's row, by its name */
 export const entryTab = (page: Page, name: string) =>
-	page.locator('.shell-entry-tabs').getByRole('link', { name, exact: true });
+	page.locator('.page-tabs').getByRole('link', { name, exact: true });
 
 /**
  * The page is open in its place in the menu: the title is the menu entry
@@ -98,7 +98,7 @@ export async function expectPlace(page: Page, entry: string, tab?: string): Prom
 		page.locator('#main-content').getByRole('heading', { level: 1, name: entry, exact: true })
 	).toBeVisible();
 	if (tab !== undefined)
-		await expect(page.locator('.shell-entry-tabs [aria-current="page"] > span').first()).toHaveText(tab);
+		await expect(page.locator('.page-tabs [aria-current="page"]').first()).toHaveText(tab);
 }
 
 /**

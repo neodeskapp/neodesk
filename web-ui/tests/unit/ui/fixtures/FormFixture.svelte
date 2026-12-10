@@ -1,12 +1,12 @@
 <!-- A whole form built from the form components, for tests/unit/ui/forms.test.ts -->
 <script lang="ts">
-	import { createForm, type FormOptions } from '../../../../src/lib/ui/form.svelte.ts';
-	import Field from '../../../../src/lib/ui/Field.svelte';
-	import Input from '../../../../src/lib/ui/Input.svelte';
-	import Checkbox from '../../../../src/lib/ui/Checkbox.svelte';
-	import ShowWhen, { showWhenControl } from '../../../../src/lib/ui/ShowWhen.svelte';
-	import SaveBar from '../../../../src/lib/ui/SaveBar.svelte';
-	import ChoiceList from '../../../../src/lib/ui/ChoiceList.svelte';
+	import { createForm, type FormOptions } from '#lib/ui/form.svelte.ts';
+	import Field from '#lib/ui/Field.svelte';
+	import Input from '#lib/ui/Input.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import ShowWhen, { showWhenControl } from '#lib/ui/ShowWhen.svelte';
+	import SaveBar from '#lib/ui/SaveBar.svelte';
+	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 
 	export interface Values {
 		name: string;

@@ -17,8 +17,8 @@ describe('the Sign in as bar', () => {
 	});
 
 	test('names the account by first and last name, as the bar does, else by username', () => {
-		expect(viewedName({ username: 'olga', displayName: 'Olga Berg' })).toBe('Olga Berg');
-		expect(viewedName({ username: 'olga', displayName: '' })).toBe('olga');
+		expect(viewedName({ username: 'olga', display_name: 'Olga Berg' })).toBe('Olga Berg');
+		expect(viewedName({ username: 'olga', display_name: '' })).toBe('olga');
 		expect(viewedName(null)).toBe('');
 	});
 

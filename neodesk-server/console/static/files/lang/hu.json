@@ -3565,7 +3565,9 @@
     "network": "A szerver nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.",
     "invalid_response": "A szerver olyan választ küldött, amelyre a konzol nem számított.",
     "request_failed": "A kérés sikertelen (HTTP {status})",
-    "page_out_of_date": "Ez az oldal elavult. Töltse be újra, és próbálja újra."
+    "page_out_of_date": "Ez az oldal elavult. Töltse be újra, és próbálja újra.",
+    "go_start": "Ugrás a kezdőlapra",
+    "go_to": "Ugrás ide: {page}"
   },
   "remote": {
     "title": "Távoli asztal",
@@ -5893,7 +5895,8 @@
     "auto": "Rendszer",
     "title": "Téma",
     "custom": "Egyéni",
-    "console_default": "Konzol alapértelmezése"
+    "console_default": "Konzol alapértelmezése",
+    "system": "Mint a rendszer"
   },
   "days": {
     "mon": "H",
@@ -7747,7 +7750,8 @@
     "load_failed": "Az értesítéseket nem sikerült betölteni.",
     "kind_ticket": "Új jegy egy számítógépről",
     "kind_ticket_reply": "Válasz egy számítógépről",
-    "kind_restart_back": "Újra online az újraindítása után"
+    "kind_restart_back": "Újra online az újraindítása után",
+    "empty": "Nincs megjeleníthető adat."
   },
   "accessibility": {
     "title": "Akadálymentesség",
@@ -9194,7 +9198,8 @@
   "shell": {
     "skip_to_content": "Ugrás a fő tartalomhoz",
     "start_failed": "A konzol nem tudott elindulni.",
-    "loading_console": "A konzol betöltése"
+    "loading_console": "A konzol betöltése",
+    "areas": "Területek"
   },
   "sessions": {
     "title": "Bejelentkezett eszközök",

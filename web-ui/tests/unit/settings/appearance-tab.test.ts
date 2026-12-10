@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const confirmed = vi.hoisted(() => ({ messages: [] as string[] }));
 vi.mock('#lib/ui/dialogs.svelte.ts', async (orig) => ({
-	...(await orig<typeof import('../../../src/lib/ui/dialogs.svelte.ts')>()),
+	...(await orig<typeof import('#lib/ui/dialogs.svelte.ts')>()),
 	confirm: vi.fn(async (o: { message: string }) => {
 		confirmed.messages.push(o.message);
 		return false;

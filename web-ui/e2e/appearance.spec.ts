@@ -45,7 +45,7 @@ test('the console background shows behind the console pages, under their content
 	);
 	expect(hit).toBe(true);
 	// the sidebar keeps its own surface
-	await expect(page.locator('.shell-sidebar')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(page.locator('.area-nav')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
 test("NeoDesk Viewer's background shows behind its device list", async ({ page }) => {
@@ -64,5 +64,5 @@ test('the text font is the font of the console text', async ({ page }) => {
 	await page.goto(`${UI}/devices`);
 	await expect(page.locator('.shell')).toBeVisible();
 	expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Courier New"?,/);
-	await expect(page.locator('.shell-sidebar .area-list')).toHaveCSS('font-family', /^"?Courier New"?,/);
+	await expect(page.locator('.area-nav .area-list')).toHaveCSS('font-family', /^"?Courier New"?,/);
 });

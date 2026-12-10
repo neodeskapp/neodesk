@@ -16,7 +16,7 @@ import {
 	type DeviceLike,
 	type Filters
 } from '../../src/lib/devices/model.ts';
-import { sortRows } from '../../src/lib/ui/table.ts';
+import { sortRows } from '#lib/ui/table.ts';
 
 const dev = (id: string, over: Partial<DeviceLike> = {}): DeviceLike => ({
 	id,

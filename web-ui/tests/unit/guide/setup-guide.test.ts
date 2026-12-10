@@ -26,9 +26,9 @@ import {
 } from '../../../src/lib/guide/steps.ts';
 import { STEP_IDS } from '../../../src/lib/api/setupGuide.ts';
 import { guide } from '../../../src/lib/guide/guide.svelte.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dismissAll, toasts } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll, toasts } from '#lib/ui/toasts.svelte.ts';
 
 beforeAll(async () => {
 	await import('../../../src/lib/onboard/AddComputerDialog.svelte');

@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 import * as v from 'valibot';
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { AccessCatalog, AccessPolicy } from '../../../src/lib/api/access.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import {
 	aboveRole,
 	catalogGroups,
@@ -19,7 +19,7 @@ import {
 	type Draft
 } from '../../../src/lib/people/access.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 import AccessSheet from '../../../src/routes/(console)/users/AccessSheet.svelte';
 
 /** A small catalog shaped like the server's, with its duplicate toolkit entry */

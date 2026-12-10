@@ -10,8 +10,8 @@ import { SEARCH_INDEX } from '../../../src/lib/settings/search-index.ts';
 import { TAB_TERMS, TERMS } from '../../../src/lib/settings/search-terms.ts';
 import { BADGE_ROWS, searchSettings, settingEntries } from '../../../src/lib/settings/search.ts';
 import { TABS, tabAllowed, isPlace, placeAllowed } from '../../../src/lib/settings/tabs.ts';
-import { searchGrouped, MAX_SETTINGS, type SearchSetting } from '../../../src/lib/shell/search.ts';
-import { menuPlaces } from '../../../src/lib/shell/nav-model.ts';
+import { searchGrouped, MAX_SETTINGS, type SearchSetting } from '#lib/shell/search.ts';
+import { menuPlaces } from '#lib/shell/nav-pages.ts';
 import type { NavArea } from '../../../src/lib/api/console.ts';
 import navAdmin from '../../fixtures/nav-admin.json';
 

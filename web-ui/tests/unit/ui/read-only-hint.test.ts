@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { clearSession, session } from '../../../src/lib/state/session.svelte.ts';
-import ReadOnlyHint from '../../../src/lib/ui/ReadOnlyHint.svelte';
+import ReadOnlyHint from '#lib/ui/ReadOnlyHint.svelte';
 
 const SENTENCE = 'You can view this page but not change it.';
 

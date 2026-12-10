@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import { alertsQuery } from '../../../src/lib/api/automation.ts';
 import type { MaintenanceWindow } from '../../../src/lib/api/maintenance.ts';
 import {

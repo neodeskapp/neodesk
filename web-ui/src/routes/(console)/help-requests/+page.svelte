@@ -51,7 +51,7 @@
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import { APP_NAMES, DESKTOP_APPS, type DesktopApp } from '#lib/util/app-links.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { readPref, writePref } from '#lib/util/storage.ts';
 	import ShareFilter, { type ShareFilterPart } from '#lib/support/ShareFilter.svelte';
 	import { openQuickSupport } from '#lib/onboard/open.svelte.ts';

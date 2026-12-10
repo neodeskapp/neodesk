@@ -9,7 +9,7 @@
  * shows the reason. When its recording fails later, the terminal ends.
  */
 
-import type { TerminalConnect, TerminalConnection, TerminalSession } from '#lib/ui/terminal.ts';
+import type { TerminalConnect, TerminalConnection, TerminalSession } from '#lib/remote/terminal/terminal.ts';
 import { onRecordingFailed } from './provider.ts';
 import { requireRecording, sessionTap, type TapSession } from './tap.ts';
 

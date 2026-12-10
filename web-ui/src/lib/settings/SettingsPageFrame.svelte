@@ -19,7 +19,7 @@
 	import { can } from '#lib/state/session.svelte.ts';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { warnOnLeave } from '#lib/ui/form.svelte.ts';
-	import { anyDirty, mayLeave } from './dirty.ts';
+	import { anyDirty, mayLeave } from '#lib/settings/dirty.ts';
 	import { clearAllReveals, findTarget, highlight, onControlChange, whenPresent } from './reveal.ts';
 	import { REVEAL_EVENT } from './reveal-event.ts';
 	import { decodeHash } from './tabs.ts';

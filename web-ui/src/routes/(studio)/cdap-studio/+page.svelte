@@ -90,7 +90,7 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { openLayers } from '#lib/ui/layers.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { readPref, writePref } from '#lib/util/storage.ts';
 	import NodeSettings from './NodeSettings.svelte';
 

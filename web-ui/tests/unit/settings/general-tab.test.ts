@@ -17,7 +17,7 @@ vi.mock('#lib/ui/dialogs.svelte.ts', () => ({ confirm: vi.fn(async () => true), 
 
 import GeneralTab from '../../../src/lib/settings/tabs/GeneralTab.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { confirm } from '../../../src/lib/ui/dialogs.svelte.ts';
+import { confirm } from '#lib/ui/dialogs.svelte.ts';
 
 const ENDPOINTS = '/api/settings/public-endpoints';
 const CONNECTION = '/api/settings/connection-mode';

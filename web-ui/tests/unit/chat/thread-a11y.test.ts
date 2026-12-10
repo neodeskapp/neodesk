@@ -9,8 +9,8 @@ import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import Announcer from '../../../src/lib/ui/Announcer.svelte';
-import { resetAnnouncer } from '../../../src/lib/ui/announce.svelte.ts';
+import Announcer from '#lib/ui/Announcer.svelte';
+import { resetAnnouncer } from '#lib/ui/announce.svelte.ts';
 import { chat } from '../../../src/lib/chat/client.svelte.ts';
 import type { Message } from '../../../src/lib/chat/types.ts';
 

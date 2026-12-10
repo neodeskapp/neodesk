@@ -65,6 +65,8 @@ function usedKeys(): Map<string, string> {
 		}
 	};
 	walk(src);
+	// The shared UI kit's components name keys of NeoDesk's language files too
+	walk(path.resolve(src, '../kit/src/lib'));
 	return found;
 }
 

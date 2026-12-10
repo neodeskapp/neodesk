@@ -3565,7 +3565,9 @@
     "network": "Serveren kunne ikke nås. Tjek din forbindelse, og prøv igen.",
     "invalid_response": "Serveren sendte et svar, som konsollen ikke forventede.",
     "request_failed": "Anmodningen mislykkedes (HTTP {status})",
-    "page_out_of_date": "Siden er forældet. Genindlæs den, og prøv igen."
+    "page_out_of_date": "Siden er forældet. Genindlæs den, og prøv igen.",
+    "go_start": "Gå til startsiden",
+    "go_to": "Gå til {page}"
   },
   "remote": {
     "title": "Fjernskrivebord",
@@ -5893,7 +5895,8 @@
     "auto": "System",
     "title": "Tema",
     "custom": "Tilpasset",
-    "console_default": "Konsollens standard"
+    "console_default": "Konsollens standard",
+    "system": "Som systemet"
   },
   "days": {
     "mon": "man",
@@ -7747,7 +7750,8 @@
     "load_failed": "Meddelelserne kunne ikke indlæses.",
     "kind_ticket": "Ny sag fra en computer",
     "kind_ticket_reply": "Svar fra en computer",
-    "kind_restart_back": "Online igen efter din genstart"
+    "kind_restart_back": "Online igen efter din genstart",
+    "empty": "Intet at vise."
   },
   "accessibility": {
     "title": "Tilgængelighed",
@@ -9194,7 +9198,8 @@
   "shell": {
     "skip_to_content": "Gå til hovedindholdet",
     "start_failed": "Konsollen kunne ikke starte.",
-    "loading_console": "Indlæser konsollen"
+    "loading_console": "Indlæser konsollen",
+    "areas": "Områder"
   },
   "sessions": {
     "title": "Loggede ind-enheder",

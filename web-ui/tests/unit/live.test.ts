@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { poll, reloadWhileShown, socket } from '../../src/lib/state/live.ts';
-import { liveUpdates, refreshNow, setLivePaused } from '../../src/lib/state/live-updates.svelte.ts';
+import { liveUpdates, refreshNow, setLivePaused } from '#lib/state/live-updates.svelte.ts';
 
 let hidden = false;
 beforeEach(() => {

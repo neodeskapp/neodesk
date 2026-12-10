@@ -10,7 +10,7 @@
 	import FormStatus from '#lib/ui/FormStatus.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import type { DeviceLike } from '../model.ts';
 
 	let {

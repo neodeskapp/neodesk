@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import DevicePanelHost from '../../src/lib/devices/DevicePanelHost.svelte';
 // Loaded up front so the host's lazy import resolves at once
 import '../../src/lib/devices/DevicePanel.svelte';
-import DialogHost from '../../src/lib/ui/DialogHost.svelte';
+import DialogHost from '#lib/ui/DialogHost.svelte';
 import InventoryReport from '../../src/lib/devices/panel/InventoryReport.svelte';
 import { inventoryView } from '../../src/lib/devices/panel-logic.ts';
 import {
@@ -15,7 +15,7 @@ import {
 	refreshDevice
 } from '../../src/lib/state/devicePanel.svelte.ts';
 import { session } from '../../src/lib/state/session.svelte.ts';
-import { dismissAll, toasts } from '../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll, toasts } from '#lib/ui/toasts.svelte.ts';
 
 const ID = '900100001';
 

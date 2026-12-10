@@ -7,7 +7,7 @@
  */
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { lazy } from '../../src/lib/util/lazy.ts';
-import { dismissAll, toasts } from '../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll, toasts } from '#lib/ui/toasts.svelte.ts';
 
 const unhandled: unknown[] = [];
 const onUnhandled = (reason: unknown) => unhandled.push(reason);

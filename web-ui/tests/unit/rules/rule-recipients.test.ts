@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import RuleSheet from '../../../src/routes/(console)/automation/RuleSheet.svelte';
 import type { AlertRule } from '../../../src/lib/api/automation.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 
 interface Call {
 	method: string;

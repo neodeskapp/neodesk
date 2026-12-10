@@ -3588,7 +3588,9 @@
     "network": "Serverul nu poate fi accesat. Verifică conexiunea și încearcă din nou.",
     "invalid_response": "Serverul a trimis un răspuns pe care consola nu îl aștepta.",
     "request_failed": "Cererea a eșuat (HTTP {status})",
-    "page_out_of_date": "Această pagină nu mai este actuală. Reîncarc-o și încearcă din nou."
+    "page_out_of_date": "Această pagină nu mai este actuală. Reîncarc-o și încearcă din nou.",
+    "go_start": "Mergi la pagina de start",
+    "go_to": "Mergi la {page}"
   },
   "remote": {
     "title": "Desktop la distanță",
@@ -5938,7 +5940,8 @@
     "auto": "System",
     "title": "Temă",
     "custom": "Personalizat",
-    "console_default": "Implicit consolă"
+    "console_default": "Implicit consolă",
+    "system": "Ca sistemul"
   },
   "days": {
     "mon": "lun",
@@ -7795,7 +7798,8 @@
     "load_failed": "Notificările nu au putut fi încărcate.",
     "kind_ticket": "Tichet nou de pe un calculator",
     "kind_ticket_reply": "Răspuns de pe un calculator",
-    "kind_restart_back": "Din nou online după repornirea dvs."
+    "kind_restart_back": "Din nou online după repornirea dvs.",
+    "empty": "Nimic de afișat."
   },
   "accessibility": {
     "title": "Accesibilitate",
@@ -9244,7 +9248,8 @@
   "shell": {
     "skip_to_content": "Salt la conținutul principal",
     "start_failed": "Consola nu a putut porni.",
-    "loading_console": "Se încarcă consola"
+    "loading_console": "Se încarcă consola",
+    "areas": "Zone"
   },
   "sessions": {
     "title": "Dispozitive conectate",

@@ -9,7 +9,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/x'), state: {} } }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), beforeNavigate: vi.fn() }));
 
-import SettingsPage from '../../../src/lib/ui/settings/SettingsPage.svelte';
+import SettingsPage from '#lib/settings/SettingsPage.svelte';
 
 afterEach(cleanup);
 

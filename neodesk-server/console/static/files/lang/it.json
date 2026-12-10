@@ -3559,7 +3559,9 @@
     "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
     "invalid_response": "Il server ha inviato una risposta che la console non si aspettava.",
     "request_failed": "Richiesta non riuscita (HTTP {status})",
-    "page_out_of_date": "Questa pagina non è più aggiornata. Ricaricala e riprova."
+    "page_out_of_date": "Questa pagina non è più aggiornata. Ricaricala e riprova.",
+    "go_start": "Vai alla pagina iniziale",
+    "go_to": "Vai a {page}"
   },
   "remote": {
     "title": "Desktop remoto",
@@ -5887,7 +5889,8 @@
     "auto": "Sistema",
     "title": "Tema",
     "custom": "Personalizzato",
-    "console_default": "Predefinito della console"
+    "console_default": "Predefinito della console",
+    "system": "Come il sistema"
   },
   "days": {
     "mon": "lun",
@@ -7741,7 +7744,8 @@
     "load_failed": "Impossibile caricare le notifiche.",
     "kind_ticket": "Nuovo ticket da un computer",
     "kind_ticket_reply": "Risposta da un computer",
-    "kind_restart_back": "Di nuovo online dopo il tuo riavvio"
+    "kind_restart_back": "Di nuovo online dopo il tuo riavvio",
+    "empty": "Niente da mostrare."
   },
   "accessibility": {
     "title": "Accessibilità",
@@ -9188,7 +9192,8 @@
   "shell": {
     "skip_to_content": "Vai al contenuto principale",
     "start_failed": "Impossibile avviare la console.",
-    "loading_console": "Caricamento della console"
+    "loading_console": "Caricamento della console",
+    "areas": "Aree"
   },
   "sessions": {
     "title": "Dispositivi connessi",

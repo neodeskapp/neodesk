@@ -15,7 +15,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import AddComputerDialog from '#lib/onboard/AddComputerDialog.svelte';
 	import Button from '#lib/ui/Button.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	let open = $state(false);
 	let folders = $state.raw<Folder[]>([]);

@@ -27,8 +27,8 @@ import {
 	formatNumber,
 	formatPercent,
 	formatTime
-} from '../../src/lib/i18n/format.ts';
-import { setFormatPrefs } from '../../src/lib/i18n/prefs.svelte.ts';
+} from '#lib/i18n/format.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 
 interface Vector {
 	l: string;

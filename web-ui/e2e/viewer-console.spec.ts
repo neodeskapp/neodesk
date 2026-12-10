@@ -4,7 +4,7 @@
  * the session in the console's main area, sessions stay connected while
  * the person moves to other pages (the same screen comes back, no new
  * connection), several sessions are tabs (a middle click closes one), the
- * sidebar is a drawer behind the top bar's menu, the console's shortcuts leave the remote screen
+ * entry list is a drawer behind the top bar's menu, the console's shortcuts leave the remote screen
  * alone and F8 gives the keyboard back, Open in new tab moves a session
  * to the standalone viewer, and ?standalone=1 keeps that layout. The
  * mock device behaves like the desktop client 1.5 for the failures and
@@ -38,8 +38,8 @@ async function addSession(page: Page, id: string): Promise<void> {
 
 /** Opens the console's sidebar: on a session's page it is a drawer behind the top bar's menu */
 async function openMenu(page: Page): Promise<void> {
-	await page.locator('.shell-topbar button[aria-controls]').first().click();
-	await expect(page.locator('.shell-sidebar.is-open')).toBeVisible();
+	await page.getByRole('button', { name: 'Open menu' }).click();
+	await expect(page.locator('.nav-drawer')).toBeVisible();
 }
 
 async function openSession(page: Page, id: string): Promise<void> {
@@ -61,8 +61,8 @@ test.beforeEach(async ({ page }) => {
 
 test('a deep link opens the session inside the console, with its top bar and menu', async ({ page }) => {
 	await openSession(page, A);
-	await expect(page.locator('.shell-topbar button[aria-controls]').first()).toBeVisible();
-	await expect(page.locator('.shell-topbar')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
+	await expect(page.locator('.topbar')).toBeVisible();
 	await expect(viewer(page)).toBeVisible();
 	await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName(/Connected/);
 	await expectNoAxeViolations(page, '.session-bar');
@@ -73,7 +73,7 @@ test('sessions stay connected on other pages and come back as they were', async 
 	// Mark the screen: the same element must come back, not a new connection
 	await screen(page).evaluate((el) => el.setAttribute('data-probe', 'kept'));
 	await openMenu(page);
-	await page.locator('.shell').getByRole('link', { name: 'All devices' }).click();
+	await page.locator('.nav-drawer').getByRole('link', { name: 'Devices', exact: true }).click();
 	await expect(page).toHaveURL(/\/devices/);
 	await expect(viewer(page)).toBeHidden();
 	const strip = page.getByRole('navigation', { name: 'Open sessions' });
@@ -106,28 +106,24 @@ test('one menu opens the sidebar over the session, and the screen keeps its size
 	await openSession(page, A);
 	// The viewer's bar has no sidebar switch of its own: the top bar's menu is the only one
 	await expect(page.locator('.session-bar').getByRole('button', { name: /sidebar/i })).toHaveCount(0);
-	const menu = page.locator('.shell-topbar button[aria-controls]').first();
+	const menu = page.getByRole('button', { name: 'Open menu' });
 	await expect(menu).toBeVisible();
 	const before = await screen(page).boundingBox();
 	await menu.click();
-	const drawer = page.locator('.shell-sidebar.is-open');
+	const drawer = page.locator('.nav-drawer');
 	await expect(drawer).toBeVisible();
 	// The drawer lies over the screen: nothing is laid out again, so the picture never goes blank
 	expect(await screen(page).boundingBox()).toEqual(before);
-	// The drawer lies over the whole viewer: no part of the viewer covers it.
-	// Hit testing skips the inert page behind the drawer, so the check lifts that for a moment
+	// The drawer lies over the whole viewer: no part of the viewer covers it
 	await expect
 		.poll(() =>
 			drawer.evaluate((el) => {
-				const behind = document.querySelector('.shell-main');
-				behind?.removeAttribute('inert');
 				const r = el.getBoundingClientRect();
 				const covered: number[] = [];
 				for (let y = r.top + 8; y < r.bottom; y += 24) {
 					const hit = document.elementFromPoint(r.left + r.width / 2, y);
 					if (!hit || !el.contains(hit)) covered.push(Math.round(y));
 				}
-				behind?.setAttribute('inert', '');
 				return covered;
 			})
 		)
@@ -197,9 +193,9 @@ test('Remote sessions in the sidebar opens inside the console: the open sessions
 }) => {
 	await openSession(page, A);
 	await openMenu(page);
-	await page.locator('.shell nav a[href$="/remote/sessions"]').click();
+	await page.locator('.nav-drawer a[href$="/remote/sessions"]').click();
 	await expect(page).toHaveURL(/\/remote\/sessions$/);
-	await expect(page.locator('.shell-topbar')).toBeVisible();
+	await expect(page.locator('.topbar')).toBeVisible();
 	// The intro says where the session opens: here, not in a new browser tab (L516)
 	await expect(page.locator('.page-description')).toHaveText(
 		'Connect to a device by its ID, or find it in the list. The session opens on this page, next to your other open sessions.'

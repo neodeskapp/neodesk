@@ -9,7 +9,7 @@
 	import Field from '#lib/ui/Field.svelte';
 	import FormStatus from '#lib/ui/FormStatus.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import type { DeviceLike } from '../model.ts';
 
 	let {

@@ -22,8 +22,8 @@ vi.mock('$app/navigation', () => ({
 
 import Page from '../../../src/routes/(console)/permissions/+page.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { toasts, dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { toasts, dismissAll } from '#lib/ui/toasts.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 

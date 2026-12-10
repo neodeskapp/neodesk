@@ -41,7 +41,7 @@ const UI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * Folders and files that draw icons, from web-ui; the server's navigation
  * is missing when web-ui is checked out alone
  */
-const SCAN_ROOTS = ['src', 'static', '../neodesk-server/console/access/nav.go'];
+const SCAN_ROOTS = ['src', 'kit/src/lib', 'static', '../neodesk-server/console/access/nav.go'];
 const SCAN_EXTS = new Set(['.js', '.mjs', '.ts', '.svelte', '.html', '.css']);
 const SKIP_DIRS = new Set(['node_modules', '.git', 'coverage', 'vendor', 'generated', 'tests', 'data']);
 
@@ -364,17 +364,16 @@ export function iconNamesIn(text: string, file: string): string[] {
 	return [...names];
 }
 
-/** The ICONS meaning table of src/lib/util/display.ts, read from its source */
+/** The ICONS meaning tables, read from their source: the kit's (util/display.ts) and NeoDesk's own (src/lib/util/icons.ts) */
 export function readMeanings(): Record<string, string> {
-	const text = fs.readFileSync(path.join(UI, 'src/lib/util/display.ts'), 'utf8');
-	const table = /export const ICONS = \{([^}]*)\}/.exec(text);
-	if (!table) throw new Error('No ICONS table in src/lib/util/display.ts');
-	return Object.fromEntries(
-		[...(table[1] ?? '').matchAll(/([\w$]+):\s*'([a-z0-9_]+)'/g)].map((m): [string, string] => [
-			m[1] ?? '',
-			m[2] ?? ''
-		])
-	);
+	const out: Record<string, string> = {};
+	for (const file of ['src/lib/util/icons.ts', 'kit/src/lib/util/display.ts']) {
+		const text = fs.readFileSync(path.join(UI, file), 'utf8');
+		const table = /export const (?:ICONS|OWN_ICONS) = \{([^}]*)\}/.exec(text);
+		if (!table) throw new Error(`No ICONS table in ${file}`);
+		for (const m of (table[1] ?? '').matchAll(/([\w$]+):\s*'([a-z0-9_]+)'/g)) out[m[1] ?? ''] = m[2] ?? '';
+	}
+	return out;
 }
 
 function walkFiles(dir: string, out: string[] = []): string[] {
@@ -403,6 +402,8 @@ export function collectCandidateIcons(): Map<string, Set<string>> {
 		if (!fs.existsSync(dir)) continue;
 		for (const file of fs.statSync(dir).isDirectory() ? walkFiles(dir) : [dir]) {
 			const rel = path.relative(UI, file).split(path.sep).join('/');
+			// The rail's own glyphs are drawn as SVG; its other names are the areas' (nav.go, scanned)
+			if (rel === 'kit/src/lib/shell/RailIcon.svelte') continue;
 			// The Icon component turns meanings ("copy") into glyphs; files under static/ and the
 			// remote viewer's client (src/lib/remote/client), which builds icon spans, write glyphs
 			const writesGlyphs = rel.startsWith('static/') || rel.startsWith('src/lib/remote/client/');

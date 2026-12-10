@@ -27,7 +27,7 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 vi.mock('#lib/ui/dialogs.svelte.ts', () => ({ confirm: vi.fn(async () => true) }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
 vi.mock('#lib/ui/toasts.svelte.ts', async (orig) => ({
-	...(await orig<typeof import('../../../src/lib/ui/toasts.svelte.ts')>()),
+	...(await orig<typeof import('#lib/ui/toasts.svelte.ts')>()),
 	toast: toastMock
 }));
 

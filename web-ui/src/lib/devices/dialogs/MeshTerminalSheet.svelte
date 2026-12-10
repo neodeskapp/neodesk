@@ -7,8 +7,8 @@
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
-	import Terminal from '#lib/ui/Terminal.svelte';
-	import { meshAdapter, meshTerminalUrl, socketConnect } from '#lib/ui/terminal.ts';
+	import Terminal from '#lib/remote/terminal/Terminal.svelte';
+	import { meshAdapter, meshTerminalUrl, socketConnect } from '#lib/remote/terminal/terminal.ts';
 	import { recordedConnect } from '#lib/remote/recording/connect.ts';
 	import type { DeviceLike } from '../model.ts';
 

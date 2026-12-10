@@ -27,7 +27,7 @@
 	import Time from '#lib/ui/Time.svelte';
 	import User from '#lib/ui/User.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	let {
 		session: s,

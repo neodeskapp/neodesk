@@ -3565,7 +3565,9 @@
     "network": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen.",
     "invalid_response": "Servern skickade ett svar som konsolen inte väntade sig.",
     "request_failed": "Begäran misslyckades (HTTP {status})",
-    "page_out_of_date": "Sidan är inaktuell. Läs in den igen och försök på nytt."
+    "page_out_of_date": "Sidan är inaktuell. Läs in den igen och försök på nytt.",
+    "go_start": "Gå till startsidan",
+    "go_to": "Gå till {page}"
   },
   "remote": {
     "title": "Fjärrskrivbord",
@@ -5893,7 +5895,8 @@
     "auto": "System",
     "title": "Tema",
     "custom": "Anpassad",
-    "console_default": "Konsolens standard"
+    "console_default": "Konsolens standard",
+    "system": "Som systemet"
   },
   "days": {
     "mon": "mån",
@@ -7747,7 +7750,8 @@
     "load_failed": "Det gick inte att läsa in aviseringarna.",
     "kind_ticket": "Nytt ärende från en dator",
     "kind_ticket_reply": "Svar från en dator",
-    "kind_restart_back": "Online igen efter din omstart"
+    "kind_restart_back": "Online igen efter din omstart",
+    "empty": "Inget att visa."
   },
   "accessibility": {
     "title": "Tillgänglighet",
@@ -9194,7 +9198,8 @@
   "shell": {
     "skip_to_content": "Hoppa till huvudinnehållet",
     "start_failed": "Konsolen kunde inte starta.",
-    "loading_console": "Läser in konsolen"
+    "loading_console": "Läser in konsolen",
+    "areas": "Områden"
   },
   "sessions": {
     "title": "Inloggade enheter",

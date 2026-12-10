@@ -39,7 +39,7 @@
 	import { link } from '#lib/nav.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
-	import ConnectionDiagram from '#lib/ui/ConnectionDiagram.svelte';
+	import ConnectionDiagram from '#lib/devices-area/ConnectionDiagram.svelte';
 	import IdFacts from '#lib/settings-b/IdFacts.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Notice from '#lib/ui/Notice.svelte';

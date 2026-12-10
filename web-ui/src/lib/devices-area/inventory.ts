@@ -6,7 +6,7 @@
 
 import type { InventoryRow } from '#lib/api/inventory.ts';
 import { collatorFor, formatPercent, parseDate } from '#lib/i18n/format.ts';
-import { platformId } from '#lib/util/display.ts';
+import { platformId } from '#lib/devices/platform.ts';
 import type { Sentence } from './sentences.ts';
 import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 

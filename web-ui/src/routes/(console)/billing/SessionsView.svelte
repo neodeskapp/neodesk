@@ -62,7 +62,7 @@
 	import User from '#lib/ui/User.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import type { Column } from '#lib/ui/table.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import ReportDialog from './ReportDialog.svelte';
 	import SessionSheet from './SessionSheet.svelte';
 

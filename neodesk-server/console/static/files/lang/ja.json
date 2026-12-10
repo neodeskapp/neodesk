@@ -3559,7 +3559,9 @@
     "network": "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
     "invalid_response": "サーバーからコンソールが想定していない応答が返されました。",
     "request_failed": "リクエストに失敗しました (HTTP {status})",
-    "page_out_of_date": "このページは最新ではありません。再読み込みしてからもう一度お試しください。"
+    "page_out_of_date": "このページは最新ではありません。再読み込みしてからもう一度お試しください。",
+    "go_start": "スタートページへ移動",
+    "go_to": "{page} へ移動"
   },
   "remote": {
     "title": "リモートデスクトップ",
@@ -5887,7 +5889,8 @@
     "auto": "システム",
     "title": "テーマ",
     "custom": "カスタム",
-    "console_default": "コンソールの既定"
+    "console_default": "コンソールの既定",
+    "system": "システムに合わせる"
   },
   "days": {
     "mon": "月",
@@ -7741,7 +7744,8 @@
     "load_failed": "通知を読み込めませんでした。",
     "kind_ticket": "コンピューターからの新しいチケット",
     "kind_ticket_reply": "コンピューターからの返信",
-    "kind_restart_back": "再起動後、オンラインに戻りました"
+    "kind_restart_back": "再起動後、オンラインに戻りました",
+    "empty": "表示する項目はありません。"
   },
   "accessibility": {
     "title": "アクセシビリティ",
@@ -9188,7 +9192,8 @@
   "shell": {
     "skip_to_content": "メインコンテンツへ移動",
     "start_failed": "コンソールを起動できませんでした。",
-    "loading_console": "コンソールを読み込んでいます"
+    "loading_console": "コンソールを読み込んでいます",
+    "areas": "エリア"
   },
   "sessions": {
     "title": "サインイン中のデバイス",
