@@ -57,11 +57,11 @@ var subcommands = map[string]subcommand{
 		run:   withEnv(cli.PasswordSignIn),
 	},
 	"console-allow-from": {
-		usage: "console-allow-from clear | status        let every network sign in to the console again after a list in Settings locked you out",
+		usage: "console-allow-from clear | status        let every network sign in to the console again after a list in Settings, Sign-in locked you out",
 		run:   withEnv(cli.ConsoleAllowFrom),
 	},
 	"config": {
-		usage: "config check | config set KEY=VALUE...   check what the panel can do, or set allowlisted settings",
+		usage: "config check | config set KEY=VALUE...   check what the console can do, or set allowlisted settings",
 		run:   withEnv(cli.Config),
 	},
 	"check": {

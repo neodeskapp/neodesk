@@ -65,5 +65,5 @@ func (s *Server) notifyPeerIDChange(oldID, newID string) {
 	// may still heartbeat under oldID until redirect logic maps it.
 	s.sendToPeer(newID, msg)
 	s.sendToPeer(oldID, msg)
-	log.Printf("[signal] Notified connected peer of panel ID change %s -> %s", oldID, newID)
+	log.Printf("[signal] Notified connected peer of console ID change %s -> %s", oldID, newID)
 }

@@ -1651,19 +1651,19 @@ func attachPanelSync(apiSrv *api.Server, billingSvc *billing.Service, database d
 		if billingSvc != nil {
 			billingSvc.SetPanelSyncStore(pg)
 		}
-		log.Printf("RustDesk panel sync: PostgreSQL (device groups, folders, ACL)")
+		log.Printf("RustDesk console sync: PostgreSQL (device groups, folders, ACL)")
 		return func() {}
 	}
 	if _, ok := database.(*db.SQLiteDB); ok {
 		authDBPath = panelSyncPath(primaryDBPath, authDBPath)
 	}
 	if strings.TrimSpace(authDBPath) == "" {
-		log.Printf("WARN: no panel sync source — device groups/folders unavailable to RustDesk client")
+		log.Printf("WARN: no console sync source — device groups/folders unavailable to RustDesk client")
 		return func() {}
 	}
 	consoleAuth, err := db.OpenConsoleAuth(authDBPath)
 	if err != nil {
-		log.Printf("WARN: console auth.db not opened (%s): %v — RustDesk groups from panel may be missing", authDBPath, err)
+		log.Printf("WARN: console auth.db not opened (%s): %v — RustDesk groups from the console may be missing", authDBPath, err)
 		return func() {}
 	}
 	apiSrv.SetPanelStore(consoleAuth)
@@ -1672,12 +1672,12 @@ func attachPanelSync(apiSrv *api.Server, billingSvc *billing.Service, database d
 	}
 	// panelSyncPath has said so when the sync reads the main file
 	if authDBPath != primaryDBPath {
-		log.Printf("RustDesk panel sync: legacy auth.db at %s", authDBPath)
+		log.Printf("RustDesk console sync: legacy auth.db at %s", authDBPath)
 	}
 	return func() { _ = consoleAuth.Close() }
 }
 
-// panelSyncPath is the SQLite file the RustDesk panel sync reads on a
+// panelSyncPath is the SQLite file the RustDesk console sync reads on a
 // SQLite install: the main file once auth.db has been moved into it, or
 // when there is no auth.db, as the console keeps its tables in the main
 // file; else auth.db.
@@ -1687,16 +1687,16 @@ func panelSyncPath(primaryDBPath, authDBPath string) string {
 	case err != nil:
 		log.Printf("WARN: cannot determine SQLite consolidation state: %v", err)
 	case consolidated:
-		log.Printf("RustDesk panel sync: consolidated SQLite database")
+		log.Printf("RustDesk console sync: consolidated SQLite database")
 		return primaryDBPath
 	case !isFile(authDBPath):
-		log.Printf("RustDesk panel sync: main SQLite database, no auth.db")
+		log.Printf("RustDesk console sync: main SQLite database, no auth.db")
 		return primaryDBPath
 	}
 	// A copy of the main file restored from an older backup is no
 	// console's database; the console leaves it out too (#670)
 	if copied, err := authimport.IsCopyOfMain(context.Background(), primaryDBPath, authDBPath); err == nil && copied {
-		log.Printf("RustDesk panel sync: main SQLite database; %s is a copy of it and is not read", authDBPath)
+		log.Printf("RustDesk console sync: main SQLite database; %s is a copy of it and is not read", authDBPath)
 		return primaryDBPath
 	}
 	return authDBPath

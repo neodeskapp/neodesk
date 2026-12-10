@@ -215,7 +215,7 @@ func (h *handlers) mayChange(r *http.Request, target access.PolicyUser) (ok, own
 }
 
 // errWidensOwn refuses a save that would give the caller more than it has.
-var errWidensOwn = &access.StatusError{Status: http.StatusForbidden, Message: "You cannot widen your own panel access"}
+var errWidensOwn = &access.StatusError{Status: http.StatusForbidden, Message: "You cannot widen your own console access"}
 
 // ownSaveWidens reports whether a save of the subject's rows would give
 // the caller, an account that may not give its own role, more panel

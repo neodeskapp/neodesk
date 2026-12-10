@@ -308,17 +308,17 @@ func (m *MDNS) prepare() (*service, bool) {
 		return nil, false
 	}
 	if _, err := m.settings.Announcement(); err != nil {
-		m.logf("WARN: [server] mDNS panel discovery disabled: %v", err)
+		m.logf("WARN: [server] mDNS console discovery disabled: %v", err)
 		return nil, false
 	}
 	ifaces, err := m.settings.interfaces()
 	if err != nil {
-		m.logf("WARN: [server] mDNS panel discovery disabled: %v", err)
+		m.logf("WARN: [server] mDNS console discovery disabled: %v", err)
 		return nil, false
 	}
 	panelURL, err := m.settings.PanelURL(addresses(ifaces))
 	if err != nil {
-		m.logf("WARN: [server] mDNS panel discovery disabled: %v", err)
+		m.logf("WARN: [server] mDNS console discovery disabled: %v", err)
 		return nil, false
 	}
 	parsed, ok := ssrfguard.ParseURL(panelURL)
@@ -333,12 +333,12 @@ func (m *MDNS) prepare() (*service, bool) {
 		port = 443
 	}
 	if port == 0 {
-		m.logf("WARN: [server] mDNS panel discovery disabled: ServiceConfig requires `port` property to be set")
+		m.logf("WARN: [server] mDNS console discovery disabled: ServiceConfig requires `port` property to be set")
 		return nil, false
 	}
 	host, err := m.settings.hostname()
 	if err != nil {
-		m.logf("WARN: [server] mDNS panel discovery disabled: %v", err)
+		m.logf("WARN: [server] mDNS console discovery disabled: %v", err)
 		return nil, false
 	}
 	// The host goes out as the first label of the machine's name with

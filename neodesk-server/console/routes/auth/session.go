@@ -22,7 +22,7 @@ func (h *handlers) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 // logoutGetMessage is what GET /logout tells a signed-in browser.
-const logoutGetMessage = "Signing out changed to a POST request for CSRF protection. Use the sign-out button in the panel."
+const logoutGetMessage = "Signing out changed to a POST request for CSRF protection. Use the sign-out button in the console."
 
 // logoutPage answers GET /logout. It signs nobody out: a link or an image
 // on another site could send it. A signed-in browser gets 405 with "Allow:

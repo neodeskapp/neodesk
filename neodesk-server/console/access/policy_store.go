@@ -37,19 +37,19 @@ func (s *Service) PanelAccessPolicies(ctx context.Context, subjectType, subjectI
 		WHERE subject_type = ? AND subject_id = ?
 		ORDER BY resource_key ASC`, subjectType, subjectID)
 	if err != nil {
-		return nil, fmt.Errorf("load panel access policies of %s %s: %w", subjectType, subjectID, err)
+		return nil, fmt.Errorf("load console access policies of %s %s: %w", subjectType, subjectID, err)
 	}
 	defer rows.Close()
 	out := []SectionRow{}
 	for rows.Next() {
 		var row SectionRow
 		if err := rows.Scan(&row.ResourceKey, &row.AccessLevel); err != nil {
-			return nil, fmt.Errorf("read panel access policy of %s %s: %w", subjectType, subjectID, err)
+			return nil, fmt.Errorf("read console access policy of %s %s: %w", subjectType, subjectID, err)
 		}
 		out = append(out, row)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("load panel access policies of %s %s: %w", subjectType, subjectID, err)
+		return nil, fmt.Errorf("load console access policies of %s %s: %w", subjectType, subjectID, err)
 	}
 	return out, nil
 }
@@ -101,7 +101,7 @@ func (s *Service) setPanelAccessPolicies(ctx context.Context, subjectType, subje
 		return nil
 	})
 	if err != nil {
-		return fmt.Errorf("save panel access policies of %s %s: %w", subjectType, subjectID, err)
+		return fmt.Errorf("save console access policies of %s %s: %w", subjectType, subjectID, err)
 	}
 	return nil
 }

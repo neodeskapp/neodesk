@@ -91,7 +91,7 @@ func SectionAccessOf(a *access.Service) func(ctx context.Context, user access.Po
 	return func(ctx context.Context, user access.PolicyUser, section string, level access.Level) (bool, error) {
 		policy, err := a.ResolveForUser(ctx, user)
 		if err != nil {
-			return false, fmt.Errorf("resolve panel access policy: %w", err)
+			return false, fmt.Errorf("resolve console access policy: %w", err)
 		}
 		return access.AccessAllows(policy, section, level), nil
 	}

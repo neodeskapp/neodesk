@@ -50,7 +50,7 @@ func TestLogout(t *testing.T) {
 }
 
 // logoutGetText is what GET /logout tells a signed-in browser.
-const logoutGetText = "Signing out changed to a POST request for CSRF protection. Use the sign-out button in the panel."
+const logoutGetText = "Signing out changed to a POST request for CSRF protection. Use the sign-out button in the console."
 
 // cookiesBut are the Set-Cookie lines of an answer without the CSRF
 // cookie, which every page answer may set.

@@ -82,14 +82,14 @@ panel_auth_db_ready() {
         return 0
     fi
     if ! file_exists_as_neodesk "$auth_path" && [ "${SQLITE_AUTH_DB_MODE:-}" != "legacy" ]; then
-        echo "Panel auth.db not present — using the primary SQLite database"
+        echo "Console auth.db not present — using the primary SQLite database"
         return 0
     fi
     if file_exists_as_neodesk "$auth_path"; then
-        echo "Panel auth.db ready: $auth_path"
+        echo "Console auth.db ready: $auth_path"
         return 0
     fi
-    echo "Waiting for panel auth.db at $auth_path (console container)..."
+    echo "Waiting for console auth.db at $auth_path (console container)..."
     retries=0
     max_retries=90
     while ! file_exists_as_neodesk "$auth_path" && [ "$retries" -lt "$max_retries" ]; do
@@ -97,10 +97,10 @@ panel_auth_db_ready() {
         retries=$((retries + 1))
     done
     if ! file_exists_as_neodesk "$auth_path"; then
-        echo "WARN: panel auth.db not found after ${max_retries} attempts — RustDesk folders/groups may be unavailable"
+        echo "WARN: console auth.db not found after ${max_retries} attempts — RustDesk folders/groups may be unavailable"
         return 0
     fi
-    echo "Panel auth.db ready: $auth_path"
+    echo "Console auth.db ready: $auth_path"
     return 0
 }
 panel_auth_db_ready

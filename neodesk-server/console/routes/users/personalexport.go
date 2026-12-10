@@ -141,7 +141,7 @@ func (h *handlers) exportFiles(ctx context.Context, c *columns, p person, viewer
 		build       func() (any, error)
 	}{
 		{"account.json", "The account: its profile, role, language, time zone, end date, sign-in rules, preferences and dashboards.", func() (any, error) { return h.exportAccount(ctx, c, p) }},
-		{"memberships.json", "Organizations, user groups, device groups, devices given to the account one by one, panel access and the devices it owns.", func() (any, error) { return h.exportMemberships(ctx, c, p) }},
+		{"memberships.json", "Organizations, user groups, device groups, devices given to the account one by one, console access and the devices it owns.", func() (any, error) { return h.exportMemberships(ctx, c, p) }},
 		{"sign-in.json", "How the account signs in: whether it has a password, its two-factor sign-in, passkeys (names and dates), linked directory or single sign-on identity, API tokens (names and dates), client sign-ins, known browsers, sign-in attempts, password links and address changes. No secrets.", func() (any, error) { return h.exportSignIn(ctx, c, p) }},
 		{"audit-log.json", "Audit log entries the account made and entries about the account.", func() (any, error) {
 			return tableRows(ctx, c, "audit_log", `user_id = ? OR target_user_id = ? ORDER BY id`, []string{"user_id", "target_user_id"}, p.ID, p.ID)

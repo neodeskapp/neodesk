@@ -140,7 +140,7 @@ func (h *handlers) requireRemoteAccess(next http.Handler) http.Handler {
 				})
 				return
 			}
-			h.log.Debug("Stale guest cookie ignored; falling through to panel auth")
+			h.log.Debug("Stale guest cookie ignored; falling through to console sign-in")
 		}
 
 		share, ok := queryText(reqquery.Of(r), "mesh_share", "")

@@ -413,7 +413,7 @@ func TestAttachPanelSyncNamesTheMainFileOnce(t *testing.T) {
 	t.Cleanup(func() { log.SetOutput(prev) })
 	apiSrv := api.New(config.DefaultConfig(), database, peer.NewMap(), nil, "test")
 	attachPanelSync(apiSrv, nil, database, mainPath, filepath.Join(dir, "data", "auth.db"))()
-	if out := buf.String(); strings.Contains(out, "legacy auth.db") || !strings.Contains(out, "RustDesk panel sync: main SQLite database") {
+	if out := buf.String(); strings.Contains(out, "legacy auth.db") || !strings.Contains(out, "RustDesk console sync: main SQLite database") {
 		t.Fatalf("log:\n%s", out)
 	}
 }

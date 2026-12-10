@@ -61,7 +61,7 @@ func (s *Server) resolveRegistrationPeerID(id, clientHost string, uuid, pk []byt
 
 	if renamedPeerIdentityMatches(successor, clientHost, uuid, pk) {
 		if newID != id {
-			log.Printf("[signal] Redirect registration %s -> %s (panel rename)", id, newID)
+			log.Printf("[signal] Redirect registration %s -> %s (console rename)", id, newID)
 		}
 		return newID, true
 	}

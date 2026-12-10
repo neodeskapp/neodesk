@@ -75,7 +75,7 @@ services:
         required: false
     environment:
       - NODE_ENV=production
-      # Set TRUST_PROXY=1 when the panel is behind one reverse proxy.
+      # Set TRUST_PROXY=1 when the console is behind one reverse proxy.
       - TRUST_PROXY=${TRUST_PROXY:-}
       - CONSOLE_PORT=3375
       - HOST=0.0.0.0
@@ -99,7 +99,7 @@ services:
       - PUB_KEY_PATH=/opt/neodesk/data/id_ed25519.pub
       - API_KEY_PATH=/opt/neodesk/data/.api_key
       - SESSION_SECRET=${SESSION_SECRET:-}
-      # Panel session policy (empty = built-in defaults)
+      # Console session policy (empty = built-in defaults)
       - SESSION_IDLE_TIMEOUT=${SESSION_IDLE_TIMEOUT:-}
       - SESSION_MAX_AGE=${SESSION_MAX_AGE:-}
       - SESSION_IDLE_WARN_MS=${SESSION_IDLE_WARN_MS:-}
@@ -132,7 +132,7 @@ services:
       # The server's time zone: billing periods, maintenance windows,
       # reports, alerts and mail summaries count their days in it.
       - SERVER_TIMEZONE=${SERVER_TIMEZONE:-UTC}
-      # Panel folders/groups for RustDesk client (SQLite — same container as console).
+      # Console folders/groups for RustDesk client (SQLite — same container as console).
       - AUTH_DB_PATH=/app/data/auth.db
       # Admin credentials (first run only; existing users are not overwritten).
       # Do NOT comment these out — ADMIN_PASSWORD on the host shell only reaches

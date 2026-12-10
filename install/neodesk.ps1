@@ -5365,12 +5365,12 @@ function Do-ConfigureSSL {
         "Let's Encrypt`tNot built in on Windows: how to get a trusted certificate",
         "Custom certificate`tProvide your own cert + key files",
         "Self-signed certificate`tQuick HTTPS for testing",
-        "Disable SSL`tRevert the panel back to HTTP",
+        "Disable SSL`tRevert the console back to HTTP",
         "Self-signed, client API too`tPanel, signal, relay and the client API (clients must trust it)",
         "Back`tReturn to the main menu"
     )
     $returns = @("1", "2", "3", "4", "5", "0")
-    Invoke-MenuChoose -Title "SSL Certificate Configuration" -Subtitle "Enables HTTPS for the admin panel" -Items $items -Returns $returns
+    Invoke-MenuChoose -Title "SSL Certificate Configuration" -Subtitle "Enables HTTPS for the console" -Items $items -Returns $returns
     $sslChoice = $script:MENU_CHOICE
     if ([string]::IsNullOrEmpty($sslChoice)) { $sslChoice = "3" }
     
@@ -5661,7 +5661,7 @@ function Do-ConfigureSSL {
             }
             Write-Host ""
             Write-Host "  TLS configured for external channels:" -ForegroundColor Yellow
-            Print-Info "  - Panel HTTPS: :5443 (or configured port)"
+            Print-Info "  - Console HTTPS: :5443 (or configured port)"
             Print-Info "  - Signal TLS: :21116"
             Print-Info "  - Relay TLS: :21117"
             Print-Info "  - Client API HTTPS: :$($script:CLIENT_API_PORT)"
@@ -5682,7 +5682,7 @@ function Do-ConfigureSSL {
     $envContent = Get-Content $envFile -Raw
     
     if ($sslChoice -eq "5") {
-        Print-Info "Panel, signal and relay use TLS; the internal Go API stays HTTP"
+        Print-Info "Console, signal and relay use TLS; the internal Go API stays HTTP"
         $envContent = $envContent -replace 'HBBS_API_URL=https://localhost', 'HBBS_API_URL=http://localhost'
         $envContent = $envContent -replace 'NEODESK_API_URL=https://localhost', 'NEODESK_API_URL=http://localhost'
     } elseif ($sslChoice -ne "4") {
@@ -5799,7 +5799,7 @@ function Do-ToggleProtocol {
 
             Print-Success "Switched to HTTP mode"
             Write-Host ""
-            Print-Info "  Panel:         HTTP :$(Get-ConsoleHttpPort)"
+            Print-Info "  Console:         HTTP :$(Get-ConsoleHttpPort)"
             Print-Info "  Signal:        TCP  :21116"
             Print-Info "  Relay:         TCP  :21117"
             Print-Info "  Go API:        HTTP :$($script:GO_API_PORT) (default)"
@@ -5876,7 +5876,7 @@ function Do-ToggleProtocol {
 
             Print-Success "Switched to HTTPS mode"
             Write-Host ""
-            Print-Info "  Panel:         HTTPS :5443"
+            Print-Info "  Console:         HTTPS :5443"
             Print-Info "  Signal:        TLS   :21116"
             Print-Info "  Relay:         TLS   :21117"
             Print-Info "  Go API:        HTTP  :$($script:GO_API_PORT) (default, always HTTP)"

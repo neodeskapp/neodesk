@@ -158,7 +158,9 @@ func hardeningFix(defaultLimit bool) func(node string) string {
 		}
 		limit = strings.Replace(limit, "beyond SESSION_MAX_PER_USER (currently ", "beyond the limit per account (currently ", 1)
 		limit = strings.Replace(limit, ") and records", "; Settings, Sign-in, or SESSION_MAX_PER_USER when set) and records", 1)
-		return `{"priorities":[{"id":"session_timeout","name":"Panel Idle and Absolute Session Timeout","category":"auth","severity":"medium","implemented":true,` +
+		// The titles say console, as the console does, where Node said panel
+		limit = strings.Replace(limit, "Concurrent Panel Session Limit", "Concurrent Console Session Limit", 1)
+		return `{"priorities":[{"id":"session_timeout","name":"Console Idle and Absolute Session Timeout","category":"auth","severity":"medium","implemented":true,` +
 			`"description":"A console session ends after 30 minutes without a request and 1440 minutes after sign-in (SESSION_IDLE_TIMEOUT, SESSION_MAX_AGE)."},` +
 			limit + `]}`
 	}

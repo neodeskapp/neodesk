@@ -240,7 +240,7 @@ func (c *ClientAPI) Start(ctx context.Context, host string, port int, cert *tls.
 		logging.Logf("client-api", "ERROR: Hint: Check if hbbs uses the same port, or set API_PORT env var (default: 21121)")
 		logging.Logf("client-api", "ERROR: WARNING: RustDesk Client API could not start on port %d", port)
 		logging.Logf("client-api", "ERROR: Likely cause: hbbs API is on the same port. Client API default is 21121.")
-		logging.Logf("client-api", "ERROR: The admin panel continues to run normally")
+		logging.Logf("client-api", "ERROR: The console keeps running")
 		return nil
 	case err != nil && Denied(err):
 		logging.Logf("client-api", "ERROR: WARNING: RustDesk Client API could not bind port %d (permission denied)", port)

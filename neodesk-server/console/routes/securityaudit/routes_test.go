@@ -111,11 +111,11 @@ func TestEventsWithoutABodyAreNoEvents(t *testing.T) {
 // dependency scan, which no scan stood behind, are gone (BUGS L104).
 func TestHardeningReadsThisServer(t *testing.T) {
 	timeouts := func(idle, absolute string) string {
-		return `{"id":"session_timeout","name":"Panel Idle and Absolute Session Timeout","category":"auth","severity":"medium","implemented":true,` +
+		return `{"id":"session_timeout","name":"Console Idle and Absolute Session Timeout","category":"auth","severity":"medium","implemented":true,` +
 			`"description":"A console session ends after ` + idle + ` minutes without a request and ` + absolute + ` minutes after sign-in (SESSION_IDLE_TIMEOUT, SESSION_MAX_AGE)."}`
 	}
 	limit := func(on bool, count string) string {
-		return `{"id":"single_session","name":"Concurrent Panel Session Limit per Account","category":"auth","severity":"high","implemented":` + strconv.FormatBool(on) +
+		return `{"id":"single_session","name":"Concurrent Console Session Limit per Account","category":"auth","severity":"high","implemented":` + strconv.FormatBool(on) +
 			`,"description":"A new console login ends the least recently active sessions beyond the limit per account (currently ` + count + `; Settings, Sign-in, or SESSION_MAX_PER_USER when set) and records IP/User-Agent for audit."}`
 	}
 	for _, c := range []struct {
