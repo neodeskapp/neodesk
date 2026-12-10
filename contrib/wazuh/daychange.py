@@ -4,12 +4,14 @@ preloaded:
 
     /var/ossec/framework/python/bin/python3 daychange.py
 
-It puts the manager's clock shortly before midnight and sends a line Wazuh's
+It puts the manager's clock shortly before midnight, sends one line first so
+analysisd takes that day (it keeps the day of the last thing it received,
+which after clock.py can be another day's), and then sends a line Wazuh's
 own sshd rules answer into analysisd's queue once a second, from a new
 agent id each time, until well after midnight. At the day change analysisd
 links alerts.json to the new day's file, and monitord soon compresses the
 old day's file. Every alert must reach a reader started before the first
-line, and a reader made afterwards from a mark taken before it, as
+line, and a reader made afterwards from a mark taken after the first, as
 agent-check.sh makes them. It puts the clock back at the end.
 
 Exit status 0 when both readers got every alert and the day changed.
@@ -28,7 +30,7 @@ from clock import current_offset, set_offset  # noqa: E402
 
 QUEUE = "/var/ossec/queue/sockets/queue"
 LINE = "Dec 10 00:00:00 neodesk-daychange sshd[4711]: Invalid user neodesk-daychange from 192.0.2.11 port 4711"
-BEFORE, AFTER = 12, 25
+BEFORE, AFTER = 20, 25
 
 
 def agents_in(alerts, sent):
@@ -39,9 +41,11 @@ def main():
     real_now = time.time() - current_offset()
     lt = time.localtime(real_now)
     tz = calendar.timegm(lt) - int(real_now)
-    midnight = calendar.timegm((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, 0)) - tz + 86400
+    # A day 30 days on, which clock.py's moves never reach: monitord
+    # compresses a day's file when the day ends, and a day the clock came
+    # back to would end twice.
+    midnight = calendar.timegm((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, 0)) - tz + 31 * 86400
     reader = Reader()
-    mark = reader.mark()
     sent, got = set(), set()
     try:
         set_offset(midnight - BEFORE - real_now)
@@ -49,7 +53,20 @@ def main():
         print("  the manager's clock says %s" % time.strftime("%Y-%m-%d %H:%M:%S"), flush=True)
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         sock.connect(QUEUE)
-        for i in range(BEFORE + AFTER):
+        first = {"499"}
+        sock.send(("1:[499] (neodesk-daychange-499) any->/var/log/auth.log:%s" % LINE).encode())
+        end = time.monotonic() + 60
+        while not agents_in(reader.read(), first) and time.monotonic() < end:
+            time.sleep(0.2)
+        if time.monotonic() >= end:
+            print("FAIL analysisd raised no alert for the first line in 60 s")
+            return 1
+        # analysisd writes that alert to the file it had and moves to the
+        # day's file within a second (its log rotation thread)
+        time.sleep(2.5)
+        reader.read()
+        mark = reader.mark()
+        for i in range(BEFORE - 5 + AFTER):
             agent = "%03d" % (500 + i)
             sock.send(("1:[%s] (neodesk-daychange-%s) any->/var/log/auth.log:%s" % (agent, agent, LINE)).encode())
             sent.add(agent)
