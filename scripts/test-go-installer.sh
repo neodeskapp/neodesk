@@ -1182,7 +1182,7 @@ test_release_workflow_takes_the_notes_file() (
         git commit -q --allow-empty -m 'chore: release 3.6.0-rc.1' && git tag v3.6.0-rc.1
         git commit -q --allow-empty -m 'fix: keep the console signed in' && git tag v3.6.0-rc.2
         printf 'What this release is.\n' > release-notes/v3.6.0-rc.2.md
-        touch dist/neodesk-server-linux-amd64 dist/manifest.json dist/SHA256SUMS
+        touch dist/neodesk-server-linux-amd64 dist/manifest.json dist/SHA256SUMS dist/neodesk-3.6.0-rc.2-source.tar.gz
         export GH_LOG="$dir/gh"
         gh() {
             printf '%s\n' "$*" >> "$GH_LOG"
@@ -1207,6 +1207,12 @@ test_release_workflow_takes_the_notes_file() (
     grep -qF '`sha256sum -c --ignore-missing SHA256SUMS`' "$dir/gh.notes" && grep -qF 'https://neode.sk/docs/getting-started/linux#check-a-download' "$dir/gh.notes" \
         || fail "the notes do not say how to check the downloads: $(cat "$dir/gh.notes")"
     grep -q 'https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.1...v3.6.0-rc.2' "$dir/gh.notes" || fail "the notes lack the compare link: $(cat "$dir/gh.notes")"
+    # W113: the source archive with the shared UI kit is a release file, and
+    # the notes tell packagers about it
+    grep -q -- "^release create v3.6.0-rc.2 .*dist/neodesk-3.6.0-rc.2-source.tar.gz " "$dir/gh" \
+        || fail "v3.6.0-rc.2 is published without its source archive: $(cat "$dir/gh")"
+    grep -qF '`neodesk-3.6.0-rc.2-source.tar.gz` holds the source with the shared UI kit' "$dir/gh.notes" \
+        || fail "the notes do not name the source archive: $(cat "$dir/gh.notes")"
     grep -q -- '^release create v3.6.0-rc.1 .*--generate-notes$' "$dir/gh" || fail "a tag without a notes file does not get generated notes: $(cat "$dir/gh")"
     rm -rf "$dir"
 )
