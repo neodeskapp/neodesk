@@ -5748,7 +5748,7 @@
     "x-command": "neodesk chat devices"
    }
   },
-  "/api/chat/files/{fileId}": {
+  "/api/chat/files/{file_id}": {
    "get": {
     "operationId": "chatFile",
     "summary": "Download a file sent in a chat (use --output)",
@@ -5758,7 +5758,7 @@
     ],
     "parameters": [
      {
-      "name": "fileId",
+      "name": "file_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -14260,7 +14260,7 @@
     "x-command": "neodesk devices response-take"
    }
   },
-  "/api/devices/{id}/response/{actionId}/cancel": {
+  "/api/devices/{id}/response/{action_id}/cancel": {
    "post": {
     "operationId": "devicesResponseCancel",
     "summary": "Withdraw a response action that waits for its device",
@@ -14279,7 +14279,7 @@
       "description": "The device ID (see devices list)"
      },
      {
-      "name": "actionId",
+      "name": "action_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -17518,7 +17518,7 @@
     "x-command": "neodesk generator bundle-create"
    }
   },
-  "/api/generator/bundles/{bundleId}": {
+  "/api/generator/bundles/{bundle_id}": {
    "delete": {
     "operationId": "generatorBundleDelete",
     "summary": "Delete a NeoDesk Companion bundle",
@@ -17528,7 +17528,7 @@
     ],
     "parameters": [
      {
-      "name": "bundleId",
+      "name": "bundle_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -17604,7 +17604,7 @@
     ],
     "parameters": [
      {
-      "name": "bundleId",
+      "name": "bundle_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -17696,7 +17696,7 @@
     ],
     "parameters": [
      {
-      "name": "bundleId",
+      "name": "bundle_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -17911,7 +17911,7 @@
     "x-command": "neodesk generator bundle-set"
    }
   },
-  "/api/generator/bundles/{bundleId}/rebuild": {
+  "/api/generator/bundles/{bundle_id}/rebuild": {
    "post": {
     "operationId": "generatorRebuild",
     "summary": "Build every file of a bundle again",
@@ -17921,7 +17921,7 @@
     ],
     "parameters": [
      {
-      "name": "bundleId",
+      "name": "bundle_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -18086,7 +18086,7 @@
     "x-command": "neodesk generator rebuild"
    }
   },
-  "/api/generator/bundles/{bundleId}/rebuild/{platform}/{arch}/{format}": {
+  "/api/generator/bundles/{bundle_id}/rebuild/{platform}/{arch}/{format}": {
    "post": {
     "operationId": "generatorRebuildOne",
     "summary": "Build one file of a bundle again",
@@ -18096,7 +18096,7 @@
     ],
     "parameters": [
      {
-      "name": "bundleId",
+      "name": "bundle_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -18234,7 +18234,7 @@
     "x-command": "neodesk generator rebuild-one"
    }
   },
-  "/api/generator/bundles/{bundleId}/revoke": {
+  "/api/generator/bundles/{bundle_id}/revoke": {
    "post": {
     "operationId": "generatorBundleRevoke",
     "summary": "Stop a bundle from being downloaded",
@@ -18244,7 +18244,7 @@
     ],
     "parameters": [
      {
-      "name": "bundleId",
+      "name": "bundle_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -18573,7 +18573,7 @@
     "x-command": "neodesk generator generate-config"
    }
   },
-  "/api/d/{publicId}/page": {
+  "/api/d/{public_id}/page": {
    "get": {
     "operationId": "bundlePage",
     "summary": "Show what a bundle's download page shows",
@@ -18583,7 +18583,7 @@
     ],
     "parameters": [
      {
-      "name": "publicId",
+      "name": "public_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -21829,7 +21829,7 @@
     "x-command": "neodesk integrations rule-channels"
    }
   },
-  "/api/integrations/rule-channels/{ruleId}": {
+  "/api/integrations/rule-channels/{rule_id}": {
    "get": {
     "operationId": "integrationsRuleChannelsGet",
     "summary": "Show the notification channels an alert rule's alerts go to",
@@ -21839,7 +21839,7 @@
     ],
     "parameters": [
      {
-      "name": "ruleId",
+      "name": "rule_id",
       "in": "path",
       "required": true,
       "description": "The alert rule's ID (see automation rules)",
@@ -21937,7 +21937,7 @@
     ],
     "parameters": [
      {
-      "name": "ruleId",
+      "name": "rule_id",
       "in": "path",
       "required": true,
       "description": "The alert rule's ID (see automation rules)",
@@ -27197,7 +27197,7 @@
     "x-command": "neodesk wazuh events-deliveries"
    }
   },
-  "/api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}": {
+  "/api/integrations/wazuh/connections/{id}/events/deliveries/{delivery_id}": {
    "get": {
     "operationId": "wazuhEventsDelivery",
     "summary": "Show a Wazuh delivery and its event",
@@ -27216,7 +27216,7 @@
       }
      },
      {
-      "name": "deliveryId",
+      "name": "delivery_id",
       "in": "path",
       "required": true,
       "description": "The delivery's ID (see wazuh events-deliveries)",
@@ -33351,7 +33351,7 @@
     "x-command": "neodesk policies attestations"
    }
   },
-  "/api/panel/attestation/{deviceId}": {
+  "/api/panel/attestation/{device_id}": {
    "get": {
     "operationId": "policiesAttestation",
     "summary": "Show what one device reported about its state",
@@ -33361,7 +33361,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "description": "The device's id",
@@ -33925,7 +33925,7 @@
     "x-command": "neodesk billing contract-create"
    }
   },
-  "/api/panel/billing/contracts/{contractId}": {
+  "/api/panel/billing/contracts/{contract_id}": {
    "delete": {
     "operationId": "billingContractDelete",
     "summary": "Delete a billing contract",
@@ -33935,7 +33935,7 @@
     ],
     "parameters": [
      {
-      "name": "contractId",
+      "name": "contract_id",
       "in": "path",
       "required": true,
       "description": "The contract id",
@@ -33999,7 +33999,7 @@
     ],
     "parameters": [
      {
-      "name": "contractId",
+      "name": "contract_id",
       "in": "path",
       "required": true,
       "description": "The contract id",
@@ -34240,7 +34240,7 @@
     "x-command": "neodesk billing package-create"
    }
   },
-  "/api/panel/billing/packages/{packageId}": {
+  "/api/panel/billing/packages/{package_id}": {
    "delete": {
     "operationId": "billingPackageDelete",
     "summary": "Delete a billing package",
@@ -34250,7 +34250,7 @@
     ],
     "parameters": [
      {
-      "name": "packageId",
+      "name": "package_id",
       "in": "path",
       "required": true,
       "description": "The package id",
@@ -34324,7 +34324,7 @@
     ],
     "parameters": [
      {
-      "name": "packageId",
+      "name": "package_id",
       "in": "path",
       "required": true,
       "description": "The package id",
@@ -34411,7 +34411,7 @@
     "x-command": "neodesk billing package-set"
    }
   },
-  "/api/panel/billing/packages/{packageId}/preview": {
+  "/api/panel/billing/packages/{package_id}/preview": {
    "get": {
     "operationId": "billingPackagePreview",
     "summary": "Show what a package billed in one month",
@@ -34421,7 +34421,7 @@
     ],
     "parameters": [
      {
-      "name": "packageId",
+      "name": "package_id",
       "in": "path",
       "required": true,
       "description": "The package id",
@@ -34993,7 +34993,7 @@
     "x-command": "neodesk billing sessions-pending"
    }
   },
-  "/api/panel/billing/sessions/{sessionId}": {
+  "/api/panel/billing/sessions/{session_id}": {
    "get": {
     "operationId": "billingSession",
     "summary": "Show one billed session with its pauses, the idle time left out and the rules that changed its minutes",
@@ -35003,7 +35003,7 @@
     ],
     "parameters": [
      {
-      "name": "sessionId",
+      "name": "session_id",
       "in": "path",
       "required": true,
       "description": "The billed session id",
@@ -35121,7 +35121,7 @@
     "x-command": "neodesk billing session"
    }
   },
-  "/api/panel/billing/sessions/{sessionId}/report": {
+  "/api/panel/billing/sessions/{session_id}/report": {
    "post": {
     "operationId": "billingSessionReport",
     "summary": "Write the report of a billed session",
@@ -35131,7 +35131,7 @@
     ],
     "parameters": [
      {
-      "name": "sessionId",
+      "name": "session_id",
       "in": "path",
       "required": true,
       "description": "The billed session id",
@@ -35725,7 +35725,7 @@
     "x-command": "neodesk companion silent-setup"
    }
   },
-  "/api/panel/cross-platform/capabilities/{deviceId}": {
+  "/api/panel/cross-platform/capabilities/{device_id}": {
    "get": {
     "operationId": "crossPlatformDevice",
     "summary": "Show a device's record with its capabilities",
@@ -35735,7 +35735,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36300,7 +36300,7 @@
     "x-command": "neodesk fleet compliance"
    }
   },
-  "/api/panel/fleet/compliance/{deviceId}": {
+  "/api/panel/fleet/compliance/{device_id}": {
    "get": {
     "operationId": "fleetComplianceDevice",
     "summary": "Show a device's last compliance scan",
@@ -36310,7 +36310,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36435,7 +36435,7 @@
     "x-command": "neodesk fleet compliance-device"
    }
   },
-  "/api/panel/fleet/compliance/{deviceId}/remediate": {
+  "/api/panel/fleet/compliance/{device_id}/remediate": {
    "post": {
     "operationId": "fleetRemediate",
     "summary": "Fix what a device can fix, then scan it",
@@ -36445,7 +36445,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36532,7 +36532,7 @@
     "x-command": "neodesk fleet remediate"
    }
   },
-  "/api/panel/fleet/compliance/{deviceId}/scan": {
+  "/api/panel/fleet/compliance/{device_id}/scan": {
    "post": {
     "operationId": "fleetScan",
     "summary": "Ask a device for a compliance scan",
@@ -36542,7 +36542,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36629,7 +36629,7 @@
     "x-command": "neodesk fleet scan"
    }
   },
-  "/api/panel/fleet/resources/{orgId}": {
+  "/api/panel/fleet/resources/{org_id}": {
    "get": {
     "operationId": "fleetResources",
     "summary": "List an organization's resources",
@@ -36639,7 +36639,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36727,7 +36727,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36866,7 +36866,7 @@
     "x-command": "neodesk fleet resource-create"
    }
   },
-  "/api/panel/fleet/resources/{orgId}/{resourceId}": {
+  "/api/panel/fleet/resources/{org_id}/{resource_id}": {
    "delete": {
     "operationId": "fleetResourceDelete",
     "summary": "Delete a resource of an organization",
@@ -36876,7 +36876,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36885,7 +36885,7 @@
       "description": "The organization's ID"
      },
      {
-      "name": "resourceId",
+      "name": "resource_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36957,7 +36957,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -36966,7 +36966,7 @@
       "description": "The organization's ID"
      },
      {
-      "name": "resourceId",
+      "name": "resource_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -37362,7 +37362,7 @@
     "x-command": "neodesk fleet task-create"
    }
   },
-  "/api/panel/fleet/tasks/{taskId}": {
+  "/api/panel/fleet/tasks/{task_id}": {
    "delete": {
     "operationId": "fleetTaskDelete",
     "summary": "Delete a fleet task",
@@ -37371,7 +37371,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -37438,7 +37438,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -37507,7 +37507,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -37668,7 +37668,7 @@
     "x-command": "neodesk fleet task-set"
    }
   },
-  "/api/panel/fleet/tasks/{taskId}/output": {
+  "/api/panel/fleet/tasks/{task_id}/output": {
    "get": {
     "operationId": "fleetTaskOutput",
     "summary": "Show a fleet task's output on each device",
@@ -37677,7 +37677,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -37757,7 +37757,7 @@
     "x-command": "neodesk fleet task-output"
    }
   },
-  "/api/panel/fleet/tasks/{taskId}/retry": {
+  "/api/panel/fleet/tasks/{task_id}/retry": {
    "post": {
     "operationId": "fleetTaskRetry",
     "summary": "Run a fleet task again on the devices where it failed",
@@ -37767,7 +37767,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -37845,7 +37845,7 @@
     "x-command": "neodesk fleet task-retry"
    }
   },
-  "/api/panel/fleet/tasks/{taskId}/run": {
+  "/api/panel/fleet/tasks/{task_id}/run": {
    "post": {
     "operationId": "fleetTaskRun",
     "summary": "Run a fleet task now",
@@ -37855,7 +37855,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -37942,7 +37942,7 @@
     "x-command": "neodesk fleet task-run"
    }
   },
-  "/api/panel/fleet/tasks/{taskId}/cancel": {
+  "/api/panel/fleet/tasks/{task_id}/cancel": {
    "post": {
     "operationId": "fleetTaskCancel",
     "summary": "Cancel the run of a fleet task",
@@ -37952,7 +37952,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -38182,7 +38182,7 @@
     "x-command": "neodesk fleet workflow-create"
    }
   },
-  "/api/panel/fleet/workflows/{workflowId}": {
+  "/api/panel/fleet/workflows/{workflow_id}": {
    "delete": {
     "operationId": "fleetWorkflowDelete",
     "summary": "Delete a fleet workflow",
@@ -38191,7 +38191,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -38258,7 +38258,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -38320,7 +38320,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -38407,7 +38407,7 @@
     "x-command": "neodesk fleet workflow-set"
    }
   },
-  "/api/panel/fleet/workflows/{workflowId}/execute": {
+  "/api/panel/fleet/workflows/{workflow_id}/execute": {
    "post": {
     "operationId": "fleetWorkflowRun",
     "summary": "Run a fleet workflow, or try it with dry_run",
@@ -38417,7 +38417,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -38602,7 +38602,7 @@
     "x-command": "neodesk fleet workflow-run"
    }
   },
-  "/api/panel/fleet/workflows/{workflowId}/history": {
+  "/api/panel/fleet/workflows/{workflow_id}/history": {
    "get": {
     "operationId": "fleetWorkflowHistory",
     "summary": "Show a fleet workflow's last 50 runs",
@@ -38611,7 +38611,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -40074,7 +40074,7 @@
     "x-command": "neodesk organizations invitations"
    }
   },
-  "/api/panel/org/{id}/invitations/{invId}": {
+  "/api/panel/org/{id}/invitations/{inv_id}": {
    "delete": {
     "operationId": "organizationsInvitationDelete",
     "summary": "Withdraw an invitation to an organization",
@@ -40093,7 +40093,7 @@
       }
      },
      {
-      "name": "invId",
+      "name": "inv_id",
       "in": "path",
       "required": true,
       "description": "The invitation's id (a UUID)",
@@ -40350,7 +40350,7 @@
     "x-command": "neodesk organizations member-add"
    }
   },
-  "/api/panel/org/{id}/members/{userId}": {
+  "/api/panel/org/{id}/members/{user_id}": {
    "delete": {
     "operationId": "organizationsMemberRemove",
     "summary": "Take a console account out of an organization",
@@ -40369,7 +40369,7 @@
       }
      },
      {
-      "name": "userId",
+      "name": "user_id",
       "in": "path",
       "required": true,
       "description": "The console account's id, a whole number",
@@ -40486,7 +40486,7 @@
     "x-secrets": true
    }
   },
-  "/api/panel/org/{id}/peer-credentials/{peerId}": {
+  "/api/panel/org/{id}/peer-credentials/{peer_id}": {
    "delete": {
     "operationId": "organizationsCredentialDelete",
     "summary": "Delete the saved sign-in of a device in an organization",
@@ -40505,7 +40505,7 @@
       }
      },
      {
-      "name": "peerId",
+      "name": "peer_id",
       "in": "path",
       "required": true,
       "description": "The device's id: 6 to 16 letters, digits, _ or -",
@@ -40580,7 +40580,7 @@
       }
      },
      {
-      "name": "peerId",
+      "name": "peer_id",
       "in": "path",
       "required": true,
       "description": "The device's id: 6 to 16 letters, digits, _ or -",
@@ -41404,7 +41404,7 @@
     "x-command": "neodesk pairing host"
    }
   },
-  "/api/panel/policies/{orgId}": {
+  "/api/panel/policies/{org_id}": {
    "get": {
     "operationId": "policiesGet",
     "summary": "Show an organization's policies",
@@ -41414,7 +41414,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -41455,7 +41455,7 @@
     "x-command": "neodesk policies get"
    }
   },
-  "/api/panel/policies/{orgId}/audit": {
+  "/api/panel/policies/{org_id}/audit": {
    "get": {
     "operationId": "policiesAudit",
     "summary": "List the changes to an organization's policies",
@@ -41465,7 +41465,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -41506,7 +41506,7 @@
     "x-command": "neodesk policies audit"
    }
   },
-  "/api/panel/policies/{orgId}/connection": {
+  "/api/panel/policies/{org_id}/connection": {
    "delete": {
     "operationId": "policiesConnectionClear",
     "summary": "Clear an organization's connection policy: its devices keep their own settings",
@@ -41516,7 +41516,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -41585,7 +41585,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -41655,7 +41655,7 @@
     "x-command": "neodesk policies connection-set"
    }
   },
-  "/api/panel/policies/{orgId}/effective/{deviceId}": {
+  "/api/panel/policies/{org_id}/effective/{device_id}": {
    "get": {
     "operationId": "policiesEffective",
     "summary": "Show the policy one device gets",
@@ -41665,7 +41665,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -41674,7 +41674,7 @@
       }
      },
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "description": "The device's id",
@@ -41715,7 +41715,7 @@
     "x-command": "neodesk policies effective"
    }
   },
-  "/api/panel/policies/{orgId}/features": {
+  "/api/panel/policies/{org_id}/features": {
    "delete": {
     "operationId": "policiesFeaturesClear",
     "summary": "Clear an organization's feature policy: its devices keep their own settings",
@@ -41725,7 +41725,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -41794,7 +41794,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -41864,7 +41864,7 @@
     "x-command": "neodesk policies features-set"
    }
   },
-  "/api/panel/policies/{orgId}/network": {
+  "/api/panel/policies/{org_id}/network": {
    "delete": {
     "operationId": "policiesNetworkClear",
     "summary": "Clear an organization's network policy: its devices keep their own settings",
@@ -41874,7 +41874,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -41943,7 +41943,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -42013,7 +42013,7 @@
     "x-command": "neodesk policies network-set"
    }
   },
-  "/api/panel/policies/{orgId}/resolved": {
+  "/api/panel/policies/{org_id}/resolved": {
    "get": {
     "operationId": "policiesResolved",
     "summary": "Show which policy settings an organization sets and what applies where it sets none",
@@ -42023,7 +42023,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -42621,7 +42621,7 @@
     "x-command": "neodesk policies resolved"
    }
   },
-  "/api/panel/policies/{orgId}/security": {
+  "/api/panel/policies/{org_id}/security": {
    "delete": {
     "operationId": "policiesSecurityClear",
     "summary": "Clear an organization's security policy: its devices keep their own settings",
@@ -42631,7 +42631,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -42700,7 +42700,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -42770,7 +42770,7 @@
     "x-command": "neodesk policies security-set"
    }
   },
-  "/api/panel/policies/{orgId}/update": {
+  "/api/panel/policies/{org_id}/update": {
    "delete": {
     "operationId": "policiesUpdateClear",
     "summary": "Clear an organization's update policy: its devices keep their own settings",
@@ -42780,7 +42780,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -42849,7 +42849,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "description": "The organization's id (a UUID)",
@@ -43244,7 +43244,7 @@
     "x-command": "neodesk resource-control default-set"
    }
   },
-  "/api/panel/resource-control/policies/{deviceId}": {
+  "/api/panel/resource-control/policies/{device_id}": {
    "get": {
     "operationId": "resourceControlPolicy",
     "summary": "Show a device's resource policy",
@@ -43254,7 +43254,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -43305,7 +43305,7 @@
     "x-command": "neodesk resource-control policy"
    }
   },
-  "/api/panel/resource-control/policies/{deviceId}/disks": {
+  "/api/panel/resource-control/policies/{device_id}/disks": {
    "post": {
     "operationId": "resourceControlDisksSet",
     "summary": "Set a device's policy for disks",
@@ -43315,7 +43315,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -43386,7 +43386,7 @@
     "x-command": "neodesk resource-control disks-set"
    }
   },
-  "/api/panel/resource-control/policies/{deviceId}/monitors": {
+  "/api/panel/resource-control/policies/{device_id}/monitors": {
    "post": {
     "operationId": "resourceControlMonitorsSet",
     "summary": "Set a device's policy for monitors",
@@ -43396,7 +43396,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -43467,7 +43467,7 @@
     "x-command": "neodesk resource-control monitors-set"
    }
   },
-  "/api/panel/resource-control/policies/{deviceId}/optical": {
+  "/api/panel/resource-control/policies/{device_id}/optical": {
    "post": {
     "operationId": "resourceControlOpticalSet",
     "summary": "Set a device's policy for optical drives",
@@ -43477,7 +43477,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -43548,7 +43548,7 @@
     "x-command": "neodesk resource-control optical-set"
    }
   },
-  "/api/panel/resource-control/policies/{deviceId}/quotas": {
+  "/api/panel/resource-control/policies/{device_id}/quotas": {
    "post": {
     "operationId": "resourceControlQuotasSet",
     "summary": "Set a device's policy for disk quotas",
@@ -43558,7 +43558,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -43629,7 +43629,7 @@
     "x-command": "neodesk resource-control quotas-set"
    }
   },
-  "/api/panel/resource-control/policies/{deviceId}/usb": {
+  "/api/panel/resource-control/policies/{device_id}/usb": {
    "post": {
     "operationId": "resourceControlUsbSet",
     "summary": "Set a device's policy for USB devices",
@@ -43639,7 +43639,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -43710,7 +43710,7 @@
     "x-command": "neodesk resource-control usb-set"
    }
   },
-  "/api/panel/resource-control/policies/{deviceId}/{kind}": {
+  "/api/panel/resource-control/policies/{device_id}/{kind}": {
    "delete": {
     "operationId": "resourceControlUseDefault",
     "summary": "Hand one kind of a device's rules back to the default",
@@ -43720,7 +43720,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -45161,7 +45161,7 @@
     "x-command": "neodesk scaling relay-create"
    }
   },
-  "/api/panel/scaling/relays/{nodeId}": {
+  "/api/panel/scaling/relays/{node_id}": {
    "delete": {
     "operationId": "scalingRelayDelete",
     "summary": "Remove a relay from the inventory",
@@ -45170,7 +45170,7 @@
     ],
     "parameters": [
      {
-      "name": "nodeId",
+      "name": "node_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -45236,7 +45236,7 @@
     ],
     "parameters": [
      {
-      "name": "nodeId",
+      "name": "node_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -45293,7 +45293,7 @@
     ],
     "parameters": [
      {
-      "name": "nodeId",
+      "name": "node_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -45419,7 +45419,7 @@
     "x-command": "neodesk scaling relay-set"
    }
   },
-  "/api/panel/scaling/relays/{nodeId}/health": {
+  "/api/panel/scaling/relays/{node_id}/health": {
    "get": {
     "operationId": "scalingRelayHealth",
     "summary": "Show the health of a relay entry",
@@ -45429,7 +45429,7 @@
     ],
     "parameters": [
      {
-      "name": "nodeId",
+      "name": "node_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -45481,7 +45481,7 @@
     "x-command": "neodesk scaling relay-health"
    }
   },
-  "/api/panel/scaling/relays/{nodeId}/metrics": {
+  "/api/panel/scaling/relays/{node_id}/metrics": {
    "get": {
     "operationId": "scalingRelayMetrics",
     "summary": "Show the metrics of a relay entry",
@@ -45491,7 +45491,7 @@
     ],
     "parameters": [
      {
-      "name": "nodeId",
+      "name": "node_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -45699,7 +45699,7 @@
     "x-command": "neodesk scaling rule-create"
    }
   },
-  "/api/panel/scaling/rules/{ruleId}": {
+  "/api/panel/scaling/rules/{rule_id}": {
    "delete": {
     "operationId": "scalingRuleDelete",
     "summary": "Delete a relay assignment rule",
@@ -45708,7 +45708,7 @@
     ],
     "parameters": [
      {
-      "name": "ruleId",
+      "name": "rule_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -45775,7 +45775,7 @@
     ],
     "parameters": [
      {
-      "name": "ruleId",
+      "name": "rule_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -69355,7 +69355,7 @@
     "x-command": "neodesk tenants device-add"
    }
   },
-  "/api/tenants/{id}/devices/{deviceId}": {
+  "/api/tenants/{id}/devices/{device_id}": {
    "delete": {
     "operationId": "tenantsDeviceRemove",
     "summary": "Take a device out of a tenant",
@@ -69373,7 +69373,7 @@
       }
      },
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "description": "The device's id",
@@ -69698,7 +69698,7 @@
     "x-command": "neodesk tenants user-add"
    }
   },
-  "/api/tenants/{id}/users/{userId}": {
+  "/api/tenants/{id}/users/{user_id}": {
    "delete": {
     "operationId": "tenantsUserRemove",
     "summary": "Take a console account out of a tenant",
@@ -69716,7 +69716,7 @@
       }
      },
      {
-      "name": "userId",
+      "name": "user_id",
       "in": "path",
       "required": true,
       "description": "The console account's id, a whole number",
@@ -74690,7 +74690,7 @@
     "x-command": "neodesk users api-tokens"
    }
   },
-  "/api/users/{id}/api-tokens/{tokenId}": {
+  "/api/users/{id}/api-tokens/{token_id}": {
    "delete": {
     "operationId": "usersRevokeApiToken",
     "summary": "Revoke an API token of an account",
@@ -74710,7 +74710,7 @@
       }
      },
      {
-      "name": "tokenId",
+      "name": "token_id",
       "in": "path",
       "required": true,
       "description": "The token's id, its hint or the whole token",
@@ -76673,7 +76673,7 @@
     "x-destructive": true
    }
   },
-  "/api/users/{id}/sessions/{sessionId}": {
+  "/api/users/{id}/sessions/{session_id}": {
    "delete": {
     "operationId": "sessionsEnd",
     "summary": "Sign an account out on one browser or device",
@@ -76693,7 +76693,7 @@
       }
      },
      {
-      "name": "sessionId",
+      "name": "session_id",
       "in": "path",
       "required": true,
       "description": "The session's id from GET /api/users/{id}/sessions",
@@ -87903,7 +87903,7 @@
     ]
    }
   },
-  "/fleet/compliance/{deviceId}": {
+  "/fleet/compliance/{device_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -87932,7 +87932,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -88064,7 +88064,7 @@
     ]
    }
   },
-  "/fleet/compliance/{deviceId}/remediate": {
+  "/fleet/compliance/{device_id}/remediate": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -88093,7 +88093,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -88178,7 +88178,7 @@
     ]
    }
   },
-  "/fleet/compliance/{deviceId}/scan": {
+  "/fleet/compliance/{device_id}/scan": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -88207,7 +88207,7 @@
     ],
     "parameters": [
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -88292,7 +88292,7 @@
     ]
    }
   },
-  "/fleet/resources/{orgId}": {
+  "/fleet/resources/{org_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -88321,7 +88321,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -88416,7 +88416,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -88553,7 +88553,7 @@
     ]
    }
   },
-  "/fleet/resources/{orgId}/{resourceId}": {
+  "/fleet/resources/{org_id}/{resource_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -88582,7 +88582,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -88591,7 +88591,7 @@
       "description": "The organization's ID"
      },
      {
-      "name": "resourceId",
+      "name": "resource_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -88660,7 +88660,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -88669,7 +88669,7 @@
       "description": "The organization's ID"
      },
      {
-      "name": "resourceId",
+      "name": "resource_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -89087,7 +89087,7 @@
     ]
    }
   },
-  "/fleet/tasks/{taskId}": {
+  "/fleet/tasks/{task_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -89115,7 +89115,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -89179,7 +89179,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -89255,7 +89255,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -89414,7 +89414,7 @@
     ]
    }
   },
-  "/fleet/tasks/{taskId}/output": {
+  "/fleet/tasks/{task_id}/output": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -89442,7 +89442,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -89529,7 +89529,7 @@
     ]
    }
   },
-  "/fleet/tasks/{taskId}/retry": {
+  "/fleet/tasks/{task_id}/retry": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -89558,7 +89558,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -89634,7 +89634,7 @@
     ]
    }
   },
-  "/fleet/tasks/{taskId}/run": {
+  "/fleet/tasks/{task_id}/run": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -89663,7 +89663,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -89748,7 +89748,7 @@
     ]
    }
   },
-  "/fleet/tasks/{taskId}/cancel": {
+  "/fleet/tasks/{task_id}/cancel": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -89777,7 +89777,7 @@
     ],
     "parameters": [
      {
-      "name": "taskId",
+      "name": "task_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -90028,7 +90028,7 @@
     ]
    }
   },
-  "/fleet/workflows/{workflowId}": {
+  "/fleet/workflows/{workflow_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -90056,7 +90056,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -90120,7 +90120,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -90189,7 +90189,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -90274,7 +90274,7 @@
     ]
    }
   },
-  "/fleet/workflows/{workflowId}/execute": {
+  "/fleet/workflows/{workflow_id}/execute": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -90303,7 +90303,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -90486,7 +90486,7 @@
     ]
    }
   },
-  "/fleet/workflows/{workflowId}/history": {
+  "/fleet/workflows/{workflow_id}/history": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -90514,7 +90514,7 @@
     ],
     "parameters": [
      {
-      "name": "workflowId",
+      "name": "workflow_id",
       "in": "path",
       "required": true,
       "schema": {
@@ -96075,7 +96075,7 @@
     ]
    }
   },
-  "/org/{id}/invitations/{invId}": {
+  "/org/{id}/invitations/{inv_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -96113,7 +96113,7 @@
       }
      },
      {
-      "name": "invId",
+      "name": "inv_id",
       "in": "path",
       "required": true,
       "description": "The invitation's id (a UUID)",
@@ -96391,7 +96391,7 @@
     ]
    }
   },
-  "/org/{id}/members/{userId}": {
+  "/org/{id}/members/{user_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -96429,7 +96429,7 @@
       }
      },
      {
-      "name": "userId",
+      "name": "user_id",
       "in": "path",
       "required": true,
       "description": "The console account's id, a whole number",
@@ -96566,7 +96566,7 @@
     ]
    }
   },
-  "/org/{id}/peer-credentials/{peerId}": {
+  "/org/{id}/peer-credentials/{peer_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -96604,7 +96604,7 @@
       }
      },
      {
-      "name": "peerId",
+      "name": "peer_id",
       "in": "path",
       "required": true,
       "description": "The device's id: 6 to 16 letters, digits, _ or -",
@@ -96676,7 +96676,7 @@
       }
      },
      {
-      "name": "peerId",
+      "name": "peer_id",
       "in": "path",
       "required": true,
       "description": "The device's id: 6 to 16 letters, digits, _ or -",
@@ -96922,7 +96922,7 @@
     ]
    }
   },
-  "/org/{id}/policy/effective/{deviceId}": {
+  "/org/{id}/policy/effective/{device_id}": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -96960,7 +96960,7 @@
       }
      },
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "path",
       "required": true,
       "description": "The device's id",
@@ -101896,7 +101896,7 @@
     ]
    }
   },
-  "/peers/{id}/response/{actionId}/cancel": {
+  "/peers/{id}/response/{action_id}/cancel": {
    "servers": [
     {
      "url": "{scheme}://{host}:21114/api",
@@ -101934,7 +101934,7 @@
       }
      },
      {
-      "name": "actionId",
+      "name": "action_id",
       "in": "path",
       "required": true,
       "description": "The action's id, 32 hex digits",
