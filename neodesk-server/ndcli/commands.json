@@ -1381,10 +1381,10 @@
   {
    "name": "billing session",
    "summary": "Show one billed session with its pauses, the idle time left out and the rules that changed its minutes.",
-   "route": "GET /api/panel/billing/sessions/{sessionId}",
+   "route": "GET /api/panel/billing/sessions/{session_id}",
    "args": [
     {
-     "name": "sessionId",
+     "name": "session_id",
      "help": "The session's id"
     }
    ],
@@ -2014,10 +2014,10 @@
   {
    "name": "chat file",
    "summary": "Download a file sent in a chat (use --output).",
-   "route": "GET /api/chat/files/{fileId}",
+   "route": "GET /api/chat/files/{file_id}",
    "args": [
     {
-     "name": "fileId",
+     "name": "file_id",
      "help": "The file id"
     }
    ],
@@ -2185,10 +2185,10 @@
   {
    "name": "cross-platform device",
    "summary": "Show what one device supports.",
-   "route": "GET /api/panel/cross-platform/capabilities/{deviceId}",
+   "route": "GET /api/panel/cross-platform/capabilities/{device_id}",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -3214,14 +3214,14 @@
   {
    "name": "devices response-cancel",
    "summary": "Withdraw a response action that waits for its device.",
-   "route": "POST /api/devices/{id}/response/{actionId}/cancel",
+   "route": "POST /api/devices/{id}/response/{action_id}/cancel",
    "args": [
     {
      "name": "id",
      "help": "The device ID (see devices list)"
     },
     {
-     "name": "actionId",
+     "name": "action_id",
      "help": "The action's id (see devices response)"
     }
    ],
@@ -4377,10 +4377,10 @@
   {
    "name": "fleet compliance-device",
    "summary": "Show the compliance of one device.",
-   "route": "GET /api/panel/fleet/compliance/{deviceId}",
+   "route": "GET /api/panel/fleet/compliance/{device_id}",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -4389,10 +4389,10 @@
   {
    "name": "fleet remediate",
    "summary": "Fix what a device fails in its compliance checks.",
-   "route": "POST /api/panel/fleet/compliance/{deviceId}/remediate",
+   "route": "POST /api/panel/fleet/compliance/{device_id}/remediate",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -4402,10 +4402,10 @@
   {
    "name": "fleet resource-create",
    "summary": "Add a fleet resource to an organization.",
-   "route": "POST /api/panel/fleet/resources/{orgId}",
+   "route": "POST /api/panel/fleet/resources/{org_id}",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -4415,14 +4415,14 @@
   {
    "name": "fleet resource-delete",
    "summary": "Delete a fleet resource.",
-   "route": "DELETE /api/panel/fleet/resources/{orgId}/{resourceId}",
+   "route": "DELETE /api/panel/fleet/resources/{org_id}/{resource_id}",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     },
     {
-     "name": "resourceId",
+     "name": "resource_id",
      "help": "The resource id"
     }
    ],
@@ -4432,14 +4432,14 @@
   {
    "name": "fleet resource-set",
    "summary": "Change a fleet resource.",
-   "route": "PUT /api/panel/fleet/resources/{orgId}/{resourceId}",
+   "route": "PUT /api/panel/fleet/resources/{org_id}/{resource_id}",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     },
     {
-     "name": "resourceId",
+     "name": "resource_id",
      "help": "The resource id"
     }
    ],
@@ -4449,10 +4449,10 @@
   {
    "name": "fleet resources",
    "summary": "List an organization's fleet resources.",
-   "route": "GET /api/panel/fleet/resources/{orgId}",
+   "route": "GET /api/panel/fleet/resources/{org_id}",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -4461,10 +4461,10 @@
   {
    "name": "fleet scan",
    "summary": "Check the compliance of a device now.",
-   "route": "POST /api/panel/fleet/compliance/{deviceId}/scan",
+   "route": "POST /api/panel/fleet/compliance/{device_id}/scan",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -4474,10 +4474,10 @@
   {
    "name": "fleet task",
    "summary": "Show one fleet task.",
-   "route": "GET /api/panel/fleet/tasks/{taskId}",
+   "route": "GET /api/panel/fleet/tasks/{task_id}",
    "args": [
     {
-     "name": "taskId",
+     "name": "task_id",
      "help": "The task id"
     }
    ],
@@ -4493,10 +4493,10 @@
   {
    "name": "fleet task-delete",
    "summary": "Delete a fleet task.",
-   "route": "DELETE /api/panel/fleet/tasks/{taskId}",
+   "route": "DELETE /api/panel/fleet/tasks/{task_id}",
    "args": [
     {
-     "name": "taskId",
+     "name": "task_id",
      "help": "The task id"
     }
    ],
@@ -4506,10 +4506,10 @@
   {
    "name": "fleet task-output",
    "summary": "Show what a fleet task printed.",
-   "route": "GET /api/panel/fleet/tasks/{taskId}/output",
+   "route": "GET /api/panel/fleet/tasks/{task_id}/output",
    "args": [
     {
-     "name": "taskId",
+     "name": "task_id",
      "help": "The task id"
     }
    ],
@@ -4518,10 +4518,10 @@
   {
    "name": "fleet task-retry",
    "summary": "Run a fleet task again.",
-   "route": "POST /api/panel/fleet/tasks/{taskId}/retry",
+   "route": "POST /api/panel/fleet/tasks/{task_id}/retry",
    "args": [
     {
-     "name": "taskId",
+     "name": "task_id",
      "help": "The task id"
     }
    ],
@@ -4531,10 +4531,10 @@
   {
    "name": "fleet task-run",
    "summary": "Run a fleet task now, outside its schedule.",
-   "route": "POST /api/panel/fleet/tasks/{taskId}/run",
+   "route": "POST /api/panel/fleet/tasks/{task_id}/run",
    "args": [
     {
-     "name": "taskId",
+     "name": "task_id",
      "help": "The task id"
     }
    ],
@@ -4544,10 +4544,10 @@
   {
    "name": "fleet task-cancel",
    "summary": "Cancel the run of a fleet task.",
-   "route": "POST /api/panel/fleet/tasks/{taskId}/cancel",
+   "route": "POST /api/panel/fleet/tasks/{task_id}/cancel",
    "args": [
     {
-     "name": "taskId",
+     "name": "task_id",
      "help": "The task id"
     }
    ],
@@ -4557,10 +4557,10 @@
   {
    "name": "fleet task-set",
    "summary": "Change a fleet task.",
-   "route": "PUT /api/panel/fleet/tasks/{taskId}",
+   "route": "PUT /api/panel/fleet/tasks/{task_id}",
    "args": [
     {
-     "name": "taskId",
+     "name": "task_id",
      "help": "The task id"
     }
    ],
@@ -4576,10 +4576,10 @@
   {
    "name": "fleet workflow",
    "summary": "Show one workflow.",
-   "route": "GET /api/panel/fleet/workflows/{workflowId}",
+   "route": "GET /api/panel/fleet/workflows/{workflow_id}",
    "args": [
     {
-     "name": "workflowId",
+     "name": "workflow_id",
      "help": "The workflow id"
     }
    ],
@@ -4595,10 +4595,10 @@
   {
    "name": "fleet workflow-delete",
    "summary": "Delete a workflow.",
-   "route": "DELETE /api/panel/fleet/workflows/{workflowId}",
+   "route": "DELETE /api/panel/fleet/workflows/{workflow_id}",
    "args": [
     {
-     "name": "workflowId",
+     "name": "workflow_id",
      "help": "The workflow id"
     }
    ],
@@ -4608,10 +4608,10 @@
   {
    "name": "fleet workflow-history",
    "summary": "List the runs of a workflow.",
-   "route": "GET /api/panel/fleet/workflows/{workflowId}/history",
+   "route": "GET /api/panel/fleet/workflows/{workflow_id}/history",
    "args": [
     {
-     "name": "workflowId",
+     "name": "workflow_id",
      "help": "The workflow id"
     }
    ],
@@ -4620,10 +4620,10 @@
   {
    "name": "fleet workflow-run",
    "summary": "Run a workflow.",
-   "route": "POST /api/panel/fleet/workflows/{workflowId}/execute",
+   "route": "POST /api/panel/fleet/workflows/{workflow_id}/execute",
    "args": [
     {
-     "name": "workflowId",
+     "name": "workflow_id",
      "help": "The workflow id"
     }
    ],
@@ -4634,10 +4634,10 @@
   {
    "name": "fleet workflow-set",
    "summary": "Change a workflow.",
-   "route": "PUT /api/panel/fleet/workflows/{workflowId}",
+   "route": "PUT /api/panel/fleet/workflows/{workflow_id}",
    "args": [
     {
-     "name": "workflowId",
+     "name": "workflow_id",
      "help": "The workflow id"
     }
    ],
@@ -4779,10 +4779,10 @@
   {
    "name": "generator bundle",
    "summary": "Show one NeoDesk Companion bundle.",
-   "route": "GET /api/generator/bundles/{bundleId}",
+   "route": "GET /api/generator/bundles/{bundle_id}",
    "args": [
     {
-     "name": "bundleId",
+     "name": "bundle_id",
      "help": "The bundle id"
     }
    ]
@@ -4796,10 +4796,10 @@
   {
    "name": "generator bundle-delete",
    "summary": "Delete a NeoDesk Companion bundle.",
-   "route": "DELETE /api/generator/bundles/{bundleId}",
+   "route": "DELETE /api/generator/bundles/{bundle_id}",
    "args": [
     {
-     "name": "bundleId",
+     "name": "bundle_id",
      "help": "The bundle id"
     }
    ],
@@ -4808,10 +4808,10 @@
   {
    "name": "generator bundle-revoke",
    "summary": "Stop a bundle from being downloaded.",
-   "route": "POST /api/generator/bundles/{bundleId}/revoke",
+   "route": "POST /api/generator/bundles/{bundle_id}/revoke",
    "args": [
     {
-     "name": "bundleId",
+     "name": "bundle_id",
      "help": "The bundle id"
     }
    ],
@@ -4821,10 +4821,10 @@
   {
    "name": "generator bundle-set",
    "summary": "Change a NeoDesk Companion bundle.",
-   "route": "PUT /api/generator/bundles/{bundleId}",
+   "route": "PUT /api/generator/bundles/{bundle_id}",
    "args": [
     {
-     "name": "bundleId",
+     "name": "bundle_id",
      "help": "The bundle id"
     }
    ],
@@ -4879,10 +4879,10 @@
   {
    "name": "generator rebuild",
    "summary": "Build every file of a bundle again.",
-   "route": "POST /api/generator/bundles/{bundleId}/rebuild",
+   "route": "POST /api/generator/bundles/{bundle_id}/rebuild",
    "args": [
     {
-     "name": "bundleId",
+     "name": "bundle_id",
      "help": "The bundle id"
     }
    ],
@@ -4891,10 +4891,10 @@
   {
    "name": "generator rebuild-one",
    "summary": "Build one file of a bundle again.",
-   "route": "POST /api/generator/bundles/{bundleId}/rebuild/{platform}/{arch}/{format}",
+   "route": "POST /api/generator/bundles/{bundle_id}/rebuild/{platform}/{arch}/{format}",
    "args": [
     {
-     "name": "bundleId",
+     "name": "bundle_id",
      "help": "The bundle id"
     },
     {
@@ -5176,10 +5176,10 @@
   {
    "name": "integrations rule-channels-get",
    "summary": "Show the notification channels an alert rule's alerts go to.",
-   "route": "GET /api/integrations/rule-channels/{ruleId}",
+   "route": "GET /api/integrations/rule-channels/{rule_id}",
    "args": [
     {
-     "name": "ruleId",
+     "name": "rule_id",
      "help": "The alert rule's ID (see automation rules)"
     }
    ],
@@ -5188,10 +5188,10 @@
   {
    "name": "integrations rule-channels-set",
    "summary": "Set the notification channels an alert rule's alerts go to. An empty list removes them.",
-   "route": "PUT /api/integrations/rule-channels/{ruleId}",
+   "route": "PUT /api/integrations/rule-channels/{rule_id}",
    "args": [
     {
-     "name": "ruleId",
+     "name": "rule_id",
      "help": "The alert rule's ID (see automation rules)"
     }
    ],
@@ -6090,14 +6090,14 @@
   {
    "name": "organizations credential-delete",
    "summary": "Delete the saved sign-in of a device in an organization.",
-   "route": "DELETE /api/panel/org/{id}/peer-credentials/{peerId}",
+   "route": "DELETE /api/panel/org/{id}/peer-credentials/{peer_id}",
    "args": [
     {
      "name": "id",
      "help": "The ID"
     },
     {
-     "name": "peerId",
+     "name": "peer_id",
      "help": "The peer id"
     }
    ],
@@ -6107,14 +6107,14 @@
   {
    "name": "organizations credential-set",
    "summary": "Save the sign-in of a device in an organization.",
-   "route": "PUT /api/panel/org/{id}/peer-credentials/{peerId}",
+   "route": "PUT /api/panel/org/{id}/peer-credentials/{peer_id}",
    "args": [
     {
      "name": "id",
      "help": "The ID"
     },
     {
-     "name": "peerId",
+     "name": "peer_id",
      "help": "The peer id"
     }
    ],
@@ -6224,14 +6224,14 @@
   {
    "name": "organizations invitation-delete",
    "summary": "Withdraw an invitation to an organization.",
-   "route": "DELETE /api/panel/org/{id}/invitations/{invId}",
+   "route": "DELETE /api/panel/org/{id}/invitations/{inv_id}",
    "args": [
     {
      "name": "id",
      "help": "The ID"
     },
     {
-     "name": "invId",
+     "name": "inv_id",
      "help": "The inv id"
     }
    ],
@@ -6285,14 +6285,14 @@
   {
    "name": "organizations member-remove",
    "summary": "Take a console account out of an organization.",
-   "route": "DELETE /api/panel/org/{id}/members/{userId}",
+   "route": "DELETE /api/panel/org/{id}/members/{user_id}",
    "args": [
     {
      "name": "id",
      "help": "The ID"
     },
     {
-     "name": "userId",
+     "name": "user_id",
      "help": "The user id"
     }
    ],
@@ -6527,10 +6527,10 @@
   {
    "name": "policies attestation",
    "summary": "Show what one device reported about its state.",
-   "route": "GET /api/panel/attestation/{deviceId}",
+   "route": "GET /api/panel/attestation/{device_id}",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -6545,10 +6545,10 @@
   {
    "name": "policies audit",
    "summary": "List the changes to an organization's policies.",
-   "route": "GET /api/panel/policies/{orgId}/audit",
+   "route": "GET /api/panel/policies/{org_id}/audit",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6557,10 +6557,10 @@
   {
    "name": "policies connection-clear",
    "summary": "Clear an organization's connection policy: its devices keep their own settings.",
-   "route": "DELETE /api/panel/policies/{orgId}/connection",
+   "route": "DELETE /api/panel/policies/{org_id}/connection",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6570,10 +6570,10 @@
   {
    "name": "policies connection-set",
    "summary": "Set an organization's connection policy.",
-   "route": "PUT /api/panel/policies/{orgId}/connection",
+   "route": "PUT /api/panel/policies/{org_id}/connection",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6583,14 +6583,14 @@
   {
    "name": "policies effective",
    "summary": "Show the policy one device gets.",
-   "route": "GET /api/panel/policies/{orgId}/effective/{deviceId}",
+   "route": "GET /api/panel/policies/{org_id}/effective/{device_id}",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     },
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -6599,10 +6599,10 @@
   {
    "name": "policies features-clear",
    "summary": "Clear an organization's feature policy: its devices keep their own settings.",
-   "route": "DELETE /api/panel/policies/{orgId}/features",
+   "route": "DELETE /api/panel/policies/{org_id}/features",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6612,10 +6612,10 @@
   {
    "name": "policies features-set",
    "summary": "Set an organization's feature policy.",
-   "route": "PUT /api/panel/policies/{orgId}/features",
+   "route": "PUT /api/panel/policies/{org_id}/features",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6625,10 +6625,10 @@
   {
    "name": "policies get",
    "summary": "Show an organization's policies.",
-   "route": "GET /api/panel/policies/{orgId}",
+   "route": "GET /api/panel/policies/{org_id}",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6637,10 +6637,10 @@
   {
    "name": "policies network-clear",
    "summary": "Clear an organization's network policy: its devices keep their own settings.",
-   "route": "DELETE /api/panel/policies/{orgId}/network",
+   "route": "DELETE /api/panel/policies/{org_id}/network",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6650,10 +6650,10 @@
   {
    "name": "policies network-set",
    "summary": "Set an organization's network policy.",
-   "route": "PUT /api/panel/policies/{orgId}/network",
+   "route": "PUT /api/panel/policies/{org_id}/network",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6663,10 +6663,10 @@
   {
    "name": "policies resolved",
    "summary": "Show which policy settings an organization sets and what applies where it sets none.",
-   "route": "GET /api/panel/policies/{orgId}/resolved",
+   "route": "GET /api/panel/policies/{org_id}/resolved",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6675,10 +6675,10 @@
   {
    "name": "policies security-clear",
    "summary": "Clear an organization's security policy: its devices keep their own settings.",
-   "route": "DELETE /api/panel/policies/{orgId}/security",
+   "route": "DELETE /api/panel/policies/{org_id}/security",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6688,10 +6688,10 @@
   {
    "name": "policies security-set",
    "summary": "Set an organization's security policy.",
-   "route": "PUT /api/panel/policies/{orgId}/security",
+   "route": "PUT /api/panel/policies/{org_id}/security",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6701,10 +6701,10 @@
   {
    "name": "policies update-clear",
    "summary": "Clear an organization's update policy: its devices keep their own settings.",
-   "route": "DELETE /api/panel/policies/{orgId}/update",
+   "route": "DELETE /api/panel/policies/{org_id}/update",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -6714,10 +6714,10 @@
   {
    "name": "policies update-set",
    "summary": "Set an organization's update policy.",
-   "route": "PUT /api/panel/policies/{orgId}/update",
+   "route": "PUT /api/panel/policies/{org_id}/update",
    "args": [
     {
-     "name": "orgId",
+     "name": "org_id",
      "help": "The organization ID"
     }
    ],
@@ -7646,10 +7646,10 @@
   {
    "name": "resource-control disks-set",
    "summary": "Set the disk rules of a device.",
-   "route": "POST /api/panel/resource-control/policies/{deviceId}/disks",
+   "route": "POST /api/panel/resource-control/policies/{device_id}/disks",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -7659,10 +7659,10 @@
   {
    "name": "resource-control monitors-set",
    "summary": "Set the monitor rules of a device.",
-   "route": "POST /api/panel/resource-control/policies/{deviceId}/monitors",
+   "route": "POST /api/panel/resource-control/policies/{device_id}/monitors",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -7672,10 +7672,10 @@
   {
    "name": "resource-control optical-set",
    "summary": "Set the CD and DVD drive rules of a device.",
-   "route": "POST /api/panel/resource-control/policies/{deviceId}/optical",
+   "route": "POST /api/panel/resource-control/policies/{device_id}/optical",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -7685,10 +7685,10 @@
   {
    "name": "resource-control policy",
    "summary": "Show a device's resource policy.",
-   "route": "GET /api/panel/resource-control/policies/{deviceId}",
+   "route": "GET /api/panel/resource-control/policies/{device_id}",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -7697,10 +7697,10 @@
   {
    "name": "resource-control quotas-set",
    "summary": "Set the quotas of a device.",
-   "route": "POST /api/panel/resource-control/policies/{deviceId}/quotas",
+   "route": "POST /api/panel/resource-control/policies/{device_id}/quotas",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -7710,10 +7710,10 @@
   {
    "name": "resource-control usb-set",
    "summary": "Set the USB rules of a device.",
-   "route": "POST /api/panel/resource-control/policies/{deviceId}/usb",
+   "route": "POST /api/panel/resource-control/policies/{device_id}/usb",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -7723,10 +7723,10 @@
   {
    "name": "resource-control use-default",
    "summary": "Hand one kind of a device's rules back to the default rules.",
-   "route": "DELETE /api/panel/resource-control/policies/{deviceId}/{kind}",
+   "route": "DELETE /api/panel/resource-control/policies/{device_id}/{kind}",
    "args": [
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     },
     {
@@ -8001,10 +8001,10 @@
   {
    "name": "scaling relay",
    "summary": "Show one relay server.",
-   "route": "GET /api/panel/scaling/relays/{nodeId}",
+   "route": "GET /api/panel/scaling/relays/{node_id}",
    "args": [
     {
-     "name": "nodeId",
+     "name": "node_id",
      "help": "The node id"
     }
    ],
@@ -8053,10 +8053,10 @@
   {
    "name": "scaling relay-delete",
    "summary": "Delete a relay server.",
-   "route": "DELETE /api/panel/scaling/relays/{nodeId}",
+   "route": "DELETE /api/panel/scaling/relays/{node_id}",
    "args": [
     {
-     "name": "nodeId",
+     "name": "node_id",
      "help": "The node id"
     }
    ],
@@ -8066,10 +8066,10 @@
   {
    "name": "scaling relay-health",
    "summary": "Show whether a relay server answers.",
-   "route": "GET /api/panel/scaling/relays/{nodeId}/health",
+   "route": "GET /api/panel/scaling/relays/{node_id}/health",
    "args": [
     {
-     "name": "nodeId",
+     "name": "node_id",
      "help": "The node id"
     }
    ],
@@ -8078,10 +8078,10 @@
   {
    "name": "scaling relay-metrics",
    "summary": "Show the load of a relay server.",
-   "route": "GET /api/panel/scaling/relays/{nodeId}/metrics",
+   "route": "GET /api/panel/scaling/relays/{node_id}/metrics",
    "args": [
     {
-     "name": "nodeId",
+     "name": "node_id",
      "help": "The node id"
     }
    ],
@@ -8090,10 +8090,10 @@
   {
    "name": "scaling relay-set",
    "summary": "Change a relay server.",
-   "route": "PUT /api/panel/scaling/relays/{nodeId}",
+   "route": "PUT /api/panel/scaling/relays/{node_id}",
    "args": [
     {
-     "name": "nodeId",
+     "name": "node_id",
      "help": "The node id"
     }
    ],
@@ -8169,10 +8169,10 @@
   {
    "name": "scaling rule-delete",
    "summary": "Delete a relay rule.",
-   "route": "DELETE /api/panel/scaling/rules/{ruleId}",
+   "route": "DELETE /api/panel/scaling/rules/{rule_id}",
    "args": [
     {
-     "name": "ruleId",
+     "name": "rule_id",
      "help": "The rule id"
     }
    ],
@@ -8182,10 +8182,10 @@
   {
    "name": "scaling rule-set",
    "summary": "Change a relay rule.",
-   "route": "PUT /api/panel/scaling/rules/{ruleId}",
+   "route": "PUT /api/panel/scaling/rules/{rule_id}",
    "args": [
     {
-     "name": "ruleId",
+     "name": "rule_id",
      "help": "The rule id"
     }
    ],
@@ -8346,7 +8346,7 @@
    "name": "sessions end",
    "summary": "Sign an account out on one browser or device.",
    "description": "That browser goes to the sign-in page at its next request and is told an administrator signed it out. Ending your own account's sessions is refused to API tokens: use Signed-in devices in the account menu.",
-   "route": "DELETE /api/users/{id}/sessions/{sessionId}",
+   "route": "DELETE /api/users/{id}/sessions/{session_id}",
    "args": [
     {
      "name": "user",
@@ -9804,14 +9804,14 @@
   {
    "name": "tenants device-remove",
    "summary": "Take a device out of a tenant.",
-   "route": "DELETE /api/tenants/{id}/devices/{deviceId}",
+   "route": "DELETE /api/tenants/{id}/devices/{device_id}",
    "args": [
     {
      "name": "id",
      "help": "The ID"
     },
     {
-     "name": "deviceId",
+     "name": "device_id",
      "help": "The device ID"
     }
    ],
@@ -9891,14 +9891,14 @@
   {
    "name": "tenants user-remove",
    "summary": "Take a console account out of a tenant.",
-   "route": "DELETE /api/tenants/{id}/users/{userId}",
+   "route": "DELETE /api/tenants/{id}/users/{user_id}",
    "args": [
     {
      "name": "id",
      "help": "The ID"
     },
     {
-     "name": "userId",
+     "name": "user_id",
      "help": "The user id"
     }
    ],
@@ -11789,14 +11789,14 @@
   {
    "name": "users revoke-api-token",
    "summary": "Revoke an API token of an account.",
-   "route": "DELETE /api/users/{id}/api-tokens/{tokenId}",
+   "route": "DELETE /api/users/{id}/api-tokens/{token_id}",
    "args": [
     {
      "name": "id",
      "help": "The account ID (see users list)"
     },
     {
-     "name": "tokenId",
+     "name": "token_id",
      "help": "The token's ID (see users api-tokens)"
     }
    ],
@@ -13231,14 +13231,14 @@
   {
    "name": "wazuh events-delivery",
    "summary": "Show a Wazuh delivery and its event.",
-   "route": "GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}",
+   "route": "GET /api/integrations/wazuh/connections/{id}/events/deliveries/{delivery_id}",
    "args": [
     {
      "name": "id",
      "help": "The connection's ID (see wazuh list)"
     },
     {
-     "name": "deliveryId",
+     "name": "delivery_id",
      "help": "The delivery's ID (see wazuh events-deliveries)"
     }
    ],
@@ -14179,47 +14179,47 @@
    "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
   },
   {
-   "route": "DELETE /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}",
+   "route": "DELETE /api/nd/api/panel/fleet/resources/{org_id}/{resource_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/fleet/tasks/{taskId}",
+   "route": "DELETE /api/nd/api/panel/fleet/tasks/{task_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/fleet/workflows/{workflowId}",
+   "route": "DELETE /api/nd/api/panel/fleet/workflows/{workflow_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/policies/{orgId}/connection",
+   "route": "DELETE /api/nd/api/panel/policies/{org_id}/connection",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/policies/{orgId}/features",
+   "route": "DELETE /api/nd/api/panel/policies/{org_id}/features",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/policies/{orgId}/network",
+   "route": "DELETE /api/nd/api/panel/policies/{org_id}/network",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/policies/{orgId}/security",
+   "route": "DELETE /api/nd/api/panel/policies/{org_id}/security",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/policies/{orgId}/update",
+   "route": "DELETE /api/nd/api/panel/policies/{org_id}/update",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/resource-control/policies/{deviceId}/{kind}",
+   "route": "DELETE /api/nd/api/panel/resource-control/policies/{device_id}/{kind}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/scaling/relays/{nodeId}",
+   "route": "DELETE /api/nd/api/panel/scaling/relays/{node_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "DELETE /api/nd/api/panel/scaling/rules/{ruleId}",
+   "route": "DELETE /api/nd/api/panel/scaling/rules/{rule_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -14315,15 +14315,15 @@
    "reason": "What the web console loads for its own pages and layout."
   },
   {
-   "route": "GET /api/d/{publicId}/download/{platform}/{arch}/{format}",
+   "route": "GET /api/d/{public_id}/download/{platform}/{arch}/{format}",
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
-   "route": "GET /api/d/{publicId}/manifest",
+   "route": "GET /api/d/{public_id}/manifest",
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
-   "route": "GET /api/d/{publicId}/page",
+   "route": "GET /api/d/{public_id}/page",
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
@@ -14407,7 +14407,7 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/attestation/{deviceId}",
+   "route": "GET /api/nd/api/panel/attestation/{device_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -14423,11 +14423,11 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/fleet/compliance/{deviceId}",
+   "route": "GET /api/nd/api/panel/fleet/compliance/{device_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/fleet/resources/{orgId}",
+   "route": "GET /api/nd/api/panel/fleet/resources/{org_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -14435,11 +14435,11 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/fleet/tasks/{taskId}",
+   "route": "GET /api/nd/api/panel/fleet/tasks/{task_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/fleet/tasks/{taskId}/output",
+   "route": "GET /api/nd/api/panel/fleet/tasks/{task_id}/output",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -14447,27 +14447,27 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/fleet/workflows/{workflowId}",
+   "route": "GET /api/nd/api/panel/fleet/workflows/{workflow_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/fleet/workflows/{workflowId}/history",
+   "route": "GET /api/nd/api/panel/fleet/workflows/{workflow_id}/history",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/policies/{orgId}",
+   "route": "GET /api/nd/api/panel/policies/{org_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/policies/{orgId}/audit",
+   "route": "GET /api/nd/api/panel/policies/{org_id}/audit",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/policies/{orgId}/effective/{deviceId}",
+   "route": "GET /api/nd/api/panel/policies/{org_id}/effective/{device_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/policies/{orgId}/resolved",
+   "route": "GET /api/nd/api/panel/policies/{org_id}/resolved",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -14483,7 +14483,7 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/resource-control/policies/{deviceId}",
+   "route": "GET /api/nd/api/panel/resource-control/policies/{device_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -14495,15 +14495,15 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/scaling/relays/{nodeId}",
+   "route": "GET /api/nd/api/panel/scaling/relays/{node_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/scaling/relays/{nodeId}/health",
+   "route": "GET /api/nd/api/panel/scaling/relays/{node_id}/health",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/api/panel/scaling/relays/{nodeId}/metrics",
+   "route": "GET /api/nd/api/panel/scaling/relays/{node_id}/metrics",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -14667,11 +14667,11 @@
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
-   "route": "GET /api/remote/session/{deviceId}",
+   "route": "GET /api/remote/session/{device_id}",
    "reason": "Part of the remote viewer, which runs in the browser."
   },
   {
-   "route": "GET /api/remote/viewer/{deviceId}",
+   "route": "GET /api/remote/viewer/{device_id}",
    "reason": "Part of the remote viewer, which runs in the browser."
   },
   {
@@ -14823,7 +14823,7 @@
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
-   "route": "GET /remote-cdap/{deviceId}",
+   "route": "GET /remote-cdap/{device_id}",
    "reason": "A page or file of the web console: open it in a browser."
   },
   {
@@ -14831,7 +14831,7 @@
    "reason": "A page or file of the web console: open it in a browser."
   },
   {
-   "route": "GET /remote-desktop/{deviceId}",
+   "route": "GET /remote-desktop/{device_id}",
    "reason": "A page or file of the web console: open it in a browser."
   },
   {
@@ -14927,7 +14927,7 @@
    "reason": "Called by the chat window of NeoDesk Desktop and NeoDesk Companion with its device token, not by people."
   },
   {
-   "route": "GET /api/chat/device/files/{fileId}",
+   "route": "GET /api/chat/device/files/{file_id}",
    "reason": "Called by the chat window of NeoDesk Desktop and NeoDesk Companion with its device token, not by people."
   },
   {
@@ -15075,15 +15075,15 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/fleet/compliance/{deviceId}/remediate",
+   "route": "POST /api/nd/api/panel/fleet/compliance/{device_id}/remediate",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/fleet/compliance/{deviceId}/scan",
+   "route": "POST /api/nd/api/panel/fleet/compliance/{device_id}/scan",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/fleet/resources/{orgId}",
+   "route": "POST /api/nd/api/panel/fleet/resources/{org_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -15091,15 +15091,15 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/fleet/tasks/{taskId}/retry",
+   "route": "POST /api/nd/api/panel/fleet/tasks/{task_id}/retry",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/fleet/tasks/{taskId}/run",
+   "route": "POST /api/nd/api/panel/fleet/tasks/{task_id}/run",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/fleet/tasks/{taskId}/cancel",
+   "route": "POST /api/nd/api/panel/fleet/tasks/{task_id}/cancel",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -15107,27 +15107,27 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/fleet/workflows/{workflowId}/execute",
+   "route": "POST /api/nd/api/panel/fleet/workflows/{workflow_id}/execute",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/resource-control/policies/{deviceId}/disks",
+   "route": "POST /api/nd/api/panel/resource-control/policies/{device_id}/disks",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/resource-control/policies/{deviceId}/monitors",
+   "route": "POST /api/nd/api/panel/resource-control/policies/{device_id}/monitors",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/resource-control/policies/{deviceId}/optical",
+   "route": "POST /api/nd/api/panel/resource-control/policies/{device_id}/optical",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/resource-control/policies/{deviceId}/quotas",
+   "route": "POST /api/nd/api/panel/resource-control/policies/{device_id}/quotas",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "POST /api/nd/api/panel/resource-control/policies/{deviceId}/usb",
+   "route": "POST /api/nd/api/panel/resource-control/policies/{device_id}/usb",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -15355,35 +15355,35 @@
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
-   "route": "PUT /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}",
+   "route": "PUT /api/nd/api/panel/fleet/resources/{org_id}/{resource_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/fleet/tasks/{taskId}",
+   "route": "PUT /api/nd/api/panel/fleet/tasks/{task_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/fleet/workflows/{workflowId}",
+   "route": "PUT /api/nd/api/panel/fleet/workflows/{workflow_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/policies/{orgId}/connection",
+   "route": "PUT /api/nd/api/panel/policies/{org_id}/connection",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/policies/{orgId}/features",
+   "route": "PUT /api/nd/api/panel/policies/{org_id}/features",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/policies/{orgId}/network",
+   "route": "PUT /api/nd/api/panel/policies/{org_id}/network",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/policies/{orgId}/security",
+   "route": "PUT /api/nd/api/panel/policies/{org_id}/security",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/policies/{orgId}/update",
+   "route": "PUT /api/nd/api/panel/policies/{org_id}/update",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
@@ -15391,11 +15391,11 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/scaling/relays/{nodeId}",
+   "route": "PUT /api/nd/api/panel/scaling/relays/{node_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "PUT /api/nd/api/panel/scaling/rules/{ruleId}",
+   "route": "PUT /api/nd/api/panel/scaling/rules/{rule_id}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
