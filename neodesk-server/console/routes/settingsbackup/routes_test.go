@@ -154,7 +154,7 @@ func TestDownloads(t *testing.T) {
 		if !regexp.MustCompile(`^attachment; filename="neodesk-config-\d{4}-\d\d-\d\d\.json"$`).MatchString(res.Header.Get("Content-Disposition")) {
 			t.Errorf("disposition %q", res.Header.Get("Content-Disposition"))
 		}
-		if !strings.HasPrefix(res.Body, "{\n  \"_format\": \"neodesk-backup\",\n  \"_version\": 1,\n  \"_created\": \"") ||
+		if !strings.HasPrefix(res.Body, "{\n  \"_format\": \"neodesk-backup\",\n  \"_version\": 2,\n  \"_created\": \"") ||
 			!strings.Contains(res.Body, "\n  \"_backend\": \"neodesk\",\n  \"console\": {\n    \"settings\": ") {
 			t.Errorf("snapshot does not start the way Node's does (%d bytes)", len(res.Body))
 		}
@@ -216,7 +216,7 @@ func TestRestore(t *testing.T) {
 			{"no file", admin.Do("POST", "/api/settings/restore", "{}"), 400, ""},
 			{"not json", post("backup", "b.json", []byte("nope"), nil), 400, ""},
 			{"not a backup", post("backup", "b.json", []byte(`{"_version":3}`), nil), 400,
-				`{"success":false,"error":"Invalid backup file: missing or wrong _format field; Unsupported backup version: 3 (max supported: 1); Invalid backup file: missing console section"}`},
+				`{"success":false,"error":"Invalid backup file: missing or wrong _format field; Unsupported backup version: 3 (max supported: 2); Invalid backup file: missing console section"}`},
 			{"broken archive", post("backup", "b.tar.gz", archive[:len(archive)/2], nil), 400,
 				`{"success":false,"error":"Invalid backup archive: Not a valid gzip/tar archive: unexpected end of file"}`},
 			// a mistake of the browser was a 500 "Internal Server Error"
@@ -226,12 +226,12 @@ func TestRestore(t *testing.T) {
 			{"named an archive, not gzip", post("backup", "b.tar.gz", []byte(`{"_format":"neodesk-backup"}`), nil), 400,
 				`{"success":false,"error":"settings.backup_tab.not_archive"}`},
 			{"snapshot, nothing chosen", post("backup", "b.json", []byte(`{"_format":"neodesk-backup","_version":1,"_created":null,"console":{}}`),
-				map[string]string{"restoreSettings": "false", "restoreBranding": "false", "restoreFolders": "false", "restoreGroups": "false", "restoreAddressBooks": "false"}), 200,
-				`{"success":true,"data":{"type":"config","restored":[],"skipped":["settings","branding","users","folders","groups","addressBooks"],"warnings":[],"backupDate":null}}`},
+				map[string]string{"restore_settings": "false", "restore_branding": "false", "restore_folders": "false", "restore_groups": "false", "restore_address_books": "false"}), 200,
+				`{"success":true,"data":{"type":"config","restored":[],"skipped":["settings","branding","users","folders","groups","address_books"],"warnings":[],"backed_up_at":null}}`},
 			// the time the file names is answered as an API time
 			{"snapshot with its time", post("backup", "b.json", []byte(`{"_format":"neodesk-backup","_version":1,"_created":"2026-12-02T14:03:05Z","console":{}}`),
-				map[string]string{"restoreSettings": "false", "restoreBranding": "false", "restoreFolders": "false", "restoreGroups": "false", "restoreAddressBooks": "false"}), 200,
-				`{"success":true,"data":{"type":"config","restored":[],"skipped":["settings","branding","users","folders","groups","addressBooks"],"warnings":[],"backupDate":"2026-12-02T14:03:05.000Z"}}`},
+				map[string]string{"restore_settings": "false", "restore_branding": "false", "restore_folders": "false", "restore_groups": "false", "restore_address_books": "false"}), 200,
+				`{"success":true,"data":{"type":"config","restored":[],"skipped":["settings","branding","users","folders","groups","address_books"],"warnings":[],"backed_up_at":"2026-12-02T14:03:05.000Z"}}`},
 		} {
 			if c.res.Status != c.status || (c.body != "" && c.res.Body != c.body) {
 				t.Errorf("%s: %d %s", c.name, c.res.Status, c.res.Body)
@@ -248,7 +248,7 @@ func TestRestore(t *testing.T) {
 			t.Fatalf("refused restores changed the folder: %q %v", name, err)
 		}
 
-		res := post("backup", "b.tar.gz", archive, map[string]string{"restoreUploads": "no"})
+		res := post("backup", "b.tar.gz", archive, map[string]string{"restore_uploads": "no"})
 		var out struct {
 			Success bool `json:"success"`
 			Data    struct {
@@ -256,7 +256,7 @@ func TestRestore(t *testing.T) {
 				Restored        []string `json:"restored"`
 				Skipped         []string `json:"skipped"`
 				Warnings        []string `json:"warnings"`
-				RequiresRestart bool     `json:"requiresRestart"`
+				RequiresRestart bool     `json:"requires_restart"`
 			} `json:"data"`
 		}
 		if err := json.Unmarshal([]byte(res.Body), &out); err != nil || res.Status != 200 || out.Data.Type != "full" ||
@@ -311,7 +311,7 @@ func TestRestoreAnswersWhenTheAuditFails(t *testing.T) {
 			t.Errorf("the restore did not run: %d %v", folders, err)
 		}
 		res = post("b.json", []byte(`{"_format":"neodesk-backup","_version":1,"_created":"2026-11-10T08:00:00.000Z","console":{"folders":[{"name":"from the snapshot"}]}}`))
-		if res.Status != 200 || res.Body != `{"success":true,"data":{"type":"config","restored":["folders","groups"],"skipped":["settings","branding","users","addressBooks"],"warnings":[],"backupDate":"2026-11-10T08:00:00.000Z"}}` {
+		if res.Status != 200 || res.Body != `{"success":true,"data":{"type":"config","restored":["folders","groups"],"skipped":["settings","branding","users","address_books"],"warnings":[],"backed_up_at":"2026-11-10T08:00:00.000Z"}}` {
 			t.Errorf("snapshot restore: %d %s", res.Status, res.Body)
 		}
 		for _, q := range []string{"", "?format=json"} {
@@ -509,25 +509,25 @@ func contains(list []string, s string) bool {
 func TestSchedule(t *testing.T) {
 	w := newWorld(t, nil, nil)
 	admin := w.As("admin")
-	if got := admin.Do("GET", "/api/settings/backup/schedule", "").Body; got != `{"success":true,"data":{"schedule":{"enabled":false,"intervalHours":24,"retentionCount":7,"destinationType":"local","destinationPath":""},"status":{"lastAttemptAt":null,"lastSuccessAt":null,"lastFile":null,"lastSha256":null,"lastValidation":null,"lastError":null},"next":{"at":null,"timeZone":`+strconv.Quote(serverzone.Name())+`}}}` {
+	if got := admin.Do("GET", "/api/settings/backup/schedule", "").Body; got != `{"success":true,"data":{"schedule":{"enabled":false,"interval_hours":24,"retention_count":7,"destination_type":"local","destination_path":""},"status":{"last_attempt_at":null,"last_success_at":null,"last_file":null,"last_sha256":null,"last_validation":null,"last_error":null},"next":{"at":null,"time_zone":`+strconv.Quote(serverzone.Name())+`}}}` {
 		t.Errorf("default: %s", got)
 	}
 	dest := filepath.Join(w.DataDir, "scheduled-backups")
-	if got := admin.Do("PUT", "/api/settings/backup/schedule", `{"enabled":"true","intervalHours":"2.5","retentionCount":"2"}`).Body; got != `{"success":true,"data":{"enabled":true,"intervalHours":3,"retentionCount":2,"destinationType":"local","destinationPath":"`+dest+`"}}` {
+	if got := admin.Do("PUT", "/api/settings/backup/schedule", `{"enabled":"true","interval_hours":"2.5","retention_count":"2"}`).Body; got != `{"success":true,"data":{"enabled":true,"interval_hours":3,"retention_count":2,"destination_type":"local","destination_path":"`+dest+`"}}` {
 		t.Errorf("save: %s", got)
 	}
 	// Archives to keep that isn't a whole number from 1 to 365 is refused
 	// with what is wrong, not saved as 1, 7 or 365 (L418)
 	for _, keep := range []string{`0`, `400`, `-3`, `2.5`, `"abc"`, `""`, `null`} {
-		res := admin.Do("PUT", "/api/settings/backup/schedule", `{"enabled":true,"retentionCount":`+keep+`}`)
+		res := admin.Do("PUT", "/api/settings/backup/schedule", `{"enabled":true,"retention_count":`+keep+`}`)
 		if res.Status != 400 || res.Body != `{"success":false,"error":"settings.backup_tab.retention_error"}` {
 			t.Errorf("keep %s: %d %s", keep, res.Status, res.Body)
 		}
 	}
-	if got := admin.Do("GET", "/api/settings/backup/schedule", "").Body; !strings.Contains(got, `"retentionCount":2,`) {
+	if got := admin.Do("GET", "/api/settings/backup/schedule", "").Body; !strings.Contains(got, `"retention_count":2,`) {
 		t.Errorf("a refused save changed the schedule: %s", got)
 	}
-	if res := admin.Do("PUT", "/api/settings/backup/schedule", `{"destinationType":"path","destinationPath":"rel"}`); res.Status != 400 || res.Body != `{"success":false,"error":"Backup destination path must be absolute"}` {
+	if res := admin.Do("PUT", "/api/settings/backup/schedule", `{"destination_type":"path","destination_path":"rel"}`); res.Status != 400 || res.Body != `{"success":false,"error":"Backup destination path must be absolute"}` {
 		t.Errorf("relative: %d %s", res.Status, res.Body)
 	}
 	res := admin.Do("POST", "/api/settings/backup/schedule/run", "{}")
@@ -550,7 +550,7 @@ func TestSchedule(t *testing.T) {
 		t.Errorf("audit %q", rows)
 	}
 	status := admin.Do("GET", "/api/settings/backup/schedule/status", "").Body
-	if !strings.Contains(status, `"lastFile":"`+run.Data.Filename+`"`) || !strings.Contains(status, `"lastPruned":0`) {
+	if !strings.Contains(status, `"last_file":"`+run.Data.Filename+`"`) || !strings.Contains(status, `"last_pruned":0`) {
 		t.Errorf("status %s", status)
 	}
 	if got := admin.Do("POST", "/api/settings/backup/destination/test", `{}`).Body; got != `{"success":true,"data":{"valid":true,"destination":"`+dest+`"}}` {
@@ -565,18 +565,18 @@ func TestScheduleAtATimeOfDay(t *testing.T) {
 	w := newWorld(t, nil, nil)
 	admin := w.As("admin")
 	before := time.Now()
-	res := admin.Do("PUT", "/api/settings/backup/schedule", `{"enabled":true,"intervalHours":24,"timeOfDay":"02:00","retentionCount":14}`)
-	if res.Status != 200 || !strings.Contains(res.Body, `"retentionCount":14,`) || !strings.Contains(res.Body, `"timeOfDay":"02:00"`) {
+	res := admin.Do("PUT", "/api/settings/backup/schedule", `{"enabled":true,"interval_hours":24,"time_of_day":"02:00","retention_count":14}`)
+	if res.Status != 200 || !strings.Contains(res.Body, `"retention_count":14,`) || !strings.Contains(res.Body, `"time_of_day":"02:00"`) {
 		t.Fatalf("save: %d %s", res.Status, res.Body)
 	}
 	var got struct {
 		Data struct {
 			Schedule struct {
-				TimeOfDay string `json:"timeOfDay"`
+				TimeOfDay string `json:"time_of_day"`
 			} `json:"schedule"`
 			Next struct {
 				At       *string `json:"at"`
-				TimeZone string  `json:"timeZone"`
+				TimeZone string  `json:"time_zone"`
 			} `json:"next"`
 		} `json:"data"`
 	}
@@ -645,4 +645,31 @@ func TestFullBackupIsForSuperAdmins(t *testing.T) {
 			t.Errorf("%s downloads a backup: %d %s", role, res.Status, shown(res))
 		}
 	}
+}
+
+// A restore part or a schedule setting sent under its name from before
+// 4.0.0 is refused with the new name; nothing is restored or saved.
+func TestBackupRefusesTheNamesFromBefore400(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db, nil)
+		admin := w.As("admin")
+		refused := func(old, now string) string {
+			return `{"success":false,"error":"` + old + ` is now named ` + now + `; send ` + now + `"}`
+		}
+		snapshot := []byte(`{"_format":"neodesk-backup","_version":2,"console":{"settings":{"x":"y"}}}`)
+		body, ct := multipartBody(t, "backup", "b.json", snapshot, map[string]string{"restoreSettings": "false"})
+		if res := admin.Do("POST", "/api/settings/restore", body, "Content-Type", ct); res.Status != 400 || res.Body != refused("restoreSettings", "restore_settings") {
+			t.Errorf("restore: %d %s", res.Status, res.Body)
+		}
+		if res := admin.Do("PUT", "/api/settings/backup/schedule", `{"enabled":true,"intervalHours":12}`); res.Status != 400 || res.Body != refused("intervalHours", "interval_hours") {
+			t.Errorf("schedule: %d %s", res.Status, res.Body)
+		}
+		if res := admin.Do("POST", "/api/settings/backup/destination/test", `{"destinationType":"path","destinationPath":"/srv"}`); res.Status != 400 ||
+			res.Body != refused("destinationPath", "destination_path") && res.Body != refused("destinationType", "destination_type") {
+			t.Errorf("destination: %d %s", res.Status, res.Body)
+		}
+		if res := admin.Do("GET", "/api/settings/backup/schedule", ""); !strings.Contains(res.Body, `"enabled":false`) {
+			t.Errorf("a refused save stored the schedule: %s", res.Body)
+		}
+	})
 }

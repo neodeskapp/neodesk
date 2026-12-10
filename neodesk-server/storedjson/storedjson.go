@@ -21,7 +21,8 @@ type Change struct {
 // Rename returns text with every member named in changes renamed, at any
 // depth, and its number scaled; changed says whether anything changed.
 // Members keep their order and the values of other members their text; the
-// result is compact.
+// result is compact. An old member whose new name is in the same object is
+// dropped: the new one wins.
 func Rename(text string, changes map[string]Change) (out string, changed bool, err error) {
 	raw, changed, err := rename(bytes.TrimSpace([]byte(text)), changes)
 	if err != nil {
@@ -64,8 +65,13 @@ func rename(raw []byte, changes map[string]Change) ([]byte, bool, error) {
 		out.WriteByte(']')
 		return out.Bytes(), changed, nil
 	}
-	out.WriteByte('{')
-	for i := 0; dec.More(); i++ {
+	type member struct {
+		name  string
+		value json.RawMessage
+	}
+	var members []member
+	present := map[string]bool{}
+	for dec.More() {
 		tok, err := dec.Token()
 		if err != nil {
 			return nil, false, err
@@ -78,18 +84,31 @@ func rename(raw []byte, changes map[string]Change) ([]byte, bool, error) {
 		if err := dec.Decode(&elem); err != nil {
 			return nil, false, err
 		}
-		value, c, err := rename(elem, changes)
+		members = append(members, member{name, elem})
+		present[name] = true
+	}
+	out.WriteByte('{')
+	written := 0
+	for _, m := range members {
+		name := m.name
+		value, c, err := rename(m.value, changes)
 		if err != nil {
 			return nil, false, err
 		}
 		changed = changed || c
 		if change, ok := changes[name]; ok {
+			if present[change.Name] {
+				// The new name is there too: it wins, the old member goes
+				changed = true
+				continue
+			}
 			name, changed = change.Name, true
 			value = scaled(value, change.Factor)
 		}
-		if i > 0 {
+		if written > 0 {
 			out.WriteByte(',')
 		}
+		written++
 		key, _ := json.Marshal(name)
 		out.Write(key)
 		out.WriteByte(':')

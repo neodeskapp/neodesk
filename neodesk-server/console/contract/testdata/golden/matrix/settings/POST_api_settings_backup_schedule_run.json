@@ -143,7 +143,7 @@
      "pattern": "^[9aA+/_=-]{64}$"
     },
     {
-     "path": "data.validation.sizeBytes",
+     "path": "data.validation.size_bytes",
      "integer": true
     }
    ],
@@ -166,7 +166,7 @@
         "goserver/db_v2.sqlite3",
         "goserver/mesh_agent_server.pem"
        ],
-       "sizeBytes": 0,
+       "size_bytes": 0,
        "valid": true
       }
      },

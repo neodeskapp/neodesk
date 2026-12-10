@@ -4,8 +4,8 @@
   "method": "POST",
   "path": "/api/settings/backup/destination/test",
   "body": {
-   "destinationPath": "/",
-   "destinationType": "path"
+   "destination_path": "/",
+   "destination_type": "path"
   }
  },
  "recordings": 2,

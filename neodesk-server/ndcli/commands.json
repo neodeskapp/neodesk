@@ -1049,28 +1049,28 @@
      "in": "body",
      "type": "int",
      "help": "hours between backups, like 24",
-     "field": "intervalHours"
+     "field": "interval_hours"
     },
     {
      "name": "destination-type",
      "in": "body",
      "type": "string",
      "help": "where backups go, like local",
-     "field": "destinationType"
+     "field": "destination_type"
     },
     {
      "name": "destination-path",
      "in": "body",
      "type": "string",
      "help": "the folder to write backups to",
-     "field": "destinationPath"
+     "field": "destination_path"
     },
     {
      "name": "keep",
      "in": "body",
      "type": "int",
      "help": "how many backups to keep",
-     "field": "retentionCount"
+     "field": "retention_count"
     }
    ],
    "permission": "server.config"

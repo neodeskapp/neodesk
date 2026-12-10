@@ -5,8 +5,8 @@
   "path": "/api/settings/backup/schedule",
   "body": {
    "enabled": 1,
-   "intervalHours": 100000,
-   "retentionCount": 2.5
+   "interval_hours": 100000,
+   "retention_count": 2.5
   }
  },
  "recordings": 2,

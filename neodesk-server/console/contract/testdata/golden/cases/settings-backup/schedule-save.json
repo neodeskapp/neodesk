@@ -4,11 +4,11 @@
   "method": "PUT",
   "path": "/api/settings/backup/schedule",
   "body": {
-   "destinationPath": "/ignored",
-   "destinationType": "local",
+   "destination_path": "/ignored",
+   "destination_type": "local",
    "enabled": false,
-   "intervalHours": "12",
-   "retentionCount": 3
+   "interval_hours": "12",
+   "retention_count": 3
   }
  },
  "recordings": 2,
@@ -138,11 +138,11 @@
     "kind": "json",
     "json": {
      "data": {
-      "destinationPath": "/app/data/scheduled-backups",
-      "destinationType": "local",
+      "destination_path": "/app/data/scheduled-backups",
+      "destination_type": "local",
       "enabled": false,
-      "intervalHours": 12,
-      "retentionCount": 3
+      "interval_hours": 12,
+      "retention_count": 3
      },
      "success": true
     }

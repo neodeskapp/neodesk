@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
@@ -60,7 +61,7 @@ func loadSchedule(t *testing.T) scheduleVectors {
 		t.Fatal(err)
 	}
 	var v scheduleVectors
-	if err := json.Unmarshal(raw, &v); err != nil {
+	if err := json.Unmarshal([]byte(withNewNames(string(raw))), &v); err != nil {
 		t.Fatal(err)
 	}
 	return v
@@ -134,7 +135,7 @@ func TestScheduleMatchesNode(t *testing.T) {
 		body := parse(t, c.Body)
 		got, err := s.SaveConfig(ctx, body)
 		stored := storedSetting(t, s, ConfigKey)
-		if keep := prop(body, "retentionCount"); keep != branding.Undefined && !retentionGiven(keep) {
+		if keep := prop(body, "retention_count"); keep != branding.Undefined && !retentionGiven(keep) {
 			// BUGS L418: a number of archives Node turned into 1, 7 or 365
 			// is refused, and nothing is stored
 			if !errors.Is(err, ErrRetention) || stored != nil {
@@ -186,4 +187,26 @@ func TestScheduleMatchesNode(t *testing.T) {
 			t.Errorf("destination %d %s: got %q %v, want %q", i, c.Body, got, err, *c.Result)
 		}
 	}
+}
+
+// nodeNames are the schedule's members as the Node console named them,
+// with their names since 4.0.0.
+var nodeNames = map[string]string{
+	"intervalHours": "interval_hours", "retentionCount": "retention_count",
+	"destinationType": "destination_type", "destinationPath": "destination_path",
+	"timeOfDay": "time_of_day", "changedAt": "changed_at",
+	"lastAttemptAt": "last_attempt_at", "lastSuccessAt": "last_success_at", "lastFile": "last_file",
+	"lastSha256": "last_sha256", "lastValidation": "last_validation", "lastError": "last_error",
+	"lastPruned": "last_pruned", "sizeBytes": "size_bytes",
+}
+
+// withNewNames is the recorded text with the schedule's members named as
+// since 4.0.0, word by word.
+func withNewNames(text string) string {
+	return regexp.MustCompile(`[A-Za-z0-9_$]+`).ReplaceAllStringFunc(text, func(w string) string {
+		if to, ok := nodeNames[w]; ok {
+			return to
+		}
+		return w
+	})
 }

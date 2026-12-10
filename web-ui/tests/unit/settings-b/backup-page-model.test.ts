@@ -25,11 +25,11 @@ const say = (key: string) => key;
 
 const stored = {
 	enabled: true,
-	intervalHours: 24,
-	retentionCount: 14,
-	destinationType: 'path' as const,
-	destinationPath: '/mnt/backups',
-	timeOfDay: '02:00'
+	interval_hours: 24,
+	retention_count: 14,
+	destination_type: 'path' as const,
+	destination_path: '/mnt/backups',
+	time_of_day: '02:00'
 };
 
 describe('keep update backups', () => {
@@ -61,53 +61,53 @@ describe('one draft for the page', () => {
 	test('loads the schedule and the update backups count as one set of values', () => {
 		expect(backupValues(stored, 3)).toEqual({
 			enabled: true,
-			intervalHours: 24,
-			timeOfDay: '02:00',
-			retentionCount: 14,
-			destinationType: 'path',
-			destinationPath: '/mnt/backups',
+			interval_hours: 24,
+			time_of_day: '02:00',
+			retention_count: 14,
+			destination_type: 'path',
+			destination_path: '/mnt/backups',
 			updateKeep: { all: false, count: 3 }
 		});
 		// Nothing stored yet: off, every 24 hours, no time of day, keep 7, keep all update backups
 		expect(backupValues(null, undefined)).toEqual({
 			enabled: false,
-			intervalHours: 24,
-			timeOfDay: '',
-			retentionCount: 7,
-			destinationType: 'local',
-			destinationPath: '',
+			interval_hours: 24,
+			time_of_day: '',
+			retention_count: 7,
+			destination_type: 'local',
+			destination_path: '',
 			updateKeep: { all: true, count: 5 }
 		});
 	});
 
 	test('saves only what changed: the schedule, the update backups count, or both', () => {
-		expect(savePlan(['retentionCount'])).toEqual({ schedule: true, updateKeep: false });
+		expect(savePlan(['retention_count'])).toEqual({ schedule: true, updateKeep: false });
 		expect(savePlan(['updateKeep'])).toEqual({ schedule: false, updateKeep: true });
-		expect(savePlan(['timeOfDay', 'updateKeep'])).toEqual({ schedule: true, updateKeep: true });
+		expect(savePlan(['time_of_day', 'updateKeep'])).toEqual({ schedule: true, updateKeep: true });
 	});
 
 	test('the schedule body carries the time of day only for whole days', () => {
 		const v = backupValues(stored, 0);
 		expect(scheduleBody(v)).toEqual({
 			enabled: true,
-			intervalHours: 24,
-			timeOfDay: '02:00',
-			retentionCount: 14,
-			destinationType: 'path',
-			destinationPath: '/mnt/backups'
+			interval_hours: 24,
+			time_of_day: '02:00',
+			retention_count: 14,
+			destination_type: 'path',
+			destination_path: '/mnt/backups'
 		});
-		expect(scheduleBody({ ...v, intervalHours: 6 }).timeOfDay).toBe('');
+		expect(scheduleBody({ ...v, interval_hours: 6 }).time_of_day).toBe('');
 	});
 
 	test('scheduled backups to keep is 1 to 365; a folder needs its path', () => {
 		const v = backupValues(stored, 0);
-		expect(backupErrors({ ...v, retentionCount: 0 }, say).retentionCount).toBeTruthy();
-		expect(backupErrors({ ...v, retentionCount: 366 }, say).retentionCount).toBeTruthy();
-		expect(backupErrors({ ...v, retentionCount: null }, say).retentionCount).toBeTruthy();
-		expect(backupErrors({ ...v, destinationPath: '  ' }, say).destinationPath).toBeTruthy();
-		expect(backupErrors({ ...v, destinationType: 'local', destinationPath: '' }, say)).toEqual({});
+		expect(backupErrors({ ...v, retention_count: 0 }, say).retention_count).toBeTruthy();
+		expect(backupErrors({ ...v, retention_count: 366 }, say).retention_count).toBeTruthy();
+		expect(backupErrors({ ...v, retention_count: null }, say).retention_count).toBeTruthy();
+		expect(backupErrors({ ...v, destination_path: '  ' }, say).destination_path).toBeTruthy();
+		expect(backupErrors({ ...v, destination_type: 'local', destination_path: '' }, say)).toEqual({});
 		// A schedule that is off is not checked
-		expect(backupErrors({ ...v, enabled: false, retentionCount: 0 }, say)).toEqual({});
+		expect(backupErrors({ ...v, enabled: false, retention_count: 0 }, say)).toEqual({});
 	});
 });
 
@@ -120,8 +120,8 @@ describe('time of day', () => {
 	});
 
 	test('choosing an interval without days clears the time; with days it stays', () => {
-		expect(withInterval('02:00', 6)).toEqual({ intervalHours: 6, timeOfDay: '' });
-		expect(withInterval('02:00', 168)).toEqual({ intervalHours: 168, timeOfDay: '02:00' });
+		expect(withInterval('02:00', 6)).toEqual({ interval_hours: 6, time_of_day: '' });
+		expect(withInterval('02:00', 168)).toEqual({ interval_hours: 168, time_of_day: '02:00' });
 	});
 
 	test('every hour of the day, and a stored time that is not on the hour', () => {
@@ -136,7 +136,7 @@ describe('time of day', () => {
 
 	test('the next backup is the time the server names', () => {
 		const now = Date.parse('2026-11-10T10:00:00Z');
-		const s = { ...stored, destinationPath: '' };
+		const s = { ...stored, destination_path: '' };
 		expect(nextBackup(s, null, now, '2026-11-11T02:00:00.000Z')).toEqual({
 			kind: 'at',
 			at: new Date('2026-11-11T02:00:00.000Z')

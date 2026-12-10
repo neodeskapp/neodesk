@@ -149,7 +149,7 @@
     },
     "data.validation.components",
     {
-     "path": "data.validation.sizeBytes",
+     "path": "data.validation.size_bytes",
      "integer": true
     }
    ],
@@ -162,7 +162,7 @@
       "sha256": "<volatile>",
       "validation": {
        "components": [],
-       "sizeBytes": 0,
+       "size_bytes": 0,
        "valid": true
       }
      },

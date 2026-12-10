@@ -348,11 +348,11 @@ func TestScheduledBackupTicks(t *testing.T) {
 	addUser(t, db, 1, "admin", "admin")
 	s := newService(db, &fake{})
 	admin := Viewer{UserID: 1, Can: all, SuperAdmin: true}
-	exec(t, db, `INSERT INTO settings (key, value) VALUES ('scheduled_backup_status', '{"lastAttemptAt":"2026-11-23T08:00:00.000Z","lastSuccessAt":null,"lastError":"disk full"}')`)
+	exec(t, db, `INSERT INTO settings (key, value) VALUES ('scheduled_backup_status', '{"last_attempt_at":"2026-11-23T08:00:00.000Z","last_success_at":null,"last_error":"disk full"}')`)
 	if done(t, status(t, s, admin), StepBackup) {
 		t.Error("a failed scheduled backup ticks")
 	}
-	exec(t, db, `UPDATE settings SET value = '{"lastSuccessAt":"2026-11-23T09:00:00.000Z"}' WHERE key = 'scheduled_backup_status'`)
+	exec(t, db, `UPDATE settings SET value = '{"last_success_at":"2026-11-23T09:00:00.000Z"}' WHERE key = 'scheduled_backup_status'`)
 	if !done(t, status(t, s, admin), StepBackup) {
 		t.Error("a scheduled backup that succeeded does not tick")
 	}

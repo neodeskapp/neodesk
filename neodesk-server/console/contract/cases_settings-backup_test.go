@@ -37,15 +37,15 @@ func init() {
 	admin := contract.Roles("admin")
 	disposition := []string{"content-disposition"}
 	snapshotOff := []contract.Part{
-		{Field: "restoreSettings", Content: []byte("false")},
-		{Field: "restoreBranding", Content: []byte("false")},
-		{Field: "restoreFolders", Content: []byte("false")},
-		{Field: "restoreGroups", Content: []byte("false")},
-		{Field: "restoreAddressBooks", Content: []byte("false")},
+		{Field: "restore_settings", Content: []byte("false")},
+		{Field: "restore_branding", Content: []byte("false")},
+		{Field: "restore_folders", Content: []byte("false")},
+		{Field: "restore_groups", Content: []byte("false")},
+		{Field: "restore_address_books", Content: []byte("false")},
 	}
 	fullOff := []contract.Part{
-		{Field: "restoreDatabase", Content: []byte("false")},
-		{Field: "restoreUploads", Content: []byte("false")},
+		{Field: "restore_database", Content: []byte("false")},
+		{Field: "restore_uploads", Content: []byte("false")},
 	}
 	upload := func(name string, content []byte, extra ...contract.Part) []contract.Part {
 		return append([]contract.Part{{Field: "backup", FileName: name, ContentType: "application/octet-stream", Content: content}}, extra...)
@@ -55,13 +55,13 @@ func init() {
 	}
 
 	contract.Group("settings-backup",
-		contract.Case{Name: "stats", Path: "/api/settings/backup/stats", Volatile: []string{"~data.components.sessionSecret", "~data.settings"}},
+		contract.Case{Name: "stats", Path: "/api/settings/backup/stats", Volatile: []string{"~data.components.session_secret", "~data.settings"}},
 
 		contract.Case{Name: "download", Path: "/api/settings/backup", Roles: some, VolatileHeaders: disposition, Volatile: []string{"$"}},
 		contract.Case{
 			Name: "download-snapshot", Path: "/api/settings/backup", Query: url.Values{"format": {"json"}},
 			Roles: contract.Roles("viewer", "admin"), VolatileHeaders: disposition,
-			Volatile: []string{"_created", "~console", "~goServer"},
+			Volatile: []string{"_created", "~console", "~go_server"},
 		},
 		contract.Case{
 			Name: "download-format-upper-case", Path: "/api/settings/backup", Query: url.Values{"format": {"JSON"}},
@@ -85,72 +85,72 @@ func init() {
 		contract.Case{Name: "retention-unlimited", Method: "PUT", Path: "/api/settings/backup/retention", Body: map[string]any{"count": 0}, Roles: admin},
 		contract.Case{Name: "retention-after-unlimited", Path: "/api/settings/backup/retention", Roles: admin},
 
-		contract.Case{Name: "schedule", Path: "/api/settings/backup/schedule", Roles: some, Volatile: []string{"~data.status.lastValidation.components"}},
-		contract.Case{Name: "schedule-status", Path: "/api/settings/backup/schedule/status", Roles: some, Volatile: []string{"~data.lastValidation.components"}},
+		contract.Case{Name: "schedule", Path: "/api/settings/backup/schedule", Roles: some, Volatile: []string{"~data.status.last_validation.components"}},
+		contract.Case{Name: "schedule-status", Path: "/api/settings/backup/schedule/status", Roles: some, Volatile: []string{"~data.last_validation.components"}},
 		contract.Case{
 			Name: "schedule-save", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"enabled": false, "intervalHours": "12", "retentionCount": 3, "destinationType": "local", "destinationPath": "/ignored"}, Roles: some,
+			Body: map[string]any{"enabled": false, "interval_hours": "12", "retention_count": 3, "destination_type": "local", "destination_path": "/ignored"}, Roles: some,
 		},
-		contract.Case{Name: "schedule-after-save", Path: "/api/settings/backup/schedule", Roles: admin, Volatile: []string{"~data.status.lastValidation.components"}},
+		contract.Case{Name: "schedule-after-save", Path: "/api/settings/backup/schedule", Roles: admin, Volatile: []string{"~data.status.last_validation.components"}},
 		contract.Case{
 			Name: "schedule-save-odd", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"enabled": "true", "intervalHours": nil, "retentionCount": "0x10", "destinationType": "LOCAL"}, Roles: admin,
+			Body: map[string]any{"enabled": "true", "interval_hours": nil, "retention_count": "0x10", "destination_type": "LOCAL"}, Roles: admin,
 		},
 		contract.Case{
 			Name: "schedule-save-clamped", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"enabled": 1, "intervalHours": 100000, "retentionCount": 2.5}, Roles: admin,
+			Body: map[string]any{"enabled": 1, "interval_hours": 100000, "retention_count": 2.5}, Roles: admin,
 		},
 		contract.Case{
 			Name: "schedule-save-relative", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"destinationType": "path", "destinationPath": "backups"}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": "backups"}, Roles: admin,
 		},
 		contract.Case{
 			Name: "schedule-save-no-path", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"destinationType": "path", "destinationPath": 5}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": 5}, Roles: admin,
 		},
 		contract.Case{
 			Name: "schedule-save-root", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"destinationType": "path", "destinationPath": " /./ "}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": " /./ "}, Roles: admin,
 		},
 		contract.Case{
 			Name: "schedule-save-app-folder", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"destinationType": "path", "destinationPath": "/repo/web-nodejs/backups"}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": "/repo/web-nodejs/backups"}, Roles: admin,
 		},
 		contract.Case{
 			Name: "schedule-save-path", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"destinationType": "path", "destinationPath": "/tmp/bk-contract/../bk-contract-dest/"}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": "/tmp/bk-contract/../bk-contract-dest/"}, Roles: admin,
 		},
-		contract.Case{Name: "schedule-after-path", Path: "/api/settings/backup/schedule", Roles: admin, Volatile: []string{"~data.status.lastValidation.components"}},
+		contract.Case{Name: "schedule-after-path", Path: "/api/settings/backup/schedule", Roles: admin, Volatile: []string{"~data.status.last_validation.components"}},
 
 		contract.Case{Name: "destination-local", Method: "POST", Path: "/api/settings/backup/destination/test", Body: map[string]any{}, Roles: some},
 		contract.Case{
 			Name: "destination-path", Method: "POST", Path: "/api/settings/backup/destination/test",
-			Body: map[string]any{"destinationType": "path", "destinationPath": "/tmp/bk-contract-probe"}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": "/tmp/bk-contract-probe"}, Roles: admin,
 		},
 		contract.Case{
 			Name: "destination-root", Method: "POST", Path: "/api/settings/backup/destination/test",
-			Body: map[string]any{"destinationType": "path", "destinationPath": "/"}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": "/"}, Roles: admin,
 		},
 		contract.Case{
 			Name: "destination-relative", Method: "POST", Path: "/api/settings/backup/destination/test",
-			Body: map[string]any{"destinationType": "path", "destinationPath": "./x"}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": "./x"}, Roles: admin,
 		},
 		contract.Case{
 			Name: "destination-unwritable", Method: "POST", Path: "/api/settings/backup/destination/test",
-			Body: map[string]any{"destinationType": "path", "destinationPath": "/etc/hostname/bk-contract"}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": "/etc/hostname/bk-contract"}, Roles: admin,
 		},
 
 		// A run to a folder that cannot be made fails and leaves its error
 		// in the state; then a run to the default folder.
 		contract.Case{
 			Name: "schedule-to-unwritable", Method: "PUT", Path: "/api/settings/backup/schedule",
-			Body: map[string]any{"destinationType": "path", "destinationPath": "/etc/hostname/bk-contract"}, Roles: admin,
+			Body: map[string]any{"destination_type": "path", "destination_path": "/etc/hostname/bk-contract"}, Roles: admin,
 		},
 		contract.Case{Name: "run-fails", Method: "POST", Path: "/api/settings/backup/schedule/run", Body: map[string]any{}, Roles: admin},
 		contract.Case{Name: "status-after-failed-run", Path: "/api/settings/backup/schedule/status", Roles: admin},
 		contract.Case{Name: "schedule-back-to-local", Method: "PUT", Path: "/api/settings/backup/schedule", Body: map[string]any{}, Roles: admin},
 		contract.Case{Name: "run", Method: "POST", Path: "/api/settings/backup/schedule/run", Body: map[string]any{}, Roles: some, Volatile: []string{"~data.validation.components"}},
-		contract.Case{Name: "status-after-run", Path: "/api/settings/backup/schedule/status", Roles: admin, Volatile: []string{"~data.lastValidation.components"}},
+		contract.Case{Name: "status-after-run", Path: "/api/settings/backup/schedule/status", Roles: admin, Volatile: []string{"~data.last_validation.components"}},
 
 		contract.Case{Name: "restore-no-file", Method: "POST", Path: "/api/settings/restore", Body: map[string]any{}, Roles: some},
 		contract.Case{
@@ -170,7 +170,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "restore-json-newer", Method: "POST", Path: "/api/settings/restore",
-			Multipart: upload("backup.json", []byte(`{"_format":"neodesk-backup","_version":2,"console":{}}`)), Roles: admin,
+			Multipart: upload("backup.json", []byte(`{"_format":"neodesk-backup","_version":3,"console":{}}`)), Roles: admin,
 		},
 		contract.Case{
 			Name: "restore-json-nothing-chosen", Method: "POST", Path: "/api/settings/restore",

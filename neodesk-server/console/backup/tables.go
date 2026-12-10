@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -86,7 +87,13 @@ func importAllTables(ctx context.Context, db *store.DB, dump any, now func() tim
 		if e.key == "settings" {
 			rows = withoutShareLogin(rows)
 		}
-		jobs = append(jobs, &tableJob{name: e.key, cols: cols, rows: rows})
+		job := &tableJob{name: e.key, cols: cols, rows: rows}
+		if db.IsPostgres() {
+			if job.rules, err = columnRules(ctx, db, e.key); err != nil {
+				return res, fmt.Errorf("columns of %s: %w", e.key, err)
+			}
+		}
+		jobs = append(jobs, job)
 	}
 	if jobs, res.Skipped, err = auditRefsWithTheLog(ctx, db, live, jobs, res.Skipped); err != nil {
 		return res, err
@@ -142,6 +149,9 @@ func importAllTables(ctx context.Context, db *store.DB, dump any, now func() tim
 			res.Warnings = append(res.Warnings, "Table "+j.name+": "+driverMessage(j.err))
 			continue
 		}
+		for _, col := range sortedKeys(j.leftOut) {
+			res.Warnings = append(res.Warnings, fmt.Sprintf("Table %s: %d rows without a value for %s left out", j.name, j.leftOut[col], col))
+		}
 		if !j.emptied {
 			res.Restored = append(res.Restored, j.name)
 		}
@@ -167,8 +177,13 @@ func withoutShareLogin(rows []any) []any {
 type tableJob struct {
 	name string
 	cols map[string]string
-	rows []any
-	err  error
+	// rules are what the columns take on PostgreSQL (columnRules)
+	rules map[string]columnRule
+	// leftOut counts the rows left out because a NOT NULL column without
+	// a default had no value for them, by column
+	leftOut map[string]int
+	rows    []any
+	err     error
 	// credentials are the accounts before the restore, for the users
 	// table with credentials_changed_at
 	credentials map[string]credential
@@ -338,16 +353,24 @@ func entriesOf(v any) []entry {
 	return nil
 }
 
-// tableColumns lists the columns of a table with their type on
-// PostgreSQL (data_type of information_schema), "" on SQLite.
+// tableColumns lists the columns of a table with their type: data_type of
+// information_schema on PostgreSQL, the declared type on SQLite.
 func tableColumns(ctx context.Context, db *store.DB, table string) (map[string]string, error) {
 	cols := map[string]string{}
 	if !db.IsPostgres() {
-		names, err := sqliteColumns(ctx, db, table)
-		for _, n := range names {
-			cols[n] = ""
+		rows, err := db.Query(ctx, `SELECT name, type FROM pragma_table_info(?)`, table)
+		if err != nil {
+			return nil, err
 		}
-		return cols, err
+		defer rows.Close()
+		for rows.Next() {
+			var name, typ string
+			if err := rows.Scan(&name, &typ); err != nil {
+				return nil, err
+			}
+			cols[name] = strings.ToUpper(typ)
+		}
+		return cols, rows.Err()
 	}
 	rows, err := db.Query(ctx, `SELECT column_name, data_type FROM information_schema.columns
 		WHERE table_schema = current_schema() AND table_name = ?`, table)
@@ -386,6 +409,7 @@ func sqliteColumns(ctx context.Context, q store.Querier, table string) ([]string
 // for a json or jsonb column is sent as its JSON text, as an object is
 // (pgArg would make it an array literal, which JSON refuses).
 func writeRows(ctx context.Context, tx *store.Tx, j *tableJob) error {
+	j.leftOut = nil
 	verb := "INSERT OR REPLACE INTO "
 	if tx.Dialect() == store.Postgres {
 		verb = "INSERT INTO "
@@ -400,20 +424,45 @@ func writeRows(ctx context.Context, tx *store.Tx, j *tableJob) error {
 		}
 		var names []string
 		var values []any
+		missing := ""
 		for _, k := range keys {
 			typ, has := j.cols[k]
 			if !has || !isSafeIdent(k) {
 				continue
 			}
-			names = append(names, quoteIdent(k))
 			v := prop(row, k)
 			if text, ok := isBufferObject(v); ok {
 				v = buffer(nodeBase64(text))
 			}
+			if tx.Dialect() != store.Postgres {
+				v = sqliteValue(typ, v)
+			}
+			if rule, ok := j.rules[k]; ok {
+				dumped := v
+				var omit bool
+				if v, omit = pgValue(rule, v); omit {
+					continue
+				}
+				// an empty text, no null of the dump, in a NOT NULL column
+				// without a default leaves the row out
+				if text, isText := dumped.(string); isText && v == nil && strings.TrimSpace(text) == "" &&
+					rule.notNull && !rule.hasDefault && missing == "" {
+					missing = k
+				}
+			}
+			names = append(names, quoteIdent(k))
 			if list, isList := v.([]any); isList && (typ == "json" || typ == "jsonb") {
 				v = branding.Stringify(list)
 			}
 			values = append(values, v)
+		}
+		if missing != "" {
+			// PostgreSQL would refuse the row and with it the whole table
+			if j.leftOut == nil {
+				j.leftOut = map[string]int{}
+			}
+			j.leftOut[missing]++
+			continue
 		}
 		if len(names) == 0 {
 			continue
@@ -696,4 +745,14 @@ func driverMessage(err error) string {
 		return msg
 	}
 	return errorText(err)
+}
+
+// sortedKeys are the keys of m in order.
+func sortedKeys(m map[string]int) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }

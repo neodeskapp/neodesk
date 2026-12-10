@@ -73,12 +73,12 @@ func (s *Service) CreateBackup(ctx context.Context) (*goapi.Object, error) {
 			"branding", brand,
 			"users", users,
 			"folders", folders,
-			"userGroups", userGroups,
-			"deviceGroups", deviceGroups,
+			"user_groups", userGroups,
+			"device_groups", deviceGroups,
 			"strategies", strategies,
-			"addressBooks", addressBooks,
+			"address_books", addressBooks,
 		),
-		"goServer", goServer,
+		"go_server", goServer,
 	), nil
 }
 
@@ -178,7 +178,7 @@ func ValidateBackup(data any) (valid bool, errs []string) {
 	}
 	version := prop(data, "_version")
 	if n, isNumber := version.(float64); !isNumber || n > FormatVersion {
-		errs = append(errs, "Unsupported backup version: "+jsString(version)+" (max supported: 1)")
+		errs = append(errs, "Unsupported backup version: "+jsString(version)+" (max supported: "+strconv.Itoa(FormatVersion)+")")
 	}
 	if c := prop(data, "console"); !truthy(c) || !isObject(c) {
 		errs = append(errs, "Invalid backup file: missing console section")
@@ -216,7 +216,7 @@ type SnapshotOptions struct {
 //     the file came from, are left out;
 //   - branding: through the branding service, which cleans the values;
 //   - users (only when asked, and only a non-empty list): every account is
-//     replaced (restoreUsers), the sign-in tokens of the accounts whose
+//     replaced (restore_users), the sign-in tokens of the accounts whose
 //     credentials it replaced end, and the list of who has a picture is
 //     dropped;
 //   - folders: those whose name is not taken yet are added;
@@ -228,6 +228,9 @@ type SnapshotOptions struct {
 func (s *Service) RestoreBackup(ctx context.Context, data any, o SnapshotOptions) RestoreResult {
 	res := RestoreResult{Restored: []string{}, Skipped: []string{}, Warnings: []string{}}
 	db := s.o.Store
+	if n, _ := prop(data, "_version").(float64); n < 2 {
+		data = withNewArchiveNames(data)
+	}
 	cons := prop(data, "console")
 
 	if settings := prop(cons, "settings"); o.Settings && truthy(settings) {
@@ -250,6 +253,7 @@ func (s *Service) RestoreBackup(ctx context.Context, data any, o SnapshotOptions
 			res.Warnings = append(res.Warnings, "Settings restore failed: "+driverMessage(err))
 		} else {
 			res.Restored = append(res.Restored, "settings")
+			s.migrateRestored(ctx, &res)
 		}
 	} else {
 		res.Skipped = append(res.Skipped, "settings")
@@ -296,7 +300,7 @@ func (s *Service) RestoreBackup(ctx context.Context, data any, o SnapshotOptions
 		res.Skipped = append(res.Skipped, "groups")
 	}
 
-	if books, isList := prop(cons, "addressBooks").([]any); o.AddressBooks && isList {
+	if books, isList := prop(cons, "address_books").([]any); o.AddressBooks && isList {
 		err := func() error {
 			for _, ab := range books {
 				userID, err := readProp(ab, "user_id")
@@ -326,10 +330,10 @@ func (s *Service) RestoreBackup(ctx context.Context, data any, o SnapshotOptions
 		if err != nil {
 			res.Warnings = append(res.Warnings, "Address books restore failed: "+driverMessage(err))
 		} else {
-			res.Restored = append(res.Restored, "addressBooks")
+			res.Restored = append(res.Restored, "address_books")
 		}
 	} else {
-		res.Skipped = append(res.Skipped, "addressBooks")
+		res.Skipped = append(res.Skipped, "address_books")
 	}
 	return res
 }
@@ -408,7 +412,7 @@ func (s *Service) restoreGroups(ctx context.Context, cons any) error {
 		}
 		return set
 	}
-	if groups, ok := prop(cons, "userGroups").([]any); ok {
+	if groups, ok := prop(cons, "user_groups").([]any); ok {
 		existing, err := s.o.Groups.AllUserGroups(ctx)
 		if err != nil {
 			return err
@@ -424,7 +428,7 @@ func (s *Service) restoreGroups(ctx context.Context, cons any) error {
 			}
 		}
 	}
-	if groups, ok := prop(cons, "deviceGroups").([]any); ok {
+	if groups, ok := prop(cons, "device_groups").([]any); ok {
 		existing, err := s.o.Groups.AllDeviceGroups(ctx)
 		if err != nil {
 			return err

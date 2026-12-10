@@ -122,17 +122,17 @@
 
 	const draft = new SettingsDraft<BackupValues>(backupValues(null, 0), {
 		enabled: { label: tf('backups_page.enabled', 'Make backups on a schedule') },
-		intervalHours: {
+		interval_hours: {
 			label: tf('backups_page.how_often', 'How often'),
 			format: (v) => intervalLabel(Number(v))
 		},
-		timeOfDay: {
+		time_of_day: {
 			label: tf('backups_page.time_of_day', 'Time of day'),
 			format: (v) => (v ? String(v) : tf('backups_page.no_set_time', 'No set time'))
 		},
-		retentionCount: { label: t('backup.schedule_retention') },
-		destinationType: { label: tf('backups_page.where', 'Where to save'), format: destinationLabel },
-		destinationPath: { label: tf('backups_page.folder', 'Folder on the server') },
+		retention_count: { label: t('backup.schedule_retention') },
+		destination_type: { label: tf('backups_page.where', 'Where to save'), format: destinationLabel },
+		destination_path: { label: tf('backups_page.folder', 'Folder on the server') },
 		updateKeep: { label: t('settings.updates_tab.retention_label'), format: keepLabel }
 	});
 	$effect(() => draft.track());
@@ -172,7 +172,7 @@
 		savedSchedule = info.schedule ?? savedSchedule;
 		scheduleStatus = info.status ?? scheduleStatus;
 		serverNext = info.next?.at ?? null;
-		timeZone = info.next?.timeZone ?? timeZone;
+		timeZone = info.next?.time_zone ?? timeZone;
 	}
 
 	/** The summary follows the server; the draft keeps what is typed */
@@ -209,12 +209,12 @@
 
 	const intervalOptions = $derived.by(() => {
 		const hours: number[] = INTERVALS.map((i) => i.value);
-		if (!hours.includes(v.intervalHours)) hours.push(v.intervalHours);
+		if (!hours.includes(v.interval_hours)) hours.push(v.interval_hours);
 		return hours.sort((a, b) => a - b).map((h) => ({ value: h, label: intervalLabel(h) }));
 	});
 	const timeOptions = $derived([
 		{ value: '', label: tf('backups_page.no_set_time_long', 'No set time: count from the last backup') },
-		...timeOfDayOptions(v.timeOfDay).map((h) => ({ value: h, label: h }))
+		...timeOfDayOptions(v.time_of_day).map((h) => ({ value: h, label: h }))
 	]);
 	const destinationOptions = $derived([
 		{ value: 'local' as const, label: destinationLabel('local') },
@@ -302,8 +302,8 @@
 		testLine = NONE;
 		try {
 			const r = await testBackupDestination({
-				destinationType: v.destinationType,
-				destinationPath: v.destinationPath
+				destination_type: v.destination_type,
+				destination_path: v.destination_path
 			});
 			testLine = ok(
 				tf('backups_page.folder_ok', 'The server can write to {folder}.', { folder: r?.destination ?? '' })
@@ -316,8 +316,8 @@
 	}
 
 	const savedTo = $derived(
-		savedSchedule?.destinationType === 'path' && savedSchedule.destinationPath
-			? savedSchedule.destinationPath
+		savedSchedule?.destination_type === 'path' && savedSchedule.destination_path
+			? savedSchedule.destination_path
 			: destinationLabel('local')
 	);
 
@@ -462,7 +462,7 @@
 		{
 			id: 'backup-stat-groups',
 			label: t('backup.stat_groups'),
-			value: stats ? formatNumber((stats.userGroups ?? 0) + (stats.deviceGroups ?? 0)) : undefined
+			value: stats ? formatNumber((stats.user_groups ?? 0) + (stats.device_groups ?? 0)) : undefined
 		},
 		{
 			id: 'backup-stat-strategies',
@@ -486,14 +486,14 @@
 		{
 			id: 'backup-stat-database',
 			label: t('backup.stat_database'),
-			value: stats ? (stats.dbType === 'postgres' ? 'PostgreSQL' : 'SQLite') : undefined
+			value: stats ? (stats.db_type === 'postgres' ? 'PostgreSQL' : 'SQLite') : undefined
 		}
 	]);
 	/** The group's state, beside its heading: when the last scheduled backup ran */
 	const lastRunWords = $derived(
-		scheduleStatus?.lastSuccessAt
+		scheduleStatus?.last_success_at
 			? tf('backups_page.last_run', 'Last scheduled backup: {when}', {
-					when: formatDateTime(scheduleStatus.lastSuccessAt)
+					when: formatDateTime(scheduleStatus.last_success_at)
 				})
 			: v.enabled || savedSchedule?.enabled
 				? tf('backups_page.last_run_none', 'No scheduled backup yet')
@@ -611,9 +611,9 @@
 				status={lastRunWords}
 			>
 				{#snippet note()}
-					{#if scheduleStatus?.lastError}
+					{#if scheduleStatus?.last_error}
 						<p class="state-error" id="scheduled-backup-error">
-							{t('settings.side.backup_failed', { error: scheduleStatus.lastError })}
+							{t('settings.side.backup_failed', { error: scheduleStatus.last_error })}
 						</p>
 					{/if}
 				{/snippet}
@@ -632,23 +632,23 @@
 							'backups_page.how_often_help',
 							'Daily and weekly backups can run at a time of day. Every other choice counts from the last backup.'
 						)}
-						changed={draft.isChanged('intervalHours')}
+						changed={draft.isChanged('interval_hours')}
 					>
 						{#snippet control(f)}
 							<Select
 								id={f.id}
 								describedby={f.describedby}
 								options={intervalOptions}
-								value={v.intervalHours}
+								value={v.interval_hours}
 								onchange={(e) => {
-									const n = withInterval(v.timeOfDay, Number(e.currentTarget.value));
-									draft.set('intervalHours', n.intervalHours);
-									if (n.timeOfDay !== v.timeOfDay) draft.set('timeOfDay', n.timeOfDay);
+									const n = withInterval(v.time_of_day, Number(e.currentTarget.value));
+									draft.set('interval_hours', n.interval_hours);
+									if (n.time_of_day !== v.time_of_day) draft.set('time_of_day', n.time_of_day);
 								}}
 							/>
 						{/snippet}
 					</SettingRow>
-					<div class="shown-when" hidden={!takesTimeOfDay(v.intervalHours)}>
+					<div class="shown-when" hidden={!takesTimeOfDay(v.interval_hours)}>
 						<SettingRow
 							id="scheduled-backup-time"
 							label={tf('backups_page.time_of_day', 'Time of day')}
@@ -657,15 +657,15 @@
 								"In the server's time zone ({zone}). With no set time, the next backup counts from the last one.",
 								{ zone }
 							)}
-							changed={draft.isChanged('timeOfDay')}
+							changed={draft.isChanged('time_of_day')}
 						>
 							{#snippet control(f)}
 								<Select
 									id={f.id}
 									describedby={f.describedby}
 									options={timeOptions}
-									value={v.timeOfDay}
-									onchange={(e) => draft.set('timeOfDay', e.currentTarget.value)}
+									value={v.time_of_day}
+									onchange={(e) => draft.set('time_of_day', e.currentTarget.value)}
 								/>
 							{/snippet}
 						</SettingRow>
@@ -677,8 +677,8 @@
 							'backups_page.keep_help',
 							'From 1 to 365. After each backup, the oldest beyond this number are deleted.'
 						)}
-						changed={draft.isChanged('retentionCount')}
-						error={errors.retentionCount}
+						changed={draft.isChanged('retention_count')}
+						error={errors.retention_count}
 					>
 						{#snippet control(f)}
 							<Input
@@ -690,10 +690,10 @@
 								min="1"
 								max="365"
 								step="1"
-								value={v.retentionCount ?? ''}
+								value={v.retention_count ?? ''}
 								oninput={(e) => {
 									const raw = e.currentTarget.value;
-									draft.set('retentionCount', raw === '' ? null : Number(raw));
+									draft.set('retention_count', raw === '' ? null : Number(raw));
 								}}
 							/>
 						{/snippet}
@@ -705,7 +705,7 @@
 							'backups_page.where_help',
 							'The NeoDesk data folder, or a folder of your own. A network share must be mounted by the operating system first.'
 						)}
-						changed={draft.isChanged('destinationType')}
+						changed={draft.isChanged('destination_type')}
 					>
 						{#snippet control(f)}
 							<div class="inline-controls">
@@ -713,9 +713,9 @@
 									id={f.id}
 									describedby={f.describedby}
 									options={destinationOptions}
-									value={v.destinationType}
+									value={v.destination_type}
 									onchange={(e) =>
-										draft.set('destinationType', e.currentTarget.value === 'path' ? 'path' : 'local')}
+										draft.set('destination_type', e.currentTarget.value === 'path' ? 'path' : 'local')}
 								/>
 								<Button id="scheduled-backup-test-btn" busy={testing} onclick={testDestination}
 									>{tf('backups_page.test_folder', 'Test the folder')}</Button
@@ -724,7 +724,7 @@
 							<FormStatus message={testLine.message} tone={testLine.tone} />
 						{/snippet}
 					</SettingRow>
-					<div class="shown-when" hidden={v.destinationType !== 'path'}>
+					<div class="shown-when" hidden={v.destination_type !== 'path'}>
 						<SettingRow
 							id="scheduled-backup-path"
 							label={tf('backups_page.folder', 'Folder on the server')}
@@ -732,8 +732,8 @@
 								'backups_page.folder_help',
 								'The full path, for example /mnt/backups. The NeoDesk program folder cannot be used.'
 							)}
-							changed={draft.isChanged('destinationPath')}
-							error={errors.destinationPath}
+							changed={draft.isChanged('destination_path')}
+							error={errors.destination_path}
 						>
 							{#snippet control(f)}
 								<Input
@@ -742,8 +742,8 @@
 									invalid={f.invalid}
 									class="mono"
 									spellcheck="false"
-									value={v.destinationPath}
-									oninput={(e) => draft.set('destinationPath', e.currentTarget.value)}
+									value={v.destination_path}
+									oninput={(e) => draft.set('destination_path', e.currentTarget.value)}
 								/>
 							{/snippet}
 						</SettingRow>
@@ -877,7 +877,7 @@
 			</ol>
 			{#if result}
 				<div class="restore-result group-pad" id="restore-result">
-					{#if result.restored.length || result.skipped.length || result.backupDate}
+					{#if result.restored.length || result.skipped.length || result.backed_up_at}
 						<dl class="facts">
 							{#if result.restored.length}
 								<dt>{t('backup.restored')}</dt>
@@ -887,9 +887,9 @@
 								<dt>{t('backup.skipped')}</dt>
 								<dd>{result.skipped.map((p) => restoredPartLabel(p, t)).join(', ')}</dd>
 							{/if}
-							{#if result.backupDate}
+							{#if result.backed_up_at}
 								<dt>{t('backup.backup_date')}</dt>
-								<dd><Time value={result.backupDate} relative={false} /></dd>
+								<dd><Time value={result.backed_up_at} relative={false} /></dd>
 							{/if}
 						</dl>
 					{/if}
@@ -898,7 +898,7 @@
 							{#each result.warnings as w, i (i)}<p>{w}</p>{/each}
 						</Notice>
 					{/if}
-					{#if result.requiresRestart}
+					{#if result.requires_restart}
 						<Notice tone="warning" message={t('backup.restart_required')} />
 					{/if}
 				</div>

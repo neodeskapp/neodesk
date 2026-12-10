@@ -35,7 +35,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.status.lastValidation.components"
+    "data.status.last_validation.components"
    ],
    "body": {
     "kind": "json",
@@ -43,22 +43,22 @@
      "data": {
       "next": {
        "at": null,
-       "timeZone": "UTC"
+       "time_zone": "UTC"
       },
       "schedule": {
-       "destinationPath": "/tmp/bk-contract/../bk-contract-dest/",
-       "destinationType": "path",
+       "destination_path": "/tmp/bk-contract/../bk-contract-dest/",
+       "destination_type": "path",
        "enabled": false,
-       "intervalHours": 24,
-       "retentionCount": 7
+       "interval_hours": 24,
+       "retention_count": 7
       },
       "status": {
-       "lastAttemptAt": null,
-       "lastError": null,
-       "lastFile": null,
-       "lastSha256": null,
-       "lastSuccessAt": null,
-       "lastValidation": null
+       "last_attempt_at": null,
+       "last_error": null,
+       "last_file": null,
+       "last_sha256": null,
+       "last_success_at": null,
+       "last_validation": null
       }
      },
      "success": true

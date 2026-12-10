@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/settings/restore",
   "notes": [
-   "multipart form: restoreDatabase, restoreUploads"
+   "multipart form: restore_database, restore_uploads"
   ]
  },
  "recordings": 2,

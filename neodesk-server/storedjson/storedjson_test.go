@@ -29,3 +29,20 @@ func TestRenameFindsMembersHoweverSpaced(t *testing.T) {
 		t.Error("broken JSON gave no error")
 	}
 }
+
+// TestRenameKeepsTheNewNameWhenBothAreThere: an object that holds a member
+// under its old and its new name keeps the new one, wherever it stands,
+// also inside a list, so the result never names a member twice.
+func TestRenameKeepsTheNewNameWhenBothAreThere(t *testing.T) {
+	changes := map[string]Change{"intervalHours": {Name: "interval_hours"}}
+	for _, c := range []struct{ in, want string }{
+		{`{"interval_hours":12,"intervalHours":6}`, `{"interval_hours":12}`},
+		{`{"intervalHours":6,"mode":"local","interval_hours":12}`, `{"mode":"local","interval_hours":12}`},
+		{`[{"intervalHours":6,"interval_hours":12},{"intervalHours":3}]`, `[{"interval_hours":12},{"interval_hours":3}]`},
+	} {
+		got, changed, err := Rename(c.in, changes)
+		if err != nil || !changed || got != c.want {
+			t.Errorf("Rename(%s) = %s, %v, %v; want %s", c.in, got, changed, err, c.want)
+		}
+	}
+}

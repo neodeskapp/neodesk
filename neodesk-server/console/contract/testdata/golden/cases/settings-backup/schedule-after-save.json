@@ -35,7 +35,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.status.lastValidation.components"
+    "data.status.last_validation.components"
    ],
    "body": {
     "kind": "json",
@@ -43,22 +43,22 @@
      "data": {
       "next": {
        "at": null,
-       "timeZone": "UTC"
+       "time_zone": "UTC"
       },
       "schedule": {
-       "destinationPath": "",
-       "destinationType": "local",
+       "destination_path": "",
+       "destination_type": "local",
        "enabled": false,
-       "intervalHours": 12,
-       "retentionCount": 3
+       "interval_hours": 12,
+       "retention_count": 3
       },
       "status": {
-       "lastAttemptAt": null,
-       "lastError": null,
-       "lastFile": null,
-       "lastSha256": null,
-       "lastSuccessAt": null,
-       "lastValidation": null
+       "last_attempt_at": null,
+       "last_error": null,
+       "last_file": null,
+       "last_sha256": null,
+       "last_success_at": null,
+       "last_validation": null
       }
      },
      "success": true

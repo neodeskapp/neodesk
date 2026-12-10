@@ -4,8 +4,8 @@
   "method": "PUT",
   "path": "/api/settings/backup/schedule",
   "body": {
-   "destinationPath": 5,
-   "destinationType": "path"
+   "destination_path": 5,
+   "destination_type": "path"
   }
  },
  "recordings": 2,

@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/scheduledbackup"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // schedule answers GET /api/settings/backup/schedule: the stored schedule
@@ -42,7 +43,7 @@ func (h *handlers) schedule(w http.ResponseWriter, r *http.Request) {
 	if on {
 		next.Set("at", httpx.ISOTime(at))
 	}
-	next.Set("timeZone", h.scheduled.TimeZone())
+	next.Set("time_zone", h.scheduled.TimeZone())
 	writeData(w, r, `{"schedule":`+scheduledbackup.ConfigJSON(config)+`,"status":`+branding.Stringify(status)+`,"next":`+branding.Stringify(next)+`}`)
 }
 
@@ -58,6 +59,10 @@ func (h *handlers) scheduleStatus(w http.ResponseWriter, r *http.Request) {
 
 // saveSchedule answers PUT /api/settings/backup/schedule.
 func (h *handlers) saveSchedule(w http.ResponseWriter, r *http.Request) {
+	if refused := renamed.Refusal(renamed.Backup, kit.Body(r).Has); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	config, err := h.scheduled.SaveConfig(r.Context(), body(r))
 	if errors.Is(err, scheduledbackup.ErrRetention) {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "settings.backup_tab.retention_error", nil))
@@ -91,6 +96,10 @@ func (h *handlers) runSchedule(w http.ResponseWriter, r *http.Request) {
 
 // testDestination answers POST /api/settings/backup/destination/test.
 func (h *handlers) testDestination(w http.ResponseWriter, r *http.Request) {
+	if refused := renamed.Refusal(renamed.Backup, kit.Body(r).Has); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	destination, err := h.scheduled.TestDestination(body(r))
 	if err != nil {
 		kit.Fail(w, r, http.StatusBadRequest, errText(err))

@@ -328,7 +328,7 @@ func (s *Service) backupSeen(ctx context.Context) (bool, error) {
 		return false, err
 	}
 	var status struct {
-		LastSuccessAt any `json:"lastSuccessAt"`
+		LastSuccessAt any `json:"last_success_at"`
 	}
 	if json.Unmarshal([]byte(raw), &status) != nil {
 		return false, nil

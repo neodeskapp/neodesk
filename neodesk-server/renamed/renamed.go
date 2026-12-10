@@ -44,6 +44,8 @@ const (
 	// The settings of the console's branding, its profiles and their
 	// reset (snake_case since 4.0.0), at any depth of the body
 	Branding = "branding settings"
+	// The restore's parts and the scheduled backup's settings
+	Backup = "backup and restore"
 )
 
 // Field is a request field under its old name and its name now.
@@ -214,6 +216,22 @@ var Fields = []Field{
 	{Branding, "themeMode", "theme_mode", ""},
 	{Branding, "warningHover", "warning_hover", ""},
 	{Branding, "warningMuted", "warning_muted", ""},
+	{Backup, "restoreAddressBooks", "restore_address_books", ""},
+	{Backup, "restoreBranding", "restore_branding", ""},
+	{Backup, "restoreDatabase", "restore_database", ""},
+	{Backup, "restoreEnv", "restore_env", ""},
+	{Backup, "restoreFolders", "restore_folders", ""},
+	{Backup, "restoreGoDb", "restore_go_db", ""},
+	{Backup, "restoreGroups", "restore_groups", ""},
+	{Backup, "restoreSecrets", "restore_secrets", ""},
+	{Backup, "restoreSettings", "restore_settings", ""},
+	{Backup, "restoreUploads", "restore_uploads", ""},
+	{Backup, "restoreUsers", "restore_users", ""},
+	{Backup, "destinationPath", "destination_path", ""},
+	{Backup, "destinationType", "destination_type", ""},
+	{Backup, "intervalHours", "interval_hours", ""},
+	{Backup, "retentionCount", "retention_count", ""},
+	{Backup, "timeOfDay", "time_of_day", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

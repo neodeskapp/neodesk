@@ -74,8 +74,8 @@ func TestFullBackupHoldsEveryPart(t *testing.T) {
 			}
 		}
 		manifest := string(entries[0].data)
-		for _, part := range []string{`"_format": "neodesk-full-backup"`, `"_version": 1`, `"_created": "2026-11-10T08:09:10.123Z"`,
-			`"_console_version": "3.5.224"`, `"dbType": "` + dialect + `"`, `"components": [` + "\n" + `    "console/data.json",`} {
+		for _, part := range []string{`"_format": "neodesk-full-backup"`, `"_version": 2`, `"_created": "2026-11-10T08:09:10.123Z"`,
+			`"_console_version": "3.5.224"`, `"db_type": "` + dialect + `"`, `"components": [` + "\n" + `    "console/data.json",`} {
 			if !strings.Contains(manifest, part) {
 				t.Errorf("manifest has no %q:\n%s", part, manifest)
 			}
@@ -163,7 +163,7 @@ func TestBrokenArchiveChangesNothing(t *testing.T) {
 func TestFailingTableKeepsItsRows(t *testing.T) {
 	in := newInstall(t, "sqlite")
 	in.seed(t)
-	dump, err := branding.ParseJSON([]byte(`{"tables":{"folders":[{"id":7,"name":"from backup"}],"strategies":[{"guid":"x","name":true}],"settings":[{"key":"only","value":"one"}]}}`))
+	dump, err := branding.ParseJSON([]byte(`{"tables":{"folders":[{"id":7,"name":"from backup"}],"strategies":[{"guid":"x","name":null}],"settings":[{"key":"only","value":"one"}]}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,7 +172,7 @@ func TestFailingTableKeepsItsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	if strings.Join(res.Restored, ",") != "folders,settings" || len(res.Warnings) != 1 ||
-		res.Warnings[0] != "Table strategies: SQLite3 can only bind numbers, strings, bigints, buffers, and null" {
+		res.Warnings[0] != "Table strategies: NOT NULL constraint failed: strategies.name" {
 		t.Errorf("result %+v", res)
 	}
 	tables := snapshot(t, in.db)

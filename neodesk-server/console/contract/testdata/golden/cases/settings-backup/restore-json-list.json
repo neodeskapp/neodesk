@@ -37,7 +37,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Invalid backup file: missing or wrong _format field; Unsupported backup version: undefined (max supported: 1); Invalid backup file: missing console section",
+     "error": "Invalid backup file: missing or wrong _format field; Unsupported backup version: undefined (max supported: 2); Invalid backup file: missing console section",
      "success": false
     }
    }
