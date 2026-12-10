@@ -66,6 +66,83 @@ NEVER_READ = {
     ("POST", "/api/nd/file-transfer"): {"deviceId", "transferId"},
 }
 
+# The branding members of a client bundle that the contract cases don't
+# send; "old:new" where the new name is no plain snake_case
+BUNDLE_BRANDING = ["apiServer", "apiPort", "disableSettings", "shortText", "contactEmail", "contactPhone", "logoDataUrl",
+        "accentColor", "allowUnattended", "installService", "autoStart:autostart", "defaultLang", "useHttps",
+        "productLabel", "hideProductType"]
+
+# Request members the comparison can't see: no golden sent them and
+# openapi.json doesn't describe the body (the second factor's recovery
+# code), branding settings no case sets, a bundle's branding, and the settings of a CDAP Studio
+# flow's nodes, which travel inside flow_json as text. The route takes the
+# new name and refuses the old one (neodesk-server/renamed).
+HAND_REQUESTS = {
+    ("POST", "/api/auth/totp/verify"): ["recoveryCode"],
+    ("POST", "/api/settings/branding"): ["agentBgOverlay", "agentBgSize", "loginBgSize"],
+    ("POST", "/api/cdap-studio/flows"): [
+        "authToken", "bodyTemplate", "bufferSize", "commandType", "dataType", "fieldMapping", "jmesPath",
+        "payloadTemplate", "serialPort", "slaveId", "unitId", "valueField", "widgetId",
+    ],
+    ("POST", "/api/generator/bundles"): BUNDLE_BRANDING,
+    ("POST", "/api/generator/preview"): BUNDLE_BRANDING,
+    ("PUT", "/api/generator/bundles/{bundle_id}"): BUNDLE_BRANDING,
+    ("PUT", "/api/cdap-studio/flows/{id}"): [
+        "authToken", "bodyTemplate", "bufferSize", "commandType", "dataType", "fieldMapping", "jmesPath",
+        "payloadTemplate", "serialPort", "slaveId", "unitId", "valueField", "widgetId",
+    ],
+}
+
+# Answer members the comparison can't see: no golden recorded them at
+# BASE and openapi.json didn't describe them. The sign-in steps of an
+# account with a second factor or a password to change, the second
+# factor's set-up, the impersonation block of the bootstrap, the boot
+# script, which is JavaScript, not JSON, and members only a real update or
+# capacity test fills.
+HAND_ANSWERS = {
+    ("POST", "/api/auth/login"): ["totpRequired", "passwordChangeRequired", "passkeySetupRequired", "totpSetupRequired"],
+    ("POST", "/api/auth/totp/verify"): ["passwordChangeRequired", "passkeySetupRequired", "totpSetupRequired"],
+    ("POST", "/api/auth/totp/setup"): ["qrCode", "otpauthUrl"],
+    ("POST", "/api/auth/totp/required/setup"): ["qrCode", "otpauthUrl"],
+    ("POST", "/api/auth/totp/enable"): ["recoveryCodes"],
+    ("POST", "/api/auth/totp/required/enable"): ["recoveryCodes"],
+    ("POST", "/api/auth/totp/recovery-codes"): ["recoveryCodes"],
+    ("GET", "/api/auth/login-page"): ["rememberMeOff"],
+    ("GET", "/api/console/bootstrap"): ["roleLabel", "adminUsername", "adminDisplayName", "canExtend"],
+    ("GET", "/console-boot.js"): ["brandingRevision", "poweredBy", "publicPaths"],
+    # an update's checks and outcome, which the test servers never reach
+    ("GET", "/api/settings/updates/preflight"): [
+        "availableBytes", "minimumFreeBytes", "binPath", "versionNumber", "meetsMinimum", "needsUpgrade",
+    ],
+    ("GET", "/api/settings/updates/backups"): ["binarySha256", "dataBackup", "minRollbackVersion"],
+    ("GET", "/api/settings/updates/last-result"): ["savedAt", "rolledBack", "consoleRestartNote"],
+    ("GET", "/api/settings/updates/changes"): ["localPath", "previousPath"],
+    ("POST", "/api/settings/updates/install"): ["targetPath"],
+    # the capacity test's measurements, which no test run finishes
+    ("GET", "/api/server-attestation/result"): ["goStats", "memTotalBytes", "signalPort"],
+    ("GET", "/api/server-attestation/status"): ["goStats", "memTotalBytes", "signalPort"],
+}
+
+# Members renamed to a name that is more than their snake_case form: the
+# formats standard wants an instant to end in _at
+RENAMED = {
+    ("GET", "/api/settings/updates/check"): {"latestDate": "latest_committed_at"},
+    ("POST", "/api/settings/restore"): {"backupDate": "backed_up_at"},
+}
+
+# Request members the route never read, which the console stopped sending
+DROPPED = {
+    ("GET", "/api/settings/updates/preflight"): {"serverUpdate"},
+}
+
+# Members a contract case sends to show that the route ignores or refuses
+# a name it doesn't know: no route takes them, under either name
+UNKNOWN = {
+    ("PUT", "/api/accessibility"): {"fontScale"},
+    ("POST", "/api/settings/branding"): {"notASetting"},
+    ("GET", "/api/cdap-studio/flows"): {"createdBy"},
+}
+
 CAMEL = re.compile(r"^[a-z][a-z0-9]*[A-Z]")
 PLACEHOLDER = re.compile(r"\{([^}/]+)\}")
 METHODS = {"get", "put", "post", "patch", "delete", "head", "options"}
@@ -233,7 +310,10 @@ def main():
             continue
         route = f"{key[0]} {after.templates[key]}"
         for name in old - new:
-            if not CAMEL.match(name):
+            # a bracket form a contract case sends (orgId[name]) is no member
+            if not CAMEL.match(name) or "[" in name:
+                continue
+            if name in UNKNOWN.get((key[0], after.templates[key]), set()):
                 continue
             if snake(name) in new:
                 request = snake(name) in after.requests.get(key, set()) or name in before.requests.get(key, set())
@@ -241,7 +321,13 @@ def main():
                 answer = snake(name) in new - after.requests.get(key, set()) or name in old - before.requests.get(key, set())
                 if request or answer:
                     rows.add((name, snake(name), route, " and ".join(w for w, on in (("request", request), ("answer", answer)) if on)))
-            elif name not in NEVER_SENT.get((key[0], before.templates[key]), set()):
+            elif name in RENAMED.get((key[0], after.templates[key]), {}):
+                new_name = RENAMED[(key[0], after.templates[key])][name]
+                if new_name not in new:
+                    sys.exit(f"RENAMED: {route} does not have {new_name}")
+                request = name in before.requests.get(key, set())
+                rows.add((name, new_name, route, "request" if request else "answer"))
+            elif name not in NEVER_SENT.get((key[0], before.templates[key]), set()) and name not in DROPPED.get((key[0], after.templates[key]), set()):
                 lost.add((name, route))
     for (method, path), names in HAND.items():
         key = (method, shape(path))
@@ -250,6 +336,14 @@ def main():
                 sys.exit(f"HAND: {method} {path} does not describe {snake(name)}")
             if not any(r[0] == name and r[2] == f"{method} {after.templates[key]}" for r in rows):
                 rows.add((name, snake(name), f"{method} {after.templates[key]}", "answer"))
+    for (method, path), names in HAND_ANSWERS.items():
+        for name in names:
+            if not any(r[0] == name and r[2] == f"{method} {path}" for r in rows):
+                rows.add((name, snake(name), f"{method} {path}", "answer"))
+    for (method, path), names in HAND_REQUESTS.items():
+        for name in names:
+            old, _, new = name.partition(":")
+            rows.add((old, new or snake(old), f"{method} {path}", "request"))
     for key, template in before.templates.items():
         now = after.templates.get(key)
         if now is None or now == template:

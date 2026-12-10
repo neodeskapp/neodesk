@@ -2,7 +2,7 @@
  "id": "fleet/compliance-org-twice",
  "request": {
   "method": "GET",
-  "path": "/api/panel/fleet/compliance?orgId=acme&orgId=acme"
+  "path": "/api/panel/fleet/compliance?org_id=acme&org_id=acme"
  },
  "recordings": 2,
  "answers": [
@@ -110,7 +110,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Invalid orgId"
+     "error": "Invalid org_id"
     }
    }
   }

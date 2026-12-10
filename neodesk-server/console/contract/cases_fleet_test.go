@@ -46,16 +46,16 @@ func init() {
 		contract.Case{Name: "tasks", Path: "/api/panel/fleet/tasks"},
 		contract.Case{
 			Name: "tasks-filtered", Path: "/api/panel/fleet/tasks",
-			Query: url.Values{"orgId": {"acme"}, "status": {"running"}, "deviceId": {"900100001"}},
+			Query: url.Values{"org_id": {"acme"}, "status": {"running"}, "device_id": {"900100001"}},
 		},
-		contract.Case{Name: "tasks-empty-filters", Path: "/api/panel/fleet/tasks", Query: url.Values{"orgId": {""}, "status": {""}, "deviceId": {""}}},
-		contract.Case{Name: "tasks-bad-org", Path: "/api/panel/fleet/tasks", Query: url.Values{"orgId": {"bad id"}}},
-		contract.Case{Name: "tasks-bad-device", Path: "/api/panel/fleet/tasks", Query: url.Values{"orgId": {"acme"}, "deviceId": {"a/b"}}},
-		contract.Case{Name: "tasks-org-twice", Path: "/api/panel/fleet/tasks", Query: url.Values{"orgId": {"acme", "other"}}},
-		contract.Case{Name: "tasks-org-as-list", Path: "/api/panel/fleet/tasks", Query: url.Values{"orgId[]": {"acme"}}},
-		contract.Case{Name: "tasks-org-as-empty-list", Path: "/api/panel/fleet/tasks", Query: url.Values{"orgId[]": {""}}},
-		contract.Case{Name: "tasks-org-as-object", Path: "/api/panel/fleet/tasks", Query: url.Values{"orgId[name]": {"acme"}}},
-		contract.Case{Name: "tasks-org-without-text", Path: "/api/panel/fleet/tasks", Query: url.Values{"orgId[toString]": {"acme"}}},
+		contract.Case{Name: "tasks-empty-filters", Path: "/api/panel/fleet/tasks", Query: url.Values{"org_id": {""}, "status": {""}, "device_id": {""}}},
+		contract.Case{Name: "tasks-bad-org", Path: "/api/panel/fleet/tasks", Query: url.Values{"org_id": {"bad id"}}},
+		contract.Case{Name: "tasks-bad-device", Path: "/api/panel/fleet/tasks", Query: url.Values{"org_id": {"acme"}, "device_id": {"a/b"}}},
+		contract.Case{Name: "tasks-org-twice", Path: "/api/panel/fleet/tasks", Query: url.Values{"org_id": {"acme", "other"}}},
+		contract.Case{Name: "tasks-org-as-list", Path: "/api/panel/fleet/tasks", Query: url.Values{"org_id[]": {"acme"}}},
+		contract.Case{Name: "tasks-org-as-empty-list", Path: "/api/panel/fleet/tasks", Query: url.Values{"org_id[]": {""}}},
+		contract.Case{Name: "tasks-org-as-object", Path: "/api/panel/fleet/tasks", Query: url.Values{"org_id[name]": {"acme"}}},
+		contract.Case{Name: "tasks-org-without-text", Path: "/api/panel/fleet/tasks", Query: url.Values{"org_id[toString]": {"acme"}}},
 		contract.Case{Name: "tasks-status-twice", Path: "/api/panel/fleet/tasks", Query: url.Values{"status": {"running", "failed"}}},
 		contract.Case{Name: "tasks-status-long", Path: "/api/panel/fleet/tasks", Query: url.Values{"status": {strings.Repeat("s", 80) + " &=?"}}},
 		contract.Case{Name: "tasks-status-without-text", Path: "/api/panel/fleet/tasks", Query: url.Values{"status[toString]": {"x"}}},
@@ -105,10 +105,10 @@ func init() {
 
 		// Compliance
 		contract.Case{Name: "compliance", Path: "/api/panel/fleet/compliance"},
-		contract.Case{Name: "compliance-of-org", Path: "/api/panel/fleet/compliance", Query: url.Values{"orgId": {"acme"}}},
-		contract.Case{Name: "compliance-bad-org", Path: "/api/panel/fleet/compliance", Query: url.Values{"orgId": {"bad id"}}},
-		contract.Case{Name: "compliance-org-twice", Path: "/api/panel/fleet/compliance", Query: url.Values{"orgId": {"acme", "acme"}}},
-		contract.Case{Name: "compliance-org-without-text", Path: "/api/panel/fleet/compliance", Query: url.Values{"orgId[toString]": {"acme"}}},
+		contract.Case{Name: "compliance-of-org", Path: "/api/panel/fleet/compliance", Query: url.Values{"org_id": {"acme"}}},
+		contract.Case{Name: "compliance-bad-org", Path: "/api/panel/fleet/compliance", Query: url.Values{"org_id": {"bad id"}}},
+		contract.Case{Name: "compliance-org-twice", Path: "/api/panel/fleet/compliance", Query: url.Values{"org_id": {"acme", "acme"}}},
+		contract.Case{Name: "compliance-org-without-text", Path: "/api/panel/fleet/compliance", Query: url.Values{"org_id[toString]": {"acme"}}},
 		contract.Case{Name: "compliance-device", Path: "/api/panel/fleet/compliance/900100001"},
 		contract.Case{Name: "compliance-device-bad-id", Path: "/api/panel/fleet/compliance/bad%20id"},
 		// command_id counts every command queued before, the daily scan's too
@@ -119,7 +119,7 @@ func init() {
 
 		// The second mount. Under /api/nd a write without a session is
 		// not asked for a CSRF token, one with a session is.
-		contract.Case{Name: "second-mount-tasks", Path: "/api/nd/api/panel/fleet/tasks", Query: url.Values{"orgId": {"bad id"}}},
+		contract.Case{Name: "second-mount-tasks", Path: "/api/nd/api/panel/fleet/tasks", Query: url.Values{"org_id": {"bad id"}}},
 		contract.Case{Name: "second-mount-task-create", Method: "POST", Path: "/api/nd/api/panel/fleet/tasks", Body: body},
 		contract.Case{Name: "second-mount-task-create-without-csrf-token", Method: "POST", Path: "/api/nd/api/panel/fleet/tasks", Body: body, NoCSRF: true},
 		contract.Case{

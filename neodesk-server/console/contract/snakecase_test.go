@@ -1,10 +1,10 @@
 package contract
 
-// The route groups whose members became snake_case for 4.0.0
-// (docs/api-renames-4.0.0.md): no request or answer member of their
-// operations in openapi.json, and no member of a recorded request or
-// answer of theirs in the goldens, is camelCase. A group joins the list in
-// the change that renames it.
+// Every member of the API is snake_case since 4.0.0
+// (docs/api-renames-4.0.0.md): no request or answer member and no query
+// parameter of an operation in openapi.json, and no member of a recorded
+// request or answer in the goldens, is camelCase. Only the routes of
+// keptRoutes keep their names, because a protocol we don't own fixes them.
 
 import (
 	"encoding/json"
@@ -19,19 +19,13 @@ import (
 	"testing"
 )
 
-// snakeCaseGroups are the renamed groups by the path prefixes of their
-// routes: a prefix takes the path itself and every path below it.
-var snakeCaseGroups = map[string][]string{
-	"users and sessions lists": {"/api/users"},
-	"devices and folders":      {"/api/devices", "/api/folders", "/api/stats"},
-	"file transfers":           {"/api/files", "/api/nd/file-transfer"},
-	"remote session record":    {"/api/nd/session"},
-	"generator":                {"/api/generator", "/api/d"},
-	"server settings and restart": {"/api/settings/info", "/api/settings/management", "/api/settings/advanced", "/api/settings/connection-mode",
-		"/api/settings/restart", "/api/settings/restart-status", "/api/panel/billing/clock/settings"},
-	"server management": {"/api/server-management", "/api/system/info"},
-	"toolkit, tags, reports, mail, fonts and the small ones": {"/api/toolkit", "/api/tags", "/api/reports/trends", "/api/settings/email",
-		"/api/automation/smtp", "/api/settings/fonts", "/api/panel/access/catalog", "/api/panel/cross-platform/protocols"},
+// keptRoutes are the routes whose names a protocol we don't own fixes, by
+// the path prefixes of their routes (a prefix takes the path itself and
+// every path below it), with why.
+var keptRoutes = map[string][]string{
+	"RustDesk client protocol (the desktop clients sign in and sync with it)": {"/api/login", "/login", "/ab", "/devices", "/users", "/peers"},
+	"SCIM 2.0 (RFC 7643, RFC 7644)":                                           {"/scim/v2"},
+	"OpenAPI's own names (externalDocs, the security schemes)":                {"/api/openapi.json"},
 }
 
 // notMembers are camelCase keys the goldens hold that are no member of the
@@ -40,7 +34,13 @@ var notMembers = map[string]string{
 	"toString": "a value that can't become text (cases phase4-5/profile-save-*-that-cannot-be-text)",
 }
 
-var camelCase = regexp.MustCompile(`^[a-z][a-z0-9]*[A-Z]`)
+var camelCase = regexp.MustCompile(`^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$`)
+
+// checked says a route's names are held to snake_case: it is under none of
+// the kept prefixes.
+func checked(path string, kept map[string][]string) bool {
+	return !inGroups(path, kept)
+}
 
 func inGroups(path string, groups map[string][]string) bool {
 	// the console takes other spellings of a route (/API/Stats/)
@@ -75,7 +75,7 @@ func camelKeys(v any, where string, out map[string]bool) {
 
 // specCamelMembers lists the camelCase properties and query parameters of
 // the operations of the groups in openapi.json, following $refs.
-func specCamelMembers(t *testing.T, raw []byte, groups map[string][]string) []string {
+func specCamelMembers(t *testing.T, raw []byte, kept map[string][]string) []string {
 	t.Helper()
 	var spec map[string]any
 	if err := json.Unmarshal(raw, &spec); err != nil {
@@ -131,7 +131,7 @@ func specCamelMembers(t *testing.T, raw []byte, groups map[string][]string) []st
 	paths, _ := spec["paths"].(map[string]any)
 	var problems []string
 	for path, item := range paths {
-		if !inGroups(path, groups) {
+		if !checked(path, kept) {
 			continue
 		}
 		ops, _ := item.(map[string]any)
@@ -148,7 +148,7 @@ func specCamelMembers(t *testing.T, raw []byte, groups map[string][]string) []st
 
 // goldenCamelMembers lists the camelCase members of the recorded requests
 // and answers of the groups in the goldens under dir.
-func goldenCamelMembers(t *testing.T, dir string, groups map[string][]string) []string {
+func goldenCamelMembers(t *testing.T, dir string, kept map[string][]string) []string {
 	t.Helper()
 	var problems []string
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
@@ -172,7 +172,7 @@ func goldenCamelMembers(t *testing.T, dir string, groups map[string][]string) []
 				} `json:"body"`
 			} `json:"answers"`
 		}
-		if json.Unmarshal(raw, &g) != nil || !inGroups(g.Request.Path, groups) {
+		if json.Unmarshal(raw, &g) != nil || g.Request.Path == "" || !checked(g.Request.Path, kept) {
 			return nil
 		}
 		found := map[string]bool{}
@@ -202,29 +202,29 @@ func goldenCamelMembers(t *testing.T, dir string, groups map[string][]string) []
 	return problems
 }
 
-func TestRenamedGroupsAreSnakeCase(t *testing.T) {
+func TestAPIMembersAreSnakeCase(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("..", "..", "openapi", "openapi.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	problems := append(specCamelMembers(t, raw, snakeCaseGroups), goldenCamelMembers(t, filepath.Join("testdata", "golden"), snakeCaseGroups)...)
+	problems := append(specCamelMembers(t, raw, keptRoutes), goldenCamelMembers(t, filepath.Join("testdata", "golden"), keptRoutes)...)
 	sort.Strings(problems)
 	if len(problems) > 0 {
-		t.Errorf("%d camelCase members in groups renamed to snake_case:\n  %s", len(problems), strings.Join(problems, "\n  "))
+		t.Errorf("%d camelCase members (rename them, or keep a route a protocol we don't own fixes in keptRoutes):\n  %s", len(problems), strings.Join(problems, "\n  "))
 	}
 }
 
-// TestSnakeCaseCheckFindsCamelCase: a camelCase member of a group's
-// operation, query parameter or golden fails, one of a route outside the
-// groups and a path parameter don't.
+// TestSnakeCaseCheckFindsCamelCase: a camelCase member of an operation,
+// query parameter or golden fails; one of a kept route, a path parameter
+// and a data key with a space (an OS version counted in a report) don't.
 func TestSnakeCaseCheckFindsCamelCase(t *testing.T) {
-	groups := map[string][]string{"x": {"/api/x"}}
+	kept := map[string][]string{"a protocol": {"/api/xy"}}
 	spec := []byte(`{"paths":{
 		"/api/x/{xId}":{"get":{"parameters":[{"name":"xId","in":"path"},{"name":"sortBy","in":"query"}],
 			"responses":{"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/X"}}}}}}},
 		"/api/xy":{"get":{"responses":{"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/X"}}}}}}}},
 		"components":{"schemas":{"X":{"type":"object","properties":{"size_bytes":{"type":"integer"},"rows":{"type":"array","items":{"type":"object","properties":{"createdAt":{"type":"string"}}}}}}}}}`)
-	got := specCamelMembers(t, spec, groups)
+	got := specCamelMembers(t, spec, kept)
 	sort.Strings(got)
 	want := []string{"openapi.json GET /api/x/{xId}: (query) sortBy", "openapi.json GET /api/x/{xId}: rows.createdAt"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
@@ -236,10 +236,10 @@ func TestSnakeCaseCheckFindsCamelCase(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("in.json", `{"request":{"method":"POST","path":"/api/x/7","body":{"folderIds":[1],"note":{"toString":1}}},"answers":[{"body":{"json":{"data":[{"lastSeen":1,"ok":true}]}}}]}`)
+	write("in.json", `{"request":{"method":"POST","path":"/api/x/7","body":{"folderIds":[1],"note":{"toString":1}}},"answers":[{"body":{"json":{"data":[{"lastSeen":1,"ok":true}],"counts":{"macOS 14.6":2}}}}]}`)
 	write("out.json", `{"request":{"method":"GET","path":"/api/xy"},"answers":[{"body":{"json":{"lastSeen":1}}}]}`)
 	write("query.json", `{"request":{"method":"GET","path":"/api/x?sortBy=id&status=1"},"answers":[]}`)
-	got = goldenCamelMembers(t, dir, groups)
+	got = goldenCamelMembers(t, dir, kept)
 	sort.Strings(got)
 	want = []string{"in.json (POST /api/x/7): answer.data[].lastSeen", "in.json (POST /api/x/7): request.folderIds", "query.json (GET /api/x?sortBy=id&status=1): query.sortBy"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {

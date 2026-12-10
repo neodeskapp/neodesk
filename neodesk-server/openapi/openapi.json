@@ -36186,7 +36186,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "query",
       "schema": {
        "type": "string"
@@ -37109,7 +37109,7 @@
     ],
     "parameters": [
      {
-      "name": "orgId",
+      "name": "org_id",
       "in": "query",
       "schema": {
        "type": "string"
@@ -37125,7 +37125,7 @@
       "description": "Only the tasks in this state (at most 64 characters)"
      },
      {
-      "name": "deviceId",
+      "name": "device_id",
       "in": "query",
       "schema": {
        "type": "string"

@@ -163,7 +163,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "list-of-another-query", Path: "/api/cdap-studio/flows",
-			Query: url.Values{"createdBy": {"e2e_global_admin"}}, Roles: contract.Roles("viewer", "admin"),
+			Query: url.Values{"created_by": {"e2e_global_admin"}}, Roles: contract.Roles("viewer", "admin"),
 		},
 
 		contract.Case{Name: "delete-other", Method: "DELETE", Path: "/api/cdap-studio/flows/{other}", Roles: contract.Roles("signed-out", "pro", "guest_issuer", "viewer", "operator", "server_admin")},

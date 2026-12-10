@@ -326,7 +326,10 @@ export function complianceDetails(
 }
 
 export function listCompliance(orgId: string, signal?: AbortSignal): Promise<ComplianceRow[]> {
-	return api(listOf('devices', ComplianceRow), '/api/panel/fleet/compliance', { query: { orgId }, signal });
+	return api(listOf('devices', ComplianceRow), '/api/panel/fleet/compliance', {
+		query: { org_id: orgId },
+		signal
+	});
 }
 
 export function scanDevice(deviceId: string) {

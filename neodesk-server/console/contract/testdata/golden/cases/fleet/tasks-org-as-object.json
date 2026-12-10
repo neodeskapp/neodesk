@@ -2,7 +2,7 @@
  "id": "fleet/tasks-org-as-object",
  "request": {
   "method": "GET",
-  "path": "/api/panel/fleet/tasks?orgId%5Bname%5D=acme"
+  "path": "/api/panel/fleet/tasks?org_id%5Bname%5D=acme"
  },
  "recordings": 2,
  "answers": [
@@ -110,7 +110,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Invalid orgId"
+     "error": "Invalid org_id"
     }
    }
   }

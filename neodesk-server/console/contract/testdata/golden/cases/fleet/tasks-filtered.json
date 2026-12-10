@@ -2,7 +2,7 @@
  "id": "fleet/tasks-filtered",
  "request": {
   "method": "GET",
-  "path": "/api/panel/fleet/tasks?deviceId=900100001&orgId=acme&status=running"
+  "path": "/api/panel/fleet/tasks?device_id=900100001&org_id=acme&status=running"
  },
  "recordings": 2,
  "answers": [

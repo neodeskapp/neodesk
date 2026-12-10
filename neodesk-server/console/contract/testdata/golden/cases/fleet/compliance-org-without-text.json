@@ -2,7 +2,7 @@
  "id": "fleet/compliance-org-without-text",
  "request": {
   "method": "GET",
-  "path": "/api/panel/fleet/compliance?orgId%5BtoString%5D=acme"
+  "path": "/api/panel/fleet/compliance?org_id%5BtoString%5D=acme"
  },
  "recordings": 2,
  "answers": [
@@ -110,7 +110,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Invalid orgId"
+     "error": "Invalid org_id"
     }
    }
   }

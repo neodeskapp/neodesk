@@ -302,7 +302,7 @@ export type Preflight = v.InferOutput<typeof Preflight>;
 
 export function getUpdatePreflight(serverUpdate: { sha: string } | null) {
 	return api(wrapped(Preflight), '/api/settings/updates/preflight', {
-		query: serverUpdate ? { serverUpdate: 1, sha: serverUpdate.sha } : undefined
+		query: serverUpdate ? { sha: serverUpdate.sha } : undefined
 	});
 }
 

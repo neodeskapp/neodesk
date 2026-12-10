@@ -60,7 +60,7 @@ func init() {
 			},
 		},
 		contract.Case{Name: "install-go-refused", Method: "POST", Path: "/api/settings/updates/install-go", Body: map[string]any{}, Roles: refused},
-		contract.Case{Name: "preflight-refused", Path: "/api/settings/updates/preflight", Query: url.Values{"serverUpdate": {"1"}, "sha": {"abc1234"}}, Roles: refused},
+		contract.Case{Name: "preflight-refused", Path: "/api/settings/updates/preflight", Query: url.Values{"sha": {"abc1234"}}, Roles: refused},
 
 		contract.Case{
 			Name: "capabilities", Path: "/api/settings/management/capabilities", Roles: few,

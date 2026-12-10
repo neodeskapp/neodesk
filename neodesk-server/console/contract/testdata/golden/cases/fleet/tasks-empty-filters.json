@@ -2,7 +2,7 @@
  "id": "fleet/tasks-empty-filters",
  "request": {
   "method": "GET",
-  "path": "/api/panel/fleet/tasks?deviceId=&orgId=&status="
+  "path": "/api/panel/fleet/tasks?device_id=&org_id=&status="
  },
  "recordings": 2,
  "answers": [
