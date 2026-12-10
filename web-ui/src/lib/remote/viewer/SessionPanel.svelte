@@ -24,6 +24,7 @@
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import LinkButton from '#lib/remote/LinkButton.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import Platform from '#lib/devices/Platform.svelte';
 	import Status from '#lib/ui/Status.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
@@ -261,8 +262,8 @@
 							{/each}
 						</ol>
 					{/if}
-					{#if view === 'connecting' && s.waitHint}<p class="rd-state-hint">{s.waitHint}</p>{/if}
-					{#if view === 'connecting' && s.slowHint}<p class="rd-state-hint">{s.slowHint}</p>{/if}
+					{#if view === 'connecting' && s.waitHint}<Notice class="rd-state-hint" message={s.waitHint} />{/if}
+					{#if view === 'connecting' && s.slowHint}<Notice class="rd-state-hint" message={s.slowHint} />{/if}
 					{#if view === 'connecting'}
 						<div class="overlay-actions">
 							<Button onclick={() => viewer.cancel(s)}>{tf('common.cancel', 'Cancel')}</Button>
@@ -672,12 +673,6 @@
 	}
 	.rd-step.is-good :global(.status) {
 		color: var(--text-muted);
-	}
-	.rd-state-hint {
-		margin: 0;
-		padding: var(--space-2) var(--space-3);
-		border-inline-start: 3px solid var(--info);
-		background: var(--bg-subtle);
 	}
 	/* Details come last, under the buttons; Copy sits on the summary's line */
 	.rd-state-details {

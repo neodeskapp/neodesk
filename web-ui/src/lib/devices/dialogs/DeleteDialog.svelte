@@ -8,6 +8,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import { ICONS } from '#lib/util/icons.ts';
 	import type { DeviceLike } from '../model.ts';
 
@@ -31,7 +32,7 @@
 
 <Dialog title={t('devices.delete_title')} onclose={() => settle(null)}>
 	<div class="delete-form">
-		<p class="delete-warning">{t('devices.delete_confirm', { id: device.id })}</p>
+		<Notice tone="danger" message={t('devices.delete_confirm', { id: device.id })} />
 		<p class="delete-info">{t('devices.delete_reserved_hint')}</p>
 		<Checkbox
 			label={t('devices.delete_hard_option')}
@@ -57,12 +58,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
-	}
-	.delete-warning {
-		margin: 0;
-		padding: var(--space-2) var(--space-3);
-		border-inline-start: 3px solid var(--danger);
-		background: var(--bg-subtle);
 	}
 	.delete-info {
 		margin: 0;
