@@ -39,7 +39,7 @@
    },
    "volatile": [
     {
-     "path": "[*].createdAt",
+     "path": "[*].created_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
@@ -47,7 +47,7 @@
      "pattern": "^[9aA+/_=-]{32}$"
     },
     {
-     "path": "[*].updatedAt",
+     "path": "[*].updated_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -55,34 +55,34 @@
     "kind": "json",
     "json": [
      {
-      "chunksReceived": 2,
-      "createdAt": "<volatile>",
-      "createdBy": "e2e_admin",
-      "deviceId": "900100001",
+      "chunks_received": 2,
+      "created_at": "<volatile>",
+      "created_by": "e2e_admin",
+      "device_id": "900100001",
       "direction": "download",
       "filename": "log.txt",
       "id": "<volatile>",
-      "mimeType": "application/octet-stream",
-      "sizeBytes": 5,
+      "mime_type": "application/octet-stream",
+      "size_bytes": 5,
       "status": "completed",
-      "totalChunks": 1,
-      "transferredBytes": 5,
-      "updatedAt": "<volatile>"
+      "total_chunks": 1,
+      "transferred_bytes": 5,
+      "updated_at": "<volatile>"
      },
      {
-      "chunksReceived": 2,
-      "createdAt": "<volatile>",
-      "createdBy": "agent:900100001",
-      "deviceId": "900100001",
+      "chunks_received": 2,
+      "created_at": "<volatile>",
+      "created_by": "agent:900100001",
+      "device_id": "900100001",
       "direction": "download",
       "filename": "contract_report.txt",
       "id": "<volatile>",
-      "mimeType": "text/plain",
-      "sizeBytes": 11,
+      "mime_type": "text/plain",
+      "size_bytes": 11,
       "status": "completed",
-      "totalChunks": 1,
-      "transferredBytes": 11,
-      "updatedAt": "<volatile>"
+      "total_chunks": 1,
+      "transferred_bytes": 11,
+      "updated_at": "<volatile>"
      }
     ]
    }

@@ -10,7 +10,7 @@ each other:
 | What it is | How the web console, its mails and its public pages look: name, description, logos, icon, theme, colours, wallpapers, sign-in page, custom CSS | What the NeoDesk apps show: company name, phone, e-mail, website, accent colour, support contact, a logo, an app icon, colours |
 | Storage | table `branding_config` (one row per setting), profiles in `branding_profiles` | keys `branding_company_name`, `branding_phone`, `branding_email`, `branding_website`, `branding_accent_color`, `branding_support_contact`, `branding_colors`, `branding_logo`, `branding_icon`, `branding_revision` in `server_config` |
 | Written by | `SaveBranding`, `ResetBranding` (Node: `services/brandingService.js`) | `POST /api/branding` of the Go API (`handleSaveBranding` in `api/branding_handlers.go`) |
-| Read by | the console and its pages, `/css/branding.css`, the mails, `/api/nd/appearance`, `/api/nd/branding` (name, accent) | `GET /api/branding` of the Go API, enrollment, pairing, the heartbeat of RustDesk clients, `/api/nd/branding` (support contact) |
+| Read by | the console and its pages, `/css/branding.css`, the mails, `/api/nd/server-info` (name) | `GET /api/branding` of the Go API, enrollment, pairing, the heartbeat of RustDesk clients |
 | Revision | `Service.Revision()`, a hash of the rows in effect | `branding_revision`, written at every save and at a switch of the mode |
 
 Settings, Branding is the one place a hoster edits both, in custom mode.
@@ -77,15 +77,6 @@ appearance, uploads stored as the logo is
 A PNG icon of at most 512 KiB is the NeoDesk apps' app icon too
 (`icon` of the client branding, see above); an SVG or a larger PNG is the
 console's only, and the row says the clients keep their icon.
-
-`GET /api/nd/branding` (`bd-api.routes.js:525`) answers the NeoDesk apps
-with the name and the accent of the console appearance (`appName` as
-`company_name`, `colors.accentBlue` as `accent_color`) and the support
-contact of the client branding (`branding_support_contact` as
-`support_contact`, `Service.ClientSupportContact`). The contact obeys the
-mode: the stored one in custom mode, empty in NeoDesk mode or when none is
-stored. When the appearance cannot be made, the route answers the
-defaults with an empty contact.
 
 ## The branding mode
 

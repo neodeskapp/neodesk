@@ -303,9 +303,9 @@ export function restartBlocked(answer: unknown): string | null {
 }
 
 /** The console's cache version now; '' when it does not answer */
-export async function consoleVersionNow(status: () => Promise<{ cacheVersion?: string }>): Promise<string> {
+export async function consoleVersionNow(status: () => Promise<{ cache_version?: string }>): Promise<string> {
 	try {
-		return (await status()).cacheVersion ?? '';
+		return (await status()).cache_version ?? '';
 	} catch {
 		return '';
 	}

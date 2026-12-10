@@ -4,8 +4,6 @@ calls.services names brandingService or fontService.
 Method, path, file and line of the Node route.
 
 GET    /api/nd/server-info                               routes/bd-api.routes.js:161
-GET    /api/nd/branding                                  routes/bd-api.routes.js:525
-GET    /api/nd/appearance                                routes/bd-api.routes.js:550
 GET    /api/auth/login-page                              routes/auth.routes.js:91
 GET    /console-boot.js                                  routes/console.routes.js:187
 GET    /api/console/bootstrap                            routes/console.routes.js:245
@@ -76,8 +74,6 @@ of a full backup). The writes are in `console/routes/settings`
 | Route | Node | Go |
 |---|---|---|
 | `GET /api/nd/server-info` | bd-api.routes.js:161 | `b.Text("appName")` (or the configured app name when empty), `s.Revision()` |
-| `GET /api/nd/branding` | :525 | `b`, `s.GetPublicAppearance()`. `company_name` is appName or "NeoDesk", `accent_color` is `colors.accentBlue` or "#3b82f6", `support_contact` is `s.ClientSupportContact()`: the client branding's `branding_support_contact` in custom mode, "" in NeoDesk mode or without one (Node always sent "", BUGS BR6). An error of GetPublicAppearance means the three-field fallback answer |
-| `GET /api/nd/appearance` | :550 | `s.GetPublicAppearance()`; on error the fixed fallback object of the route (revision "fallback") |
 | `GET /api/auth/login-page` | auth.routes.js:91 | `appName`: `s.AppName(config app name)`, and "NeoDesk" when that is empty too. `branding`: `s.SignInBranding()`, the whole object as the route sent it. The capacity badge (`attestationSummary`, auth.routes.js:51) takes `s.GetBranding().Text("appName")` as the brand name |
 | `GET /console-boot.js` | console.routes.js:94 (`publicBoot`), :187 | `themeMode`: `s.ThemeMode()`, `palettes`: `s.BootPalettes()`, `brandingRevision`: `s.Revision()` |
 | `GET /api/console/bootstrap` | :245 | `branding`: `s.BootstrapBranding(config app name)`, `palettes`: `s.BootPalettes()` |

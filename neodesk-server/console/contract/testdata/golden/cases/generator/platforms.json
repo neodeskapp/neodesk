@@ -111,7 +111,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "availablePlatforms": [],
+      "available_platforms": [],
       "capabilities": null,
       "platforms": [
        {

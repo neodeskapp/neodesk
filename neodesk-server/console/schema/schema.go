@@ -11,6 +11,7 @@ package schema
 import (
 	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
@@ -63,6 +64,8 @@ var steps = []step{
 	{"time zones", people.Ensure},
 	{"security alerts", securityalerts.Ensure},
 	{"API tokens", admintoken.EnsureSchema},
+	// the SMTP settings' members under their names since 4.0.0
+	{"mail settings names", mail.EnsureNames},
 }
 
 // Ensure creates the tables and columns the console's features add at

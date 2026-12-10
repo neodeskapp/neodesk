@@ -71,12 +71,12 @@ func TestValidateBrandingMatchesNode(t *testing.T) {
 			continue
 		}
 		if key, fixed := colourListVectors[i]; fixed {
-			if !checkColourListVector(t, i, key, input) {
+			if !checkColourListVector(t, i, key, withNodeAliases(input)) {
 				failed++
 			}
 			continue
 		}
-		got, err := ValidateBranding(input, nil)
+		got, err := ValidateBranding(withNodeAliases(input), nil)
 		switch {
 		case c.Threw != "":
 			if err == nil {
@@ -403,4 +403,48 @@ func TestJSONMatchesNode(t *testing.T) {
 			t.Errorf("%s:\n node %s / %s\n   go %s / %s", c.Text, c.Out, c.Pretty, stringify(v), stringifyIndent(v))
 		}
 	}
+}
+
+// nodeAliases are the camelCase names Node's validateBranding also read
+// for a member, as the fallback of the snake_case one: "or" where it took
+// snake || camel, "nullish" where it took snake ?? camel. The console
+// reads the snake_case names only since 4.0.0.
+var nodeAliases = []struct{ snake, camel, kind string }{
+	{"app_name", "appName", "or"}, {"company_name", "companyName", "or"}, {"relay_host", "relayHost", "or"},
+	{"api_server", "apiServer", "or"}, {"api_port", "apiPort", "or"}, {"short_text", "shortText", "or"},
+	{"contact_email", "contactEmail", "or"}, {"contact_phone", "contactPhone", "or"}, {"contact_url", "contactUrl", "or"},
+	{"logo_data_url", "logoDataUrl", "or"}, {"primary_color", "primaryColor", "or"}, {"accent_color", "accentColor", "or"},
+	{"default_lang", "defaultLang", "or"}, {"server_host", "serverHost", "or"}, {"product_label", "productLabel", "or"},
+	{"allow_unattended", "allowUnattended", "nullish"}, {"install_service", "installService", "nullish"},
+	{"autostart", "autoStart", "nullish"}, {"use_https", "useHttps", "nullish"}, {"hide_product_type", "hideProductType", "nullish"},
+	// Node turned the settings off when either name was false
+	{"disable_settings", "disableSettings", "false"},
+}
+
+// withNodeAliases is a recorded input with each camelCase alias Node read
+// folded into its snake_case member as Node combined the two, so the
+// vectors pin the same results.
+func withNodeAliases(input any) any {
+	in, isObject := input.(*goapi.Object)
+	if !isObject || in == nil {
+		return input
+	}
+	out := in.Clone()
+	for _, a := range nodeAliases {
+		if !in.Has(a.camel) {
+			continue
+		}
+		snake, camel := in.Get(a.snake), in.Get(a.camel)
+		switch a.kind {
+		case "or":
+			out.Set(a.snake, or(snake, camel))
+		case "nullish":
+			out.Set(a.snake, nullish(snake, camel))
+		case "false":
+			if camel == false {
+				out.Set(a.snake, false)
+			}
+		}
+	}
+	return out
 }

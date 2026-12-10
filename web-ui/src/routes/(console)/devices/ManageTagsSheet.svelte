@@ -80,7 +80,7 @@
 			const result = await renameTag(from, clean);
 			const name = result.to || clean;
 			await onchanged(from, name);
-			status = `${t('devices.tag_renamed')} (${result.updatedDevices})`;
+			status = `${t('devices.tag_renamed')} (${result.updated_devices})`;
 			tone = 'ok';
 			await focusRow(name, 0, 'rename');
 		} catch (err) {
@@ -107,7 +107,7 @@
 		try {
 			const result = await deleteTag(tag);
 			await onchanged(tag, null);
-			status = `${t('devices.tag_deleted')} (${result.updatedDevices})`;
+			status = `${t('devices.tag_deleted')} (${result.updated_devices})`;
 			tone = 'ok';
 			await focusRow(null, Math.max(index, 0), 'delete');
 		} catch (err) {

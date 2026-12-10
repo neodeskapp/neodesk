@@ -93,7 +93,9 @@ test("an organization's admin sees only the Wazuh controls it may use", async ({
 		expect(joined.ok(), await joined.text()).toBe(true);
 
 		// The organization's connection, made by the super admin on an
-		// address the stack reaches
+		// address the stack reaches, with its agent sync on: the device's
+		// Security tab shows only for a device a connection with agent sync
+		// covers, and this test must not lean on another spec's connection
 		let made: { id: string; agent_group: string } | undefined;
 		for (const host of hosts.slice(0, process.env.E2E_CALLBACK_HOST ? 1 : 6)) {
 			const answer = await call('POST', base, {
@@ -102,7 +104,8 @@ test("an organization's admin sees only the Wazuh controls it may use", async ({
 				org_id: orgID,
 				api_url: `https://${host}:${sink.port}`,
 				...sink.credentials,
-				ca_certs: sink.cert
+				ca_certs: sink.cert,
+				sync: { agents: true }
 			});
 			const connection = await data<{ id: string; agent_group: string }>(answer);
 			const test = await data<{ stages: { id: string; state: string }[] }>(
@@ -163,7 +166,9 @@ test("an organization's admin sees only the Wazuh controls it may use", async ({
 			expect(placed.ok(), await placed.text()).toBe(true);
 			await own.goto(`${UI}/devices?open=${device}`);
 			const panel = own.getByRole('dialog');
-			await panel.getByRole('tab', { name: 'Security', exact: true }).click();
+			const securityTab = panel.getByRole('tab', { name: 'Security', exact: true });
+			await expect(securityTab).toBeVisible();
+			await securityTab.click();
 			await expect(panel.getByText(`Acme Wazuh ${id}`).first()).toBeVisible();
 		} finally {
 			await admin.context.close();

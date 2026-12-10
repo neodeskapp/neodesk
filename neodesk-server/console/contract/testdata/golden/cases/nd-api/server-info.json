@@ -32,20 +32,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
-   "volatile": [
-    {
-     "path": "appearance_contract.revision",
-     "pattern": "^[9aA+/_=-]{8}$"
-    }
-   ],
    "body": {
     "kind": "json",
     "json": {
-     "appearance_contract": {
-      "endpoint": "/api/nd/appearance",
-      "revision": "<volatile>",
-      "version": "2.0"
-     },
      "ok": true,
      "panel_name": "NeoDesk",
      "product": "neodesk-panel",
@@ -87,20 +76,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
-   "volatile": [
-    {
-     "path": "appearance_contract.revision",
-     "pattern": "^[9aA+/_=-]{8}$"
-    }
-   ],
    "body": {
     "kind": "json",
     "json": {
-     "appearance_contract": {
-      "endpoint": "/api/nd/appearance",
-      "revision": "<volatile>",
-      "version": "2.0"
-     },
      "ok": true,
      "panel_name": "NeoDesk",
      "product": "neodesk-panel",

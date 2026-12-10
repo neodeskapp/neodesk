@@ -34,8 +34,18 @@ type recording struct {
 // renamed is Node's answer as the rename of the app changes it: the
 // default name NeoDesk Support Agent is NeoDesk Companion.
 func renamed(node string) string {
-	return strings.ReplaceAll(node, "NeoDesk Support Agent", "NeoDesk Companion")
+	return oldNames.Replace(strings.ReplaceAll(node, "NeoDesk Support Agent", "NeoDesk Companion"))
 }
+
+// oldNames are the members of the old toml generator's requests and
+// answers as Node named them, under their names now
+// (docs/api-renames-4.0.0.md).
+var oldNames = strings.NewReplacer(
+	`"serverHost":`, `"server_host":`, `"serverPort":`, `"server_port":`, `"relayHost":`, `"relay_host":`,
+	`"relayPort":`, `"relay_port":`, `"clientName":`, `"client_name":`, `"publicKey":`, `"public_key":`,
+	`"serverUrl":`, `"server_url":`, `"rendezvousServer":`, `"rendezvous_server":`, `"apiServer":`, `"api_server":`,
+	`"fileName":`, `"file_name":`,
+)
 
 // replayed are the recorded steps that still apply: the previews, the
 // defaults, the old address and the old toml generator. The rest of the
@@ -89,7 +99,18 @@ func TestNodeAnswers(t *testing.T) {
 				continue
 			}
 			steps++
-			got := w.Do(replay.Request{Role: step.Role, Method: step.Method, Path: step.Path, Body: step.Body, Headers: step.Headers})
+			body := step.Body
+			if body != nil && strings.HasSuffix(step.Path, "/generate-config") {
+				body = replay.Text(oldNames.Replace(*body))
+			}
+			// The one preview that sends an alias (serverHost), which the
+			// console refuses since 4.0.0: Node's answer shows the server's
+			// own host, so the alias had no effect and the replay leaves it
+			// out
+			if body != nil && strings.HasSuffix(step.Path, "/preview") {
+				body = replay.Text(strings.Replace(*body, `"serverHost":"h.example",`, ``, 1))
+			}
+			got := w.Do(replay.Request{Role: step.Role, Method: step.Method, Path: step.Path, Body: body, Headers: step.Headers})
 			status, want, have := step.Status, replay.Normalize(step.Answer), replay.Normalize(got.Body)
 			if f, fixed := fixes[step.Name]; fixed {
 				status, want = f.status, f.answer

@@ -89,9 +89,9 @@
 		}
 	}
 
-	const goVersion = $derived(info?.goServer?.version ?? '');
+	const goVersion = $derived(info?.go_server?.version ?? '');
 	const isDevBuild = $derived(goVersion === 'dev' && !!info?.app?.version && info.app.version !== 'dev');
-	const uptime = $derived(Number(info?.server?.uptimeSeconds ?? 0));
+	const uptime = $derived(Number(info?.server?.uptime_seconds ?? 0));
 
 	/* ── The draft: the addresses and the connection strategy, one save ── */
 

@@ -60,13 +60,13 @@ describe('server states', () => {
 		expect(share(-4)).toBe(0);
 		expect(share(140)).toBe(100);
 		expect(share('x')).toBe(0);
-		expect(diskShare({ sizeBytes: 200, usedBytes: 50 })).toBe(25);
-		expect(diskShare({ usedBytes: 5 })).toBe(0);
+		expect(diskShare({ size_bytes: 200, used_bytes: 50 })).toBe(25);
+		expect(diskShare({ used_bytes: 5 })).toBe(0);
 	});
 });
 
 describe('history chart', () => {
-	const at = (s: number, cpu = 10, mem = 20) => ({ at: s * 1000, cpuPercent: cpu, memPercent: mem });
+	const at = (s: number, cpu = 10, mem = 20) => ({ at: s * 1000, cpu_percent: cpu, mem_percent: mem });
 
 	test('only the samples without a break up to now', () => {
 		const run = recentRun([at(0), at(2), at(40), at(42), at(44)]);
@@ -94,10 +94,10 @@ describe('history chart', () => {
 
 describe('files', () => {
 	test('entry types', () => {
-		expect(entryType({ type: 'dir', isSymlink: false, isDirectory: false })).toBe('dir');
-		expect(entryType({ isSymlink: true, isDirectory: true })).toBe('symlink');
-		expect(entryType({ isSymlink: false, isDirectory: true })).toBe('dir');
-		expect(entryType({ isSymlink: false, isDirectory: false })).toBe('file');
+		expect(entryType({ type: 'dir', is_symlink: false, is_directory: false })).toBe('dir');
+		expect(entryType({ is_symlink: true, is_directory: true })).toBe('symlink');
+		expect(entryType({ is_symlink: false, is_directory: true })).toBe('dir');
+		expect(entryType({ is_symlink: false, is_directory: false })).toBe('file');
 	});
 
 	test('permissions as four octal digits', () => {
@@ -121,9 +121,9 @@ describe('files', () => {
 	test('folder and file counts', () => {
 		expect(
 			countEntries([
-				{ isDirectory: true, isSymlink: false },
-				{ isDirectory: false, isSymlink: false },
-				{ isDirectory: true, isSymlink: true }
+				{ is_directory: true, is_symlink: false },
+				{ is_directory: false, is_symlink: false },
+				{ is_directory: true, is_symlink: true }
 			])
 		).toEqual({ folders: 1, files: 2 });
 	});

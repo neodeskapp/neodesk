@@ -168,13 +168,13 @@ func sortFonts(value any) any {
 			named = false
 			continue
 		}
-		if _, hasName := property(o, "safeName").(string); !hasName {
+		if _, hasName := property(o, "safe_name").(string); !hasName {
 			named = false
 		}
 	}
 	if named {
 		sort.SliceStable(list, func(i, j int) bool {
-			return lessUTF16(list[i].(*Object).Text("safeName"), list[j].(*Object).Text("safeName"))
+			return lessUTF16(list[i].(*Object).Text("safe_name"), list[j].(*Object).Text("safe_name"))
 		})
 	}
 	return list
@@ -360,13 +360,15 @@ func (r *filesReplay) fontSteps() {
 
 		recorded := property(entry, "result")
 		want, _ := expected(recorded)
+		// a font's members are named in snake_case since 4.0.0
+		want = fontNames.Replace(want)
 		if left := property(recorded, "tmpLeft"); left != Undefined {
 			want += " tmpLeft=" + toString(left)
 		}
 		if r.refusedRedirect(step, entry, value, err) {
 			r.fixed["BR16"]++
 		} else {
-			if got := r.result(value, err) + extra; got != want {
+			if got := fontNames.Replace(r.result(value, err) + extra); got != want {
 				if bug := fixedFontStep(step, want, value, err); bug != "" {
 					r.fixed[bug]++
 				} else {
@@ -590,7 +592,7 @@ func (r *filesReplay) uploadSteps() {
 		}
 		if recorded, ok := wantBody.(string); ok {
 			// the settings newer than the recording are left out (recordedOnly)
-			if got := maskNames(maskRevision(recordedJSON(body))); got != decimalListing(recorded) {
+			if got := fontNames.Replace(maskNames(maskRevision(recordedJSON(body)))); got != decimalListing(fontNames.Replace(recorded)) {
 				t.Errorf("%s: body\n got  %s\n want %s", what, clip(got), clip(recorded))
 			}
 		}
@@ -742,3 +744,7 @@ var decimalSizes = sync.OnceValue(func() *strings.Replacer {
 	}
 	return strings.NewReplacer(pairs...)
 })
+
+// fontNames are the members of a font as Node named them, under their
+// names now (docs/api-renames-4.0.0.md).
+var fontNames = strings.NewReplacer(`"cssPath":`, `"css_path":`, `"fileCount":`, `"file_count":`, `"safeName":`, `"safe_name":`)

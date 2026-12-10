@@ -18,7 +18,7 @@ const noAPIKey = "••••••••"
 type infoData struct {
 	App      appInfo     `json:"app"`
 	Server   processInfo `json:"server"`
-	GoServer any         `json:"goServer"`
+	GoServer any         `json:"go_server"`
 	Backend  string      `json:"backend"`
 	Paths    pathsInfo   `json:"paths"`
 	Stats    any         `json:"stats"`
@@ -28,7 +28,7 @@ type appInfo struct {
 	Name    string `json:"name"`
 	Version string `json:"version"`
 	// NodeVersion names the runtime of the console: the Go version.
-	NodeVersion string `json:"nodeVersion"`
+	NodeVersion string `json:"node_version"`
 	Env         string `json:"env"`
 }
 
@@ -36,21 +36,21 @@ type processInfo struct {
 	Hostname      string `json:"hostname"`
 	Platform      string `json:"platform"`
 	Arch          string `json:"arch"`
-	UptimeSeconds int64  `json:"uptimeSeconds"`
-	HeapUsedBytes uint64 `json:"heapUsedBytes"`
+	UptimeSeconds int64  `json:"uptime_seconds"`
+	HeapUsedBytes uint64 `json:"heap_used_bytes"`
 }
 
 type pathsInfo struct {
 	Database  string `json:"database"`
-	PublicKey string `json:"publicKey"`
-	APIKey    string `json:"apiKey"`
+	PublicKey string `json:"public_key"`
+	APIKey    string `json:"api_key"`
 }
 
 // shortInfo is what an account without server.config reads of the
 // server information: the versions and whether the server answers.
 type shortInfo struct {
 	App      shortApp    `json:"app"`
-	GoServer shortServer `json:"goServer"`
+	GoServer shortServer `json:"go_server"`
 }
 
 type shortApp struct {

@@ -36,15 +36,15 @@ const Strings = v.pipe(
 export const ServerInfo = v.looseObject({
 	platform: Str,
 	arch: Str,
-	nodeVersion: Str,
+	node_version: Str,
 	pid: Num,
-	fileRoots: Strings,
+	file_roots: Strings,
 	/** The NeoDesk (Go) server; null when it did not answer */
 	server: v.optional(
 		v.nullable(
 			v.looseObject({
 				running: Bool,
-				uptimeSeconds: Num,
+				uptime_seconds: Num,
 				version: v.optional(v.nullable(v.string()), null)
 			})
 		),
@@ -57,26 +57,26 @@ export function getServerInfo(signal?: AbortSignal) {
 	return api(ServerInfo, '/api/server-management/info', { signal });
 }
 
-const Sample = v.looseObject({ at: TimeMsOr0, cpuPercent: Num, memPercent: Num });
+const Sample = v.looseObject({ at: TimeMsOr0, cpu_percent: Num, mem_percent: Num });
 export type Sample = v.InferOutput<typeof Sample>;
 
-const Disk = v.looseObject({ mount: Str, fs: Str, sizeBytes: Num, usedBytes: Num });
+const Disk = v.looseObject({ mount: Str, fs: Str, size_bytes: Num, used_bytes: Num });
 export type Disk = v.InferOutput<typeof Disk>;
 
 export const Snapshot = v.looseObject({
-	cpuPercent: Num,
-	mem: v.optional(v.looseObject({ totalBytes: Num, usedBytes: Num, usedPercent: Num }), {}),
+	cpu_percent: Num,
+	mem: v.optional(v.looseObject({ total_bytes: Num, used_bytes: Num, used_percent: Num }), {}),
 	load: v.optional(v.array(v.union([v.number(), v.string()])), []),
-	uptimeSeconds: Num,
-	nodeUptimeSeconds: Num,
-	cpuCount: Num,
-	cpuModel: Str,
+	uptime_seconds: Num,
+	node_uptime_seconds: Num,
+	cpu_count: Num,
+	cpu_model: Str,
 	platform: Str,
 	arch: Str,
 	hostname: Str,
 	release: Str,
 	osVersion: Str,
-	nodeVersion: Str,
+	node_version: Str,
 	disks: v.optional(v.array(Disk), []),
 	history: v.optional(v.array(Sample), [])
 });
@@ -116,9 +116,9 @@ export const FileEntry = v.looseObject({
 	name: Str,
 	path: Str,
 	type: v.optional(v.picklist(['dir', 'file', 'symlink'])),
-	isDirectory: Bool,
-	isSymlink: Bool,
-	sizeBytes: Num,
+	is_directory: Bool,
+	is_symlink: Bool,
+	size_bytes: Num,
 	mtime: v.optional(v.unknown()),
 	mode: Num
 });
@@ -143,8 +143,8 @@ export function listFiles(path: string, signal?: AbortSignal) {
 
 export const FileContent = v.looseObject({
 	path: Str,
-	sizeBytes: Num,
-	isBinary: Bool,
+	size_bytes: Num,
+	is_binary: Bool,
 	binary: Bool,
 	truncated: Bool,
 	content: Str
@@ -174,7 +174,7 @@ export function listServices(signal?: AbortSignal) {
 
 export type ServiceAction = 'start' | 'stop' | 'restart' | 'reload' | 'enable' | 'disable';
 
-const ActionResult = v.looseObject({ exitCode: v.optional(v.nullable(v.number())) });
+const ActionResult = v.looseObject({ exit_code: v.optional(v.nullable(v.number())) });
 
 export function controlService(name: string, action: ServiceAction) {
 	return api(ActionResult, `/api/server-management/services/${enc(name)}/${action}`, { method: 'POST' });

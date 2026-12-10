@@ -238,7 +238,7 @@ func TestNodeServiceControl(t *testing.T) {
 			if err == nil || err.Error() != v.Error {
 				t.Errorf("%s: error %v, want %q", where, err, v.Error)
 			}
-		} else if got := asJSON(t, res); !reflect.DeepEqual(got, v.Result) {
+		} else if got := asJSON(t, res); !reflect.DeepEqual(got, withUnitNames(v.Result)) {
 			t.Errorf("%s:\n got %.300v\nwant %.300v", where, got, v.Result)
 		}
 		var wantCalls []string
@@ -263,9 +263,11 @@ func TestNodeServiceControl(t *testing.T) {
 }
 
 // nodeUnitNames are the names of the members Node wrote without their unit
-// (the formats standard), and their names now.
+// (the formats standard) or in camelCase, and their names now
+// (docs/api-renames-4.0.0.md).
 var nodeUnitNames = map[string]string{
-	"size": "sizeBytes", "used": "usedBytes", "avail": "availBytes", "free": "freeBytes", "total": "totalBytes",
+	"size": "size_bytes", "used": "used_bytes", "avail": "avail_bytes", "free": "free_bytes", "total": "total_bytes",
+	"exitCode": "exit_code",
 }
 
 // withUnitNames is a value of Node's recording with its members named as

@@ -339,3 +339,22 @@ func TestRouteListAndTablesFit(t *testing.T) {
 		t.Error("the matrix is empty")
 	}
 }
+
+// The HEAD request of a GET route marks the headers the GET's answer
+// marks as changing: the backup's file name holds the time.
+func TestHeadOfAGetRouteHasItsVolatileHeaders(t *testing.T) {
+	route := Route{ID: "GET /api/settings/backup", Method: "GET", Path: "/api/settings/backup", App: ConsoleApp, Group: "settings"}
+	plan := PlanMatrix([]Route{route})
+	var head *MatrixEntry
+	for i, e := range plan.Entries() {
+		if e.Method == "HEAD" {
+			head = &plan.Entries()[i]
+		}
+	}
+	if head == nil {
+		t.Fatal("no HEAD request for the first GET route")
+	}
+	if got := head.slot().rec.VolatileHeaders; len(got) != 1 || got[0] != "content-disposition" {
+		t.Errorf("HEAD volatile headers %q, want [content-disposition]", got)
+	}
+}

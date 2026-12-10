@@ -202,17 +202,19 @@ func TestAnnouncementsAgainstNode(t *testing.T) {
 
 // announcedAs is Node's announcement as Go sends it: nothing (silent) for
 // a console on loopback with no public address, and for one that listens
-// on every address the first of the announced addresses in panelUrl, not
+// on every address the first of the announced addresses in panel_url, not
 // 0.0.0.0 or ::; nothing when there is none (BUGS JB2).
 func announcedAs(t *testing.T, env map[string]string, reply []byte) ([]byte, bool) {
 	t.Helper()
+	// the announce names its members in snake_case since 4.0.0
+	reply = []byte(announceNames.Replace(string(reply)))
 	if env["PANEL_PUBLIC_URL"] != "" || env["PANEL_PUBLIC_HOST"] != "" {
 		return reply, false
 	}
 	var node struct {
 		Server struct {
 			Addresses []string `json:"addresses"`
-			PanelURL  string   `json:"panelUrl"`
+			PanelURL  string   `json:"panel_url"`
 		} `json:"server"`
 	}
 	if err := json.Unmarshal(reply, &node); err != nil {
@@ -228,7 +230,7 @@ func announcedAs(t *testing.T, env map[string]string, reply []byte) ([]byte, boo
 		}
 		scheme, rest, _ := strings.Cut(node.Server.PanelURL, "://")
 		moved := scheme + "://" + node.Server.Addresses[0] + strings.TrimPrefix(rest, env["HOST"])
-		return bytes.Replace(reply, []byte(`"panelUrl":"`+node.Server.PanelURL+`"`), []byte(`"panelUrl":"`+moved+`"`), 1), false
+		return bytes.Replace(reply, []byte(`"panel_url":"`+node.Server.PanelURL+`"`), []byte(`"panel_url":"`+moved+`"`), 1), false
 	}
 	return reply, false
 }
@@ -449,7 +451,7 @@ func TestResponderAnswersOverUDP(t *testing.T) {
 			t.Errorf("reply from port %d, want %d", from.(*net.UDPAddr).Port, port)
 		}
 		want := `{"type":"neodesk-announce","version":1,"server":{"name":"host-` + fmt.Sprint(i) +
-			`","version":"1.0","port":5000,"apiPort":21121,"protocol":"http","publicKey":"","addresses":[],"discoveryPort":21119,"panelUrl":"http://192.168.1.10:5000"}}`
+			`","version":"1.0","port":5000,"api_port":21121,"protocol":"http","public_key":"","addresses":[],"discovery_port":21119,"panel_url":"http://192.168.1.10:5000"}}`
 		if string(buf[:n]) != want {
 			t.Errorf("reply %d %s, want %s", i, buf[:n], want)
 		}
@@ -567,3 +569,7 @@ func TestAnnouncementFailsWithoutHostname(t *testing.T) {
 		}
 	}
 }
+
+// announceNames are the members of the announce as Node named them, under
+// their names now.
+var announceNames = strings.NewReplacer(`"apiPort":`, `"api_port":`, `"publicKey":`, `"public_key":`, `"discoveryPort":`, `"discovery_port":`, `"panelUrl":`, `"panel_url":`)

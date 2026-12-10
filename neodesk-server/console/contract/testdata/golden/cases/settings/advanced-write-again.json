@@ -41,19 +41,19 @@
      "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.restartRequired.id",
+     "path": "data.restart_required.id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
-     "path": "data.restartRequired.updatedAt",
+     "path": "data.restart_required.updated_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "restartRequired.id",
+     "path": "restart_required.id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
-     "path": "restartRequired.updatedAt",
+     "path": "restart_required.updated_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -61,13 +61,13 @@
     "kind": "json",
     "json": {
      "data": {
-      "backupPath": null,
+      "backup_path": null,
       "created": true,
       "id": "console-session-secret",
       "mtime": "<volatile>",
       "path": "/app/data/.session_secret",
-      "requiresRestart": "console",
-      "restartRequired": {
+      "requires_restart": "console",
+      "restart_required": {
        "changes": [
         {
          "key": "advanced:console-session-secret",
@@ -79,14 +79,14 @@
        "id": "<volatile>",
        "phase": "pending",
        "ready": false,
-       "startedAt": null,
+       "started_at": null,
        "status": "pending",
-       "updatedAt": "<volatile>"
+       "updated_at": "<volatile>"
       },
       "size_bytes": 44
      },
      "message": "Configuration file saved",
-     "restartRequired": {
+     "restart_required": {
       "changes": [
        {
         "key": "advanced:console-session-secret",
@@ -98,9 +98,9 @@
       "id": "<volatile>",
       "phase": "pending",
       "ready": false,
-      "startedAt": null,
+      "started_at": null,
       "status": "pending",
-      "updatedAt": "<volatile>"
+      "updated_at": "<volatile>"
      },
      "success": true
     }

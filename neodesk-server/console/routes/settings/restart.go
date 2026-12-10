@@ -2,6 +2,7 @@ package settings
 
 import (
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"net/http"
 	"time"
 
@@ -18,8 +19,8 @@ import (
 
 type liveness struct {
 	Status        string `json:"status"`
-	CacheVersion  string `json:"cacheVersion"`
-	UptimeSeconds int64  `json:"uptimeSeconds"`
+	CacheVersion  string `json:"cache_version"`
+	UptimeSeconds int64  `json:"uptime_seconds"`
 }
 
 type starting struct {
@@ -151,9 +152,13 @@ func (g *general) confirmPending(w http.ResponseWriter, r *http.Request, noneKey
 }
 
 // advancedRestart answers POST /api/settings/advanced/restart with
-// {fileId}: it confirms the caller's transaction, whatever file it holds.
+// {file_id}: it confirms the caller's transaction, whatever file it holds.
 func (g *general) advancedRestart(w http.ResponseWriter, r *http.Request) {
-	fileID, isText := jsreq.Prop(jsreq.Body(r), "fileId").(string)
+	if refused := renamed.Refusal(renamed.AdvancedRestart, kit.Body(r).Has); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
+	fileID, isText := jsreq.Prop(jsreq.Body(r), "file_id").(string)
 	if !isText || fileID == "" {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "settings.advanced_error_unknown", nil))
 		return

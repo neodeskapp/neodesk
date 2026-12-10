@@ -49,10 +49,10 @@ type Options struct {
 // it.
 type ProcessInfo struct {
 	PID            int    `json:"pid"`
-	UptimeSeconds  int64  `json:"uptimeSeconds"`
-	HeapUsedBytes  uint64 `json:"heapUsedBytes"`
-	HeapTotalBytes uint64 `json:"heapTotalBytes"`
-	RSSBytes       uint64 `json:"rssBytes"`
+	UptimeSeconds  int64  `json:"uptime_seconds"`
+	HeapUsedBytes  uint64 `json:"heap_used_bytes"`
+	HeapTotalBytes uint64 `json:"heap_total_bytes"`
+	RSSBytes       uint64 `json:"rss_bytes"`
 }
 
 type handlers struct {

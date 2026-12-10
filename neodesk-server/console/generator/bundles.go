@@ -123,9 +123,9 @@ func ValidateBranding(input any, relayPort func() string) (Validation, error) {
 	out := goapi.NewObject()
 	get := func(name string) any { return prop(input, name) }
 
-	appName := clip(or(or(or(get("app_name"), get("appName")), get("company_name")), get("companyName")), maxName)
+	appName := clip(or(get("app_name"), get("company_name")), maxName)
 	out.Set("app_name", appName)
-	companyName := clip(or(or(get("company_name"), get("companyName")), appName), maxName)
+	companyName := clip(or(get("company_name"), appName), maxName)
 	out.Set("company_name", companyName)
 	if companyName == "" {
 		companyName = DefaultAppName
@@ -136,16 +136,16 @@ func ValidateBranding(input any, relayPort func() string) (Validation, error) {
 	}
 	// The relay is kept as host:port: a bare host makes RustDesk 1.4.8 and
 	// 1.4.9 clients ask the API port for the relay
-	out.Set("relay_host", serverinfo.RelayEndpoint(clip(or(or(or(get("relay_host"), get("relayHost")), get("relay_server")), ""), 253), "", relayPortOr(relayPort)))
-	out.Set("api_server", clip(or(or(get("api_server"), get("apiServer")), ""), maxContact))
-	out.Set("api_port", clip(jsString(or(or(get("api_port"), get("apiPort")), "")), 8))
-	out.Set("disable_settings", get("disable_settings") != false && get("disableSettings") != false)
+	out.Set("relay_host", serverinfo.RelayEndpoint(clip(or(or(get("relay_host"), get("relay_server")), ""), 253), "", relayPortOr(relayPort)))
+	out.Set("api_server", clip(or(get("api_server"), ""), maxContact))
+	out.Set("api_port", clip(jsString(or(get("api_port"), "")), 8))
+	out.Set("disable_settings", get("disable_settings") != false)
 
-	out.Set("short_text", clip(or(get("short_text"), get("shortText")), maxShortText))
+	out.Set("short_text", clip(get("short_text"), maxShortText))
 	applyPortalProductFields(input, out)
-	out.Set("contact_email", clip(or(get("contact_email"), get("contactEmail")), maxContact))
-	out.Set("contact_phone", clip(or(get("contact_phone"), get("contactPhone")), maxContact))
-	contactURL := clip(or(get("contact_url"), get("contactUrl")), maxContact)
+	out.Set("contact_email", clip(get("contact_email"), maxContact))
+	out.Set("contact_phone", clip(get("contact_phone"), maxContact))
+	contactURL := clip(get("contact_url"), maxContact)
 	out.Set("contact_url", contactURL)
 	if contactURL != "" {
 		if !schemePrefix.MatchString(contactURL) {
@@ -159,7 +159,7 @@ func ValidateBranding(input any, relayPort func() string) (Validation, error) {
 		}
 	}
 
-	logo := or(or(get("logo_data_url"), get("logoDataUrl")), "")
+	logo := or(get("logo_data_url"), "")
 	if truthy(logo) {
 		if !isDataURLImage(logo) {
 			errs = append(errs, "logo_invalid")
@@ -181,8 +181,8 @@ func ValidateBranding(input any, relayPort func() string) (Validation, error) {
 		}
 		out.Set(key, strings.ToLower(color))
 	}
-	checkColor("primary_color", or(or(get("primary_color"), get("primaryColor")), "#2563eb"), "#2563eb", "primary_color_invalid")
-	checkColor("accent_color", or(or(get("accent_color"), get("accentColor")), "#e0f2fe"), "#e0f2fe", "accent_color_invalid")
+	checkColor("primary_color", or(get("primary_color"), "#2563eb"), "#2563eb", "primary_color_invalid")
+	checkColor("accent_color", or(get("accent_color"), "#e0f2fe"), "#e0f2fe", "accent_color_invalid")
 	for _, field := range [][2]string{
 		{"background_color", "#ffffff"},
 		{"surface_color", "#f3f4f6"},
@@ -196,10 +196,10 @@ func ValidateBranding(input any, relayPort func() string) (Validation, error) {
 		checkColor(key, or(or(get(key), get(alt)), fallback), fallback, key+"_invalid")
 	}
 
-	out.Set("allow_unattended", truthy(nullish(nullish(get("allow_unattended"), get("allowUnattended")), false)))
-	installService := truthy(nullish(nullish(get("install_service"), get("installService")), false))
+	out.Set("allow_unattended", truthy(nullish(get("allow_unattended"), false)))
+	installService := truthy(nullish(get("install_service"), false))
 	out.Set("install_service", installService)
-	autostart := truthy(nullish(nullish(get("autostart"), get("autoStart")), false))
+	autostart := truthy(nullish(get("autostart"), false))
 	out.Set("autostart", autostart)
 	if autostart {
 		out.Set("install_service", true)
@@ -225,13 +225,13 @@ func ValidateBranding(input any, relayPort func() string) (Validation, error) {
 		"restart", capability("restart"),
 	))
 
-	lang := jsString(or(or(get("default_lang"), get("defaultLang")), "en"))
+	lang := jsString(or(get("default_lang"), "en"))
 	if !supportedLangs[lang] {
 		lang = "en"
 	}
 	out.Set("default_lang", lang)
 
-	host := clip(or(get("server_host"), get("serverHost")), 253)
+	host := clip(get("server_host"), 253)
 	out.Set("server_host", host)
 	if host != "" {
 		norm := serverinfo.NormalizeServerHost(host)
@@ -243,7 +243,7 @@ func ValidateBranding(input any, relayPort func() string) (Validation, error) {
 	} else {
 		errs = append(errs, "server_host_required")
 	}
-	out.Set("use_https", truthy(nullish(nullish(get("use_https"), get("useHttps")), true)))
+	out.Set("use_https", truthy(nullish(get("use_https"), true)))
 
 	if server := get("server"); truthy(server) && isObject(server) {
 		out.Set("server", goapi.NewObject(
@@ -266,8 +266,8 @@ type typeError string
 func (e typeError) Error() string { return string(e) }
 
 func applyPortalProductFields(input any, out *goapi.Object) {
-	out.Set("product_label", clip(or(or(prop(input, "product_label"), prop(input, "productLabel")), ""), maxProductLabel))
-	out.Set("hide_product_type", truthy(nullish(nullish(prop(input, "hide_product_type"), prop(input, "hideProductType")), false)))
+	out.Set("product_label", clip(or(prop(input, "product_label"), ""), maxProductLabel))
+	out.Set("hide_product_type", truthy(nullish(prop(input, "hide_product_type"), false)))
 }
 
 // HashBranding is the build cache key of a profile: the SHA-256 in hex of

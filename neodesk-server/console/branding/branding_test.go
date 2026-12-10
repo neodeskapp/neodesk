@@ -614,7 +614,7 @@ func TestFontCSS(t *testing.T) {
 		t.Errorf("import of an installed font:\n%s", css)
 	}
 	local, err := s.GetLocalFont("My  Font")
-	if err != nil || Stringify(local) != `{"available":true,"cssPath":"/fonts/my-font/font.css","weights":["400","700"],"fileCount":2}` {
+	if err != nil || Stringify(local) != `{"available":true,"css_path":"/fonts/my-font/font.css","weights":["400","700"],"file_count":2}` {
 		t.Errorf("GetLocalFont = %s, %v", Stringify(local), err)
 	}
 	// a font whose name has no ASCII letter or digit is not installed, and

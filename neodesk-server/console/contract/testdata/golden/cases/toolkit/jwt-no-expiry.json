@@ -102,7 +102,7 @@
     "json": {
      "data": {
       "expiry": null,
-      "hasSig": true,
+      "has_sig": true,
       "header": {
        "alg": "HS256",
        "typ": "JWT"

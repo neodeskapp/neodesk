@@ -116,14 +116,14 @@
     "kind": "json",
     "json": {
      "data": {
-      "activeBuilds": 0,
-      "artifactRoot": "/app/data/agent-builds",
-      "buildReady": false,
+      "active_builds": 0,
+      "artifact_root": "/app/data/agent-builds",
+      "build_ready": false,
       "capabilities": null,
-      "clientBuilderReady": false,
+      "client_builder_ready": false,
       "kind": "client-template",
       "mode": "none",
-      "platformCatalog": [
+      "platform_catalog": [
        {
         "arch": "x64",
         "available": false,
@@ -234,8 +234,8 @@
        }
       ],
       "platforms": [],
-      "startupReady": false,
-      "workerEnabled": false
+      "startup_ready": false,
+      "worker_enabled": false
      },
      "success": true
     }

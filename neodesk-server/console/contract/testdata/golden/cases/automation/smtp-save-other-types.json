@@ -11,7 +11,7 @@
    ],
    "port": "abc",
    "secure": "false",
-   "tlsVerify": null,
+   "tls_verify": null,
    "user": 5
   }
  },

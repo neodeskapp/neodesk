@@ -25,12 +25,12 @@ func fail(w http.ResponseWriter, r *http.Request, status int, err error) {
 type clockAnswer struct {
 	Success    bool                  `json:"success"`
 	Settings   billingclock.Settings `json:"settings"`
-	DockerMode bool                  `json:"dockerMode"`
+	DockerMode bool                  `json:"docker_mode"`
 }
 
 // clockSettings answers GET /api/panel/billing/clock/settings: the
 // settings in effect, and whether the server takes a save at once
-// (dockerMode).
+// (docker_mode).
 func (h *handlers) clockSettings(w http.ResponseWriter, r *http.Request) {
 	settings, err := h.clock.GetRuntimeClockSettings(r.Context())
 	if err != nil {
@@ -43,11 +43,11 @@ func (h *handlers) clockSettings(w http.ResponseWriter, r *http.Request) {
 type savedClock struct {
 	Success         bool                  `json:"success"`
 	Settings        billingclock.Settings `json:"settings"`
-	ServiceConfig   any                   `json:"serviceConfig"`
+	ServiceConfig   any                   `json:"service_config"`
 	Status          any                   `json:"status"`
 	Restart         any                   `json:"restart"`
-	RestartRequired *restart.Public       `json:"restartRequired"`
-	DockerMode      bool                  `json:"dockerMode"`
+	RestartRequired *restart.Public       `json:"restart_required"`
+	DockerMode      bool                  `json:"docker_mode"`
 }
 
 // saveClockSettings answers PUT /api/panel/billing/clock/settings with
@@ -55,10 +55,10 @@ type savedClock struct {
 // trust_os_ntp, server_timezone}; what is missing gets its default.
 // The settings take effect when the server restarts, so the save is a
 // change of the operator's restart transaction, which can put back the
-// settings from before (restartRequired). The file is written only once
+// settings from before (restart_required). The file is written only once
 // the transaction takes the change: while another operator's change
 // waits the answer is 409 restart_transaction_owned and nothing is
-// written. Where the server takes them at once (dockerMode) there is no
+// written. Where the server takes them at once (docker_mode) there is no
 // restart, and a failed restart of an earlier clock save is dismissed.
 //
 // A body with none of the settings answers 400 No settings to save; a

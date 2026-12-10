@@ -12,7 +12,7 @@ import (
 )
 
 var configSeeds = []string{
-	fullConfig, `{}`, ``, `null`, `[]`, `"text"`, `5`, `{"host":""}`, `{"host":"a","port":"2525","secure":"false","user":5,"pass":[1],"from":{"a":1},"tlsVerify":null}`,
+	fullConfig, `{}`, ``, `null`, `[]`, `"text"`, `5`, `{"host":""}`, `{"host":"a","port":"2525","secure":"false","user":5,"pass":[1],"from":{"a":1},"tls_verify":null}`,
 	`{"host":5}`, `{"host":["127.0.0.1"],"port":70000}`, `{"host":{"toString":1}}`, `{"host":"a","port":{"toString":1}}`, `{"host":"a","port":25.5}`,
 	`{"host":"a","port":1e400}`, `{"host":"a","port":-0}`, `{"host":"\ud800","user":"\udc00\ud83d","pass":"😀"}`, `{"host":"a","host":"b"}`,
 	`{"2":1,"host":"a","1":2}`, "{\"host\":\"a\xff\"}", `{"host":"a","x":"\u0000\u001f "}`, ` {"host" : "a" } `, `{"host":"a",}`, `{"host":"a"}x`,
@@ -80,7 +80,7 @@ func FuzzStoredConfig(f *testing.F) {
 		if pass := shown.member("pass"); pass.kind != kindString || (pass.str != "" && pass.str != MaskedPass) || (pass.str == MaskedPass) != cfg.get("pass").truthy() {
 			t.Fatalf("%q answers the password %q", text, pass.json())
 		}
-		if shown.member("secure").kind != kindBool || (shown.member("tlsVerify").kind != kindBool && shown.member("tlsVerify").kind != kindUndefined) {
+		if shown.member("secure").kind != kindBool || (shown.member("tls_verify").kind != kindBool && shown.member("tls_verify").kind != kindUndefined) {
 			t.Fatalf("%q answers %q", text, masked)
 		}
 
@@ -91,7 +91,7 @@ func FuzzStoredConfig(f *testing.F) {
 		}
 		// A stored flag decides, anything else leaves the default (on here)
 		wantVerify := true
-		if v := cfg.get("tlsVerify"); v.kind == kindBool {
+		if v := cfg.get("tls_verify"); v.kind == kindBool {
 			wantVerify = v.flag
 		}
 		if tr.settings.TLSVerify != wantVerify {
@@ -125,10 +125,10 @@ func FuzzStoredConfig(f *testing.F) {
 
 var bodySeeds = []string{
 	`{"host":"smtp.example.com","port":587,"secure":false,"user":"user","pass":"********","from":"from@example.com","alert_email":"ops@example.com"}`,
-	`{}`, `[]`, `{"host":""}`, `{"host":" h ","port":"25abc","secure":"no","pass":"new","tlsVerify":0}`, `{"host":["a","b"],"port":[25],"alert_email":[" x "]}`,
+	`{}`, `[]`, `{"host":""}`, `{"host":" h ","port":"25abc","secure":"no","pass":"new","tls_verify":0}`, `{"host":["a","b"],"port":[25],"alert_email":[" x "]}`,
 	`{"host":{"toString":1}}`, `{"host":"h","port":{"toString":1}}`, `{"host":"h","alert_email":{"toString":1}}`, `{"host":"h","pass":null,"user":{"a":[1,2.50]},"from":0}`,
 	`{"host":"h","port":1e400,"pass":"********","pass":"second"}`, `{"host":"h","port":"` + strings.Repeat("9", 400) + `"}`, `{"host":"\ud800 x  ","pass":"\udc00"}`,
-	`{"host":5,"port":-0,"secure":[],"tlsVerify":null}`, `{"host":"h","pass":["********"]}`, `{"host":"h","pass":" ********"}`,
+	`{"host":5,"port":-0,"secure":[],"tls_verify":null}`, `{"host":"h","pass":["********"]}`, `{"host":"h","pass":" ********"}`,
 }
 
 // FuzzSettingsBody reads any request body as the settings to save, over
@@ -171,8 +171,8 @@ func FuzzSettingsBody(f *testing.F) {
 		}
 		// The members, in the order the console wrote them
 		wantKeys := []string{"host", "port", "secure", "user", "pass", "from", "alert_email"}
-		if body.Has("tlsVerify") || existing.member("tlsVerify").kind == kindBool {
-			wantKeys = append(wantKeys, "tlsVerify")
+		if body.Has("tls_verify") || existing.member("tls_verify").kind == kindBool {
+			wantKeys = append(wantKeys, "tls_verify")
 		}
 		if !sameStrings(config.keys, wantKeys) {
 			t.Fatalf("%s stores the members %q", raw, config.keys)
@@ -194,8 +194,8 @@ func FuzzSettingsBody(f *testing.F) {
 		if a := stored.member("alert_email"); a.kind != kindString || !PlainAddressList(a.str) {
 			t.Fatalf("%s stores the alert address %s", raw, a.json())
 		}
-		if v := stored.member("tlsVerify"); !v.isUndefined() && v.kind != kindBool {
-			t.Fatalf("%s stores tlsVerify %s", raw, v.json())
+		if v := stored.member("tls_verify"); !v.isUndefined() && v.kind != kindBool {
+			t.Fatalf("%s stores tls_verify %s", raw, v.json())
 		}
 		if !stored.member("from").truthy() || utf8.RuneCountInString(stored.member("from").str) > maxFromLength {
 			t.Fatalf("%s stores no sender: %q", raw, out)

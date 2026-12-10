@@ -49,6 +49,16 @@ func Register(d *kit.Deps) {
 	r.Post("/transfers/{id}/cancel", h.cancel, d.RequireAuth, connect)
 	r.Get("/transfers/{id}/download", h.download, d.Limits.FileAccess.Middleware, d.RequireAuth, connect)
 
+	registerDevice(r, h, d)
+}
+
+// RegisterDevice adds only the two routes a device calls with its token
+// below the mount of d: the routes for people are /api/files's alone.
+func RegisterDevice(d *kit.Deps) {
+	registerDevice(d.Router, &handlers{transfers: d.FileTransfer, d: d}, d)
+}
+
+func registerDevice(r *kit.Router, h *handlers, d *kit.Deps) {
 	r.Post("/file-transfer", h.deviceMessage, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
 	r.Get("/file-transfer/{id}", h.deviceTransfer, d.RequireDeviceToken)
 }
@@ -166,7 +176,7 @@ func (h *handlers) start(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	size, err := filetransfer.ParseSize(bodyValue(r, "sizeBytes"))
+	size, err := filetransfer.ParseSize(bodyValue(r, "size_bytes"))
 	if err != nil {
 		fail(w, r, http.StatusBadRequest, err.Error())
 		return

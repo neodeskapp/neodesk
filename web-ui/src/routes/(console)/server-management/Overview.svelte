@@ -157,16 +157,16 @@
 			.map((v) => formatNumber(Number(v) || 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
 			.join(', ')
 	);
-	const cores = $derived(snap?.cpuCount ?? 0);
+	const cores = $derived(snap?.cpu_count ?? 0);
 	const serverUptime = $derived(
-		info?.server?.running && info.server.uptimeSeconds !== null ? info.server.uptimeSeconds : null
+		info?.server?.running && info.server.uptime_seconds !== null ? info.server.uptime_seconds : null
 	);
 	const serverVersion = $derived(info?.server?.version ?? '');
 	/* Each server's line, the version and the server uptime come with the first
 	   two answers: the side column is drawn once both are in, so its sections
 	   don't grow and move one after the other */
 	const sideReady = $derived(hbbs !== null && infoSettled);
-	const nodeVersion = $derived(info?.nodeVersion || snap?.nodeVersion || '');
+	const nodeVersion = $derived(info?.node_version || snap?.node_version || '');
 	const restarts = $derived(around('server_mgmt.history_restarts', 'link'));
 </script>
 
@@ -230,16 +230,16 @@
 					<dl class="facts sm-facts">
 						<dt>{t('server_mgmt.cpu')}</dt>
 						<dd>
-							<span class="meter-box"><Meter value={share(snap.cpuPercent)} high={80} /></span>
-							<span class="sub">{t('server_mgmt.cpu_meta', { cores, model: snap.cpuModel || '–' })}</span>
+							<span class="meter-box"><Meter value={share(snap.cpu_percent)} high={80} /></span>
+							<span class="sub">{t('server_mgmt.cpu_meta', { cores, model: snap.cpu_model || '–' })}</span>
 						</dd>
 						<dt>{t('server_mgmt.memory')}</dt>
 						<dd>
-							<span class="meter-box"><Meter value={share(snap.mem.usedPercent)} high={80} /></span>
+							<span class="meter-box"><Meter value={share(snap.mem.used_percent)} high={80} /></span>
 							<span class="sub"
 								>{t('server_mgmt.mem_meta', {
-									used: formatBytes(snap.mem.usedBytes) || '–',
-									total: formatBytes(snap.mem.totalBytes) || '–'
+									used: formatBytes(snap.mem.used_bytes) || '–',
+									total: formatBytes(snap.mem.total_bytes) || '–'
 								})}</span
 							>
 						</dd>
@@ -249,13 +249,13 @@
 							<span class="sub">{t('server_mgmt.load_meta', { cores })}</span>
 						</dd>
 						{#each snap.disks as d, i (i)}
-							{@const total = Number(d.sizeBytes) || 0}
+							{@const total = Number(d.size_bytes) || 0}
 							<dt>{t('server_mgmt.disk_label', { mount: d.mount || d.fs || '?' })}</dt>
 							<dd>
 								<span class="meter-box"><Meter value={share(diskShare(d))} high={80} /></span>
 								<span class="sub"
 									>{t('server_mgmt.disk_meta', {
-										used: formatBytes(Number(d.usedBytes) || 0),
+										used: formatBytes(Number(d.used_bytes) || 0),
 										total: formatBytes(total)
 									})}</span
 								>
@@ -353,11 +353,11 @@
 					{/if}
 					<dt>{t('server_mgmt.console_uptime')}</dt>
 					<dd>
-						{#if snap}{formatDuration(snap.nodeUptimeSeconds)}{:else}<Empty />{/if}
+						{#if snap}{formatDuration(snap.node_uptime_seconds)}{:else}<Empty />{/if}
 					</dd>
 					<dt>{t('server_mgmt.host_uptime')}</dt>
 					<dd>
-						{#if snap}{formatDuration(snap.uptimeSeconds)}{:else}<Empty />{/if}
+						{#if snap}{formatDuration(snap.uptime_seconds)}{:else}<Empty />{/if}
 						<span class="sub">{t('server_mgmt.host_uptime_hint')}</span>
 					</dd>
 				</dl>

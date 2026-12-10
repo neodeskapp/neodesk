@@ -100,7 +100,7 @@ func TestNodeTextVectors(t *testing.T) {
 			continue
 		}
 		status, body := post(v.Route, v.Body)
-		wantStatus, wantAnswer := v.Status, storetest.UnitNames(v.Answer)
+		wantStatus, wantAnswer := v.Status, toolkitNames.Replace(storetest.UnitNames(v.Answer))
 		var input struct {
 			Text string `json:"text"`
 		}
@@ -210,7 +210,7 @@ func TestNodeSSLVectors(t *testing.T) {
 				// Node asked about 0.0.0.0, which the guard refuses since BUGS.md
 				// SC3. The certificates name 10.1.2.3 as well, so the answers stay
 				status, body := s.post(s.signIn("admin"), "/api/toolkit/ssl", `{"host":"10.1.2.3","port":8443}`)
-				if want := storetest.UnitNames(v.Answer); status != v.Status || body != want && !longerChain(t, body, want) {
+				if want := toolkitNames.Replace(storetest.UnitNames(v.Answer)); status != v.Status || body != want && !longerChain(t, body, want) {
 					t.Errorf("\n got  %d %s\n node %d %s", status, body, v.Status, v.Answer)
 				}
 				if asked != "10.1.2.3:8443" {
@@ -223,3 +223,10 @@ func TestNodeSSLVectors(t *testing.T) {
 		t.Errorf("%d vectors, want one for each of the %d test servers with and without the root", total, len(testServers))
 	}
 }
+
+// toolkitNames are the members of the toolkit's answers as Node named
+// them, under their names now (docs/api-renames-4.0.0.md).
+var toolkitNames = strings.NewReplacer(
+	`"charsetSize":`, `"charset_size":`, `"hasSig":`, `"has_sig":`, `"validFrom":`, `"valid_from":`,
+	`"validTo":`, `"valid_to":`, `"altNames":`, `"alt_names":`, `"standardName":`, `"standard_name":`,
+)

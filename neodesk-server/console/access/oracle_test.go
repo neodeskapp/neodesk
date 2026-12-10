@@ -598,8 +598,9 @@ func TestOracleNormalize(t *testing.T) {
 	if len(v.Clamp) < 400 {
 		t.Errorf("only %d clamp vectors", len(v.Clamp))
 	}
-	if got := jsJSON(t, GetCatalog()); got != string(v.Catalog) {
-		t.Errorf("GetCatalog()\n got  %s\n want %s", got, v.Catalog)
+	// the catalogue names its members in snake_case since 4.0.0
+	if got, want := jsJSON(t, GetCatalog()), strings.NewReplacer(`"readPermission":`, `"read_permission":`, `"writePermission":`, `"write_permission":`, `"hardLock":`, `"hard_lock":`).Replace(string(v.Catalog)); got != want {
+		t.Errorf("GetCatalog()\n got  %s\n want %s", got, want)
 	}
 }
 

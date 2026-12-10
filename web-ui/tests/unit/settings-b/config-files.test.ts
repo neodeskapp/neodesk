@@ -26,8 +26,8 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 			path: '/opt/neodesk/.env.local',
 			exists: true,
 			writable: true,
-			canCreate: true,
-			requiresRestart: 'console',
+			can_create: true,
+			requires_restart: 'console',
 			size_bytes: 12,
 			mtime: '2026-11-20T10:00:00Z'
 		}
@@ -37,7 +37,7 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 		content: 'A=1\n',
 		size_bytes: 4,
 		mtime: '2026-11-20T10:00:00Z',
-		requiresRestart: 'console'
+		requires_restart: 'console'
 	}))
 }));
 vi.mock('#lib/api/restart.ts', () => ({ getPendingRestart: vi.fn(async () => null) }));

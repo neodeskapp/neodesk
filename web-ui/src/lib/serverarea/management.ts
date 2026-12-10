@@ -71,9 +71,9 @@ export function share(value: unknown): number {
 }
 
 /** A disk's used share in percent (0 when the size is unknown) */
-export function diskShare(d: { sizeBytes?: number | null; usedBytes?: number | null }): number {
-	const total = Number(d.sizeBytes) || 0;
-	const used = Number(d.usedBytes) || 0;
+export function diskShare(d: { size_bytes?: number | null; used_bytes?: number | null }): number {
+	const total = Number(d.size_bytes) || 0;
+	const used = Number(d.used_bytes) || 0;
 	return total > 0 ? (used / total) * 100 : 0;
 }
 
@@ -112,8 +112,8 @@ export interface HistoryChart {
 export function historyChart(history: readonly Sample[]): HistoryChart | null {
 	const run = recentRun(history);
 	if (run.length < 2) return null;
-	const cpu = run.map((s) => Math.round(Number(s.cpuPercent) || 0));
-	const mem = run.map((s) => Math.round(Number(s.memPercent) || 0));
+	const cpu = run.map((s) => Math.round(Number(s.cpu_percent) || 0));
+	const mem = run.map((s) => Math.round(Number(s.mem_percent) || 0));
 	const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 	const first = run[0]?.at ?? 0;
 	const last = run[run.length - 1]?.at ?? 0;
@@ -133,10 +133,10 @@ export function historyChart(history: readonly Sample[]): HistoryChart | null {
 
 export type EntryType = 'dir' | 'file' | 'symlink';
 
-export function entryType(e: Pick<FileEntry, 'type' | 'isSymlink' | 'isDirectory'>): EntryType {
+export function entryType(e: Pick<FileEntry, 'type' | 'is_symlink' | 'is_directory'>): EntryType {
 	if (e.type) return e.type;
-	if (e.isSymlink) return 'symlink';
-	if (e.isDirectory) return 'dir';
+	if (e.is_symlink) return 'symlink';
+	if (e.is_directory) return 'dir';
 	return 'file';
 }
 
@@ -165,7 +165,7 @@ export function upFrom(cwd: string): string {
 	return trimmed.replace(/[/\\][^/\\]*$/, '') || sep;
 }
 
-export function countEntries(entries: readonly Pick<FileEntry, 'type' | 'isSymlink' | 'isDirectory'>[]): {
+export function countEntries(entries: readonly Pick<FileEntry, 'type' | 'is_symlink' | 'is_directory'>[]): {
 	folders: number;
 	files: number;
 } {

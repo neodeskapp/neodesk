@@ -257,13 +257,11 @@ func TestASaveReachesEveryReader(t *testing.T) {
 			{"admin", "/api/console/bootstrap", []string{`"appName":"Reached Everywhere"`}},
 			{"visitor", "/console-boot.js", []string{`"themeMode":"light"`, `"brandingRevision":"` + revision + `"`}},
 			{"visitor", "/api/auth/login-page", []string{`"appName":"Reached Everywhere"`}},
-			{"visitor", "/api/nd/branding", []string{`"company_name":"Reached Everywhere"`}},
-			{"visitor", "/api/nd/appearance", []string{`"appName":"Reached Everywhere"`}},
-			{"visitor", "/api/nd/server-info", []string{`"panel_name":"Reached Everywhere"`, `"revision":"` + revision + `"`}},
+			{"visitor", "/api/nd/server-info", []string{`"panel_name":"Reached Everywhere"`}},
 			{"visitor", "/css/branding.css", []string{".reached-everywhere{color:red}"}},
 			{"visitor", "/css/theme.css", []string{".reached-everywhere{color:red}"}},
 			{"visitor", "/branding/favicon.svg", []string{`<circle r="9"/>`}},
-			{"visitor", "/api/d/" + bundle.PublicID() + "/page", []string{`"companyName":"Reached Everywhere"`, "#123456"}},
+			{"visitor", "/api/d/" + bundle.PublicID() + "/page", []string{`"company_name":"Reached Everywhere"`, "#123456"}},
 			{"admin", "/api/server-attestation/badge-config", []string{"Reached Everywhere"}},
 			{"admin", "/api/settings/backup", []string{"Reached Everywhere"}},
 		}
@@ -310,10 +308,10 @@ func TestEveryWriteReachesTheReaders(t *testing.T) {
 		w := world(t, db)
 		admin, visitor := w.As("admin"), w.SignedOut()
 		readName := func() string {
-			body := visitor.Do("GET", "/api/nd/branding", "").Body
-			m := regexp.MustCompile(`"company_name":"([^"]*)"`).FindStringSubmatch(body)
+			body := visitor.Do("GET", "/api/nd/server-info", "").Body
+			m := regexp.MustCompile(`"panel_name":"([^"]*)"`).FindStringSubmatch(body)
 			if m == nil {
-				t.Fatalf("no company_name in %s", body)
+				t.Fatalf("no panel_name in %s", body)
 			}
 			return m[1]
 		}

@@ -51,7 +51,7 @@ func init() {
 	// The automation cases' last SMTP settings
 	smtp := map[string]any{
 		"host": "127.0.0.1", "port": 1, "secure": false, "user": "contract", "pass": "contract-smtp-pass",
-		"from": "console@example.com", "alert_email": "ops@example.com", "tlsVerify": false,
+		"from": "console@example.com", "alert_email": "ops@example.com", "tls_verify": false,
 	}
 	clockSave := func(name string, body map[string]any) contract.Case {
 		return contract.Case{Name: name, Method: "PUT", Path: "/api/panel/billing/clock/settings", Body: body, Roles: clock}

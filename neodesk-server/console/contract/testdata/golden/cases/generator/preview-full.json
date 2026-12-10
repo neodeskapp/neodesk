@@ -8,23 +8,23 @@
     "accent_color": "red",
     "allow_unattended": "yes",
     "api_port": 21114,
-    "appName": "  Acme Remote  ",
+    "app_name": "  Acme Remote  ",
     "autostart": true,
     "capabilities": {
      "audio": 0,
      "desktop": false,
      "files": null
     },
-    "companyName": "Acme GmbH",
-    "contactUrl": "example.com/help",
+    "company_name": "Acme GmbH",
     "contact_email": "help@example.com",
     "contact_phone": "+49 30 1",
+    "contact_url": "example.com/help",
     "default_lang": "zh-TW",
     "disable_settings": false,
     "enrollment_token": "never",
     "hide_product_type": 1,
     "logo_data_url": "data:image/png;base64,AAAA",
-    "primaryColor": "#ABCDEF",
+    "primary_color": "#ABCDEF",
     "product_label": " Remote help ",
     "public_key": "client-key",
     "relay_host": " relay.example.com ",
@@ -35,7 +35,7 @@
     },
     "server_host": "https://Desk.Example.com:8443/path",
     "short_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-    "textMutedColor": "#123456",
+    "text_muted_color": "#123456",
     "use_https": false
    }
   }
@@ -83,7 +83,7 @@
        "allow_unattended": true,
        "api_port": "21114",
        "api_server": "http://Desk.Example.com:21114",
-       "app_name": "NeoDesk Companion",
+       "app_name": "Acme Remote",
        "autostart": true,
        "background_color": "#ffffff",
        "capabilities": {
@@ -94,7 +94,7 @@
         "restart": true,
         "terminal": true
        },
-       "company_name": "NeoDesk Companion",
+       "company_name": "Acme GmbH",
        "contact_email": "help@example.com",
        "contact_phone": "+49 30 1",
        "contact_url": "https://example.com/help",

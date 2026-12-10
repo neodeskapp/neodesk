@@ -38,10 +38,10 @@
     "kind": "json",
     "json": {
      "data": {
-      "cssPath": "/fonts/contract-woff/font.css",
+      "css_path": "/fonts/contract-woff/font.css",
       "downloaded": true,
       "family": "Contract Woff",
-      "safeName": "contract-woff"
+      "safe_name": "contract-woff"
      },
      "success": true
     }

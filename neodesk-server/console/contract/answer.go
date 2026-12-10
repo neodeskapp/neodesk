@@ -45,6 +45,10 @@ type rawAnswer struct {
 	header    http.Header
 	body      []byte
 	undecoded bool
+	// page is the HTML page whose inline scripts a policy of the answer
+	// may allow: the body, or for a HEAD answer the body of a GET of the
+	// same path (headPage)
+	page []byte
 }
 
 // The kinds of body an answer has.
@@ -278,10 +282,16 @@ func (n *Normalizer) maskJSON(value any) any {
 // after any Content-Encoding the suite understands was undone; undecoded
 // says the encoding could not be undone.
 func NewAnswer(status int, header http.Header, body []byte, undecoded bool, n *Normalizer) Answer {
+	return newAnswer(status, header, body, undecoded, n, body)
+}
+
+// newAnswer is NewAnswer for an answer whose policy allows the inline
+// scripts of page, which is the body unless the answer has none (HEAD).
+func newAnswer(status int, header http.Header, body []byte, undecoded bool, n *Normalizer, page []byte) Answer {
 	mediaType := mediaTypeOf(header.Get("Content-Type"))
 	var scripts map[string]bool
 	if mediaType == "text/html" && !undecoded {
-		scripts = inlineScriptHashes(body)
+		scripts = inlineScriptHashes(page)
 	}
 	a := Answer{Status: status, Headers: normalizeHeaders(header, n, scripts)}
 	switch {

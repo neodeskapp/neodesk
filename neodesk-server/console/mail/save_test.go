@@ -59,7 +59,7 @@ func TestSaveAsksForThePasswordOnAnotherServer(t *testing.T) {
 		}
 		before := stored(t, db)
 		for _, body := range []string{
-			`{"host":"attacker.example","port":465,"secure":true,"user":"alerts","pass":"********","from":"f@example.org","tlsVerify":false}`,
+			`{"host":"attacker.example","port":465,"secure":true,"user":"alerts","pass":"********","from":"f@example.org","tls_verify":false}`,
 			`{"host":"attacker.example","port":465,"user":"alerts","from":"f@example.org"}`,
 			`{"host":"attacker.example","port":465,"user":"alerts","pass":null,"from":"f@example.org"}`,
 			`{"host":"mail.example.org","port":2525,"user":"alerts","pass":"********","from":"f@example.org"}`,
@@ -84,7 +84,7 @@ func TestSaveAsksForThePasswordOnAnotherServer(t *testing.T) {
 		for _, body := range []string{
 			`{"host":"mail.example.org","user":"alerts","pass":"********","from":"f@example.org"}`,
 			`{"host":"mail.example.org","port":465,"pass":"********","from":"f@example.org"}`,
-			`{"host":" mail.example.org ","port":"465","user":"alerts","pass":"********","from":"other@example.org","tlsVerify":false}`,
+			`{"host":" mail.example.org ","port":"465","user":"alerts","pass":"********","from":"other@example.org","tls_verify":false}`,
 			`{"host":"mail.example.org","port":465,"secure":false,"user":"alerts","from":"f@example.org"}`,
 		} {
 			if answer := s.PutSMTPSettings(ctx, bodyOf(body)); answer.Status != 200 {
@@ -98,7 +98,7 @@ func TestSaveAsksForThePasswordOnAnotherServer(t *testing.T) {
 		if answer := s.PutSMTPSettings(ctx, bodyOf(`{"host":"relay.example.net","port":25,"user":"","pass":"relay-secret","from":"f@example.org"}`)); answer.Status != 200 {
 			t.Fatalf("a new server with a password: %d %s", answer.Status, marshal(t, answer.Body))
 		}
-		if got := stored(t, db); got != `{"host":"relay.example.net","port":25,"secure":false,"user":"","pass":"relay-secret","from":"f@example.org","alert_email":"","tlsVerify":false}` {
+		if got := stored(t, db); got != `{"host":"relay.example.net","port":25,"secure":false,"user":"","pass":"relay-secret","from":"f@example.org","alert_email":"","tls_verify":false}` {
 			t.Fatalf("stored %s", got)
 		}
 		// A row without port and user stands for 587 and no user
@@ -117,7 +117,7 @@ func TestSaveAsksForThePasswordOnAnotherServer(t *testing.T) {
 
 // A save of the SMTP settings takes each member only with its type: the
 // host as text that is not blank, the port as a whole number from 1 to
-// 65535 (or text of its digits), secure and tlsVerify as flags, user,
+// 65535 (or text of its digits), secure and tls_verify as flags, user,
 // pass and from as text, and the alert address as plain addresses.
 // Anything else is refused with 400 and nothing is stored (BUGS EM5, and
 // EM16 for the alert address).
@@ -149,8 +149,8 @@ func TestSaveRefusesMembersOfTheWrongType(t *testing.T) {
 			`{"host":"h","secure":"false"}`:                 "Invalid secure",
 			`{"host":"h","secure":0}`:                       "Invalid secure",
 			`{"host":"h","secure":null}`:                    "Invalid secure",
-			`{"host":"h","tlsVerify":"yes"}`:                "Invalid tlsVerify",
-			`{"host":"h","tlsVerify":null}`:                 "Invalid tlsVerify",
+			`{"host":"h","tls_verify":"yes"}`:               "Invalid tls_verify",
+			`{"host":"h","tls_verify":null}`:                "Invalid tls_verify",
 			`{"host":"h","user":5}`:                         "Invalid user",
 			`{"host":"h","pass":["x"]}`:                     "Invalid pass",
 			`{"host":"h","pass":false}`:                     "Invalid pass",
@@ -171,20 +171,20 @@ func TestSaveRefusesMembersOfTheWrongType(t *testing.T) {
 		}
 		for _, c := range []struct{ body, want string }{
 			{
-				`{"host":" h ","port":2525,"secure":true,"user":"u","pass":"p","from":"f@x.org","alert_email":" a@x.org, b@y.org ","tlsVerify":false}`,
-				`{"host":"h","port":2525,"secure":true,"user":"u","pass":"p","from":"f@x.org","alert_email":"a@x.org, b@y.org","tlsVerify":false}`,
+				`{"host":" h ","port":2525,"secure":true,"user":"u","pass":"p","from":"f@x.org","alert_email":" a@x.org, b@y.org ","tls_verify":false}`,
+				`{"host":"h","port":2525,"secure":true,"user":"u","pass":"p","from":"f@x.org","alert_email":"a@x.org, b@y.org","tls_verify":false}`,
 			},
 			{
 				`{"host":"h","port":"02525","user":"u","pass":null,"from":"f@x.org","alert_email":null}`,
-				`{"host":"h","port":2525,"secure":true,"user":"u","pass":"p","from":"f@x.org","alert_email":"","tlsVerify":false}`,
+				`{"host":"h","port":2525,"secure":true,"user":"u","pass":"p","from":"f@x.org","alert_email":"","tls_verify":false}`,
 			},
 			{
 				`{"host":"h","port":null,"user":null,"pass":"q","from":"f@x.org"}`,
-				`{"host":"h","port":587,"secure":true,"user":"","pass":"q","from":"f@x.org","alert_email":"","tlsVerify":false}`,
+				`{"host":"h","port":587,"secure":true,"user":"","pass":"q","from":"f@x.org","alert_email":"","tls_verify":false}`,
 			},
 			{
-				`{"host":"h","pass":"********","from":"f@x.org","alert_email":"","tlsVerify":true,"secure":false}`,
-				`{"host":"h","port":587,"secure":false,"user":"","pass":"q","from":"f@x.org","alert_email":"","tlsVerify":true}`,
+				`{"host":"h","pass":"********","from":"f@x.org","alert_email":"","tls_verify":true,"secure":false}`,
+				`{"host":"h","port":587,"secure":false,"user":"","pass":"q","from":"f@x.org","alert_email":"","tls_verify":true}`,
 			},
 		} {
 			if answer := s.PutSMTPSettings(ctx, bodyOf(c.body)); answer.Status != 200 {
@@ -204,12 +204,12 @@ func TestSaveKeepsWhatItDoesNotName(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		ctx := context.Background()
 		s, _, _ := newTestService(db, nil, Options{})
-		first := `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"f@example.org","alert_email":"ops@example.org","tlsVerify":true}`
+		first := `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"f@example.org","alert_email":"ops@example.org","tls_verify":true}`
 		for _, c := range []struct{ body, want string }{
-			{first, `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"f@example.org","alert_email":"ops@example.org","tlsVerify":true}`},
-			{`{"alert_email":"night@example.org"}`, `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"f@example.org","alert_email":"night@example.org","tlsVerify":true}`},
-			{`{"from":"NeoDesk <nd@example.org>"}`, `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"NeoDesk <nd@example.org>","alert_email":"night@example.org","tlsVerify":true}`},
-			{`{"alert_email":null}`, `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"NeoDesk <nd@example.org>","alert_email":"","tlsVerify":true}`},
+			{first, `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"f@example.org","alert_email":"ops@example.org","tls_verify":true}`},
+			{`{"alert_email":"night@example.org"}`, `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"f@example.org","alert_email":"night@example.org","tls_verify":true}`},
+			{`{"from":"NeoDesk <nd@example.org>"}`, `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"NeoDesk <nd@example.org>","alert_email":"night@example.org","tls_verify":true}`},
+			{`{"alert_email":null}`, `{"host":"mail.example.org","port":465,"secure":true,"user":"alerts","pass":"first-secret","from":"NeoDesk <nd@example.org>","alert_email":"","tls_verify":true}`},
 		} {
 			if answer := s.PutSMTPSettings(ctx, bodyOf(c.body)); answer.Status != 200 {
 				t.Fatalf("%s: %d %s", c.body, answer.Status, marshal(t, answer.Body))

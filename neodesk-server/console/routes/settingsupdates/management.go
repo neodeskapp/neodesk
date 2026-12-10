@@ -2,6 +2,7 @@ package settingsupdates
 
 import (
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"net/http"
 	"sort"
 	"strconv"
@@ -24,7 +25,7 @@ func (h *handlers) capabilities(w http.ResponseWriter, r *http.Request) {
 type configView struct {
 	Keys    []string          `json:"keys"`
 	Values  map[string]string `json:"values"`
-	EnvPath string            `json:"envPath"`
+	EnvPath string            `json:"env_path"`
 }
 
 // getConfig answers GET /api/settings/management/config: the allowlist,
@@ -49,7 +50,7 @@ func (h *handlers) getConfig(w http.ResponseWriter, r *http.Request) {
 
 // dryRun is the answer of a save with dryRun.
 type dryRun struct {
-	DryRun       bool                 `json:"dryRun"`
+	DryRun       bool                 `json:"dry_run"`
 	Changes      *goapi.Object        `json:"changes"`
 	Capabilities updater.Capabilities `json:"capabilities"`
 }
@@ -70,19 +71,23 @@ type saved struct {
 }
 
 type savedData struct {
-	EnvPath        string          `json:"envPath"`
-	BackupPath     string          `json:"backupPath"`
+	EnvPath        string          `json:"env_path"`
+	BackupPath     string          `json:"backup_path"`
 	Changed        []string        `json:"changed"`
 	Values         *goapi.Object   `json:"values"`
-	PendingRestart *restart.Public `json:"pendingRestart"`
+	PendingRestart *restart.Public `json:"pending_restart"`
 }
 
 // putConfig answers PUT /api/settings/management/config with the body
-// {changes: {KEY: value}, dryRun}: the allowlisted keys are checked,
+// {changes: {KEY: value}, dry_run}: the allowlisted keys are checked,
 // written with a backup and registered as a change that needs a restart.
 // When the registration fails, the backup goes back.
 func (h *handlers) putConfig(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
+	if refused := renamed.Refusal(renamed.ManagedConfig, body.Has); refused != "" {
+		kit.JSON(w, r, http.StatusBadRequest, failure{Error: refused})
+		return
+	}
 	changes, isObject := changesOf(body.Get("changes"))
 	settings, err := h.managed.ValidateFromConsole(changes, isObject)
 	if err != nil {
@@ -90,7 +95,7 @@ func (h *handlers) putConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	capabilities := h.d.Updater.Capabilities()
-	if dry := body.Get("dryRun"); isTrue(dry) {
+	if dry := body.Get("dry_run"); isTrue(dry) {
 		masked := goapi.NewObject()
 		for _, s := range settings {
 			masked.Set(s.Key, managedconfig.Mask(s.Key, s.Value))

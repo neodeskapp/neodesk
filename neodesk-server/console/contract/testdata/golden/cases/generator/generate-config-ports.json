@@ -4,8 +4,8 @@
   "method": "POST",
   "path": "/api/generator/generate-config",
   "body": {
-   "serverHost": 5,
-   "serverPort": "21200"
+   "server_host": 5,
+   "server_port": "21200"
   }
  },
  "recordings": 2,
@@ -46,7 +46,7 @@
     "json": {
      "data": {
       "config": "<volatile>",
-      "fileName": "rustdesk.toml"
+      "file_name": "rustdesk.toml"
      },
      "success": true
     }

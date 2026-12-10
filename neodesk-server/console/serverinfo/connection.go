@@ -806,7 +806,7 @@ type ConnectionWrite struct {
 }
 
 // Object returns the result as the settings route answers it, with the
-// keys in the order clients have always received. A route adds its own "restartRequired" with
+// keys in the order clients have always received. A route adds its own "restart_required" with
 // Set, which keeps the place of a key that is there already.
 func (w *ConnectionWrite) Object() *goapi.Object {
 	switch w.Source {
@@ -815,8 +815,8 @@ func (w *ConnectionWrite) Object() *goapi.Object {
 			"source", w.Source,
 			"settings", ConnectionSettings{ConnectionMode: w.Settings, Source: ConnectionSourceGoAPI, Writable: true},
 			"restart", nil,
-			"restartRequired", nil,
-			"dockerMode", true,
+			"restart_required", nil,
+			"docker_mode", true,
 		)
 	case ConnectionSourceSystemd:
 		return goapi.NewObject("path", w.Path, "vars", w.Vars, "method", w.Method, "source", w.Source, "settings", w.Settings)
@@ -929,7 +929,7 @@ type RestartResult struct {
 	Source string `json:"source"`
 	// DaemonReload is the answer of the systemd reload, null where none
 	// was needed.
-	DaemonReload *goapi.Object `json:"daemonReload"`
+	DaemonReload *goapi.Object `json:"daemon_reload"`
 	// Restarts has one entry for the server: component, service, success
 	// and, on failure, what the restart reported.
 	Restarts []*goapi.Object `json:"restarts"`

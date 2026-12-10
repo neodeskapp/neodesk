@@ -113,7 +113,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "envPath": "/repo/web-nodejs/.env",
+      "env_path": "/repo/web-nodejs/.env",
       "keys": [
        "AGENT_ARTIFACT_DIR",
        "AGENT_BUILD_COOLDOWN_MS",

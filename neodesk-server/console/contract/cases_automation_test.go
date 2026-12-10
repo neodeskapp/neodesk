@@ -38,7 +38,7 @@ func init() {
 	task := []string{"fleet_task_id"}
 	smtp := map[string]any{
 		"host": " 127.0.0.1 ", "port": "1", "secure": false, "user": "contract", "pass": "contract-smtp-pass",
-		"from": "console@example.com", "alert_email": " ops@example.com ", "tlsVerify": false,
+		"from": "console@example.com", "alert_email": " ops@example.com ", "tls_verify": false,
 	}
 
 	contract.Group("automation",
@@ -385,20 +385,20 @@ func init() {
 			Name: "smtp-save-masked-password", Method: "PUT", Path: "/api/automation/smtp",
 			Body: map[string]any{
 				"host": "127.0.0.1", "port": 1.9, "secure": 0, "user": "contract", "pass": "********",
-				"from": "", "alert_email": 0, "tlsVerify": "yes",
+				"from": "", "alert_email": 0, "tls_verify": "yes",
 			},
 		},
 		contract.Case{Name: "smtp-read-masked-password", Path: "/api/automation/smtp"},
 		contract.Case{
 			Name: "smtp-save-other-types", Method: "PUT", Path: "/api/automation/smtp",
-			Body: map[string]any{"host": []string{"127.0.0.1"}, "port": "abc", "secure": "false", "user": 5, "from": 7, "alert_email": 8, "tlsVerify": nil},
+			Body: map[string]any{"host": []string{"127.0.0.1"}, "port": "abc", "secure": "false", "user": 5, "from": 7, "alert_email": 8, "tls_verify": nil},
 		},
 		contract.Case{Name: "smtp-read-other-types", Path: "/api/automation/smtp"},
 		contract.Case{
 			Name: "smtp-save-without-password", Method: "PUT", Path: "/api/automation/smtp",
 			Body: map[string]any{
 				"host": "127.0.0.1", "port": 1, "secure": false, "user": "contract",
-				"from": "console@example.com", "alert_email": "ops@example.com", "tlsVerify": false,
+				"from": "console@example.com", "alert_email": "ops@example.com", "tls_verify": false,
 			},
 		},
 		contract.Case{Name: "smtp-read-without-password", Path: "/api/automation/smtp"},

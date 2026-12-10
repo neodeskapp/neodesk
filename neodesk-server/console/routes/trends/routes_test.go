@@ -26,10 +26,10 @@ type answer struct {
 			Updated *millis `json:"updated_at"`
 			Status  string  `json:"status"`
 		} `json:"help"`
-		DevicesChecked int `json:"devicesChecked"`
-		DevicesTotal   int `json:"devicesTotal"`
+		DevicesChecked int `json:"devices_checked"`
+		DevicesTotal   int `json:"devices_total"`
 	} `json:"data"`
-	GeneratedAt millis `json:"generatedAt"`
+	GeneratedAt millis `json:"generated_at"`
 }
 
 // millis reads an API time as Unix milliseconds.
@@ -112,7 +112,7 @@ func TestTrends(t *testing.T) {
 		t.Errorf("answer: %s", got.Body)
 	}
 	if first.GeneratedAt < before || first.GeneratedAt > after || data.Since != first.GeneratedAt-14*86400000 {
-		t.Errorf("generatedAt %d (asked between %d and %d), since %d", first.GeneratedAt, before, after, data.Since)
+		t.Errorf("generated_at %d (asked between %d and %d), since %d", first.GeneratedAt, before, after, data.Since)
 	}
 	// Session 2 is too old, and the device of the last one is not listed
 	if len(data.Sessions) != 2 || data.Sessions[0].Start != millis(started.UnixMilli()) || data.Sessions[0].End == nil || *data.Sessions[0].End != millis(ended.UnixMilli()) ||

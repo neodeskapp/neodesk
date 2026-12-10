@@ -39,9 +39,9 @@ const RAW_CATALOG = {
 		{ key: 'toolkit', label: 'Toolkit', group: 'commercialization' }
 	],
 	features: [
-		{ key: 'remote_control', label: 'Remote control', hardLock: false },
-		{ key: 'terminal', label: 'Terminal', hardLock: null },
-		{ key: 'client_actions', label: 'Client actions', hardLock: true }
+		{ key: 'remote_control', label: 'Remote control', hard_lock: false },
+		{ key: 'terminal', label: 'Terminal', hard_lock: null },
+		{ key: 'client_actions', label: 'Client actions', hard_lock: true }
 	]
 };
 const catalog = v.parse(AccessCatalog, RAW_CATALOG);
@@ -67,11 +67,11 @@ describe('the catalog as the editor shows it', () => {
 		expect(p.effective).toEqual({ sections: {}, features: {}, groups: [] });
 		const f = v.parse(AccessCatalog, {
 			features: [
-				{ key: 'a', hardLock: 1 },
-				{ key: 'b', hardLock: '0' }
+				{ key: 'a', hard_lock: 1 },
+				{ key: 'b', hard_lock: '0' }
 			]
 		});
-		expect(f.features.map((x) => x.hardLock)).toEqual([true, false]);
+		expect(f.features.map((x) => x.hard_lock)).toEqual([true, false]);
 	});
 
 	test('sections are labelled with the console navigation names', () => {

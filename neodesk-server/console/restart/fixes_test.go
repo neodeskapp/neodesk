@@ -73,7 +73,7 @@ func (w *oracleWorld) resync(step vectorStep) {
 		}
 		return
 	}
-	if err := os.WriteFile(path, []byte(*step.File), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte(fileNames.Replace(*step.File)), 0o600); err != nil {
 		w.t.Fatal(err)
 	}
 }

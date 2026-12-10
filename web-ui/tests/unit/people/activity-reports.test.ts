@@ -424,7 +424,7 @@ describe('trends', () => {
 		expect(h.resolved[13]).toBe(1);
 		expect(h.resolved[8]).toBe(1);
 		expect(h.stillOpen).toBe(1);
-		expect(v.parse(Trends, { sessions: null, help: null }).devicesTotal).toBe(0);
+		expect(v.parse(Trends, { sessions: null, help: null }).devices_total).toBe(0);
 	});
 });
 

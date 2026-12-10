@@ -10,7 +10,7 @@
    "pass": "new-contract-pass",
    "port": 25.9,
    "secure": 1,
-   "tlsVerify": "yes",
+   "tls_verify": "yes",
    "user": ""
   }
  },

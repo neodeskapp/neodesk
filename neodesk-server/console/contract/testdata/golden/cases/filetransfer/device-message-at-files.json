@@ -43,7 +43,7 @@
     "kind": "json",
     "json": {
      "action": "browse_forward",
-     "deviceId": "900100001",
+     "device_id": "900100001",
      "path": "C:\\Users"
     }
    }

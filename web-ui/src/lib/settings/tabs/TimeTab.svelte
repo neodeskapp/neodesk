@@ -145,7 +145,7 @@
 					.then((s) => (sources = s))
 					.catch(() => (sources = {}))
 			]);
-			dockerMode = !!data.dockerMode;
+			dockerMode = !!data.docker_mode;
 			draft.load(withZones(data.settings ?? { ntp_servers: '', server_timezone: 'UTC' }));
 			refused = {};
 			loadError = '';
@@ -230,8 +230,8 @@
 			async () => {
 				try {
 					const result = await saveClockSettings(clockPayload(values));
-					if (result.dockerMode) dockerMode = true;
-					restart = result.restartRequired ?? null;
+					if (result.docker_mode) dockerMode = true;
+					restart = result.restart_required ?? null;
 				} catch (err) {
 					// Server error codes in plain words, on their field
 					const known = err instanceof ApiError ? TIME_ERRORS[err.message] : undefined;

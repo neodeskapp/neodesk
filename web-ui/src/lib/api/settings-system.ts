@@ -378,7 +378,7 @@ export function getInstallStatus() {
 	return api(wrapped(InstallStatus), '/api/settings/updates/install-status');
 }
 
-const ConsoleStatus = wrapped(v.looseObject({ status: Text, cacheVersion: Text }));
+const ConsoleStatus = wrapped(v.looseObject({ status: Text, cache_version: Text }));
 
 /** Public liveness probe: answers again once the console process is back */
 export function getConsoleStatus() {
@@ -447,7 +447,7 @@ export const SmtpConfig = v.looseObject({
 	from: Text,
 	alert_email: Text,
 	/** Whether the server's certificate is checked; missing where the console's default applies */
-	tlsVerify: v.optional(v.boolean())
+	tls_verify: v.optional(v.boolean())
 });
 export type SmtpConfig = v.InferOutput<typeof SmtpConfig>;
 
@@ -466,7 +466,7 @@ export interface SmtpInput {
 	from: string;
 	alert_email: string;
 	/** Sent back as it was read: the page has no switch for it */
-	tlsVerify?: boolean;
+	tls_verify?: boolean;
 }
 
 export function saveSmtp(input: SmtpInput) {
@@ -567,7 +567,7 @@ export type ClockSettings = v.InferOutput<typeof ClockSettings>;
 
 export function getClockSettings(signal?: AbortSignal) {
 	return api(
-		v.looseObject({ settings: v.optional(v.nullable(ClockSettings)), dockerMode: BoolLike }),
+		v.looseObject({ settings: v.optional(v.nullable(ClockSettings)), docker_mode: BoolLike }),
 		'/api/panel/billing/clock/settings',
 		{ signal }
 	);
@@ -593,8 +593,8 @@ export function saveClockSettings(input: ClockInput) {
 	return api(
 		v.looseObject({
 			settings: v.optional(v.nullable(ClockSettings)),
-			restartRequired: v.optional(v.nullable(RestartItem)),
-			dockerMode: BoolLike
+			restart_required: v.optional(v.nullable(RestartItem)),
+			docker_mode: BoolLike
 		}),
 		'/api/panel/billing/clock/settings',
 		{ method: 'PUT', body: input }
@@ -623,8 +623,8 @@ export function checkTimeSync() {
 export const ConfigFile = v.looseObject({
 	id: v.string(),
 	path: Text,
-	requiresRestart: v.optional(v.string(), 'none'),
-	canCreate: BoolLike,
+	requires_restart: v.optional(v.string(), 'none'),
+	can_create: BoolLike,
 	exists: BoolLike,
 	writable: BoolLike,
 	size_bytes: Num,
@@ -641,7 +641,7 @@ export const ConfigFileContent = v.looseObject({
 	path: Text,
 	size_bytes: Num,
 	mtime: NullableText,
-	requiresRestart: v.optional(v.string(), 'none')
+	requires_restart: v.optional(v.string(), 'none')
 });
 export type ConfigFileContent = v.InferOutput<typeof ConfigFileContent>;
 
@@ -652,8 +652,8 @@ export function readConfigFile(id: string) {
 export function saveConfigFile(id: string, content: string) {
 	return api(
 		v.looseObject({
-			data: v.optional(v.looseObject({ backupPath: NullableText })),
-			restartRequired: v.optional(v.nullable(RestartItem))
+			data: v.optional(v.looseObject({ backup_path: NullableText })),
+			restart_required: v.optional(v.nullable(RestartItem))
 		}),
 		`/api/settings/advanced/files/${encodeURIComponent(id)}`,
 		{ method: 'PUT', body: { content } }

@@ -70,8 +70,8 @@ type Section struct {
 	Key             string     `json:"key"`
 	Label           string     `json:"label"`
 	Group           string     `json:"group"`
-	ReadPermission  Permission `json:"readPermission"`
-	WritePermission Permission `json:"writePermission"`
+	ReadPermission  Permission `json:"read_permission"`
+	WritePermission Permission `json:"write_permission"`
 }
 
 // SectionGroup is a heading in the policy editors. A policy row for
@@ -86,7 +86,7 @@ type SectionGroup struct {
 type ClientFeature struct {
 	Key      string `json:"key"`
 	Label    string `json:"label"`
-	HardLock bool   `json:"hardLock"`
+	HardLock bool   `json:"hard_lock"`
 }
 
 // Catalog is the list of panel sections, in the order the policy editors

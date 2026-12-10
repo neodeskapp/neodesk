@@ -44,8 +44,8 @@ func init() {
 		contract.Case{Name: "accept-terms", Method: "POST", Path: "/api/generator/module/accept-terms", Body: map[string]any{}, Roles: last},
 
 		contract.Case{Name: "bundles", Path: "/api/generator/bundles"},
-		contract.Case{Name: "bundles-with-revoked-and-legacy", Path: "/api/generator/bundles", Query: url.Values{"includeRevoked": {"1"}, "includeLegacy": {"1"}}, Roles: admins},
-		contract.Case{Name: "bundles-query-twice", Path: "/api/generator/bundles", Query: url.Values{"includeLegacy": {"1", "1"}}, Roles: last},
+		contract.Case{Name: "bundles-with-revoked-and-legacy", Path: "/api/generator/bundles", Query: url.Values{"include_revoked": {"1"}, "include_legacy": {"1"}}, Roles: admins},
+		contract.Case{Name: "bundles-query-twice", Path: "/api/generator/bundles", Query: url.Values{"include_legacy": {"1", "1"}}, Roles: last},
 		contract.Case{Name: "bundle-unknown", Path: "/api/generator/bundles/{nobody}"},
 		contract.Case{Name: "bundle-unknown-escaped", Path: "/api/generator/bundles/a%2Fb", Roles: last},
 		contract.Case{Name: "defaults", Path: "/api/generator/defaults", Volatile: []string{"data.public_key"}},
@@ -64,11 +64,11 @@ func init() {
 		contract.Case{
 			Name: "preview-full", Method: "POST", Path: "/api/generator/preview", Roles: last,
 			Body: map[string]any{"branding": map[string]any{
-				"appName": "  Acme Remote  ", "companyName": "Acme GmbH", "server_host": "https://Desk.Example.com:8443/path",
+				"app_name": "  Acme Remote  ", "company_name": "Acme GmbH", "server_host": "https://Desk.Example.com:8443/path",
 				"use_https": false, "api_port": 21114, "relay_host": " relay.example.com ",
 				"short_text": strings.Repeat("x", 600), "product_label": " Remote help ", "hide_product_type": 1,
-				"contact_email": "help@example.com", "contactUrl": "example.com/help", "contact_phone": "+49 30 1",
-				"primaryColor": "#ABCDEF", "accent_color": "red", "textMutedColor": "#123456", "logo_data_url": "data:image/png;base64,AAAA",
+				"contact_email": "help@example.com", "contact_url": "example.com/help", "contact_phone": "+49 30 1",
+				"primary_color": "#ABCDEF", "accent_color": "red", "text_muted_color": "#123456", "logo_data_url": "data:image/png;base64,AAAA",
 				"allow_unattended": "yes", "autostart": true, "capabilities": map[string]any{"desktop": false, "files": nil, "audio": 0},
 				"default_lang": "zh-TW", "disable_settings": false, "server": map[string]any{"address": "a", "api_url": 5, "public_key": "k"},
 				"enrollment_token": "never", "public_key": "client-key",
@@ -97,16 +97,16 @@ func init() {
 		contract.Case{Name: "page-unknown", Path: "/api/d/{nobody}/page", Roles: some},
 		contract.Case{Name: "download-unknown", Path: "/api/d/{nobody}/download/windows/x64/portable", Roles: some},
 
-		contract.Case{Name: "legacy-config", Path: "/api/generator/config", Volatile: []string{"data.publicKey", "data.defaults.key"}},
+		contract.Case{Name: "legacy-config", Path: "/api/generator/config", Volatile: []string{"data.public_key", "data.defaults.key"}},
 		contract.Case{Name: "generate-config-no-host", Method: "POST", Path: "/api/generator/generate-config", Body: map[string]any{}, Roles: some},
 		contract.Case{
 			Name: "generate-config", Method: "POST", Path: "/api/generator/generate-config", Roles: some,
-			Body:     map[string]any{"serverHost": "desk.example.com", "relayHost": "relay.example.com", "relayPort": 0, "clientName": []any{"a", "b"}},
+			Body:     map[string]any{"server_host": "desk.example.com", "relay_host": "relay.example.com", "relay_port": 0, "client_name": []any{"a", "b"}},
 			Volatile: []string{"data.config"},
 		},
 		contract.Case{
 			Name: "generate-config-ports", Method: "POST", Path: "/api/generator/generate-config", Roles: last,
-			Body:     map[string]any{"serverHost": 5, "serverPort": "21200"},
+			Body:     map[string]any{"server_host": 5, "server_port": "21200"},
 			Volatile: []string{"data.config"},
 		},
 	)
