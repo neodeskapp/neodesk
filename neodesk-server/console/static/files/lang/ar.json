@@ -11984,6 +11984,7 @@
     "failed_toggle_cdap": "تعذر تبديل CDAP",
     "invalid_flow_name": "اسم التدفق غير صالح",
     "invalid_bdflow_format": "تنسيق .bdflow غير صالح",
+    "bdflow_before_400": "ملف ‎.bdflow هذا من إصدار NeoDesk أقدم من 4.0.0 ولا يمكن استيراده.",
     "invalid_file_id": "ID الملف غير صالح",
     "file_not_found": "لم يتم العثور على الملف",
     "no_file_provided": "لم يتم تقديم أي ملف",

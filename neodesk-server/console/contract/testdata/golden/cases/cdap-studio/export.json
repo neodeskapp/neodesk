@@ -111,7 +111,7 @@
    },
    "volatile": [
     {
-     "path": "exportedAt",
+     "path": "exported_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -119,8 +119,8 @@
     "kind": "json",
     "json": {
      "description": "",
-     "exportedAt": "<volatile>",
-     "exportedBy": "e2e_global_admin",
+     "exported_at": "<volatile>",
+     "exported_by": "e2e_global_admin",
      "flow": {
       "nodes": [
        {
@@ -211,75 +211,75 @@
       "wires": [
        {
         "from": "n1",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n2",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n2",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n3",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n3",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n4",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n4",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n5",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n5",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n6",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n6",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n7",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n7",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n8",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n8",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n9",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n9",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n10",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n10",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n11",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n11",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n12",
-        "toPort": "in"
+        "to_port": "in"
        }
       ]
      },
      "format": "bdflow",
      "name": "Contract flow",
-     "version": "1.0"
+     "version": "2.0"
     }
    }
   },
@@ -314,7 +314,7 @@
    },
    "volatile": [
     {
-     "path": "exportedAt",
+     "path": "exported_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -322,8 +322,8 @@
     "kind": "json",
     "json": {
      "description": "",
-     "exportedAt": "<volatile>",
-     "exportedBy": "e2e_super_admin",
+     "exported_at": "<volatile>",
+     "exported_by": "e2e_super_admin",
      "flow": {
       "nodes": [
        {
@@ -414,75 +414,75 @@
       "wires": [
        {
         "from": "n1",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n2",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n2",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n3",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n3",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n4",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n4",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n5",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n5",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n6",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n6",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n7",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n7",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n8",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n8",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n9",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n9",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n10",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n10",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n11",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n11",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n12",
-        "toPort": "in"
+        "to_port": "in"
        }
       ]
      },
      "format": "bdflow",
      "name": "Contract flow",
-     "version": "1.0"
+     "version": "2.0"
     }
    }
   },
@@ -517,7 +517,7 @@
    },
    "volatile": [
     {
-     "path": "exportedAt",
+     "path": "exported_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -525,8 +525,8 @@
     "kind": "json",
     "json": {
      "description": "",
-     "exportedAt": "<volatile>",
-     "exportedBy": "e2e_admin",
+     "exported_at": "<volatile>",
+     "exported_by": "e2e_admin",
      "flow": {
       "nodes": [
        {
@@ -617,75 +617,75 @@
       "wires": [
        {
         "from": "n1",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n2",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n2",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n3",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n3",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n4",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n4",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n5",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n5",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n6",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n6",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n7",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n7",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n8",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n8",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n9",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n9",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n10",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n10",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n11",
-        "toPort": "in"
+        "to_port": "in"
        },
        {
         "from": "n11",
-        "fromPort": "out",
+        "from_port": "out",
         "to": "n12",
-        "toPort": "in"
+        "to_port": "in"
        }
       ]
      },
      "format": "bdflow",
      "name": "Contract flow",
-     "version": "1.0"
+     "version": "2.0"
     }
    }
   }

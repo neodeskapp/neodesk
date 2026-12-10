@@ -25,7 +25,7 @@ func init() {
 	for i := 1; i <= 12; i++ {
 		nodes = append(nodes, map[string]any{"id": fmt.Sprintf("n%d", i), "type": "modbus-tcp", "label": fmt.Sprintf("Register %d", i), "x": 100 * i, "y": 150})
 		if i > 1 {
-			wires = append(wires, map[string]any{"from": fmt.Sprintf("n%d", i-1), "to": fmt.Sprintf("n%d", i), "fromPort": "out", "toPort": "in"})
+			wires = append(wires, map[string]any{"from": fmt.Sprintf("n%d", i-1), "to": fmt.Sprintf("n%d", i), "from_port": "out", "to_port": "in"})
 		}
 	}
 	flow := map[string]any{"nodes": nodes, "wires": wires}

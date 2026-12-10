@@ -324,6 +324,7 @@
       "api_token_not_found": "API-Token nicht gefunden",
       "api_tokens_only_made_console_signed": "API-Tokens können nur in der Konsole erstellt werden, wenn du mit einem Passwort angemeldet bist",
       "audit_log_server_has_no_hash": "Das Audit-Log dieses Servers hat noch keine Hash-Kette. Starte den Server neu, um sie anzulegen.",
+      "bdflow_before_400": "Diese .bdflow-Datei stammt aus einer NeoDesk-Version vor 4.0.0 und lässt sich nicht importieren.",
       "benchmark_already_running": "Benchmark läuft bereits",
       "body_must_settings_json": "der Inhalt muss die Einstellungen als JSON sein",
       "body_not_valid_mailbox": "Der Inhalt ist kein gültiges Postfach.",

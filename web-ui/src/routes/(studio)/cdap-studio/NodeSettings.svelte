@@ -37,7 +37,7 @@
 		onconfig: (key: string, value: unknown) => void;
 		/** A JSON field didn't parse: the page logs it */
 		oninvalid: (key: string) => void;
-		onconnect: (fromPort: string, to: string) => void;
+		onconnect: (from_port: string, to: string) => void;
 		onremovewire: (index: number) => void;
 		ondelete: () => void;
 	}
@@ -70,10 +70,14 @@
 
 	const byId = $derived(new Map(flow.nodes.map((n) => [n.id, n])));
 	const incoming = $derived(
-		flow.wires.flatMap((w, i) => (w.to === node.id ? [{ i, other: byId.get(w.from), port: w.fromPort }] : []))
+		flow.wires.flatMap((w, i) =>
+			w.to === node.id ? [{ i, other: byId.get(w.from), port: w.from_port }] : []
+		)
 	);
 	const outgoing = $derived(
-		flow.wires.flatMap((w, i) => (w.from === node.id ? [{ i, other: byId.get(w.to), port: w.fromPort }] : []))
+		flow.wires.flatMap((w, i) =>
+			w.from === node.id ? [{ i, other: byId.get(w.to), port: w.from_port }] : []
+		)
 	);
 	const outPorts = $derived(nodePorts(node.type).filter((p) => p.dir === 'out'));
 	const targets = $derived(
@@ -82,11 +86,11 @@
 	const portLabel = (port: string) =>
 		port === 'pass' ? tf('sdk_studio.port_pass', 'Passed') : tf('sdk_studio.port_out', 'Output');
 
-	let fromPort = $state('out');
+	let from_port = $state('out');
 	let target = $state('');
 	$effect(() => {
 		void node.id;
-		fromPort = outPorts[0]?.name ?? 'out';
+		from_port = outPorts[0]?.name ?? 'out';
 		target = '';
 	});
 	const targetOptions = $derived([
@@ -220,7 +224,7 @@
 								{...f}
 								small
 								options={outPorts.map((p) => ({ value: p.name, label: portLabel(p.name) }))}
-								bind:value={fromPort}
+								bind:value={from_port}
 							/>{/snippet}
 					</Field>
 				{/if}
@@ -231,7 +235,7 @@
 					size="sm"
 					disabled={!target}
 					onclick={() => {
-						onconnect(fromPort, target);
+						onconnect(from_port, target);
 						target = '';
 					}}>{tf('sdk_studio.connect', 'Connect')}</Button
 				>

@@ -6,6 +6,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 	"unicode/utf16"
@@ -15,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // maxFlowBytes is the longest flow JSON that is stored, in bytes: the
@@ -228,6 +230,9 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	text, problem := flowText(body.Get("flow_json"))
+	if problem == "" {
+		problem = oldFlowRefusal(text)
+	}
 	if problem != "" {
 		kit.Fail(w, r, http.StatusBadRequest, problem)
 		return
@@ -252,7 +257,10 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 	text := string(existing.FlowJSON)
 	if value := body.Get("flow_json"); value.Exists() {
 		var problem string
-		if text, problem = flowText(value); problem != "" {
+		if text, problem = flowText(value); problem == "" {
+			problem = oldFlowRefusal(text)
+		}
+		if problem != "" {
 			kit.Fail(w, r, http.StatusBadRequest, problem)
 			return
 		}
@@ -327,7 +335,7 @@ func (h *handlers) test(w http.ResponseWriter, r *http.Request) {
 // dryRun builds the answer of a test run from the parsed flow. nodes and
 // wires count only when they are lists; anything else counts as an empty
 // list. A node that is no object, or whose type cannot be written as text,
-// gets no result; nodeCount still counts it.
+// gets no result; node_count still counts it.
 func dryRun(data any) *object {
 	nodes, _ := property(data, "nodes").([]any)
 	wires, _ := property(data, "wires").([]any)
@@ -349,8 +357,8 @@ func dryRun(data any) *object {
 		output.set("_simulated", true)
 		output.set("value", "Mock data from "+kindText)
 		result := newObject()
-		result.set("nodeId", property(node, "id"))
-		result.set("nodeType", kind)
+		result.set("node_id", property(node, "id"))
+		result.set("node_type", kind)
 		result.set("label", label)
 		result.set("status", "ok")
 		result.set("output", output)
@@ -359,12 +367,14 @@ func dryRun(data any) *object {
 	answer := newObject()
 	answer.set("success", true)
 	answer.set("results", results)
-	answer.set("nodeCount", float64(len(nodes)))
-	answer.set("wireCount", float64(len(wires)))
+	answer.set("node_count", float64(len(nodes)))
+	answer.set("wire_count", float64(len(wires)))
 	return answer
 }
 
-// exported is a .bdflow file.
+// exported is a .bdflow file. Version 2.0 (NeoDesk 4.0.0) names its
+// members and the flow's in snake_case; importing an older file is
+// refused (oldFlowName).
 type exported struct {
 	name, description, exportedAt, exportedBy string
 	flow                                      any
@@ -372,13 +382,13 @@ type exported struct {
 
 func (e exported) text() string {
 	file := newObject()
-	file.set("version", "1.0")
+	file.set("version", "2.0")
 	file.set("format", "bdflow")
 	file.set("name", e.name)
 	file.set("description", e.description)
 	file.set("flow", e.flow)
-	file.set("exportedAt", e.exportedAt)
-	file.set("exportedBy", e.exportedBy)
+	file.set("exported_at", e.exportedAt)
+	file.set("exported_by", e.exportedBy)
 	text, _ := stringify(file, "  ")
 	return text
 }
@@ -431,7 +441,9 @@ func fileName(name string) string {
 }
 
 // importFlow answers POST /api/cdap-studio/flows/import with the body of
-// a .bdflow file: {"name", "description", "flow"}. The flow has to be an
+// a .bdflow file: {"name", "description", "flow"}. A file a version
+// before 4.0.0 exported (exportedAt, or a flow with the old camelCase
+// names) is refused. The flow has to be an
 // object or a list; a file without a name becomes "Imported Flow".
 func (h *handlers) importFlow(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
@@ -443,6 +455,10 @@ func (h *handlers) importFlow(w http.ResponseWriter, r *http.Request) {
 	text, problem := flowText(data)
 	if problem != "" {
 		kit.Fail(w, r, http.StatusBadRequest, problem)
+		return
+	}
+	if body.Get("exportedAt").Kind() != middleware.KindUndefined || oldFlowName.MatchString(text) {
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.bdflow_before_400", nil))
 		return
 	}
 	name, _ := trimmed(body.Get("name"))
@@ -457,4 +473,19 @@ func (h *handlers) importFlow(w http.ResponseWriter, r *http.Request) {
 // templates answers GET /api/cdap-studio/templates.
 func (h *handlers) templates(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteJSONBytes(w, r, http.StatusOK, templates)
+}
+
+// oldFlowName is a member a flow had before NeoDesk 4.0.0 named it in
+// snake_case: the wires' ports and the nodes' settings.
+var oldFlowName = regexp.MustCompile(`"(fromPort|toPort|authToken|bodyTemplate|bufferSize|commandType|dataType|deviceId|fieldMapping|jmesPath|payloadTemplate|serialPort|slaveId|unitId|valueField|widgetId)"\s*:`)
+
+// oldFlowRefusal is the refusal of a flow that names a wire's port or a
+// node's setting as before 4.0.0 (renamed.StudioFlow), "" when it names
+// none.
+func oldFlowRefusal(text string) string {
+	found := map[string]bool{}
+	for _, m := range oldFlowName.FindAllStringSubmatch(text, -1) {
+		found[m[1]] = true
+	}
+	return renamed.Refusal(renamed.StudioFlow, func(name string) bool { return found[name] })
 }

@@ -11768,6 +11768,7 @@
     "failed_toggle_cdap": "Impossible de basculer CDAP",
     "invalid_flow_name": "Nom de flux non valide",
     "invalid_bdflow_format": "Format .bdflow non valide",
+    "bdflow_before_400": "Ce fichier .bdflow provient d'une version de NeoDesk antérieure à 4.0.0 et ne peut pas être importé.",
     "invalid_file_id": "ID de fichier non valide",
     "file_not_found": "Fichier introuvable",
     "no_file_provided": "Aucun fichier fourni",

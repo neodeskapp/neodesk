@@ -119,12 +119,12 @@
         "nodes": [
          {
           "config": {
-           "dataType": "float32",
+           "data_type": "float32",
            "host": "192.168.1.100",
            "interval": 5000,
            "port": 502,
            "register": 100,
-           "unitId": 1
+           "unit_id": 1
           },
           "id": "n1",
           "label": "Modbus TCP",
@@ -146,8 +146,8 @@
          },
          {
           "config": {
-           "valueField": "value",
-           "widgetId": ""
+           "value_field": "value",
+           "widget_id": ""
           },
           "id": "n3",
           "label": "Dashboard",
@@ -170,21 +170,21 @@
         "wires": [
          {
           "from": "n1",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n2",
-          "toPort": "in"
+          "to_port": "in"
          },
          {
           "from": "n2",
-          "fromPort": "pass",
+          "from_port": "pass",
           "to": "n3",
-          "toPort": "in"
+          "to_port": "in"
          },
          {
           "from": "n2",
-          "fromPort": "pass",
+          "from_port": "pass",
           "to": "n4",
-          "toPort": "in"
+          "to_port": "in"
          }
         ]
        },
@@ -224,8 +224,8 @@
          },
          {
           "config": {
-           "valueField": "value",
-           "widgetId": ""
+           "value_field": "value",
+           "widget_id": ""
           },
           "id": "n3",
           "label": "Uptime Widget",
@@ -237,15 +237,15 @@
         "wires": [
          {
           "from": "n1",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n2",
-          "toPort": "in"
+          "to_port": "in"
          },
          {
           "from": "n2",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n3",
-          "toPort": "in"
+          "to_port": "in"
          }
         ]
        },
@@ -306,21 +306,21 @@
         "wires": [
          {
           "from": "n1",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n3",
-          "toPort": "in"
+          "to_port": "in"
          },
          {
           "from": "n2",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n3",
-          "toPort": "in"
+          "to_port": "in"
          },
          {
           "from": "n3",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n4",
-          "toPort": "in"
+          "to_port": "in"
          }
         ]
        },
@@ -334,12 +334,12 @@
         "nodes": [
          {
           "config": {
-           "dataType": "int16",
+           "data_type": "int16",
            "host": "192.168.1.50",
            "interval": 2000,
            "port": 502,
            "register": 0,
-           "unitId": 1
+           "unit_id": 1
           },
           "id": "n1",
           "label": "Read PLC",
@@ -391,21 +391,21 @@
         "wires": [
          {
           "from": "n1",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n2",
-          "toPort": "in"
+          "to_port": "in"
          },
          {
           "from": "n2",
-          "fromPort": "pass",
+          "from_port": "pass",
           "to": "n3",
-          "toPort": "in"
+          "to_port": "in"
          },
          {
           "from": "n2",
-          "fromPort": "pass",
+          "from_port": "pass",
           "to": "n4",
-          "toPort": "in"
+          "to_port": "in"
          }
         ]
        },
@@ -456,15 +456,15 @@
         "wires": [
          {
           "from": "n1",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n2",
-          "toPort": "in"
+          "to_port": "in"
          },
          {
           "from": "n2",
-          "fromPort": "out",
+          "from_port": "out",
           "to": "n3",
-          "toPort": "in"
+          "to_port": "in"
          }
         ]
        },

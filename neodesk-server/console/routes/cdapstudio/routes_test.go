@@ -161,20 +161,20 @@ var stepDifferences = map[string]struct {
 	"delete by another operator": {404, `{"success":false,"error":"Flow not found"}`},
 	// ST2: nodes and wires count only as lists, and a node that is no
 	// object or whose type is no text gets no result
-	"test: nodes of every kind":                   {200, `{"success":true,"results":[{"nodeId":1,"nodeType":2,"label":3,"status":"ok","output":{"_simulated":true,"value":"Mock data from 2"}},{"nodeId":null,"nodeType":null,"label":null,"status":"ok","output":{"_simulated":true,"value":"Mock data from null"}},{"nodeId":"a","nodeType":"b","label":"b","status":"ok","output":{"_simulated":true,"value":"Mock data from b"}},{"nodeId":"a","nodeType":"b","label":"b","status":"ok","output":{"_simulated":true,"value":"Mock data from b"}},{"nodeId":"a","nodeType":"b","label":[],"status":"ok","output":{"_simulated":true,"value":"Mock data from b"}},{"nodeId":{"x":1},"nodeType":["t",1,null,[2,[3]],{}],"label":{},"status":"ok","output":{"_simulated":true,"value":"Mock data from t,1,,2,3,[object Object]"}},{"status":"ok","output":{"_simulated":true,"value":"Mock data from undefined"}},{"nodeType":true,"label":true,"status":"ok","output":{"_simulated":true,"value":"Mock data from true"}},{"nodeType":1e+21,"label":1e+21,"status":"ok","output":{"_simulated":true,"value":"Mock data from 1e+21"}},{"nodeType":0,"label":0,"status":"ok","output":{"_simulated":true,"value":"Mock data from 0"}},{"nodeType":0.1,"label":0.1,"status":"ok","output":{"_simulated":true,"value":"Mock data from 0.1"}},{"nodeType":1e-7,"label":1e-7,"status":"ok","output":{"_simulated":true,"value":"Mock data from 1e-7"}},{"nodeType":null,"label":null,"status":"ok","output":{"_simulated":true,"value":"Mock data from null"}},{"nodeType":null,"label":null,"status":"ok","output":{"_simulated":true,"value":"Mock data from null"}},{"nodeId":"last","status":"ok","output":{"_simulated":true,"value":"Mock data from undefined"}}],"nodeCount":21,"wireCount":3}`},
-	"test: a null node":                           {200, `{"success":true,"results":[{"nodeId":"n1","status":"ok","output":{"_simulated":true,"value":"Mock data from undefined"}}],"nodeCount":2,"wireCount":0}`},
-	"test: a node type with toString":             {200, `{"success":true,"results":[],"nodeCount":1,"wireCount":0}`},
-	"test: a node type list with toString inside": {200, `{"success":true,"results":[],"nodeCount":1,"wireCount":0}`},
-	"test: nodes as text":                         {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: nodes as a number":                     {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: nodes as true":                         {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: nodes as an object":                    {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: wires as a number":                     {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: wires as true":                         {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: wires as an object with length":        {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: wires as an object with an odd length": {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: wires as an object without length":     {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-	"test: wires with a null length":              {200, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
+	"test: nodes of every kind":                   {200, `{"success":true,"results":[{"node_id":1,"node_type":2,"label":3,"status":"ok","output":{"_simulated":true,"value":"Mock data from 2"}},{"node_id":null,"node_type":null,"label":null,"status":"ok","output":{"_simulated":true,"value":"Mock data from null"}},{"node_id":"a","node_type":"b","label":"b","status":"ok","output":{"_simulated":true,"value":"Mock data from b"}},{"node_id":"a","node_type":"b","label":"b","status":"ok","output":{"_simulated":true,"value":"Mock data from b"}},{"node_id":"a","node_type":"b","label":[],"status":"ok","output":{"_simulated":true,"value":"Mock data from b"}},{"node_id":{"x":1},"node_type":["t",1,null,[2,[3]],{}],"label":{},"status":"ok","output":{"_simulated":true,"value":"Mock data from t,1,,2,3,[object Object]"}},{"status":"ok","output":{"_simulated":true,"value":"Mock data from undefined"}},{"node_type":true,"label":true,"status":"ok","output":{"_simulated":true,"value":"Mock data from true"}},{"node_type":1e+21,"label":1e+21,"status":"ok","output":{"_simulated":true,"value":"Mock data from 1e+21"}},{"node_type":0,"label":0,"status":"ok","output":{"_simulated":true,"value":"Mock data from 0"}},{"node_type":0.1,"label":0.1,"status":"ok","output":{"_simulated":true,"value":"Mock data from 0.1"}},{"node_type":1e-7,"label":1e-7,"status":"ok","output":{"_simulated":true,"value":"Mock data from 1e-7"}},{"node_type":null,"label":null,"status":"ok","output":{"_simulated":true,"value":"Mock data from null"}},{"node_type":null,"label":null,"status":"ok","output":{"_simulated":true,"value":"Mock data from null"}},{"node_id":"last","status":"ok","output":{"_simulated":true,"value":"Mock data from undefined"}}],"node_count":21,"wire_count":3}`},
+	"test: a null node":                           {200, `{"success":true,"results":[{"node_id":"n1","status":"ok","output":{"_simulated":true,"value":"Mock data from undefined"}}],"node_count":2,"wire_count":0}`},
+	"test: a node type with toString":             {200, `{"success":true,"results":[],"node_count":1,"wire_count":0}`},
+	"test: a node type list with toString inside": {200, `{"success":true,"results":[],"node_count":1,"wire_count":0}`},
+	"test: nodes as text":                         {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: nodes as a number":                     {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: nodes as true":                         {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: nodes as an object":                    {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: wires as a number":                     {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: wires as true":                         {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: wires as an object with length":        {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: wires as an object with an odd length": {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: wires as an object without length":     {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+	"test: wires with a null length":              {200, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
 	// Technician role (console menus M9): every route asks cdap.command,
 	// reading too, which viewers and server admins don't hold
 	"templates":            {403, deniedCommand},
@@ -290,7 +290,9 @@ func TestNodeSteps(t *testing.T) {
 				}
 				continue
 			}
-			if got, want := mask(got, mine), mask(*s.Text, theirs); got != want {
+			// a .bdflow file is version 2.0 since 4.0.0 (snake_case names)
+			text := strings.Replace(*s.Text, "\"version\": \"1.0\",\n  \"format\": \"bdflow\"", "\"version\": \"2.0\",\n  \"format\": \"bdflow\"", 1)
+			if got, want := mask(got, mine), mask(text, theirs); got != want {
 				t.Errorf("%s:\n got %s\nNode %s", s.Name, got, want)
 			}
 		}
@@ -453,7 +455,7 @@ func TestExportFile(t *testing.T) {
 	w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Füll-level №1_a","description":"d","flow_json":{"nodes":[{"id":"n1"}],"wires":[]}}`, "")
 	rec := w.do("alice", "GET", "/api/cdap-studio/flows/a0a1a2a3a4a50000/export", "", "")
 	want := `{
-  "version": "1.0",
+  "version": "2.0",
   "format": "bdflow",
   "name": "Füll-level №1_a",
   "description": "d",
@@ -465,8 +467,8 @@ func TestExportFile(t *testing.T) {
     ],
     "wires": []
   },
-  "exportedAt": "2026-11-10T08:00:02.000Z",
-  "exportedBy": "alice"
+  "exported_at": "2026-11-10T08:00:02.000Z",
+  "exported_by": "alice"
 }`
 	expect(t, "export", rec, 200, want)
 	if got := rec.Header().Get("Content-Disposition"); got != `attachment; filename="F_ll-level__1_a.bdflow"` {
@@ -570,15 +572,15 @@ func TestFlowNestedTooDeepIsRefused(t *testing.T) {
 func TestDryRunOfOddFlows(t *testing.T) {
 	w := newWorld(t, storetest.Migrated(t))
 	mock := func(id, kind string) string {
-		return `{"nodeId":"` + id + `","nodeType":"` + kind + `","label":"` + kind + `","status":"ok","output":{"_simulated":true,"value":"Mock data from ` + kind + `"}}`
+		return `{"node_id":"` + id + `","node_type":"` + kind + `","label":"` + kind + `","status":"ok","output":{"_simulated":true,"value":"Mock data from ` + kind + `"}}`
 	}
 	for i, c := range []struct{ flow, want string }{
-		{`{"nodes":5,"wires":3}`, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-		{`{"nodes":true,"wires":true}`, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-		{`{"nodes":{"0":{"id":"n","type":"t"}},"wires":{"length":7}}`, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
-		{`{"nodes":"abc","wires":"xy"}`, `{"success":true,"results":[],"nodeCount":0,"wireCount":0}`},
+		{`{"nodes":5,"wires":3}`, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+		{`{"nodes":true,"wires":true}`, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+		{`{"nodes":{"0":{"id":"n","type":"t"}},"wires":{"length":7}}`, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
+		{`{"nodes":"abc","wires":"xy"}`, `{"success":true,"results":[],"node_count":0,"wire_count":0}`},
 		{`{"nodes":[null,1,"x",["y"],{"id":"n1","type":"inject"},{"id":"n2","type":{"toString":1}},{"id":"n3","type":["a",{"toString":1}]}],"wires":[1,2]}`,
-			`{"success":true,"results":[` + mock("n1", "inject") + `],"nodeCount":7,"wireCount":2}`},
+			`{"success":true,"results":[` + mock("n1", "inject") + `],"node_count":7,"wire_count":2}`},
 	} {
 		created := w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Odd","flow_json":`+c.flow+`}`, "")
 		var answer struct {
@@ -642,4 +644,34 @@ func TestTemplatesAsNodeAnswered(t *testing.T) {
 			t.Errorf("templates: %d %s", rec.Code, rec.Body.String())
 		}
 	})
+}
+
+// A .bdflow file a version before 4.0.0 exported (exportedAt, or the old
+// names in its flow) is refused with a sentence that names 4.0.0; a file
+// exported now imports.
+func TestImportRefusesFlowFilesFromBefore400(t *testing.T) {
+	w := newWorld(t, storetest.Migrated(t))
+	refused := `{"success":false,"error":"This .bdflow file comes from a NeoDesk version before 4.0.0 and can't be imported."}`
+	for name, body := range map[string]string{
+		"exportedAt": `{"version":"1.0","format":"bdflow","name":"Old","flow":{"nodes":[],"wires":[]},"exportedAt":"2026-11-10T08:00:00.000Z","exportedBy":"alice"}`,
+		"old wire":   `{"name":"Old","flow":{"nodes":[{"id":"a"},{"id":"b"}],"wires":[{"from":"a","fromPort":"out","to":"b","toPort":"in"}]}}`,
+		"old config": `{"name":"Old","flow":{"nodes":[{"id":"a","type":"modbus-tcp","config":{"unitId":1}}],"wires":[]}}`,
+	} {
+		expect(t, name, w.do("alice", "POST", "/api/cdap-studio/flows/import", body, ""), 400, refused)
+	}
+	rec := w.do("alice", "POST", "/api/cdap-studio/flows/import", `{"name":"New","flow":{"nodes":[{"id":"a","type":"modbus-tcp","config":{"unit_id":1}}],"wires":[{"from":"a","from_port":"out","to":"a","to_port":"in"}]}}`, "")
+	if rec.Code != 200 {
+		t.Errorf("a file of now: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// A flow saved with a wire's port or a node's setting under its name from
+// before 4.0.0 is refused with the new name, on a create and an update.
+func TestFlowsRefuseTheNamesFromBefore400(t *testing.T) {
+	w := newWorld(t, storetest.Migrated(t))
+	expect(t, "create", w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Old","flow_json":{"nodes":[{"id":"a"},{"id":"b"}],"wires":[{"from":"a","fromPort":"out","to":"b","to_port":"in"}]}}`, ""),
+		400, `{"success":false,"error":"fromPort is now named from_port; send from_port"}`)
+	w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"New","flow_json":{"nodes":[],"wires":[]}}`, "")
+	expect(t, "update", w.do("alice", "PUT", "/api/cdap-studio/flows/a0a1a2a3a4a50000", `{"flow_json":{"nodes":[{"id":"a","config":{"unitId":1}}],"wires":[]}}`, ""),
+		400, `{"success":false,"error":"unitId is now named unit_id; send unit_id"}`)
 }

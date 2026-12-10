@@ -11764,6 +11764,7 @@
     "failed_toggle_cdap": "Impossibile attivare o disattivare CDAP",
     "invalid_flow_name": "Nome del flusso non valido",
     "invalid_bdflow_format": "Formato .bdflow non valido",
+    "bdflow_before_400": "Questo file .bdflow proviene da una versione di NeoDesk precedente alla 4.0.0 e non può essere importato.",
     "invalid_file_id": "ID file non valido",
     "file_not_found": "File non trovato",
     "no_file_provided": "Nessun file fornito",

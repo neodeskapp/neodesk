@@ -178,7 +178,7 @@ func (s *Service) Revision() string {
 // the revision. It runs at start and after every change.
 // When the database cannot be read the cache holds the defaults.
 func (s *Service) LoadBranding(ctx context.Context) *Object {
-	if err := convertOldKeys(ctx, s.opts.DB); err != nil {
+	if _, err := convertOldKeys(ctx, s.opts.DB); err != nil {
 		s.opts.Logf("[Branding] Failed to rename the settings stored before 4.0.0: %v", err)
 	}
 	var branding *Object

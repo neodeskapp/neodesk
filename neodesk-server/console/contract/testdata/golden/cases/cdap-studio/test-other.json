@@ -107,12 +107,12 @@
    "body": {
     "kind": "json",
     "json": {
-     "nodeCount": 1,
+     "node_count": 1,
      "results": [
       {
        "label": "log",
-       "nodeId": "n1",
-       "nodeType": "log",
+       "node_id": "n1",
+       "node_type": "log",
        "output": {
         "_simulated": true,
         "value": "Mock data from log"
@@ -121,7 +121,7 @@
       }
      ],
      "success": true,
-     "wireCount": 0
+     "wire_count": 0
     }
    }
   }

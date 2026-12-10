@@ -11770,6 +11770,7 @@
     "failed_toggle_cdap": "สลับ CDAP ไม่สำเร็จ",
     "invalid_flow_name": "ชื่อโฟลว์ไม่ถูกต้อง",
     "invalid_bdflow_format": "รูปแบบ .bdflow ไม่ถูกต้อง",
+    "bdflow_before_400": "ไฟล์ .bdflow นี้มาจาก NeoDesk เวอร์ชันก่อน 4.0.0 และนำเข้าไม่ได้",
     "invalid_file_id": "ID ไฟล์ไม่ถูกต้อง",
     "file_not_found": "ไม่พบไฟล์",
     "no_file_provided": "ไม่ได้ระบุไฟล์",

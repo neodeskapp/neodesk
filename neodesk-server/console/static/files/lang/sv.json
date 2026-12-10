@@ -11770,6 +11770,7 @@
     "failed_toggle_cdap": "Det gick inte att slå på eller av CDAP",
     "invalid_flow_name": "Ogiltigt flödesnamn",
     "invalid_bdflow_format": "Ogiltigt .bdflow-format",
+    "bdflow_before_400": "Den här .bdflow-filen kommer från en NeoDesk-version före 4.0.0 och kan inte importeras.",
     "invalid_file_id": "Ogiltigt fil-ID",
     "file_not_found": "Filen hittades inte",
     "no_file_provided": "Ingen fil angavs",

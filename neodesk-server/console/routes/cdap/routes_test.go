@@ -86,6 +86,9 @@ func TestVectors(t *testing.T) {
 				fixed[bug]++
 			}
 		}
+		// since 4.0.0 the switch answers its restart transaction as
+		// restart_required, as the other settings that need a restart do
+		v.Body = strings.Replace(v.Body, `"restart_required":true,"restartRequired":`, `"restart_required":`, 1)
 		if v.Request.Method == "STATE" {
 			if v.Request.Body == nil {
 				if err := os.Remove(statePath); err != nil && !os.IsNotExist(err) {

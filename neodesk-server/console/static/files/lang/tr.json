@@ -11770,6 +11770,7 @@
     "failed_toggle_cdap": "CDAP açılamadı veya kapatılamadı",
     "invalid_flow_name": "Geçersiz akış adı",
     "invalid_bdflow_format": "Geçersiz .bdflow biçimi",
+    "bdflow_before_400": "Bu .bdflow dosyası 4.0.0 öncesi bir NeoDesk sürümünden geliyor ve içe aktarılamaz.",
     "invalid_file_id": "Geçersiz dosya ID'si",
     "file_not_found": "Dosya bulunamadı",
     "no_file_provided": "Dosya verilmedi",

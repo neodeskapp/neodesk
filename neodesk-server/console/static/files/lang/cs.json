@@ -11829,6 +11829,7 @@
     "failed_toggle_cdap": "Nepodařilo se přepnout CDAP",
     "invalid_flow_name": "Neplatný název toku",
     "invalid_bdflow_format": "Neplatný formát .bdflow",
+    "bdflow_before_400": "Tento soubor .bdflow pochází z verze NeoDesk starší než 4.0.0 a nelze ho importovat.",
     "invalid_file_id": "Neplatné ID souboru",
     "file_not_found": "Soubor nebyl nalezen",
     "no_file_provided": "Nebyl zadán žádný soubor",

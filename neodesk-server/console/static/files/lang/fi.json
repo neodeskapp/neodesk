@@ -11770,6 +11770,7 @@
     "failed_toggle_cdap": "CDAP:n päälle tai pois kytkeminen epäonnistui",
     "invalid_flow_name": "Virheellinen työnkulun nimi",
     "invalid_bdflow_format": "Virheellinen .bdflow-muoto",
+    "bdflow_before_400": "Tämä .bdflow-tiedosto on peräisin NeoDeskin 4.0.0:aa vanhemmasta versiosta, eikä sitä voi tuoda.",
     "invalid_file_id": "Virheellinen tiedoston ID",
     "file_not_found": "Tiedostoa ei löytynyt",
     "no_file_provided": "Tiedostoa ei annettu",

@@ -52,6 +52,9 @@ const (
 	Accessibility = "accessibility settings"
 	// The in-app update's install and restore
 	Updates = "updates"
+	// The wires and the nodes' settings of a CDAP Studio flow, at any
+	// depth of its flow_json
+	StudioFlow = "CDAP Studio flow"
 )
 
 // Field is a request field under its old name and its name now.
@@ -249,6 +252,22 @@ var Fields = []Field{
 	{Updates, "backupName", "backup_name", ""},
 	{Updates, "createBackup", "create_backup", ""},
 	{Updates, "remoteSHA", "remote_sha", ""},
+	{StudioFlow, "authToken", "auth_token", ""},
+	{StudioFlow, "bodyTemplate", "body_template", ""},
+	{StudioFlow, "bufferSize", "buffer_size", ""},
+	{StudioFlow, "commandType", "command_type", ""},
+	{StudioFlow, "dataType", "data_type", ""},
+	{StudioFlow, "deviceId", "device_id", ""},
+	{StudioFlow, "fieldMapping", "field_mapping", ""},
+	{StudioFlow, "fromPort", "from_port", ""},
+	{StudioFlow, "jmesPath", "jmes_path", ""},
+	{StudioFlow, "payloadTemplate", "payload_template", ""},
+	{StudioFlow, "serialPort", "serial_port", ""},
+	{StudioFlow, "slaveId", "slave_id", ""},
+	{StudioFlow, "toPort", "to_port", ""},
+	{StudioFlow, "unitId", "unit_id", ""},
+	{StudioFlow, "valueField", "value_field", ""},
+	{StudioFlow, "widgetId", "widget_id", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

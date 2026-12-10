@@ -198,15 +198,16 @@ func renameInJSON(text string) (renamed string, ok bool) {
 // without old names, so it runs at every load: at start and after a
 // restore of an older backup. When branding_config cannot be read it does
 // nothing and answers no error: the load reads the table next and reports
-// that itself. A failure after that is its own.
-func convertOldKeys(ctx context.Context, db *store.DB) error {
+// that itself. A failure after that is its own. written is how many rows
+// it changed: none on a database it has converted before.
+func convertOldKeys(ctx context.Context, db *store.DB) (written int, err error) {
 	if db == nil {
-		return nil
+		return 0, nil
 	}
 	rows, err := getBrandingConfig(ctx, db)
 	if err != nil {
 		// the load reads the same table next and says it failed
-		return nil
+		return 0, nil
 	}
 	have := map[string]bool{}
 	for _, row := range rows {
@@ -227,7 +228,7 @@ func convertOldKeys(ctx context.Context, db *store.DB) error {
 	}
 	profiles, err := listBrandingProfileRows(ctx, db)
 	if err != nil {
-		return fmt.Errorf("read the branding profiles: %w", err)
+		return 0, fmt.Errorf("read the branding profiles: %w", err)
 	}
 	type profileChange struct {
 		id   int64
@@ -240,9 +241,9 @@ func convertOldKeys(ctx context.Context, db *store.DB) error {
 		}
 	}
 	if len(changes) == 0 && len(profileChanges) == 0 {
-		return nil
+		return 0, nil
 	}
-	return db.InTx(ctx, func(tx *store.Tx) error {
+	return len(changes) + len(profileChanges), db.InTx(ctx, func(tx *store.Tx) error {
 		for _, c := range changes {
 			switch {
 			case c.from == c.to:
