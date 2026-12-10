@@ -23,6 +23,14 @@ func TestMigrationNamesStoredSettingsInSnakeCase(t *testing.T) {
 				`{"lastAttemptAt":"a","lastSuccessAt":"b","lastFile":"f","lastSha256":"s","lastValidation":"ok","lastError":null,"lastPruned":["p"],"sizeBytes":5}`,
 				`{"last_attempt_at":"a","last_success_at":"b","last_file":"f","last_sha256":"s","last_validation":"ok","last_error":null,"last_pruned":["p"],"size_bytes":5}`,
 			},
+			"server_attestation_result": {
+				`{"tier":"iron","maxConnections":500,"testedAt":"t","rampSteps":[{"connections":100,"cpuPercent":20,"errorPercent":0}],"finalMetrics":{"cpuPercent":61.5,"goStats":null},"wsResolved":true}`,
+				`{"tier":"iron","max_connections":500,"tested_at":"t","ramp_steps":[{"connections":100,"cpu_percent":20,"error_percent":0}],"final_metrics":{"cpu_percent":61.5,"go_stats":null},"ws_resolved":true}`,
+			},
+			"server_attestation_badge_config": {
+				`{"enabled":true,"badgeTitle":"Tested","tierLabel":"500","tierLabels":{"iron":"Starter"}}`,
+				`{"enabled":true,"badge_title":"Tested","tier_label":"500","tier_labels":{"iron":"Starter"}}`,
+			},
 		} {
 			if _, err := db.Exec(ctx, "DELETE FROM settings WHERE key = ?", key); err != nil {
 				t.Fatal(err)

@@ -4,8 +4,8 @@
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
   "body": {
-   "badgeTitle": "  Custom\u0000 title xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  ",
-   "tierLabels": {
+   "badge_title": "  Custom\u0000 title xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  ",
+   "tier_labels": {
     "bronze": "  Bronze\u0007 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  ",
     "iron": "<b>Iron</b>",
     "obsidian": " ﻿spaced ",
@@ -46,8 +46,8 @@
     "kind": "json",
     "json": {
      "config": {
-      "badgeTitle": "Custom title xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-      "tierLabels": {
+      "badge_title": "Custom title xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tier_labels": {
        "bronze": "Bronze yyyyyyyyyyyyyyyyyyyyyyyyy",
        "iron": "<b>Iron</b>",
        "obsidian": "spaced",
@@ -56,10 +56,10 @@
       }
      },
      "presentation": {
-      "badgeTitle": "Custom title xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "badge_title": "Custom title xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "brand": "NeoDesk",
-      "tierLabel": null,
-      "tierLabels": {
+      "tier_label": null,
+      "tier_labels": {
        "bronze": "Bronze yyyyyyyyyyyyyyyyyyyyyyyyy",
        "iron": "<b>Iron</b>",
        "obsidian": "spaced",

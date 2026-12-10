@@ -183,11 +183,11 @@ describe('capacity test', () => {
 		});
 	});
 	test('the end of a run: an earlier result after Stop, or no new result, is no finished test', () => {
-		const earlier = { testedAt: '2026-11-20T10:00:00Z', aborted: false, valid: true };
-		const fresh = { testedAt: '2026-11-21T10:00:00Z', aborted: false, valid: true };
-		expect(endOfRun(earlier, earlier.testedAt)).toEqual({ end: 'stopped', fresh: false });
+		const earlier = { tested_at: '2026-11-20T10:00:00Z', aborted: false, valid: true };
+		const fresh = { tested_at: '2026-11-21T10:00:00Z', aborted: false, valid: true };
+		expect(endOfRun(earlier, earlier.tested_at)).toEqual({ end: 'stopped', fresh: false });
 		expect(endOfRun(null, null)).toEqual({ end: 'stopped', fresh: false });
-		expect(endOfRun(fresh, earlier.testedAt)).toEqual({ end: 'complete', fresh: true });
+		expect(endOfRun(fresh, earlier.tested_at)).toEqual({ end: 'complete', fresh: true });
 		expect(endOfRun({ ...fresh, valid: false }, null)).toEqual({ end: 'incomplete', fresh: true });
 		expect(endOfRun({ ...fresh, aborted: true }, null)).toEqual({ end: 'stopped', fresh: true });
 	});
@@ -207,9 +207,9 @@ describe('capacity test', () => {
 		expect(tierName('mythic', {}, tr)).toBe('mythic');
 	});
 	test('report file name', () => {
-		expect(reportFileName({ testedAt: '2026-11-09T10:00:00Z' })).toBe(
+		expect(reportFileName({ tested_at: '2026-11-09T10:00:00Z' })).toBe(
 			'neodesk-server-attestation-2026-11-09T10:00:00Z.json'
 		);
-		expect(reportFileName({ testedAt: null }, 42)).toBe('neodesk-server-attestation-42.json');
+		expect(reportFileName({ tested_at: null }, 42)).toBe('neodesk-server-attestation-42.json');
 	});
 });

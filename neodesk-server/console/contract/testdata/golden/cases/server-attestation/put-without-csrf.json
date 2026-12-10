@@ -4,8 +4,8 @@
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
   "body": {
-   "badgeTitle": "Measured capacity",
-   "tierLabels": {
+   "badge_title": "Measured capacity",
+   "tier_labels": {
     "bronze": "Starter",
     "iron": "",
     "obsidian": "Top"

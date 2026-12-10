@@ -73,8 +73,10 @@ func TestRestoresAFullBackupFromBefore400(t *testing.T) {
 			t.Errorf("the archive's account: created_at %q, no last_login %v", created, neverSignedIn)
 		}
 		for key, want := range map[string][]string{
-			"scheduled_backup_config": {`"interval_hours":24`, `"retention_count":7`, `"destination_type":"local"`, `"time_of_day":"03:00"`, `"changed_at":`},
-			"scheduled_backup_status": {`"last_success_at":`, `"last_sha256":`, `"last_pruned":`, `"last_error":null`},
+			"scheduled_backup_config":         {`"interval_hours":24`, `"retention_count":7`, `"destination_type":"local"`, `"time_of_day":"03:00"`, `"changed_at":`},
+			"scheduled_backup_status":         {`"last_success_at":`, `"last_sha256":`, `"last_pruned":`, `"last_error":null`},
+			"server_attestation_result":       {`"max_connections":500`, `"ramp_steps":[{"connections":100,"cpu_percent":20.5`, `"final_metrics":{"cpu_percent":61.5`, `"ws_resolved":true`},
+			"server_attestation_badge_config": {`"badge_title":"Tested capacity"`, `"tier_labels":{`, `"tier_label":`},
 		} {
 			got := storedSetting(t, in, key)
 			for _, part := range want {

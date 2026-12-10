@@ -37,12 +37,12 @@
    "body": {
     "kind": "json",
     "json": {
-     "badgeTitle": "Server capacity tested with NeoDesk",
+     "badge_title": "Server capacity tested with NeoDesk",
      "brand": "NeoDesk",
-     "maxConnections": 0,
-     "testedAt": null,
+     "max_connections": 0,
+     "tested_at": null,
      "tier": null,
-     "tierLabels": {
+     "tier_labels": {
       "bronze": "Bronze",
       "iron": "Iron",
       "obsidian": "Obsidian",

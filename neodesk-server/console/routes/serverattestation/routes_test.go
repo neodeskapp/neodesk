@@ -60,7 +60,7 @@ func TestGuards(t *testing.T) {
 	}
 	for _, c := range []struct{ method, path, body string }{
 		{http.MethodPost, "/api/server-attestation/abort", "{}"},
-		{http.MethodPut, "/api/server-attestation/badge-config", `{"badgeTitle":"x"}`},
+		{http.MethodPut, "/api/server-attestation/badge-config", `{"badge_title":"x"}`},
 	} {
 		if got := w.As("global_admin").Do(c.method, c.path, c.body); got.Status != http.StatusForbidden ||
 			got.Body != sectionDenied {
@@ -78,12 +78,12 @@ func TestGuards(t *testing.T) {
 		got.Body != `{"success":true,"aborted":false}` {
 		t.Errorf("server_admin POST abort = %d %s", got.Status, got.Body)
 	}
-	if got := w.As("operator").Do(http.MethodPut, "/api/server-attestation/badge-config", `{"badgeTitle":"x"}`); got.Status != http.StatusForbidden {
+	if got := w.As("operator").Do(http.MethodPut, "/api/server-attestation/badge-config", `{"badge_title":"x"}`); got.Status != http.StatusForbidden {
 		t.Errorf("operator PUT = %d", got.Status)
 	}
 	// The panel access guard lets a browser without a session through;
 	// the route's own guard answers
-	if got := out.Do(http.MethodPut, "/api/server-attestation/badge-config", `{"badgeTitle":"x"}`); got.Status != http.StatusUnauthorized {
+	if got := out.Do(http.MethodPut, "/api/server-attestation/badge-config", `{"badge_title":"x"}`); got.Status != http.StatusUnauthorized {
 		t.Errorf("signed out PUT = %d %s", got.Status, got.Body)
 	}
 	var saved int
@@ -108,9 +108,9 @@ func TestBadgeTextsChain(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := routetest.New(t, routetest.Options{DB: db})
 		admin := w.As("admin")
-		got := admin.Do(http.MethodPut, "/api/server-attestation/badge-config", `{"badgeTitle":"  Ours\u0001 ","tierLabels":{"iron":"Eisen","x":"y"}}`)
-		want := `{"success":true,"config":{"badgeTitle":"Ours","tierLabels":{"bronze":"","iron":"Eisen","platinum":"","titanium":"","obsidian":""}},` +
-			`"presentation":{"brand":"NeoDesk","badgeTitle":"Ours","tierLabels":{"bronze":"BRONZE","iron":"Eisen","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"},"tierLabel":null}}`
+		got := admin.Do(http.MethodPut, "/api/server-attestation/badge-config", `{"badge_title":"  Ours\u0001 ","tier_labels":{"iron":"Eisen","x":"y"}}`)
+		want := `{"success":true,"config":{"badge_title":"Ours","tier_labels":{"bronze":"","iron":"Eisen","platinum":"","titanium":"","obsidian":""}},` +
+			`"presentation":{"brand":"NeoDesk","badge_title":"Ours","tier_labels":{"bronze":"BRONZE","iron":"Eisen","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"},"tier_label":null}}`
 		if got.Status != http.StatusOK || got.Body != want {
 			t.Fatalf("PUT = %d %s", got.Status, got.Body)
 		}
@@ -118,23 +118,23 @@ func TestBadgeTextsChain(t *testing.T) {
 		if err := db.QueryRow(context.Background(), "SELECT value FROM settings WHERE key = 'server_attestation_badge_config'").Scan(&stored); err != nil {
 			t.Fatal(err)
 		}
-		if stored != `{"badgeTitle":"Ours","tierLabels":{"bronze":"","iron":"Eisen","platinum":"","titanium":"","obsidian":""}}` {
+		if stored != `{"badge_title":"Ours","tier_labels":{"bronze":"","iron":"Eisen","platinum":"","titanium":"","obsidian":""}}` {
 			t.Errorf("stored %s", stored)
 		}
 		if rows := w.AuditRows(); len(rows) != 1 || rows[0] != "server_attestation_badge_updated|Updated Server Attestation badge labels|127.0.0.1|1" {
 			t.Errorf("audit rows %q", rows)
 		}
-		if got := w.As("server_admin").Do(http.MethodGet, "/api/server-attestation/badge-config", ""); !strings.Contains(got.Body, `"config":{"badgeTitle":"Ours"`) {
+		if got := w.As("server_admin").Do(http.MethodGet, "/api/server-attestation/badge-config", ""); !strings.Contains(got.Body, `"config":{"badge_title":"Ours"`) {
 			t.Errorf("GET after PUT = %s", got.Body)
 		}
-		if got := w.SignedOut().Do(http.MethodGet, "/api/public/server-attestation", ""); got.Body != `{"tier":null,"maxConnections":0,"testedAt":null,"valid":false,"brand":"NeoDesk","badgeTitle":"Ours",`+
-			`"tierLabels":{"bronze":"BRONZE","iron":"Eisen","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"}}` {
+		if got := w.SignedOut().Do(http.MethodGet, "/api/public/server-attestation", ""); got.Body != `{"tier":null,"max_connections":0,"tested_at":null,"valid":false,"brand":"NeoDesk","badge_title":"Ours",`+
+			`"tier_labels":{"bronze":"BRONZE","iron":"Eisen","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"}}` {
 			t.Errorf("public = %s", got.Body)
 		}
-		if got := admin.Do(http.MethodPut, "/api/server-attestation/badge-config", `[{"badgeTitle":"x"}]`); got.Status != http.StatusBadRequest || got.Body != `{"success":false,"error":"Invalid badge configuration"}` {
+		if got := admin.Do(http.MethodPut, "/api/server-attestation/badge-config", `[{"badge_title":"x"}]`); got.Status != http.StatusBadRequest || got.Body != `{"success":false,"error":"Invalid badge configuration"}` {
 			t.Errorf("PUT of an array = %d %s", got.Status, got.Body)
 		}
-		if got := admin.Do(http.MethodPut, "/api/server-attestation/badge-config", `{"badgeTitle":{"toString":1}}`); got.Status != http.StatusInternalServerError ||
+		if got := admin.Do(http.MethodPut, "/api/server-attestation/badge-config", `{"badge_title":{"toString":1}}`); got.Status != http.StatusInternalServerError ||
 			got.Body != `{"success":false,"error":"Cannot convert object to primitive value"}` {
 			t.Errorf("PUT of a title without text = %d %s", got.Status, got.Body)
 		}
@@ -149,25 +149,25 @@ func TestBadgeTextsChain(t *testing.T) {
 // nothing else the result holds; the sign-in page shows the same tier.
 func TestPublicBadgeGivesOutNoMore(t *testing.T) {
 	w := routetest.New(t, routetest.Options{})
-	result := `{"valid":true,"mode":"loadtest","tier":"titanium","maxConnections":250,"signalConnections":150,"relaySessions":50,` +
-		`"threshold":80,"testedAt":"2026-11-10T09:00:00.000Z","completedAt":"2026-11-10T09:00:00.000Z","durationMs":95000,"aborted":false,` +
-		`"metricsHost":"internal-host-7","finalMetrics":{"cpu":81},"baseline":{"hostname":"internal-host-7","goStats":{"peers_total":9}},` +
-		`"rampSteps":[{"cpu":12}],"targets":{"signal":"ws://10.1.2.3:21118"},"probeLog":[{"url":"ws://10.1.2.3:21118","ok":true}],` +
-		`"errorRate":0,"diskBaselineHigh":false,"wsResolved":true}`
+	result := `{"valid":true,"mode":"loadtest","tier":"titanium","max_connections":250,"signal_connections":150,"relay_sessions":50,` +
+		`"threshold":80,"tested_at":"2026-11-10T09:00:00.000Z","completed_at":"2026-11-10T09:00:00.000Z","duration_ms":95000,"aborted":false,` +
+		`"metrics_host":"internal-host-7","final_metrics":{"cpu":81},"baseline":{"hostname":"internal-host-7","go_stats":{"peers_total":9}},` +
+		`"ramp_steps":[{"cpu":12}],"targets":{"signal":"ws://10.1.2.3:21118"},"probe_log":[{"url":"ws://10.1.2.3:21118","ok":true}],` +
+		`"errorRate":0,"disk_baseline_high":false,"ws_resolved":true}`
 	if _, err := w.DB.Exec(context.Background(), "INSERT INTO settings (key, value) VALUES ('server_attestation_result', ?)", result); err != nil {
 		t.Fatal(err)
 	}
 	got := w.SignedOut().Do(http.MethodGet, "/api/public/server-attestation", "")
-	want := `{"tier":"titanium","maxConnections":250,"testedAt":"2026-11-10T09:00:00.000Z","valid":true,"brand":"NeoDesk",` +
-		`"badgeTitle":"NeoDesk Server Attestation","tierLabel":"TITANIUM",` +
-		`"tierLabels":{"bronze":"BRONZE","iron":"IRON","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"}}`
+	want := `{"tier":"titanium","max_connections":250,"tested_at":"2026-11-10T09:00:00.000Z","valid":true,"brand":"NeoDesk",` +
+		`"badge_title":"NeoDesk Server Attestation","tier_label":"TITANIUM",` +
+		`"tier_labels":{"bronze":"BRONZE","iron":"IRON","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"}}`
 	if got.Body != want {
 		t.Errorf("public:\n got %s\nwant %s", got.Body, want)
 	}
-	if k := strings.Join(keys(t, got.Body), ","); k != "tier,maxConnections,testedAt,valid,brand,badgeTitle,tierLabel,tierLabels" {
+	if k := strings.Join(keys(t, got.Body), ","); k != "tier,max_connections,tested_at,valid,brand,badge_title,tier_label,tier_labels" {
 		t.Errorf("keys %s", k)
 	}
-	for _, private := range []string{"internal-host", "10.1.2.3", "peers_total", "rampSteps", "durationMs", "mode", "loadtest"} {
+	for _, private := range []string{"internal-host", "10.1.2.3", "peers_total", "ramp_steps", "duration_ms", "mode", "loadtest"} {
 		if strings.Contains(got.Body, private) {
 			t.Errorf("the public badge gives out %q", private)
 		}
@@ -176,14 +176,14 @@ func TestPublicBadgeGivesOutNoMore(t *testing.T) {
 		t.Errorf("Cache-Control %q", got.Header.Get("Cache-Control"))
 	}
 	page := w.SignedOut().Do(http.MethodGet, "/api/auth/login-page", "")
-	if !strings.Contains(page.Body, `"attestation":{"tier":"titanium","brand":"NeoDesk","badgeTitle":"NeoDesk Server Attestation","tierLabel":"TITANIUM"}`) {
+	if !strings.Contains(page.Body, `"attestation":{"tier":"titanium","brand":"NeoDesk","badge_title":"NeoDesk Server Attestation","tier_label":"TITANIUM"}`) {
 		t.Errorf("sign-in page: %s", page.Body)
 	}
 	if got := w.As("admin").Do(http.MethodGet, "/api/server-attestation/result", ""); got.Body != `{"success":true,"result":`+result+`}` {
 		t.Errorf("result = %s", got.Body)
 	}
 	status := w.As("admin").Do(http.MethodGet, "/api/server-attestation/status", "")
-	if status.Body != `{"success":true,"running":false,"phase":"idle","progress":null,"lastResult":`+result+`}` {
+	if status.Body != `{"success":true,"running":false,"phase":"idle","progress":null,"last_result":`+result+`}` {
 		t.Errorf("status = %s", status.Body)
 	}
 }
@@ -196,5 +196,24 @@ func TestTenantsRedirect(t *testing.T) {
 		if got.Status != http.StatusFound || got.Header.Get("Location") != "/organizations" || got.Body != "<p>Found. Redirecting to /organizations</p>" {
 			t.Errorf("GET %s = %d %q %q", path, got.Status, got.Header.Get("Location"), got.Body)
 		}
+	}
+}
+
+// The badge's texts sent under their names from before 4.0.0 are refused
+// with the new names, and nothing is saved.
+func TestBadgeConfigRefusesTheNamesFromBefore400(t *testing.T) {
+	w := routetest.New(t, routetest.Options{})
+	admin := w.As("server_admin")
+	for body, want := range map[string]string{
+		`{"badgeTitle":"Old"}`:          "badgeTitle is now named badge_title; send badge_title",
+		`{"tierLabels":{"iron":"Old"}}`: "tierLabels is now named tier_labels; send tier_labels",
+	} {
+		if got := admin.Do(http.MethodPut, "/api/server-attestation/badge-config", body); got.Status != http.StatusBadRequest ||
+			got.Body != `{"success":false,"error":"`+want+`"}` {
+			t.Errorf("%s: %d %s", body, got.Status, got.Body)
+		}
+	}
+	if got := admin.Do(http.MethodGet, "/api/server-attestation/badge-config", ""); strings.Contains(got.Body, "Old") {
+		t.Errorf("a refused save stored a text: %s", got.Body)
 	}
 }

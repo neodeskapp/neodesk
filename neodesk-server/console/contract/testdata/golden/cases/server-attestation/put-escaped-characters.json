@@ -3,7 +3,7 @@
  "request": {
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
-  "body": "{\"badgeTitle\":\"half \\ud83d of an emoji \\ud83d\\ude00 and \\u2028\",\"tierLabels\":{\"iron\":\"\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\"}}",
+  "body": "{\"badge_title\":\"half \\ud83d of an emoji \\ud83d\\ude00 and \\u2028\",\"tier_labels\":{\"iron\":\"\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\"}}",
   "notes": [
    "raw body, content type \"application/json\""
   ]
@@ -39,8 +39,8 @@
     "kind": "json",
     "json": {
      "config": {
-      "badgeTitle": "half � of an emoji 😀 and",
-      "tierLabels": {
+      "badge_title": "half � of an emoji 😀 and",
+      "tier_labels": {
        "bronze": "",
        "iron": "éééééééééééééééééééééééééééééééé",
        "obsidian": "",
@@ -49,10 +49,10 @@
       }
      },
      "presentation": {
-      "badgeTitle": "half � of an emoji 😀 and",
+      "badge_title": "half � of an emoji 😀 and",
       "brand": "NeoDesk",
-      "tierLabel": null,
-      "tierLabels": {
+      "tier_label": null,
+      "tier_labels": {
        "bronze": "Bronze",
        "iron": "éééééééééééééééééééééééééééééééé",
        "obsidian": "Obsidian",

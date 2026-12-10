@@ -35,11 +35,11 @@ func unitsOf(s string) int {
 // and a title, and the brand and title are clean text within their
 // limits.
 func FuzzSignInBadge(f *testing.F) {
-	f.Add(`{"tier":"iron","valid":true}`, `{"badgeTitle":"x","tierLabels":{"iron":"y"}}`, "NeoDesk")
+	f.Add(`{"tier":"iron","valid":true}`, `{"badge_title":"x","tier_labels":{"iron":"y"}}`, "NeoDesk")
 	f.Add(`{"tier":["iron"]}`, `[]`, "")
-	f.Add(`{"tier":{"toString":1}}`, `{"badgeTitle":{"toString":1}}`, "  \x01  ")
+	f.Add(`{"tier":{"toString":1}}`, `{"badge_title":{"toString":1}}`, "  \x01  ")
 	f.Add(`{"tier":"__proto__"}`, `null`, "Brand")
-	f.Add(`{"tier":"constructor"}`, `{"badgeTitle":"\ud83d"}`, "\xed\xa0\xbd")
+	f.Add(`{"tier":"constructor"}`, `{"badge_title":"\ud83d"}`, "\xed\xa0\xbd")
 	f.Fuzz(func(t *testing.T, result, config, brand string) {
 		settings := newMapSettings()
 		settings.rows[ResultKey] = &result
@@ -48,10 +48,10 @@ func FuzzSignInBadge(f *testing.F) {
 		if badge == nil {
 			return
 		}
-		if got := strings.Join(badge.Keys(), ","); got != "tier,brand,badgeTitle,tierLabel" {
+		if got := strings.Join(badge.Keys(), ","); got != "tier,brand,badge_title,tier_label" {
 			t.Fatalf("keys %s", got)
 		}
-		for _, key := range []string{"brand", "badgeTitle"} {
+		for _, key := range []string{"brand", "badge_title"} {
 			text := badge.Text(key)
 			if text == "" || strings.ContainsAny(text, "\x00\x1f\x7f") {
 				t.Fatalf("%s = %q", key, text)
@@ -70,10 +70,10 @@ func FuzzSignInBadge(f *testing.F) {
 // White space at the end is left only by a cut at the limit, and reading
 // the stored texts again removes just that.
 func FuzzNormalizeBadgeConfig(f *testing.F) {
-	f.Add(`{"badgeTitle":"  Custom\u0000 title  ","tierLabels":{"bronze":"Starter","iron":7}}`)
-	f.Add(`{"badgeTitle":{"toString":1}}`)
-	f.Add(`{"tierLabels":["a"],"badgeTitle":[1,[2,null]]}`)
-	f.Add(`{"badgeTitle":"😀\ud83d"}`)
+	f.Add(`{"badge_title":"  Custom\u0000 title  ","tier_labels":{"bronze":"Starter","iron":7}}`)
+	f.Add(`{"badge_title":{"toString":1}}`)
+	f.Add(`{"tier_labels":["a"],"badge_title":[1,[2,null]]}`)
+	f.Add(`{"badge_title":"😀\ud83d"}`)
 	f.Add(`[]`)
 	f.Add(`not json`)
 	f.Fuzz(func(t *testing.T, body string) {

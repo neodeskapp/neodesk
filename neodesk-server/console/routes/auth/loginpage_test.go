@@ -82,13 +82,13 @@ func TestLoginPage(t *testing.T) {
 		if _, err := db.Exec(context.Background(), "INSERT INTO branding_config (key, value, updated_at) VALUES ('app_name', 'Our Console', '2026-01-02 03:04:05')"); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := db.Exec(context.Background(), "INSERT INTO settings (key, value) VALUES ('server_attestation_result', ?)", `{"tier":"titanium","maxConnections":250}`); err != nil {
+		if _, err := db.Exec(context.Background(), "INSERT INTO settings (key, value) VALUES ('server_attestation_result', ?)", `{"tier":"titanium","max_connections":250}`); err != nil {
 			t.Fatal(err)
 		}
 		w.Server.Deps().Branding.LoadBranding(context.Background())
 		_, page = loginPage(t, w.SignedOut())
 		badge, _ := json.Marshal(page["attestation"])
-		if page["app_name"] != "Our Console" || string(badge) != `{"badgeTitle":"Our Console Server Attestation","brand":"Our Console","tier":"titanium","tierLabel":"TITANIUM"}` {
+		if page["app_name"] != "Our Console" || string(badge) != `{"badge_title":"Our Console Server Attestation","brand":"Our Console","tier":"titanium","tier_label":"TITANIUM"}` {
 			t.Errorf("app_name %v, attestation %s", page["app_name"], badge)
 		}
 	})

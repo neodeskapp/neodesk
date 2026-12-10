@@ -8,6 +8,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/attestation"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // status answers GET /api/server-attestation/status: whether a capacity
@@ -23,7 +24,7 @@ func (h *handlers) status(w http.ResponseWriter, r *http.Request) {
 	o.Set("running", st.Running)
 	o.Set("phase", st.Phase)
 	o.Set("progress", st.Progress)
-	o.Set("lastResult", last)
+	o.Set("last_result", last)
 	kit.JSON(w, r, http.StatusOK, o)
 }
 
@@ -95,13 +96,19 @@ type badgeAnswer struct {
 
 // saveBadgeConfig answers PUT /api/server-attestation/badge-config: it
 // stores the texts of the body, cleaned, and notes the change in the
-// audit log. A body that is a JSON array, and one with neither badgeTitle
-// nor tierLabels (which would store the empty default texts), is refused.
+// audit log. A body that is a JSON array, and one with neither badge_title
+// nor tier_labels (which would store the empty default texts), is refused.
 func (h *handlers) saveBadgeConfig(w http.ResponseWriter, r *http.Request) {
 	body, err := requestBody(r)
 	if err == nil {
 		object, isObject := body.(*branding.Object)
-		if !isObject || (!object.Has("badgeTitle") && !object.Has("tierLabels")) {
+		if isObject {
+			if refused := renamed.Refusal(renamed.Attestation, object.Has); refused != "" {
+				kit.Fail(w, r, http.StatusBadRequest, refused)
+				return
+			}
+		}
+		if !isObject || (!object.Has("badge_title") && !object.Has("tier_labels")) {
 			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_badge_configuration", nil))
 			return
 		}

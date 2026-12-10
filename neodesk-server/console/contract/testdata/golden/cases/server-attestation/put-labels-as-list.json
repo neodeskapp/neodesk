@@ -4,11 +4,11 @@
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
   "body": {
-   "badgeTitle": [
+   "badge_title": [
     "t",
     1
    ],
-   "tierLabels": [
+   "tier_labels": [
     "a",
     "b"
    ]
@@ -45,8 +45,8 @@
     "kind": "json",
     "json": {
      "config": {
-      "badgeTitle": "t,1",
-      "tierLabels": {
+      "badge_title": "t,1",
+      "tier_labels": {
        "bronze": "",
        "iron": "",
        "obsidian": "",
@@ -55,10 +55,10 @@
       }
      },
      "presentation": {
-      "badgeTitle": "t,1",
+      "badge_title": "t,1",
       "brand": "NeoDesk",
-      "tierLabel": null,
-      "tierLabels": {
+      "tier_label": null,
+      "tier_labels": {
        "bronze": "Bronze",
        "iron": "Iron",
        "obsidian": "Obsidian",

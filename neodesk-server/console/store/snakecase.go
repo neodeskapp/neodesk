@@ -24,6 +24,17 @@ var snakeCaseSettings = []struct {
 	{"scheduled_backup_status", "name the scheduled backup's state in snake_case", []string{
 		"lastAttemptAt", "lastSuccessAt", "lastFile", "lastSha256", "lastValidation", "lastError", "lastPruned", "sizeBytes",
 	}},
+	// after "name the units of the attestation result", which gives the
+	// units their camelCase names first
+	{"server_attestation_result", "name the attestation result in snake_case", []string{
+		"maxConnections", "signalConnections", "relaySessions", "thresholdPercent", "testedAt", "completedAt",
+		"durationMs", "metricsHost", "finalMetrics", "rampSteps", "probeLog", "errorPercent", "diskBaselineHigh",
+		"wsResolved", "cpuPercent", "memPercent", "diskPercent", "cpuCount", "memTotalBytes", "goStats",
+		"signalPort", "relayPort",
+	}},
+	{"server_attestation_badge_config", "name the attestation badge's settings in snake_case", []string{
+		"badgeTitle", "tierLabels", "tierLabel",
+	}},
 }
 
 var upperLetter = regexp.MustCompile(`[A-Z]`)

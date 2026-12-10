@@ -105,7 +105,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "lastResult": null,
+     "last_result": null,
      "phase": "idle",
      "progress": null,
      "running": false,

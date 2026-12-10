@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,7 +42,11 @@ func readGzipJSON(t *testing.T, name string, v any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.NewDecoder(zr).Decode(v); err != nil {
+	raw, err := io.ReadAll(zr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(withNewNames(raw), v); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -149,16 +154,16 @@ func TestSignInBadgeReadsTheSettings(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		put(ResultKey, `{"tier":"platinum","maxConnections":120,"valid":true}`)
-		put(BadgeConfigKey, `{"badgeTitle":"Measured","tierLabels":{"platinum":"Platin"}}`)
-		want := `{"tier":"platinum","brand":"Contract","badgeTitle":"Measured","tierLabel":"Platin"}`
+		put(ResultKey, `{"tier":"platinum","max_connections":120,"valid":true}`)
+		put(BadgeConfigKey, `{"badge_title":"Measured","tier_labels":{"platinum":"Platin"}}`)
+		want := `{"tier":"platinum","brand":"Contract","badge_title":"Measured","tier_label":"Platin"}`
 		if got := branding.Stringify(SignInBadge(ctx, settings, "Contract", same)); got != want {
 			t.Errorf("badge = %s, want %s", got, want)
 		}
 		// Without badge texts the request language names the badge
 		put(BadgeConfigKey, "")
 		marked := func(key string) string { return key + "!" }
-		want = `{"tier":"platinum","brand":"Contract","badgeTitle":"server_attestation.badge_tooltip!","tierLabel":"server_attestation.tier_platinum!"}`
+		want = `{"tier":"platinum","brand":"Contract","badge_title":"server_attestation.badge_tooltip!","tier_label":"server_attestation.tier_platinum!"}`
 		if got := branding.Stringify(SignInBadge(ctx, settings, "Contract", marked)); got != want {
 			t.Errorf("badge without texts = %s, want %s", got, want)
 		}
@@ -255,9 +260,9 @@ func TestDetermineTier(t *testing.T) {
 // whether the result is valid, with the badge texts, and nothing else of
 // the stored result.
 func TestBuildPublicSummaryKeepsTheResultPrivate(t *testing.T) {
-	stored := `{"valid":true,"mode":"loadtest","tier":"bronze","maxConnections":12,"testedAt":"2026-09-25T00:00:00.000Z",` +
-		`"completedAt":"x","metricsHost":"secret-host","rampSteps":[{"cpu":99}],"baseline":{"secret":"nope","goStats":{"peers":3}},` +
-		`"targets":{"signal":"ws://10.0.0.5:21118"},"probeLog":[{"url":"ws://10.0.0.5:21118"}],"errorRate":0.5,"finalMetrics":{"cpu":1}}`
+	stored := `{"valid":true,"mode":"loadtest","tier":"bronze","max_connections":12,"tested_at":"2026-09-25T00:00:00.000Z",` +
+		`"completed_at":"x","metrics_host":"secret-host","ramp_steps":[{"cpu":99}],"baseline":{"secret":"nope","go_stats":{"peers":3}},` +
+		`"targets":{"signal":"ws://10.0.0.5:21118"},"probe_log":[{"url":"ws://10.0.0.5:21118"}],"errorRate":0.5,"final_metrics":{"cpu":1}}`
 	result, err := branding.ParseJSON([]byte(stored))
 	if err != nil {
 		t.Fatal(err)
@@ -265,23 +270,23 @@ func TestBuildPublicSummaryKeepsTheResultPrivate(t *testing.T) {
 	config := BadgeConfig{BadgeTitle: "Acme Attestation"}
 	config.TierLabels[0] = "Starter"
 	got := branding.Stringify(publicBadge(result, config, nil, "Acme Desk"))
-	want := `{"tier":"bronze","maxConnections":12,"testedAt":"2026-09-25T00:00:00.000Z","valid":true,"brand":"Acme Desk",` +
-		`"badgeTitle":"Acme Attestation","tierLabel":"Starter","tierLabels":{"bronze":"Starter","iron":"IRON","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"}}`
+	want := `{"tier":"bronze","max_connections":12,"tested_at":"2026-09-25T00:00:00.000Z","valid":true,"brand":"Acme Desk",` +
+		`"badge_title":"Acme Attestation","tier_label":"Starter","tier_labels":{"bronze":"Starter","iron":"IRON","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"}}`
 	if got != want {
 		t.Errorf("public summary:\n got %s\nwant %s", got, want)
 	}
-	for _, secret := range []string{"secret", "10.0.0.5", "rampSteps", "baseline", "probeLog", "errorRate", "mode", "completedAt", "finalMetrics", "goStats"} {
+	for _, secret := range []string{"secret", "10.0.0.5", "ramp_steps", "baseline", "probe_log", "errorRate", "mode", "completed_at", "final_metrics", "go_stats"} {
 		if strings.Contains(got, secret) {
 			t.Errorf("the public summary gives out %q: %s", secret, got)
 		}
 	}
 	empty := branding.Stringify(publicBadge(nil, config, nil, "Acme Desk"))
-	if empty != `{"tier":null,"maxConnections":0,"testedAt":null,"valid":false,"brand":"Acme Desk","badgeTitle":"Acme Attestation",`+
-		`"tierLabels":{"bronze":"Starter","iron":"IRON","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"}}` {
+	if empty != `{"tier":null,"max_connections":0,"tested_at":null,"valid":false,"brand":"Acme Desk","badge_title":"Acme Attestation",`+
+		`"tier_labels":{"bronze":"Starter","iron":"IRON","platinum":"PLATINUM","titanium":"TITANIUM","obsidian":"OBSIDIAN"}}` {
 		t.Errorf("summary without a result: %s", empty)
 	}
-	throwing, _ := branding.ParseJSON([]byte(`{"tier":{"toString":1},"maxConnections":3}`))
-	if got := branding.Stringify(publicBadge(throwing, config, nil, "x")); got != `{"tier":null,"maxConnections":0,"testedAt":null,"valid":false}` {
+	throwing, _ := branding.ParseJSON([]byte(`{"tier":{"toString":1},"max_connections":3}`))
+	if got := branding.Stringify(publicBadge(throwing, config, nil, "x")); got != `{"tier":null,"max_connections":0,"tested_at":null,"valid":false}` {
 		t.Errorf("summary of a tier that cannot be made text: %s", got)
 	}
 }

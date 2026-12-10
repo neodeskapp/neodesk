@@ -5,7 +5,7 @@
   "path": "/api/server-attestation/badge-config",
   "body": [
    {
-    "badgeTitle": "x"
+    "badge_title": "x"
    }
   ]
  },

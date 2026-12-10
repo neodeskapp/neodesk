@@ -99,7 +99,7 @@ type metrics struct {
 	hostname    string
 	cpuCount    int
 	memTotal    float64
-	// goStats is the data of the API server's statistics, nil when the
+	// go_stats is the data of the API server's statistics, nil when the
 	// call failed
 	goStats any
 }
@@ -108,13 +108,13 @@ type metrics struct {
 func (m *metrics) object() *branding.Object {
 	o := branding.NewObject()
 	o.Set("at", httpx.ISOTime(time.UnixMilli(m.ts)))
-	o.Set("cpuPercent", m.cpu)
-	o.Set("memPercent", m.memPercent)
-	o.Set("diskPercent", m.diskPercent)
+	o.Set("cpu_percent", m.cpu)
+	o.Set("mem_percent", m.memPercent)
+	o.Set("disk_percent", m.diskPercent)
 	o.Set("hostname", m.hostname)
-	o.Set("cpuCount", float64(m.cpuCount))
-	o.Set("memTotalBytes", m.memTotal)
-	o.Set("goStats", m.goStats)
+	o.Set("cpu_count", float64(m.cpuCount))
+	o.Set("mem_total_bytes", m.memTotal)
+	o.Set("go_stats", m.goStats)
 	return o
 }
 

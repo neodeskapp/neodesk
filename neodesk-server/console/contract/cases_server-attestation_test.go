@@ -36,8 +36,8 @@ func init() {
 	// (server_admin, admin)
 	refusedLater := contract.Roles("viewer", "global_admin", "server_admin", "admin")
 	labels := map[string]any{
-		"badgeTitle": "Measured capacity",
-		"tierLabels": map[string]any{"bronze": "Starter", "iron": "", "obsidian": "Top"},
+		"badge_title": "Measured capacity",
+		"tier_labels": map[string]any{"bronze": "Starter", "iron": "", "obsidian": "Top"},
 	}
 	contract.Group("server-attestation",
 		contract.Case{Name: "status", Path: "/api/server-attestation/status"},
@@ -117,7 +117,7 @@ func init() {
 		// Who may save them
 		contract.Case{
 			Name: "put-labels", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			Body: map[string]any{"badgeTitle": "Saved by the role", "tierLabels": map[string]any{"iron": "Eisen"}},
+			Body: map[string]any{"badge_title": "Saved by the role", "tier_labels": map[string]any{"iron": "Eisen"}},
 		},
 		contract.Case{Name: "badge-config-after-own-put", Path: "/api/server-attestation/badge-config", Roles: some},
 		contract.Case{
@@ -126,15 +126,15 @@ func init() {
 		},
 		contract.Case{
 			Name: "put-text-body", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			RawBody: "badgeTitle=x", ContentType: "application/x-www-form-urlencoded", Roles: some,
+			RawBody: "badge_title=x", ContentType: "application/x-www-form-urlencoded", Roles: some,
 		},
 
 		// How texts are cleaned
 		contract.Case{
 			Name: "put-control-characters-and-limits", Method: "PUT", Path: "/api/server-attestation/badge-config",
 			Body: map[string]any{
-				"badgeTitle": "  Custom\u0000 title\u007f " + strings.Repeat("x", 120) + "  ",
-				"tierLabels": map[string]any{
+				"badge_title": "  Custom\u0000 title\u007f " + strings.Repeat("x", 120) + "  ",
+				"tier_labels": map[string]any{
 					"bronze":   "  Bronze\u0007 " + strings.Repeat("y", 60) + "  ",
 					"iron":     "<b>Iron</b>",
 					"platinum": "\tTabbed\nlines\r",
@@ -148,8 +148,8 @@ func init() {
 		contract.Case{
 			Name: "put-other-types", Method: "PUT", Path: "/api/server-attestation/badge-config",
 			Body: map[string]any{
-				"badgeTitle": 12345,
-				"tierLabels": map[string]any{
+				"badge_title": 12345,
+				"tier_labels": map[string]any{
 					"bronze": true, "iron": 7.5, "platinum": nil,
 					"titanium": []any{"a", []any{"b", "c"}, nil}, "obsidian": map[string]any{},
 				},
@@ -158,20 +158,20 @@ func init() {
 		},
 		contract.Case{
 			Name: "put-labels-as-list", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			Body: map[string]any{"badgeTitle": []any{"t", 1}, "tierLabels": []any{"a", "b"}}, Roles: contract.Roles("admin"),
+			Body: map[string]any{"badge_title": []any{"t", 1}, "tier_labels": []any{"a", "b"}}, Roles: contract.Roles("admin"),
 		},
 		contract.Case{
 			Name: "put-labels-as-text", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			Body: map[string]any{"badgeTitle": "", "tierLabels": "iron"}, Roles: contract.Roles("admin"),
+			Body: map[string]any{"badge_title": "", "tier_labels": "iron"}, Roles: contract.Roles("admin"),
 		},
 		contract.Case{
 			Name: "put-escaped-characters", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			RawBody:     `{"badgeTitle":"half \ud83d of an emoji \ud83d\ude00 and \u2028","tierLabels":{"iron":"` + strings.Repeat("\\u00e9", 40) + `"}}`,
+			RawBody:     `{"badge_title":"half \ud83d of an emoji \ud83d\ude00 and \u2028","tier_labels":{"iron":"` + strings.Repeat("\\u00e9", 40) + `"}}`,
 			ContentType: "application/json", Roles: contract.Roles("admin"),
 		},
 		contract.Case{
 			Name: "put-repeated-key", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			RawBody:     `{"badgeTitle":"first","tierLabels":{"iron":"a"},"badgeTitle":"second"}`,
+			RawBody:     `{"badge_title":"first","tier_labels":{"iron":"a"},"badge_title":"second"}`,
 			ContentType: "application/json", Roles: contract.Roles("admin"),
 		},
 		contract.Case{Name: "badge-config-after-cleaning", Path: "/api/server-attestation/badge-config", Roles: some},
@@ -179,7 +179,7 @@ func init() {
 		// Refused bodies; the saved texts stay
 		contract.Case{
 			Name: "put-array", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			Body: []any{map[string]any{"badgeTitle": "x"}}, Roles: some,
+			Body: []any{map[string]any{"badge_title": "x"}}, Roles: some,
 		},
 		contract.Case{
 			Name: "put-empty-array", Method: "PUT", Path: "/api/server-attestation/badge-config",
@@ -195,19 +195,19 @@ func init() {
 		},
 		contract.Case{
 			Name: "put-broken-json", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			RawBody: `{"badgeTitle":`, ContentType: "application/json", Roles: contract.Roles("admin"),
+			RawBody: `{"badge_title":`, ContentType: "application/json", Roles: contract.Roles("admin"),
 		},
 		contract.Case{
 			Name: "put-title-without-text", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			Body: map[string]any{"badgeTitle": map[string]any{"toString": 1}}, Roles: some,
+			Body: map[string]any{"badge_title": map[string]any{"toString": 1}}, Roles: some,
 		},
 		contract.Case{
 			Name: "put-label-without-text", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			Body: map[string]any{"tierLabels": map[string]any{"bronze": "fine", "iron": map[string]any{"toString": "x"}}}, Roles: contract.Roles("admin"),
+			Body: map[string]any{"tier_labels": map[string]any{"bronze": "fine", "iron": map[string]any{"toString": "x"}}}, Roles: contract.Roles("admin"),
 		},
 		contract.Case{
 			Name: "put-label-list-without-text", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			Body: map[string]any{"tierLabels": map[string]any{"titanium": []any{"a", map[string]any{"toString": 1}}}}, Roles: contract.Roles("admin"),
+			Body: map[string]any{"tier_labels": map[string]any{"titanium": []any{"a", map[string]any{"toString": 1}}}}, Roles: contract.Roles("admin"),
 		},
 		contract.Case{Name: "badge-config-after-refusals", Path: "/api/server-attestation/badge-config", Roles: some},
 		contract.Case{Name: "public-after-refusals", Path: "/api/public/server-attestation", Roles: some},
@@ -219,7 +219,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "put-reset", Method: "PUT", Path: "/api/server-attestation/badge-config",
-			Body: map[string]any{"badgeTitle": "", "tierLabels": map[string]any{}}, As: "admin",
+			Body: map[string]any{"badge_title": "", "tier_labels": map[string]any{}}, As: "admin",
 		},
 		contract.Case{Name: "badge-config-after-reset", Path: "/api/server-attestation/badge-config", Roles: some},
 		contract.Case{Name: "public-after-reset", Path: "/api/public/server-attestation", Roles: some},

@@ -77,26 +77,26 @@ func TestServeEndsARunWhenTheConsoleStops(t *testing.T) {
 func TestBadgeConfigIsReadOnce(t *testing.T) {
 	ctx := context.Background()
 	settings := newMapSettings()
-	stored := `{"badgeTitle":"First"}`
+	stored := `{"badge_title":"First"}`
 	settings.rows[BadgeConfigKey] = &stored
 	s := New(Options{Settings: settings})
 	if got := s.BadgeConfig(ctx).BadgeTitle; got != "First" {
 		t.Fatalf("title %q", got)
 	}
-	changed := `{"badgeTitle":"Changed"}`
+	changed := `{"badge_title":"Changed"}`
 	settings.rows[BadgeConfigKey] = &changed
 	if got := s.BadgeConfig(ctx).BadgeTitle; got != "First" {
 		t.Errorf("title after a change behind its back %q", got)
 	}
 	settings.failWrite = errors.New("disk full")
-	if _, err := s.SaveBadgeConfig(ctx, `{"badgeTitle":"Third"}`); err == nil {
+	if _, err := s.SaveBadgeConfig(ctx, `{"badge_title":"Third"}`); err == nil {
 		t.Error("a failed write saved")
 	}
 	if got := s.BadgeConfig(ctx).BadgeTitle; got != "First" {
 		t.Errorf("title after a failed save %q", got)
 	}
 	settings.failWrite = nil
-	if c, err := s.SaveBadgeConfig(ctx, `{"badgeTitle":"  Fourth "}`); err != nil || c.BadgeTitle != "Fourth" {
+	if c, err := s.SaveBadgeConfig(ctx, `{"badge_title":"  Fourth "}`); err != nil || c.BadgeTitle != "Fourth" {
 		t.Errorf("save: %+v %v", c, err)
 	}
 	if got := s.BadgeConfig(ctx).BadgeTitle; got != "Fourth" {
@@ -269,7 +269,7 @@ func TestANewRunStartsWithEmptyProgress(t *testing.T) {
 func TestAnAbortedTestStoresNothing(t *testing.T) {
 	ctx := context.Background()
 	settings := newMapSettings()
-	before := `{"valid":true,"tier":"iron","maxConnections":30}`
+	before := `{"valid":true,"tier":"iron","max_connections":30}`
 	settings.rows[ResultKey] = &before
 	start := time.UnixMilli(1_700_000_000_000)
 	clock := &fakeClock{now: start}

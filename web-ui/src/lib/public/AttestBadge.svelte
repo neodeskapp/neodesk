@@ -13,10 +13,10 @@
 	const TIERS = new Set(['bronze', 'iron', 'platinum', 'titanium', 'obsidian']);
 	const tier = $derived(TIERS.has(badge.tier.toLowerCase()) ? badge.tier.toLowerCase() : 'none');
 	const label = $derived(
-		badge.tierLabel ||
+		badge.tier_label ||
 			(has(`server_attestation.tier_${tier}`) ? t(`server_attestation.tier_${tier}`) : tier.toUpperCase())
 	);
-	const title = $derived(badge.badgeTitle || t('server_attestation.badge_tooltip'));
+	const title = $derived(badge.badge_title || t('server_attestation.badge_tooltip'));
 </script>
 
 <div class="login-attestation-badge">
