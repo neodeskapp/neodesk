@@ -6216,7 +6216,7 @@ switch_update_channel() {
             write_update_github_branch_to_env "main"
             ;;
     esac
-    print_info "The next update (Settings > Updates in the panel, or Update here) installs the channel's release."
+    print_info "The next update (Settings > Backup and updates > Updates in the console, or Update here) installs the channel's release."
     press_enter
 }
 

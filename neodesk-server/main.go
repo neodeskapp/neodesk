@@ -556,7 +556,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	case source == "new install":
 		log.Printf("Server key check: on (new install). Devices need the server's key to connect")
 	case source == "existing install":
-		log.Printf("Server key check: off (existing install). Devices without the server's key keep connecting; Settings > Joining turns the check on")
+		log.Printf("Server key check: off (existing install). Devices without the server's key keep connecting; Manage > Install > Joining rules turns the check on")
 	case cfg.ServerKeyCheck():
 		log.Printf("Server key check: on")
 	default:
