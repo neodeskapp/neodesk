@@ -79,12 +79,12 @@
     "kind": "json",
     "json": {
      "data": {
-      "moreContrast": "system",
-      "noSingleKeyShortcuts": false,
-      "pauseLiveUpdates": false,
-      "readableFont": false,
-      "reduceMotion": "system",
-      "underlineLinks": false
+      "more_contrast": "system",
+      "no_single_key_shortcuts": false,
+      "pause_live_updates": false,
+      "readable_font": false,
+      "reduce_motion": "system",
+      "underline_links": false
      },
      "success": true
     }

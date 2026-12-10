@@ -307,11 +307,11 @@ func TestBootstrap(t *testing.T) {
 		}
 
 		// The accessibility settings the account saved
-		if res := viewer.Do("PUT", "/api/accessibility", `{"moreContrast":"on","pauseLiveUpdates":true}`); res.Status != http.StatusOK {
+		if res := viewer.Do("PUT", "/api/accessibility", `{"more_contrast":"on","pause_live_updates":true}`); res.Status != http.StatusOK {
 			t.Fatalf("save the accessibility settings: %d %s", res.Status, res.Body)
 		}
 		saved, _ := json.Marshal(decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["user"].(map[string]any)["accessibility"])
-		if string(saved) != `{"moreContrast":"on","noSingleKeyShortcuts":false,"pauseLiveUpdates":true,"readableFont":false,"reduceMotion":"system","underlineLinks":false}` {
+		if string(saved) != `{"more_contrast":"on","no_single_key_shortcuts":false,"pause_live_updates":true,"readable_font":false,"reduce_motion":"system","underline_links":false}` {
 			t.Errorf("accessibility = %s", saved)
 		}
 

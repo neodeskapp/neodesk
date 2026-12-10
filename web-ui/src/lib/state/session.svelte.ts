@@ -12,6 +12,7 @@ import { ApiError, clientMessages, setCsrfToken, setViewingAs } from '#lib/api/c
 import { setStrings, savedLanguage, switchLanguage } from '#lib/i18n/i18n.svelte.ts';
 import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import { applyAccountA11y, leaveAccountA11y } from '#lib/shell/a11y.svelte.ts';
+import { fromApiSettings } from '#lib/api/accessibility.ts';
 import { PREF, writePref } from '#lib/util/storage.ts';
 
 export type User = Bootstrap['user'];
@@ -148,7 +149,10 @@ export function applyBootstrap(boot: Bootstrap): void {
 	setViewingAs(!!session.impersonation);
 	setCsrfToken(boot.csrfToken);
 	// The account's accessibility settings win over the browser's copy
-	applyAccountA11y(boot.user.accessibility ?? null);
+	// The API names the settings in snake_case, the kit keeps its own names
+	applyAccountA11y(
+		fromApiSettings(boot.user.accessibility ?? null) as Parameters<typeof applyAccountA11y>[0]
+	);
 }
 
 interface BootWindow {

@@ -17,15 +17,15 @@ import "github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 // saved settings, and their answers carry "accessibility": null.
 func init() {
 	defaults := map[string]any{
-		"reduceMotion": "system", "moreContrast": "system", "underlineLinks": false,
-		"readableFont": false, "noSingleKeyShortcuts": false, "pauseLiveUpdates": false,
+		"reduce_motion": "system", "more_contrast": "system", "underline_links": false,
+		"readable_font": false, "no_single_key_shortcuts": false, "pause_live_updates": false,
 	}
 	contract.Group("user-accessibility",
 		contract.Case{Name: "read", Path: "/api/accessibility"},
-		contract.Case{Name: "change", Method: "PUT", Path: "/api/accessibility", Body: map[string]any{"moreContrast": "on", "pauseLiveUpdates": true}},
+		contract.Case{Name: "change", Method: "PUT", Path: "/api/accessibility", Body: map[string]any{"more_contrast": "on", "pause_live_updates": true}},
 		contract.Case{Name: "read-after-change", Path: "/api/accessibility"},
-		contract.Case{Name: "refused", Method: "PUT", Path: "/api/accessibility", Body: map[string]any{"fontScale": 120}},
-		contract.Case{Name: "change-without-token", Method: "PUT", Path: "/api/accessibility", Body: map[string]any{"readableFont": true}, NoCSRF: true},
+		contract.Case{Name: "refused", Method: "PUT", Path: "/api/accessibility", Body: map[string]any{"font_scale": 120}},
+		contract.Case{Name: "change-without-token", Method: "PUT", Path: "/api/accessibility", Body: map[string]any{"readable_font": true}, NoCSRF: true},
 		contract.Case{Name: "reset", Method: "PUT", Path: "/api/accessibility", Body: defaults},
 	)
 }

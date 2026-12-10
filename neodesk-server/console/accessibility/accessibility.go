@@ -28,19 +28,19 @@ const (
 type Settings struct {
 	// ReduceMotion turns off transitions and animations: "system" follows
 	// prefers-reduced-motion, "on" and "off" override it.
-	ReduceMotion string `json:"reduceMotion"`
+	ReduceMotion string `json:"reduce_motion"`
 	// MoreContrast switches to the high-contrast palette of the theme:
 	// "system" follows prefers-contrast: more, "on" and "off" override it.
-	MoreContrast string `json:"moreContrast"`
+	MoreContrast string `json:"more_contrast"`
 	// UnderlineLinks underlines every link.
-	UnderlineLinks bool `json:"underlineLinks"`
+	UnderlineLinks bool `json:"underline_links"`
 	// ReadableFont uses a plain font with wider letter and word spacing.
-	ReadableFont bool `json:"readableFont"`
+	ReadableFont bool `json:"readable_font"`
 	// NoSingleKeyShortcuts turns off the shortcuts of one character key
 	// (the bare "/" that opens search).
-	NoSingleKeyShortcuts bool `json:"noSingleKeyShortcuts"`
+	NoSingleKeyShortcuts bool `json:"no_single_key_shortcuts"`
 	// PauseLiveUpdates stops lists and pages from refreshing by themselves.
-	PauseLiveUpdates bool `json:"pauseLiveUpdates"`
+	PauseLiveUpdates bool `json:"pause_live_updates"`
 }
 
 // Defaults are the settings of an account that never chose any: motion
@@ -66,17 +66,17 @@ func Apply(s Settings, change map[string]json.RawMessage) (Settings, error) {
 	for key, raw := range change {
 		var err error
 		switch key {
-		case "reduceMotion":
+		case "reduce_motion":
 			next.ReduceMotion, err = choice(raw)
-		case "moreContrast":
+		case "more_contrast":
 			next.MoreContrast, err = choice(raw)
-		case "underlineLinks":
+		case "underline_links":
 			next.UnderlineLinks, err = flag(raw)
-		case "readableFont":
+		case "readable_font":
 			next.ReadableFont, err = flag(raw)
-		case "noSingleKeyShortcuts":
+		case "no_single_key_shortcuts":
 			next.NoSingleKeyShortcuts, err = flag(raw)
-		case "pauseLiveUpdates":
+		case "pause_live_updates":
 			next.PauseLiveUpdates, err = flag(raw)
 		default:
 			err = errors.New("unknown")
