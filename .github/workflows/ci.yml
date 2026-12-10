@@ -1137,7 +1137,7 @@ jobs:
         env:
           NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
           NEODESK_WAZUH_REQUIRED: '1'
-        run: go test ./console/routes/wazuh/ -run '^TestLive(Connection|Agents|DeviceState|Alerts|AgentInstall)$' -count=1 -v -timeout 35m
+        run: go test ./console/routes/wazuh/ -run '^TestLive(Connection|Agents|DeviceState|Alerts|AgentInstall)$' -count=1 -v -timeout 20m
 
       # The content pack through NeoDesk's API with the connection's own
       # user: a partial install the test completes by declaring a list in
@@ -1151,7 +1151,7 @@ jobs:
         env:
           NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
           NEODESK_WAZUH_REQUIRED: '1'
-        run: go test -tags wazuhtesthooks ./console/routes/wazuh/ -run '^TestLivePack$' -count=1 -v -timeout 20m
+        run: go test -tags wazuhtesthooks ./console/routes/wazuh/ -run '^TestLivePack$' -count=1 -v -timeout 12m
 
       - name: Wazuh's logs
         if: failure()
