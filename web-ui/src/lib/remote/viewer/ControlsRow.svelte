@@ -8,8 +8,12 @@
   screen and Disconnect. Settings holds every option of the session, each
   on/off option with a line that says what it does; More holds actions only.
 
-  The narrowest viewers keep the icons and drop the words (tooltips and
-  accessible names keep them); below 760 px Chat and Files move into More.
+  When the bar is too narrow for all of it, RemoteViewer raises `compact`
+  one step at a time until the device's tab and Disconnect fit, giving up
+  first what a person needs least during a session: 1 moves the support
+  package into More, 2 drops the words under the icons (tooltips and
+  accessible names keep them; Disconnect keeps its word), 3 moves Chat and
+  Files into More, 4 moves Full screen into More.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -35,9 +39,11 @@
 		/** Inside the console: move the session to a browser tab of its own */
 		onopennewtab?: () => void;
 		ontogglefullscreen?: () => void;
+		/** How far the controls give way to a narrow bar, 0 to 4 (see above) */
+		compact?: number;
 	}
 
-	let { viewer, id, onopennewtab, ontogglefullscreen }: Props = $props();
+	let { viewer, id, onopennewtab, ontogglefullscreen, compact = 0 }: Props = $props();
 
 	const uid = $props.id();
 	/** This computer is a Mac: Cmd as Ctrl is offered */
@@ -85,8 +91,13 @@
 	const clipState = $derived(viewer.clipboard.state());
 	// The clipboard shows when it needs a click or is off on its own; view only says so itself
 	const clipShown = $derived(!terminal && clipState !== 'on' && viewer.clipboardOff() !== 'view_only');
+	const packageInBar = $derived(hasPackage && !!packageText && compact < 1);
+	const packageInMore = $derived(hasPackage && !!packageText && compact >= 1);
+	const iconsOnly = $derived(compact >= 2);
+	const narrow = $derived(compact >= 3);
+	const fullscreenInMore = $derived(compact >= 4);
 	const anyState = $derived(
-		(hasPackage && !!packageText) ||
+		packageInBar ||
 			recording ||
 			(!watchOnly && !!s?.viewOnly) ||
 			!!s?.toggles.blockInput ||
@@ -94,20 +105,6 @@
 			!!s?.audioMuted ||
 			clipShown
 	);
-
-	/* ── Width: below 760 px Chat and File transfer move into More ── */
-
-	let shellWidth = $state(Infinity);
-	const narrow = $derived(shellWidth < 760);
-	$effect(() => {
-		const shell = document.getElementById('rd-viewer-shell');
-		if (!shell || typeof ResizeObserver !== 'function') return;
-		const ro = new ResizeObserver(([entry]) => {
-			if (entry) shellWidth = entry.contentRect.width;
-		});
-		ro.observe(shell);
-		return () => ro.disconnect();
-	});
 
 	/* ── Settings: the ones people seldom change wait behind Show advanced settings ── */
 
@@ -199,10 +196,27 @@
 	}
 </script>
 
-<div class="controls" {id} role="group" aria-label={tf('remote_viewer.session_controls', 'Session controls')}>
+<!-- More's items about the session itself -->
+{#snippet sessionItems()}
+	<MenuItem icon="info" onselect={() => viewer.toggleSheet('info')}
+		>{tf('remote_viewer.session_info', 'Session info')}</MenuItem
+	>
+	{#if hasPackage && viewer.data.work_reports}
+		<MenuItem icon="payments" onselect={() => viewer.markReportIntent()}
+			>{tf('commercialization.report.toolbar', 'Work report')}</MenuItem
+		>
+	{/if}
+{/snippet}
+
+<div
+	class={['controls', iconsOnly && 'icons-only']}
+	{id}
+	role="group"
+	aria-label={tf('remote_viewer.session_controls', 'Session controls')}
+>
 	{#if anyState}
 		<div class="group state">
-			{#if hasPackage && packageText}
+			{#if packageInBar}
 				<span class="package-badge" title={packageTitle}>{packageText}</span>
 			{/if}
 			{#if recording && s?.mustRecord}
@@ -598,13 +612,22 @@
 				>
 				<MenuDivider />
 			{/if}
-			<MenuItem icon="info" onselect={() => viewer.toggleSheet('info')}
-				>{tf('remote_viewer.session_info', 'Session info')}</MenuItem
-			>
-			{#if hasPackage && viewer.data.work_reports}
-				<MenuItem icon="payments" onselect={() => viewer.markReportIntent()}
-					>{tf('commercialization.report.toolbar', 'Work report')}</MenuItem
+			{#if fullscreenInMore && ontogglefullscreen}
+				<MenuItem icon={viewer.fullscreen ? 'fullscreen_exit' : 'fullscreen'} onselect={ontogglefullscreen}
+					>{viewer.fullscreen
+						? tf('remote_viewer.exit_fullscreen', 'Exit full screen')
+						: tf('remote.fullscreen', 'Full screen')}</MenuItem
 				>
+				<MenuDivider />
+			{/if}
+			<!-- The support package, when the bar has no room for it, heads the session's items -->
+			{#if packageInMore}
+				<div role="group" aria-labelledby="{uid}-package">
+					<div class="menu-label package-label" id="{uid}-package" title={packageTitle}>{packageText}</div>
+					{@render sessionItems()}
+				</div>
+			{:else}
+				{@render sessionItems()}
 			{/if}
 			<MenuItem icon="refresh" onselect={() => viewer.refreshScreen()}
 				>{tf('remote.refresh_screen', 'Refresh screen')}</MenuItem
@@ -624,7 +647,7 @@
 	</div>
 
 	<div class="group">
-		{#if ontogglefullscreen}
+		{#if ontogglefullscreen && !fullscreenInMore}
 			{@const fsLabel = viewer.fullscreen
 				? tf('remote_viewer.exit_fullscreen', 'Exit full screen')
 				: tf('remote.fullscreen', 'Full screen')}
@@ -637,7 +660,7 @@
 		{/if}
 		<Button
 			variant="danger-quiet"
-			class="toolbar-btn"
+			class="toolbar-btn keeps-word"
 			icon="link_off"
 			title={tf('remote_viewer.disconnect_hint', 'End the session with this device')}
 			onclick={() => viewer.disconnect()}
@@ -802,23 +825,24 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
-	/* The narrowest viewers: the words move into the tooltip and the
-	   accessible name (visually hidden, not removed) */
-	@container viewer (max-width: 640px) {
-		.controls :global(.toolbar-btn :is(.tb-label, .st-label)) {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip: rect(0 0 0 0);
-			white-space: nowrap;
-		}
-		.controls :global(.btn.toolbar-btn) {
-			min-width: var(--control-h);
-			padding-inline: var(--space-1);
-		}
-		.package-badge {
-			display: none;
-		}
+	.package-label {
+		max-width: 320px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	/* A narrow bar: the words move into the tooltip and the accessible name
+	   (visually hidden, not removed); Disconnect keeps its word */
+	.icons-only :global(.toolbar-btn:not(.keeps-word) :is(.tb-label, .st-label)) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	.icons-only :global(.btn.toolbar-btn:not(.keeps-word)) {
+		min-width: var(--control-h);
+		padding-inline: var(--space-1);
 	}
 </style>

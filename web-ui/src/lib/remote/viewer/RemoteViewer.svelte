@@ -2,7 +2,9 @@
   The viewer's frame: the session bar (Back, one tab per device, New
   connection, and the session controls while a picture shows, ControlsRow.svelte),
   the stage (the screens and at most one side sheet beside them), the
-  New connection dialog, and on tablets the touch toolbar. Phones get the
+  New connection dialog, and on tablets the touch toolbar. When the bar is
+  too narrow, the controls give way step by step (ControlsRow's `compact`)
+  until the device's tab and Disconnect fit. Phones get the
   "open in the app" page instead (the web viewer needs a larger screen).
 
   Keyboard: on the remote screen every key goes to the device, Tab
@@ -21,7 +23,7 @@
   the keys and the clipboard are left alone.
 -->
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { flushSync, onMount, tick } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import type { ViewerData } from '#lib/api/remote.ts';
@@ -84,11 +86,120 @@
 	let pickerReload = $state(0);
 	let quickInput = $state<HTMLInputElement | null>(null);
 	let shellEl = $state<HTMLElement | null>(null);
+	let barEl = $state<HTMLElement | null>(null);
+	let tabsEl = $state<HTMLElement | null>(null);
 	/** Plain HTTP: the page has no clipboard API; said once per browser */
 	let clipboardHttpNote = $state(false);
 	const CLIPBOARD_HTTP_SEEN = 'nd_viewer_clipboard_http_seen';
 
 	const active = $derived(viewer.active);
+
+	/* ── The bar's width: the controls give way until the tab and Disconnect fit ── */
+
+	/** ControlsRow's steps, 0 (everything in the bar) to COMPACT_MAX */
+	const COMPACT_MAX = 4;
+	let compact = $state(0);
+
+	/** Nothing in the bar is pushed out, and the selected tab shows whole */
+	function barFits(): boolean {
+		if (!barEl) return true;
+		if (barEl.scrollWidth > barEl.clientWidth + 1) return false;
+		const tab = tabsEl?.querySelector<HTMLElement>('.session-tab.active');
+		if (tabsEl && tab) {
+			const need = Math.min(tabsEl.scrollWidth, tab.getBoundingClientRect().width);
+			if (tabsEl.clientWidth + 1 < need) return false;
+		}
+		return true;
+	}
+
+	/**
+	 * The lowest step at which the bar fits, found from the current one:
+	 * down while the bar fits, up while it doesn't. Synchronous, so no step
+	 * in between is painted. An open menu of the bar is left alone (its items
+	 * would be made again under the person's focus); it runs when that closes.
+	 */
+	function fitBar() {
+		if (!barEl || barEl.querySelector('[aria-expanded="true"]')) return;
+		const set = (n: number) => {
+			compact = n;
+			flushSync();
+		};
+		if (barFits()) {
+			while (compact > 0) {
+				const was = compact;
+				set(was - 1);
+				if (!barFits()) {
+					set(was);
+					break;
+				}
+			}
+		} else {
+			while (compact < COMPACT_MAX) {
+				set(compact + 1);
+				if (barFits()) break;
+			}
+		}
+		// The selected tab scrolled into the tab list's view (its own scroll only, never the page's)
+		const tab = tabsEl?.querySelector<HTMLElement>('.session-tab.active');
+		if (tabsEl && tab) {
+			const t = tab.getBoundingClientRect();
+			const l = tabsEl.getBoundingClientRect();
+			// A tab wider than the list shows its start (the name), not its close button
+			if (t.left < l.left || t.width > l.width) tabsEl.scrollLeft -= l.left - t.left;
+			else if (t.right > l.right) tabsEl.scrollLeft += t.right - l.right;
+		}
+	}
+
+	// Again when the window's width changes and when anything in the bar does
+	// (a session, a name, the package, a setting switched on, the language)
+	$effect(() => {
+		const bar = barEl;
+		const shell = shellEl;
+		if (!bar || !shell) return;
+		let width = -1;
+		const ro =
+			typeof ResizeObserver === 'function'
+				? new ResizeObserver(([entry]) => {
+						if (!entry || entry.contentRect.width === width) return;
+						width = entry.contentRect.width;
+						refit();
+					})
+				: null;
+		// Changes in the bar: once per frame, before it is painted
+		let frame = 0;
+		const mo =
+			typeof MutationObserver === 'function'
+				? new MutationObserver(() => {
+						if (!frame)
+							frame = requestAnimationFrame(() => {
+								frame = 0;
+								refit();
+							});
+					})
+				: null;
+		const watch = () =>
+			mo?.observe(bar, {
+				childList: true,
+				subtree: true,
+				characterData: true,
+				attributes: true,
+				attributeFilter: ['class', 'aria-expanded']
+			});
+		function refit() {
+			mo?.disconnect();
+			fitBar();
+			mo?.takeRecords();
+			watch();
+		}
+		ro?.observe(shell);
+		watch();
+		void document.fonts?.ready.then(refit);
+		return () => {
+			cancelAnimationFrame(frame);
+			ro?.disconnect();
+			mo?.disconnect();
+		};
+	});
 	const guestToken = $derived(guestTokenFromSearch(location.search) || data.guest_token);
 	const backLabel = $derived(
 		viewer.guest
@@ -467,13 +578,18 @@
 	bind:this={shellEl}
 	hidden={phone}
 >
-	<div class="session-bar">
+	<div class="session-bar" bind:this={barEl}>
 		{#if !embedded}
 			<Button variant="ghost" icon="arrow_back" class="bar-btn bar-back" title={backLabel} onclick={back}
 				><span class="bar-label">{backLabel}</span></Button
 			>
 		{/if}
-		<div class="session-tabs" role="tablist" aria-label={tf('remote_viewer.open_sessions', 'Open sessions')}>
+		<div
+			class="session-tabs"
+			bind:this={tabsEl}
+			role="tablist"
+			aria-label={tf('remote_viewer.open_sessions', 'Open sessions')}
+		>
 			{#each viewer.sessions as s, i (s.deviceId)}
 				{@const st = tabStatus(s.view)}
 				{@const isActive = s.deviceId === viewer.activeId}
@@ -541,6 +657,7 @@
 					? () => active && onopennewtab(active.deviceId)
 					: undefined}
 				ontogglefullscreen={() => void toggleFullscreen()}
+				{compact}
 			/>
 		{:else if embedded && onopennewtab && active}
 			<Button
