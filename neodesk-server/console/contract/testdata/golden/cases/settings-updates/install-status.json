@@ -105,9 +105,9 @@
     "kind": "json",
     "json": {
      "data": {
-      "inProgress": false,
-      "lastResult": null,
-      "localSHA": null,
+      "in_progress": false,
+      "last_result": null,
+      "local_sha": null,
       "marker": null
      },
      "success": true

@@ -97,7 +97,7 @@
 	let serverInfoFailed = $state(false);
 
 	const docker = $derived(isDockerMode(check));
-	const remoteSha = $derived(phase === 'available' ? (check?.remoteSHA ?? null) : null);
+	const remoteSha = $derived(phase === 'available' ? (check?.remote_sha ?? null) : null);
 	const serverPart = $derived(hasServerUpdate(changes));
 	const notice = $derived(preflightNotice(preflight));
 	const blocked = $derived(installBlocked(preflight));
@@ -133,17 +133,17 @@
 			const found = checkState(data);
 			if (found === 'available') {
 				const behind =
-					(data.commitsBehind ?? 0) > 0
-						? t('settings.updates_tab.changes_behind', { n: formatNumber(data.commitsBehind) })
+					(data.commits_behind ?? 0) > 0
+						? t('settings.updates_tab.changes_behind', { n: formatNumber(data.commits_behind) })
 						: '';
 				const label = isDockerMode(data)
 					? t('updates.docker_update_available')
 					: t('updates.update_available');
-				stateDetail = [data.latestMessage || label, behind && `(${behind})`].filter(Boolean).join(' ');
+				stateDetail = [data.latest_message || label, behind && `(${behind})`].filter(Boolean).join(' ');
 				phase = 'available';
-				if (data.remoteSHA) {
+				if (data.remote_sha) {
 					try {
-						changes = await getUpdateChanges(data.remoteSHA);
+						changes = await getUpdateChanges(data.remote_sha);
 						if (hasServerUpdate(changes) && !isDockerMode(data)) void loadServerInfo();
 					} catch {
 						changesFailed = true;
@@ -151,7 +151,7 @@
 				}
 				await refreshPreflight();
 			} else {
-				stateDetail = found === 'uptodate' ? data.latestMessage || '' : '';
+				stateDetail = found === 'uptodate' ? data.latest_message || '' : '';
 				phase = found;
 			}
 		} catch (err) {
@@ -228,7 +228,7 @@
 			async () => {
 				const r = await setUpdateChannel(draft.values.channel);
 				// Another branch: what was checked no longer applies
-				if (r?.previousBranch && r.previousBranch !== r.branch) {
+				if (r?.previous_branch && r.previous_branch !== r.branch) {
 					phase = 'idle';
 					check = null;
 					changes = null;
@@ -243,18 +243,18 @@
 	let stale = $state<{ stale: boolean; detail: string } | null>(null);
 	// The command line's copy on a Linux host is older than the server: an
 	// update from here replaces only the server
-	let cliOutdated = $state(false);
+	let cli_outdated = $state(false);
 	let rebuilding = $state(false);
-	let lastResult = $state.raw<LastResult | null>(null);
+	let last_result = $state.raw<LastResult | null>(null);
 
 	async function loadBinaryStatus() {
 		try {
 			const s = await getServerBinaryStatus();
-			stale = s.dockerMode ? null : { stale: !!s.stale, detail: s.detail ?? '' };
-			cliOutdated = !s.dockerMode && !!s.cliOutdated;
+			stale = s.docker_mode ? null : { stale: !!s.stale, detail: s.detail ?? '' };
+			cli_outdated = !s.docker_mode && !!s.cli_outdated;
 		} catch {
 			stale = null;
-			cliOutdated = false;
+			cli_outdated = false;
 		}
 	}
 
@@ -283,14 +283,15 @@
 	async function loadLastResult() {
 		try {
 			const r = await getLastUpdateResult();
-			lastResult = r && (r.failed?.length || r.servicesFailed?.length || r.consoleRestartBlocked) ? r : null;
+			last_result =
+				r && (r.failed?.length || r.services_failed?.length || r.console_restart_blocked) ? r : null;
 		} catch {
 			/* optional */
 		}
 	}
 
 	// ── Install ──
-	let createBackup = $state(true);
+	let create_backup = $state(true);
 	let confirmInstall = $state<{ warnings: string[] } | null>(null);
 	let run = $state.raw<InstallRun | null>(null);
 
@@ -331,7 +332,7 @@
 			clock: () => formatTime(Date.now(), { seconds: true })
 		});
 		run = r;
-		void r.run(remoteSha, createBackup, serverPart).then(() => {
+		void r.run(remoteSha, create_backup, serverPart).then(() => {
 			void loadLastResult();
 			void loadBinaryStatus();
 		});
@@ -373,8 +374,8 @@
 	const toolsFacts = $derived<Fact[]>(
 		serverInfo
 			? [
-					{ label: t('settings.updates_tab.fact_binary'), value: binaryPath },
-					{ label: t('settings.updates_tab.fact_source'), value: sourcePresent },
+					{ label: t('settings.updates_tab.fact_binary'), value: binary_path },
+					{ label: t('settings.updates_tab.fact_source'), value: source_present },
 					{ label: t('settings.updates_tab.fact_tools'), value: goTools }
 				]
 			: []
@@ -382,7 +383,7 @@
 </script>
 
 {#snippet installed()}
-	<Version version={check?.localVersion || session.appVersion} />
+	<Version version={check?.local_version || session.appVersion} />
 {/snippet}
 {#snippet channelFact()}
 	{#if channel}
@@ -397,19 +398,19 @@
 {#snippet newest()}
 	{#if !check}
 		<Empty word={t('settings.updates_tab.not_checked')} />
-	{:else if !check.remoteSHA && !check.latestDate}
+	{:else if !check.remote_sha && !check.latest_committed_at}
 		<Empty />
 	{:else}
 		<span class="side-value">
-			{#if check.latestDate}
-				<Time value={check.latestDate} relative={false} />
+			{#if check.latest_committed_at}
+				<Time value={check.latest_committed_at} relative={false} />
 			{:else}
-				<span class="mono">{check.remoteSHA?.slice(0, 7)}</span>
+				<span class="mono">{check.remote_sha?.slice(0, 7)}</span>
 			{/if}
-			{#if check.latestMessage || check.remoteSHA}
+			{#if check.latest_message || check.remote_sha}
 				<span class="side-sub"
-					>{check.latestMessage}{#if check.latestMessage && check.remoteSHA},
-					{/if}{#if check.remoteSHA}<span class="mono">{check.remoteSHA.slice(0, 7)}</span>{/if}</span
+					>{check.latest_message}{#if check.latest_message && check.remote_sha},
+					{/if}{#if check.remote_sha}<span class="mono">{check.remote_sha.slice(0, 7)}</span>{/if}</span
 				>
 			{/if}
 		</span>
@@ -424,29 +425,29 @@
 				tone="warning"
 				label={docker ? t('updates.docker_update_available') : t('updates.update_available')}
 			/>
-			{#if (check?.commitsBehind ?? 0) > 0}
+			{#if (check?.commits_behind ?? 0) > 0}
 				<span class="side-sub"
-					>{t('settings.updates_tab.changes_behind', { n: formatNumber(check?.commitsBehind) })}</span
+					>{t('settings.updates_tab.changes_behind', { n: formatNumber(check?.commits_behind) })}</span
 				>
 			{/if}
 		</span>
 	{:else}
 		<Status
 			tone="good"
-			label={check?.dockerShaUnknown ? t('updates.docker_sha_unknown') : t('updates.up_to_date')}
+			label={check?.docker_sha_unknown ? t('updates.docker_sha_unknown') : t('updates.up_to_date')}
 		/>
 	{/if}
 {/snippet}
-{#snippet binaryPath()}
-	<ValueCopy value={serverInfo?.binaryPath} copy={false} />
+{#snippet binary_path()}
+	<ValueCopy value={serverInfo?.binary_path} copy={false} />
 {/snippet}
-{#snippet sourcePresent()}
-	<BooleanStatus value={!!serverInfo?.sourcePresent} on={t('common.yes')} off={t('common.no')} />
+{#snippet source_present()}
+	<BooleanStatus value={!!serverInfo?.source_present} on={t('common.yes')} off={t('common.no')} />
 {/snippet}
 {#snippet goTools()}
-	{#if serverInfo?.goAvailable}
-		<Version version={goVersionNumber(serverInfo.goVersion ?? '')} />
-		{#if serverInfo.goSource}<Tag label={t(GO_SOURCES[serverInfo.goSource] ?? serverInfo.goSource)} />{/if}
+	{#if serverInfo?.go_available}
+		<Version version={goVersionNumber(serverInfo.go_version ?? '')} />
+		{#if serverInfo.go_source}<Tag label={t(GO_SOURCES[serverInfo.go_source] ?? serverInfo.go_source)} />{/if}
 	{:else}
 		<Empty word={t('settings.updates_tab.tools_missing')} />
 	{/if}
@@ -504,11 +505,11 @@
 								<CodeBlock
 									title={t('settings.updates_tab.docker_commands')}
 									code={(
-										check?.dockerUpdate?.commands ?? ['docker compose pull', 'docker compose up -d']
+										check?.docker_update?.commands ?? ['docker compose pull', 'docker compose up -d']
 									).join('\n')}
 								/>
-								{#if check?.dockerUpdate?.images?.length}
-									<p class="hint">{t('updates.docker_images')}: {check.dockerUpdate.images.join(', ')}</p>
+								{#if check?.docker_update?.images?.length}
+									<p class="hint">{t('updates.docker_images')}: {check.docker_update.images.join(', ')}</p>
 								{/if}
 							</div>
 						{:else if stale?.stale}
@@ -527,22 +528,24 @@
 								</div>
 							</div>
 						{/if}
-						{#if cliOutdated}
+						{#if cli_outdated}
 							<div class="stack" id="update-cli-outdated">
 								<Notice title={t('updates.cli_outdated_title')} message={t('updates.cli_outdated_desc')} />
 								<CodeBlock code="sudo neodesk-setup --update" />
 							</div>
 						{/if}
-						{#if lastResult}
+						{#if last_result}
 							<Notice tone="danger">
 								<p>
 									<strong>{t('updates.complete_with_errors')}</strong>
-									<span class="mono">{lastResult.sha?.slice(0, 7)}</span>, <Time value={lastResult.savedAt} />
+									<span class="mono">{last_result.sha?.slice(0, 7)}</span>, <Time
+										value={last_result.saved_at}
+									/>
 								</p>
 								<ul>
-									{#each lastResult.failed ?? [] as f, i (i)}<li>{f.file}: {f.error}</li>{/each}
-									{#each lastResult.servicesFailed ?? [] as s, i (i)}<li>{s.service}: {s.error}</li>{/each}
-									{#if lastResult.consoleRestartBlocked}<li>{lastResult.consoleRestartBlocked}</li>{/if}
+									{#each last_result.failed ?? [] as f, i (i)}<li>{f.file}: {f.error}</li>{/each}
+									{#each last_result.services_failed ?? [] as s, i (i)}<li>{s.service}: {s.error}</li>{/each}
+									{#if last_result.console_restart_blocked}<li>{last_result.console_restart_blocked}</li>{/if}
 								</ul>
 							</Notice>
 						{/if}
@@ -593,7 +596,7 @@
 								</div>
 								<CountLine
 									text={`${t('updates.total_files')}: {n}`}
-									values={{ n: changes.totalFiles ?? 0 }}
+									values={{ n: changes.total_files ?? 0 }}
 								/>
 								{#if serverPart}
 									<div class="stack">
@@ -626,7 +629,7 @@
 									<Checkbox
 										id="update-backup-toggle"
 										label={t('updates.create_backup')}
-										bind:checked={createBackup}
+										bind:checked={create_backup}
 									/>
 									<p class="field-effect is-restart">{t('settings.updates_tab.install_effect')}</p>
 									<div class="settings-inline-controls">
@@ -707,7 +710,7 @@
 	<Dialog title={t('updates.confirm_title')} onclose={() => (confirmInstall = null)}>
 		<p>{t('updates.install_confirm')}</p>
 		<ul class="confirm-list">
-			<li>{createBackup ? t('updates.confirm_with_backup') : t('updates.confirm_no_backup')}</li>
+			<li>{create_backup ? t('updates.confirm_with_backup') : t('updates.confirm_no_backup')}</li>
 			{#each scopeItems as item, i (i)}<li>{item}</li>{/each}
 			{#if serverPart}<li>{t('updates.auto_strategy_hint')}</li>{/if}
 		</ul>

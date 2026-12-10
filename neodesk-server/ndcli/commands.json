@@ -10564,11 +10564,19 @@
    "route": "POST /api/settings/updates/install",
    "flags": [
     {
+     "name": "commit",
+     "in": "body",
+     "type": "string",
+     "help": "the commit updates check answered as remote_sha",
+     "field": "remote_sha",
+     "required": true
+    },
+    {
      "name": "backup",
      "in": "body",
      "type": "bool",
      "help": "make a backup first (default true)",
-     "field": "createBackup"
+     "field": "create_backup"
     }
    ],
    "permission": "server.config"
@@ -10603,7 +10611,7 @@
      "type": "string",
      "help": "the backup (see updates backups)",
      "required": true,
-     "field": "backupName"
+     "field": "backup_name"
     }
    ],
    "permission": "server.config",

@@ -55,8 +55,8 @@ func init() {
 			// A29: updates install release binaries; no Go toolchain is
 			// looked for, found or installed.
 			Volatile: []string{
-				"~data.goVersion", "~data.goVersionNumber", "~data.goPath", "~data.goMinimumVersion",
-				"data.canInstallGo", "data.sourcePresent", "~data.buildMethod",
+				"~data.go_version", "~data.go_version_number", "~data.go_path", "~data.go_minimum_version",
+				"data.can_install_go", "data.source_present", "~data.build_method",
 			},
 		},
 		contract.Case{Name: "install-go-refused", Method: "POST", Path: "/api/settings/updates/install-go", Body: map[string]any{}, Roles: refused},
@@ -139,19 +139,19 @@ func init() {
 		contract.Case{Name: "changes-short-sha", Path: "/api/settings/updates/changes", Query: url.Values{"sha": {"abc12"}}, Roles: admin},
 
 		contract.Case{Name: "install-without-sha", Method: "POST", Path: "/api/settings/updates/install", Body: map[string]any{}, Roles: writers},
-		contract.Case{Name: "install-bad-sha", Method: "POST", Path: "/api/settings/updates/install", Body: map[string]any{"remoteSHA": "main"}, Roles: admin},
-		contract.Case{Name: "install-sha-number", Method: "POST", Path: "/api/settings/updates/install", Body: map[string]any{"remoteSHA": 1234567}, Roles: admin},
-		contract.Case{Name: "install-refused", Method: "POST", Path: "/api/settings/updates/install", Body: map[string]any{"remoteSHA": "abc1234"}, Roles: refused},
+		contract.Case{Name: "install-bad-sha", Method: "POST", Path: "/api/settings/updates/install", Body: map[string]any{"remote_sha": "main"}, Roles: admin},
+		contract.Case{Name: "install-sha-number", Method: "POST", Path: "/api/settings/updates/install", Body: map[string]any{"remote_sha": 1234567}, Roles: admin},
+		contract.Case{Name: "install-refused", Method: "POST", Path: "/api/settings/updates/install", Body: map[string]any{"remote_sha": "abc1234"}, Roles: refused},
 
 		contract.Case{Name: "binary-status", Path: "/api/settings/updates/server-binary/status", Roles: few},
 		contract.Case{Name: "rebuild-refused", Method: "POST", Path: "/api/settings/updates/server-binary/rebuild", Body: map[string]any{}, Roles: refused},
 
 		contract.Case{Name: "backups", Path: "/api/settings/updates/backups", Roles: few},
 		contract.Case{Name: "restore-without-name", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{}, Roles: writers},
-		contract.Case{Name: "restore-name-not-text", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{"backupName": 7}, Roles: admin},
-		contract.Case{Name: "restore-invalid-name", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{"backupName": "../../etc"}, Roles: admin},
-		contract.Case{Name: "restore-missing-backup", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{"backupName": "pre-update-2001-01-01T00-00-00"}, Roles: admin},
-		contract.Case{Name: "restore-refused", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{"backupName": "pre-update-2001-01-01T00-00-00"}, Roles: refused},
+		contract.Case{Name: "restore-name-not-text", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{"backup_name": 7}, Roles: admin},
+		contract.Case{Name: "restore-invalid-name", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{"backup_name": "../../etc"}, Roles: admin},
+		contract.Case{Name: "restore-missing-backup", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{"backup_name": "pre-update-2001-01-01T00-00-00"}, Roles: admin},
+		contract.Case{Name: "restore-refused", Method: "POST", Path: "/api/settings/updates/restore", Body: map[string]any{"backup_name": "pre-update-2001-01-01T00-00-00"}, Roles: refused},
 		contract.Case{Name: "delete-invalid-name", Method: "DELETE", Path: "/api/settings/updates/backups/pre-update-x", Roles: writers},
 		contract.Case{Name: "delete-missing-backup", Method: "DELETE", Path: "/api/settings/updates/backups/pre-update-2001-01-01T00-00-00", Roles: few},
 		contract.Case{Name: "prune-without-keep", Method: "POST", Path: "/api/settings/updates/backups/prune", Body: map[string]any{}, Roles: writers},

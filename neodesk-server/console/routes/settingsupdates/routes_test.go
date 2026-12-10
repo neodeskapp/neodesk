@@ -187,7 +187,7 @@ func TestReadRoutes(t *testing.T) {
 	w := newWorld(t, false)
 	admin := w.As("admin")
 	info := data(t, admin.Do("GET", "/api/settings/updates/server-info", "").Body)["data"].(map[string]any)
-	if info["goAvailable"] != true || info["buildMethod"] != "release" || info["binaryPath"] != w.binary || info["canInstallGo"] != false || info["sourcePresent"] != false {
+	if info["go_available"] != true || info["build_method"] != "release" || info["binary_path"] != w.binary || info["can_install_go"] != false || info["source_present"] != false {
 		t.Errorf("server-info %v", info)
 	}
 	if res := admin.Do("POST", "/api/settings/updates/install-go", "{}"); res.Status != http.StatusGone ||
@@ -197,7 +197,7 @@ func TestReadRoutes(t *testing.T) {
 	if res := admin.Do("GET", "/api/settings/updates/channel", ""); res.Body != `{"success":true,"data":{"channel":"stable","branch":"main","label":"Stable","owner":"neodeskapp","repo":"neodesk"}}` {
 		t.Errorf("channel %s", res.Body)
 	}
-	if res := admin.Do("GET", "/api/settings/updates/install-status", ""); res.Body != `{"success":true,"data":{"inProgress":false,"marker":null,"localSHA":"`+oldCommit+`","lastResult":null}}` {
+	if res := admin.Do("GET", "/api/settings/updates/install-status", ""); res.Body != `{"success":true,"data":{"in_progress":false,"marker":null,"local_sha":"`+oldCommit+`","last_result":null}}` {
 		t.Errorf("install-status %s", res.Body)
 	}
 	if res := admin.Do("GET", "/api/settings/updates/server-binary/status", ""); res.Body != `{"success":true,"data":{"stale":false}}` {
@@ -214,7 +214,7 @@ func TestReadRoutes(t *testing.T) {
 		t.Errorf("capabilities %v", caps)
 	}
 	pf := data(t, admin.Do("GET", "/api/settings/updates/preflight?sha=abc1234", "").Body)["data"].(map[string]any)
-	if pf["ready"] != false || pf["remoteSHA"] != "abc1234" || pf["capabilities"] == nil ||
+	if pf["ready"] != false || pf["remote_sha"] != "abc1234" || pf["capabilities"] == nil ||
 		!strings.Contains(fmt.Sprint(pf["issues"]), "Cannot reach GitHub API: GitHub API 404") {
 		t.Errorf("preflight %v", pf)
 	}
@@ -230,7 +230,7 @@ func TestChannelRoute(t *testing.T) {
 	}
 	env := filepath.Join(w.console, ".env")
 	res := admin.Do("POST", "/api/settings/updates/channel", `{"channel":"development"}`)
-	if res.Body != `{"success":true,"data":{"channel":"development","branch":"dev","label":"Development","previousBranch":"main","previousChannel":"stable"}}` {
+	if res.Body != `{"success":true,"data":{"channel":"development","branch":"dev","label":"Development","previous_branch":"main","previous_channel":"stable"}}` {
 		t.Errorf("switch %s", res.Body)
 	}
 	if text, _ := os.ReadFile(env); string(text) != "UPDATE_GITHUB_BRANCH=dev\n" {
@@ -283,31 +283,31 @@ func TestGitHubFailures(t *testing.T) {
 
 func TestInstallRoute(t *testing.T) {
 	docker := newWorld(t, true)
-	res := docker.As("admin").Do("POST", "/api/settings/updates/install", `{"remoteSHA":"`+newCommit+`"}`)
-	if res.Status != 400 || !strings.HasPrefix(res.Body, `{"success":false,"error":"In-app updates are disabled in Docker image deployments. Run: docker compose pull && docker compose up -d","dockerImageMode":true,"dockerUpdate":{`) {
+	res := docker.As("admin").Do("POST", "/api/settings/updates/install", `{"remote_sha":"`+newCommit+`"}`)
+	if res.Status != 400 || !strings.HasPrefix(res.Body, `{"success":false,"error":"In-app updates are disabled in Docker image deployments. Run: docker compose pull && docker compose up -d","docker_image_mode":true,"docker_update":{`) {
 		t.Errorf("docker %d %s", res.Status, res.Body)
 	}
 
 	w := newWorld(t, false)
 	admin := w.As("admin")
-	for _, body := range []string{`{}`, `{"remoteSHA":"xyz"}`, `{"remoteSHA":123}`} {
-		if res := admin.Do("POST", "/api/settings/updates/install", body); res.Status != 400 || res.Body != `{"success":false,"error":"Valid remoteSHA is required"}` {
+	for _, body := range []string{`{}`, `{"remote_sha":"xyz"}`, `{"remote_sha":123}`} {
+		if res := admin.Do("POST", "/api/settings/updates/install", body); res.Status != 400 || res.Body != `{"success":false,"error":"Valid remote_sha is required"}` {
 			t.Errorf("%s: %d %s", body, res.Status, res.Body)
 		}
 	}
-	if res := admin.Do("POST", "/api/settings/updates/install", `{"remoteSHA":"`+newCommit+`"}`); res.Status != 500 || !strings.HasPrefix(res.Body, `{"success":false,"error":"Update failed: GitHub API 404`) {
+	if res := admin.Do("POST", "/api/settings/updates/install", `{"remote_sha":"`+newCommit+`"}`); res.Status != 500 || !strings.HasPrefix(res.Body, `{"success":false,"error":"Update failed: GitHub API 404`) {
 		t.Errorf("no release %d %s", res.Status, res.Body)
 	}
 	w.gh.release = true
-	if res := admin.Do("POST", "/api/settings/updates/install", `{"remoteSHA":"abcdef1"}`); res.Status != 409 {
+	if res := admin.Do("POST", "/api/settings/updates/install", `{"remote_sha":"abcdef1"}`); res.Status != 409 {
 		t.Errorf("another commit %d %s", res.Status, res.Body)
 	}
 
 	// Without a supervisor: installed, the reason kept, no exit.
-	res = admin.Do("POST", "/api/settings/updates/install", `{"remoteSHA":"`+newCommit[:7]+`","createBackup":false}`)
+	res = admin.Do("POST", "/api/settings/updates/install", `{"remote_sha":"`+newCommit[:7]+`","create_backup":false}`)
 	got := data(t, res.Body)
 	result := got["data"].(map[string]any)
-	if res.Status != 200 || result["consoleRestartBlocked"] != updater.RestartBlocked || result["backupPath"] != nil || fmt.Sprint(result["applied"]) != "[neodesk-server 3.6.0]" {
+	if res.Status != 200 || result["console_restart_blocked"] != updater.RestartBlocked || result["backup_path"] != nil || fmt.Sprint(result["applied"]) != "[neodesk-server 3.6.0]" {
 		t.Fatalf("install %d %s", res.Status, res.Body)
 	}
 	if text, _ := os.ReadFile(w.binary); string(text) != string(binaryFor("3.6.0", newCommit)) {
@@ -317,7 +317,7 @@ func TestInstallRoute(t *testing.T) {
 		t.Error("ended without a supervisor")
 	}
 	last := data(t, admin.Do("GET", "/api/settings/updates/last-result", "").Body)["data"].(map[string]any)
-	if last["consoleRestartBlocked"] != updater.RestartBlocked || last["sha"] != newCommit[:7] {
+	if last["console_restart_blocked"] != updater.RestartBlocked || last["sha"] != newCommit[:7] {
 		t.Errorf("last result %v", last)
 	}
 	if rows := strings.Join(w.AuditRows(), "\n"); !strings.Contains(rows, "system_update|Updated to 2222222 (1 applied, 0 failed)") {
@@ -330,8 +330,8 @@ func TestInstallEndsTheProcessUnderASupervisor(t *testing.T) {
 	w.supervise()
 	w.gh.release = true
 	admin := w.As("admin")
-	res := admin.Do("POST", "/api/settings/updates/install", `{"remoteSHA":"`+newCommit+`"}`)
-	if res.Status != 200 || strings.Contains(res.Body, "consoleRestartBlocked") {
+	res := admin.Do("POST", "/api/settings/updates/install", `{"remote_sha":"`+newCommit+`"}`)
+	if res.Status != 200 || strings.Contains(res.Body, "console_restart_blocked") {
 		t.Fatalf("%d %s", res.Status, res.Body)
 	}
 	if *w.exits != 1 {
@@ -344,7 +344,7 @@ func TestInstallEndsTheProcessUnderASupervisor(t *testing.T) {
 	name := backups[0].(map[string]any)["name"].(string)
 
 	// The restore of that backup puts 3.5.0 back and ends the process.
-	res = admin.Do("POST", "/api/settings/updates/restore", `{"backupName":"`+name+`"}`)
+	res = admin.Do("POST", "/api/settings/updates/restore", `{"backup_name":"`+name+`"}`)
 	if res.Status != 200 || !strings.Contains(res.Body, `"version":"3.5.0"`) || *w.exits != 2 {
 		t.Errorf("restore %d %s exits %d", res.Status, res.Body, *w.exits)
 	}
@@ -365,11 +365,11 @@ func TestBackupRoutes(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(node, "console", "server.js"), []byte("x"), 0o644)
 
 	for body, want := range map[string]string{
-		`{}`:               `{"success":false,"error":"backupName is required"}`,
-		`{"backupName":5}`: `{"success":false,"error":"backupName is required"}`,
-		`{"backupName":"pre-update-2026-01-01T10-00-00"}`: `{"success":false,"error":"This backup holds files of the old Node console and cannot be restored by this version"}`,
-		`{"backupName":"pre-update-2030-01-01T10-00-00"}`: `{"success":false,"error":"Backup not found"}`,
-		`{"backupName":"../../etc"}`:                      `{"success":false,"error":"Invalid backup name"}`,
+		`{}`:                `{"success":false,"error":"backup_name is required"}`,
+		`{"backup_name":5}`: `{"success":false,"error":"backup_name is required"}`,
+		`{"backup_name":"pre-update-2026-01-01T10-00-00"}`: `{"success":false,"error":"This backup holds files of the old Node console and cannot be restored by this version"}`,
+		`{"backup_name":"pre-update-2030-01-01T10-00-00"}`: `{"success":false,"error":"Backup not found"}`,
+		`{"backup_name":"../../etc"}`:                      `{"success":false,"error":"Invalid backup name"}`,
 	} {
 		// A name that is no backup's is the client's error, as for a
 		// delete (UPD4)
@@ -380,7 +380,7 @@ func TestBackupRoutes(t *testing.T) {
 	// A backup whose files are broken too
 	broken := filepath.Join(w.DataDir, "backups", "pre-update-2026-02-01T10-00-00")
 	_ = os.MkdirAll(broken, 0o755)
-	if res := admin.Do("POST", "/api/settings/updates/restore", `{"backupName":"pre-update-2026-02-01T10-00-00"}`); res.Status != 400 ||
+	if res := admin.Do("POST", "/api/settings/updates/restore", `{"backup_name":"pre-update-2026-02-01T10-00-00"}`); res.Status != 400 ||
 		res.Body != `{"success":false,"error":"Invalid backup — missing manifest"}` {
 		t.Errorf("restore without a manifest: %d %s", res.Status, res.Body)
 	}
@@ -543,5 +543,43 @@ func TestManagementConfigUndoneWhenTheTransactionIsRefused(t *testing.T) {
 	}
 	if after, _ := os.ReadFile(env); string(after) != string(before) {
 		t.Errorf("the env file was not put back: %q", after)
+	}
+}
+
+// The update routes answer with the API's snake_case names, though the
+// updater's own types keep the camelCase names of its files.
+func TestUpdateAnswersHaveNoCamelCaseNames(t *testing.T) {
+	w := newWorld(t, false)
+	admin := w.As("admin")
+	camel := regexp.MustCompile(`"[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*"\s*:`)
+	for _, path := range []string{
+		"/api/settings/updates/server-info", "/api/settings/updates/preflight?sha=abc1234",
+		"/api/settings/updates/channel", "/api/settings/updates/check", "/api/settings/updates/last-result",
+		"/api/settings/updates/install-status", "/api/settings/updates/server-binary/status",
+		"/api/settings/updates/backups",
+	} {
+		res := admin.Do("GET", path, "")
+		// the preflight's capabilities are the management routes' answer,
+		// renamed in their own layer (api-snake-wire-settings) below
+		body := regexp.MustCompile(`"capabilities":\{.*?"services":`).ReplaceAllString(res.Body, `"capabilities":{"services":`)
+		if found := camel.FindAllString(body, -1); len(found) > 0 {
+			t.Errorf("%s: %v in %s", path, found, res.Body)
+		}
+	}
+}
+
+// The install's and the restore's members sent under their names from
+// before 4.0.0 are refused with the new names.
+func TestUpdatesRefuseTheNamesFromBefore400(t *testing.T) {
+	w := newWorld(t, false)
+	admin := w.As("admin")
+	for _, c := range []struct{ path, body, want string }{
+		{"/api/settings/updates/install", `{"remoteSHA":"abc1234"}`, "remoteSHA is now named remote_sha; send remote_sha"},
+		{"/api/settings/updates/install", `{"remote_sha":"abc1234","createBackup":false}`, "createBackup is now named create_backup; send create_backup"},
+		{"/api/settings/updates/restore", `{"backupName":"pre-update-x"}`, "backupName is now named backup_name; send backup_name"},
+	} {
+		if res := admin.Do("POST", c.path, c.body); res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"`+c.want+`"}` {
+			t.Errorf("%s %s: %d %s", c.path, c.body, res.Status, res.Body)
+		}
 	}
 }

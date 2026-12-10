@@ -178,23 +178,23 @@
 							{/each}
 						</ul>
 					{/if}
-					{#if o.servicesFailed?.length}
+					{#if o.services_failed?.length}
 						<ul class="errors">
-							{#each o.servicesFailed as s, i (i)}
+							{#each o.services_failed as s, i (i)}
 								{@const item = s as { service?: string; error?: string }}
 								<li><strong>{item.service || 'service'}</strong>{item.error ? `: ${item.error}` : ''}</li>
 							{/each}
 						</ul>
 					{/if}
-					{#if o.consoleRestartBlocked}<p class="errors">{o.consoleRestartBlocked}</p>{/if}
+					{#if o.console_restart_blocked}<p class="errors">{o.console_restart_blocked}</p>{/if}
 					{#if o.restartTimeout}
 						<p>{t('updates.restart_timeout')}</p>
 						<p>{t('updates.refresh_recommended')}</p>
 					{/if}
 					{#if o.errorMessage}<p class="errors">{o.errorMessage}</p>{/if}
-					{#if o.serverDeploy?.success === false}
+					{#if o.server_deploy?.success === false}
 						<p class="errors"><strong>{t('updates.server_deploy_failed')}</strong></p>
-					{:else if o.serverBuild?.success}
+					{:else if o.server_build?.success}
 						<p>{t('updates.server_built')}</p>
 					{/if}
 					{#if needsReload(o.applied) && !o.restartTimeout}<p>{t('updates.refresh_recommended')}</p>{/if}

@@ -37,7 +37,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "backupName is required",
+     "error": "backup_name is required",
      "success": false
     }
    }

@@ -41,7 +41,7 @@
 	let listError = $state('');
 	let busy = $state<string | null>(null);
 
-	const total = $derived(backups.reduce((sum, b) => sum + (b.sizeBytes ?? 0), 0));
+	const total = $derived(backups.reduce((sum, b) => sum + (b.size_bytes ?? 0), 0));
 
 	async function load() {
 		try {
@@ -137,8 +137,8 @@
 					{#snippet sub()}
 						<Time value={b.timestamp} />{#if b.sha},
 							<span class="mono">{b.sha}</span>{/if},
-						{formatNumber(b.fileCount || b.filesBackedUp || 0)}
-						{t('updates.files')}, {formatBytes(b.sizeBytes ?? 0)}
+						{formatNumber(b.file_count || b.files_backed_up || 0)}
+						{t('updates.files')}, {formatBytes(b.size_bytes ?? 0)}
 					{/snippet}
 					{#snippet end()}
 						<Button size="sm" busy={busy === b.name} onclick={() => void restore(b.name)}

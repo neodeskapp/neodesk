@@ -50,6 +50,8 @@ const (
 	Attestation = "attestation badge"
 	// An account's accessibility settings
 	Accessibility = "accessibility settings"
+	// The in-app update's install and restore
+	Updates = "updates"
 )
 
 // Field is a request field under its old name and its name now.
@@ -244,6 +246,9 @@ var Fields = []Field{
 	{Accessibility, "readableFont", "readable_font", ""},
 	{Accessibility, "reduceMotion", "reduce_motion", ""},
 	{Accessibility, "underlineLinks", "underline_links", ""},
+	{Updates, "backupName", "backup_name", ""},
+	{Updates, "createBackup", "create_backup", ""},
+	{Updates, "remoteSHA", "remote_sha", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

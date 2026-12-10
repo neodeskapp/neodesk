@@ -49,11 +49,11 @@ function result(over: Partial<InstallResult> = {}): InstallResult {
 		applied: ['web-nodejs/server.js'],
 		failed: [],
 		removed: [],
-		servicesFailed: [],
-		needsConsoleRestart: false,
-		consoleRestartBlocked: null,
-		serverBuild: null,
-		serverDeploy: null,
+		services_failed: [],
+		needs_console_restart: false,
+		console_restart_blocked: null,
+		server_build: null,
+		server_deploy: null,
 		toolchainInstall: null,
 		autoRebuild: null,
 		agentRebuildQueued: false,
@@ -69,9 +69,9 @@ function deps(over: Partial<InstallDeps> = {}): InstallDeps & { slept: number[] 
 	return {
 		install: vi.fn(async () => result()),
 		status: vi.fn(async (): Promise<InstallStatus> => ({
-			inProgress: false,
-			localSHA: null,
-			lastResult: null
+			in_progress: false,
+			local_sha: null,
+			last_result: null
 		})),
 		consoleVersion: vi.fn(async () => 'v1'),
 		sleep: vi.fn(async (ms: number) => {
@@ -108,7 +108,7 @@ describe('update install', () => {
 	test('a console restart is followed until the cache version changes', async () => {
 		const versions = ['v1', 'v1', 'v1', 'v2'];
 		const d = deps({
-			install: vi.fn(async () => result({ needsConsoleRestart: true })),
+			install: vi.fn(async () => result({ needs_console_restart: true })),
 			consoleVersion: vi.fn(async () => {
 				const v = versions.shift();
 				if (v === undefined) throw new Error('down');
@@ -125,7 +125,7 @@ describe('update install', () => {
 
 	test('a restart that never comes back ends with a warning after 90 probes', async () => {
 		const d = deps({
-			install: vi.fn(async () => result({ needsConsoleRestart: true })),
+			install: vi.fn(async () => result({ needs_console_restart: true })),
 			consoleVersion: vi.fn(async () => 'same')
 		});
 		const run = new InstallRun(d);
@@ -138,7 +138,7 @@ describe('update install', () => {
 
 	test('a blocked console restart is an error step', async () => {
 		const d = deps({
-			install: vi.fn(async () => result({ needsConsoleRestart: true, consoleRestartBlocked: 'no sudo' }))
+			install: vi.fn(async () => result({ needs_console_restart: true, console_restart_blocked: 'no sudo' }))
 		});
 		const run = new InstallRun(d);
 		await run.run('eb84fef', true, false);
@@ -148,13 +148,13 @@ describe('update install', () => {
 
 	test('server part: built, or a failed build is an error step', async () => {
 		const ok = new InstallRun(
-			deps({ install: vi.fn(async () => result({ serverBuild: { success: true, duration_ms: 61000 } })) })
+			deps({ install: vi.fn(async () => result({ server_build: { success: true, duration_ms: 61000 } })) })
 		);
 		await ok.run('eb84fef', true, true);
 		expect(ok.phases.server).toBe('done');
 		const bad = new InstallRun(
 			deps({
-				install: vi.fn(async () => result({ serverBuild: { success: false, error: 'go: not found' } }))
+				install: vi.fn(async () => result({ server_build: { success: false, error: 'go: not found' } }))
 			})
 		);
 		await bad.run('eb84fef', true, true);
@@ -164,16 +164,16 @@ describe('update install', () => {
 
 	test('a cut-off call is followed through the install status', async () => {
 		const statuses: InstallStatus[] = [
-			{ inProgress: true, localSHA: null, lastResult: null },
+			{ in_progress: true, local_sha: null, last_result: null },
 			{
-				inProgress: false,
-				localSHA: 'eb84feff61c2',
-				lastResult: {
+				in_progress: false,
+				local_sha: 'eb84feff61c2',
+				last_result: {
 					applied: 4,
 					failed: [],
-					servicesFailed: [],
-					servicesRestarted: [],
-					consoleRestartBlocked: null
+					services_failed: [],
+					services_restarted: [],
+					console_restart_blocked: null
 				}
 			}
 		];

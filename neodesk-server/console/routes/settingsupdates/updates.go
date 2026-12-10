@@ -12,19 +12,20 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/updater"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // serverInfo answers GET /api/settings/updates/server-info: how a new
 // server binary is obtained (a release download, DECISIONS A29).
 func (h *handlers) serverInfo(w http.ResponseWriter, r *http.Request) {
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.ServerInfo()})
+	send(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.ServerInfo()})
 }
 
 // installGo answers POST /api/settings/updates/install-go, which
 // downloaded a Go toolchain: updates install prebuilt releases (spec
 // 4.6).
 func (h *handlers) installGo(w http.ResponseWriter, r *http.Request) {
-	kit.JSON(w, r, http.StatusGone, failure{Error: "Updates install prebuilt releases; no Go toolchain is needed"})
+	send(w, r, http.StatusGone, failure{Error: "Updates install prebuilt releases; no Go toolchain is needed"})
 }
 
 // preflight answers GET /api/settings/updates/preflight?sha=: what an
@@ -37,12 +38,12 @@ func (h *handlers) preflight(w http.ResponseWriter, r *http.Request) {
 	result := h.d.Updater.Preflight(r.Context(), sha)
 	capabilities := h.d.Updater.Capabilities()
 	result.Capabilities = &capabilities
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 }
 
 // getChannel answers GET /api/settings/updates/channel.
 func (h *handlers) getChannel(w http.ResponseWriter, r *http.Request) {
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.Channel()})
+	send(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.Channel()})
 }
 
 // setChannel answers POST /api/settings/updates/channel with the body
@@ -51,31 +52,31 @@ func (h *handlers) setChannel(w http.ResponseWriter, r *http.Request) {
 	value := jsbind.Of(kit.Body(r).Get("channel"))
 	name := value.ToString()
 	if !value.Truthy() || (name != updater.ChannelStable && name != updater.ChannelDevelopment) {
-		kit.JSON(w, r, http.StatusBadRequest, failure{Error: "Invalid channel. Use stable or development."})
+		send(w, r, http.StatusBadRequest, failure{Error: "Invalid channel. Use stable or development."})
 		return
 	}
 	result, err := h.d.Updater.SetChannel(name)
 	if err != nil {
 		var docker *updater.ErrDockerChannel
 		if errors.As(err, &docker) {
-			kit.JSON(w, r, http.StatusBadRequest, failureCode{Error: kit.T(r, "settings.updates_tab.channel_docker_note", nil), Code: "DOCKER_IMAGE_CHANNEL"})
+			send(w, r, http.StatusBadRequest, failureCode{Error: kit.T(r, "settings.updates_tab.channel_docker_note", nil), Code: "DOCKER_IMAGE_CHANNEL"})
 			return
 		}
 		h.log.Error("Update channel error:", err)
-		kit.JSON(w, r, http.StatusInternalServerError, failure{Error: err.Error()})
+		send(w, r, http.StatusInternalServerError, failure{Error: err.Error()})
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 }
 
 // githubFailure answers a failed request to GitHub: 503 with the code
 // GITHUB_RATE_LIMIT for an exhausted rate limit, else 500.
 func (h *handlers) githubFailure(w http.ResponseWriter, r *http.Request, prefix string, err error) {
 	if updater.IsRateLimited(err) {
-		kit.JSON(w, r, http.StatusServiceUnavailable, failureCode{Error: prefix + err.Error(), Code: "GITHUB_RATE_LIMIT"})
+		send(w, r, http.StatusServiceUnavailable, failureCode{Error: prefix + err.Error(), Code: "GITHUB_RATE_LIMIT"})
 		return
 	}
-	kit.JSON(w, r, http.StatusInternalServerError, failureCode{Error: prefix + err.Error()})
+	send(w, r, http.StatusInternalServerError, failureCode{Error: prefix + err.Error()})
 }
 
 // check answers GET /api/settings/updates/check.
@@ -86,18 +87,18 @@ func (h *handlers) check(w http.ResponseWriter, r *http.Request) {
 		h.githubFailure(w, r, "Failed to check for updates: ", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 }
 
 // lastResult answers GET /api/settings/updates/last-result: the stored
 // result of the last install while it still has something to show.
 func (h *handlers) lastResult(w http.ResponseWriter, r *http.Request) {
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.LastResult(r.Context())})
+	send(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.LastResult(r.Context())})
 }
 
 // installStatus answers GET /api/settings/updates/install-status.
 func (h *handlers) installStatus(w http.ResponseWriter, r *http.Request) {
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.InstallStatus()})
+	send(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.InstallStatus()})
 }
 
 // reSHA is the commit the routes accept: 7 to 40 hex digits.
@@ -108,21 +109,21 @@ func (h *handlers) changes(w http.ResponseWriter, r *http.Request) {
 	value := jsbind.Query(r.URL.RawQuery, "sha")
 	sha := value.ToString()
 	if !value.Truthy() || !reSHA.MatchString(sha) {
-		kit.JSON(w, r, http.StatusBadRequest, failure{Error: "Valid SHA parameter required"})
+		send(w, r, http.StatusBadRequest, failure{Error: "Valid SHA parameter required"})
 		return
 	}
 	result, err := h.d.Updater.Changes(r.Context(), sha)
 	if err != nil {
 		var refused *updater.RequestError
 		if errors.As(err, &refused) {
-			kit.JSON(w, r, refused.Status, failure{Error: refused.Message})
+			send(w, r, refused.Status, failure{Error: refused.Message})
 			return
 		}
 		h.log.Error("Get changes error:", err)
 		h.githubFailure(w, r, "Failed to get changed files: ", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 }
 
 // dockerRefusal is the answer to an install in a Docker image install.
@@ -134,26 +135,30 @@ type dockerRefusal struct {
 }
 
 // install answers POST /api/settings/updates/install with the body
-// {remoteSHA, createBackup}: it installs the release and, under a
+// {remote_sha, create_backup}: it installs the release and, under a
 // supervisor, ends the process two seconds after the answer.
 func (h *handlers) install(w http.ResponseWriter, r *http.Request) {
 	u := h.d.Updater
 	if u.ImageMode() {
-		kit.JSON(w, r, http.StatusBadRequest, dockerRefusal{
+		send(w, r, http.StatusBadRequest, dockerRefusal{
 			Error:           "In-app updates are disabled in Docker image deployments. Run: " + u.DockerHint(),
 			DockerImageMode: true, DockerUpdate: u.DockerInstructions(),
 		})
 		return
 	}
 	body := kit.Body(r)
-	remote := jsbind.Of(body.Get("remoteSHA"))
+	if refused := renamed.Refusal(renamed.Updates, body.Has); refused != "" {
+		send(w, r, http.StatusBadRequest, failure{Error: refused})
+		return
+	}
+	remote := jsbind.Of(body.Get("remote_sha"))
 	sha := remote.ToString()
 	if !remote.Truthy() || !reSHA.MatchString(sha) {
-		kit.JSON(w, r, http.StatusBadRequest, failure{Error: "Valid remoteSHA is required"})
+		send(w, r, http.StatusBadRequest, failure{Error: "Valid remote_sha is required"})
 		return
 	}
 	backup := true
-	if v := body.Get("createBackup"); v.Kind() == middleware.KindBool {
+	if v := body.Get("create_backup"); v.Kind() == middleware.KindBool {
 		if flag, _ := v.Bool(); !flag {
 			backup = false
 		}
@@ -162,23 +167,23 @@ func (h *handlers) install(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		var refused *updater.RequestError
 		if errors.As(err, &refused) {
-			kit.JSON(w, r, refused.Status, failure{Error: refused.Message})
+			send(w, r, refused.Status, failure{Error: refused.Message})
 			return
 		}
 		h.log.Error("Update install error:", err)
-		kit.JSON(w, r, http.StatusInternalServerError, failure{Error: "Update failed: " + err.Error()})
+		send(w, r, http.StatusInternalServerError, failure{Error: "Update failed: " + err.Error()})
 		return
 	}
 	result, installed := outcome.(*updater.InstallResult)
 	if !installed {
-		kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: outcome})
+		send(w, r, http.StatusOK, answer{Success: true, Data: outcome})
 		return
 	}
 	_ = h.d.LogAction(r, "system_update", fmt.Sprintf("Updated to %s (%d applied, %d failed)", first7(sha), len(result.Applied), len(result.Failed)))
 	if err := u.RecordInstall(sha, result); err != nil {
 		h.log.Warn("[UPDATE] Could not persist last update result:", err)
 	}
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 	if result.ConsoleRestartBlocked == nil {
 		h.d.Restart.ExitLater(exitDelay, "[UPDATE] Restarting console after update to "+first7(sha)+"...")
 	}
@@ -193,7 +198,7 @@ func first7(s string) string {
 
 // binaryStatus answers GET /api/settings/updates/server-binary/status.
 func (h *handlers) binaryStatus(w http.ResponseWriter, r *http.Request) {
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.BinaryStatus()})
+	send(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.BinaryStatus()})
 }
 
 // repairFailure is the answer of a failed repair.
@@ -214,10 +219,10 @@ func (h *handlers) rebuild(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = h.d.LogAction(r, "system_update", "Rebuilt server binary ("+outcome+")")
 	if !result.Success {
-		kit.JSON(w, r, http.StatusInternalServerError, repairFailure{Error: result.Error, Data: result})
+		send(w, r, http.StatusInternalServerError, repairFailure{Error: result.Error, Data: result})
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 	if h.d.Updater.Supervised() {
 		h.d.Restart.ExitLater(exitDelay, "[UPDATE] Restarting after the server binary was installed again...")
 	}
@@ -225,7 +230,7 @@ func (h *handlers) rebuild(w http.ResponseWriter, r *http.Request) {
 
 // listBackups answers GET /api/settings/updates/backups.
 func (h *handlers) listBackups(w http.ResponseWriter, r *http.Request) {
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.ListBackups()})
+	send(w, r, http.StatusOK, answer{Success: true, Data: h.d.Updater.ListBackups()})
 }
 
 // restore answers POST /api/settings/updates/restore with the body
@@ -234,9 +239,13 @@ func (h *handlers) listBackups(w http.ResponseWriter, r *http.Request) {
 // the old console is refused with 400 (DECISIONS A29), and so is a name
 // that is no backup's or a backup that is broken, as for a delete.
 func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
-	name, ok := kit.Body(r).String("backupName")
+	if refused := renamed.Refusal(renamed.Updates, kit.Body(r).Has); refused != "" {
+		send(w, r, http.StatusBadRequest, failure{Error: refused})
+		return
+	}
+	name, ok := kit.Body(r).String("backup_name")
 	if !ok || name == "" {
-		kit.JSON(w, r, http.StatusBadRequest, failure{Error: "backupName is required"})
+		send(w, r, http.StatusBadRequest, failure{Error: "backup_name is required"})
 		return
 	}
 	result, err := h.d.Updater.Restore(r.Context(), name)
@@ -246,11 +255,11 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 		if updater.IsNodeBackup(err) || reBackupClientError.MatchString(err.Error()) {
 			status = http.StatusBadRequest
 		}
-		kit.JSON(w, r, status, failure{Error: err.Error()})
+		send(w, r, status, failure{Error: err.Error()})
 		return
 	}
 	_ = h.d.LogAction(r, "system_restore", fmt.Sprintf("Restored from backup: %s (v%s, %d files)", name, result.Version, result.Restored))
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 	if result.ConsoleRestartBlocked == nil {
 		h.d.Restart.ExitLater(exitDelay, "[UPDATE] Restarting after restore from "+name+"...")
 	}
@@ -270,11 +279,11 @@ func (h *handlers) deleteBackup(w http.ResponseWriter, r *http.Request) {
 		if reBackupClientError.MatchString(err.Error()) {
 			status = http.StatusBadRequest
 		}
-		kit.JSON(w, r, status, failure{Error: err.Error()})
+		send(w, r, status, failure{Error: err.Error()})
 		return
 	}
 	_ = h.d.LogAction(r, "backup_deleted", "Deleted update backup: "+name)
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 }
 
 // pruneBackups answers POST /api/settings/updates/backups/prune with the
@@ -282,14 +291,14 @@ func (h *handlers) deleteBackup(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) pruneBackups(w http.ResponseWriter, r *http.Request) {
 	keep, ok := parseInt(jsbind.Of(kit.Body(r).Get("keep")))
 	if !ok || keep <= 0 {
-		kit.JSON(w, r, http.StatusBadRequest, failure{Error: "keep must be a positive integer"})
+		send(w, r, http.StatusBadRequest, failure{Error: "keep must be a positive integer"})
 		return
 	}
 	result := h.d.Updater.PruneBackups(keep)
 	if len(result.Deleted) > 0 {
 		_ = h.d.LogAction(r, "backup_pruned", fmt.Sprintf("Manual prune: kept %d, deleted %d backup(s)", keep, len(result.Deleted)))
 	}
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: result})
+	send(w, r, http.StatusOK, answer{Success: true, Data: result})
 }
 
 // parseInt is parseInt(value, 10): the whole number at the start of

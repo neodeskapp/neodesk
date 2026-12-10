@@ -233,25 +233,25 @@ describe('backup', () => {
 
 describe('updates', () => {
 	const base = {
-		localVersion: '3.5.219',
-		remoteSHA: 'eb84feff61c2',
-		updateAvailable: false,
-		baselineEstablished: false,
-		commitsBehind: 0,
-		latestMessage: '',
-		latestDate: null,
-		dockerShaUnknown: false,
-		deploymentMode: 'native',
-		dockerImageMode: false
+		local_version: '3.5.219',
+		remote_sha: 'eb84feff61c2',
+		update_available: false,
+		baseline_established: false,
+		commits_behind: 0,
+		latest_message: '',
+		latest_committed_at: null,
+		docker_sha_unknown: false,
+		deployment_mode: 'native',
+		docker_image_mode: false
 	};
 
 	test('what a check found', () => {
 		expect(checkState({ ...base })).toBe('uptodate');
-		expect(checkState({ ...base, updateAvailable: true })).toBe('available');
-		expect(checkState({ ...base, updateAvailable: true, baselineEstablished: true })).toBe('baseline');
-		expect(isDockerMode({ deploymentMode: 'docker-image', dockerImageMode: false })).toBe(true);
-		expect(isDockerMode({ deploymentMode: 'native', dockerImageMode: true })).toBe(true);
-		expect(isDockerMode({ deploymentMode: 'native', dockerImageMode: false })).toBe(false);
+		expect(checkState({ ...base, update_available: true })).toBe('available');
+		expect(checkState({ ...base, update_available: true, baseline_established: true })).toBe('baseline');
+		expect(isDockerMode({ deployment_mode: 'docker-image', docker_image_mode: false })).toBe(true);
+		expect(isDockerMode({ deployment_mode: 'native', docker_image_mode: true })).toBe(true);
+		expect(isDockerMode({ deployment_mode: 'native', docker_image_mode: false })).toBe(false);
 		expect(isDockerMode(null)).toBe(false);
 	});
 
@@ -287,8 +287,8 @@ describe('updates', () => {
 			{ id: 'agent', label: 'updates.component_companion', auto: false, files: 1 },
 			{ id: 'weird', label: 'updates.component_other', auto: false, files: 1 }
 		]);
-		expect(hasServerUpdate({ commits: [], grouped: { server: ['s'] }, totalFiles: 1 })).toBe(true);
-		expect(hasServerUpdate({ commits: [], grouped: { server: [] }, totalFiles: 0 })).toBe(false);
+		expect(hasServerUpdate({ commits: [], grouped: { server: ['s'] }, total_files: 1 })).toBe(true);
+		expect(hasServerUpdate({ commits: [], grouped: { server: [] }, total_files: 0 })).toBe(false);
 	});
 
 	test('preflight notice: blocked with issues, warnings with failed capability checks, nothing when ready', () => {
@@ -332,42 +332,42 @@ describe('updates', () => {
 
 	test('build tools state', () => {
 		const info = {
-			goAvailable: false,
-			goMeetsMinimum: false,
-			goVersion: '',
-			goSource: '',
-			canInstallGo: false,
-			vendoredGoInstalled: false,
-			binaryPath: '',
-			sourcePresent: false
+			go_available: false,
+			go_meets_minimum: false,
+			go_version: '',
+			go_source: '',
+			can_install_go: false,
+			vendored_go_installed: false,
+			binary_path: '',
+			source_present: false
 		};
-		expect(buildTools({ ...info, goAvailable: true, goMeetsMinimum: true })).toEqual({
+		expect(buildTools({ ...info, go_available: true, go_meets_minimum: true })).toEqual({
 			tone: 'good',
 			key: 'settings.updates_tab.tools_ready'
 		});
-		expect(buildTools({ ...info, canInstallGo: true })).toEqual({
+		expect(buildTools({ ...info, can_install_go: true })).toEqual({
 			tone: 'waiting',
 			key: 'updates.auto_available'
 		});
-		expect(buildTools({ ...info, canInstallGo: true, vendoredGoInstalled: true }).key).toBe(
+		expect(buildTools({ ...info, can_install_go: true, vendored_go_installed: true }).key).toBe(
 			'updates.toolchain_ready'
 		);
-		expect(buildTools({ ...info, goAvailable: true, goMeetsMinimum: false }).tone).toBe('waiting');
+		expect(buildTools({ ...info, go_available: true, go_meets_minimum: false }).tone).toBe('waiting');
 		expect(buildTools(info)).toEqual({ tone: 'warning', key: 'updates.no_method' });
-		expect(toolchainWillInstall({ ...info, canInstallGo: true })).toBe(true);
+		expect(toolchainWillInstall({ ...info, can_install_go: true })).toBe(true);
 		expect(
-			toolchainWillInstall({ ...info, goAvailable: true, goMeetsMinimum: true, canInstallGo: true })
+			toolchainWillInstall({ ...info, go_available: true, go_meets_minimum: true, can_install_go: true })
 		).toBe(false);
 		expect(goVersionNumber('go version go1.23.4 linux/amd64')).toBe('1.23.4');
 	});
 
 	test('failures and reloads', () => {
-		expect(hasUpdateFailures({ failed: [], servicesFailed: [] })).toBe(false);
+		expect(hasUpdateFailures({ failed: [], services_failed: [] })).toBe(false);
 		expect(hasUpdateFailures({ failed: [{}] })).toBe(true);
-		expect(hasUpdateFailures({ servicesFailed: [{}] })).toBe(true);
-		expect(hasUpdateFailures({ consoleRestartBlocked: 'no sudo' })).toBe(true);
+		expect(hasUpdateFailures({ services_failed: [{}] })).toBe(true);
+		expect(hasUpdateFailures({ console_restart_blocked: 'no sudo' })).toBe(true);
 		expect(hasUpdateFailures({ restartTimeout: true })).toBe(true);
-		expect(hasUpdateFailures({ serverDeploy: { success: false } })).toBe(true);
+		expect(hasUpdateFailures({ server_deploy: { success: false } })).toBe(true);
 		expect(hasUpdateFailures(null)).toBe(false);
 		expect(needsReload(['web-nodejs/public/js/app.js'])).toBe(true);
 		expect(needsReload(['README.md', { file: 'x' }])).toBe(false);
@@ -377,7 +377,7 @@ describe('updates', () => {
 		expect(isRecoverableDisconnect({ status: 504, message: '' })).toBe(true);
 		expect(isRecoverableDisconnect({ status: 0, message: 'network' })).toBe(true);
 		expect(isRecoverableDisconnect({ status: 500, message: 'Gateway/proxy timeout' })).toBe(true);
-		expect(isRecoverableDisconnect({ status: 400, message: 'Valid remoteSHA is required' })).toBe(false);
+		expect(isRecoverableDisconnect({ status: 400, message: 'Valid remote_sha is required' })).toBe(false);
 		expect(isRecoverableDisconnect(null)).toBe(false);
 		expect(shaMatches('EB84FEFF61C25595', 'eb84fef')).toBe(true);
 		expect(shaMatches('eb84fef', '1a2b3c4')).toBe(false);
@@ -390,22 +390,22 @@ describe('updates', () => {
 	test('the result after a recovered install', () => {
 		const r = recoveredResult(
 			{
-				localSHA: 'eb84feff',
-				lastResult: { applied: 3, failed: [{ file: 'a', error: 'x' }], consoleRestartBlocked: null }
+				local_sha: 'eb84feff',
+				last_result: { applied: 3, failed: [{ file: 'a', error: 'x' }], console_restart_blocked: null }
 			},
 			'eb84feff61c2'
 		);
 		expect(r.applied).toHaveLength(3);
 		expect(r.failed).toEqual([{ file: 'a', error: 'x' }]);
-		expect(r.needsConsoleRestart).toBe(true);
-		const none = recoveredResult({ localSHA: 'eb84feff', lastResult: null }, 'eb84feff61c2');
+		expect(r.needs_console_restart).toBe(true);
+		const none = recoveredResult({ local_sha: 'eb84feff', last_result: null }, 'eb84feff61c2');
 		expect(none.applied).toHaveLength(1);
 		const blocked = recoveredResult(
-			{ localSHA: null, lastResult: { consoleRestartBlocked: 'no' } },
+			{ local_sha: null, last_result: { console_restart_blocked: 'no' } },
 			'eb84fef'
 		);
 		expect(blocked.applied).toHaveLength(0);
-		expect(blocked.needsConsoleRestart).toBe(false);
+		expect(blocked.needs_console_restart).toBe(false);
 	});
 
 	test('progress: finished steps count, step number', () => {

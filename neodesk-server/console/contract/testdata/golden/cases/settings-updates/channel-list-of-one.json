@@ -43,8 +43,8 @@
       "branch": "dev",
       "channel": "development",
       "label": "Development",
-      "previousBranch": "dev",
-      "previousChannel": "development"
+      "previous_branch": "dev",
+      "previous_channel": "development"
      },
      "success": true
     }

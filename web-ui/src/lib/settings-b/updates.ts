@@ -31,14 +31,16 @@ export function channelSourceKey(channel: Pick<Channel, 'channel'>): string {
 }
 
 /** Docker image installs update on the host, not from the page */
-export function isDockerMode(check: Pick<UpdateCheck, 'deploymentMode' | 'dockerImageMode'> | null): boolean {
-	return !!check && (check.deploymentMode === 'docker-image' || !!check.dockerImageMode);
+export function isDockerMode(
+	check: Pick<UpdateCheck, 'deployment_mode' | 'docker_image_mode'> | null
+): boolean {
+	return !!check && (check.deployment_mode === 'docker-image' || !!check.docker_image_mode);
 }
 
 /** What a check found */
 export function checkState(check: UpdateCheck): Exclude<UpdateState, 'idle' | 'checking' | 'error'> {
-	if (check.baselineEstablished) return 'baseline';
-	if (check.updateAvailable) return 'available';
+	if (check.baseline_established) return 'baseline';
+	if (check.update_available) return 'available';
 	return 'uptodate';
 }
 
@@ -119,13 +121,13 @@ export type ToolsState = { tone: 'good' | 'waiting' | 'warning'; key: string };
 
 /** Can the server part be built on this server? (old checkServerBuildInfo) */
 export function buildTools(info: ServerInfo): ToolsState {
-	const hasGo = info.goAvailable && info.goMeetsMinimum !== false;
-	const needsUpgrade = info.goAvailable && info.goMeetsMinimum === false;
+	const hasGo = info.go_available && info.go_meets_minimum !== false;
+	const needs_upgrade = info.go_available && info.go_meets_minimum === false;
 	if (hasGo) return { tone: 'good', key: 'settings.updates_tab.tools_ready' };
-	if (needsUpgrade || info.canInstallGo) {
+	if (needs_upgrade || info.can_install_go) {
 		return {
 			tone: 'waiting',
-			key: info.vendoredGoInstalled ? 'updates.toolchain_ready' : 'updates.auto_available'
+			key: info.vendored_go_installed ? 'updates.toolchain_ready' : 'updates.auto_available'
 		};
 	}
 	return { tone: 'warning', key: 'updates.no_method' };
@@ -133,9 +135,9 @@ export function buildTools(info: ServerInfo): ToolsState {
 
 /** The toolchain is installed or updated during the update */
 export function toolchainWillInstall(info: ServerInfo): boolean {
-	const hasGo = info.goAvailable && info.goMeetsMinimum !== false;
-	const needsUpgrade = info.goAvailable && info.goMeetsMinimum === false;
-	return !!(needsUpgrade || (!hasGo && info.canInstallGo));
+	const hasGo = info.go_available && info.go_meets_minimum !== false;
+	const needs_upgrade = info.go_available && info.go_meets_minimum === false;
+	return !!(needs_upgrade || (!hasGo && info.can_install_go));
 }
 
 /** "go version go1.23.4 linux/amd64" → "1.23.4" */
@@ -180,10 +182,10 @@ export function currentStep(phase: PhaseId, state: PhaseState): number {
 
 export interface Failures {
 	failed?: readonly unknown[];
-	servicesFailed?: readonly unknown[];
-	consoleRestartBlocked?: string | null;
+	services_failed?: readonly unknown[];
+	console_restart_blocked?: string | null;
 	restartTimeout?: boolean;
-	serverDeploy?: { success?: boolean } | null;
+	server_deploy?: { success?: boolean } | null;
 	errorMessage?: string;
 }
 
@@ -191,10 +193,10 @@ export function hasUpdateFailures(result: Failures | null | undefined): boolean 
 	if (!result) return false;
 	return (
 		(result.failed?.length ?? 0) > 0 ||
-		(result.servicesFailed?.length ?? 0) > 0 ||
-		!!result.consoleRestartBlocked ||
+		(result.services_failed?.length ?? 0) > 0 ||
+		!!result.console_restart_blocked ||
 		!!result.restartTimeout ||
-		result.serverDeploy?.success === false
+		result.server_deploy?.success === false
 	);
 }
 
@@ -224,30 +226,30 @@ export function shaMatches(a: string | null | undefined, b: string | null | unde
 /** The result after the browser lost the install call and the server finished it (old recoverInstallAfterDisconnect) */
 export function recoveredResult(
 	status: {
-		localSHA?: string | null;
-		lastResult?: {
+		local_sha?: string | null;
+		last_result?: {
 			applied?: unknown;
 			failed?: InstallResult['failed'];
-			servicesFailed?: InstallResult['servicesFailed'];
-			consoleRestartBlocked?: string | null;
-			serverBuild?: InstallResult['serverBuild'];
-			serverDeploy?: InstallResult['serverDeploy'];
+			services_failed?: InstallResult['services_failed'];
+			console_restart_blocked?: string | null;
+			server_build?: InstallResult['server_build'];
+			server_deploy?: InstallResult['server_deploy'];
 		} | null;
 	},
 	targetSha: string
 ): InstallResult & { recoveredAfterDisconnect: true } {
-	const lr = status.lastResult ?? null;
-	const saved = shaMatches(status.localSHA, targetSha);
+	const lr = status.last_result ?? null;
+	const saved = shaMatches(status.local_sha, targetSha);
 	const count = typeof lr?.applied === 'number' ? lr.applied : saved ? 1 : 0;
 	return {
 		applied: Array.from({ length: count }, () => 'recovered'),
 		failed: lr?.failed ?? [],
 		removed: [],
-		servicesFailed: lr?.servicesFailed ?? [],
-		needsConsoleRestart: !lr?.consoleRestartBlocked,
-		consoleRestartBlocked: lr?.consoleRestartBlocked ?? null,
-		serverBuild: lr?.serverBuild ?? null,
-		serverDeploy: lr?.serverDeploy ?? null,
+		services_failed: lr?.services_failed ?? [],
+		needs_console_restart: !lr?.console_restart_blocked,
+		console_restart_blocked: lr?.console_restart_blocked ?? null,
+		server_build: lr?.server_build ?? null,
+		server_deploy: lr?.server_deploy ?? null,
 		toolchainInstall: null,
 		autoRebuild: null,
 		agentRebuildQueued: false,
@@ -297,7 +299,7 @@ export async function awaitRestart(
 export function restartBlocked(answer: unknown): string | null {
 	const v =
 		answer && typeof answer === 'object'
-			? (answer as { consoleRestartBlocked?: unknown }).consoleRestartBlocked
+			? (answer as { console_restart_blocked?: unknown }).console_restart_blocked
 			: null;
 	return typeof v === 'string' && v ? v : null;
 }
