@@ -11770,6 +11770,7 @@
     "failed_toggle_cdap": "Gagal mengaktifkan atau menonaktifkan CDAP",
     "invalid_flow_name": "Nama alur tidak valid",
     "invalid_bdflow_format": "Format .bdflow tidak valid",
+    "bdflow_before_400": "File .bdflow ini berasal dari versi NeoDesk sebelum 4.0.0 dan tidak dapat diimpor.",
     "invalid_file_id": "ID file tidak valid",
     "file_not_found": "File tidak ditemukan",
     "no_file_provided": "Tidak ada file yang diberikan",

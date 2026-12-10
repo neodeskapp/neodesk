@@ -149,7 +149,7 @@ func init() {
 		contract.Case{
 			Name: "toggle-off", Method: "POST", Path: "/api/cdap/toggle",
 			Body:    map[string]any{"enabled": false},
-			Capture: map[string]string{"tx": "restartRequired.id"},
+			Capture: map[string]string{"tx": "restart_required.id"},
 		},
 		contract.Case{Name: "toggle-pending", Path: "/api/settings/restart/pending"},
 		contract.Case{
@@ -162,7 +162,7 @@ func init() {
 		contract.Case{
 			Name: "toggle-by-admin", Method: "POST", Path: "/api/cdap/toggle",
 			Body: map[string]any{"enabled": true}, As: "admin",
-			Capture: map[string]string{"adminTx": "restartRequired.id"},
+			Capture: map[string]string{"adminTx": "restart_required.id"},
 		},
 		contract.Case{
 			Name: "toggle-cancel-admin", Method: "POST", Path: "/api/settings/restart/cancel",

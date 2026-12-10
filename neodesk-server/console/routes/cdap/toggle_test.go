@@ -92,7 +92,7 @@ func TestToggleWritesNothingWhenTheTransactionIsTaken(t *testing.T) {
 	if err := os.Remove(statePath); err != nil {
 		t.Fatal(err)
 	}
-	if status, answer := toggle(account(3, "server_admin")); status != http.StatusOK || !strings.Contains(answer, `"restart_required":true`) {
+	if status, answer := toggle(account(3, "server_admin")); status != http.StatusOK || !strings.Contains(answer, `"restart_required":{"id":`) {
 		t.Errorf("toggle: %d %s", status, answer)
 	}
 	if calls := api.took(); calls != "GET /api/config/cdap_enabled,PUT /api/config/cdap_enabled" {

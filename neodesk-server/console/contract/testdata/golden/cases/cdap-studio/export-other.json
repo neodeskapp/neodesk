@@ -111,7 +111,7 @@
    },
    "volatile": [
     {
-     "path": "exportedAt",
+     "path": "exported_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -119,8 +119,8 @@
     "kind": "json",
     "json": {
      "description": "seen by another account",
-     "exportedAt": "<volatile>",
-     "exportedBy": "e2e_global_admin",
+     "exported_at": "<volatile>",
+     "exported_by": "e2e_global_admin",
      "flow": {
       "nodes": [
        {
@@ -132,7 +132,7 @@
      },
      "format": "bdflow",
      "name": "Global admin's flow",
-     "version": "1.0"
+     "version": "2.0"
     }
    }
   },
@@ -167,7 +167,7 @@
    },
    "volatile": [
     {
-     "path": "exportedAt",
+     "path": "exported_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -175,8 +175,8 @@
     "kind": "json",
     "json": {
      "description": "seen by another account",
-     "exportedAt": "<volatile>",
-     "exportedBy": "e2e_super_admin",
+     "exported_at": "<volatile>",
+     "exported_by": "e2e_super_admin",
      "flow": {
       "nodes": [
        {
@@ -188,7 +188,7 @@
      },
      "format": "bdflow",
      "name": "Global admin's flow",
-     "version": "1.0"
+     "version": "2.0"
     }
    }
   },
@@ -223,7 +223,7 @@
    },
    "volatile": [
     {
-     "path": "exportedAt",
+     "path": "exported_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -231,8 +231,8 @@
     "kind": "json",
     "json": {
      "description": "seen by another account",
-     "exportedAt": "<volatile>",
-     "exportedBy": "e2e_admin",
+     "exported_at": "<volatile>",
+     "exported_by": "e2e_admin",
      "flow": {
       "nodes": [
        {
@@ -244,7 +244,7 @@
      },
      "format": "bdflow",
      "name": "Global admin's flow",
-     "version": "1.0"
+     "version": "2.0"
     }
    }
   }

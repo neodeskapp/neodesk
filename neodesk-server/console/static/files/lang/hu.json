@@ -11770,6 +11770,7 @@
     "failed_toggle_cdap": "Nem sikerült be- vagy kikapcsolni a CDAP-ot",
     "invalid_flow_name": "Érvénytelen folyamatnév",
     "invalid_bdflow_format": "Érvénytelen .bdflow formátum",
+    "bdflow_before_400": "Ez a .bdflow fájl egy 4.0.0 előtti NeoDesk-verzióból származik, ezért nem importálható.",
     "invalid_file_id": "Érvénytelen fájl-ID",
     "file_not_found": "A fájl nem található",
     "no_file_provided": "Nincs megadva fájl",

@@ -11764,6 +11764,7 @@
     "failed_toggle_cdap": "CDAP を切り替えられませんでした",
     "invalid_flow_name": "無効なフロー名",
     "invalid_bdflow_format": "無効な .bdflow 形式",
+    "bdflow_before_400": "この .bdflow ファイルは 4.0.0 より前の NeoDesk で作成されたため、インポートできません。",
     "invalid_file_id": "無効なファイル ID",
     "file_not_found": "ファイルが見つかりません",
     "no_file_provided": "ファイルが指定されていません",

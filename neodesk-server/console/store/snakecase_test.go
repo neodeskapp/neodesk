@@ -1,7 +1,11 @@
 package store_test
 
 import (
+	"bytes"
 	"context"
+	"log"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -39,8 +43,9 @@ func TestMigrationNamesStoredSettingsInSnakeCase(t *testing.T) {
 				t.Fatal(err)
 			}
 			for start := 1; start <= 2; start++ {
-				if err := db.Migrate(ctx); err != nil {
-					t.Fatal(err)
+				writes := migrateWrites(t, ctx, db)
+				if start == 1 && len(writes) == 0 || start == 2 && len(writes) != 0 {
+					t.Errorf("%s, start %d: renames logged %q", key, start, writes)
 				}
 				var value string
 				if err := db.QueryRow(ctx, "SELECT value FROM settings WHERE key = ?", key).Scan(&value); err != nil {
@@ -94,11 +99,58 @@ func TestMigrationNamesTheAccessibilitySettingsInSnakeCase(t *testing.T) {
 		}
 		want := `{"reduce_motion":"on","more_contrast":"system","underline_links":true,"readable_font":false,"no_single_key_shortcuts":true,"pause_live_updates":false}`
 		for start := 1; start <= 2; start++ {
-			if err := db.Migrate(ctx); err != nil {
-				t.Fatal(err)
+			writes := migrateWrites(t, ctx, db)
+			if start == 1 && len(writes) != 1 || start == 2 && len(writes) != 0 {
+				t.Errorf("start %d: renames logged %q", start, writes)
 			}
 			var value string
 			if err := db.QueryRow(ctx, "SELECT accessibility FROM user_preferences WHERE user_id = 41").Scan(&value); err != nil {
+				t.Fatal(err)
+			}
+			if value != want {
+				t.Errorf("after start %d:\n got  %s\n want %s", start, value, want)
+			}
+		}
+	})
+}
+
+// migrateWrites runs the start-up migration and returns the renames it
+// logged: each snake_case step logs a line only when it wrote a row.
+func migrateWrites(t *testing.T, ctx context.Context, db *store.DB) []string {
+	t.Helper()
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	err := db.Migrate(ctx)
+	log.SetOutput(os.Stderr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, line := range strings.Split(buf.String(), "\n") {
+		if strings.Contains(line, "in snake_case") {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+// A CDAP Studio flow saved before 4.0.0 gets the snake_case names of its
+// wires and settings at start; a second start writes nothing.
+func TestMigrationNamesTheStudioFlowsInSnakeCase(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		old := `{"nodes":[{"id":"n1","type":"modbus-tcp","config":{"unitId":1,"dataType":"uint16"}},{"id":"n2","type":"widget-update","config":{"widgetId":"w1","valueField":"value"}}],"wires":[{"from":"n1","fromPort":"out","to":"n2","toPort":"in"}]}`
+		if _, err := db.Exec(ctx, "INSERT INTO studio_flows (id, name, flow_json, created_at, updated_at) VALUES ('flow-old', 'Old', ?, '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z')", old); err != nil {
+			t.Fatal(err)
+		}
+		want := `{"nodes":[{"id":"n1","type":"modbus-tcp","config":{"unit_id":1,"data_type":"uint16"}},{"id":"n2","type":"widget-update","config":{"widget_id":"w1","value_field":"value"}}],"wires":[{"from":"n1","from_port":"out","to":"n2","to_port":"in"}]}`
+		for start := 1; start <= 2; start++ {
+			writes := migrateWrites(t, ctx, db)
+			if start == 1 && len(writes) != 1 || start == 2 && len(writes) != 0 {
+				t.Errorf("start %d: renames logged %q", start, writes)
+			}
+			var value string
+			if err := db.QueryRow(ctx, "SELECT flow_json FROM studio_flows WHERE id = 'flow-old'").Scan(&value); err != nil {
 				t.Fatal(err)
 			}
 			if value != want {

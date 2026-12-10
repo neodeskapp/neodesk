@@ -11770,6 +11770,7 @@
     "failed_toggle_cdap": "CDAP को चालू/बंद नहीं किया जा सका",
     "invalid_flow_name": "अमान्य फ़्लो नाम",
     "invalid_bdflow_format": "अमान्य .bdflow फ़ॉर्मेट",
+    "bdflow_before_400": "यह .bdflow फ़ाइल 4.0.0 से पहले के NeoDesk संस्करण की है और इसे आयात नहीं किया जा सकता।",
     "invalid_file_id": "अमान्य फ़ाइल ID",
     "file_not_found": "फ़ाइल नहीं मिली",
     "no_file_provided": "कोई फ़ाइल नहीं दी गई",

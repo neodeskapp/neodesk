@@ -250,10 +250,11 @@ func (h *handlers) terminalWidget(r *http.Request, widget any) (bool, error) {
 
 // toggled is the answer of the gateway switch.
 type toggled struct {
-	Success         bool            `json:"success"`
-	Enabled         bool            `json:"enabled"`
-	RestartRequired bool            `json:"restart_required"`
-	Transaction     *restart.Public `json:"restartRequired"`
+	Success bool `json:"success"`
+	Enabled bool `json:"enabled"`
+	// RestartRequired is the operator's restart transaction the change
+	// joined, as the other settings that need a restart answer it
+	RestartRequired *restart.Public `json:"restart_required"`
 }
 
 // toggleFailure is the answer {success: false, error} of the switch; the
@@ -323,7 +324,7 @@ func (h *handlers) toggle(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, status, kit.T(r, "api_errors.failed_toggle_cdap", nil))
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, toggled{Success: true, Enabled: enabled, RestartRequired: true, Transaction: transaction})
+	kit.JSON(w, r, http.StatusOK, toggled{Success: true, Enabled: enabled, RestartRequired: transaction})
 }
 
 // refusedSave is a save of cdap_enabled the API server refused; answer

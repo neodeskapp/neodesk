@@ -11770,6 +11770,7 @@
     "failed_toggle_cdap": "Không thể bật/tắt CDAP",
     "invalid_flow_name": "Tên luồng không hợp lệ",
     "invalid_bdflow_format": "Định dạng .bdflow không hợp lệ",
+    "bdflow_before_400": "Tệp .bdflow này đến từ phiên bản NeoDesk trước 4.0.0 và không thể nhập.",
     "invalid_file_id": "ID tệp không hợp lệ",
     "file_not_found": "Không tìm thấy tệp",
     "no_file_provided": "Không có tệp nào được cung cấp",

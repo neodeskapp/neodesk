@@ -11764,6 +11764,7 @@
     "failed_toggle_cdap": "CDAP를 전환하지 못했습니다",
     "invalid_flow_name": "잘못된 플로우 이름",
     "invalid_bdflow_format": "잘못된 .bdflow 형식",
+    "bdflow_before_400": "이 .bdflow 파일은 4.0.0 이전 NeoDesk 버전에서 만들어져 가져올 수 없습니다.",
     "invalid_file_id": "잘못된 파일 ID",
     "file_not_found": "파일을 찾을 수 없습니다",
     "no_file_provided": "파일이 제공되지 않았습니다",

@@ -3338,7 +3338,7 @@
            "object",
            "array"
           ],
-          "description": "The flow, as JSON text or as the JSON value: {\"nodes\": [{\"id\", \"type\", \"label\", \"x\", \"y\", \"config\"}], \"wires\": [{\"from\", \"to\", \"fromPort\", \"toPort\"}]}. At most 2 MB."
+          "description": "The flow, as JSON text or as the JSON value: {\"nodes\": [{\"id\", \"type\", \"label\", \"x\", \"y\", \"config\"}], \"wires\": [{\"from\", \"to\", \"from_port\", \"to_port\"}]}. At most 2 MB."
          }
         },
         "required": [
@@ -3404,7 +3404,7 @@
    "post": {
     "operationId": "cdapStudioImport",
     "summary": "Import a flow file (give it with --data @flow.json)",
-    "description": "Takes the content of a .bdflow file, as the export writes it, and saves it as a new draft of the account. Needs cdap.command. version, format, exportedAt and exportedBy of the file are not read.",
+    "description": "Takes the content of a .bdflow file, as the export writes it, and saves it as a new draft of the account. Needs cdap.command. version, format, exported_at and exported_by of the file are not read.",
     "tags": [
      "cdap-studio"
     ],
@@ -3644,7 +3644,7 @@
            "object",
            "array"
           ],
-          "description": "The flow, as JSON text or as the JSON value: {\"nodes\": [{\"id\", \"type\", \"label\", \"x\", \"y\", \"config\"}], \"wires\": [{\"from\", \"to\", \"fromPort\", \"toPort\"}]}. At most 2 MB."
+          "description": "The flow, as JSON text or as the JSON value: {\"nodes\": [{\"id\", \"type\", \"label\", \"x\", \"y\", \"config\"}], \"wires\": [{\"from\", \"to\", \"from_port\", \"to_port\"}]}. At most 2 MB."
          }
         }
        }
@@ -3821,11 +3821,11 @@
            ],
            "description": "The flow itself"
           },
-          "exportedAt": {
+          "exported_at": {
            "type": "string",
            "format": "date-time"
           },
-          "exportedBy": {
+          "exported_by": {
            "type": "string"
           }
          }
@@ -3897,10 +3897,10 @@
            "items": {
             "type": "object",
             "properties": {
-             "nodeId": {
+             "node_id": {
               "type": "string"
              },
-             "nodeType": {
+             "node_type": {
               "type": "string"
              },
              "label": {
@@ -3926,10 +3926,10 @@
             }
            }
           },
-          "nodeCount": {
+          "node_count": {
            "type": "integer"
           },
-          "wireCount": {
+          "wire_count": {
            "type": "integer"
           }
          }
@@ -4791,10 +4791,6 @@
            "type": "boolean"
           },
           "restart_required": {
-           "type": "boolean",
-           "const": true
-          },
-          "restartRequired": {
            "type": "object",
            "properties": {
             "id": {
@@ -130568,14 +130564,14 @@
       "type": "string",
       "description": "The id of the node it leaves"
      },
-     "fromPort": {
+     "from_port": {
       "type": "string"
      },
      "to": {
       "type": "string",
       "description": "The id of the node it reaches"
      },
-     "toPort": {
+     "to_port": {
       "type": "string"
      }
     },

@@ -11764,6 +11764,7 @@
     "failed_toggle_cdap": "无法切换 CDAP",
     "invalid_flow_name": "无效的流程名称",
     "invalid_bdflow_format": "无效的 .bdflow 格式",
+    "bdflow_before_400": "此 .bdflow 文件来自 4.0.0 之前的 NeoDesk 版本，无法导入。",
     "invalid_file_id": "无效的文件 ID",
     "file_not_found": "未找到文件",
     "no_file_provided": "未提供文件",

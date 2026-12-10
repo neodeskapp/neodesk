@@ -95,6 +95,11 @@ var snakeCaseColumns = []struct {
 	{"user_preferences", "user_id", "accessibility", "name the accessibility settings in snake_case", []string{
 		"reduceMotion", "moreContrast", "underlineLinks", "readableFont", "noSingleKeyShortcuts", "pauseLiveUpdates",
 	}},
+	// the wires' ports and the nodes' settings of a CDAP Studio flow
+	{"studio_flows", "id", "flow_json", "name the CDAP Studio flows in snake_case", []string{
+		"fromPort", "toPort", "authToken", "bodyTemplate", "bufferSize", "commandType", "dataType", "deviceId",
+		"fieldMapping", "jmesPath", "payloadTemplate", "serialPort", "slaveId", "unitId", "valueField", "widgetId",
+	}},
 }
 
 // snakeCaseNamesInColumns renames the members of snakeCaseColumns in every
@@ -111,8 +116,7 @@ func snakeCaseNamesInColumns() []step {
 					return err
 				}
 				type row struct {
-					id   int64
-					text string
+					id, text string
 				}
 				var found []row
 				for rows.Next() {

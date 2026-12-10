@@ -100,11 +100,11 @@ describe('node types', () => {
 
 describe('settings', () => {
 	test('keys become labels, times say milliseconds', () => {
-		expect(configLabel('unitId')).toBe('Unit ID');
-		expect(configLabel('jmesPath')).toBe('JMES path');
+		expect(configLabel('unit_id')).toBe('Unit ID');
+		expect(configLabel('jmes_path')).toBe('JMES path');
 		expect(configLabel('interval')).toBe('Interval (ms)');
 		expect(configLabel('oids')).toBe('OIDs');
-		expect(configLabel('bufferSize')).toBe('Buffer size');
+		expect(configLabel('buffer_size')).toBe('Buffer size');
 	});
 
 	test('field kinds follow the type defaults, in their order', () => {
@@ -112,9 +112,9 @@ describe('settings', () => {
 		expect(fields.map((f) => [f.key, f.kind])).toEqual([
 			['host', 'text'],
 			['port', 'number'],
-			['unitId', 'number'],
+			['unit_id', 'number'],
 			['register', 'number'],
-			['dataType', 'select'],
+			['data_type', 'select'],
 			['interval', 'number']
 		]);
 		expect(configFields({ type: 'mqtt-subscribe', config: {} }).find((f) => f.key === 'tls')?.kind).toBe(
@@ -182,13 +182,13 @@ describe('ports and wires', () => {
 			connect(flow, { node: 'n1', port: 'out', dir: 'out' }, { node: 'n2', port: 'in', dir: 'in' })
 		).toEqual({
 			from: 'n1',
-			fromPort: 'out',
+			from_port: 'out',
 			to: 'n2',
-			toPort: 'in'
+			to_port: 'in'
 		});
 		const back = flowOf('modbus-tcp', 'alert');
 		connect(back, { node: 'n2', port: 'in', dir: 'in' }, { node: 'n1', port: 'out', dir: 'out' });
-		expect(back.wires).toEqual([{ from: 'n1', fromPort: 'out', to: 'n2', toPort: 'in' }]);
+		expect(back.wires).toEqual([{ from: 'n1', from_port: 'out', to: 'n2', to_port: 'in' }]);
 	});
 
 	test('never to itself, never twice, never output to output or input to input', () => {
@@ -250,8 +250,8 @@ describe('.bdflow files and stored flows', () => {
 			name: 'Temp monitor',
 			description: '',
 			flow,
-			exportedAt: '2026-11-09T10:00:00.000Z',
-			exportedBy: 'anna'
+			exported_at: '2026-11-09T10:00:00.000Z',
+			exported_by: 'anna'
 		});
 		expect(bdflowFileName('Temp monitor 2/ä')).toBe('Temp_monitor_2__.bdflow');
 		expect(bdflowFileName('')).toBe('flow.bdflow');
@@ -288,7 +288,7 @@ describe('.bdflow files and stored flows', () => {
 			wires: [{ from: 3, to: 'n1' }, { to: 'n1' }, null]
 		});
 		expect(flow.nodes).toEqual([{ id: '3', type: 'alert', x: 40, y: 0, label: '', config: {} }]);
-		expect(flow.wires).toEqual([{ from: '3', fromPort: 'out', to: 'n1', toPort: 'in' }]);
+		expect(flow.wires).toEqual([{ from: '3', from_port: 'out', to: 'n1', to_port: 'in' }]);
 		expect(normalizeFlow(null)).toEqual({ nodes: [], wires: [] });
 	});
 

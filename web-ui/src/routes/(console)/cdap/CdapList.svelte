@@ -132,8 +132,8 @@
 			status.message = msg;
 			status.tone = 'ok';
 			toast.success(msg);
-			if (r.restartRequired)
-				showRestartPrompt({ phase: 'pending', changes: [], error: null, ...r.restartRequired });
+			if (r.restart_required)
+				showRestartPrompt({ phase: 'pending', changes: [], error: null, ...r.restart_required });
 		} catch (err) {
 			status.message = t('cdap.toggle_failed', { error: err instanceof Error ? err.message : '' });
 			status.tone = 'error';

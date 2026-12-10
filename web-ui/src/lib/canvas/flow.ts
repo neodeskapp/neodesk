@@ -36,9 +36,9 @@ export interface FlowNode {
 
 export interface FlowWire {
 	from: string;
-	fromPort: string;
+	from_port: string;
 	to: string;
-	toPort: string;
+	to_port: string;
 }
 
 export interface Flow {
@@ -49,13 +49,13 @@ export interface Flow {
 // prettier-ignore
 export const NODE_DEFS: Readonly<Record<string, NodeDef>> = {
 	// Sources
-	'modbus-tcp': { cat: 'sources', icon: 'electrical_services', label: 'Modbus TCP', desc: 'Read Modbus registers via TCP', ports: { in: 0, out: 1 }, config: { host: '192.168.1.100', port: 502, unitId: 1, register: 100, dataType: 'float32', interval: 5000 } },
-	'modbus-rtu': { cat: 'sources', icon: 'usb', label: 'Modbus RTU', desc: 'Read serial Modbus', ports: { in: 0, out: 1 }, config: { serialPort: '/dev/ttyUSB0', baud: 9600, parity: 'none', slaveId: 1, register: 0, dataType: 'int16', interval: 5000 } },
+	'modbus-tcp': { cat: 'sources', icon: 'electrical_services', label: 'Modbus TCP', desc: 'Read Modbus registers via TCP', ports: { in: 0, out: 1 }, config: { host: '192.168.1.100', port: 502, unit_id: 1, register: 100, data_type: 'float32', interval: 5000 } },
+	'modbus-rtu': { cat: 'sources', icon: 'usb', label: 'Modbus RTU', desc: 'Read serial Modbus', ports: { in: 0, out: 1 }, config: { serial_port: '/dev/ttyUSB0', baud: 9600, parity: 'none', slave_id: 1, register: 0, data_type: 'int16', interval: 5000 } },
 	'snmp-poll': { cat: 'sources', icon: 'router', label: 'SNMP Poll', desc: 'Poll SNMP OIDs', ports: { in: 0, out: 1 }, config: { host: '192.168.1.1', community: 'public', version: '2c', oids: '1.3.6.1.2.1.1.3.0', interval: 10000 } },
-	'rest-poll': { cat: 'sources', icon: 'api', label: 'REST Poll', desc: 'Poll HTTP/REST endpoint', ports: { in: 0, out: 1 }, config: { url: 'https://api.example.com/data', method: 'GET', headers: '', interval: 30000, jmesPath: '' } },
+	'rest-poll': { cat: 'sources', icon: 'api', label: 'REST Poll', desc: 'Poll HTTP/REST endpoint', ports: { in: 0, out: 1 }, config: { url: 'https://api.example.com/data', method: 'GET', headers: '', interval: 30000, jmes_path: '' } },
 	'mqtt-subscribe': { cat: 'sources', icon: 'cell_tower', label: 'MQTT Subscribe', desc: 'Listen to MQTT topic', ports: { in: 0, out: 1 }, config: { broker: 'mqtt://broker:1883', topic: 'sensors/#', qos: 0, tls: false } },
-	'webhook-listen': { cat: 'sources', icon: 'webhook', label: 'Webhook', desc: 'Receive HTTP webhooks', ports: { in: 0, out: 1 }, config: { path: '/webhook/data', method: 'POST', authToken: '' } },
-	'device-telemetry': { cat: 'sources', icon: 'developer_board', label: 'Device Telemetry', desc: 'NeoDesk agent metrics', ports: { in: 0, out: 1 }, config: { deviceId: '', metrics: 'cpu,memory,disk' } },
+	'webhook-listen': { cat: 'sources', icon: 'webhook', label: 'Webhook', desc: 'Receive HTTP webhooks', ports: { in: 0, out: 1 }, config: { path: '/webhook/data', method: 'POST', auth_token: '' } },
+	'device-telemetry': { cat: 'sources', icon: 'developer_board', label: 'Device Telemetry', desc: 'NeoDesk agent metrics', ports: { in: 0, out: 1 }, config: { device_id: '', metrics: 'cpu,memory,disk' } },
 	'database-query': { cat: 'sources', icon: 'storage', label: 'Database Query', desc: 'Poll SQL database', ports: { in: 0, out: 1 }, config: { dsn: '', query: 'SELECT 1', interval: 60000 } },
 	'file-watch': { cat: 'sources', icon: 'folder_open', label: 'File Watch', desc: 'Watch file changes', ports: { in: 0, out: 1 }, config: { path: '/var/log/', pattern: '*.log', events: 'modify' } },
 
@@ -63,20 +63,20 @@ export const NODE_DEFS: Readonly<Record<string, NodeDef>> = {
 	filter: { cat: 'processing', icon: 'filter_alt', label: 'Filter', desc: 'Pass/block based on condition', ports: { in: 1, out: 1, pass: 1 }, config: { field: 'value', operator: '>', threshold: 0 } },
 	transform: { cat: 'processing', icon: 'swap_horiz', label: 'Transform', desc: 'Map/rename/calculate fields', ports: { in: 1, out: 1 }, config: { expression: 'value * 1' } },
 	aggregate: { cat: 'processing', icon: 'functions', label: 'Aggregate', desc: 'Combine inputs (avg/min/max)', ports: { in: 1, out: 1 }, config: { mode: 'avg', window: 10 } },
-	delay: { cat: 'processing', icon: 'timer', label: 'Delay', desc: 'Hold data for N seconds', ports: { in: 1, out: 1 }, config: { duration: 5000, bufferSize: 100 } },
+	delay: { cat: 'processing', icon: 'timer', label: 'Delay', desc: 'Hold data for N seconds', ports: { in: 1, out: 1 }, config: { duration: 5000, buffer_size: 100 } },
 	debounce: { cat: 'processing', icon: 'slow_motion_video', label: 'Debounce', desc: 'Suppress rapid changes', ports: { in: 1, out: 1 }, config: { cooldown: 5000 } },
 	switch: { cat: 'processing', icon: 'call_split', label: 'Switch', desc: 'Route to different paths', ports: { in: 1, out: 1, pass: 1 }, config: { conditions: [{ field: 'value', operator: '>', value: 0 }] } },
 	merge: { cat: 'processing', icon: 'merge', label: 'Merge', desc: 'Combine multiple streams', ports: { in: 2, out: 1 }, config: { strategy: 'latest' } },
 	script: { cat: 'processing', icon: 'code', label: 'Script', desc: 'Custom JavaScript code', ports: { in: 1, out: 1 }, config: { code: '// msg.payload\nreturn msg;' } },
 
 	// Outputs
-	'widget-update': { cat: 'outputs', icon: 'dashboard', label: 'Widget Update', desc: 'Update a dashboard widget', ports: { in: 1, out: 0 }, config: { widgetId: '', valueField: 'value' } },
+	'widget-update': { cat: 'outputs', icon: 'dashboard', label: 'Widget Update', desc: 'Update a dashboard widget', ports: { in: 1, out: 0 }, config: { widget_id: '', value_field: 'value' } },
 	alert: { cat: 'outputs', icon: 'notifications', label: 'Alert', desc: 'Trigger alert/notification', ports: { in: 1, out: 0 }, config: { severity: 'warning', message: 'Alert: ${value}' } },
-	command: { cat: 'outputs', icon: 'send', label: 'Command', desc: 'Send command to device', ports: { in: 1, out: 0 }, config: { deviceId: '', commandType: '', payload: '{}' } },
+	command: { cat: 'outputs', icon: 'send', label: 'Command', desc: 'Send command to device', ports: { in: 1, out: 0 }, config: { device_id: '', command_type: '', payload: '{}' } },
 	log: { cat: 'outputs', icon: 'list_alt', label: 'Log', desc: 'Write to audit log', ports: { in: 1, out: 0 }, config: { level: 'info', message: '${JSON.stringify(data)}' } },
-	'rest-call': { cat: 'outputs', icon: 'http', label: 'REST Call', desc: 'Call external API', ports: { in: 1, out: 0 }, config: { url: '', method: 'POST', headers: '', bodyTemplate: '${JSON.stringify(data)}' } },
-	'mqtt-publish': { cat: 'outputs', icon: 'publish', label: 'MQTT Publish', desc: 'Publish to MQTT', ports: { in: 1, out: 0 }, config: { broker: '', topic: '', payloadTemplate: '${JSON.stringify(data)}' } },
-	'database-write': { cat: 'outputs', icon: 'save', label: 'Database Write', desc: 'Insert/update SQL', ports: { in: 1, out: 0 }, config: { dsn: '', table: '', fieldMapping: '' } },
+	'rest-call': { cat: 'outputs', icon: 'http', label: 'REST Call', desc: 'Call external API', ports: { in: 1, out: 0 }, config: { url: '', method: 'POST', headers: '', body_template: '${JSON.stringify(data)}' } },
+	'mqtt-publish': { cat: 'outputs', icon: 'publish', label: 'MQTT Publish', desc: 'Publish to MQTT', ports: { in: 1, out: 0 }, config: { broker: '', topic: '', payload_template: '${JSON.stringify(data)}' } },
+	'database-write': { cat: 'outputs', icon: 'save', label: 'Database Write', desc: 'Insert/update SQL', ports: { in: 1, out: 0 }, config: { dsn: '', table: '', field_mapping: '' } },
 	email: { cat: 'outputs', icon: 'email', label: 'Email', desc: 'Send email notification', ports: { in: 1, out: 0 }, config: { to: '', subject: '', body: '' } },
 	'modbus-write': { cat: 'outputs', icon: 'edit_note', label: 'Modbus Write', desc: 'Write Modbus register', ports: { in: 1, out: 0 }, config: { host: '', port: 502, register: 0, value: '0' } }
 };
@@ -141,7 +141,7 @@ const LABEL_WORDS: Record<string, string> = {
 };
 const MS_KEYS = ['interval', 'duration', 'cooldown'];
 
-/** A settings key as a label: "unitId" → "Unit ID", "jmesPath" → "JMES path", times in milliseconds */
+/** A settings key as a label: "unit_id" → "Unit ID", "jmes_path" → "JMES path", times in milliseconds */
 export function configLabel(key: string): string {
 	const words = key
 		.replace(/([A-Z])/g, ' $1')
@@ -175,7 +175,7 @@ const SELECTS: Record<string, readonly string[]> = {
 	method: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
 	mode: ['avg', 'min', 'max', 'sum', 'count'],
 	strategy: ['latest', 'all', 'zip'],
-	dataType: ['int16', 'uint16', 'int32', 'uint32', 'float32', 'float64']
+	data_type: ['int16', 'uint16', 'int32', 'uint32', 'float32', 'float64']
 };
 
 /** The settings form of a node, in the order of its type's defaults */
@@ -285,13 +285,13 @@ export function connect(flow: Flow, a: PortRef, b: PortRef): FlowWire | null {
 	if (!flow.nodes.some((n) => n.id === out.node) || !flow.nodes.some((n) => n.id === inp.node)) return null;
 	const wire: FlowWire = {
 		from: out.node,
-		fromPort: out.port || 'out',
+		from_port: out.port || 'out',
 		to: inp.node,
-		toPort: inp.port || 'in'
+		to_port: inp.port || 'in'
 	};
 	const exists = flow.wires.some(
 		(w) =>
-			w.from === wire.from && w.fromPort === wire.fromPort && w.to === wire.to && w.toPort === wire.toPort
+			w.from === wire.from && w.from_port === wire.from_port && w.to === wire.to && w.to_port === wire.to_port
 	);
 	if (exists) return null;
 	flow.wires.push(wire);
@@ -370,9 +370,9 @@ export function normalizeFlow(raw: unknown): Flow {
 		if (!isObject(w) || w.from === undefined || w.to === undefined) continue;
 		wires.push({
 			from: String(w.from),
-			fromPort: typeof w.fromPort === 'string' && w.fromPort ? w.fromPort : 'out',
+			from_port: typeof w.from_port === 'string' && w.from_port ? w.from_port : 'out',
 			to: String(w.to),
-			toPort: typeof w.toPort === 'string' && w.toPort ? w.toPort : 'in'
+			to_port: typeof w.to_port === 'string' && w.to_port ? w.to_port : 'in'
 		});
 	}
 	return { nodes, wires };
@@ -395,8 +395,8 @@ export interface Bdflow {
 	name: string;
 	description: string;
 	flow: Flow;
-	exportedAt: string;
-	exportedBy: string;
+	exported_at: string;
+	exported_by: string;
 }
 
 /** The file for the flow on the canvas: the same format as the server's export */
@@ -412,8 +412,8 @@ export function toBdflow(
 		name: meta.name,
 		description: meta.description || '',
 		flow,
-		exportedAt: now.toISOString(),
-		exportedBy: user
+		exported_at: now.toISOString(),
+		exported_by: user
 	};
 }
 

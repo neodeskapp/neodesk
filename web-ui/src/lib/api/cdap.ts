@@ -79,7 +79,7 @@ export async function getGatewayStatus(signal?: AbortSignal): Promise<GatewaySta
 const Toggle = v.looseObject({
 	success: v.optional(v.boolean()),
 	enabled: v.optional(v.boolean()),
-	restartRequired: v.optional(v.nullable(v.looseObject({ id: v.string() })))
+	restart_required: v.optional(v.nullable(v.looseObject({ id: v.string() })))
 });
 
 /** Turn the gateway on or off (server.config); it changes after the next server restart */

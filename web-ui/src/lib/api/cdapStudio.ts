@@ -79,8 +79,8 @@ export function deployFlow(id: string) {
 }
 
 export const TestResult = v.looseObject({
-	nodeId: Text,
-	nodeType: Text,
+	node_id: Text,
+	node_type: Text,
 	label: Text,
 	status: Text,
 	output: v.optional(v.unknown())
@@ -89,8 +89,8 @@ export type TestResult = v.InferOutput<typeof TestResult>;
 
 const TestRun = v.looseObject({
 	results: v.optional(v.nullable(v.array(TestResult)), null),
-	nodeCount: v.optional(NumLike, 0),
-	wireCount: v.optional(NumLike, 0)
+	node_count: v.optional(NumLike, 0),
+	wire_count: v.optional(NumLike, 0)
 });
 export type TestRun = v.InferOutput<typeof TestRun>;
 

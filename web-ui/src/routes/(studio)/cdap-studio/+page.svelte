@@ -123,7 +123,16 @@
 	);
 
 	const node = $derived(flow.nodes.find((n) => n.id === selectedNode) ?? null);
-	const wires = $derived(flow.wires.map((w, i) => ({ key: String(i), ...w })));
+	// the canvas names the ports fromPort and toPort; the flow, like the API, from_port and to_port
+	const wires = $derived(
+		flow.wires.map((w, i) => ({
+			key: String(i),
+			from: w.from,
+			fromPort: w.from_port,
+			to: w.to,
+			toPort: w.to_port
+		}))
+	);
 
 	function snapshot(): Flow {
 		return $state.snapshot(flow) as Flow;
@@ -378,7 +387,7 @@
 		log(t('sdk_studio.log_test_started'));
 		try {
 			const run = await testFlow(meta.id);
-			log(t('sdk_studio.log_test_done', { nodes: run.nodeCount, wires: run.wireCount }), 'success');
+			log(t('sdk_studio.log_test_done', { nodes: run.node_count, wires: run.wire_count }), 'success');
 			for (const r of run.results ?? []) log(`  [${r.label}] → ${JSON.stringify(r.output)}`, 'data');
 		} catch (err) {
 			const msg = t('sdk_studio.log_test_failed', { error: message(err) });

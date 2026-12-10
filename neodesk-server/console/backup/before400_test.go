@@ -79,6 +79,13 @@ func TestRestoresAFullBackupFromBefore400(t *testing.T) {
 		if !strings.Contains(prefs, `"reduce_motion":"on"`) || !strings.Contains(prefs, `"pause_live_updates":true`) || strings.Contains(prefs, `"reduceMotion"`) {
 			t.Errorf("accessibility after the restore: %s", prefs)
 		}
+		var flow string
+		if err := in.db.QueryRow(ctx, "SELECT flow_json FROM studio_flows WHERE id = 'flow-old'").Scan(&flow); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(flow, `"from_port":"out"`) || !strings.Contains(flow, `"unit_id":1`) || !strings.Contains(flow, `"widget_id":"w1"`) || camelMember(flow) {
+			t.Errorf("studio flow after the restore: %s", flow)
+		}
 		for key, want := range map[string][]string{
 			"scheduled_backup_config":         {`"interval_hours":24`, `"retention_count":7`, `"destination_type":"local"`, `"time_of_day":"03:00"`, `"changed_at":`},
 			"scheduled_backup_status":         {`"last_success_at":`, `"last_sha256":`, `"last_pruned":`, `"last_error":null`},

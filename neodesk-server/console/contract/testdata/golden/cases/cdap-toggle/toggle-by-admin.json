@@ -45,11 +45,11 @@
    },
    "volatile": [
     {
-     "path": "restartRequired.id",
+     "path": "restart_required.id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
-     "path": "restartRequired.updated_at",
+     "path": "restart_required.updated_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -57,7 +57,7 @@
     "kind": "json",
     "json": {
      "enabled": true,
-     "restartRequired": {
+     "restart_required": {
       "changes": [
        {
         "key": "cdap-enabled",
@@ -73,7 +73,6 @@
       "status": "pending",
       "updated_at": "<volatile>"
      },
-     "restart_required": true,
      "success": true
     }
    }

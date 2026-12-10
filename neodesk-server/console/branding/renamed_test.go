@@ -75,6 +75,10 @@ func TestLoadRenamesTheSettingsStoredBefore400(t *testing.T) {
 		if got := Stringify(s.StoredBranding()); camelName.MatchString(got) {
 			t.Errorf("a camelCase name is left in the settings: %s", got)
 		}
+		// converted once: a later start reads and writes nothing more
+		if written, err := convertOldKeys(ctx, db); written != 0 || err != nil {
+			t.Errorf("a conversion after the loads wrote %d rows (%v)", written, err)
+		}
 	})
 }
 

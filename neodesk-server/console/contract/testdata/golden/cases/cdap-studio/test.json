@@ -108,12 +108,12 @@
    "body": {
     "kind": "json",
     "json": {
-     "nodeCount": 12,
+     "node_count": 12,
      "results": [
       {
        "label": "Register 1",
-       "nodeId": "n1",
-       "nodeType": "modbus-tcp",
+       "node_id": "n1",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -122,8 +122,8 @@
       },
       {
        "label": "Register 2",
-       "nodeId": "n2",
-       "nodeType": "modbus-tcp",
+       "node_id": "n2",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -132,8 +132,8 @@
       },
       {
        "label": "Register 3",
-       "nodeId": "n3",
-       "nodeType": "modbus-tcp",
+       "node_id": "n3",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -142,8 +142,8 @@
       },
       {
        "label": "Register 4",
-       "nodeId": "n4",
-       "nodeType": "modbus-tcp",
+       "node_id": "n4",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -152,8 +152,8 @@
       },
       {
        "label": "Register 5",
-       "nodeId": "n5",
-       "nodeType": "modbus-tcp",
+       "node_id": "n5",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -162,8 +162,8 @@
       },
       {
        "label": "Register 6",
-       "nodeId": "n6",
-       "nodeType": "modbus-tcp",
+       "node_id": "n6",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -172,8 +172,8 @@
       },
       {
        "label": "Register 7",
-       "nodeId": "n7",
-       "nodeType": "modbus-tcp",
+       "node_id": "n7",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -182,8 +182,8 @@
       },
       {
        "label": "Register 8",
-       "nodeId": "n8",
-       "nodeType": "modbus-tcp",
+       "node_id": "n8",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -192,8 +192,8 @@
       },
       {
        "label": "Register 9",
-       "nodeId": "n9",
-       "nodeType": "modbus-tcp",
+       "node_id": "n9",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -202,8 +202,8 @@
       },
       {
        "label": "Register 10",
-       "nodeId": "n10",
-       "nodeType": "modbus-tcp",
+       "node_id": "n10",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -212,8 +212,8 @@
       },
       {
        "label": "Register 11",
-       "nodeId": "n11",
-       "nodeType": "modbus-tcp",
+       "node_id": "n11",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -222,8 +222,8 @@
       },
       {
        "label": "Register 12",
-       "nodeId": "n12",
-       "nodeType": "modbus-tcp",
+       "node_id": "n12",
+       "node_type": "modbus-tcp",
        "output": {
         "_simulated": true,
         "value": "Mock data from modbus-tcp"
@@ -232,7 +232,7 @@
       }
      ],
      "success": true,
-     "wireCount": 11
+     "wire_count": 11
     }
    }
   }
