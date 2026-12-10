@@ -141,6 +141,11 @@ func TestTheOpenAPIOperationsMatchTheirCommands(t *testing.T) {
 			}
 			continue
 		}
+		if len(cs) == 0 && op.Public && excluded[ndcli.RouteKey(route)] {
+			// A public page's route the command line leaves out: who got a
+			// link calls it, not an admin (GET /api/d/{publicId}/page)
+			continue
+		}
 		if len(cs) == 0 {
 			wrong = append(wrong, route+": no command has this route")
 			continue

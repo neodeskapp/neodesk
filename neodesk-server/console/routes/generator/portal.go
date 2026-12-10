@@ -137,9 +137,9 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 	poweredBy := gb.Text("agentShowPoweredBy") != "false"
 	w.Header().Set("Cache-Control", "no-store")
 	ok(w, r, goapi.NewObject(
-		"publicId", row.PublicID(),
-		"companyName", jsString(or(or(prop(brand, "company_name"), value(gb, "appName")), "NeoDesk")),
-		"shortText", jsString(or(prop(brand, "short_text"), "")),
+		"public_id", row.PublicID(),
+		"company_name", jsString(or(or(prop(brand, "company_name"), value(gb, "appName")), "NeoDesk")),
+		"short_text", jsString(or(prop(brand, "short_text"), "")),
 		"logo", logo,
 		"contact", goapi.NewObject(
 			"email", jsString(or(prop(brand, "contact_email"), "")),
@@ -148,13 +148,13 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 		),
 		"accent", accent,
 		"background", background,
-		"showPoweredBy", poweredBy,
+		"show_powered_by", poweredBy,
 		"product", goapi.NewObject(
 			"type", gen.NormalizeProductType(row.ProductType),
 			"label", jsString(or(prop(brand, "product_label"), "")),
 			"hidden", gen.Truthy(prop(brand, "hide_product_type")),
 		),
-		"defaultLang", defaultLang,
+		"default_lang", defaultLang,
 		"platforms", platforms,
 	))
 }

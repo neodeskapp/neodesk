@@ -75,7 +75,6 @@ func TestColourListIsInvalid(t *testing.T) {
 		value any
 	}{
 		{"primary_color", []any{"#aabbcc"}},
-		{"primaryColor", []any{"#AABBCC"}},
 		{"accent_color", []any{[]any{"#aabbcc"}}},
 		{"header_text_color", []any{"#abc"}},
 	} {

@@ -263,7 +263,7 @@ func TestASaveReachesEveryReader(t *testing.T) {
 			{"visitor", "/css/branding.css", []string{".reached-everywhere{color:red}"}},
 			{"visitor", "/css/theme.css", []string{".reached-everywhere{color:red}"}},
 			{"visitor", "/branding/favicon.svg", []string{`<circle r="9"/>`}},
-			{"visitor", "/api/d/" + bundle.PublicID() + "/page", []string{`"companyName":"Reached Everywhere"`, "#123456"}},
+			{"visitor", "/api/d/" + bundle.PublicID() + "/page", []string{`"company_name":"Reached Everywhere"`, "#123456"}},
 			{"admin", "/api/server-attestation/badge-config", []string{"Reached Everywhere"}},
 			{"admin", "/api/settings/backup", []string{"Reached Everywhere"}},
 		}

@@ -17134,13 +17134,13 @@
           "data": {
            "type": "object",
            "properties": {
-            "activeBuilds": {
+            "active_builds": {
              "type": "integer"
             },
-            "artifactRoot": {
+            "artifact_root": {
              "type": "string"
             },
-            "buildReady": {
+            "build_ready": {
              "type": "boolean"
             },
             "capabilities": {
@@ -17150,7 +17150,7 @@
              ],
              "description": "The builder's capabilities in embedded mode, else null"
             },
-            "clientBuilderReady": {
+            "client_builder_ready": {
              "type": "boolean"
             },
             "kind": {
@@ -17159,10 +17159,10 @@
             "mode": {
              "type": "string"
             },
-            "moduleReady": {
+            "module_ready": {
              "type": "boolean"
             },
-            "platformCatalog": {
+            "platform_catalog": {
              "type": "array",
              "items": {
               "$ref": "#/components/schemas/GeneratorPlatformStatus"
@@ -17174,16 +17174,16 @@
               "$ref": "#/components/schemas/GeneratorPlatform"
              }
             },
-            "startupReady": {
+            "startup_ready": {
              "type": "boolean"
             },
-            "templatesDir": {
+            "templates_dir": {
              "type": "string"
             },
-            "templatesPresent": {
+            "templates_present": {
              "type": "boolean"
             },
-            "workerEnabled": {
+            "worker_enabled": {
              "type": "boolean"
             }
            }
@@ -17223,7 +17223,7 @@
     ],
     "parameters": [
      {
-      "name": "includeLegacy",
+      "name": "include_legacy",
       "in": "query",
       "schema": {
        "type": "string",
@@ -17234,7 +17234,7 @@
       "description": "Set to 1 to list older bundles too"
      },
      {
-      "name": "includeRevoked",
+      "name": "include_revoked",
       "in": "query",
       "schema": {
        "type": "string",
@@ -18364,24 +18364,24 @@
           "data": {
            "type": "object",
            "properties": {
-            "publicKey": {
+            "public_key": {
              "type": [
               "string",
               "null"
              ],
              "description": "The server key"
             },
-            "serverUrl": {
+            "server_url": {
              "type": "string",
              "description": "The API address without its first /api"
             },
             "defaults": {
              "type": "object",
              "properties": {
-              "rendezvousServer": {
+              "rendezvous_server": {
                "type": "string"
               },
-              "apiServer": {
+              "api_server": {
                "type": "string"
               },
               "key": {
@@ -18486,20 +18486,20 @@
        "schema": {
         "type": "object",
         "properties": {
-         "serverHost": {
+         "server_host": {
           "type": "string"
          },
-         "serverPort": {
+         "server_port": {
           "type": [
            "integer",
            "string"
           ],
           "default": 21116
          },
-         "relayHost": {
+         "relay_host": {
           "type": "string"
          },
-         "relayPort": {
+         "relay_port": {
           "type": [
            "integer",
            "string"
@@ -18507,12 +18507,12 @@
           "minimum": 1,
           "maximum": 65535
          },
-         "clientName": {
+         "client_name": {
           "type": "string"
          }
         },
         "required": [
-         "serverHost"
+         "server_host"
         ]
        }
       }
@@ -18537,7 +18537,7 @@
              "type": "string",
              "description": "The file's text"
             },
-            "fileName": {
+            "file_name": {
              "const": "rustdesk.toml"
             }
            }
@@ -18577,6 +18577,165 @@
     "x-command": "neodesk generator generate-config"
    }
   },
+  "/api/d/{publicId}/page": {
+   "get": {
+    "operationId": "bundlePage",
+    "summary": "Show what a bundle's download page shows",
+    "description": "Public: the download page of a bundle's link calls it without a sign-in. The bundle's branding and its installers; 404 for an unknown or revoked bundle.",
+    "tags": [
+     "generator"
+    ],
+    "parameters": [
+     {
+      "name": "publicId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "public_id": {
+             "type": "string"
+            },
+            "company_name": {
+             "type": "string"
+            },
+            "short_text": {
+             "type": "string"
+            },
+            "logo": {
+             "type": "string",
+             "description": "A data URL or the address of the logo, \"\" for none"
+            },
+            "contact": {
+             "type": "object",
+             "properties": {
+              "email": {
+               "type": "string"
+              },
+              "phone": {
+               "type": "string"
+              },
+              "url": {
+               "type": "string",
+               "description": "http(s) only, \"\" for none"
+              }
+             }
+            },
+            "accent": {
+             "type": "string",
+             "description": "The bundle's colour when white text on it is readable, else \"\""
+            },
+            "background": {
+             "type": "string"
+            },
+            "show_powered_by": {
+             "type": "boolean"
+            },
+            "product": {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string"
+              },
+              "label": {
+               "type": "string"
+              },
+              "hidden": {
+               "type": "boolean"
+              }
+             }
+            },
+            "default_lang": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "platforms": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "platform": {
+                "type": "string"
+               },
+               "arch": {
+                "type": "string"
+               },
+               "format": {
+                "type": "string"
+               },
+               "label": {
+                "type": "string"
+               },
+               "status": {
+                "type": "string",
+                "description": "pending until a build is ready"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such bundle, or a revoked one",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": false
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "The bundle could not be read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": false
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
   "/api/generator/module/accept-terms": {
    "post": {
     "operationId": "generatorAcceptTerms",
@@ -18602,20 +18761,20 @@
               "null"
              ]
             },
-            "installedAt": {
+            "installed_at": {
              "type": [
               "string",
               "null"
              ],
              "format": "date-time"
             },
-            "installedVersion": {
+            "installed_version": {
              "type": [
               "string",
               "null"
              ]
             },
-            "manifestVersion": {
+            "manifest_version": {
              "type": [
               "string",
               "null"
@@ -18624,10 +18783,10 @@
             "status": {
              "type": "string"
             },
-            "templateCount": {
+            "template_count": {
              "type": "integer"
             },
-            "termsAccepted": {
+            "terms_accepted": {
              "type": "boolean"
             }
            }
@@ -18978,18 +19137,47 @@
           "data": {
            "type": "object",
            "properties": {
-            "binariesPresent": {
-             "type": "boolean"
+            "status": {
+             "type": "string",
+             "description": "unavailable without embedded mode; else the builder's state: not_installed, downloading, ready or failed"
             },
-            "buildsPossible": {
-             "type": "boolean"
+            "mode": {
+             "type": "string",
+             "description": "none without embedded mode, else embedded"
             },
-            "clientRepo": {
-             "type": "string"
+            "ready": {
+             "type": "boolean",
+             "description": "The client source is in place"
+            },
+            "builds_possible": {
+             "type": "boolean",
+             "description": "false without embedded mode"
             },
             "code": {
              "type": "string",
              "description": "embedded_builds_required without embedded mode"
+            },
+            "warning": {
+             "type": "string",
+             "description": "Why nothing is built, without embedded mode"
+            },
+            "repo": {
+             "type": "string",
+             "description": "The client repository the source comes from"
+            },
+            "ref": {
+             "type": "string",
+             "description": "The branch or tag of it"
+            },
+            "terms_accepted": {
+             "type": "boolean"
+            },
+            "installed_commit": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "description": "The commit of the source in place"
             },
             "error": {
              "type": [
@@ -18997,61 +19185,86 @@
               "null"
              ]
             },
-            "installedAt": {
+            "phase": {
+             "type": "string",
+             "description": "The step of a sync in progress"
+            },
+            "synced_at": {
+             "type": "string",
+             "format": "date-time"
+            },
+            "sync_started_at": {
+             "type": "string",
+             "format": "date-time"
+            },
+            "source_dir": {
+             "type": "string"
+            },
+            "provider_configured": {
+             "type": "boolean"
+            },
+            "build_capabilities": {
+             "$ref": "#/components/schemas/GeneratorBuildCapabilities"
+            },
+            "templates_present": {
+             "type": "boolean"
+            },
+            "binaries_present": {
+             "type": "boolean"
+            },
+            "signing_seed_present": {
+             "type": "boolean"
+            },
+            "signing_key_generated": {
+             "type": "boolean",
+             "description": "The signing key was made at this start"
+            },
+            "signing_public_key": {
+             "type": "string",
+             "description": "The public key the builds are signed with"
+            },
+            "signing_seed_path": {
+             "type": "string"
+            },
+            "build_ready": {
+             "type": "boolean",
+             "description": "Builds can run"
+            },
+            "build_readiness": {
+             "type": "object",
+             "properties": {
+              "source_ready": {
+               "type": "boolean"
+              },
+              "build_ready": {
+               "type": "boolean"
+              },
+              "reason": {
+               "type": [
+                "string",
+                "null"
+               ]
+              },
+              "capabilities": {
+               "$ref": "#/components/schemas/GeneratorBuildCapabilities"
+              }
+             }
+            },
+            "remote_commit": {
              "type": [
               "string",
               "null"
              ],
-             "format": "date-time"
+             "description": "The newest commit of the ref, null when it could not be read"
             },
-            "installedVersion": {
+            "update_available": {
+             "type": "boolean"
+            },
+            "update_error": {
              "type": [
               "string",
               "null"
              ]
-            },
-            "manifestError": {
-             "type": "string"
-            },
-            "manifestValid": {
-             "type": "boolean"
-            },
-            "manifestVersion": {
-             "type": [
-              "string",
-              "null"
-             ]
-            },
-            "mode": {
-             "type": "string",
-             "description": "none without embedded mode"
-            },
-            "moduleDir": {
-             "type": "string"
-            },
-            "ready": {
-             "type": "boolean"
-            },
-            "signingSeedPresent": {
-             "type": "boolean"
-            },
-            "status": {
-             "type": "string"
-            },
-            "templateCount": {
-             "type": "integer"
-            },
-            "templatesDir": {
-             "type": "string"
-            },
-            "templatesPresent": {
-             "type": "boolean"
-            },
-            "termsAccepted": {
-             "type": "boolean"
-            },
-            "warning": {
-             "type": "string"
             }
            }
           },
@@ -19109,7 +19322,7 @@
           "data": {
            "type": "object",
            "properties": {
-            "availablePlatforms": {
+            "available_platforms": {
              "type": "array",
              "items": {
               "$ref": "#/components/schemas/GeneratorPlatform"
@@ -115304,6 +115517,71 @@
    }
   },
   "schemas": {
+   "GeneratorBuildCapabilities": {
+    "type": "object",
+    "description": "What can be built and where: on this server (mode local) or through GitHub Actions or a command (mode remote)",
+    "properties": {
+     "mode": {
+      "type": "string",
+      "description": "local or remote"
+     },
+     "provider": {
+      "type": "string",
+      "description": "github-actions or command, in remote mode"
+     },
+     "targets": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "platform": {
+         "type": "string"
+        },
+        "arch": {
+         "type": "string"
+        },
+        "format": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "host": {
+      "description": "The machine of a local build"
+     },
+     "toolchain": {
+      "type": "object",
+      "properties": {
+       "ready": {
+        "type": "boolean"
+       },
+       "missing": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "package_formats": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "build_ready": {
+      "type": "boolean"
+     },
+     "reason": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Why nothing can be built; null when something can"
+     }
+    },
+    "additionalProperties": true
+   },
    "WebhookPayload": {
     "type": "object",
     "description": "The body of a webhook delivery (and of a syslog target's JSON). Payload version 1: fields are added, none renamed or removed.",

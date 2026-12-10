@@ -114,7 +114,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "buildsPossible": false,
+      "builds_possible": false,
       "code": "embedded_builds_required",
       "mode": "none",
       "ready": false,

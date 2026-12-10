@@ -212,16 +212,16 @@ test.describe('download pages', () => {
 				body: JSON.stringify({
 					success: true,
 					data: {
-						publicId: 'e2e-bundle',
-						companyName: '<img src=x onerror="window.__pwned=1">Acme',
-						shortText: '‮evil',
+						public_id: 'e2e-bundle',
+						company_name: '<img src=x onerror="window.__pwned=1">Acme',
+						short_text: '‮evil',
 						logo: '',
 						contact: { email: 'help@acme.example', phone: '+49 30 1', url: 'https://acme.example/' },
 						accent: '#1d4ed8',
 						background: '',
-						showPoweredBy: true,
+						show_powered_by: true,
 						product: { type: 'neodesk-support', label: '', hidden: false },
-						defaultLang: null,
+						default_lang: null,
 						platforms: [
 							{ platform: 'windows', arch: 'x64', format: 'portable', label: 'Windows x64', status: 'ready' },
 							{ platform: 'linux', arch: 'x64', format: 'portable', label: 'Linux x64', status: 'failed' }
