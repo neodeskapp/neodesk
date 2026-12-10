@@ -76,7 +76,7 @@ func TestDownloadFont(t *testing.T) {
 		withGoogle(t, w, g)
 		admin := w.As("admin")
 		res := admin.Do("POST", "/api/settings/fonts/download", `{"family":"Inter","weights":["400","700","900"]}`)
-		if res.Body != `{"success":true,"data":{"success":true,"path":"/fonts/inter","files":["inter-400.woff2","inter-700.woff2"],"cssPath":"/fonts/inter/font.css"}}` {
+		if res.Body != `{"success":true,"data":{"success":true,"path":"/fonts/inter","files":["inter-400.woff2","inter-700.woff2"],"css_path":"/fonts/inter/font.css"}}` {
 			t.Fatalf("download: %d %s", res.Status, res.Body)
 		}
 		if got := strings.Join(g.asked, " "); got != "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap "+

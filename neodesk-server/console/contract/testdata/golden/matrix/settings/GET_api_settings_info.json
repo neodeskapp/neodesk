@@ -33,10 +33,10 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.app.nodeVersion",
-    "data.goServer.uptime_seconds",
-    "data.server.heapUsedBytes",
-    "data.server.uptimeSeconds"
+    "data.app.node_version",
+    "data.go_server.uptime_seconds",
+    "data.server.heap_used_bytes",
+    "data.server.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -78,10 +78,10 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.app.nodeVersion",
-    "data.goServer.uptime_seconds",
-    "data.server.heapUsedBytes",
-    "data.server.uptimeSeconds"
+    "data.app.node_version",
+    "data.go_server.uptime_seconds",
+    "data.server.heap_used_bytes",
+    "data.server.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -120,14 +120,14 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.app.nodeVersion",
-    "data.goServer.uptime_seconds",
+    "data.app.node_version",
+    "data.go_server.uptime_seconds",
     {
-     "path": "data.server.heapUsedBytes",
+     "path": "data.server.heap_used_bytes",
      "integer": true
     },
     {
-     "path": "data.server.uptimeSeconds",
+     "path": "data.server.uptime_seconds",
      "integer": true
     }
    ],
@@ -139,7 +139,7 @@
        "name": "NeoDesk Console",
        "version": "<version>"
       },
-      "goServer": {
+      "go_server": {
        "status": "running",
        "version": "<version>"
       }
@@ -179,14 +179,14 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.app.nodeVersion",
-    "data.goServer.uptime_seconds",
+    "data.app.node_version",
+    "data.go_server.uptime_seconds",
     {
-     "path": "data.server.heapUsedBytes",
+     "path": "data.server.heap_used_bytes",
      "integer": true
     },
     {
-     "path": "data.server.uptimeSeconds",
+     "path": "data.server.uptime_seconds",
      "integer": true
     }
    ],
@@ -197,11 +197,11 @@
       "app": {
        "env": "production",
        "name": "NeoDesk Console",
-       "nodeVersion": "<volatile>",
+       "node_version": "<volatile>",
        "version": "<version>"
       },
       "backend": "neodesk",
-      "goServer": {
+      "go_server": {
        "backend": "neodesk",
        "billing_pending_relays": 0,
        "clock_synced": true,
@@ -231,16 +231,16 @@
        "version": "<version>"
       },
       "paths": {
-       "apiKey": "/opt/rustdesk/.api_key",
+       "api_key": "/opt/rustdesk/.api_key",
        "database": "/opt/rustdesk/db_v2.sqlite3",
-       "publicKey": "/opt/rustdesk/id_ed25519.pub"
+       "public_key": "/opt/rustdesk/id_ed25519.pub"
       },
       "server": {
        "arch": "x64",
-       "heapUsedBytes": 0,
+       "heap_used_bytes": 0,
        "hostname": "<hostname>",
        "platform": "linux",
-       "uptimeSeconds": 0
+       "uptime_seconds": 0
       },
       "stats": {
        "banned": 2,

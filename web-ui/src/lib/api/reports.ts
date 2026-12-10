@@ -281,11 +281,11 @@ export const Trends = v.looseObject({
 		v.optional(v.nullable(v.array(TrendHelp)), null),
 		v.transform((a) => a ?? [])
 	),
-	devicesChecked: v.pipe(
+	devices_checked: v.pipe(
 		v.optional(v.nullable(v.number()), 0),
 		v.transform((n) => n ?? 0)
 	),
-	devicesTotal: v.pipe(
+	devices_total: v.pipe(
 		v.optional(v.nullable(v.number()), 0),
 		v.transform((n) => n ?? 0)
 	)

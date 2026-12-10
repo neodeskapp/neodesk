@@ -59,7 +59,7 @@
 		path: string;
 		size: number;
 		mtime: string | null;
-		requiresRestart: string;
+		requires_restart: string;
 		/** Not on the server yet: saving creates it */
 		created: boolean;
 	}
@@ -75,7 +75,7 @@
 	const dirty = $derived(!!open && isDirty(text, original));
 	const restartRow = $derived(
 		showsRestart(
-			catalog ?? (open ? { requiresRestart: open.requiresRestart, exists: true, canCreate: false } : null)
+			catalog ?? (open ? { requires_restart: open.requires_restart, exists: true, can_create: false } : null)
 		)
 	);
 
@@ -104,13 +104,13 @@
 	async function openFile(id: string, force = false) {
 		if (!force && !(await discardOk())) return;
 		const f = files.find((x) => x.id === id);
-		if (f && !f.exists && f.canCreate) {
+		if (f && !f.exists && f.can_create) {
 			open = {
 				id,
 				path: f.path ?? '',
 				size: 0,
 				mtime: null,
-				requiresRestart: f.requiresRestart,
+				requires_restart: f.requires_restart,
 				created: true
 			};
 			original = '';
@@ -127,7 +127,7 @@
 				path: data.path ?? f?.path ?? '',
 				size: data.size_bytes ?? 0,
 				mtime: data.mtime,
-				requiresRestart: data.requiresRestart,
+				requires_restart: data.requires_restart,
 				created: false
 			};
 			original = data.content ?? '';
@@ -157,13 +157,13 @@
 			const resp = await saveConfigFile(id, text);
 			original = text;
 			toast.success(
-				resp.data?.backupPath
+				resp.data?.backup_path
 					? `${t('settings.advanced_saved')} (${t('settings.advanced_backup_created')})`
 					: t('settings.advanced_saved')
 			);
 			await loadList();
 			await openFile(id, true);
-			if (resp.restartRequired) showRestartPrompt(resp.restartRequired);
+			if (resp.restart_required) showRestartPrompt(resp.restart_required);
 		} catch (err) {
 			toast.error(errorText(err, t('errors.server_error')));
 		} finally {
@@ -330,7 +330,7 @@
 						bind:value={text}
 					/>
 					<p class="field-effect is-restart" id="advanced-config-restart-hint">
-						{t(restartHintKey(open.requiresRestart))}
+						{t(restartHintKey(open.requires_restart))}
 					</p>
 				{:else}
 					<p class="state">{t('settings.advanced_select_file')}</p>

@@ -479,7 +479,7 @@ export function setConnectionMode(id: string, mode: ConnectionMode, reason: stri
 
 const TagChange = wrapped(
 	v.looseObject({
-		updatedDevices: v.optional(v.number(), 0),
+		updated_devices: v.optional(v.number(), 0),
 		to: v.optional(v.string())
 	})
 );

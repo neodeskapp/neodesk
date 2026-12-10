@@ -31,7 +31,7 @@ func (h *handlers) getSMTP(w http.ResponseWriter, r *http.Request) {
 }
 
 // saveSMTP answers PUT /api/settings/email/smtp with the body {host, port,
-// secure, user, pass, from, alert_email, tlsVerify}. Only the host is
+// secure, user, pass, from, alert_email, tls_verify}. Only the host is
 // required. An empty or masked password keeps the stored one. A refusal
 // is answered in the console's language with the field it is about:
 // {"error", "field"} (BUGS L419).

@@ -79,7 +79,7 @@
      "pass": "",
      "port": 1,
      "secure": false,
-     "tlsVerify": false,
+     "tls_verify": false,
      "user": "contract"
     }
    }

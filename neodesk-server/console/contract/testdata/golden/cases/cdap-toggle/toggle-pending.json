@@ -113,7 +113,7 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
-     "path": "data.updatedAt",
+     "path": "data.updated_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -132,9 +132,9 @@
       "id": "<volatile>",
       "phase": "pending",
       "ready": false,
-      "startedAt": null,
+      "started_at": null,
       "status": "pending",
-      "updatedAt": "<volatile>"
+      "updated_at": "<volatile>"
      },
      "success": true
     }

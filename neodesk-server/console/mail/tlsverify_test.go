@@ -9,7 +9,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
-// A save that turns the certificate check off (tlsVerify false where the
+// A save that turns the certificate check off (tls_verify false where the
 // stored settings, or the console's default for settings that do not say,
 // check it) asks for the password again, as another host does: the mask
 // or no password is refused and nothing is stored. A save that keeps the
@@ -18,7 +18,7 @@ import (
 func TestSaveAsksForThePasswordWhenTheCertificateCheckGoesOff(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		ctx := context.Background()
-		const refusal = `{"error":"SMTP password is required when tlsVerify is turned off"}`
+		const refusal = `{"error":"SMTP password is required when tls_verify is turned off"}`
 		save := func(s *Service, body string) Answer {
 			t.Helper()
 			return s.PutSMTPSettings(ctx, bodyOf(body))
@@ -46,37 +46,37 @@ func TestSaveAsksForThePasswordWhenTheCertificateCheckGoesOff(t *testing.T) {
 
 		checking, transport, _ := newTestService(db, nil, Options{TLSVerify: true})
 		taken(checking, `{`+account+`,"pass":"first-secret"}`, "first-secret")
-		refused(checking, `{`+account+`,"pass":"********","tlsVerify":false}`)
-		refused(checking, `{`+account+`,"tlsVerify":false}`)
-		refused(checking, `{`+account+`,"pass":null,"tlsVerify":false}`)
+		refused(checking, `{`+account+`,"pass":"********","tls_verify":false}`)
+		refused(checking, `{`+account+`,"tls_verify":false}`)
+		refused(checking, `{`+account+`,"pass":null,"tls_verify":false}`)
 		checking.TestSMTPSettings(ctx)
 		if len(transport.verifies) != 1 || transport.verifies[0].Pass != "first-secret" || !transport.verifies[0].TLSVerify {
 			t.Fatalf("the test connected with %+v", transport.verifies)
 		}
-		taken(checking, `{`+account+`,"pass":"********","tlsVerify":true}`, "first-secret")
-		refused(checking, `{`+account+`,"pass":"********","tlsVerify":false}`)
+		taken(checking, `{`+account+`,"pass":"********","tls_verify":true}`, "first-secret")
+		refused(checking, `{`+account+`,"pass":"********","tls_verify":false}`)
 
 		// With the password typed again the check goes off; a save that
 		// keeps it off or turns it on again keeps the password
-		taken(checking, `{`+account+`,"pass":"second-secret","tlsVerify":false}`, "second-secret")
-		taken(checking, `{`+account+`,"pass":"********","tlsVerify":false}`, "second-secret")
+		taken(checking, `{`+account+`,"pass":"second-secret","tls_verify":false}`, "second-secret")
+		taken(checking, `{`+account+`,"pass":"********","tls_verify":false}`, "second-secret")
 		taken(checking, `{`+account+`,"pass":"********"}`, "second-secret")
 
 		// Where the console checks no certificate by default, settings
-		// that say true keep the check when a save leaves tlsVerify out
+		// that say true keep the check when a save leaves tls_verify out
 		// (#667); a row without the member loses it to the default
 		lax, _, _ := newTestService(db, nil, Options{TLSVerify: false})
-		taken(lax, `{`+account+`,"pass":"********","tlsVerify":true}`, "second-secret")
+		taken(lax, `{`+account+`,"pass":"********","tls_verify":true}`, "second-secret")
 		taken(lax, `{`+account+`,"pass":"********"}`, "second-secret")
-		if got := stored(t, db); !strings.Contains(got, `"tlsVerify":true`) {
-			t.Fatalf("a save without tlsVerify stored %s", got)
+		if got := stored(t, db); !strings.Contains(got, `"tls_verify":true`) {
+			t.Fatalf("a save without tls_verify stored %s", got)
 		}
 		storeConfig(t, db, `{`+account+`,"pass":"second-secret"}`)
-		refused(checking, `{`+account+`,"pass":"********","tlsVerify":false}`)
+		refused(checking, `{`+account+`,"pass":"********","tls_verify":false}`)
 		taken(lax, `{`+account+`,"pass":"********"}`, "second-secret")
 
 		// Nothing stored, nothing to keep
 		storeConfig(t, db, `{"host":"mail.example.org","port":465,"user":"alerts","pass":"","from":"f@example.org"}`)
-		taken(checking, `{`+account+`,"pass":"********","tlsVerify":false}`, "")
+		taken(checking, `{`+account+`,"pass":"********","tls_verify":false}`, "")
 	})
 }

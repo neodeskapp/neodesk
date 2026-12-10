@@ -67,7 +67,7 @@ export function toDraft(catalog: AccessCatalog, policy: Pick<AccessPolicy, 'sect
 	}
 	for (const f of catalog.features) {
 		const v = featureRows.get(f.key);
-		draft.features[f.key] = f.hardLock || v === undefined ? 'inherit' : v ? 'on' : 'off';
+		draft.features[f.key] = f.hard_lock || v === undefined ? 'inherit' : v ? 'on' : 'off';
 	}
 	return draft;
 }
@@ -89,7 +89,7 @@ export function toPayload(catalog: AccessCatalog, draft: Draft): AccessPolicyInp
 	const features: AccessPolicyInput['features'] = [];
 	for (const f of catalog.features) {
 		const v = draft.features[f.key];
-		if (f.hardLock || !v || v === 'inherit') continue;
+		if (f.hard_lock || !v || v === 'inherit') continue;
 		features.push({ feature_key: f.key, enabled: v === 'on' });
 	}
 	return { sections, features };

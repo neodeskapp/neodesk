@@ -221,6 +221,14 @@ func (p *replayer) run() {
 		if step.Name == firstSessionHistory {
 			p.sameSecond()
 		}
+		// GET /api/nd/branding and /api/nd/appearance are gone since 4.0.0:
+		// nothing called them
+		if step.Method == http.MethodGet && (step.Path == "/api/nd/branding" || step.Path == "/api/nd/appearance") {
+			if status, _, _ := p.send(step); status != http.StatusNotFound {
+				report("step %d %q: %d, want 404 for a route that is gone", i, step.Name, status)
+			}
+			continue
+		}
 		want := outcomeOf(step)
 		entry, isFixed := fixed[step.Name]
 		if isFixed {
@@ -277,8 +285,16 @@ type outcome struct {
 
 // outcomeOf is what Node gave for the step.
 func outcomeOf(step recordedStep) outcome {
-	return outcome{Status: step.Status, Header: step.Header, Answer: step.Answer, Rows: step.Rows, Calls: step.Calls}
+	answer := step.Answer
+	if strings.Contains(step.Path, "/api/nd/session/") {
+		answer = sessionNames.Replace(answer)
+	}
+	return outcome{Status: step.Status, Header: step.Header, Answer: answer, Rows: step.Rows, Calls: step.Calls}
 }
+
+// sessionNames are the members of a relay session as Node named them,
+// under their names now (docs/api-renames-4.0.0.md).
+var sessionNames = strings.NewReplacer(`"sessionId":`, `"session_id":`, `"initiatorId":`, `"initiator_id":`, `"targetId":`, `"target_id":`, `"createdAt":`, `"created_at":`)
 
 // play runs a step and returns what the Go console gave. want is what the
 // step should give, for the headers to read.

@@ -561,7 +561,11 @@ func TestNodeScenarios(t *testing.T) {
 					p.quiet()
 				}
 				got := p.take()
-				if hasResult && compactJSON(result) != compactJSON(apiNode(string(nodeResult))) {
+				wantResult := apiNode(string(nodeResult))
+				if st.Call == "get" {
+					wantResult = sessionInfoNames.Replace(wantResult)
+				}
+				if hasResult && compactJSON(result) != compactJSON(wantResult) {
 					t.Errorf("step %d %s: result\n node: %s\n   go: %s", i, st.Call, nodeResult, result)
 				}
 				want := map[string][]string{}
@@ -714,6 +718,10 @@ func TestFixesNameRecordedSteps(t *testing.T) {
 // nodeAck is the time of a heartbeat_ack as Node wrote it: "ts", Unix
 // milliseconds.
 var nodeAck = regexp.MustCompile(`\\?"ts\\?":(\d+)`)
+
+// sessionInfoNames are the members of a session as get gives it, as Node
+// named them, under their names now (docs/api-renames-4.0.0.md).
+var sessionInfoNames = strings.NewReplacer(`"sessionId":`, `"session_id":`, `"initiatorId":`, `"initiator_id":`, `"targetId":`, `"target_id":`, `"createdAt":`, `"created_at":`)
 
 // apiNode is a result or frame of Node with its times as the API writes
 // them now (the formats standard): createdAt and created_at in RFC 3339

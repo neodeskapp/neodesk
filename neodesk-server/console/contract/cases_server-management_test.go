@@ -36,20 +36,20 @@ func init() {
 	pathQuery := func(p string) url.Values { return url.Values{"path": {p}} }
 
 	contract.Group("server-management",
-		// The runtime and how long the processes have been up. nodeVersion
+		// The runtime and how long the processes have been up. node_version
 		// names the runtime of the console that answers: Node's version,
 		// Go's in the Go console (spec updater-installers 4.6).
-		contract.Case{Name: "info", Path: "/api/server-management/info", Volatile: []string{"pid", "server.uptimeSeconds", "~nodeVersion"}},
+		contract.Case{Name: "info", Path: "/api/server-management/info", Volatile: []string{"pid", "server.uptime_seconds", "~node_version"}},
 		contract.Case{
 			Name: "resources", Path: "/api/server-management/resources",
 			Volatile: []string{
-				"~snapshot.arch", "snapshot.cpuCount", "~snapshot.cpuModel", "~snapshot.release", "~snapshot.platform",
-				"snapshot.mem.totalBytes", "snapshot.mem.freeBytes", "snapshot.mem.usedBytes", "snapshot.mem.usedPercent",
-				"snapshot.swap.freeBytes", "snapshot.swap.totalBytes", "snapshot.swap.usedBytes",
-				"snapshot.cpuPercent", "snapshot.load", "snapshot.uptimeSeconds", "snapshot.nodeUptimeSeconds", "%snapshot.at",
-				"snapshot.disks[#]", "snapshot.network[#]", "snapshot.history[#]", "~snapshot.nodeVersion",
+				"~snapshot.arch", "snapshot.cpu_count", "~snapshot.cpu_model", "~snapshot.release", "~snapshot.platform",
+				"snapshot.mem.total_bytes", "snapshot.mem.free_bytes", "snapshot.mem.used_bytes", "snapshot.mem.used_percent",
+				"snapshot.swap.free_bytes", "snapshot.swap.total_bytes", "snapshot.swap.used_bytes",
+				"snapshot.cpu_percent", "snapshot.load", "snapshot.uptime_seconds", "snapshot.node_uptime_seconds", "%snapshot.at",
+				"snapshot.disks[#]", "snapshot.network[#]", "snapshot.history[#]", "~snapshot.node_version",
 				// the size and file system of the machine's disks
-				"snapshot.disks[*].sizeBytes", "~snapshot.disks[*].mount", "~snapshot.disks[*].fstype",
+				"snapshot.disks[*].size_bytes", "~snapshot.disks[*].mount", "~snapshot.disks[*].fstype",
 			},
 		},
 		get("services", "services", nil),

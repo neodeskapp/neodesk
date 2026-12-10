@@ -2,7 +2,7 @@
  "id": "generator/bundles-query-twice",
  "request": {
   "method": "GET",
-  "path": "/api/generator/bundles?includeLegacy=1&includeLegacy=1"
+  "path": "/api/generator/bundles?include_legacy=1&include_legacy=1"
  },
  "recordings": 2,
  "answers": [

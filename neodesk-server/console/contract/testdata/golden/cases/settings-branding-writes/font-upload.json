@@ -105,10 +105,10 @@
     "kind": "json",
     "json": {
      "data": {
-      "cssPath": "/fonts/contract-upload/font.css",
+      "css_path": "/fonts/contract-upload/font.css",
       "downloaded": true,
       "family": "Contract Upload",
-      "safeName": "contract-upload"
+      "safe_name": "contract-upload"
      },
      "success": true
     }

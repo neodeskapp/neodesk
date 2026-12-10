@@ -330,7 +330,7 @@ func TestSyncSource(t *testing.T) {
 		}
 	}
 	state, _ := s.BuilderState()
-	if prop(state, "installedCommit") != commit || prop(state, "status") != "ready" {
+	if prop(state, "installed_commit") != commit || prop(state, "status") != "ready" {
 		t.Fatalf("state %s", stringify(state))
 	}
 

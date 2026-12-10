@@ -4,13 +4,13 @@
   "method": "POST",
   "path": "/api/generator/generate-config",
   "body": {
-   "clientName": [
+   "client_name": [
     "a",
     "b"
    ],
-   "relayHost": "relay.example.com",
-   "relayPort": 0,
-   "serverHost": "desk.example.com"
+   "relay_host": "relay.example.com",
+   "relay_port": 0,
+   "server_host": "desk.example.com"
   }
  },
  "recordings": 2,
@@ -123,7 +123,7 @@
     "json": {
      "data": {
       "config": "<volatile>",
-      "fileName": "rustdesk.toml"
+      "file_name": "rustdesk.toml"
      },
      "success": true
     }

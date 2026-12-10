@@ -38,7 +38,7 @@ func (c *Config) signature() string { return c.doc.json() }
 
 // MarshalJSON writes the configuration as GET .../smtp answers it:
 // configured, host, port, secure, user, pass ("********" or ""), from,
-// alert_email and, when the configuration holds it as a flag, tlsVerify.
+// alert_email and, when the configuration holds it as a flag, tls_verify.
 // A port the configuration does not have is left out. (No configuration at all is
 // {"configured":false}; GetSMTPSettings answers that for a nil *Config,
 // which encoding/json would write as null.)
@@ -66,8 +66,8 @@ func (c *Config) MarshalJSON() ([]byte, error) {
 		"from", or("from"),
 		"alert_email", or("alert_email"),
 	)
-	if v := c.get("tlsVerify"); v.kind == kindBool {
-		out.set("tlsVerify", v)
+	if v := c.get(tlsVerifyMember); v.kind == kindBool {
+		out.set(tlsVerifyMember, v)
 	}
 	return out.appendJSON(nil), nil
 }
@@ -147,7 +147,7 @@ func (s *Service) loadSMTP(ctx context.Context) (*Config, string) {
 		"pass", stringValue(s.getenv("SMTP_PASS")),
 		"from", stringValue(orDefault("SMTP_FROM", defaultFrom)),
 		"alert_email", stringValue(s.getenv("SMTP_ALERT_EMAIL")),
-		"tlsVerify", boolValue(s.opts.TLSVerify),
+		tlsVerifyMember, boolValue(s.opts.TLSVerify),
 	)}, SMTPFromEnv
 }
 
@@ -181,11 +181,11 @@ type transporter struct {
 }
 
 // tlsVerify is options.tls.rejectUnauthorized: the configuration's
-// tlsVerify when it is true or false, else the console's default. A value
+// tls_verify when it is true or false, else the console's default. A value
 // of another type (null, a number, text) was never written by a save and
 // does not turn the check off.
 func (s *Service) tlsVerify(cfg *Config) bool {
-	if v := cfg.get("tlsVerify"); v.kind == kindBool {
+	if v := cfg.get(tlsVerifyMember); v.kind == kindBool {
 		return v.flag
 	}
 	return s.opts.TLSVerify

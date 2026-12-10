@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"net/http"
 	"strings"
 
@@ -125,15 +126,19 @@ func (h *handlers) filterAvailableBuilds(builds []*gen.Build) []*gen.Build {
 }
 
 // listBundles answers GET /api/generator/bundles: the template
-// generator's bundles, with ?includeLegacy=1 also the older ones, with
-// ?includeRevoked=1 also the revoked ones.
+// generator's bundles, with ?include_legacy=1 also the older ones, with
+// ?include_revoked=1 also the revoked ones.
 func (h *handlers) listBundles(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.gen.ListBundles(r.Context(), jsreq.Query(r, "includeRevoked") == "1")
+	if refused := renamed.InQuery(renamed.BundleList, r.URL.Query()); refused != "" {
+		kit.JSON(w, r, http.StatusBadRequest, failure{Error: refused})
+		return
+	}
+	rows, err := h.gen.ListBundles(r.Context(), jsreq.Query(r, "include_revoked") == "1")
 	if err != nil {
 		h.serverError(w, r, "list bundles", err)
 		return
 	}
-	includeLegacy := jsreq.Query(r, "includeLegacy") == "1"
+	includeLegacy := jsreq.Query(r, "include_legacy") == "1"
 	list := []any{}
 	for _, row := range rows {
 		if includeLegacy || gen.IsCompanionBundle(row.Branding) {
@@ -333,6 +338,10 @@ func (h *handlers) generationFor(fingerprint, commit string) string {
 // from a name, a profile, an optional slug and platforms, with its builds
 // queued.
 func (h *handlers) createBundle(w http.ResponseWriter, r *http.Request) {
+	if refused := brandingRefusal(r); refused != "" {
+		kit.JSON(w, r, http.StatusBadRequest, failure{Error: refused})
+		return
+	}
 	ctx := r.Context()
 	ready, err := h.gen.GeneratorReady()
 	if err != nil {
@@ -411,6 +420,10 @@ func (h *handlers) createBundle(w http.ResponseWriter, r *http.Request) {
 // queued before the answer; when they cannot be, the change stays saved
 // and the answer is the queue's error, as for a new bundle.
 func (h *handlers) updateBundle(w http.ResponseWriter, r *http.Request) {
+	if refused := brandingRefusal(r); refused != "" {
+		kit.JSON(w, r, http.StatusBadRequest, failure{Error: refused})
+		return
+	}
 	ctx := r.Context()
 	id := r.PathValue("bundleId")
 	ready, err := h.gen.GeneratorReady()
@@ -672,6 +685,10 @@ func (h *handlers) deleteBundle(w http.ResponseWriter, r *http.Request) {
 // stored, and what is wrong with it. A profile that is no object counts
 // as an empty one.
 func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
+	if refused := brandingRefusal(r); refused != "" {
+		kit.JSON(w, r, http.StatusBadRequest, failure{Error: refused})
+		return
+	}
 	profile, isObject := prop(requestBody(r), "branding").(*goapi.Object)
 	if !isObject || profile == nil {
 		profile = goapi.NewObject()
@@ -700,7 +717,7 @@ type platformsAnswer struct {
 
 type platformsData struct {
 	Platforms          []gen.PlatformStatus `json:"platforms"`
-	AvailablePlatforms []gen.Platform       `json:"availablePlatforms"`
+	AvailablePlatforms []gen.Platform       `json:"available_platforms"`
 	Capabilities       gen.JSON             `json:"capabilities"`
 }
 
@@ -719,4 +736,14 @@ func (h *handlers) platforms(w http.ResponseWriter, r *http.Request) {
 		AvailablePlatforms: available,
 		Capabilities:       gen.JSON{V: caps},
 	}})
+}
+
+// brandingRefusal is the refusal of a bundle's branding that names a
+// member under its name before 4.0.0, "" for none.
+func brandingRefusal(r *http.Request) string {
+	branding, _ := prop(requestBody(r), "branding").(*goapi.Object)
+	if branding == nil {
+		return ""
+	}
+	return renamed.Refusal(renamed.BundleBranding, branding.Has)
 }

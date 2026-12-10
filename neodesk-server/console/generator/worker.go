@@ -401,17 +401,17 @@ func (s *Service) RequeuePlatformBuild(ctx context.Context, brandingHash, platfo
 
 // WorkerStatus answers GET /api/generator/build-status.
 type WorkerStatus struct {
-	WorkerEnabled      bool             `json:"workerEnabled"`
+	WorkerEnabled      bool             `json:"worker_enabled"`
 	Kind               string           `json:"kind"`
 	Mode               string           `json:"mode"`
-	ClientBuilderReady bool             `json:"clientBuilderReady"`
-	ArtifactRoot       string           `json:"artifactRoot"`
+	ClientBuilderReady bool             `json:"client_builder_ready"`
+	ArtifactRoot       string           `json:"artifact_root"`
 	Platforms          []Platform       `json:"platforms"`
 	Capabilities       JSON             `json:"capabilities"`
-	PlatformCatalog    []PlatformStatus `json:"platformCatalog"`
-	BuildReady         bool             `json:"buildReady"`
-	ActiveBuilds       int              `json:"activeBuilds"`
-	StartupReady       bool             `json:"startupReady"`
+	PlatformCatalog    []PlatformStatus `json:"platform_catalog"`
+	BuildReady         bool             `json:"build_ready"`
+	ActiveBuilds       int              `json:"active_builds"`
+	StartupReady       bool             `json:"startup_ready"`
 }
 
 // BuildWorkerStatus says what the queue can do now and what this
@@ -429,7 +429,7 @@ func (s *Service) BuildWorkerStatus() WorkerStatus {
 		st.Mode = "embedded"
 		st.ClientBuilderReady = s.BuilderReady()
 		st.Capabilities = JSON{s.BuildCapabilities()}
-		st.BuildReady = truthy(s.BuildReadiness().Get("buildReady"))
+		st.BuildReady = truthy(s.BuildReadiness().Get("build_ready"))
 	}
 	s.worker.mu.Lock()
 	st.ActiveBuilds, st.StartupReady = s.worker.active, s.worker.startupReady

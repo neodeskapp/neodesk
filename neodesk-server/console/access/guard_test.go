@@ -67,13 +67,14 @@ var guardPaths = []struct {
 	// letter case does not count, as for the routes (PA1)
 	{"/USERS", "users"}, {"/Users", "users"}, {"/API/users", "users"}, {"/api/Users", "users"}, {"/api/USERS/1", "users"},
 	{"/Settings", ""}, {"/API/SETTINGS/Ldap", "settings"}, {"/Api/Settings/Branding", ""}, {"/API/PANEL/ACCESS/users/1", "users"},
-	{"/API/ND/Transfers", "files"}, {"/Api/Nd/Policies/7", "dataguard"}, {"/API/Automation/Rules", "automation"},
+	{"/API/ND/Transfers", ""}, {"/Api/Nd/Policies/7", "dataguard"}, {"/API/Automation/Rules", "automation"},
 	// only ASCII letters: the routes match the escaped path, where any other
 	// letter is a percent escape
 	{"/api/uſers", ""}, {"/api/ticKets", ""}, {"/api/%75sers", ""},
 
-	// the second mount below /api/nd of the file transfer routes (FT8)
-	{"/api/nd/transfer", "files"}, {"/api/nd/transfers", "files"}, {"/api/nd/transfers/abc/download", "files"},
+	// the routes for people of the file transfer group answer at /api/files
+	// only since 4.0.0: the old second mount below /api/nd has no rule
+	{"/api/nd/transfer", ""}, {"/api/nd/transfers", ""}, {"/api/nd/transfers/abc/download", ""},
 	{"/api/nd/file-transfer", ""}, {"/api/nd/transfersx", ""},
 
 	// the second mount below /api/nd of the data guard's routes for people
@@ -390,16 +391,13 @@ func TestRulesAreLowerCase(t *testing.T) {
 	}
 }
 
-// FT8, DG6: the file transfer and data guard routes for people that answer
-// a second time below /api/nd keep the section of their first address.
+// DG6: the data guard routes for people that answer a second time below
+// /api/nd keep the section of their first address.
 func TestGuardCoversTheBDMounts(t *testing.T) {
 	closed := func(section string) *Context {
 		return &Context{UserID: 7, HasUser: true, Role: "global_admin", Policy: policyWith(section, LevelNone)}
 	}
 	for _, c := range []struct{ method, path, section string }{
-		{"POST", "/api/nd/transfer", "files"}, {"GET", "/api/nd/transfers", "files"},
-		{"GET", "/api/nd/transfers/t1", "files"}, {"POST", "/api/nd/transfers/t1/cancel", "files"},
-		{"GET", "/api/nd/transfers/t1/download", "files"},
 		{"GET", "/api/nd/policies", "dataguard"}, {"POST", "/api/nd/policies", "dataguard"},
 		{"GET", "/api/nd/policies/1", "dataguard"}, {"PATCH", "/api/nd/policies/1", "dataguard"},
 		{"DELETE", "/api/nd/policies/1", "dataguard"}, {"GET", "/api/nd/events", "dataguard"},

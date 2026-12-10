@@ -32,6 +32,14 @@ const (
 	UserAccount = "user account"
 	DeviceList  = "device list"
 	Device      = "device"
+	// the old toml generator, the bundle list and a bundle's branding
+	GeneratorConfig = "client generator config"
+	BundleList      = "client bundle list"
+	BundleBranding  = "client bundle branding"
+	// the advanced settings files' restart and the managed configuration
+	AdvancedRestart = "advanced settings restart"
+	ManagedConfig   = "managed configuration"
+	SMTPSettings    = "SMTP settings"
 )
 
 // Field is a request field under its old name and its name now.
@@ -50,7 +58,8 @@ var Fields = []Field{
 	{AlertRule, "cooldown_secs", "cooldown_seconds", ""},
 	{MaintenanceWindow, "duration_min", "duration_minutes", ""},
 	{MaintenanceWindow, "grace_min", "grace_minutes", ""},
-	{FileTransfer, "size", "sizeBytes", ""},
+	{FileTransfer, "size", "size_bytes", ""},
+	{FileTransfer, "sizeBytes", "size_bytes", ""},
 	{NetworkTool, "timeout", "timeout_ms", "milliseconds"},
 	{LDAP, "conn_timeout_sec", "conn_timeout_seconds", ""},
 	{CDAPDelegation, "duration", "duration_seconds", ""},
@@ -74,6 +83,37 @@ var Fields = []Field{
 	{Device, "folderId", "folder_id", ""},
 	{Device, "groupGuids", "group_guids", ""},
 	{Device, "deviceIds", "device_ids", ""},
+	{GeneratorConfig, "serverHost", "server_host", ""},
+	{GeneratorConfig, "serverPort", "server_port", ""},
+	{GeneratorConfig, "relayHost", "relay_host", ""},
+	{GeneratorConfig, "relayPort", "relay_port", ""},
+	{GeneratorConfig, "clientName", "client_name", ""},
+	{BundleList, "includeRevoked", "include_revoked", ""},
+	{BundleList, "includeLegacy", "include_legacy", ""},
+	{BundleBranding, "appName", "app_name", ""},
+	{BundleBranding, "companyName", "company_name", ""},
+	{BundleBranding, "relayHost", "relay_host", ""},
+	{BundleBranding, "apiServer", "api_server", ""},
+	{BundleBranding, "apiPort", "api_port", ""},
+	{BundleBranding, "disableSettings", "disable_settings", ""},
+	{BundleBranding, "shortText", "short_text", ""},
+	{BundleBranding, "contactEmail", "contact_email", ""},
+	{BundleBranding, "contactPhone", "contact_phone", ""},
+	{BundleBranding, "contactUrl", "contact_url", ""},
+	{BundleBranding, "logoDataUrl", "logo_data_url", ""},
+	{BundleBranding, "primaryColor", "primary_color", ""},
+	{BundleBranding, "accentColor", "accent_color", ""},
+	{BundleBranding, "allowUnattended", "allow_unattended", ""},
+	{BundleBranding, "installService", "install_service", ""},
+	{BundleBranding, "autoStart", "autostart", ""},
+	{BundleBranding, "defaultLang", "default_lang", ""},
+	{BundleBranding, "serverHost", "server_host", ""},
+	{BundleBranding, "useHttps", "use_https", ""},
+	{BundleBranding, "productLabel", "product_label", ""},
+	{BundleBranding, "hideProductType", "hide_product_type", ""},
+	{AdvancedRestart, "fileId", "file_id", ""},
+	{ManagedConfig, "dryRun", "dry_run", ""},
+	{SMTPSettings, "tlsVerify", "tls_verify", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

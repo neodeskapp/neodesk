@@ -42,37 +42,37 @@
      "format": "9999-99-99A99:99:99.999A",
      "nullable": true
     },
-    "snapshot.cpuCount",
-    "snapshot.cpuModel",
-    "snapshot.cpuPercent",
+    "snapshot.cpu_count",
+    "snapshot.cpu_model",
+    "snapshot.cpu_percent",
     {
      "path": "snapshot.disks[#]",
      "elements": true
     },
     "snapshot.disks[*].fstype",
     "snapshot.disks[*].mount",
-    "snapshot.disks[*].sizeBytes",
+    "snapshot.disks[*].size_bytes",
     {
      "path": "snapshot.history[#]",
      "elements": true
     },
     "snapshot.load",
-    "snapshot.mem.freeBytes",
-    "snapshot.mem.totalBytes",
-    "snapshot.mem.usedBytes",
-    "snapshot.mem.usedPercent",
+    "snapshot.mem.free_bytes",
+    "snapshot.mem.total_bytes",
+    "snapshot.mem.used_bytes",
+    "snapshot.mem.used_percent",
     {
      "path": "snapshot.network[#]",
      "elements": true
     },
-    "snapshot.nodeUptimeSeconds",
-    "snapshot.nodeVersion",
+    "snapshot.node_uptime_seconds",
+    "snapshot.node_version",
     "snapshot.platform",
     "snapshot.release",
-    "snapshot.swap.freeBytes",
-    "snapshot.swap.totalBytes",
-    "snapshot.swap.usedBytes",
-    "snapshot.uptimeSeconds"
+    "snapshot.swap.free_bytes",
+    "snapshot.swap.total_bytes",
+    "snapshot.swap.used_bytes",
+    "snapshot.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -117,37 +117,37 @@
      "format": "9999-99-99A99:99:99.999A",
      "nullable": true
     },
-    "snapshot.cpuCount",
-    "snapshot.cpuModel",
-    "snapshot.cpuPercent",
+    "snapshot.cpu_count",
+    "snapshot.cpu_model",
+    "snapshot.cpu_percent",
     {
      "path": "snapshot.disks[#]",
      "elements": true
     },
     "snapshot.disks[*].fstype",
     "snapshot.disks[*].mount",
-    "snapshot.disks[*].sizeBytes",
+    "snapshot.disks[*].size_bytes",
     {
      "path": "snapshot.history[#]",
      "elements": true
     },
     "snapshot.load",
-    "snapshot.mem.freeBytes",
-    "snapshot.mem.totalBytes",
-    "snapshot.mem.usedBytes",
-    "snapshot.mem.usedPercent",
+    "snapshot.mem.free_bytes",
+    "snapshot.mem.total_bytes",
+    "snapshot.mem.used_bytes",
+    "snapshot.mem.used_percent",
     {
      "path": "snapshot.network[#]",
      "elements": true
     },
-    "snapshot.nodeUptimeSeconds",
-    "snapshot.nodeVersion",
+    "snapshot.node_uptime_seconds",
+    "snapshot.node_version",
     "snapshot.platform",
     "snapshot.release",
-    "snapshot.swap.freeBytes",
-    "snapshot.swap.totalBytes",
-    "snapshot.swap.usedBytes",
-    "snapshot.uptimeSeconds"
+    "snapshot.swap.free_bytes",
+    "snapshot.swap.total_bytes",
+    "snapshot.swap.used_bytes",
+    "snapshot.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -194,27 +194,27 @@
      "nullable": true
     },
     {
-     "path": "snapshot.cpuCount",
+     "path": "snapshot.cpu_count",
      "integer": true
     },
-    "snapshot.cpuModel",
-    "snapshot.cpuPercent",
+    "snapshot.cpu_model",
+    "snapshot.cpu_percent",
     {
      "path": "snapshot.disks[#]",
      "elements": true
     },
     {
-     "path": "snapshot.disks[*].availBytes",
+     "path": "snapshot.disks[*].avail_bytes",
      "integer": true
     },
     "snapshot.disks[*].fstype",
     "snapshot.disks[*].mount",
     {
-     "path": "snapshot.disks[*].sizeBytes",
+     "path": "snapshot.disks[*].size_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.disks[*].usedBytes",
+     "path": "snapshot.disks[*].used_bytes",
      "integer": true
     },
     {
@@ -225,21 +225,21 @@
      "path": "snapshot.history[*].at",
      "format": "9999-99-99A99:99:99.999A"
     },
-    "snapshot.history[*].memPercent",
+    "snapshot.history[*].mem_percent",
     "snapshot.load",
     {
-     "path": "snapshot.mem.freeBytes",
+     "path": "snapshot.mem.free_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.mem.totalBytes",
+     "path": "snapshot.mem.total_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.mem.usedBytes",
+     "path": "snapshot.mem.used_bytes",
      "integer": true
     },
-    "snapshot.mem.usedPercent",
+    "snapshot.mem.used_percent",
     {
      "path": "snapshot.network[#]",
      "elements": true
@@ -248,23 +248,23 @@
      "path": "snapshot.network[*].mac",
      "pattern": "^[9aA+/_=-]{2}:[9aA+/_=-]{2}:[9aA+/_=-]{2}:[9aA+/_=-]{2}:[9aA+/_=-]{2}:[9aA+/_=-]{2}$"
     },
-    "snapshot.nodeUptimeSeconds",
-    "snapshot.nodeVersion",
+    "snapshot.node_uptime_seconds",
+    "snapshot.node_version",
     "snapshot.platform",
     "snapshot.release",
     {
-     "path": "snapshot.swap.freeBytes",
+     "path": "snapshot.swap.free_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.swap.totalBytes",
+     "path": "snapshot.swap.total_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.swap.usedBytes",
+     "path": "snapshot.swap.used_bytes",
      "integer": true
     },
-    "snapshot.uptimeSeconds"
+    "snapshot.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -272,32 +272,32 @@
      "snapshot": {
       "arch": "<volatile>",
       "at": "<volatile>",
-      "cpuCount": 0,
-      "cpuModel": "<volatile>",
-      "cpuPercent": 0,
+      "cpu_count": 0,
+      "cpu_model": "<volatile>",
+      "cpu_percent": 0,
       "disks": [
        {
-        "availBytes": 0,
+        "avail_bytes": 0,
         "fstype": "<volatile>",
         "mount": "<volatile>",
-        "sizeBytes": 0,
-        "usedBytes": 0
+        "size_bytes": 0,
+        "used_bytes": 0
        }
       ],
       "history": [
        {
         "at": "<volatile>",
-        "cpuPercent": 0,
-        "memPercent": 0
+        "cpu_percent": 0,
+        "mem_percent": 0
        }
       ],
       "hostname": "<hostname>",
       "load": [],
       "mem": {
-       "freeBytes": 0,
-       "totalBytes": 0,
-       "usedBytes": 0,
-       "usedPercent": 0
+       "free_bytes": 0,
+       "total_bytes": 0,
+       "used_bytes": 0,
+       "used_percent": 0
       },
       "network": [
        {
@@ -308,16 +308,16 @@
         "name": "eth0"
        }
       ],
-      "nodeUptimeSeconds": 0,
-      "nodeVersion": "<volatile>",
+      "node_uptime_seconds": 0,
+      "node_version": "<volatile>",
       "platform": "<volatile>",
       "release": "<volatile>",
       "swap": {
-       "freeBytes": 0,
-       "totalBytes": 0,
-       "usedBytes": 0
+       "free_bytes": 0,
+       "total_bytes": 0,
+       "used_bytes": 0
       },
-      "uptimeSeconds": 0
+      "uptime_seconds": 0
      },
      "success": true
     }
@@ -360,27 +360,27 @@
      "nullable": true
     },
     {
-     "path": "snapshot.cpuCount",
+     "path": "snapshot.cpu_count",
      "integer": true
     },
-    "snapshot.cpuModel",
-    "snapshot.cpuPercent",
+    "snapshot.cpu_model",
+    "snapshot.cpu_percent",
     {
      "path": "snapshot.disks[#]",
      "elements": true
     },
     {
-     "path": "snapshot.disks[*].availBytes",
+     "path": "snapshot.disks[*].avail_bytes",
      "integer": true
     },
     "snapshot.disks[*].fstype",
     "snapshot.disks[*].mount",
     {
-     "path": "snapshot.disks[*].sizeBytes",
+     "path": "snapshot.disks[*].size_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.disks[*].usedBytes",
+     "path": "snapshot.disks[*].used_bytes",
      "integer": true
     },
     {
@@ -391,22 +391,22 @@
      "path": "snapshot.history[*].at",
      "format": "9999-99-99A99:99:99.999A"
     },
-    "snapshot.history[*].cpuPercent",
-    "snapshot.history[*].memPercent",
+    "snapshot.history[*].cpu_percent",
+    "snapshot.history[*].mem_percent",
     "snapshot.load",
     {
-     "path": "snapshot.mem.freeBytes",
+     "path": "snapshot.mem.free_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.mem.totalBytes",
+     "path": "snapshot.mem.total_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.mem.usedBytes",
+     "path": "snapshot.mem.used_bytes",
      "integer": true
     },
-    "snapshot.mem.usedPercent",
+    "snapshot.mem.used_percent",
     {
      "path": "snapshot.network[#]",
      "elements": true
@@ -415,23 +415,23 @@
      "path": "snapshot.network[*].mac",
      "pattern": "^[9aA+/_=-]{2}:[9aA+/_=-]{2}:[9aA+/_=-]{2}:[9aA+/_=-]{2}:[9aA+/_=-]{2}:[9aA+/_=-]{2}$"
     },
-    "snapshot.nodeUptimeSeconds",
-    "snapshot.nodeVersion",
+    "snapshot.node_uptime_seconds",
+    "snapshot.node_version",
     "snapshot.platform",
     "snapshot.release",
     {
-     "path": "snapshot.swap.freeBytes",
+     "path": "snapshot.swap.free_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.swap.totalBytes",
+     "path": "snapshot.swap.total_bytes",
      "integer": true
     },
     {
-     "path": "snapshot.swap.usedBytes",
+     "path": "snapshot.swap.used_bytes",
      "integer": true
     },
-    "snapshot.uptimeSeconds"
+    "snapshot.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -439,32 +439,32 @@
      "snapshot": {
       "arch": "<volatile>",
       "at": "<volatile>",
-      "cpuCount": 0,
-      "cpuModel": "<volatile>",
-      "cpuPercent": 0,
+      "cpu_count": 0,
+      "cpu_model": "<volatile>",
+      "cpu_percent": 0,
       "disks": [
        {
-        "availBytes": 0,
+        "avail_bytes": 0,
         "fstype": "<volatile>",
         "mount": "<volatile>",
-        "sizeBytes": 0,
-        "usedBytes": 0
+        "size_bytes": 0,
+        "used_bytes": 0
        }
       ],
       "history": [
        {
         "at": "<volatile>",
-        "cpuPercent": 0,
-        "memPercent": 0
+        "cpu_percent": 0,
+        "mem_percent": 0
        }
       ],
       "hostname": "<hostname>",
       "load": [],
       "mem": {
-       "freeBytes": 0,
-       "totalBytes": 0,
-       "usedBytes": 0,
-       "usedPercent": 0
+       "free_bytes": 0,
+       "total_bytes": 0,
+       "used_bytes": 0,
+       "used_percent": 0
       },
       "network": [
        {
@@ -475,16 +475,16 @@
         "name": "eth0"
        }
       ],
-      "nodeUptimeSeconds": 0,
-      "nodeVersion": "<volatile>",
+      "node_uptime_seconds": 0,
+      "node_version": "<volatile>",
       "platform": "<volatile>",
       "release": "<volatile>",
       "swap": {
-       "freeBytes": 0,
-       "totalBytes": 0,
-       "usedBytes": 0
+       "free_bytes": 0,
+       "total_bytes": 0,
+       "used_bytes": 0
       },
-      "uptimeSeconds": 0
+      "uptime_seconds": 0
      },
      "success": true
     }

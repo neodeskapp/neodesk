@@ -92,7 +92,7 @@ func scopeOf(d *kit.Deps) scopeFunc {
 type answer struct {
 	Success     bool            `json:"success"`
 	Data        *collection     `json:"data"`
-	GeneratedAt httpx.MilliTime `json:"generatedAt"`
+	GeneratedAt httpx.MilliTime `json:"generated_at"`
 }
 
 // trends answers GET /api/reports/trends?days=14. days is cut to 1 to 90;

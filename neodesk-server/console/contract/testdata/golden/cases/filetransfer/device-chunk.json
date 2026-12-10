@@ -43,7 +43,7 @@
    },
    "volatile": [
     {
-     "path": "transferId",
+     "path": "transfer_id",
      "pattern": "^[9aA+/_=-]{32}$"
     }
    ],
@@ -51,13 +51,13 @@
     "kind": "json",
     "json": {
      "action": "chunk_ack",
-     "chunksReceived": 1,
+     "chunks_received": 1,
      "percent": 54.54545454545454,
      "status": "active",
-     "totalBytes": 11,
-     "totalChunks": 1,
-     "transferId": "<volatile>",
-     "transferredBytes": 6
+     "total_bytes": 11,
+     "total_chunks": 1,
+     "transfer_id": "<volatile>",
+     "transferred_bytes": 6
     }
    }
   }

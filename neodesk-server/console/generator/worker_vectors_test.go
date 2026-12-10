@@ -169,7 +169,9 @@ func TestEmbeddedPlatformsMatchNode(t *testing.T) {
 			add("NEODESK_CLIENT_PROVIDER_TARGETS_FILE", file)
 		}
 		s := New(Options{DataDir: filepath.Join(scratch, "data"), Embedded: true, Env: func() []string { return env }})
-		if got := strings.ReplaceAll(stringify(s.BuildCapabilities()), scratch, "<SCRATCH>"); got != c.Capabilities {
+		// The capabilities name buildReady and packageFormats in snake_case
+		// since 4.0.0
+		if got := strings.ReplaceAll(stringify(s.BuildCapabilities()), scratch, "<SCRATCH>"); got != capabilityNames.Replace(c.Capabilities) {
 			t.Errorf("case %d capabilities:\n node %s\n   go %s", i, c.Capabilities, got)
 		}
 		if got := mustJSON(t, s.PlatformCatalog()); got != c.Platforms {
@@ -287,3 +289,7 @@ func TestEmbeddedManifestsMatchNode(t *testing.T) {
 		}
 	}
 }
+
+// capabilityNames are the members of the build capabilities as Node named
+// them, under their names now (docs/api-renames-4.0.0.md).
+var capabilityNames = strings.NewReplacer(`"buildReady":`, `"build_ready":`, `"packageFormats":`, `"package_formats":`)

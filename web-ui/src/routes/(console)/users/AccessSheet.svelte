@@ -434,19 +434,19 @@
 								? featureLine(f.key, eff, form.values.features[f.key] ?? 'inherit')
 								: featureNow(eff.enabled, eff.source)}
 						{@const described = [
-							line && !f.hardLock && `${uid}-f-${f.key}-now`,
+							line && !f.hard_lock && `${uid}-f-${f.key}-now`,
 							hint && `${uid}-f-${f.key}-hint`
 						]
 							.filter(Boolean)
 							.join(' ')}
 						<li class="row" data-feature={f.key}>
 							<span class="text">
-								{#if editable && !f.hardLock}
+								{#if editable && !f.hard_lock}
 									<label class="name" for="{uid}-f-{f.key}">{text}</label>
 								{:else}
 									<span class="name">{text}</span>
 								{/if}
-								{#if f.hardLock}
+								{#if f.hard_lock}
 									<span class="now">{tf('users.access_locked', 'Always off')}</span>
 								{:else if line}
 									<span class="now" id="{uid}-f-{f.key}-now">{line}</span>
@@ -455,11 +455,11 @@
 									<span class="hint" id="{uid}-f-{f.key}-hint">{tf(hint.key, hint.text)}</span>
 								{/if}
 							</span>
-							{#if editable && !f.hardLock}
+							{#if editable && !f.hard_lock}
 								<Select
 									id="{uid}-f-{f.key}"
 									small
-									options={featureOptions(featureDefault(f.key, !!f.hardLock))}
+									options={featureOptions(featureDefault(f.key, !!f.hard_lock))}
 									aria-describedby={described || undefined}
 									bind:value={form.values.features[f.key]}
 								/>

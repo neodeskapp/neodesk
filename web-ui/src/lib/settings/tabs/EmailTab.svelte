@@ -148,7 +148,7 @@
 		refused = {};
 		const values = $state.snapshot(draft.values) as SmtpValues;
 		// The certificate check has no switch here: the saved one goes back as it was
-		const tlsVerify = config?.tlsVerify;
+		const tlsVerify = config?.tls_verify;
 		await saveAndConfirm(
 			draft,
 			async () => {
@@ -162,7 +162,7 @@
 						pass: values.auth ? values.pass : '',
 						from: values.from.trim(),
 						alert_email: values.alert_email.join(', '),
-						...(tlsVerify === undefined ? {} : { tlsVerify })
+						...(tlsVerify === undefined ? {} : { tls_verify: tlsVerify })
 					});
 				} catch (err) {
 					// The server names the field a refusal is about

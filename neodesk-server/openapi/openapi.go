@@ -61,6 +61,9 @@ type Operation struct {
 	// the console in a browser calls it (an account's own profile), so no
 	// command has it.
 	SessionOnly bool
+	// Public is an operation anyone may call: its own security is empty
+	// or has an empty requirement.
+	Public bool
 }
 
 // LeftOut is a server API route the description leaves out.
@@ -124,6 +127,20 @@ func sessionOnly(security []map[string][]string) bool {
 	return session
 }
 
+// public says whether an operation's own security lets anyone in: it is
+// empty (not left out), or one of its requirements is.
+func public(security []map[string][]string) bool {
+	if security != nil && len(security) == 0 {
+		return true
+	}
+	for _, req := range security {
+		if len(req) == 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // Operations lists the operations of the description, sorted by server,
 // path and method.
 func Operations() ([]Operation, error) {
@@ -155,7 +172,7 @@ func Operations() ([]Operation, error) {
 			out = append(out, Operation{
 				Server: server, Method: strings.ToUpper(m), Path: prefix + key, Key: key,
 				OperationID: op.OperationID, Permission: op.Permission, Command: op.Command,
-				SessionOnly: sessionOnly(op.Security),
+				SessionOnly: sessionOnly(op.Security), Public: public(op.Security),
 			})
 		}
 	}

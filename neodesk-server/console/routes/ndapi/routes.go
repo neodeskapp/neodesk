@@ -68,8 +68,6 @@ func Register(d *kit.Deps) {
 	r.Delete("/session/{id}", h.endSession, d.RequireDeviceToken)
 	r.Get("/peers", h.peers, d.RequireDeviceToken)
 	r.Get("/peer/{id}", h.peer, d.RequireDeviceToken)
-	r.Get("/branding", h.branding)
-	r.Get("/appearance", h.appearance)
 	r.Post("/help-request", h.helpRequest, device...)
 	r.Post("/chat/send", h.chatSend, device...)
 	r.Get("/chat/history", h.chatHistory, device...)

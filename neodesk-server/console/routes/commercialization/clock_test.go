@@ -74,10 +74,10 @@ func TestSaveClockSettings(t *testing.T) {
 	}
 	body := rec.Body.String()
 	for _, part := range []string{
-		`{"success":true,"settings":{"ntp_servers":"a.example,b.example","max_skew_ms":2500,"require_synced_clock":true,"trust_os_ntp":false,"server_timezone":"UTC"},"serviceConfig":`,
-		`,"status":null,"restart":null,"restartRequired":{"id":"`,
+		`{"success":true,"settings":{"ntp_servers":"a.example,b.example","max_skew_ms":2500,"require_synced_clock":true,"trust_os_ntp":false,"server_timezone":"UTC"},"service_config":`,
+		`,"status":null,"restart":null,"restart_required":{"id":"`,
 		`"changes":[{"key":"billing-clock","label":"commercialization.clock.title"}]`,
-		`,"dockerMode":false}`,
+		`,"docker_mode":false}`,
 	} {
 		if !strings.Contains(body, part) {
 			t.Errorf("the answer lacks %s:\n%s", part, body)
@@ -165,7 +165,7 @@ func TestSaveClockSettingsInDocker(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("save: %d %s", rec.Code, rec.Body)
 	}
-	want := `{"success":true,"settings":{"ntp_servers":"x.example","max_skew_ms":3500,"require_synced_clock":true,"trust_os_ntp":true,"server_timezone":"UTC"},"serviceConfig":null,"status":{"synced":true},"restart":null,"restartRequired":null,"dockerMode":true}`
+	want := `{"success":true,"settings":{"ntp_servers":"x.example","max_skew_ms":3500,"require_synced_clock":true,"trust_os_ntp":true,"server_timezone":"UTC"},"service_config":null,"status":{"synced":true},"restart":null,"restart_required":null,"docker_mode":true}`
 	if rec.Body.String() != want {
 		t.Errorf("answer\n%s\nwant\n%s", rec.Body, want)
 	}
@@ -187,7 +187,7 @@ func TestSaveClockSettingsInDocker(t *testing.T) {
 		t.Errorf("an answer with an error: %d %s", rec.Code, rec.Body)
 	}
 	rec, _ = w.Do(proxytest.Request{Path: "/api/panel/billing/clock/settings", Session: admin}, ok)
-	if !strings.Contains(rec.Body.String(), `"dockerMode":true`) {
+	if !strings.Contains(rec.Body.String(), `"docker_mode":true`) {
 		t.Errorf("read: %s", rec.Body)
 	}
 }

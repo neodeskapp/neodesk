@@ -38,22 +38,22 @@
    },
    "volatile": [
     {
-     "path": "transferId",
+     "path": "transfer_id",
      "pattern": "^[9aA+/_=-]{32}$"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "chunksReceived": 2,
+     "chunks_received": 2,
      "direction": "download",
      "filename": "contract_report.txt",
      "percent": 100,
      "status": "completed",
-     "totalBytes": 11,
-     "totalChunks": 1,
-     "transferId": "<volatile>",
-     "transferredBytes": 11
+     "total_bytes": 11,
+     "total_chunks": 1,
+     "transfer_id": "<volatile>",
+     "transferred_bytes": 11
     }
    }
   }

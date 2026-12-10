@@ -43,7 +43,7 @@ func TestDeleteTagClearsTheGroupsThatFilterOnIt(t *testing.T) {
 				}
 			}
 			got := w.As("admin").Do("POST", "/api/tags/delete", `{"tag":"lab"}`)
-			if got.Status != http.StatusOK || !strings.Contains(got.Body, `"affectedGroups":1`) || !strings.Contains(got.Body, `"updatedDevices":1`) {
+			if got.Status != http.StatusOK || !strings.Contains(got.Body, `"affected_groups":1`) || !strings.Contains(got.Body, `"updated_devices":1`) {
 				t.Errorf("delete of the tag lab (console writer %v): %d %s", node, got.Status, got.Body)
 			}
 			rows, err := db.Query(ctx, `SELECT guid || ':' || source_type || ':' || tag_filter FROM device_groups WHERE guid IN ('g-lab', 'g-other', 'g-plain') ORDER BY guid`)

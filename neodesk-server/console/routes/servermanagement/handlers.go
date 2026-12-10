@@ -16,16 +16,16 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/servermgmt"
 )
 
-// infoAnswer is GET /api/server-management/info. nodeVersion names the
+// infoAnswer is GET /api/server-management/info. node_version names the
 // runtime of the console, Go's here, and pid this process (spec
 // updater-installers 4.6).
 type infoAnswer struct {
 	Success     bool          `json:"success"`
 	Platform    string        `json:"platform"`
 	Arch        string        `json:"arch"`
-	NodeVersion string        `json:"nodeVersion"`
+	NodeVersion string        `json:"node_version"`
 	PID         int           `json:"pid"`
-	FileRoots   []string      `json:"fileRoots"`
+	FileRoots   []string      `json:"file_roots"`
 	Server      *serverStatus `json:"server"`
 	Beta        bool          `json:"beta"`
 }
@@ -33,7 +33,7 @@ type infoAnswer struct {
 // serverStatus is what the API server's health says of it.
 type serverStatus struct {
 	Running       bool `json:"running"`
-	UptimeSeconds any  `json:"uptimeSeconds"`
+	UptimeSeconds any  `json:"uptime_seconds"`
 	Version       any  `json:"version"`
 }
 

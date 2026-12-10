@@ -55,10 +55,10 @@
 		});
 		if (sessions.avgMinutes !== null)
 			s += ` ${t('reports.trends_sessions_length', { minutes: formatNumber(sessions.avgMinutes) })}`;
-		if (data.devicesChecked < data.devicesTotal)
+		if (data.devices_checked < data.devices_total)
 			s += ` ${t('reports.trends_sessions_capped', {
-				checked: formatNumber(data.devicesChecked),
-				total: formatNumber(data.devicesTotal)
+				checked: formatNumber(data.devices_checked),
+				total: formatNumber(data.devices_total)
 			})}`;
 		return s;
 	});

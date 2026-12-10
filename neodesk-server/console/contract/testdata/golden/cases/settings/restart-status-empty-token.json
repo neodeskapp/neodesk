@@ -36,11 +36,11 @@
    },
    "volatile": [
     {
-     "path": "data.cacheVersion",
+     "path": "data.cache_version",
      "format": "9.9.9.9999999999999"
     },
     {
-     "path": "data.uptimeSeconds",
+     "path": "data.uptime_seconds",
      "integer": true
     }
    ],
@@ -48,9 +48,9 @@
     "kind": "json",
     "json": {
      "data": {
-      "cacheVersion": "<volatile>",
+      "cache_version": "<volatile>",
       "status": "ok",
-      "uptimeSeconds": 0
+      "uptime_seconds": 0
      },
      "success": true
     }

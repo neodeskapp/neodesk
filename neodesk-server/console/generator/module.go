@@ -74,7 +74,7 @@ func UnavailableStatus() *goapi.Object {
 		"status", "unavailable",
 		"mode", "none",
 		"ready", false,
-		"buildsPossible", false,
+		"builds_possible", false,
 		"code", EmbeddedBuildsRequired,
 		"warning", EmbeddedBuildsRequiredMessage,
 	)

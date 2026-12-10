@@ -108,7 +108,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "dockerMode": true,
+     "docker_mode": true,
      "settings": {
       "max_skew_ms": 2000,
       "ntp_servers": "pool.ntp.org",

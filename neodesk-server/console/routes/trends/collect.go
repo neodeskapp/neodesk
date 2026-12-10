@@ -25,8 +25,8 @@ type collection struct {
 	Since          httpx.MilliTime `json:"since"`
 	Sessions       []sessionSpan   `json:"sessions"`
 	Help           []helpActivity  `json:"help"`
-	DevicesChecked int             `json:"devicesChecked"`
-	DevicesTotal   int             `json:"devicesTotal"`
+	DevicesChecked int             `json:"devices_checked"`
+	DevicesTotal   int             `json:"devices_total"`
 
 	// reporters holds, for each session, the device it ran on
 	reporters [][]string

@@ -227,6 +227,14 @@ func (s *Service) BuilderState() (any, error) {
 	raw, err := os.ReadFile(s.builderStatePath())
 	if err == nil {
 		if v, perr := parseJSON(decodeUTF8(raw)); perr == nil {
+			if state, isObject := v.(*goapi.Object); isObject {
+				if renamed, changed := renamedState(state); changed {
+					if err := s.replaceBuilderState(renamed); err != nil {
+						return nil, err
+					}
+					return renamed, nil
+				}
+			}
 			return v, nil
 		}
 	}
@@ -241,31 +249,71 @@ func (s *Service) BuilderState() (any, error) {
 	return goapi.NewObject(
 		"repo", repo,
 		"ref", ref,
-		"termsAccepted", false,
-		"installedCommit", nil,
+		"terms_accepted", false,
+		"installed_commit", nil,
 		"status", "not_installed",
 		"error", nil,
 	), nil
 }
 
+// oldStateNames are the members state.json had before 4.0.0, with their
+// names now.
+var oldStateNames = map[string]string{
+	"termsAccepted":   "terms_accepted",
+	"installedCommit": "installed_commit",
+	"syncStartedAt":   "sync_started_at",
+	"syncedAt":        "synced_at",
+}
+
+// renamedState is a state with the members of before 4.0.0 under their
+// names now, in their places, and whether it had any: a state written
+// before the rename is converted the first time it is read, and a
+// converted one is left as it is. A member under both names keeps the new
+// name's value.
+func renamedState(state *goapi.Object) (*goapi.Object, bool) {
+	changed := false
+	out := goapi.NewObject()
+	for _, key := range state.Keys() {
+		name, old := oldStateNames[key]
+		if !old {
+			out.Set(key, state.Get(key))
+			continue
+		}
+		changed = true
+		if !state.Has(name) {
+			out.Set(name, state.Get(key))
+		}
+	}
+	return out, changed
+}
+
 // writeBuilderState lays patch over the state and replaces the file.
 func (s *Service) writeBuilderState(patch *goapi.Object) (*goapi.Object, error) {
-	if err := os.MkdirAll(s.builderRoot(), 0o777); err != nil {
-		return nil, nodeFSError(err, "mkdir", s.builderRoot())
-	}
 	current, err := s.BuilderState()
 	if err != nil {
 		return nil, err
 	}
 	next := spread(spread(goapi.NewObject(), current), patch)
-	temporary := fmt.Sprintf("%s.tmp-%d-%d", s.builderStatePath(), s.opts.PID, s.opts.Now().UnixMilli())
-	if err := writeFileMode(temporary, []byte(dbText(stringifyIndent(next)+"\n")), 0o600); err != nil {
+	if err := s.replaceBuilderState(next); err != nil {
 		return nil, err
 	}
-	if err := os.Rename(temporary, s.builderStatePath()); err != nil {
-		return nil, nodeFSError(err, "rename", temporary)
-	}
 	return next, nil
+}
+
+// replaceBuilderState writes state as the state file, through a temporary
+// file.
+func (s *Service) replaceBuilderState(state *goapi.Object) error {
+	if err := os.MkdirAll(s.builderRoot(), 0o777); err != nil {
+		return nodeFSError(err, "mkdir", s.builderRoot())
+	}
+	temporary := fmt.Sprintf("%s.tmp-%d-%d", s.builderStatePath(), s.opts.PID, s.opts.Now().UnixMilli())
+	if err := writeFileMode(temporary, []byte(dbText(stringifyIndent(state)+"\n")), 0o600); err != nil {
+		return err
+	}
+	if err := os.Rename(temporary, s.builderStatePath()); err != nil {
+		return nodeFSError(err, "rename", temporary)
+	}
+	return nil
 }
 
 // InstalledCommit is the commit of the source snapshot when it is a full
@@ -279,7 +327,7 @@ func (s *Service) InstalledCommit() (string, error) {
 	if state == nil {
 		return "", typeError("Cannot read properties of null (reading 'installedCommit')")
 	}
-	commit := jsTrim(jsString(or(prop(state, "installedCommit"), "")))
+	commit := jsTrim(jsString(or(prop(state, "installed_commit"), "")))
 	if commitPattern.MatchString(commit) {
 		return commit, nil
 	}
@@ -321,7 +369,7 @@ type SyncResult struct {
 
 // Object is the result as the route sends it.
 func (r SyncResult) Object() *goapi.Object {
-	return goapi.NewObject("changed", r.Changed, "repo", r.Remote.Repo, "ref", r.Remote.Ref, "sha", r.Remote.SHA, "sourceDir", r.SourceDir)
+	return goapi.NewObject("changed", r.Changed, "repo", r.Remote.Repo, "ref", r.Remote.Ref, "sha", r.Remote.SHA, "source_dir", r.SourceDir)
 }
 
 // runCommand runs a tool and keeps the last 16,000 characters of its
@@ -350,7 +398,7 @@ func (s *Service) SyncSource(ctx context.Context, repo, ref any, force bool) (Sy
 	if err != nil {
 		return SyncResult{}, err
 	}
-	installed := prop(state, "installedCommit")
+	installed := prop(state, "installed_commit")
 	if !force && installed == remote.SHA && exists(filepath.Join(s.SourceDir(), "Cargo.toml")) {
 		if prop(state, "status") != "ready" || prop(state, "phase") != "ready" {
 			if _, err := s.writeBuilderState(goapi.NewObject("status", "ready", "phase", "ready", "error", nil)); err != nil {
@@ -363,7 +411,7 @@ func (s *Service) SyncSource(ctx context.Context, repo, ref any, force bool) (Sy
 	staged := filepath.Join(temporary, "source")
 	defer os.RemoveAll(temporary)
 	result, err := func() (SyncResult, error) {
-		if _, err := s.writeBuilderState(goapi.NewObject("status", "downloading", "phase", "syncing_source", "error", nil, "syncStartedAt", isoNow(s))); err != nil {
+		if _, err := s.writeBuilderState(goapi.NewObject("status", "downloading", "phase", "syncing_source", "error", nil, "sync_started_at", isoNow(s))); err != nil {
 			return SyncResult{}, err
 		}
 		_ = os.RemoveAll(temporary)
@@ -425,8 +473,8 @@ func (s *Service) SyncSource(ctx context.Context, repo, ref any, force bool) (Sy
 		if _, err := s.writeBuilderState(goapi.NewObject(
 			"repo", remote.Repo,
 			"ref", remote.Ref,
-			"installedCommit", remote.SHA,
-			"syncedAt", isoNow(s),
+			"installed_commit", remote.SHA,
+			"synced_at", isoNow(s),
 			"status", "ready",
 			"phase", "ready",
 			"error", nil,
@@ -570,7 +618,7 @@ func (s *Service) BuildCapabilities() *goapi.Object {
 			"targets", objectList(targets),
 			"host", nil,
 			"toolchain", goapi.NewObject("ready", len(targets) > 0, "missing", missing),
-			"buildReady", len(targets) > 0,
+			"build_ready", len(targets) > 0,
 			"reason", reasonValue,
 		)
 	}
@@ -579,7 +627,7 @@ func (s *Service) BuildCapabilities() *goapi.Object {
 	targets, _ := caps.Get("targets").([]any)
 	ready := truthy(toolchain.Get("ready"))
 	out := caps.Clone()
-	out.Set("buildReady", ready && len(targets) > 0)
+	out.Set("build_ready", ready && len(targets) > 0)
 	switch {
 	case !ready:
 		out.Set("reason", "local_builder_toolchain_missing")
@@ -608,8 +656,8 @@ func (s *Service) BuildReadiness() *goapi.Object {
 		reason = "neodesk_client_builder_not_ready"
 	}
 	return goapi.NewObject(
-		"sourceReady", sourceReady,
-		"buildReady", sourceReady && truthy(caps.Get("buildReady")),
+		"source_ready", sourceReady,
+		"build_ready", sourceReady && truthy(caps.Get("build_ready")),
 		"reason", reason,
 		"capabilities", caps,
 	)
@@ -637,14 +685,14 @@ func (s *Service) BuilderReadyErr() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return truthy(prop(state, "termsAccepted")) && truthy(prop(state, "installedCommit")) && prop(state, "status") == "ready" &&
+	return truthy(prop(state, "terms_accepted")) && truthy(prop(state, "installed_commit")) && prop(state, "status") == "ready" &&
 		exists(filepath.Join(s.SourceDir(), "Cargo.toml")) && s.signingSeedPresent(), nil
 }
 
 // AcceptBuilderTerms records that the operator accepted the client's
 // licence terms.
 func (s *Service) AcceptBuilderTerms() (*goapi.Object, error) {
-	return s.writeBuilderState(goapi.NewObject("termsAccepted", true, "error", nil))
+	return s.writeBuilderState(goapi.NewObject("terms_accepted", true, "error", nil))
 }
 
 // buildTimeout is NEODESK_CLIENT_BUILD_TIMEOUT_MS (buildTimeoutOf).
@@ -704,10 +752,10 @@ type Progress func(percent float64, phase string)
 // outputs/, both named by the generation.
 func (s *Service) RunBuild(ctx context.Context, request *goapi.Object, onProgress Progress) (BuildResult, error) {
 	readiness := s.BuildReadiness()
-	if !truthy(readiness.Get("sourceReady")) {
+	if !truthy(readiness.Get("source_ready")) {
 		return BuildResult{}, codeError("neodesk_client_builder_not_ready")
 	}
-	if !truthy(readiness.Get("buildReady")) {
+	if !truthy(readiness.Get("build_ready")) {
 		reason := jsString(or(readiness.Get("reason"), "neodesk_client_builder_no_supported_targets"))
 		return BuildResult{}, codeError(reason)
 	}
@@ -848,7 +896,7 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 		return BuildResult{}, codeError("neodesk_client_workflow_invalid")
 	}
 	startedAt := s.opts.Now()
-	clientCommit := or(request.Get("clientCommit"), prop(state, "installedCommit"))
+	clientCommit := or(request.Get("clientCommit"), prop(state, "installed_commit"))
 	targets := request.Get("targets")
 	if !truthy(targets) {
 		targets = []any{}
@@ -1137,21 +1185,21 @@ func (s *Service) BuilderStatus(ctx context.Context) (*goapi.Object, error) {
 	cargo := exists(filepath.Join(s.SourceDir(), "Cargo.toml"))
 	out := spread(goapi.NewObject(), state)
 	out.Set("mode", "embedded")
-	out.Set("sourceDir", s.SourceDir())
-	out.Set("providerConfigured", true)
-	out.Set("buildCapabilities", s.BuildCapabilities())
-	out.Set("templatesPresent", cargo)
-	out.Set("binariesPresent", cargo)
-	out.Set("signingSeedPresent", s.signingSeedPresent())
-	out.Set("signingKeyGenerated", key.Generated)
-	out.Set("signingPublicKey", key.PublicKey)
-	out.Set("signingSeedPath", s.SigningSeedPath())
-	out.Set("ready", readiness.Get("sourceReady"))
-	out.Set("buildReady", readiness.Get("buildReady"))
-	out.Set("buildReadiness", readiness)
-	out.Set("remoteCommit", remoteSHA)
-	out.Set("updateAvailable", remoteSHA != nil && remoteSHA != prop(state, "installedCommit"))
-	out.Set("updateError", updateError)
+	out.Set("source_dir", s.SourceDir())
+	out.Set("provider_configured", true)
+	out.Set("build_capabilities", s.BuildCapabilities())
+	out.Set("templates_present", cargo)
+	out.Set("binaries_present", cargo)
+	out.Set("signing_seed_present", s.signingSeedPresent())
+	out.Set("signing_key_generated", key.Generated)
+	out.Set("signing_public_key", key.PublicKey)
+	out.Set("signing_seed_path", s.SigningSeedPath())
+	out.Set("ready", readiness.Get("source_ready"))
+	out.Set("build_ready", readiness.Get("build_ready"))
+	out.Set("build_readiness", readiness)
+	out.Set("remote_commit", remoteSHA)
+	out.Set("update_available", remoteSHA != nil && remoteSHA != prop(state, "installed_commit"))
+	out.Set("update_error", updateError)
 	return out, nil
 }
 

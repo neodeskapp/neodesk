@@ -95,14 +95,14 @@ func (g *general) readFile(w http.ResponseWriter, r *http.Request) {
 
 type writtenData struct {
 	advancedconfig.Written
-	RestartRequired *restart.Public `json:"restartRequired"`
+	RestartRequired *restart.Public `json:"restart_required"`
 }
 
 type writtenAnswer struct {
 	Success         bool            `json:"success"`
 	Data            writtenData     `json:"data"`
 	Message         string          `json:"message"`
-	RestartRequired *restart.Public `json:"restartRequired"`
+	RestartRequired *restart.Public `json:"restart_required"`
 }
 
 // writeFile answers PUT /api/settings/advanced/files/{id} with {content}.

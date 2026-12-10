@@ -94,10 +94,6 @@ var RouteRules = []Rule{
 	{Prefix: "/api/panel/billing", Section: "commercialization"},
 	{Prefix: "/commercialization", Section: "commercialization"},
 	{Prefix: "/activity", Section: "activity"},
-	// The file transfer group answers at /api/nd too, with the routes for
-	// people beside the device routes.
-	{Prefix: "/api/nd/transfer", Section: "files"},
-	{Prefix: "/api/nd/transfers", Section: "files"},
 	{Prefix: "/api/panel/fleet", Section: "fleet"},
 	{Prefix: "/api/chat", Section: "chat"},
 	// The fleet, scaling and resource control groups answer at

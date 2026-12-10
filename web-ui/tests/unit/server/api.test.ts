@@ -26,38 +26,38 @@ describe('server management answers', () => {
 		const out = v.safeParse(ServerInfo, {
 			success: true,
 			platform: 'linux',
-			nodeVersion: 'v22.23.2',
+			node_version: 'v22.23.2',
 			pid: 45,
-			fileRoots: ['/opt/rustdesk', '/app', 7],
-			server: { running: true, uptimeSeconds: 25792, version: '3.5.219' }
+			file_roots: ['/opt/rustdesk', '/app', 7],
+			server: { running: true, uptime_seconds: 25792, version: '3.5.219' }
 		});
 		expect(out.issues).toBeUndefined();
 		expect(out.output).toMatchObject({
 			server: { version: '3.5.219' },
-			fileRoots: ['/opt/rustdesk', '/app']
+			file_roots: ['/opt/rustdesk', '/app']
 		});
 	});
 
 	test('an older console without the server part or the folders', () => {
-		const out = v.parse(ServerInfo, { success: true, platform: 'win32', fileRoots: null });
+		const out = v.parse(ServerInfo, { success: true, platform: 'win32', file_roots: null });
 		expect(out.server).toBeNull();
-		expect(out.fileRoots).toEqual([]);
+		expect(out.file_roots).toEqual([]);
 	});
 
 	test('a folder listing takes cwd or path, entries or items', async () => {
 		answer({
 			success: true,
 			path: '/app',
-			items: [{ name: 'a', path: '/app/a', isDirectory: true, mode: 493 }]
+			items: [{ name: 'a', path: '/app/a', is_directory: true, mode: 493 }]
 		});
 		const out = await listFiles('/app');
 		expect(out.cwd).toBe('/app');
 		expect(out.entries[0]).toMatchObject({
 			name: 'a',
-			isDirectory: true,
-			isSymlink: false,
+			is_directory: true,
+			is_symlink: false,
 			mode: 493,
-			sizeBytes: null
+			size_bytes: null
 		});
 		expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe('/api/server-management/files?path=%2Fapp');
 	});
@@ -102,7 +102,7 @@ describe('capacity test answers', () => {
 				tier: 'iron',
 				maxConnections: 60,
 				rampSteps: [1, 2],
-				finalMetrics: { cpuPercent: 80, memPercent: 40, diskPercent: 10 }
+				finalMetrics: { cpu_percent: 80, mem_percent: 40, diskPercent: 10 }
 			}
 		});
 		expect(s.lastResult).toMatchObject({ tier: 'iron', rampSteps: [1, 2], valid: false, aborted: false });

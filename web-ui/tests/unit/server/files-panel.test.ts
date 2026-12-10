@@ -19,12 +19,13 @@ import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
 
 let writes: string[] = [];
 let calls: string[] = [];
+let listings: (string | null)[] = [];
 
 const ANSWERS: Record<string, unknown> = {
 	'/api/server-management/info': {
 		success: true,
 		platform: 'linux',
-		fileRoots: ['/opt/rustdesk'],
+		file_roots: ['/opt/rustdesk'],
 		mutableFileRoots: ['/opt/rustdesk']
 	},
 	'/api/server-management/files': {
@@ -32,15 +33,15 @@ const ANSWERS: Record<string, unknown> = {
 		path: '/opt/rustdesk',
 		cwd: '/opt/rustdesk',
 		items: [
-			{ name: 'logs', path: '/opt/rustdesk/logs', type: 'dir', size: 0, mode: 0o40755 },
-			{ name: 'note.txt', path: '/opt/rustdesk/note.txt', type: 'file', size: 6, mode: 0o100644 }
+			{ name: 'logs', path: '/opt/rustdesk/logs', type: 'dir', size_bytes: 0, mode: 0o40755 },
+			{ name: 'note.txt', path: '/opt/rustdesk/note.txt', type: 'file', size_bytes: 6, mode: 0o100644 }
 		]
 	},
 	'/api/server-management/files/read': {
 		success: true,
 		path: '/opt/rustdesk/note.txt',
-		size: 6,
-		isBinary: false,
+		size_bytes: 6,
+		is_binary: false,
 		truncated: false,
 		content: 'hello\n'
 	}
@@ -49,12 +50,14 @@ const ANSWERS: Record<string, unknown> = {
 beforeEach(() => {
 	writes = [];
 	calls = [];
+	listings = [];
 	session.isSuperAdmin = true;
 	session.permissions = ['server.config'];
 	vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
 		const url = new URL(input, location.origin);
 		const method = init.method ?? 'GET';
 		calls.push(url.pathname);
+		if (url.pathname === '/api/server-management/files') listings.push(url.searchParams.get('path'));
 		if (method !== 'GET') writes.push(`${method} ${url.pathname}`);
 		const data = ANSWERS[url.pathname] ?? { success: false, error: 'not found' };
 		return {
@@ -80,6 +83,8 @@ describe('server management files', () => {
 		const user = userEvent.setup();
 		render(FilesPanel);
 		await screen.findByText('note.txt');
+		// The panel starts in the first of the server's roots
+		expect(listings[0]).toBe('/opt/rustdesk');
 
 		expect(screen.queryByRole('button', { name: 'server_mgmt.files_mkdir' })).toBeNull();
 		expect(screen.queryByText('server_mgmt.root_writable')).toBeNull();

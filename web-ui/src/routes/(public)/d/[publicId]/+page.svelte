@@ -48,7 +48,7 @@
 			platform: p.platform,
 			title: p.label || [p.platform, p.arch, p.format].filter(Boolean).join(' '),
 			matches: i === match,
-			href: p.status === 'ready' ? bundleDownloadUrl(b.publicId, p) : null,
+			href: p.status === 'ready' ? bundleDownloadUrl(b.public_id, p) : null,
 			status: p.status === 'failed' ? 'failed' : 'building'
 		}));
 	});
@@ -111,7 +111,7 @@
 	>{/snippet}
 
 <svelte:head>
-	{#if bundle}<title>{bundle.companyName} - {t('download.title')}</title>{/if}
+	{#if bundle}<title>{bundle.company_name} - {t('download.title')}</title>{/if}
 </svelte:head>
 
 {#if phase === 'missing'}
@@ -120,8 +120,8 @@
 	<DownloadFrame background={bundle.background} accent={bundle.accent}>
 		<header class="dl-head">
 			{#if bundle.logo}<img class="dl-logo" src={bundle.logo} alt="" />{/if}
-			<h1>{bundle.companyName}</h1>
-			{#if bundle.shortText}<p class="dl-description">{bundle.shortText}</p>{/if}
+			<h1>{bundle.company_name}</h1>
+			{#if bundle.short_text}<p class="dl-description">{bundle.short_text}</p>{/if}
 		</header>
 
 		<section class="section" aria-labelledby="dl-platforms-title">
@@ -142,7 +142,7 @@
 			</section>
 		{/if}
 
-		{#if bundle.showPoweredBy && !poweredByShown()}
+		{#if bundle.show_powered_by && !poweredByShown()}
 			<footer class="dl-footer">{t('download.powered_by')} {PRODUCT}</footer>
 		{/if}
 	</DownloadFrame>

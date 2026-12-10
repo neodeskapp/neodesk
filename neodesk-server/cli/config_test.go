@@ -109,8 +109,8 @@ func TestConfigSetLikeNode(t *testing.T) {
 			}
 			continue
 		}
-		if gotOut != c.Stdout {
-			t.Errorf("%s: stdout\n got %q\nwant %q", c.Name, gotOut, c.Stdout)
+		if want := nodePathNames.Replace(c.Stdout); gotOut != want {
+			t.Errorf("%s: stdout\n got %q\nwant %q", c.Name, gotOut, want)
 		}
 		if got := strings.ReplaceAll(errOut.String(), root, "{ROOT}"); got != c.Stderr {
 			t.Errorf("%s: stderr\n got %q\nwant %q", c.Name, got, c.Stderr)
@@ -188,7 +188,9 @@ func TestConfigCheckLikeNode(t *testing.T) {
 		}
 		root, env := managementSetup(t, c)
 		var got, want updater.Capabilities
-		if err := json.Unmarshal([]byte(c.Stdout), &want); err != nil {
+		// The recording names the paths in camelCase, their names before
+		// 4.0.0 (docs/api-renames-4.0.0.md)
+		if err := json.Unmarshal([]byte(nodePathNames.Replace(c.Stdout)), &want); err != nil {
 			t.Fatalf("%s: %v", c.Name, err)
 		}
 		// Node ran in a container for the recording. DOCKER=true gives Go
@@ -242,7 +244,7 @@ func TestConfigCheckLikeNode(t *testing.T) {
 		}
 		// Without a template the script's config-schema check had an error
 		// (one key more); the layout is compared where both have one
-		if c.WithExample && strings.Join(keyPaths(t, gotText), " ") != strings.Join(keyPaths(t, c.Stdout), " ") {
+		if c.WithExample && strings.Join(keyPaths(t, gotText), " ") != strings.Join(keyPaths(t, nodePathNames.Replace(c.Stdout)), " ") {
 			t.Errorf("%s: JSON layout\n got %v\nwant %v", c.Name, keyPaths(t, gotText), keyPaths(t, c.Stdout))
 		}
 		if !strings.HasSuffix(out.String(), "}\n") || !strings.HasPrefix(out.String(), "{\n  \"success\": true,\n  \"platform\": ") {
@@ -312,3 +314,8 @@ func TestConfigUsage(t *testing.T) {
 		}
 	}
 }
+
+// nodePathNames are the members of the paths as Node named them, under
+// their names now.
+var nodePathNames = strings.NewReplacer(`"consolePath":`, `"console_path":`, `"serverPath":`, `"server_path":`, `"dataPath":`, `"data_path":`,
+	`"backupPath":`, `"backup_path":`, `"envPath":`, `"env_path":`, `"examplePath":`, `"example_path":`)

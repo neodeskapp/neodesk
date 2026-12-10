@@ -1,6 +1,8 @@
 package generator
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"math"
 	"net/http"
 	"strconv"
@@ -21,14 +23,14 @@ type legacyConfigAnswer struct {
 }
 
 type legacyConfigData struct {
-	PublicKey serverinfo.NullString `json:"publicKey"`
-	ServerURL string                `json:"serverUrl"`
+	PublicKey serverinfo.NullString `json:"public_key"`
+	ServerURL string                `json:"server_url"`
 	Defaults  legacyDefaults        `json:"defaults"`
 }
 
 type legacyDefaults struct {
-	RendezvousServer string `json:"rendezvousServer"`
-	APIServer        string `json:"apiServer"`
+	RendezvousServer string `json:"rendezvous_server"`
+	APIServer        string `json:"api_server"`
 	Key              string `json:"key"`
 }
 
@@ -50,32 +52,36 @@ type generatedConfig struct {
 
 type generatedConfigData struct {
 	Config   string `json:"config"`
-	FileName string `json:"fileName"`
+	FileName string `json:"file_name"`
 }
 
 // generateConfig answers POST /api/generator/generate-config: the lines
-// of a rustdesk.toml from serverHost, serverPort (21116), relayHost,
-// relayPort and clientName, with the server's key. The relay line always
-// has a port: the one in relayHost, else relayPort, else the server's relay
-// port (relayEndpoint).
+// of a rustdesk.toml from server_host, server_port (21116), relay_host,
+// relay_port and client_name, with the server's key. The relay line always
+// has a port: the one in relay_host, else relay_port, else the server's
+// relay port (relayEndpoint).
 func (h *handlers) generateConfig(w http.ResponseWriter, r *http.Request) {
 	body := requestBody(r)
-	serverHost := prop(body, "serverHost")
+	if refused := renamed.Refusal(renamed.GeneratorConfig, func(name string) bool { o, _ := body.(*goapi.Object); return o != nil && o.Has(name) }); refused != "" {
+		kit.JSON(w, r, http.StatusBadRequest, failure{Error: refused})
+		return
+	}
+	serverHost := prop(body, "server_host")
 	if !gen.Truthy(serverHost) {
 		kit.JSON(w, r, http.StatusBadRequest, failure{Error: "Server host is required"})
 		return
 	}
 	key := h.serverInfo.ResolvePublicKey(r.Context())
-	lines := []string{"rendezvous_server = " + jsString(serverHost) + ":" + jsString(or(prop(body, "serverPort"), float64(21116)))}
-	if relay := prop(body, "relayHost"); gen.Truthy(relay) {
-		if endpoint := h.relayEndpoint(relay, prop(body, "relayPort")); endpoint != "" {
+	lines := []string{"rendezvous_server = " + jsString(serverHost) + ":" + jsString(or(prop(body, "server_port"), float64(21116)))}
+	if relay := prop(body, "relay_host"); gen.Truthy(relay) {
+		if endpoint := h.relayEndpoint(relay, prop(body, "relay_port")); endpoint != "" {
 			lines = append(lines, "relay_server = "+endpoint)
 		}
 	}
 	if key != "" {
 		lines = append(lines, "key = "+string(key))
 	}
-	if name := prop(body, "clientName"); gen.Truthy(name) {
+	if name := prop(body, "client_name"); gen.Truthy(name) {
 		lines = append(lines, "name = "+jsString(name))
 	}
 	kit.JSON(w, r, http.StatusOK, generatedConfig{Success: true, Data: generatedConfigData{

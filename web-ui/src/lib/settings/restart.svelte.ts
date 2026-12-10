@@ -1,7 +1,7 @@
 /**
  * The "restart required" flow (old restart-flow.js and the copy in
  * settings.js). A save that needs a service restart answers with
- * `restartRequired`; the page hands it to showRestartPrompt(). The prompt
+ * `restart_required`; the page hands it to showRestartPrompt(). The prompt
  * (RestartPrompt.svelte, mounted once by the shell) asks: restart now, or
  * cancel and put the previous values back. A restart is followed with the
  * public status probe until the services are back, then the person signs
@@ -9,7 +9,7 @@
  * load (resumeRestart).
  *
  *   import { showRestartPrompt, onRestartCanceled } from '#lib/settings/restart.svelte.ts';
- *   if (result.restartRequired) showRestartPrompt(result.restartRequired);
+ *   if (result.restart_required) showRestartPrompt(result.restart_required);
  *   $effect(() => onRestartCanceled(() => reload()));
  *
  * Only people with server.config can have a restart waiting.

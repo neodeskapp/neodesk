@@ -87,7 +87,7 @@ func TestBillingClockChangeIsCanceledThroughTheRestartRoutes(t *testing.T) {
 			Changes []struct {
 				Key string `json:"key"`
 			} `json:"changes"`
-		} `json:"restartRequired"`
+		} `json:"restart_required"`
 	}
 	if err := json.Unmarshal([]byte(saved.body), &answer); err != nil {
 		t.Fatal(err)
@@ -112,7 +112,7 @@ func TestBillingClockChangeIsCanceledThroughTheRestartRoutes(t *testing.T) {
 		}
 	}
 	read := a.get("/api/panel/billing/clock/settings")
-	want := `{"success":true,"settings":{"ntp_servers":"old.example","max_skew_ms":1500,"require_synced_clock":false,"trust_os_ntp":false,"server_timezone":"Europe/Berlin"},"dockerMode":false}`
+	want := `{"success":true,"settings":{"ntp_servers":"old.example","max_skew_ms":1500,"require_synced_clock":false,"trust_os_ntp":false,"server_timezone":"Europe/Berlin"},"docker_mode":false}`
 	if read.body != want {
 		t.Errorf("after the cancel the settings read\n%s\nwant\n%s", read.body, want)
 	}

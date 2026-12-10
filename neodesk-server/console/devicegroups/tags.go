@@ -145,8 +145,8 @@ type SetPeerTags func(ctx context.Context, deviceID any, tags []string) (ok bool
 
 // RenameResult is what a rename did.
 type RenameResult struct {
-	UpdatedDevices int `json:"updatedDevices"`
-	UpdatedGroups  int `json:"updatedGroups"`
+	UpdatedDevices int `json:"updated_devices"`
+	UpdatedGroups  int `json:"updated_groups"`
 	Skipped        int `json:"skipped"`
 	// Errors holds "invalid_tag" or "identical" when nothing was tried,
 	// else the ids of the devices whose tags could not be stored.
@@ -210,12 +210,12 @@ func RenameTagAcrossScope(ctx context.Context, devices []*goapi.Object, groups [
 
 // DeleteResult is what a delete did.
 type DeleteResult struct {
-	UpdatedDevices int      `json:"updatedDevices"`
+	UpdatedDevices int      `json:"updated_devices"`
 	Skipped        int      `json:"skipped"`
 	Errors         []string `json:"errors"`
 	// AffectedGroups counts the tag groups that selected by the deleted
 	// tag. Their filter is now empty.
-	AffectedGroups int    `json:"affectedGroups"`
+	AffectedGroups int    `json:"affected_groups"`
 	Tag            string `json:"tag"`
 }
 

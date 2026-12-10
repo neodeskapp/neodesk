@@ -77,11 +77,11 @@ describe('SMTP password', () => {
 
 /**
  * The page has no switch for the certificate check: a save sends the
- * saved tlsVerify back as it was, so saving the form never turns the
+ * saved tls_verify back as it was, so saving the form never turns the
  * check off or on (BUGS L57).
  */
 describe('certificate check', () => {
-	test('a saved tlsVerify goes back as it was', async () => {
+	test('a saved tls_verify goes back as it was', async () => {
 		vi.mocked(api.getSmtp).mockResolvedValueOnce({
 			configured: true,
 			host: 'smtp.example.com',
@@ -91,13 +91,13 @@ describe('certificate check', () => {
 			pass: '********',
 			from: 'alerts@example.com',
 			alert_email: '',
-			tlsVerify: false
+			tls_verify: false
 		});
 		const user = await setup();
 		await changeFrom(user);
 		await user.click(screen.getByRole('button', { name: 'Save changes' }));
 		await vi.waitFor(() => expect(api.saveSmtp).toHaveBeenCalledTimes(1));
-		expect(vi.mocked(api.saveSmtp).mock.calls[0]![0]).toMatchObject({ pass: '********', tlsVerify: false });
+		expect(vi.mocked(api.saveSmtp).mock.calls[0]![0]).toMatchObject({ pass: '********', tls_verify: false });
 	});
 
 	test('settings without one send none', async () => {
@@ -105,7 +105,7 @@ describe('certificate check', () => {
 		await changeFrom(user);
 		await user.click(screen.getByRole('button', { name: 'Save changes' }));
 		await vi.waitFor(() => expect(api.saveSmtp).toHaveBeenCalledTimes(1));
-		expect(vi.mocked(api.saveSmtp).mock.calls[0]![0]).not.toHaveProperty('tlsVerify');
+		expect(vi.mocked(api.saveSmtp).mock.calls[0]![0]).not.toHaveProperty('tls_verify');
 	});
 });
 

@@ -112,22 +112,22 @@
    },
    "volatile": [
     {
-     "path": "transferId",
+     "path": "transfer_id",
      "pattern": "^[9aA+/_=-]{32}$"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "chunksReceived": 0,
+     "chunks_received": 0,
      "direction": "download",
      "filename": "pass_wd_.txt",
      "percent": 0,
      "status": "pending",
-     "totalBytes": 600000,
-     "totalChunks": 3,
-     "transferId": "<volatile>",
-     "transferredBytes": 0
+     "total_bytes": 600000,
+     "total_chunks": 3,
+     "transfer_id": "<volatile>",
+     "transferred_bytes": 0
     }
    }
   }

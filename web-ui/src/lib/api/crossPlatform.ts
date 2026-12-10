@@ -41,7 +41,7 @@ export function getDistribution(signal?: AbortSignal): Promise<Distribution> {
 }
 
 export const Protocols = v.looseObject({
-	totalOnline: Total,
+	total_online: Total,
 	codecs: Counts,
 	features: Counts
 });

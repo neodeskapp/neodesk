@@ -61,7 +61,10 @@ describe('the sheet', () => {
 			{ key: 'dashboard', label: 'Dashboard', group: 'core' },
 			{ key: 'devices', label: 'Devices', group: 'core' }
 		],
-		features: [{ key: 'audio', label: 'Audio', hardLock: false }]
+		features: [
+			{ key: 'audio', label: 'Audio', hard_lock: false },
+			{ key: 'lock', label: 'Lock', hard_lock: true }
+		]
 	};
 	const userPolicy = {
 		sections: [{ resource_key: 'devices', access_level: 'none' }],
@@ -167,5 +170,13 @@ describe('the sheet', () => {
 		const row = await rowOf('[data-feature="audio"]');
 		await vi.waitFor(() => expect(within(row).getByRole('option', { name: 'Default: On' })).toBeTruthy());
 		expect(screen.getAllByRole('combobox').length).toBeGreaterThan(0);
+	});
+
+	test('a hard-locked feature is always off and has no choice', async () => {
+		show();
+		await rowOf('[data-feature="audio"] select');
+		const row = await rowOf('[data-feature="lock"]');
+		expect(within(row).getByText('Always off')).toBeTruthy();
+		expect(within(row).queryByRole('combobox')).toBeNull();
 	});
 });
