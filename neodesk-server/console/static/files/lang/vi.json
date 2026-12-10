@@ -5578,7 +5578,7 @@
     "create_org_device_group": "Tạo nhóm thiết bị",
     "org_device_group_created": "Đã tạo nhóm thiết bị",
     "org_user_groups_title": "Nhóm người dùng",
-    "org_user_groups_intro": "Các nhóm người dùng liên kết với tổ chức có thể được cấp quyền truy cập các nhóm thiết bị ở trên (Thiết bị → Nhóm → Nhóm người dùng được phép).",
+    "org_user_groups_intro": "Các nhóm người dùng liên kết với tổ chức có thể được cấp quyền truy cập các nhóm thiết bị ở trên (Thiết bị › Tất cả thiết bị: trong menu của nhóm, Chỉnh sửa, Nhóm người dùng được phép).",
     "no_org_user_groups": "Không có nhóm người dùng nào liên kết với tổ chức này.",
     "group_name": "Tên",
     "group_type": "Loại",
@@ -7390,7 +7390,7 @@
     "proxy_timeout_recovering": "Hết thời gian chờ gateway/proxy — đang kiểm tra xem bản cập nhật còn chạy trên máy chủ không…",
     "install_still_running": "Bản cập nhật vẫn đang chạy trên máy chủ…",
     "install_recovered": "Bản cập nhật đã hoàn tất trên máy chủ sau khi mất kết nối trình duyệt",
-    "install_recovery_timeout": "Hết thời gian chờ hoàn tất cập nhật sau khi mất kết nối gateway. Kiểm tra Cài đặt › Sao lưu và cập nhật › Cập nhật, data/.last_update_result.json hoặc: node scripts/update-cli.js",
+    "install_recovery_timeout": "Hết thời gian chờ hoàn tất cập nhật sau khi mất kết nối gateway. Tải lại trang này: trang hiển thị phiên bản đang chạy và lỗi của lần cập nhật gần nhất, nếu có. Để quay lại phiên bản trước, hãy chạy neodesk-server rollback trên máy chủ và khởi động lại dịch vụ.",
     "check_failed": "Không thể kiểm tra bản cập nhật",
     "restart_timeout": "Bảng điều khiển không chạy lại kịp thời. Hãy tải lại trang sau một phút, hoặc kiểm tra nhật ký dịch vụ.",
     "step_waiting": "Đang chờ",
@@ -8077,7 +8077,7 @@
       "desc": "Gửi email cho người vận hành khi thiết bị trong thư mục hoặc nhóm của họ gửi yêu cầu trợ giúp.",
       "smtp_status": "Trạng thái SMTP",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "Chưa thiết lập gửi email (SMTP).",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Gửi email khi có yêu cầu trợ giúp mới",
       "notify_assigned_operators": "Thông báo cho người vận hành được gán vào thư mục hoặc nhóm của thiết bị",
@@ -9971,7 +9971,7 @@
       "why_operator": "Bạn nhận email này vì bạn phụ trách thư mục hoặc nhóm của thiết bị này.",
       "why_alert": "Bạn nhận email này vì đây là địa chỉ cảnh báo trong cài đặt email.",
       "turn_off": "Liên kết bên dưới tắt các email về yêu cầu trợ giúp tới địa chỉ này.",
-      "turn_off_nolink": "Quản trị viên có thể thay đổi ai nhận các email này trong Thanh toán, Thông báo qua email."
+      "turn_off_nolink": "Quản trị viên có thể thay đổi ai nhận các email này trong Thanh toán, Cài đặt tính phí."
     },
     "test": {
       "subject": "Email thử từ {server}",

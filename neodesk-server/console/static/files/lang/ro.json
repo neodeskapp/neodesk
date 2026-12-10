@@ -5620,7 +5620,7 @@
     "create_org_device_group": "Creează grup de dispozitive",
     "org_device_group_created": "Grup de dispozitive creat",
     "org_user_groups_title": "Grupuri de utilizatori",
-    "org_user_groups_intro": "Grupurilor de utilizatori legate de organizație li se poate acorda acces la grupurile de dispozitive de mai sus (Dispozitive → Grupuri → Grupuri de utilizatori permise).",
+    "org_user_groups_intro": "Grupurilor de utilizatori legate de organizație li se poate acorda acces la grupurile de dispozitive de mai sus (Dispozitive › Toate Dispozitivele: în meniul unui grup, Editați, Grupuri de utilizatori permise).",
     "no_org_user_groups": "Niciun grup de utilizatori legat de această organizație.",
     "group_name": "Nume",
     "group_type": "Tip",
@@ -7438,7 +7438,7 @@
     "proxy_timeout_recovering": "Timeout gateway/proxy — verific dacă actualizarea încă rulează pe server…",
     "install_still_running": "Actualizarea încă rulează pe server…",
     "install_recovered": "Actualizarea s-a terminat pe server după pierderea conexiunii browserului",
-    "install_recovery_timeout": "Timeout la așteptarea actualizării după deconectarea gateway-ului. Verificați Setări › Backup și actualizări › Actualizări, data/.last_update_result.json sau: node scripts/update-cli.js",
+    "install_recovery_timeout": "Timeout la așteptarea actualizării după deconectarea gateway-ului. Reîncărcați această pagină: arată versiunea care rulează și eventualele erori ale ultimei actualizări. Pentru a reveni la versiunea anterioară, rulați neodesk-server rollback pe server și reporniți serviciul.",
     "check_failed": "Nu s-au putut căuta actualizări",
     "restart_timeout": "Consola nu a revenit la timp. Reîncărcați pagina peste un minut sau verificați jurnalele serviciilor.",
     "step_waiting": "În așteptare",
@@ -8125,7 +8125,7 @@
       "desc": "Anunță operatorii prin e-mail când dispozitivele din folderele sau grupurile lor trimit cereri de ajutor.",
       "smtp_status": "SMTP status",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "Trimiterea e-mailurilor (SMTP) nu este configurată încă.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Trimiteți e-mail pentru cererile noi de ajutor",
       "notify_assigned_operators": "Anunțați operatorii atribuiți folderului sau grupului dispozitivului",
@@ -10022,7 +10022,7 @@
       "why_operator": "Primiți acest e-mail pentru că vă ocupați de folderul sau grupul acestui dispozitiv.",
       "why_alert": "Primiți acest e-mail pentru că aceasta este adresa de alertă din setările de e-mail.",
       "turn_off": "Linkul de mai jos oprește e-mailurile despre cererile de ajutor către această adresă.",
-      "turn_off_nolink": "Un administrator poate schimba cine primește aceste e-mailuri din Facturare, Notificări prin e-mail."
+      "turn_off_nolink": "Un administrator poate schimba cine primește aceste e-mailuri din Facturare, Setări de facturare."
     },
     "test": {
       "subject": "E-mail de test de la {server}",

@@ -6026,7 +6026,7 @@
     "create_org_device_group": "Utwórz grupę urządzeń",
     "org_device_group_created": "Grupa urządzeń utworzona",
     "org_user_groups_title": "Grupy użytkowników",
-    "org_user_groups_intro": "Grupy użytkowników powiązane z organizacją mogą otrzymać dostęp do grup urządzeń powyżej (Urządzenia → Grupy → Dozwolone grupy użytkowników).",
+    "org_user_groups_intro": "Grupy użytkowników powiązane z organizacją mogą otrzymać dostęp do grup urządzeń powyżej (Urządzenia › Wszystkie urządzenia: w menu grupy Edytuj, Dozwolone grupy użytkowników).",
     "no_org_user_groups": "Brak grup użytkowników powiązanych z tą organizacją.",
     "group_name": "Nazwa",
     "group_type": "Typ",
@@ -7850,7 +7850,7 @@
     "proxy_timeout_recovering": "Timeout bramy/proxy — sprawdzam, czy aktualizacja nadal trwa na serwerze…",
     "install_still_running": "Aktualizacja nadal trwa na serwerze…",
     "install_recovered": "Aktualizacja zakończyła się na serwerze po zerwaniu połączenia przeglądarki",
-    "install_recovery_timeout": "Przekroczono czas oczekiwania na zakończenie aktualizacji po rozłączeniu bramy. Sprawdź Ustawienia › Kopie zapasowe i aktualizacje › Aktualizacje, data/.last_update_result.json lub uruchom: node scripts/update-cli.js",
+    "install_recovery_timeout": "Przekroczono czas oczekiwania na zakończenie aktualizacji po rozłączeniu bramy. Odśwież tę stronę: pokazuje działającą wersję i ewentualne błędy ostatniej aktualizacji. Aby wrócić do poprzedniej wersji, uruchom na serwerze neodesk-server rollback i zrestartuj usługę.",
     "check_failed": "Nie udało się sprawdzić aktualizacji",
     "restart_timeout": "Konsola nie wróciła na czas. Odśwież stronę za minutę albo sprawdź dzienniki usług.",
     "step_waiting": "Oczekuje",
@@ -8167,7 +8167,7 @@
       "desc": "Powiadamiaj operatorów e-mailem, gdy urządzenia z ich folderów lub grup wysyłają prośby o pomoc.",
       "smtp_status": "Status SMTP",
       "smtp_configured": "SMTP jest skonfigurowany",
-      "smtp_missing": "SMTP nie jest skonfigurowany — ustaw w Ustawienia → E-mail",
+      "smtp_missing": "Wysyłanie e-maili (SMTP) nie jest jeszcze skonfigurowane.",
       "smtp_link": "Otwórz ustawienia SMTP",
       "help_requests_enabled": "Wysyłaj e-mail przy nowych prośbach o pomoc",
       "notify_assigned_operators": "Powiadamiaj operatorów przypisanych do folderu lub grupy urządzenia",
@@ -10067,7 +10067,7 @@
       "why_operator": "Dostajesz tę wiadomość, bo odpowiadasz za folder lub grupę tego urządzenia.",
       "why_alert": "Dostajesz tę wiadomość, bo to adres alertów w ustawieniach e-mail.",
       "turn_off": "Link poniżej wyłącza wiadomości o prośbach o pomoc na ten adres.",
-      "turn_off_nolink": "Administrator może zmienić, kto dostaje te wiadomości, w Rozliczenia, Powiadomienia e-mail."
+      "turn_off_nolink": "Administrator może zmienić, kto dostaje te wiadomości, w Rozliczenia, Ustawienia rozliczeń."
     },
     "test": {
       "subject": "Wiadomość testowa z {server}",

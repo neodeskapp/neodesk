@@ -5572,7 +5572,7 @@
     "create_org_device_group": "Criar grupo de dispositivos",
     "org_device_group_created": "Grupo de dispositivos criado",
     "org_user_groups_title": "Grupos de utilizadores",
-    "org_user_groups_intro": "Grupos de utilizadores ligados à organização podem receber acesso aos grupos de dispositivos acima (Dispositivos → Grupos → Grupos de utilizadores permitidos).",
+    "org_user_groups_intro": "Grupos de utilizadores ligados à organização podem receber acesso aos grupos de dispositivos acima (Dispositivos › Todos os dispositivos: no menu de um grupo, Editar, Grupos de usuários permitidos).",
     "no_org_user_groups": "Nenhum grupo de utilizadores ligado a esta organização.",
     "group_name": "Nome",
     "group_type": "Tipo",
@@ -7384,7 +7384,7 @@
     "proxy_timeout_recovering": "Tempo esgotado do gateway/proxy — a verificar se a atualização ainda corre no servidor…",
     "install_still_running": "A atualização ainda está a decorrer no servidor…",
     "install_recovered": "Atualização concluída no servidor após a perda da ligação do browser",
-    "install_recovery_timeout": "Tempo esgotado à espera da atualização após desligar o gateway. Verifique Configurações › Backup e atualizações › Atualizações, data/.last_update_result.json ou: node scripts/update-cli.js",
+    "install_recovery_timeout": "Tempo esgotado à espera da atualização após desligar o gateway. Recarregue esta página: ela mostra a versão em execução e eventuais erros da última atualização. Para voltar à versão anterior, execute neodesk-server rollback no servidor e reinicie o serviço.",
     "check_failed": "Não foi possível procurar atualizações",
     "restart_timeout": "A consola não voltou a tempo. Recarregue a página dentro de um minuto, ou verifique os registos dos serviços.",
     "step_waiting": "Em espera",
@@ -8071,7 +8071,7 @@
       "desc": "Notifica os operadores por e-mail quando dispositivos nas suas pastas ou grupos enviam pedidos de ajuda.",
       "smtp_status": "Estado do SMTP",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "O envio de e-mail (SMTP) ainda não está configurado.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Enviar e-mail para novos pedidos de ajuda",
       "notify_assigned_operators": "Notificar os operadores atribuídos à pasta ou ao grupo do dispositivo",
@@ -9965,7 +9965,7 @@
       "why_operator": "Recebe este e-mail porque é responsável pela pasta ou pelo grupo deste dispositivo.",
       "why_alert": "Recebe este e-mail porque este é o endereço de alertas nas definições de e-mail.",
       "turn_off": "A ligação abaixo desativa os e-mails de pedidos de ajuda para este endereço.",
-      "turn_off_nolink": "Um administrador pode alterar quem recebe estes e-mails em Faturação, Notificações por e-mail."
+      "turn_off_nolink": "Um administrador pode alterar quem recebe estes e-mails em Faturação, Definições de faturação."
     },
     "test": {
       "subject": "E-mail de teste de {server}",

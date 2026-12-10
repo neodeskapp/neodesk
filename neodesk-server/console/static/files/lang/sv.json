@@ -5578,7 +5578,7 @@
     "create_org_device_group": "Skapa enhetsgrupp",
     "org_device_group_created": "Enhetsgrupp skapad",
     "org_user_groups_title": "Användargrupper",
-    "org_user_groups_intro": "Användargrupper kopplade till organisationen kan få åtkomst till enhetsgrupperna ovan (Enheter → Grupper → Tillåtna användargrupper).",
+    "org_user_groups_intro": "Användargrupper kopplade till organisationen kan få åtkomst till enhetsgrupperna ovan (Enheter › Alla enheter: i en grupps meny Redigera, Tillåtna användargrupper).",
     "no_org_user_groups": "Inga användargrupper kopplade till denna organisation.",
     "group_name": "Namn",
     "group_type": "Typ",
@@ -7390,7 +7390,7 @@
     "proxy_timeout_recovering": "Gateway-/proxy-timeout — kontrollerar om uppdateringen fortfarande körs på servern…",
     "install_still_running": "Uppdateringen körs fortfarande på servern…",
     "install_recovered": "Uppdateringen slutfördes på servern efter att webbläsaranslutningen bröts",
-    "install_recovery_timeout": "Timeout under väntan på uppdatering efter gateway-avbrott. Kontrollera Inställningar › Säkerhetskopiering och uppdateringar › Uppdateringar, data/.last_update_result.json eller: node scripts/update-cli.js",
+    "install_recovery_timeout": "Timeout under väntan på uppdatering efter gateway-avbrott. Läs in sidan igen: den visar versionen som körs och eventuella fel från den senaste uppdateringen. För att gå tillbaka till versionen innan, kör neodesk-server rollback på servern och starta om tjänsten.",
     "check_failed": "Det gick inte att söka efter uppdateringar",
     "restart_timeout": "Konsolen kom inte tillbaka i tid. Läs in sidan igen om en minut, eller kontrollera tjänsteloggarna.",
     "step_waiting": "Väntar",
@@ -8077,7 +8077,7 @@
       "desc": "Meddela operatörer via e-post när enheter i deras mappar eller grupper skickar hjälpförfrågningar.",
       "smtp_status": "SMTP status",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "E-postutskick (SMTP) är inte konfigurerat än.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Skicka e-post vid nya hjälpförfrågningar",
       "notify_assigned_operators": "Meddela operatörer som är tilldelade enhetens mapp eller grupp",
@@ -9971,7 +9971,7 @@
       "why_operator": "Du får det här mejlet eftersom du ansvarar för den här enhetens mapp eller grupp.",
       "why_alert": "Du får det här mejlet eftersom det här är larmadressen i e-postinställningarna.",
       "turn_off": "Länken nedan stänger av mejl om hjälpförfrågningar till den här adressen.",
-      "turn_off_nolink": "En administratör kan ändra vem som får de här mejlen under Fakturering, E-postaviseringar."
+      "turn_off_nolink": "En administratör kan ändra vem som får de här mejlen under Fakturering, Faktureringsinställningar."
     },
     "test": {
       "subject": "Testmejl från {server}",

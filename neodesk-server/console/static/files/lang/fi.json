@@ -5578,7 +5578,7 @@
     "create_org_device_group": "Luo laiteryhmä",
     "org_device_group_created": "Laiteryhmä luotu",
     "org_user_groups_title": "Käyttäjäryhmät",
-    "org_user_groups_intro": "Organisaatioon linkitetyille käyttäjäryhmille voidaan myöntää pääsy yllä oleviin laiteryhmiin (Laitteet → Ryhmät → Sallitut käyttäjäryhmät).",
+    "org_user_groups_intro": "Organisaatioon linkitetyille käyttäjäryhmille voidaan myöntää pääsy yllä oleviin laiteryhmiin (Laitteet › Kaikki laitteet: ryhmän valikosta Muokkaa, Sallitut käyttäjäryhmät).",
     "no_org_user_groups": "Organisaatioon ei ole linkitetty käyttäjäryhmiä.",
     "group_name": "Nimi",
     "group_type": "Tyyppi",
@@ -7390,7 +7390,7 @@
     "proxy_timeout_recovering": "Yhdyskäytävän/proxyn aikakatkaisu — tarkistetaan, onko päivitys vielä käynnissä palvelimella…",
     "install_still_running": "Päivitys on vielä käynnissä palvelimella…",
     "install_recovered": "Päivitys valmistui palvelimella selaimen yhteyden katkettua",
-    "install_recovery_timeout": "Aikakatkaisu päivityksen odotuksessa yhdyskäytävän katkaisun jälkeen. Tarkista Asetukset › Varmuuskopiot ja päivitykset › Päivitykset, data/.last_update_result.json tai: node scripts/update-cli.js",
+    "install_recovery_timeout": "Aikakatkaisu päivityksen odotuksessa yhdyskäytävän katkaisun jälkeen. Lataa tämä sivu uudelleen: se näyttää käynnissä olevan version ja viimeisen päivityksen mahdolliset virheet. Palataksesi edelliseen versioon suorita palvelimella neodesk-server rollback ja käynnistä palvelu uudelleen.",
     "check_failed": "Päivityksiä ei voitu tarkistaa",
     "restart_timeout": "Konsoli ei palannut ajoissa. Lataa sivu uudelleen minuutin päästä tai tarkista palvelujen lokit.",
     "step_waiting": "Odottaa",
@@ -8077,7 +8077,7 @@
       "desc": "Ilmoittaa operaattoreille sähköpostilla, kun heidän kansioidensa tai ryhmiensä laitteet lähettävät apupyyntöjä.",
       "smtp_status": "SMTP-tila",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "Sähköpostin lähetystä (SMTP) ei ole vielä määritetty.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Lähetä sähköposti uusista apupyynnöistä",
       "notify_assigned_operators": "Ilmoita operaattoreille, jotka on määritetty laitteen kansioon tai ryhmään",
@@ -9971,7 +9971,7 @@
       "why_operator": "Saat tämän viestin, koska vastaat tämän laitteen kansiosta tai ryhmästä.",
       "why_alert": "Saat tämän viestin, koska tämä on sähköpostiasetusten hälytysosoite.",
       "turn_off": "Alla oleva linkki lopettaa apupyyntöjä koskevat viestit tähän osoitteeseen.",
-      "turn_off_nolink": "Ylläpitäjä voi muuttaa, kuka saa nämä viestit, kohdassa Laskutus, Sähköposti-ilmoitukset."
+      "turn_off_nolink": "Ylläpitäjä voi muuttaa, kuka saa nämä viestit, kohdassa Laskutus, Laskutusasetukset."
     },
     "test": {
       "subject": "Testiviesti palvelimelta {server}",
