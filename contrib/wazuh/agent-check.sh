@@ -149,22 +149,19 @@ append() {
 
 # expect <what> <rule id>: the next alert of the agent after the current
 # end of alerts.json raises the rule; prints its decoder and decoded hosts
-mark() { docker exec "$manager" sh -c 'wc -c < /var/ossec/logs/alerts/alerts.json'; }
+# (alerts.py reads on across the day change, when analysisd links
+# alerts.json to the new day's file)
+mark() { docker exec "$manager" "$py" -c 'import sys; sys.path.insert(0, "/neodesk"); import alerts; print(alerts.Reader().mark())'; }
 expect() {
     local what="$1" rule="$2" from="$3" got
     got="$(docker exec "$manager" "$py" -c '
 import json, sys, time
-pos, agent, rule = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+sys.path.insert(0, "/neodesk")
+import alerts
+reader, agent, rule = alerts.Reader(sys.argv[1]), sys.argv[2], sys.argv[3]
 end = time.time() + 60
 while time.time() < end:
-    with open("/var/ossec/logs/alerts/alerts.json", "rb") as f:
-        f.seek(pos)
-        data = f.read()
-    for line in data.splitlines():
-        try:
-            a = json.loads(line)
-        except ValueError:
-            continue
+    for a in reader.read():
         if a.get("agent", {}).get("id") == agent and a["rule"]["id"] == rule:
             print("rule %s decoder %s hosts %s" % (rule, a.get("decoder", {}).get("name"),
                   json.dumps(a.get("data", {}).get("neodesk_hosts"), sort_keys=True)))

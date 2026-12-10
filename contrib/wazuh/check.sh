@@ -42,7 +42,8 @@
 #      Linux log line and a line of the device audit file, each sequence
 #      with agents of its own; with Wazuh's Windows security rules left out
 #      (rule_exclude) the rules on them never answer, the rest load and
-#      pass;
+#      pass; the sequences start once a canary event sent the same way has
+#      raised its alert;
 #    - a real agent of Wazuh's image reads the device audit file at the
 #      app's Linux path (agent-check.sh): a direct session raises 117094 on
 #      that agent through the device decoder, a session through an unknown
@@ -65,6 +66,10 @@
 #    - the generated time rules answer on both sides of their hours and
 #      days on a clock test-clock.c and clock.py move to a weekday and a
 #      weekend, by day and at night, whatever the day of the run;
+#    - the scripts that read alerts.json (alerts.py) get every alert across
+#      the day change, when analysisd links alerts.json to the new day's
+#      file and monitord compresses the old one (daychange.py, on a clock
+#      moved to just before midnight);
 #    - a rollback leaves a list and ossec.conf that someone changed after
 #      the install wrote them, and takes back only the pack's lines;
 #    - faults and shortcuts go through check_install.py, never through the
@@ -677,6 +682,8 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
         FAULT=skip-checks install "$c" clock-install --yes || fail "$v: installing the pack for the clock test"
         ready "$c" 180 || fail "$v: logtest didn't answer after installing the pack for the clock test"
         docker exec "$c" "$py" /neodesk/clock.py || fail "$v: the time rules on a moved clock"
+        echo "  alerts.json read across the day change on a moved clock"
+        docker exec "$c" "$py" /neodesk/daychange.py || fail "$v: reading alerts.json across the day change"
     fi
 
     docker rm -f -v "$c" >/dev/null 2>&1 || true
