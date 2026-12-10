@@ -32,13 +32,13 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.buildMethod",
-    "data.canInstallGo",
-    "data.goMinimumVersion",
-    "data.goPath",
-    "data.goVersion",
-    "data.goVersionNumber",
-    "data.sourcePresent"
+    "data.build_method",
+    "data.can_install_go",
+    "data.go_minimum_version",
+    "data.go_path",
+    "data.go_version",
+    "data.go_version_number",
+    "data.source_present"
    ],
    "body": {
     "kind": "json",
@@ -74,13 +74,13 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.buildMethod",
-    "data.canInstallGo",
-    "data.goMinimumVersion",
-    "data.goPath",
-    "data.goVersion",
-    "data.goVersionNumber",
-    "data.sourcePresent"
+    "data.build_method",
+    "data.can_install_go",
+    "data.go_minimum_version",
+    "data.go_path",
+    "data.go_version",
+    "data.go_version_number",
+    "data.source_present"
    ],
    "body": {
     "kind": "json",
@@ -120,32 +120,32 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.buildMethod",
-    "data.canInstallGo",
-    "data.goMinimumVersion",
-    "data.goPath",
-    "data.goVersion",
-    "data.goVersionNumber",
-    "data.sourcePresent"
+    "data.build_method",
+    "data.can_install_go",
+    "data.go_minimum_version",
+    "data.go_path",
+    "data.go_version",
+    "data.go_version_number",
+    "data.source_present"
    ],
    "body": {
     "kind": "json",
     "json": {
      "data": {
-      "binaryPath": "/usr/local/bin/neodesk-server",
-      "buildMethod": "<volatile>",
-      "canAutoUpdate": true,
-      "canInstallGo": false,
-      "goAvailable": true,
-      "goMeetsMinimum": true,
-      "goMinimumVersion": "<volatile>",
-      "goNeedsUpgrade": false,
-      "goPath": "<volatile>",
-      "goSource": "path",
-      "goVersion": "<volatile>",
-      "goVersionNumber": "<volatile>",
-      "sourcePresent": false,
-      "vendoredGoInstalled": false
+      "binary_path": "/usr/local/bin/neodesk-server",
+      "build_method": "<volatile>",
+      "can_auto_update": true,
+      "can_install_go": false,
+      "go_available": true,
+      "go_meets_minimum": true,
+      "go_minimum_version": "<volatile>",
+      "go_needs_upgrade": false,
+      "go_path": "<volatile>",
+      "go_source": "path",
+      "go_version": "<volatile>",
+      "go_version_number": "<volatile>",
+      "source_present": false,
+      "vendored_go_installed": false
      },
      "success": true
     }

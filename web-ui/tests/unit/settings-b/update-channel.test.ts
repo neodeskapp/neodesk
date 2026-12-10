@@ -15,8 +15,8 @@ vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: stri
 vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings-system.ts')>()),
 	getUpdateChannel: vi.fn(async () => ({ channel: 'stable', owner: 'neodeskapp', repo: 'neodesk' })),
-	setUpdateChannel: vi.fn(async () => ({ branch: 'dev', previousBranch: 'main' })),
-	getServerBinaryStatus: vi.fn(async () => ({ dockerMode: false, stale: false })),
+	setUpdateChannel: vi.fn(async () => ({ branch: 'dev', previous_branch: 'main' })),
+	getServerBinaryStatus: vi.fn(async () => ({ docker_mode: false, stale: false })),
 	getLastUpdateResult: vi.fn(async () => null),
 	checkForUpdates: vi.fn()
 }));

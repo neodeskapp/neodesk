@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/settings/updates/install",
   "body": {
-   "remoteSHA": "abc1234"
+   "remote_sha": "abc1234"
   }
  },
  "recordings": 2,

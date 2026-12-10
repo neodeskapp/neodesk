@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/settings/updates/restore",
   "body": {
-   "backupName": "pre-update-2001-01-01T00-00-00"
+   "backup_name": "pre-update-2001-01-01T00-00-00"
   }
  },
  "recordings": 2,

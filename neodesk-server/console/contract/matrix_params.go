@@ -101,8 +101,8 @@ var (
 		// restart is the exit under a supervisor, and an update needs the
 		// binary's folder instead of Node and npm.
 		"GET /api/settings/updates/server-info": {
-			"~data.goVersion", "~data.goVersionNumber", "~data.goPath", "~data.goMinimumVersion",
-			"data.canInstallGo", "data.sourcePresent", "~data.buildMethod",
+			"~data.go_version", "~data.go_version_number", "~data.go_path", "~data.go_minimum_version",
+			"data.can_install_go", "data.source_present", "~data.build_method",
 		},
 		"GET /api/settings/management/capabilities": {
 			"data.services", "data.groups.update", "~data.groups.restart.checks[0].error", "~data.checks[7].error", "data.checks[9]",

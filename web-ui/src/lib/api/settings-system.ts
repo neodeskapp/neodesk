@@ -196,7 +196,7 @@ export function getUpdateChannel(signal?: AbortSignal) {
 
 export function setUpdateChannel(channel: 'stable' | 'development') {
 	return api(
-		wrapped(v.optional(v.nullable(v.looseObject({ branch: Text, previousBranch: Text })))),
+		wrapped(v.optional(v.nullable(v.looseObject({ branch: Text, previous_branch: Text })))),
 		'/api/settings/updates/channel',
 		{ method: 'POST', body: { channel } }
 	);
@@ -207,10 +207,10 @@ const ServiceError = v.looseObject({ service: Text, error: Text });
 
 export const LastResult = v.looseObject({
 	sha: Text,
-	savedAt: NullableText,
+	saved_at: NullableText,
 	failed: v.optional(v.array(FileError), []),
-	servicesFailed: v.optional(v.array(ServiceError), []),
-	consoleRestartBlocked: NullableText
+	services_failed: v.optional(v.array(ServiceError), []),
+	console_restart_blocked: NullableText
 });
 export type LastResult = v.InferOutput<typeof LastResult>;
 
@@ -222,10 +222,10 @@ export function getLastUpdateResult(signal?: AbortSignal) {
 
 export const BinaryStatus = v.looseObject({
 	stale: BoolLike,
-	dockerMode: BoolLike,
+	docker_mode: BoolLike,
 	detail: Text,
 	/** On a Linux host install: the command line's copy is older than the server */
-	cliOutdated: BoolLike
+	cli_outdated: BoolLike
 });
 
 export function getServerBinaryStatus(signal?: AbortSignal) {
@@ -237,17 +237,17 @@ export function rebuildServerBinary() {
 }
 
 export const UpdateCheck = v.looseObject({
-	localVersion: Text,
-	remoteSHA: NullableText,
-	updateAvailable: BoolLike,
-	baselineEstablished: BoolLike,
-	commitsBehind: Num,
-	latestMessage: Text,
-	latestDate: NullableText,
-	dockerShaUnknown: BoolLike,
-	deploymentMode: Text,
-	dockerImageMode: BoolLike,
-	dockerUpdate: v.optional(
+	local_version: Text,
+	remote_sha: NullableText,
+	update_available: BoolLike,
+	baseline_established: BoolLike,
+	commits_behind: Num,
+	latest_message: Text,
+	latest_committed_at: NullableText,
+	docker_sha_unknown: BoolLike,
+	deployment_mode: Text,
+	docker_image_mode: BoolLike,
+	docker_update: v.optional(
 		v.nullable(
 			v.looseObject({
 				commands: v.optional(v.array(v.string())),
@@ -268,7 +268,7 @@ export type Commit = v.InferOutput<typeof Commit>;
 export const Changes = v.looseObject({
 	commits: v.optional(v.array(Commit), []),
 	grouped: v.optional(v.record(v.string(), v.optional(v.nullable(v.array(v.unknown())))), {}),
-	totalFiles: Num
+	total_files: Num
 });
 export type Changes = v.InferOutput<typeof Changes>;
 
@@ -307,14 +307,14 @@ export function getUpdatePreflight(serverUpdate: { sha: string } | null) {
 }
 
 export const ServerInfo = v.looseObject({
-	goAvailable: BoolLike,
-	goMeetsMinimum: v.optional(v.nullable(v.boolean())),
-	goVersion: Text,
-	goSource: Text,
-	canInstallGo: BoolLike,
-	vendoredGoInstalled: BoolLike,
-	binaryPath: Text,
-	sourcePresent: BoolLike
+	go_available: BoolLike,
+	go_meets_minimum: v.optional(v.nullable(v.boolean())),
+	go_version: Text,
+	go_source: Text,
+	can_install_go: BoolLike,
+	vendored_go_installed: BoolLike,
+	binary_path: Text,
+	source_present: BoolLike
 });
 export type ServerInfo = v.InferOutput<typeof ServerInfo>;
 
@@ -332,11 +332,11 @@ export const InstallResult = v.looseObject({
 	applied: v.optional(v.array(v.unknown()), []),
 	failed: v.optional(v.array(FileError), []),
 	removed: v.optional(v.array(v.unknown()), []),
-	servicesFailed: v.optional(v.array(ServiceError), []),
-	needsConsoleRestart: BoolLike,
-	consoleRestartBlocked: NullableText,
-	serverBuild: BuildStep,
-	serverDeploy: BuildStep,
+	services_failed: v.optional(v.array(ServiceError), []),
+	needs_console_restart: BoolLike,
+	console_restart_blocked: NullableText,
+	server_build: BuildStep,
+	server_deploy: BuildStep,
 	toolchainInstall: BuildStep,
 	autoRebuild: BuildStep,
 	agentRebuildQueued: BoolLike,
@@ -348,26 +348,26 @@ export const InstallResult = v.looseObject({
 });
 export type InstallResult = v.InferOutput<typeof InstallResult>;
 
-export function installUpdate(remoteSHA: string, createBackup: boolean) {
+export function installUpdate(sha: string, backup: boolean) {
 	return api(wrapped(InstallResult), '/api/settings/updates/install', {
 		method: 'POST',
-		body: { remoteSHA, createBackup }
+		body: { remote_sha: sha, create_backup: backup }
 	});
 }
 
 export const InstallStatus = v.looseObject({
-	inProgress: BoolLike,
-	localSHA: NullableText,
-	lastResult: v.optional(
+	in_progress: BoolLike,
+	local_sha: NullableText,
+	last_result: v.optional(
 		v.nullable(
 			v.looseObject({
 				applied: v.optional(v.unknown()),
 				failed: v.optional(v.array(FileError), []),
-				servicesFailed: v.optional(v.array(ServiceError), []),
-				servicesRestarted: v.optional(v.array(v.unknown()), []),
-				consoleRestartBlocked: NullableText,
-				serverBuild: BuildStep,
-				serverDeploy: BuildStep
+				services_failed: v.optional(v.array(ServiceError), []),
+				services_restarted: v.optional(v.array(v.unknown()), []),
+				console_restart_blocked: NullableText,
+				server_build: BuildStep,
+				server_deploy: BuildStep
 			})
 		)
 	)
@@ -389,9 +389,9 @@ export const UpdateBackup = v.looseObject({
 	name: v.string(),
 	timestamp: NullableText,
 	sha: Text,
-	fileCount: Num,
-	filesBackedUp: Num,
-	sizeBytes: Num
+	file_count: Num,
+	files_backed_up: Num,
+	size_bytes: Num
 });
 export type UpdateBackup = v.InferOutput<typeof UpdateBackup>;
 
@@ -406,8 +406,11 @@ export function listUpdateBackups(signal?: AbortSignal) {
 	return api(UpdateBackupList, '/api/settings/updates/backups', { signal });
 }
 
-export function restoreUpdateBackup(backupName: string) {
-	return api(wrapped(Any), '/api/settings/updates/restore', { method: 'POST', body: { backupName } });
+export function restoreUpdateBackup(name: string) {
+	return api(wrapped(Any), '/api/settings/updates/restore', {
+		method: 'POST',
+		body: { backup_name: name }
+	});
 }
 
 export function deleteUpdateBackup(name: string) {

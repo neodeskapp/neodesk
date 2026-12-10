@@ -64115,14 +64115,14 @@
               ],
               "format": "date-time"
              },
-             "filesBackedUp": {},
-             "fileCount": {
+             "files_backed_up": {},
+             "file_count": {
               "type": [
                "integer",
                "null"
               ]
              },
-             "sizeBytes": {
+             "size_bytes": {
               "type": "integer"
              }
             },
@@ -64130,7 +64130,7 @@
              "name",
              "path",
              "sha",
-             "sizeBytes"
+             "size_bytes"
             ]
            }
           }
@@ -64435,14 +64435,14 @@
              "type": "object",
              "description": "The files grouped by component"
             },
-            "totalFiles": {
+            "total_files": {
              "type": "integer"
             },
-            "compareTruncated": {
+            "compare_truncated": {
              "type": "boolean",
              "description": "True when GitHub cut the list short"
             },
-            "commitsBehind": {
+            "commits_behind": {
              "type": "integer"
             },
             "commits": {
@@ -64470,9 +64470,9 @@
            "required": [
             "files",
             "grouped",
-            "totalFiles",
-            "compareTruncated",
-            "commitsBehind",
+            "total_files",
+            "compare_truncated",
+            "commits_behind",
             "commits"
            ]
           }
@@ -64695,10 +64695,10 @@
             "label": {
              "type": "string"
             },
-            "previousBranch": {
+            "previous_branch": {
              "type": "string"
             },
-            "previousChannel": {
+            "previous_channel": {
              "type": "string"
             }
            },
@@ -64706,8 +64706,8 @@
             "channel",
             "branch",
             "label",
-            "previousBranch",
-            "previousChannel"
+            "previous_branch",
+            "previous_channel"
            ]
           }
          },
@@ -64786,36 +64786,36 @@
           "data": {
            "type": "object",
            "properties": {
-            "localVersion": {
+            "local_version": {
              "type": "string"
             },
-            "localSHA": {
+            "local_sha": {
              "type": [
               "string",
               "null"
              ]
             },
-            "remoteSHA": {
+            "remote_sha": {
              "type": "string",
              "description": "The commit of the newest release; give it to the install"
             },
-            "updateAvailable": {
+            "update_available": {
              "type": "boolean"
             },
-            "commitsBehind": {
+            "commits_behind": {
              "type": "integer"
             },
-            "latestMessage": {
+            "latest_message": {
              "type": "string"
             },
-            "latestDate": {
+            "latest_committed_at": {
              "type": [
               "string",
               "null"
              ],
              "format": "date-time"
             },
-            "latestAuthor": {
+            "latest_author": {
              "type": "string"
             },
             "components": {
@@ -64827,28 +64827,28 @@
                "changed": {
                 "type": "boolean"
                },
-               "fileCount": {
+               "file_count": {
                 "type": "integer"
                },
                "label": {
                 "type": "string"
                },
-               "autoUpdate": {
+               "auto_update": {
                 "type": "boolean"
                }
               }
              }
             },
-            "dockerShaUnknown": {
+            "docker_sha_unknown": {
              "type": "boolean"
             },
-            "compareError": {
+            "compare_error": {
              "type": "string"
             },
-            "latestVersion": {
+            "latest_version": {
              "type": "string"
             },
-            "releaseTag": {
+            "release_tag": {
              "type": "string"
             },
             "signature": {
@@ -64873,47 +64873,47 @@
               "verified"
              ]
             },
-            "updateChannel": {
+            "update_channel": {
              "type": "string"
             },
-            "githubBranch": {
+            "github_branch": {
              "type": "string"
             },
-            "githubOwner": {
+            "github_owner": {
              "type": "string"
             },
-            "githubRepo": {
+            "github_repo": {
              "type": "string"
             },
-            "deploymentMode": {
+            "deployment_mode": {
              "type": "string"
             },
-            "dockerImageMode": {
+            "docker_image_mode": {
              "type": "boolean"
             },
-            "imageSHA": {
+            "image_sha": {
              "type": [
               "string",
               "null"
              ]
             },
-            "dockerUpdate": {
+            "docker_update": {
              "type": "object",
              "description": "How to update a Docker install, which updates its containers instead",
              "properties": {
-              "channelNote": {
+              "channel_note": {
                "type": "string"
               },
-              "suggestedTags": {
+              "suggested_tags": {
                "type": "object",
                "additionalProperties": {
                 "type": "string"
                }
               },
-              "currentTag": {
+              "current_tag": {
                "type": "string"
               },
-              "updateChannel": {
+              "update_channel": {
                "type": "string"
               },
               "summary": {
@@ -64932,7 +64932,7 @@
                 "type": "string"
                }
               },
-              "composeHint": {
+              "compose_hint": {
                "type": "string"
               },
               "layout": {
@@ -64940,16 +64940,16 @@
               }
              }
             },
-            "inAppUpdateSupported": {
+            "in_app_update_supported": {
              "type": "boolean"
             }
            },
            "required": [
-            "localVersion",
-            "localSHA",
-            "remoteSHA",
-            "updateAvailable",
-            "latestVersion"
+            "local_version",
+            "local_sha",
+            "remote_sha",
+            "update_available",
+            "latest_version"
            ]
           }
          },
@@ -65026,7 +65026,7 @@
    "post": {
     "operationId": "updatesInstall",
     "summary": "Install the newest release (a backup is made first unless told not to)",
-    "description": "Downloads the newest release of the update channel, checks it, makes a backup unless createBackup is false, puts the new files in place and logs it in the audit log. Under a supervisor the console exits two seconds after the answer, so that it starts again on the new binary. When the running version is the newest, it answers applied [] and the message No files to update. Docker installs update their containers instead and answer 400.",
+    "description": "Downloads the newest release of the update channel, checks it, makes a backup unless create_backup is false, puts the new files in place and logs it in the audit log. Under a supervisor the console exits two seconds after the answer, so that it starts again on the new binary. When the running version is the newest, it answers applied [] and the message No files to update. Docker installs update their containers instead and answer 400.",
     "tags": [
      "updates"
     ],
@@ -65037,17 +65037,17 @@
        "schema": {
         "type": "object",
         "properties": {
-         "remoteSHA": {
+         "remote_sha": {
           "type": "string",
-          "description": "The commit check answered as remoteSHA: 7 to 40 hex digits"
+          "description": "The commit check answered as remote_sha: 7 to 40 hex digits"
          },
-         "createBackup": {
+         "create_backup": {
           "type": "boolean",
           "default": true
          }
         },
         "required": [
-         "remoteSHA"
+         "remote_sha"
         ]
        }
       }
@@ -65099,7 +65099,7 @@
       }
      },
      "400": {
-      "description": "No valid remoteSHA, or a Docker install",
+      "description": "No valid remote_sha, or a Docker install",
       "content": {
        "application/json": {
         "schema": {
@@ -65111,26 +65111,26 @@
           "error": {
            "type": "string"
           },
-          "dockerImageMode": {
+          "docker_image_mode": {
            "type": "boolean"
           },
-          "dockerUpdate": {
+          "docker_update": {
            "type": "object",
            "description": "How to update a Docker install, which updates its containers instead",
            "properties": {
-            "channelNote": {
+            "channel_note": {
              "type": "string"
             },
-            "suggestedTags": {
+            "suggested_tags": {
              "type": "object",
              "additionalProperties": {
               "type": "string"
              }
             },
-            "currentTag": {
+            "current_tag": {
              "type": "string"
             },
-            "updateChannel": {
+            "update_channel": {
              "type": "string"
             },
             "summary": {
@@ -65149,7 +65149,7 @@
               "type": "string"
              }
             },
-            "composeHint": {
+            "compose_hint": {
              "type": "string"
             },
             "layout": {
@@ -65321,7 +65321,7 @@
           "data": {
            "type": "object",
            "properties": {
-            "inProgress": {
+            "in_progress": {
              "type": "boolean"
             },
             "marker": {
@@ -65331,14 +65331,14 @@
              ],
              "description": "What the running install noted, null when none runs"
             },
-            "localSHA": {
+            "local_sha": {
              "type": [
               "string",
               "null"
              ],
              "description": "The commit of the running binary"
             },
-            "lastResult": {
+            "last_result": {
              "type": [
               "object",
               "null"
@@ -65369,10 +65369,10 @@
             }
            },
            "required": [
-            "inProgress",
+            "in_progress",
             "marker",
-            "localSHA",
-            "lastResult"
+            "local_sha",
+            "last_result"
            ]
           }
          },
@@ -65494,16 +65494,16 @@
             "go": {
              "type": "object"
             },
-            "canBuildServer": {
+            "can_build_server": {
              "type": "boolean"
             },
             "disk": {
              "type": "object"
             },
-            "binaryDisk": {
+            "binary_disk": {
              "type": "object"
             },
-            "remoteSHA": {
+            "remote_sha": {
              "type": [
               "string",
               "null"
@@ -65519,26 +65519,26 @@
              ],
              "description": "The service manager that restarts the server, null without one"
             },
-            "dockerImageMode": {
+            "docker_image_mode": {
              "type": "boolean"
             },
-            "dockerUpdate": {
+            "docker_update": {
              "type": "object",
              "description": "How to update a Docker install, which updates its containers instead",
              "properties": {
-              "channelNote": {
+              "channel_note": {
                "type": "string"
               },
-              "suggestedTags": {
+              "suggested_tags": {
                "type": "object",
                "additionalProperties": {
                 "type": "string"
                }
               },
-              "currentTag": {
+              "current_tag": {
                "type": "string"
               },
-              "updateChannel": {
+              "update_channel": {
                "type": "string"
               },
               "summary": {
@@ -65557,7 +65557,7 @@
                 "type": "string"
                }
               },
-              "composeHint": {
+              "compose_hint": {
                "type": "string"
               },
               "layout": {
@@ -65607,13 +65607,13 @@
        "schema": {
         "type": "object",
         "properties": {
-         "backupName": {
+         "backup_name": {
           "type": "string",
           "description": "The name GET /api/settings/updates/backups lists"
          }
         },
         "required": [
-         "backupName"
+         "backup_name"
         ]
        }
       }
@@ -65646,10 +65646,10 @@
             "sha": {
              "type": "string"
             },
-            "totalFiles": {
+            "total_files": {
              "type": "integer"
             },
-            "consoleRestartBlocked": {
+            "console_restart_blocked": {
              "type": "string",
              "description": "Why the console does not restart by itself, when it does not"
             }
@@ -65659,7 +65659,7 @@
             "removed",
             "version",
             "sha",
-            "totalFiles"
+            "total_files"
            ]
           }
          },
@@ -65672,7 +65672,7 @@
       }
      },
      "400": {
-      "description": "No backupName, a backup that is not found or broken, or a backup of the old console",
+      "description": "No backup_name, a backup that is not found or broken, or a backup of the old console",
       "content": {
        "application/json": {
         "schema": {
@@ -65882,10 +65882,10 @@
             "detail": {},
             "sha": {},
             "since": {},
-            "dockerMode": {
+            "docker_mode": {
              "type": "boolean"
             },
-            "cliOutdated": {
+            "cli_outdated": {
              "type": "boolean",
              "description": "True when the command line's copy on a Linux host install is older than the server"
             }
@@ -65918,7 +65918,7 @@
    "get": {
     "operationId": "updatesServerInfo",
     "summary": "Show the running version and how it was installed",
-    "description": "Updates install prebuilt releases, so the Go fields describe the running binary: buildMethod is release.",
+    "description": "Updates install prebuilt releases, so the Go fields describe the running binary: build_method is release.",
     "tags": [
      "updates"
     ],
@@ -65936,50 +65936,50 @@
           "data": {
            "type": "object",
            "properties": {
-            "goAvailable": {
+            "go_available": {
              "type": "boolean"
             },
-            "goVersion": {
+            "go_version": {
              "type": "string"
             },
-            "goVersionNumber": {
+            "go_version_number": {
              "type": "string"
             },
-            "goPath": {
+            "go_path": {
              "type": "string"
             },
-            "goSource": {
+            "go_source": {
              "type": "string"
             },
-            "goMeetsMinimum": {
+            "go_meets_minimum": {
              "type": "boolean"
             },
-            "goNeedsUpgrade": {
+            "go_needs_upgrade": {
              "type": "boolean"
             },
-            "goMinimumVersion": {
+            "go_minimum_version": {
              "type": "string"
             },
-            "vendoredGoInstalled": {
+            "vendored_go_installed": {
              "type": "boolean"
             },
-            "canInstallGo": {
+            "can_install_go": {
              "type": "boolean"
             },
-            "binaryPath": {
+            "binary_path": {
              "type": [
               "string",
               "null"
              ],
              "description": "The running server binary"
             },
-            "sourcePresent": {
+            "source_present": {
              "type": "boolean"
             },
-            "canAutoUpdate": {
+            "can_auto_update": {
              "type": "boolean"
             },
-            "buildMethod": {
+            "build_method": {
              "const": "release"
             }
            }
@@ -127156,63 +127156,63 @@
        "type": "string"
       }
      },
-     "npmInstalled": {
+     "npm_installed": {
       "type": "boolean"
      },
-     "servicesRestarted": {
+     "services_restarted": {
       "type": "array",
       "items": {
        "type": "string"
       }
      },
-     "servicesFailed": {
+     "services_failed": {
       "type": "array",
       "items": {
        "type": "object"
       }
      },
-     "backupPath": {
+     "backup_path": {
       "type": [
        "string",
        "null"
       ],
       "description": "The backup made before the install, null without one"
      },
-     "backedUp": {
+     "backed_up": {
       "type": "integer",
       "description": "Files in the backup"
      },
-     "needsConsoleRestart": {
+     "needs_console_restart": {
       "type": "boolean"
      },
-     "needsServerRestart": {
+     "needs_server_restart": {
       "type": "boolean"
      },
-     "needsAgentRestart": {
+     "needs_agent_restart": {
       "type": "boolean"
      },
-     "selectedComponents": {
+     "selected_components": {
       "type": "array",
       "items": {
        "type": "string"
       }
      },
-     "shaSaved": {
+     "sha_saved": {
       "type": "boolean"
      },
-     "serverBuild": {
+     "server_build": {
       "type": [
        "object",
        "null"
       ]
      },
-     "serverDeploy": {
+     "server_deploy": {
       "type": [
        "object",
        "null"
       ]
      },
-     "criticalFailures": {
+     "critical_failures": {
       "type": "array",
       "items": {
        "type": "object",
@@ -127226,7 +127226,7 @@
        }
       }
      },
-     "nonCriticalFailures": {
+     "non_critical_failures": {
       "type": "array",
       "items": {
        "type": "object",
@@ -127266,7 +127266,7 @@
       "type": "string",
       "description": "The version installed"
      },
-     "consoleRestartBlocked": {
+     "console_restart_blocked": {
       "type": "string",
       "description": "Why the console does not restart by itself, when it does not"
      }

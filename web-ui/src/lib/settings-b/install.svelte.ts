@@ -28,7 +28,7 @@ import {
 } from './updates.ts';
 
 export interface InstallDeps {
-	install: (sha: string, createBackup: boolean) => Promise<InstallResult>;
+	install: (sha: string, create_backup: boolean) => Promise<InstallResult>;
 	status: () => Promise<InstallStatus>;
 	/** The console's cache version now (changes when it restarted) */
 	consoleVersion: () => Promise<string>;
@@ -43,7 +43,7 @@ export type RunState = 'running' | 'success_reload' | 'success_no_reload' | 'par
 export type Outcome = Failures & {
 	applied?: readonly unknown[];
 	removed?: readonly unknown[];
-	serverBuild?: InstallResult['serverBuild'];
+	server_build?: InstallResult['server_build'];
 	errorMessage?: string;
 };
 
@@ -90,7 +90,7 @@ export class InstallRun {
 		this.log = [...this.log, `[${this.#deps.clock()}] ${line}`];
 	}
 
-	async run(sha: string, createBackup: boolean, hasServerUpdate: boolean): Promise<void> {
+	async run(sha: string, create_backup: boolean, hasServerUpdate: boolean): Promise<void> {
 		this.#stopped = false;
 		this.phases = allPending();
 		this.log = [];
@@ -104,7 +104,7 @@ export class InstallRun {
 			/* unknown: any answer after the restart counts */
 		}
 		this.setPhase('confirm', 'done');
-		if (createBackup) this.setPhase('backup', 'active', say('updates.creating_backup', 'Creating backup…'));
+		if (create_backup) this.setPhase('backup', 'active', say('updates.creating_backup', 'Creating backup…'));
 		else
 			this.setPhase('backup', 'skipped', say('updates.backup_skipped', 'Backup skipped (per user choice)'));
 		if (!hasServerUpdate)
@@ -114,7 +114,7 @@ export class InstallRun {
 		let result: InstallResult & { recoveredAfterDisconnect?: boolean };
 		try {
 			try {
-				result = await this.#deps.install(sha, createBackup);
+				result = await this.#deps.install(sha, create_backup);
 			} catch (err) {
 				if (!isRecoverableDisconnect(err)) throw err;
 				const msg = say(
@@ -145,7 +145,7 @@ export class InstallRun {
 		while (this.#deps.now() - started < RECOVERY_MAX_MS && !this.#stopped) {
 			try {
 				const st = await this.#deps.status();
-				if (st.inProgress) {
+				if (st.in_progress) {
 					if (!sawRunning)
 						this.logLine(say('updates.install_still_running', 'Update is still running on the server…'));
 					sawRunning = true;
@@ -154,7 +154,7 @@ export class InstallRun {
 						'active',
 						say('updates.install_still_running', 'Update is still running on the server…')
 					);
-				} else if (sawRunning || shaMatches(st.localSHA, sha)) {
+				} else if (sawRunning || shaMatches(st.local_sha, sha)) {
 					this.logLine(
 						say(
 							'updates.install_recovered',
@@ -185,7 +185,7 @@ export class InstallRun {
 		for (const p of ['backup', 'console'] as const) {
 			if (this.phases[p] !== 'done' && this.phases[p] !== 'skipped') this.setPhase(p, 'done');
 		}
-		const deployFailed = result.serverDeploy?.success === false;
+		const deployFailed = result.server_deploy?.success === false;
 		if (hasServerUpdate) {
 			if (result.toolchainInstall) {
 				this.logLine(
@@ -194,21 +194,23 @@ export class InstallRun {
 						: `Go toolchain install failed: ${result.toolchainInstall.error || 'unknown'}`
 				);
 			}
-			if (result.serverBuild) {
-				if (result.serverBuild.success && !deployFailed) {
-					const secs = result.serverBuild.duration_ms ? Math.round(result.serverBuild.duration_ms / 1000) : 0;
+			if (result.server_build) {
+				if (result.server_build.success && !deployFailed) {
+					const secs = result.server_build.duration_ms
+						? Math.round(result.server_build.duration_ms / 1000)
+						: 0;
 					const built = say('updates.server_built', 'Server binary compiled');
 					const detail = secs ? `${built}, ${formatDuration(secs)}` : built;
 					this.setPhase('server', 'done', detail);
 					this.logLine(detail);
-				} else if (result.serverBuild.success && deployFailed) {
+				} else if (result.server_build.success && deployFailed) {
 					const detail = say('updates.server_deploy_failed', 'Server deploy failed');
 					this.setPhase('server', 'error', detail);
-					this.logLine(`${detail}: ${result.serverDeploy?.error ?? ''}`);
+					this.logLine(`${detail}: ${result.server_deploy?.error ?? ''}`);
 				} else {
 					const detail = say('updates.server_build_failed', 'Server compilation failed');
 					this.setPhase('server', 'error', detail);
-					this.logLine(`${detail}: ${result.serverBuild.error ?? ''}`);
+					this.logLine(`${detail}: ${result.server_build.error ?? ''}`);
 				}
 			} else if (result.recoveredAfterDisconnect) {
 				this.setPhase('server', 'done', say('updates.install_recovered', 'Update finished on the server'));
@@ -252,17 +254,17 @@ export class InstallRun {
 					: `${f.file}: ${f.error ?? ''}`
 			);
 		}
-		for (const s of result.servicesFailed ?? []) this.logLine(`${s.service}: ${s.error ?? ''}`);
+		for (const s of result.services_failed ?? []) this.logLine(`${s.service}: ${s.error ?? ''}`);
 
-		if (result.needsConsoleRestart && !result.consoleRestartBlocked) {
+		if (result.needs_console_restart && !result.console_restart_blocked) {
 			this.setPhase('restart', 'active', say('updates.restarting', 'Waiting for console to restart…'));
 			this.logLine(say('updates.console_will_restart', 'Console process will restart now…'));
 			// systemd/NSSM need a few seconds to replace the process
 			await this.#deps.sleep(result.recoveredAfterDisconnect ? 2000 : 8000);
 			await this.#waitForRestart(result, before);
-		} else if (result.consoleRestartBlocked) {
-			this.setPhase('restart', 'error', result.consoleRestartBlocked);
-			this.logLine(result.consoleRestartBlocked);
+		} else if (result.console_restart_blocked) {
+			this.setPhase('restart', 'error', result.console_restart_blocked);
+			this.logLine(result.console_restart_blocked);
 			this.setPhase(
 				'done',
 				'done',

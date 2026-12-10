@@ -37,7 +37,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Valid remoteSHA is required",
+     "error": "Valid remote_sha is required",
      "success": false
     }
    }

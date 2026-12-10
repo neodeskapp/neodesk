@@ -13,15 +13,15 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 			name: 'backup-1',
 			timestamp: '2026-11-20T10:00:00Z',
 			sha: 'abc',
-			fileCount: 1,
-			filesBackedUp: 1,
-			sizeBytes: 10
+			file_count: 1,
+			files_backed_up: 1,
+			size_bytes: 10
 		}
 	]),
 	getConsoleStatus: vi.fn(async () => ({ status: 'ok', cache_version: 'v1' })),
 	restoreUpdateBackup: vi.fn(async () => ({
 		restored: 1,
-		consoleRestartBlocked: 'Start the server again to finish the update'
+		console_restart_blocked: 'Start the server again to finish the update'
 	}))
 }));
 vi.mock('#lib/ui/dialogs.svelte.ts', () => ({ confirm: vi.fn(async () => true) }));
