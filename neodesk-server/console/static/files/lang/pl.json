@@ -11970,6 +11970,7 @@
     "scope_id_names_organization_group_device": "scope_id wskazuje organizację, grupę lub urządzenie",
     "body_must_settings_json": "treść musi zawierać ustawienia w formacie JSON",
     "benchmark_already_running": "Test wydajności już trwa",
+    "companion_import_running": "Import wydania Companion już trwa. Spróbuj ponownie, gdy się zakończy.",
     "invalid_badge_configuration": "Nieprawidłowa konfiguracja plakietki",
     "service_command_could_not_started": "Nie udało się uruchomić polecenia usługi",
     "enter_days_whole_number_from_0": "Podaj liczbę dni jako liczbę całkowitą od 0 do 3650 (0 zachowuje wszystko).",

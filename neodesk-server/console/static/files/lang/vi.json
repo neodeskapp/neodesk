@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "scope_id chỉ định tổ chức, nhóm hoặc thiết bị",
     "body_must_settings_json": "nội dung yêu cầu phải là cài đặt ở dạng JSON",
     "benchmark_already_running": "Benchmark đang chạy",
+    "companion_import_running": "Một lần nhập bản phát hành Companion đang chạy. Hãy thử lại khi nó kết thúc.",
     "invalid_badge_configuration": "Cấu hình huy hiệu không hợp lệ",
     "service_command_could_not_started": "Không thể khởi chạy lệnh dịch vụ",
     "enter_days_whole_number_from_0": "Nhập số ngày là số nguyên từ 0 đến 3650 (0 giữ lại tất cả).",

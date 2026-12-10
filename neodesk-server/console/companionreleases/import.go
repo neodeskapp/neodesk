@@ -47,14 +47,68 @@ type Imported struct {
 // errors carry the codes the console's answer shows
 // (generic_agent_release_...).
 func (s *Service) ImportLatest(ctx context.Context) (Imported, error) {
+	pending, err := s.BeginLatest(ctx)
+	if err != nil {
+		return Imported{}, err
+	}
+	defer pending.Done()
+	return pending.Finish(ctx)
+}
+
+// ErrImportRunning refuses an import while another import of the same
+// cache runs: by hand or the automatic one. Two imports of one release
+// would collide on its folder.
+var ErrImportRunning = errors.New("generic_agent_release_import_running")
+
+// Pending is an import whose release passed the tag check (BeginLatest):
+// Finish downloads, checks and stores it. It holds the cache's import
+// until Done, which the caller calls once it recorded the result, so
+// nobody sees the import ended before its result is there.
+type Pending struct {
+	s       *Service
+	release any
+	tag     string
+}
+
+// Tag is the release the import takes.
+func (p *Pending) Tag() string { return p.tag }
+
+// BeginLatest starts an import: it takes the cache's import (none other
+// runs until Finish), reads the newest release and checks its tag. The
+// quick refusals come back here: ErrImportRunning, ErrAlreadyImported,
+// ErrNotNewer, an unreachable GitHub. On any of them nothing is held;
+// otherwise the caller calls Done after Finish.
+func (s *Service) BeginLatest(ctx context.Context) (*Pending, error) {
+	if !s.importing.CompareAndSwap(false, true) {
+		return nil, ErrImportRunning
+	}
 	release, err := s.fetchLatestRelease(ctx)
-	if err != nil {
-		return Imported{}, err
+	var tag string
+	if err == nil {
+		tag, err = s.checkReleaseTag(goapi.Dig(release, "tag_name"))
 	}
-	tag, err := s.checkReleaseTag(goapi.Dig(release, "tag_name"))
 	if err != nil {
-		return Imported{}, err
+		s.importing.Store(false)
+		return nil, err
 	}
+	return &Pending{s: s, release: release, tag: tag}, nil
+}
+
+// Importing reports whether an import of this cache runs.
+func (s *Service) Importing() bool { return s.importing.Load() }
+
+// Finish downloads the release's files, checks them and stores them.
+func (p *Pending) Finish(ctx context.Context) (Imported, error) {
+	return p.s.store(ctx, p.release, p.tag)
+}
+
+// Done lets the next import start.
+func (p *Pending) Done() { p.s.importing.Store(false) }
+
+// store downloads, checks and stores a release whose tag passed
+// checkReleaseTag.
+func (s *Service) store(ctx context.Context, release any, tag string) (Imported, error) {
+	var err error
 	assets := goapi.Dig(release, "assets")
 	var list []any
 	if assets != nil {
@@ -160,6 +214,7 @@ func (s *Service) ImportLatest(ctx context.Context) (Imported, error) {
 
 	destination := filepath.Join(s.root, tag)
 	now := s.opts.Now()
+	s.removeStaleStaging()
 	staging := destination + ".tmp-" + strconv.Itoa(s.opts.PID) + "-" + strconv.FormatInt(now.UnixMilli(), 10)
 	renamed := false
 	defer func() {
@@ -207,10 +262,36 @@ func (s *Service) ImportLatest(ctx context.Context) (Imported, error) {
 		return Imported{}, fsError(err, "open", manifestPath, "")
 	}
 	if err := os.Rename(staging, destination); err != nil {
+		// Another server on the same data stored the release meanwhile
+		if _, statErr := os.Lstat(destination); statErr == nil {
+			return Imported{}, fmt.Errorf("%w:%s", ErrAlreadyImported, tag)
+		}
 		return Imported{}, fsError(err, "rename", staging, destination)
 	}
 	renamed = true
 	return Imported{Tag: tag, Manifest: manifest, Path: destination}, nil
+}
+
+// staleStaging is how old a staging folder must be before an import
+// removes it: older than an import may run, so it is one a stopped
+// process left, never one another server writes into.
+const staleStaging = time.Hour
+
+// removeStaleStaging removes the staging folders of imports that ended
+// without cleaning up (the process stopped mid-import).
+func (s *Service) removeStaleStaging() {
+	entries, err := os.ReadDir(s.root)
+	if err != nil {
+		return
+	}
+	for _, e := range entries {
+		if !e.IsDir() || !reStagingName.MatchString(e.Name()) {
+			continue
+		}
+		if info, err := e.Info(); err == nil && s.opts.Now().Sub(info.ModTime()) > staleStaging {
+			_ = os.RemoveAll(filepath.Join(s.root, e.Name()))
+		}
+	}
 }
 
 var (

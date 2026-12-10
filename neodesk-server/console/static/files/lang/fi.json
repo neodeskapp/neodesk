@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "scope_id nimeää organisaation, ryhmän tai laitteen",
     "body_must_settings_json": "sisällön on oltava asetukset JSON-muodossa",
     "benchmark_already_running": "Suorituskykytesti on jo käynnissä",
+    "companion_import_running": "Companion-julkaisun tuonti on jo käynnissä. Yritä uudelleen, kun se on päättynyt.",
     "invalid_badge_configuration": "Virheelliset merkin asetukset",
     "service_command_could_not_started": "Palvelukomentoa ei voitu käynnistää",
     "enter_days_whole_number_from_0": "Anna päivät kokonaislukuna väliltä 0–3650 (0 säilyttää kaiken).",

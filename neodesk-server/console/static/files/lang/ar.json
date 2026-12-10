@@ -12060,6 +12060,7 @@
     "scope_id_names_organization_group_device": "يحدد scope_id المؤسسة أو المجموعة أو الجهاز",
     "body_must_settings_json": "يجب أن يكون نص الطلب هو الإعدادات بتنسيق JSON",
     "benchmark_already_running": "اختبار الأداء قيد التشغيل بالفعل",
+    "companion_import_running": "يجري بالفعل استيراد إصدار Companion. حاول مرة أخرى عند انتهائه.",
     "invalid_badge_configuration": "إعداد الشارة غير صالح",
     "service_command_could_not_started": "تعذر بدء أمر الخدمة",
     "enter_days_whole_number_from_0": "أدخل عدد الأيام كعدد صحيح من 0 إلى 3650 (0 يحتفظ بكل شيء).",

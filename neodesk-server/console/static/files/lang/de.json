@@ -11840,6 +11840,7 @@
     "scope_id_names_organization_group_device": "scope_id bezeichnet die Organisation, Gruppe oder das Gerät",
     "body_must_settings_json": "der Inhalt muss die Einstellungen als JSON sein",
     "benchmark_already_running": "Benchmark läuft bereits",
+    "companion_import_running": "Ein Import des Companion-Release läuft bereits. Versuche es erneut, wenn er beendet ist.",
     "invalid_badge_configuration": "Ungültige Badge-Konfiguration",
     "service_command_could_not_started": "Dienstbefehl konnte nicht gestartet werden",
     "enter_days_whole_number_from_0": "Gib die Tage als ganze Zahl von 0 bis 3650 ein (0 behält alles).",

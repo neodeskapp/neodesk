@@ -11905,6 +11905,7 @@
     "scope_id_names_organization_group_device": "scope_id určuje organizaci, skupinu nebo zařízení",
     "body_must_settings_json": "tělo musí obsahovat nastavení ve formátu JSON",
     "benchmark_already_running": "Benchmark už běží",
+    "companion_import_running": "Import vydání Companion už probíhá. Zkuste to znovu, až skončí.",
     "invalid_badge_configuration": "Neplatná konfigurace odznaku",
     "service_command_could_not_started": "Příkaz služby se nepodařilo spustit",
     "enter_days_whole_number_from_0": "Zadej počet dní jako celé číslo od 0 do 3650 (0 ponechá vše).",

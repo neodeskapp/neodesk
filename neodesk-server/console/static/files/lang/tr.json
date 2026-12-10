@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "scope_id kuruluşu, grubu veya cihazı belirtir",
     "body_must_settings_json": "gövde, ayarları JSON olarak içermeli",
     "benchmark_already_running": "Performans testi zaten çalışıyor",
+    "companion_import_running": "Companion sürümünün içe aktarımı zaten çalışıyor. Bittiğinde yeniden deneyin.",
     "invalid_badge_configuration": "Geçersiz rozet yapılandırması",
     "service_command_could_not_started": "Hizmet komutu başlatılamadı",
     "enter_days_whole_number_from_0": "Gün sayısını 0 ile 3650 arasında bir tam sayı olarak gir (0 her şeyi saklar).",

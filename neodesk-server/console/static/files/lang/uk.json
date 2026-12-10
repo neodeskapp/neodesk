@@ -12004,6 +12004,7 @@
     "scope_id_names_organization_group_device": "scope_id вказує організацію, групу або пристрій",
     "body_must_settings_json": "тіло запиту має містити налаштування у форматі JSON",
     "benchmark_already_running": "Тест продуктивності вже виконується",
+    "companion_import_running": "Імпорт випуску Companion уже триває. Спробуйте ще раз, коли він завершиться.",
     "invalid_badge_configuration": "Недійсна конфігурація значка",
     "service_command_could_not_started": "Не вдалося запустити команду служби",
     "enter_days_whole_number_from_0": "Введіть кількість днів цілим числом від 0 до 3650 (0 зберігає все).",

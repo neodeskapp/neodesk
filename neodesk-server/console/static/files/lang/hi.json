@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "scope_id संगठन, समूह या डिवाइस को बताता है",
     "body_must_settings_json": "बॉडी में सेटिंग्स JSON के रूप में होनी चाहिए",
     "benchmark_already_running": "बेंचमार्क पहले से चल रहा है",
+    "companion_import_running": "Companion रिलीज़ का इंपोर्ट पहले से चल रहा है। उसके खत्म होने पर फिर से कोशिश करें।",
     "invalid_badge_configuration": "अमान्य बैज कॉन्फ़िगरेशन",
     "service_command_could_not_started": "सर्विस कमांड शुरू नहीं हो सकी",
     "enter_days_whole_number_from_0": "दिनों की संख्या 0 से 3650 तक पूर्ण संख्या में दर्ज करें (0 से सब कुछ रखा जाता है).",
