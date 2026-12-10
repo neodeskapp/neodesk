@@ -8,7 +8,7 @@
 	import type { Widget } from '#lib/devices-area/cdap/model.ts';
 	import { VideoSession, cdapSocketUrl, type StreamState } from '#lib/devices-area/cdap/streams.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	interface Props {
 		widget: Widget;

@@ -7,12 +7,13 @@
  */
 import { describe, expect, test } from 'vitest';
 import type { NavArea } from '../../../src/lib/api/console.ts';
-import { searchPages } from '../../../src/lib/shell/nav-model.ts';
-import { searchGrouped, words } from '../../../src/lib/shell/search.ts';
+import { searchPages } from '#lib/shell/nav-model.ts';
+import { kitNav } from '#lib/shell/nav-pages.ts';
+import { searchGrouped, words } from '#lib/shell/search.ts';
 import adminNav from '../../fixtures/nav-admin.json';
 
 const nav = adminNav as NavArea[];
-const pages = searchPages(nav);
+const pages = searchPages(kitNav(nav));
 const hrefOf = new Map(
 	nav.flatMap((a) => a.entries.flatMap((e) => e.tabs.map((t) => [t.page, t.href] as const)))
 );

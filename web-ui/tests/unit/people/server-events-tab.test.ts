@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 
 const calls: { limit: number; offset?: number; action?: string }[] = [];
 

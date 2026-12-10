@@ -334,8 +334,8 @@ describe('a folder the device refuses', () => {
 
 describe('the remote-to-remote limit', () => {
 	test("is refused in the console language, with the limit in the reader's format", async () => {
-		const { setStrings } = await import('../../../src/lib/i18n/i18n.svelte.ts');
-		const { setFormatPrefs } = await import('../../../src/lib/i18n/prefs.svelte.ts');
+		const { setStrings } = await import('#lib/i18n/i18n.svelte.ts');
+		const { setFormatPrefs } = await import('#lib/i18n/prefs.svelte.ts');
 		setStrings('de', 'ltr', {
 			remote: { file_remote_to_remote_too_large: 'Höchstens {size} je Datei.' }
 		});

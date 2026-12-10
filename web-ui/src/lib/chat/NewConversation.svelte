@@ -15,14 +15,14 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
-	import OsIcon from '#lib/ui/OsIcon.svelte';
+	import OsIcon from '#lib/devices/OsIcon.svelte';
 	import RowList from '#lib/ui/RowList.svelte';
 	import SearchField from '#lib/ui/SearchField.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Status from '#lib/ui/Status.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { platformId } from '#lib/util/display.ts';
+	import { platformId } from '#lib/devices/platform.ts';
 	import * as api from './api.ts';
 	import { chat } from './client.svelte.ts';
 	import type { Device, Person, Section } from './types.ts';

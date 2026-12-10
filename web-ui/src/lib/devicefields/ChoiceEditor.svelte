@@ -12,7 +12,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import Input from '#lib/ui/Input.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { newChoiceKey, type ChoiceDraft, type Limits } from './model.ts';
 
 	interface Props {

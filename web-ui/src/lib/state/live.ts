@@ -15,7 +15,7 @@
  * check, a dialog waiting for a computer, a job someone started.
  */
 
-import { liveUpdates, markUpdated, registerPoller } from './live-updates.svelte.ts';
+import { liveUpdates, markUpdated, registerPoller } from '#lib/state/live-updates.svelte.ts';
 
 type Visibility = { hidden: boolean; on(fn: () => void): () => void };
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ariaSort, nextSort, sortRows, uniqueKeys, visibleWindow } from '../../src/lib/ui/table.ts';
+import { ariaSort, nextSort, sortRows, uniqueKeys, visibleWindow } from '#lib/ui/table.ts';
 
 interface Row {
 	id: string;

@@ -17,7 +17,7 @@
 	import Input from '#lib/ui/Input.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import Time from '#lib/ui/Time.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	let {
 		ids,

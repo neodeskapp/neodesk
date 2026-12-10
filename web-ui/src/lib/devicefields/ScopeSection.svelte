@@ -25,7 +25,7 @@
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import FieldSheet from './FieldSheet.svelte';
 	import { moved, takenKeys } from './model.ts';
 	import { fieldLabel, typeName } from './words.ts';

@@ -13,8 +13,8 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceSt
 
 import Page from '../../../src/routes/(console)/+page.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
-import { pageInfo } from '../../../src/lib/shell/page.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
+import { pageInfo } from '#lib/shell/page.svelte.ts';
 
 // The page imports the trends and its dialogs when they show. The first
 // import of a Svelte module compiles it, which on a busy machine takes

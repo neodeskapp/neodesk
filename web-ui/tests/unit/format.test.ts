@@ -44,10 +44,10 @@ import {
 	shiftDay,
 	timeZones,
 	zoneOffset
-} from '../../src/lib/i18n/format.ts';
-import { setStrings } from '../../src/lib/i18n/i18n.svelte.ts';
-import { setFormatPrefs } from '../../src/lib/i18n/prefs.svelte.ts';
-import Time from '../../src/lib/ui/Time.svelte';
+} from '#lib/i18n/format.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
+import Time from '#lib/ui/Time.svelte';
 
 const STRINGS = { time: { just_now: 'just now' } };
 /** 14:03:05 UTC is 09:03:05 in New York, 23:03:05 in Tokyo */

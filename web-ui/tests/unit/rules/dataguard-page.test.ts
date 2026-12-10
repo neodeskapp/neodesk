@@ -14,7 +14,7 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceSt
 
 import Page from '../../../src/routes/(console)/dataguard/+page.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 
 /** Events newest first, one a minute */
 const all = Array.from({ length: 150 }, (_, i) => ({

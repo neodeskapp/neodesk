@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import DetailsText from '../../../src/lib/people/DetailsText.svelte';
 import PasswordField from '../../../src/lib/people/PasswordField.svelte';
 

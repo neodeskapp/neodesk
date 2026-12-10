@@ -8,7 +8,7 @@ import { cleanup, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, test } from 'vitest';
 import SigninSheet from '../../src/lib/devices/dialogs/SigninSheet.svelte';
 import type { SigninStatus } from '../../src/lib/api/savedSignin.ts';
-import { setStrings } from '../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 
 afterEach(() => cleanup());
 

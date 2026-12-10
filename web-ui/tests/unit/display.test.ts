@@ -6,11 +6,10 @@ import {
 	displayName,
 	iconName,
 	initials,
-	platformId,
-	shortPlatform,
 	statusTone
-} from '../../src/lib/util/display.ts';
-import { readPref, writePref } from '../../src/lib/util/storage.ts';
+} from '#lib/util/display.ts';
+import { platformId, shortPlatform } from '#lib/devices/platform.ts';
+import { readPref, writePref } from '#lib/util/storage.ts';
 
 describe('statusTone', () => {
 	test('maps words to the five tones', () => {

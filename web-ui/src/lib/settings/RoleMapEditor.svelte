@@ -11,7 +11,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import Input from '#lib/ui/Input.svelte';

@@ -16,7 +16,7 @@
 	import Notice from '#lib/ui/Notice.svelte';
 	import QR from '#lib/ui/QR.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	interface Props {
 		link: string;

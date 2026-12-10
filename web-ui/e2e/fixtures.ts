@@ -83,22 +83,26 @@ export async function safeRequestFetch(
 }
 
 /** The shell's row of tabs under the entry's title */
-export const entryTabs = (page: Page) => page.locator('.shell-entry-tabs').getByRole('link');
+export const entryTabs = (page: Page) => page.locator('.page-tabs').getByRole('link');
 
 /** One tab of the shell's row, by its name */
 export const entryTab = (page: Page, name: string) =>
-	page.locator('.shell-entry-tabs').getByRole('link', { name, exact: true });
+	page.locator('.page-tabs').getByRole('link', { name, exact: true });
 
 /**
  * The page is open in its place in the menu: the title is the menu entry
- * and, when given, the open tab of the shell's row is the page's name
+ * and, when given and the entry shows a tab row, the open tab of the row
+ * is the page's name
  */
 export async function expectPlace(page: Page, entry: string, tab?: string): Promise<void> {
 	await expect(
 		page.locator('#main-content').getByRole('heading', { level: 1, name: entry, exact: true })
 	).toBeVisible();
-	if (tab !== undefined)
-		await expect(page.locator('.shell-entry-tabs [aria-current="page"] > span').first()).toHaveText(tab);
+	if (tab === undefined) return;
+	// An entry the account sees one tab of has no row: the title says it all
+	const row = page.locator('#main-content .page-tabs');
+	if ((await row.count()) === 0) return;
+	await expect(row.locator('[aria-current="page"]').first()).toHaveText(tab);
 }
 
 /**

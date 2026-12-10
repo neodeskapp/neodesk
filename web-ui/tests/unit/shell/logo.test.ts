@@ -7,7 +7,7 @@ import { cleanup, render } from '@testing-library/svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { LoginPage } from '../../../src/lib/api/signin.ts';
 import { logoAddress, logoPicture } from '../../../src/lib/shell/logo.ts';
-import { theme } from '../../../src/lib/state/theme.svelte.ts';
+import { theme } from '#lib/state/theme.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 

@@ -39,7 +39,7 @@
 	import Time from '#lib/ui/Time.svelte';
 	import Toolbar from '#lib/ui/Toolbar.svelte';
 	import type { Column } from '#lib/ui/table.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import ActivitySheet from './ActivitySheet.svelte';
 
 	const allowed = can('audit.view');

@@ -32,7 +32,7 @@
 	import Status from '#lib/ui/Status.svelte';
 	import Table from '#lib/ui/Table.svelte';
 	import type { Column } from '#lib/ui/table.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	interface Props {
 		/** The console can send mail, so invites can go out */

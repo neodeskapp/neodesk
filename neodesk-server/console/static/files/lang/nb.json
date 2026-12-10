@@ -3565,7 +3565,9 @@
     "network": "Får ikke kontakt med serveren. Sjekk tilkoblingen og prøv igjen.",
     "invalid_response": "Serveren sendte et svar konsollen ikke forventet.",
     "request_failed": "Forespørselen mislyktes (HTTP {status})",
-    "page_out_of_date": "Siden er utdatert. Last den inn på nytt og prøv igjen."
+    "page_out_of_date": "Siden er utdatert. Last den inn på nytt og prøv igjen.",
+    "go_start": "Gå til startsiden",
+    "go_to": "Gå til {page}"
   },
   "remote": {
     "title": "Eksternt skrivebord",
@@ -5893,7 +5895,8 @@
     "auto": "System",
     "title": "Tema",
     "custom": "Tilpasset",
-    "console_default": "Konsollens standard"
+    "console_default": "Konsollens standard",
+    "system": "Som systemet"
   },
   "days": {
     "mon": "man",
@@ -7747,7 +7750,8 @@
     "load_failed": "Kunne ikke laste inn varsler.",
     "kind_ticket": "Ny sak fra en datamaskin",
     "kind_ticket_reply": "Svar fra en datamaskin",
-    "kind_restart_back": "På nett igjen etter omstarten din"
+    "kind_restart_back": "På nett igjen etter omstarten din",
+    "empty": "Ingenting å vise."
   },
   "accessibility": {
     "title": "Tilgjengelighet",
@@ -9194,7 +9198,8 @@
   "shell": {
     "skip_to_content": "Gå til hovedinnholdet",
     "start_failed": "Konsollen kunne ikke starte.",
-    "loading_console": "Laster inn konsollen"
+    "loading_console": "Laster inn konsollen",
+    "areas": "Områder"
   },
   "sessions": {
     "title": "Påloggede enheter",

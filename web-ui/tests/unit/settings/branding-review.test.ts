@@ -70,7 +70,7 @@ import * as clientApi from '../../../src/lib/api/clientBranding.ts';
 import AppearanceTab from '../../../src/lib/settings/tabs/AppearanceTab.svelte';
 import BrandingTab from '../../../src/lib/settings/tabs/BrandingTab.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { theme } from '../../../src/lib/state/theme.svelte.ts';
+import { theme } from '#lib/state/theme.svelte.ts';
 
 const palettes = theme.palettes;
 

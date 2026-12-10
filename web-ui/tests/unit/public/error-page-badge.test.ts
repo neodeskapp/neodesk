@@ -21,7 +21,7 @@ vi.mock('#lib/state/session.svelte.ts', () => ({
 	startSession: async () => {}
 }));
 vi.mock('#lib/state/theme.svelte.ts', () => ({ theme: { shown: 'light' }, initTheme: () => {} }));
-vi.mock('#lib/shell/Shell.svelte', async () => ({
+vi.mock('#lib/shell/Console.svelte', async () => ({
 	default: (await import('./fixtures/ShellStub.svelte')).default
 }));
 vi.mock('#lib/public/boot.svelte.ts', () => ({

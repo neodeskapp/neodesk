@@ -13,7 +13,7 @@ import {
 	setRecordingProvider,
 	type SessionTap
 } from '../../../src/lib/remote/recording/tap.ts';
-import type { TerminalSession } from '../../../src/lib/ui/terminal.ts';
+import type { TerminalSession } from '#lib/remote/terminal/terminal.ts';
 
 type Listener = (...args: unknown[]) => void;
 

@@ -11,7 +11,14 @@
 	import { ApiError } from '#lib/api/client.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import IdleWarning from '#lib/shell/IdleWarning.svelte';
-	import { goLogin, startGuard, stopGuard } from '#lib/shell/session-guard.svelte.ts';
+	import {
+		dismissEnding,
+		goLogin,
+		guard,
+		startGuard,
+		staySignedIn,
+		stopGuard
+	} from '#lib/shell/session-guard.svelte.ts';
 	import { initPresence } from '#lib/state/presence.svelte.ts';
 	import { session, startSession } from '#lib/state/session.svelte.ts';
 	import { initTheme } from '#lib/state/theme.svelte.ts';
@@ -57,7 +64,7 @@
 {#if session.ready}
 	<SkipLink />
 	{@render children()}
-	<IdleWarning />
+	<IdleWarning {guard} onstay={staySignedIn} ondismiss={dismissEnding} />
 	<DialogHost />
 	<ToastHost />
 {:else if session.error}

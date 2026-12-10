@@ -15,7 +15,7 @@ import { session } from '../../src/lib/state/session.svelte.ts';
 vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: string) => '/' + p }));
 
 const AddComputerDialog = (await import('../../src/lib/onboard/AddComputerDialog.svelte')).default;
-const DialogHost = (await import('../../src/lib/ui/DialogHost.svelte')).default;
+const DialogHost = (await import('#lib/ui/DialogHost.svelte')).default;
 
 type Call = { method: string; path: string; body: unknown };
 let calls: Call[];

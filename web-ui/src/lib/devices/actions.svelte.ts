@@ -96,7 +96,7 @@ import { closeDevice, devicePanel, openDevice, refreshDevice } from '#lib/state/
 import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
 import { appLink, APP_NAMES, type DesktopApp } from '#lib/util/app-links.ts';
-import { ICONS } from '#lib/util/display.ts';
+import { ICONS } from '#lib/util/icons.ts';
 import { wakeRouteText } from '#lib/util/wake-route.ts';
 import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';

@@ -88,20 +88,7 @@ const bootScriptHead = `(function (boot) {
     root.lang = boot.lang;
     root.dir = boot.dir;
     root.setAttribute('data-theme-mode', boot.themeMode);
-    var choice = get('nd-theme-choice');
-    var mode = boot.themeMode;
-    if ((choice === 'light' || choice === 'dark') && boot.palettes[choice]) {
-        root.setAttribute('data-theme-default', boot.themeMode);
-        root.setAttribute('data-theme-mode', choice);
-        mode = choice;
-        var p = boot.palettes[choice];
-        for (var k in VARS) { if (p[k]) root.style.setProperty(VARS[k], p[k]); }
-    }
-    var theme = mode === 'dark' ? 'dark' : 'light';
-    if (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
-    root.setAttribute('data-theme', theme);
-    root.style.colorScheme = theme;
-` + bootScriptA11y + `    window.__ND_BOOT__ = boot;
+` + bootScriptTheme + bootScriptA11y + `    window.__ND_BOOT__ = boot;
     // Start both requests now, before the app's modules load
     var opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
     window.__ND_BOOT__.strings = fetch(boot.stringsUrl, opts);
@@ -112,21 +99,34 @@ const bootScriptHead = `(function (boot) {
     if (!isPublic) window.__ND_BOOT__.session = fetch('/api/console/bootstrap', opts);
 })(`
 
-// bootScriptA11y applies the accessibility settings the browser keeps,
-// with the same key, defaults and rules as web-ui/src/lib/shell/a11y.svelte.ts
-// (applyToRoot). Before the app has moved the old panel's settings to the
-// new key, it reads them the way the app's fromV1 does.
-const bootScriptA11y = `    // Accessibility settings (web-ui/src/lib/shell/a11y.svelte.ts)
-    var a = null;
-    try { a = JSON.parse(get('neodesk_accessibility_v2') || 'null'); } catch (e) { a = null; }
-    if (!a || typeof a !== 'object') {
-        var v1 = null;
-        try { v1 = JSON.parse(get('neodesk_accessibility_v1') || 'null'); } catch (e) { v1 = null; }
-        v1 = v1 && typeof v1 === 'object' ? v1 : {};
-        a = { reduceMotion: v1.reduceMotion === true || v1.pauseAnimations === true ? 'on' : 'system',
-            moreContrast: typeof v1.contrast === 'string' && v1.contrast !== 'normal' && v1.contrast !== '' ? 'on' : 'system',
-            underlineLinks: v1.underlineLinks === true, readableFont: v1.readableFont === true || v1.dyslexiaFont === true };
+// bootScriptTheme sets the theme: the console's default, or this
+// browser's own choice (light, dark or the system's) with the palette of
+// the theme it shows, with the same key and rules as
+// web-ui/src/lib/shell/theme-choice.ts.
+const bootScriptTheme = `    var choice = get('nd-theme-choice');
+    var mode = boot.themeMode;
+    if (choice === 'light' || choice === 'dark' || choice === 'system') {
+        root.setAttribute('data-theme-default', boot.themeMode);
+        root.setAttribute('data-theme-mode', choice);
+        mode = choice;
     }
+    var theme = mode === 'dark' ? 'dark' : 'light';
+    if (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+    // The browser's own choice takes the palette of the theme it shows (web-ui/src/lib/shell/theme-choice.ts)
+    var p = mode === boot.themeMode ? null : boot.palettes[theme];
+    if (p && root.hasAttribute('data-theme-default')) { for (var k in VARS) { if (p[k]) root.style.setProperty(VARS[k], p[k]); } }
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+`
+
+// bootScriptA11y applies the accessibility settings the browser keeps,
+// with the same key, defaults and rules as the shared UI kit's
+// shell/a11y.svelte.ts (web-ui/kit, applyToRoot; the key is the kit's
+// "accessibility" after NeoDesk's prefix, web-ui/src/lib/kit-host.ts).
+const bootScriptA11y = `    // Accessibility settings (web-ui/kit/src/lib/shell/a11y.svelte.ts)
+    var a = null;
+    try { a = JSON.parse(get('neodesk_accessibility') || 'null'); } catch (e) { a = null; }
+    if (!a || typeof a !== 'object') a = {};
     function applies(choice, query) {
         if (choice === 'on' || choice === 'off') return choice === 'on';
         try { return !!(window.matchMedia && window.matchMedia(query).matches); } catch (e) { return false; }

@@ -10,10 +10,10 @@
 	import { terminalLines, type Widget } from '#lib/devices-area/cdap/model.ts';
 	import { cdapSocketPath } from '#lib/devices-area/cdap/streams.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Terminal from '#lib/ui/Terminal.svelte';
-	import { cdapAdapter, socketConnect } from '#lib/ui/terminal.ts';
+	import Terminal from '#lib/remote/terminal/Terminal.svelte';
+	import { cdapAdapter, socketConnect } from '#lib/remote/terminal/terminal.ts';
 	import { recordedConnect } from '#lib/remote/recording/connect.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	interface Props {
 		widget: Widget;

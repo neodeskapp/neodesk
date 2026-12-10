@@ -3580,7 +3580,9 @@
         "network": "Could not reach the server. Check your connection and try again.",
         "invalid_response": "The server sent an answer the console did not expect.",
         "request_failed": "Request failed (HTTP {status})",
-        "page_out_of_date": "This page is out of date. Reload it and try again."
+        "page_out_of_date": "This page is out of date. Reload it and try again.",
+        "go_start": "Go to the start page",
+        "go_to": "Go to {page}"
     },
     "remote": {
         "title": "Remote Desktop",
@@ -5279,7 +5281,8 @@
         "load_failed": "Could not load notifications.",
         "kind_ticket": "New ticket from a computer",
         "kind_ticket_reply": "Reply from a computer",
-        "kind_restart_back": "Back online after your restart"
+        "kind_restart_back": "Back online after your restart",
+        "empty": "Nothing to show."
     },
     "desktop": {
         "wp_images": "Images",
@@ -6302,7 +6305,8 @@
         "auto": "System",
         "custom": "Custom",
         "title": "Theme",
-        "console_default": "Console default"
+        "console_default": "Console default",
+        "system": "As the system"
     },
     "ux35": {
         "open_menu": "Open menu"
@@ -9188,7 +9192,8 @@
     "shell": {
         "skip_to_content": "Skip to main content",
         "start_failed": "The console could not start.",
-        "loading_console": "Loading the console"
+        "loading_console": "Loading the console",
+        "areas": "Areas"
     },
     "sessions": {
         "title": "Signed-in devices",

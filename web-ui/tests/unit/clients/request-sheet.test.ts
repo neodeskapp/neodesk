@@ -12,7 +12,7 @@ import RequestSheet from '../../../src/routes/(console)/registrations/RequestShe
 import { fromLan } from '../../../src/lib/clients/registrations.ts';
 import type { ExistingDevice } from '../../../src/lib/api/registrations.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dialogRequests } from '../../../src/lib/ui/dialogs.svelte.ts';
+import { dialogRequests } from '#lib/ui/dialogs.svelte.ts';
 
 let bodies: unknown[] = [];
 let answers: { status: number; body: unknown }[] = [];

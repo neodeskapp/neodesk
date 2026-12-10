@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { RESPONSE_VIEWS, responseView } from '../fixtures/response-views.ts';
 import { ApiError } from '../../src/lib/api/client.ts';
 import { session } from '../../src/lib/state/session.svelte.ts';
-import { i18n } from '../../src/lib/i18n/i18n.svelte.ts';
+import { i18n } from '#lib/i18n/i18n.svelte.ts';
 import enStrings from '../../../neodesk-server/console/static/files/lang/en.json';
 
 const api = vi.hoisted(() => ({
@@ -35,7 +35,7 @@ vi.mock('../../src/lib/api/response.ts', async (orig) => ({
 	takeResponse: api.take,
 	cancelResponse: api.cancel
 }));
-vi.mock('../../src/lib/ui/dialogs.svelte.ts', () => dialogs);
+vi.mock('#lib/ui/dialogs.svelte.ts', () => dialogs);
 
 import ResponseSection from '../../src/lib/devices/panel/ResponseSection.svelte';
 import { byKey, needsRefresh } from '../../src/lib/devices/panel/response-logic.ts';

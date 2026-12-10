@@ -74,7 +74,7 @@ const confirmChecked = vi.hoisted(() =>
 		checked: false
 	}))
 );
-vi.mock('../../../src/lib/ui/dialogs.svelte.ts', () => ({ confirm, confirmChecked }));
+vi.mock('#lib/ui/dialogs.svelte.ts', () => ({ confirm, confirmChecked }));
 const notice = vi.hoisted(() => ({
 	mailChoice: vi.fn(() => false),
 	rememberMailChoice: vi.fn(),

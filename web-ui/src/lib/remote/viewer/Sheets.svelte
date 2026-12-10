@@ -18,7 +18,7 @@
 	import type { Viewer } from '#lib/remote/viewer.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
-	import Platform from '#lib/ui/Platform.svelte';
+	import Platform from '#lib/devices/Platform.svelte';
 	import Status from '#lib/ui/Status.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';

@@ -107,11 +107,11 @@
 	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
 	import ChoiceSegments from '#lib/ui/settings/ChoiceSegments.svelte';
 	import ListEditor from '#lib/ui/settings/ListEditor.svelte';
-	import OrgPicker from '#lib/ui/settings/OrgPicker.svelte';
-	import { relayOptions } from '#lib/ui/settings/pickers.ts';
+	import OrgPicker from '#lib/settings/OrgPicker.svelte';
+	import { relayOptions } from '#lib/settings/pickers.ts';
 	import SettingRow, { type ValueSource } from '#lib/ui/settings/SettingRow.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
-	import SettingsPage from '#lib/ui/settings/SettingsPage.svelte';
+	import SettingsPage from '#lib/settings/SettingsPage.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
 	import DevicePasswordPolicy from '#lib/devices/DevicePasswordPolicy.svelte';

@@ -6,7 +6,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { session, type User } from '../../../src/lib/state/session.svelte.ts';
-import { theme } from '../../../src/lib/state/theme.svelte.ts';
+import { theme } from '#lib/state/theme.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 

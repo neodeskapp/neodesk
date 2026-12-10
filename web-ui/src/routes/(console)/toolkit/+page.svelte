@@ -34,7 +34,7 @@
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import type { Column } from '#lib/ui/table.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { wakeRouteText, type WakeRouteText } from '#lib/util/wake-route.ts';
 	import {
 		certTone,

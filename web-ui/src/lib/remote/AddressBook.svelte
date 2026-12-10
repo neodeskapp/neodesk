@@ -11,7 +11,7 @@
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Platform from '#lib/ui/Platform.svelte';
+	import Platform from '#lib/devices/Platform.svelte';
 	import SearchField from '#lib/ui/SearchField.svelte';
 	import SegmentedFilter from '#lib/ui/SegmentedFilter.svelte';
 	import Status from '#lib/ui/Status.svelte';

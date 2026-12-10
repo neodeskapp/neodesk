@@ -23,7 +23,7 @@ import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 import { can } from '#lib/state/session.svelte.ts';
 import { confirm } from '#lib/ui/dialogs.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
-import { ICONS } from '#lib/util/display.ts';
+import { ICONS } from '#lib/util/icons.ts';
 import { devicesChanged } from './actions.svelte.ts';
 import { say } from './panel.svelte.ts';
 import {

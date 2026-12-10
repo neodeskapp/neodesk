@@ -1,10 +1,10 @@
 <script lang="ts">
-	import SettingsPage from '../../../../src/lib/ui/settings/SettingsPage.svelte';
-	import SettingsGroup from '../../../../src/lib/ui/settings/SettingsGroup.svelte';
-	import SettingRow from '../../../../src/lib/ui/settings/SettingRow.svelte';
-	import ChangesBar from '../../../../src/lib/ui/settings/ChangesBar.svelte';
-	import { SettingsDraft } from '../../../../src/lib/ui/settings/draft.svelte.ts';
-	import { SettingsFilter } from '../../../../src/lib/ui/settings/filter.svelte.ts';
+	import SettingsPage from '#lib/settings/SettingsPage.svelte';
+	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
+	import SettingRow from '#lib/ui/settings/SettingRow.svelte';
+	import ChangesBar from '#lib/ui/settings/ChangesBar.svelte';
+	import { SettingsDraft } from '#lib/ui/settings/draft.svelte.ts';
+	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
 
 	let { allowed = true, onsave = () => {} }: { allowed?: boolean; onsave?: (d: SettingsDraft) => void } =
 		$props();

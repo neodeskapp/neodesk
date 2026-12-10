@@ -3565,7 +3565,9 @@
     "network": "Palvelimeen ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen.",
     "invalid_response": "Palvelin lähetti vastauksen, jota konsoli ei odottanut.",
     "request_failed": "Pyyntö epäonnistui (HTTP {status})",
-    "page_out_of_date": "Tämä sivu ei ole enää ajan tasalla. Lataa se uudelleen ja yritä uudelleen."
+    "page_out_of_date": "Tämä sivu ei ole enää ajan tasalla. Lataa se uudelleen ja yritä uudelleen.",
+    "go_start": "Siirry aloitussivulle",
+    "go_to": "Siirry: {page}"
   },
   "remote": {
     "title": "Etätyöpöytä",
@@ -5893,7 +5895,8 @@
     "auto": "Järjestelmä",
     "title": "Teema",
     "custom": "Mukautettu",
-    "console_default": "Konsolin oletus"
+    "console_default": "Konsolin oletus",
+    "system": "Järjestelmän mukaan"
   },
   "days": {
     "mon": "ma",
@@ -7747,7 +7750,8 @@
     "load_failed": "Ilmoituksia ei voitu ladata.",
     "kind_ticket": "Uusi tiketti tietokoneelta",
     "kind_ticket_reply": "Vastaus tietokoneelta",
-    "kind_restart_back": "Taas verkossa uudelleenkäynnistyksesi jälkeen"
+    "kind_restart_back": "Taas verkossa uudelleenkäynnistyksesi jälkeen",
+    "empty": "Ei näytettävää."
   },
   "accessibility": {
     "title": "Saavutettavuus",
@@ -9194,7 +9198,8 @@
   "shell": {
     "skip_to_content": "Siirry pääsisältöön",
     "start_failed": "Konsolia ei voitu käynnistää.",
-    "loading_console": "Ladataan konsolia"
+    "loading_console": "Ladataan konsolia",
+    "areas": "Alueet"
   },
   "sessions": {
     "title": "Kirjautuneet laitteet",

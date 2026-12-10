@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import GroupBillingSheet from '../../src/routes/(console)/devices/GroupBillingSheet.svelte';
 import type { DeviceGroup } from '../../src/lib/api/devices.ts';
-import { dismissAll } from '../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 
 interface Call {
 	method: string;

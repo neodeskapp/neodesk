@@ -21,7 +21,7 @@ vi.mock('#lib/shell/live-events.svelte.ts', () => ({
 
 import HelpRequests from '../../src/routes/(console)/help-requests/+page.svelte';
 import { session } from '../../src/lib/state/session.svelte.ts';
-import { dismissAll, toasts } from '../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll, toasts } from '#lib/ui/toasts.svelte.ts';
 
 const request = (status: string, by = '') => ({
 	id: 7,

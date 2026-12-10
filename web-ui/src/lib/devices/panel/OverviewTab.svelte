@@ -12,14 +12,14 @@
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { placementKey, viaNodeLabel } from '#lib/serverarea/sites.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
-	import { platformId } from '#lib/util/display.ts';
+	import { platformId } from '#lib/devices/platform.ts';
 	import BooleanStatus from '#lib/ui/BooleanStatus.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
 	import Facts, { type Fact } from '#lib/ui/Facts.svelte';
 	import Meter from '#lib/ui/Meter.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
-	import Platform from '#lib/ui/Platform.svelte';
+	import Platform from '#lib/devices/Platform.svelte';
 	import Status from '#lib/ui/Status.svelte';
 	import TagSet from '#lib/ui/TagSet.svelte';
 	import Time from '#lib/ui/Time.svelte';

@@ -14,7 +14,7 @@ vi.mock('#lib/ui/dialogs.svelte.ts', () => ({ confirm: vi.fn(async () => true), 
 
 import TimeTab from '../../../src/lib/settings/tabs/TimeTab.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { confirm } from '../../../src/lib/ui/dialogs.svelte.ts';
+import { confirm } from '#lib/ui/dialogs.svelte.ts';
 
 const SETTINGS = '/api/panel/billing/clock/settings';
 

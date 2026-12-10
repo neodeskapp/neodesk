@@ -3559,7 +3559,9 @@
     "network": "Der Server ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.",
     "invalid_response": "Der Server hat eine Antwort geschickt, mit der die Konsole nicht gerechnet hat.",
     "request_failed": "Anfrage fehlgeschlagen (HTTP {status})",
-    "page_out_of_date": "Diese Seite ist nicht mehr aktuell. Lade sie neu und versuch es noch einmal."
+    "page_out_of_date": "Diese Seite ist nicht mehr aktuell. Lade sie neu und versuch es noch einmal.",
+    "go_start": "Zur Startseite",
+    "go_to": "Zu {page}"
   },
   "remote": {
     "title": "Dashboard",
@@ -5887,7 +5889,8 @@
     "auto": "System",
     "title": "Design",
     "custom": "Benutzerdefiniert",
-    "console_default": "Standard der Konsole"
+    "console_default": "Standard der Konsole",
+    "system": "Wie im System"
   },
   "days": {
     "mon": "Mo",
@@ -7741,7 +7744,8 @@
     "load_failed": "Benachrichtigungen konnten nicht geladen werden.",
     "kind_ticket": "Neues Ticket von einem Computer",
     "kind_ticket_reply": "Antwort von einem Computer",
-    "kind_restart_back": "Nach deinem Neustart wieder online"
+    "kind_restart_back": "Nach deinem Neustart wieder online",
+    "empty": "Nichts anzuzeigen."
   },
   "accessibility": {
     "title": "Barrierefreiheit",
@@ -9188,7 +9192,8 @@
   "shell": {
     "skip_to_content": "Zum Hauptinhalt springen",
     "start_failed": "Die Konsole konnte nicht starten.",
-    "loading_console": "Die Konsole wird geladen"
+    "loading_console": "Die Konsole wird geladen",
+    "areas": "Arbeitsbereiche"
   },
   "sessions": {
     "title": "Angemeldete Geräte",

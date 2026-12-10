@@ -21,7 +21,7 @@
 	import Status from '#lib/ui/Status.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { mailboxState } from '../mail-intake.ts';
 	import MailboxSheet from './MailboxSheet.svelte';
 

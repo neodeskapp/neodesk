@@ -13,7 +13,7 @@ import {
 	BoolLike,
 	Text
 } from '../../src/lib/api/client.ts';
-import { setStrings } from '../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 
 type Call = { url: string; init: RequestInit };
 let calls: Call[];

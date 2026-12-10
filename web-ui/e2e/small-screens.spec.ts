@@ -181,7 +181,11 @@ test.describe('quick support on phones', () => {
 		]) {
 			await page.setViewportSize(size);
 			await open(page, '/help-requests', 'en');
-			await page.locator('.shell-topbar').getByRole('button', { name: 'Quick support' }).click();
+			await page
+				.locator('.phone-topbar, .topbar')
+				.filter({ visible: true })
+				.getByRole('button', { name: 'Quick support' })
+				.click();
 			const dialog = page.getByRole('dialog');
 			await dialog.getByRole('button', { name: 'Make a new link' }).click();
 			await expect(dialog.locator('.status').filter({ hasText: 'Waiting for the person' })).toBeVisible();
@@ -411,9 +415,9 @@ test.describe('top bar on a narrow phone', () => {
 	// The top bar now names the menu entry on the button that opens the entry list
 	test('names the menu entry in full; screen readers have it on the button', async ({ page }) => {
 		await open(page, '/users', 'en');
-		const button = page.locator('.shell-topbar .phone-nav-btn');
+		const button = page.locator('.phone-topbar .phone-menu-trigger');
 		await expect(button).toHaveAccessibleName(/People/);
-		const label = button.locator('.phone-nav-label');
+		const label = button.locator('.trigger-text');
 		await expect(label).toHaveText('People');
 		const cut = await label.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
 		expect(cut, 'the entry name is cut').toBe(false);
@@ -427,7 +431,7 @@ test.describe('tab strips on a phone', () => {
 	test('the open tab is in view when the page opens on it', async ({ page }) => {
 		// Install's row of eight tabs is far wider than 360 px; Manual setup is the seventh
 		await open(page, '/devices/add?tab=manual', 'en');
-		const strip = page.locator('.shell-entry-tabs');
+		const strip = page.locator('.page-tabs');
 		const tab = strip.locator('[aria-current="page"]');
 		await expect(tab).toHaveText('Manual setup');
 		await expect(tab).toBeVisible();

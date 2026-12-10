@@ -3559,7 +3559,9 @@
     "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
     "invalid_response": "O servidor enviou uma resposta que a consola não esperava.",
     "request_failed": "O pedido falhou (HTTP {status})",
-    "page_out_of_date": "Esta página está desatualizada. Recarregue-a e tente novamente."
+    "page_out_of_date": "Esta página está desatualizada. Recarregue-a e tente novamente.",
+    "go_start": "Ir para a página inicial",
+    "go_to": "Ir para {page}"
   },
   "remote": {
     "title": "Ambiente de trabalho remoto",
@@ -5887,7 +5889,8 @@
     "auto": "Sistema",
     "title": "Tema",
     "custom": "Personalizado",
-    "console_default": "Predefinição da consola"
+    "console_default": "Predefinição da consola",
+    "system": "Como o sistema"
   },
   "days": {
     "mon": "seg",
@@ -7741,7 +7744,8 @@
     "load_failed": "Não foi possível carregar as notificações.",
     "kind_ticket": "Novo ticket de um computador",
     "kind_ticket_reply": "Resposta de um computador",
-    "kind_restart_back": "Novamente online após o seu reinício"
+    "kind_restart_back": "Novamente online após o seu reinício",
+    "empty": "Nada para mostrar."
   },
   "accessibility": {
     "title": "Acessibilidade",
@@ -9188,7 +9192,8 @@
   "shell": {
     "skip_to_content": "Ir para o conteúdo principal",
     "start_failed": "Não foi possível iniciar a consola.",
-    "loading_console": "A carregar a consola"
+    "loading_console": "A carregar a consola",
+    "areas": "Áreas"
   },
   "sessions": {
     "title": "Dispositivos conectados",

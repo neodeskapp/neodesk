@@ -27,7 +27,7 @@
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	let { org, canPolicies }: { org: Organization; canPolicies: boolean } = $props();
 

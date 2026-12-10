@@ -132,7 +132,8 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import type { Column, SortState } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { displayName, ICONS } from '#lib/util/display.ts';
+	import { displayName } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import AccessSheet from './AccessSheet.svelte';
 	import BulkDialog from './BulkDialog.svelte';
 	import DeleteUserDialog from './DeleteUserDialog.svelte';

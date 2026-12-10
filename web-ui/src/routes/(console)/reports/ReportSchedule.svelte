@@ -49,7 +49,7 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import ListEditor from '#lib/ui/settings/ListEditor.svelte';
 	import RecordPicker from '#lib/ui/settings/RecordPicker.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import ReportFieldPicker from './ReportFieldPicker.svelte';
 
 	interface Props {

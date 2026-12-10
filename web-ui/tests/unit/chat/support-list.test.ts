@@ -6,7 +6,7 @@
  */
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import type { Device, InboxFilter, InboxItem } from '../../../src/lib/chat/types.ts';
 
 function device(id: string, name: string): Device {

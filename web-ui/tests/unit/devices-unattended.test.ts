@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { setFormatPrefs } from '../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import {
 	accessFromAnswer,
 	allowedOperators,

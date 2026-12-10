@@ -28,7 +28,7 @@
 	import MenuButton from '#lib/ui/MenuButton.svelte';
 	import MenuDivider from '#lib/ui/MenuDivider.svelte';
 	import MenuItem from '#lib/ui/MenuItem.svelte';
-	import OsIcon from '#lib/ui/OsIcon.svelte';
+	import OsIcon from '#lib/devices/OsIcon.svelte';
 	import Status from '#lib/ui/Status.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';

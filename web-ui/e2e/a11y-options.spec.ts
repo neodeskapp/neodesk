@@ -11,7 +11,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures.ts';
 import { UI } from './roles.ts';
 
-const KEY = 'neodesk_accessibility_v2';
+const KEY = 'neodesk_accessibility';
 const DEFAULTS = {
 	reduceMotion: 'system',
 	moreContrast: 'system',

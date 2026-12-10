@@ -86,7 +86,7 @@ test.describe('selection is visible in forced colours', () => {
 	test('the open tab in the row under the title', async ({ page }) => {
 		await forced(page);
 		await page.goto(`${UI}/devices/add`);
-		const row = page.locator('.shell-entry-tabs');
+		const row = page.locator('.page-tabs');
 		await expectDifferent(
 			row.locator('a[aria-current="page"]').first(),
 			row.locator('a:not([aria-current])').first()
@@ -96,7 +96,7 @@ test.describe('selection is visible in forced colours', () => {
 	test('the current item of the navigation', async ({ page }) => {
 		await forced(page);
 		await page.goto(`${UI}/devices`);
-		const nav = page.getByRole('navigation', { name: /main/i }).first();
+		const nav = page.locator('nav.area-nav').first();
 		await expectDifferent(
 			nav.locator('a[aria-current="page"]').first(),
 			nav.locator('a:not([aria-current])').first()

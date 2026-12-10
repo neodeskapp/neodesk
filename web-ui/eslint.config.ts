@@ -15,6 +15,8 @@ export default ts.config(
 			'test-results/',
 			'playwright-report/',
 			'static/',
+			// The shared UI kit (a submodule): linted in its own repository, neodeskapp/ui
+			'kit/',
 			// Written by vite-plugins/protos.ts, not committed
 			'src/lib/remote/client/generated/'
 		]

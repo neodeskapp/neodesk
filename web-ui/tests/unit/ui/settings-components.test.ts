@@ -13,17 +13,17 @@ vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/fx'), stat
 vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: string) => '/' + p }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), beforeNavigate: vi.fn(), replaceState: vi.fn() }));
 
-import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { i18n } from '#lib/i18n/i18n.svelte.ts';
 import SettingsFixture from './fixtures/SettingsFixture.svelte';
 import KeepRowFixture from './fixtures/KeepRowFixture.svelte';
 import SummaryPageFixture from './fixtures/SummaryPageFixture.svelte';
-import ListEditor from '../../../src/lib/ui/settings/ListEditor.svelte';
-import KeepCount from '../../../src/lib/ui/settings/KeepCount.svelte';
-import InheritedValue from '../../../src/lib/ui/settings/InheritedValue.svelte';
-import ChoiceSegments from '../../../src/lib/ui/settings/ChoiceSegments.svelte';
-import RecordPicker from '../../../src/lib/ui/settings/RecordPicker.svelte';
-import SettingRow from '../../../src/lib/ui/settings/SettingRow.svelte';
-import { relayOptions, roleOptions } from '../../../src/lib/ui/settings/pickers.ts';
+import ListEditor from '#lib/ui/settings/ListEditor.svelte';
+import KeepCount from '#lib/ui/settings/KeepCount.svelte';
+import InheritedValue from '#lib/ui/settings/InheritedValue.svelte';
+import ChoiceSegments from '#lib/ui/settings/ChoiceSegments.svelte';
+import RecordPicker from '#lib/ui/settings/RecordPicker.svelte';
+import SettingRow from '#lib/ui/settings/SettingRow.svelte';
+import { relayOptions, roleOptions } from '#lib/settings/pickers.ts';
 
 afterEach(() => cleanup());
 

@@ -10,7 +10,7 @@
  * must be recorded and can't be doesn't open, and every byte that enters
  * and leaves the widget goes to the session's tap.
  */
-import type { TerminalConnect, TerminalConnection, TerminalSession } from '#lib/ui/terminal.ts';
+import type { TerminalConnect, TerminalConnection, TerminalSession } from '#lib/remote/terminal/terminal.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import type { RDProtocol } from '../client/protocol.ts';
 import type { TerminalResponse } from '../client/generated/protos.ts';

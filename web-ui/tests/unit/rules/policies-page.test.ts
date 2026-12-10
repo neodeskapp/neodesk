@@ -29,8 +29,8 @@ vi.mock('#lib/ui/dialogs.svelte.ts', () => ({ confirm }));
 
 import Page from '../../../src/routes/(console)/policies/[[orgId]]/+page.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
-import { dismissAll, toasts } from '../../../src/lib/ui/toasts.svelte.ts';
+import { i18n } from '#lib/i18n/i18n.svelte.ts';
+import { dismissAll, toasts } from '#lib/ui/toasts.svelte.ts';
 
 type Fields = Record<
 	string,

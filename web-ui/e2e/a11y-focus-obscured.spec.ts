@@ -30,7 +30,7 @@ async function coveredStops(page: Page, count: number, backwards = false): Promi
 			const hit = document.elementFromPoint(x, y);
 			if (!hit || el.contains(hit) || hit.contains(el)) return null;
 			const name = (el.getAttribute('aria-label') || el.textContent || el.outerHTML).trim().slice(0, 60);
-			const bar = hit.closest('header, footer, nav, th, .save-bar, .bottom-nav, [class*=bar]') ?? hit;
+			const bar = hit.closest('header, footer, nav, th, .save-bar, .phone-bottom-rail, [class*=bar]') ?? hit;
 			return { name, coveredBy: `${bar.tagName.toLowerCase()}.${[...bar.classList].join('.')}` };
 		});
 		if (stop) covered.push(stop);

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import SettingsBody from '../../../../src/lib/ui/settings/SettingsBody.svelte';
-	import SettingsGroup from '../../../../src/lib/ui/settings/SettingsGroup.svelte';
-	import SettingRow from '../../../../src/lib/ui/settings/SettingRow.svelte';
-	import { SettingsFilter } from '../../../../src/lib/ui/settings/filter.svelte.ts';
+	import SettingsBody from '#lib/ui/settings/SettingsBody.svelte';
+	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
+	import SettingRow from '#lib/ui/settings/SettingRow.svelte';
+	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
 
 	let { error = '' }: { error?: string } = $props();
 

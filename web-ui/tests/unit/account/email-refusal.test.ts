@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { emailRefusal } from '../../../src/lib/account/email-refusal.ts';
 import { ApiError } from '../../../src/lib/api/client.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 
 beforeEach(() => {
 	setStrings('de', 'ltr', {

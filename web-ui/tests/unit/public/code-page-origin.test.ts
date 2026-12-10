@@ -11,7 +11,7 @@ import path from 'node:path';
 import { cleanup, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { PublicCode } from '../../../src/lib/api/onboard.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: string) => '/' + p }));
 vi.mock('../../../src/lib/public/marker.ts', () => ({ neodeskInstalled: () => false }));

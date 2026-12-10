@@ -11,7 +11,7 @@
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import ShareBar from '#lib/ui/ShareBar.svelte';
 	import States from '#lib/ui/States.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import type { WidgetProps } from './types.ts';
 
 	let { widget, data, actions }: WidgetProps = $props();

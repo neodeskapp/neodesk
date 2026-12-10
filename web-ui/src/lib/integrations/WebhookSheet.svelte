@@ -24,7 +24,7 @@
 	import Input from '#lib/ui/Input.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import { createForm, FormError } from '#lib/ui/form.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import EventPicker from './EventPicker.svelte';
 	import ScopeFields, { type ScopeChoice } from './ScopeFields.svelte';
 	import {

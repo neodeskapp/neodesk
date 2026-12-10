@@ -4571,6 +4571,8 @@
       "forbidden_title": "Du hast keinen Zugriff auf diese Seite",
       "go_home": "Zu Start",
       "go_sign_in": "Zur Anmeldung",
+      "go_start": "Zur Startseite",
+      "go_to": "Zu {page}",
       "invalid_response": "Der Server hat eine Antwort geschickt, mit der die Konsole nicht gerechnet hat.",
       "issue_token_failed": "Das neue Token konnte nicht ausgestellt werden",
       "language_change_failed": "Sprachwechsel fehlgeschlagen",
@@ -6508,6 +6510,7 @@
       "type_tcp_long": "TCP-Port: Nimmt der Port Verbindungen an?"
      },
      "notifications": {
+      "empty": "Nichts anzuzeigen.",
       "empty_hint": "Keine Hilfeanfragen und keine Geräte, die beitreten möchten.",
       "help_request": "Hilfeanfrage",
       "kind_registration": "Neues Gerät möchte beitreten",
@@ -10553,6 +10556,7 @@
       "title": "Diesen Server einrichten"
      },
      "shell": {
+      "areas": "Arbeitsbereiche",
       "loading_console": "Die Konsole wird geladen",
       "skip_to_content": "Zum Hauptinhalt springen",
       "start_failed": "Die Konsole konnte nicht starten."
@@ -10775,6 +10779,7 @@
       "custom": "Benutzerdefiniert",
       "dark": "Dunkel",
       "light": "Hell",
+      "system": "Wie im System",
       "title": "Design"
      },
      "tickets": {

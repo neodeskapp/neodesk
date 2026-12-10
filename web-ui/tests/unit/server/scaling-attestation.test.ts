@@ -23,7 +23,7 @@ import {
 	reportFileName,
 	tierName
 } from '../../../src/lib/serverarea/attestation.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 
 const relay = (over: Partial<Relay> = {}): Relay => ({
 	id: 'r-1',

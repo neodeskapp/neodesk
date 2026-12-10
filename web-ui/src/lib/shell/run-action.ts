@@ -9,7 +9,7 @@ import { link } from '#lib/nav.ts';
 import { openQuickSupport } from '#lib/onboard/open.svelte.ts';
 import { setTheme, theme } from '#lib/state/theme.svelte.ts';
 import type { ActionId } from './actions.ts';
-import { a11y } from './a11y.svelte.ts';
+import { a11y } from '#lib/shell/a11y.svelte.ts';
 import { requestIntent, type Intent } from './intent.svelte.ts';
 import { signOut } from './sign-out.ts';
 

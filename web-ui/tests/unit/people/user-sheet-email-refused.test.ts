@@ -11,7 +11,7 @@ import * as v from 'valibot';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import UserSheet from '../../../src/routes/(console)/users/UserSheet.svelte';
 import { ConsoleUser } from '../../../src/lib/api/users.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 
 const STRINGS = {

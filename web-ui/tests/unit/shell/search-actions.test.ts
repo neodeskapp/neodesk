@@ -10,7 +10,7 @@ import {
 	searchGrouped,
 	writeRecent,
 	RECENT_MAX
-} from '../../../src/lib/shell/search.ts';
+} from '#lib/shell/search.ts';
 
 const t = (k: string) => k;
 const ctx = (perms: string[], extra: Partial<ActionContext> = {}): ActionContext => ({

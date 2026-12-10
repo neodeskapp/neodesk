@@ -8,7 +8,7 @@ import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import Passkeys from '../../../src/lib/account/Passkeys.svelte';
-import DialogHost from '../../../src/lib/ui/DialogHost.svelte';
+import DialogHost from '#lib/ui/DialogHost.svelte';
 
 type Reply = { status?: number; body: unknown };
 let replies: Record<string, Reply[]>;

@@ -8,7 +8,7 @@ import TicketSheet from '../../../src/routes/(console)/tickets/TicketSheet.svelt
 import { session } from '../../../src/lib/state/session.svelte.ts';
 
 const dialogs = vi.hoisted(() => ({ answer: true, asked: [] as unknown[] }));
-vi.mock('../../../src/lib/ui/dialogs.svelte.ts', () => ({
+vi.mock('#lib/ui/dialogs.svelte.ts', () => ({
 	confirm: async (options: unknown) => {
 		dialogs.asked.push(options);
 		return dialogs.answer;

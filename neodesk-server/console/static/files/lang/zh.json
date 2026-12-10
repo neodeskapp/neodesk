@@ -3559,7 +3559,9 @@
     "network": "无法连接到服务器。请检查网络连接后重试。",
     "invalid_response": "服务器返回了控制台未预期的响应。",
     "request_failed": "请求失败 (HTTP {status})",
-    "page_out_of_date": "此页面已过时。请重新加载后重试。"
+    "page_out_of_date": "此页面已过时。请重新加载后重试。",
+    "go_start": "前往起始页",
+    "go_to": "前往{page}"
   },
   "remote": {
     "title": "远程桌面",
@@ -5216,7 +5218,8 @@
     "load_failed": "无法加载通知。",
     "kind_ticket": "来自电脑的新工单",
     "kind_ticket_reply": "来自电脑的回复",
-    "kind_restart_back": "您重启后已重新上线"
+    "kind_restart_back": "您重启后已重新上线",
+    "empty": "没有可显示的内容。"
   },
   "desktop": {
     "wp_images": "图片",
@@ -6239,7 +6242,8 @@
     "auto": "跟随系统",
     "title": "主题",
     "custom": "自定义",
-    "console_default": "控制台默认"
+    "console_default": "控制台默认",
+    "system": "跟随系统"
   },
   "days": {
     "mon": "周一",
@@ -9188,7 +9192,8 @@
   "shell": {
     "skip_to_content": "跳到主要内容",
     "start_failed": "控制台无法启动。",
-    "loading_console": "正在加载控制台"
+    "loading_console": "正在加载控制台",
+    "areas": "工作区"
   },
   "sessions": {
     "title": "已登录的设备",

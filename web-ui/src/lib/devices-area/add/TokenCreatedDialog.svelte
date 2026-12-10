@@ -14,7 +14,7 @@
 	import Notice from '#lib/ui/Notice.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import { Copier } from '#lib/ui/clipboard.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 
 	let { tokens, onclose }: { tokens: NewToken[]; onclose: () => void } = $props();
 

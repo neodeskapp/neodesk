@@ -14,7 +14,7 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceSt
 
 const { default: Page } = await import('../../../src/routes/(console)/users/[id]/+page.svelte');
 const { session } = await import('../../../src/lib/state/session.svelte.ts');
-const { setStrings } = await import('../../../src/lib/i18n/i18n.svelte.ts');
+const { setStrings } = await import('#lib/i18n/i18n.svelte.ts');
 
 beforeAll(async () => {
 	// Compiled once here, so the first test doesn't wait for it

@@ -3559,7 +3559,9 @@
     "network": "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
     "invalid_response": "De server stuurde een antwoord dat de console niet verwachtte.",
     "request_failed": "Verzoek mislukt (HTTP {status})",
-    "page_out_of_date": "Deze pagina is verouderd. Laad hem opnieuw en probeer het nog eens."
+    "page_out_of_date": "Deze pagina is verouderd. Laad hem opnieuw en probeer het nog eens.",
+    "go_start": "Naar de startpagina",
+    "go_to": "Naar {page}"
   },
   "remote": {
     "title": "Extern bureaublad",
@@ -5887,7 +5889,8 @@
     "auto": "Systeem",
     "title": "Thema",
     "custom": "Aangepast",
-    "console_default": "Standaard van de console"
+    "console_default": "Standaard van de console",
+    "system": "Zoals het systeem"
   },
   "days": {
     "mon": "ma",
@@ -7741,7 +7744,8 @@
     "load_failed": "Meldingen konden niet worden geladen.",
     "kind_ticket": "Nieuw ticket van een computer",
     "kind_ticket_reply": "Antwoord van een computer",
-    "kind_restart_back": "Weer online na uw herstart"
+    "kind_restart_back": "Weer online na uw herstart",
+    "empty": "Niets om te tonen."
   },
   "accessibility": {
     "title": "Toegankelijkheid",
@@ -9188,7 +9192,8 @@
   "shell": {
     "skip_to_content": "Naar de hoofdinhoud",
     "start_failed": "De console kon niet starten.",
-    "loading_console": "De console wordt geladen"
+    "loading_console": "De console wordt geladen",
+    "areas": "Gebieden"
   },
   "sessions": {
     "title": "Aangemelde apparaten",

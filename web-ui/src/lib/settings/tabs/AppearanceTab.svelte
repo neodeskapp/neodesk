@@ -1225,6 +1225,13 @@
 		gap: var(--space-1);
 		min-width: 0;
 	}
+	/* The font styles are more than the column holds: they wrap onto a second
+	   line instead of scrolling, so a read-only role (no button to focus)
+	   still reaches all of them */
+	#font-source-google :global(.segmented) {
+		flex-wrap: wrap;
+		overflow: visible;
+	}
 	.plain-row-text :global(.font-local-info) {
 		color: var(--text-muted);
 		font-size: var(--text-sm);

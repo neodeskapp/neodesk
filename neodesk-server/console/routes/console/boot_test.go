@@ -42,6 +42,24 @@ const nodeA11y = `    // Accessibility panel settings: same key, defaults and li
     root.style.setProperty('--bd-a11y-visual-filter', filters.length ? filters.join(' ') : 'none');
 `
 
+// nodeTheme is the part of the Node boot script that set the theme: the
+// browser's choice was light or dark only. The console's (bootScriptTheme)
+// also takes the system's.
+const nodeTheme = `    var choice = get('nd-theme-choice');
+    var mode = boot.themeMode;
+    if ((choice === 'light' || choice === 'dark') && boot.palettes[choice]) {
+        root.setAttribute('data-theme-default', boot.themeMode);
+        root.setAttribute('data-theme-mode', choice);
+        mode = choice;
+        var p = boot.palettes[choice];
+        for (var k in VARS) { if (p[k]) root.style.setProperty(VARS[k], p[k]); }
+    }
+    var theme = mode === 'dark' ? 'dark' : 'light';
+    if (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+`
+
 // nodePublicPaths are the pages without a session in the Node recordings.
 const nodePublicPaths = `"publicPaths":["/login","/portal","/d","/remote"]`
 
@@ -57,8 +75,8 @@ const nodeSidebarWidth = `    // Sidebar width (same key and 200-320 px range as
 // same boot values (testdata/bootscript.json, recorded from the Node
 // console, see testdata/README.md): the script itself, the values as
 // JSON.stringify wrote them, and every "<" escaped. Two exceptions: the
-// accessibility settings are the new ones (nodeA11y), and publicPaths
-// lists more pages (nodePublicPaths).
+// accessibility settings are the new ones (nodeA11y), so is the theme
+// (nodeTheme), and publicPaths lists more pages (nodePublicPaths).
 func TestBootScriptAsNodeSentIt(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("testdata", "bootscript.json"))
 	if err != nil {
@@ -87,6 +105,10 @@ func TestBootScriptAsNodeSentIt(t *testing.T) {
 			t.Fatalf("vector %d: the recording has no accessibility part", i)
 		}
 		want := strings.Replace(v.Body, nodeA11y, bootScriptA11y, 1)
+		if strings.Count(want, nodeTheme) != 1 {
+			t.Fatalf("vector %d: the recording has no theme part", i)
+		}
+		want = strings.Replace(want, nodeTheme, bootScriptTheme, 1)
 		if strings.Count(want, nodeSidebarWidth) != 1 {
 			t.Fatalf("vector %d: the recording has no sidebar width part", i)
 		}

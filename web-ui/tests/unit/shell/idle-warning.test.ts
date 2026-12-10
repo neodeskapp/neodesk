@@ -8,10 +8,17 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import Announcer from '../../../src/lib/ui/Announcer.svelte';
-import IdleWarning from '../../../src/lib/shell/IdleWarning.svelte';
-import { resetAnnouncer } from '../../../src/lib/ui/announce.svelte.ts';
-import { END_WARN_MS, guard, startGuard, stopGuard } from '../../../src/lib/shell/session-guard.svelte.ts';
+import Announcer from '#lib/ui/Announcer.svelte';
+import IdleWarning from '#lib/shell/IdleWarning.svelte';
+import { resetAnnouncer } from '#lib/ui/announce.svelte.ts';
+import {
+	END_WARN_MS,
+	dismissEnding,
+	guard,
+	startGuard,
+	staySignedIn,
+	stopGuard
+} from '#lib/shell/session-guard.svelte.ts';
 
 const regions = () => ({
 	polite: document.querySelector('[data-announcer="polite"]')!,
@@ -41,7 +48,7 @@ function opener() {
 describe('idle warning', () => {
 	test('takes focus on Stay signed in, is announced, and gives focus back when it goes', async () => {
 		render(Announcer);
-		render(IdleWarning);
+		render(IdleWarning, { guard, onstay: staySignedIn, ondismiss: dismissEnding });
 		const was = opener();
 		guard.deadline = Date.now() + 60_000;
 		guard.warning = 60;
@@ -59,7 +66,7 @@ describe('idle warning', () => {
 
 	test('counts down in words every 10 seconds, politely', async () => {
 		render(Announcer);
-		render(IdleWarning);
+		render(IdleWarning, { guard, onstay: staySignedIn, ondismiss: dismissEnding });
 		opener();
 		guard.deadline = Date.now() + 60_000;
 		guard.warning = 60;
@@ -114,7 +121,7 @@ describe('end of the session', () => {
 	test('the warning takes focus, says when the session ends, and OK gives focus back', async () => {
 		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 		render(Announcer);
-		render(IdleWarning);
+		render(IdleWarning, { guard, onstay: staySignedIn, ondismiss: dismissEnding });
 		const was = opener();
 		guard.ending = Date.now() + 5 * 60_000;
 		flushSync();

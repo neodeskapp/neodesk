@@ -29,7 +29,7 @@ vi.mock('../../../src/lib/api/devices.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/devices.ts')>()),
 	listDeviceGroups: async () => []
 }));
-vi.mock('../../../src/lib/ui/dialogs.svelte.ts', () => dialogs);
+vi.mock('#lib/ui/dialogs.svelte.ts', () => dialogs);
 
 import RolloutSection from '../../../src/lib/integrations/wazuh/RolloutSection.svelte';
 

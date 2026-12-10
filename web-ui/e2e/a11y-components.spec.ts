@@ -14,10 +14,10 @@ test('the rail, the entry list and the tabs under the title are at least 24 px t
 	await page.setViewportSize({ width: 1400, height: 900 });
 	await page.goto(`${UI}/devices`);
 	const targets = [
-		page.locator('.shell-rail').getByRole('link'),
-		page.locator('.shell-rail').getByRole('button'),
-		page.locator('.shell-sidebar .area-list').getByRole('link'),
-		page.locator('.shell-entry-tabs').getByRole('link')
+		page.locator('.rail').getByRole('link'),
+		page.locator('.rail').getByRole('button'),
+		page.locator('.area-nav .area-list').getByRole('link'),
+		page.locator('.page-tabs').getByRole('link')
 	];
 	for (const group of targets) {
 		await expect(group.first()).toBeVisible();

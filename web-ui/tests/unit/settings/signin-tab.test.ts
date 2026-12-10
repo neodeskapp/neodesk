@@ -18,7 +18,7 @@ vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: stri
 
 import SignInTab from '../../../src/lib/settings/tabs/SignInTab.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { toasts } from '../../../src/lib/ui/toasts.svelte.ts';
+import { toasts } from '#lib/ui/toasts.svelte.ts';
 
 const TWO_FACTOR = '/api/settings/two-factor';
 const SESSIONS = '/api/settings/client-sessions';

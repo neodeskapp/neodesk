@@ -41,14 +41,41 @@ src/
     api/                 client.ts (request, api, ApiError) and one file per area
     i18n/                i18n.svelte.ts (t, tf, plural, switchLanguage), format.ts (dates, numbers)
     state/               shared state as .svelte.ts modules with $state
-    ui/                  components (see below)
-    util/                pure helpers (display.ts, storage.ts)
-    styles/              tokens.css and base.css (the only global CSS)
-    nav.ts               link() for hrefs (adds the base)
+    shell/               the console in the kit's frame (Console.svelte), its search, bell and menu data
+    brand/               brand.css: NeoDesk's fonts, chart series and logo colours for the kit's tokens
+    util/                pure helpers (icons.ts, links.ts)
+    kit-host.ts          setupNeoDeskKit(): what NeoDesk hands the kit
+  kit/                   the shared UI kit, a git submodule (see below)
 ```
 
 Imports inside the app use `#lib/...` with the file extension
 (`#lib/api/client.ts`, `#lib/ui/Button.svelte`). There is no barrel file.
+
+## The shared UI kit
+
+The components (`#lib/ui/...`), the styles (`#lib/styles/...`), the i18n
+runtime and formats, and the console's frame (rail, entry list, top bars,
+the phone layout, search, the bell, the account menu, Help) are
+neodeskapp/ui, which NeoPBX uses too. It is the git submodule `web-ui/kit`,
+pinned to a commit. The `imports` map in `package.json` sends the import
+paths into it, so they read as before; `node kit/scripts/imports.mjs`
+says when the map misses a kit file, and `--write` fixes it.
+
+- A component, token or frame change goes into neodeskapp/ui first, with
+  its test and playground page. Then a pull request here moves the
+  submodule (Dependabot opens one each day the kit has changed).
+- A checkout without the submodule gets it at the first `npm run dev`,
+  build or test; if it can't, the error says what to run:
+  `git submodule update --init web-ui/kit`.
+- Never run `npm install` inside `kit/`: the kit uses this app's packages.
+- To try a kit branch here: `git -C kit fetch origin <branch>` and
+  `git -C kit checkout FETCH_HEAD`, then `git submodule update kit` to go
+  back to the pinned commit.
+- NeoDesk's data goes in through `src/lib/kit-host.ts` (setupKit) and the
+  props and snippets `shell/Console.svelte` hands the kit's `Frame`.
+  Components only NeoDesk has live with their feature: `devices/OsIcon`,
+  `devices/Platform`, `devices-area/ConnectionDiagram`,
+  `remote/terminal/Terminal`, `settings/SettingsPage`.
 
 ## Rules
 
@@ -70,17 +97,19 @@ Text:
 
 - No visible string literals in markup; lint rejects them. Use `t('key')`
   for existing keys, `tf('key', 'English fallback')` for keys added since
-  the last container restart. New keys go to all 26 languages through
-  `.ui-rework/tools/i18n-set.mjs` (German with "Sie").
+  the last container restart. New keys go to all 26 languages in
+  `neodesk-server/console/static/files/lang`; German says du
+  (`console/i18n` TestGermanSaysDu checks it). The kit's keys are listed in
+  `kit/src/lib/kit/strings.json`, and `tests/unit/kit/kit-boundary.test.ts`
+  fails when one is missing in a language.
 - Everything from users or devices is text: `{value}`, never `{@html}`
   (lint rejects it). Icons are `<Icon name="...">`.
 
 Styles:
 
-- Port the rules from `web-nodejs/public/css/ui/components.css` into the
-  component's `<style>`, keeping the class names, so `.ui-rework/ui-kit.html`
-  stays the visual reference. Tokens only (`var(--text)`, `var(--space-3)`),
-  no new colours or sizes.
+- Tokens only (`var(--text)`, `var(--space-3)`, the kit's `styles/tokens.css`),
+  no new colours or sizes. The look is the kit's ("Flat": one primary
+  button per view, everything else a text button, notices without boxes).
 - No `!important`. No `style="..."` attributes in markup; only computed
   geometry, as `style:width={px}`.
 - Logical properties (`margin-inline-start`, `inset-inline-end`,
@@ -90,18 +119,16 @@ Styles:
 - Motion 150 ms or less (`var(--motion)`), none under reduced motion
   (the token is 0 then).
 
-Components (`src/lib/ui/`):
+Components (the kit's `src/lib/ui/`, see above):
 
-- One file per component, PascalCase. Props typed with an interface;
-  extend `HTMLButtonAttributes` etc. when the root is a native control.
 - Every control has an accessible name. Icon-only buttons are
   `IconButton` with a `label`, only for close, row menu, copy, chevron.
 - Popups (menus, dropdowns) register with `openPopup()` from
   `ui/popups.svelte.ts`: only one is open at a time.
 - Focus: Escape closes the top dialog, sheet or menu and focus goes back
   to what opened it.
-- Each component has unit tests in `tests/unit/ui/` for its states and
-  keyboard behaviour. A test must fail when the behaviour it covers is
+- A component's tests are in the kit. A page's tests here test what the
+  page does with them. A test must fail when the behaviour it covers is
   broken; check that before relying on it.
 
 API:
@@ -120,5 +147,6 @@ Permissions:
 Storage:
 
 - `readPref`/`writePref` from `util/storage.ts` for per-browser
-  preferences only (same keys as the old console). Never tokens or
-  secrets.
+  preferences only. The kit's keys start with `neodesk_`
+  (`neodesk_accessibility`, which /console-boot.js reads too). Never
+  tokens or secrets.

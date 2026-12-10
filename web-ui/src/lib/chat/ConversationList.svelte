@@ -22,14 +22,14 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
-	import OsIcon from '#lib/ui/OsIcon.svelte';
+	import OsIcon from '#lib/devices/OsIcon.svelte';
 	import SearchField from '#lib/ui/SearchField.svelte';
 	import SegmentedFilter from '#lib/ui/SegmentedFilter.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Status from '#lib/ui/Status.svelte';
 	import Tabs from '#lib/ui/Tabs.svelte';
 	import Time from '#lib/ui/Time.svelte';
-	import { platformId } from '#lib/util/display.ts';
+	import { platformId } from '#lib/devices/platform.ts';
 	import { findDevices, loadInbox, loadServerSettings, loadTeam, searchMessages } from './api.ts';
 	import { chat } from './client.svelte.ts';
 	import { lastLine, snippet } from './logic.ts';

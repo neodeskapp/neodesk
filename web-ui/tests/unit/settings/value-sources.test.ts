@@ -3,7 +3,7 @@
  * rows (lib/settings/sources.ts), from GET /api/panel/settings/sources.
  */
 import { describe, expect, test } from 'vitest';
-import { SettingsDraft } from '../../../src/lib/ui/settings/draft.svelte.ts';
+import { SettingsDraft } from '#lib/ui/settings/draft.svelte.ts';
 import { sourceInfo, sourceRow, storedSource } from '../../../src/lib/settings/sources.ts';
 
 describe('the source of a value', () => {

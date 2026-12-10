@@ -52,7 +52,7 @@
 	import Tabs from '#lib/ui/Tabs.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import AddressBookTab from './AddressBookTab.svelte';
 	import DevicesTab from './DevicesTab.svelte';
 	import MembersTab from './MembersTab.svelte';

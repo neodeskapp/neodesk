@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import type { ApiToken } from '../../../src/lib/api/apiTokens.ts';
-import { setStrings, t } from '../../../src/lib/i18n/i18n.svelte.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setStrings, t } from '#lib/i18n/i18n.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import {
 	badAllowEntries,
 	expiryDate,

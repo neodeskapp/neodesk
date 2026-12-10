@@ -2467,6 +2467,14 @@ function Compile-GoServer {
             Print-Error "A build from source needs the web app: $webBuild, or Node.js 22 and npm to build it"
             return $false
         }
+        # The shared UI kit is a submodule (web-ui\kit): a clone without --recurse-submodules lacks it
+        if (-not (Test-Path (Join-Path $webUi "kit\package.json"))) {
+            & git -C (Get-RepoDir) submodule update --init web-ui/kit 2>&1 | Out-Null
+            if (-not (Test-Path (Join-Path $webUi "kit\package.json"))) {
+                Print-Error "web-ui\kit is missing: run ""git submodule update --init web-ui/kit"" in $(Get-RepoDir)"
+                return $false
+            }
+        }
         Print-Step "Building the web app (npm, a few minutes)..."
         Push-Location $webUi
         try {

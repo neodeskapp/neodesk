@@ -41,8 +41,8 @@ import {
 	zoneLabel,
 	zoneNow
 } from '../../../src/lib/settings-b/time.ts';
-import { zoneOffset } from '../../../src/lib/i18n/format.ts';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { zoneOffset } from '#lib/i18n/format.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import {
 	awaitRestart,
 	buildTools,

@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { describe, expect, test } from 'vitest';
-import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import { ActivitySummary, TopApp } from '../../../src/lib/api/activity.ts';
 import { SavedReportFull, Trends } from '../../../src/lib/api/reports.ts';
 import {

@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import UpdatesTab from '#lib/settings/tabs/UpdatesTab.svelte';
-	import SettingsPage from '#lib/ui/settings/SettingsPage.svelte';
+	import SettingsPage from '#lib/settings/SettingsPage.svelte';
 </script>
 
 <SettingsPage

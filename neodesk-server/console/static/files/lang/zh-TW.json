@@ -3580,7 +3580,9 @@
     "network": "無法連線到伺服器。請檢查網路連線後再試一次。",
     "invalid_response": "伺服器傳回了主控台未預期的回應。",
     "request_failed": "請求失敗 (HTTP {status})",
-    "page_out_of_date": "此頁面已過時。請重新載入後再試一次。"
+    "page_out_of_date": "此頁面已過時。請重新載入後再試一次。",
+    "go_start": "前往起始頁",
+    "go_to": "前往{page}"
   },
   "remote": {
     "title": "遠程桌面",
@@ -5237,7 +5239,8 @@
     "load_failed": "無法載入通知。",
     "kind_ticket": "來自電腦的新工單",
     "kind_ticket_reply": "來自電腦的回覆",
-    "kind_restart_back": "您重新啟動後已重新上線"
+    "kind_restart_back": "您重新啟動後已重新上線",
+    "empty": "沒有可顯示的內容。"
   },
   "desktop": {
     "wp_images": "圖片",
@@ -6260,7 +6263,8 @@
     "auto": "跟隨系統",
     "title": "主題",
     "custom": "自訂",
-    "console_default": "主控台預設"
+    "console_default": "主控台預設",
+    "system": "跟隨系統"
   },
   "days": {
     "mon": "週一",
@@ -9192,7 +9196,8 @@
   "shell": {
     "skip_to_content": "跳至主要內容",
     "start_failed": "主控台無法啟動。",
-    "loading_console": "正在載入主控台"
+    "loading_console": "正在載入主控台",
+    "areas": "工作區"
   },
   "sessions": {
     "title": "已登入的裝置",

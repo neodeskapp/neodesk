@@ -4569,6 +4569,8 @@
        "forbidden_title": "您沒有存取此頁面的權限",
        "go_home": "前往「首頁」",
        "go_sign_in": "前往登入頁面",
+       "go_start": "前往起始頁",
+       "go_to": "前往{page}",
        "invalid_response": "伺服器傳回了主控台未預期的回應。",
        "issue_token_failed": "無法核發新令牌",
        "language_change_failed": "切換語言失敗",
@@ -6510,6 +6512,7 @@
        "type_tcp_long": "TCP 連接埠：連接埠是否接受連線"
       },
       "notifications": {
+       "empty": "沒有可顯示的內容。",
        "empty_hint": "沒有求助請求，也沒有請求加入的裝置。",
        "help_request": "求助請求",
        "kind_registration": "新裝置請求加入",
@@ -10555,6 +10558,7 @@
        "title": "設定此伺服器"
       },
       "shell": {
+       "areas": "工作區",
        "loading_console": "正在載入主控台",
        "skip_to_content": "跳至主要內容",
        "start_failed": "主控台無法啟動。"
@@ -10777,6 +10781,7 @@
        "custom": "自訂",
        "dark": "深色",
        "light": "淺色",
+       "system": "跟隨系統",
        "title": "主題"
       },
       "tickets": {
@@ -17670,6 +17675,8 @@
        "forbidden_title": "您沒有存取此頁面的權限",
        "go_home": "前往「首頁」",
        "go_sign_in": "前往登入頁面",
+       "go_start": "前往起始頁",
+       "go_to": "前往{page}",
        "invalid_response": "伺服器傳回了主控台未預期的回應。",
        "issue_token_failed": "無法核發新令牌",
        "language_change_failed": "切換語言失敗",
@@ -19611,6 +19618,7 @@
        "type_tcp_long": "TCP 連接埠：連接埠是否接受連線"
       },
       "notifications": {
+       "empty": "沒有可顯示的內容。",
        "empty_hint": "沒有求助請求，也沒有請求加入的裝置。",
        "help_request": "求助請求",
        "kind_registration": "新裝置請求加入",
@@ -23656,6 +23664,7 @@
        "title": "設定此伺服器"
       },
       "shell": {
+       "areas": "工作區",
        "loading_console": "正在載入主控台",
        "skip_to_content": "跳至主要內容",
        "start_failed": "主控台無法啟動。"
@@ -23878,6 +23887,7 @@
        "custom": "自訂",
        "dark": "深色",
        "light": "淺色",
+       "system": "跟隨系統",
        "title": "主題"
       },
       "tickets": {

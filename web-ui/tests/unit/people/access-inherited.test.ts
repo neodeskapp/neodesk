@@ -8,7 +8,7 @@
  */
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { inheritedFeature, inheritedSection } from '../../../src/lib/people/access-inherited.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 import AccessSheet from '../../../src/routes/(console)/users/AccessSheet.svelte';

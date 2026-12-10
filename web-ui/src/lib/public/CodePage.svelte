@@ -30,11 +30,11 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
-	import OsIcon from '#lib/ui/OsIcon.svelte';
+	import OsIcon from '#lib/devices/OsIcon.svelte';
 	import RowList from '#lib/ui/RowList.svelte';
 	import States from '#lib/ui/States.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import DownloadFrame from './DownloadFrame.svelte';
 	import { detectComputer } from './detect.ts';
 	import { neodeskInstalled } from './marker.ts';

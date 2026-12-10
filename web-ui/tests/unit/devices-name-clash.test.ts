@@ -8,7 +8,7 @@ import path from 'node:path';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { setStrings } from '../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { session } from '../../src/lib/state/session.svelte.ts';
 import { nameTaken } from '../../src/lib/devices/model.ts';
 

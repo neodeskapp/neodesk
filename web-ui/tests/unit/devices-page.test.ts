@@ -14,8 +14,8 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceSt
 
 import Page from '../../src/routes/(console)/devices/+page.svelte';
 import { session } from '../../src/lib/state/session.svelte.ts';
-import { dismissAll } from '../../src/lib/ui/toasts.svelte.ts';
-import { setLivePaused } from '../../src/lib/state/live-updates.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
+import { setLivePaused } from '#lib/state/live-updates.svelte.ts';
 
 let requests: string[] = [];
 let devices: object[] = [];

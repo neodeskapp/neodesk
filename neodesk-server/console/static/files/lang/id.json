@@ -3565,7 +3565,9 @@
     "network": "Tidak dapat menjangkau server. Periksa koneksi Anda dan coba lagi.",
     "invalid_response": "Server mengirim jawaban yang tidak diharapkan konsol.",
     "request_failed": "Permintaan gagal (HTTP {status})",
-    "page_out_of_date": "Halaman ini sudah usang. Muat ulang dan coba lagi."
+    "page_out_of_date": "Halaman ini sudah usang. Muat ulang dan coba lagi.",
+    "go_start": "Buka halaman awal",
+    "go_to": "Buka {page}"
   },
   "remote": {
     "title": "Desktop Jarak Jauh",
@@ -5893,7 +5895,8 @@
     "auto": "System",
     "title": "Tema",
     "custom": "Kustom",
-    "console_default": "Bawaan konsol"
+    "console_default": "Bawaan konsol",
+    "system": "Ikuti sistem"
   },
   "days": {
     "mon": "Sen",
@@ -7747,7 +7750,8 @@
     "load_failed": "Pemberitahuan tidak dapat dimuat.",
     "kind_ticket": "Tiket baru dari komputer",
     "kind_ticket_reply": "Balasan dari komputer",
-    "kind_restart_back": "Kembali online setelah Anda mulai ulang"
+    "kind_restart_back": "Kembali online setelah Anda mulai ulang",
+    "empty": "Tidak ada yang ditampilkan."
   },
   "accessibility": {
     "title": "Aksesibilitas",
@@ -9194,7 +9198,8 @@
   "shell": {
     "skip_to_content": "Langsung ke konten utama",
     "start_failed": "Konsol tidak dapat dimulai.",
-    "loading_console": "Memuat konsol"
+    "loading_console": "Memuat konsol",
+    "areas": "Area"
   },
   "sessions": {
     "title": "Perangkat yang masuk",

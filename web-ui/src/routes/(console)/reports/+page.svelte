@@ -55,7 +55,7 @@
 	import Time from '#lib/ui/Time.svelte';
 	import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import ReportBlocks from './ReportBlocks.svelte';
 	import ReportFieldPicker from './ReportFieldPicker.svelte';
 	import ReportSchedule from './ReportSchedule.svelte';

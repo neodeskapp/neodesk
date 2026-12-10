@@ -46,7 +46,7 @@
 	import Table from '#lib/ui/Table.svelte';
 	import Toolbar from '#lib/ui/Toolbar.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
-	import SettingsPage from '#lib/ui/settings/SettingsPage.svelte';
+	import SettingsPage from '#lib/settings/SettingsPage.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 
 	const allowed = can('server.config');

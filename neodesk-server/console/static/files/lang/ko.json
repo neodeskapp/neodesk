@@ -3559,7 +3559,9 @@
     "network": "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     "invalid_response": "서버가 콘솔이 예상하지 못한 응답을 보냈습니다.",
     "request_failed": "요청 실패 (HTTP {status})",
-    "page_out_of_date": "이 페이지는 최신 상태가 아닙니다. 새로고침한 후 다시 시도하세요."
+    "page_out_of_date": "이 페이지는 최신 상태가 아닙니다. 새로고침한 후 다시 시도하세요.",
+    "go_start": "시작 페이지로 이동",
+    "go_to": "{page}(으)로 이동"
   },
   "remote": {
     "title": "원격 데스크톱",
@@ -5887,7 +5889,8 @@
     "auto": "시스템",
     "title": "테마",
     "custom": "사용자 지정",
-    "console_default": "콘솔 기본값"
+    "console_default": "콘솔 기본값",
+    "system": "시스템 설정"
   },
   "days": {
     "mon": "월",
@@ -7741,7 +7744,8 @@
     "load_failed": "알림을 불러올 수 없습니다.",
     "kind_ticket": "컴퓨터에서 온 새 티켓",
     "kind_ticket_reply": "컴퓨터에서 온 답장",
-    "kind_restart_back": "다시 시작 후 다시 온라인"
+    "kind_restart_back": "다시 시작 후 다시 온라인",
+    "empty": "표시할 항목이 없습니다."
   },
   "accessibility": {
     "title": "접근성",
@@ -9188,7 +9192,8 @@
   "shell": {
     "skip_to_content": "본문으로 건너뛰기",
     "start_failed": "콘솔을 시작할 수 없습니다.",
-    "loading_console": "콘솔을 불러오는 중"
+    "loading_console": "콘솔을 불러오는 중",
+    "areas": "영역"
   },
   "sessions": {
     "title": "로그인된 기기",

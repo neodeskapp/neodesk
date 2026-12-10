@@ -15,7 +15,7 @@ import {
 	ROLE_ORDER,
 	roleTitle
 } from '../../../src/lib/people/users.ts';
-import { roleOptions } from '../../../src/lib/ui/settings/pickers.ts';
+import { roleOptions } from '#lib/settings/pickers.ts';
 import { passkeyRoles, PASSKEY_ROLES } from '../../../src/lib/settings/signin-roles.ts';
 import {
 	customRoleFallback,

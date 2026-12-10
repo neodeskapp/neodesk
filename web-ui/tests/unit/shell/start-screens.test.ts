@@ -4,8 +4,8 @@
  */
 import { render } from '@testing-library/svelte';
 import { afterEach, expect, test, vi } from 'vitest';
-import Announcer from '../../../src/lib/ui/Announcer.svelte';
-import { resetAnnouncer } from '../../../src/lib/ui/announce.svelte.ts';
+import Announcer from '#lib/ui/Announcer.svelte';
+import { resetAnnouncer } from '#lib/ui/announce.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/devices') } }));

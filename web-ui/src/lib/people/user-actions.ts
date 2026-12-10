@@ -13,7 +13,7 @@
 
 import type { ConsoleUser } from '#lib/api/users.ts';
 import { can, sectionWritable } from '#lib/state/session.svelte.ts';
-import { ICONS } from '#lib/util/display.ts';
+import { ICONS } from '#lib/util/icons.ts';
 import { mayChangeUser, mayDisableUser, providerOf } from './users.ts';
 
 export type UserActionId =

@@ -15,7 +15,7 @@ import {
 	rememberMailChoice,
 	tellWhenBack
 } from '../../../src/lib/remote/restart-notice.svelte.ts';
-import { toast, toasts } from '../../../src/lib/ui/toasts.svelte.ts';
+import { toast, toasts } from '#lib/ui/toasts.svelte.ts';
 
 const AT = '2026-12-03T21:00:00.000Z';
 let hidden = false;

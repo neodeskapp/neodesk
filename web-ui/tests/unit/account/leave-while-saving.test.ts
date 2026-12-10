@@ -6,7 +6,7 @@
 import { cleanup, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { anyDirty, mayLeave } from '../../../src/lib/settings/dirty.ts';
+import { anyDirty, mayLeave } from '#lib/settings/dirty.ts';
 import { session, type User } from '../../../src/lib/state/session.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));

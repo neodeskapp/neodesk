@@ -40,7 +40,7 @@ vi.mock('#lib/public/ErrorPage.svelte', () => ({ default: () => {} }));
 const { NO_BADGE_ROUTES, POWERED_BY_URL, poweredByShown, routeCarriesBadge } =
 	await import('../../../src/lib/public/powered-by.ts');
 const PoweredBy = (await import('../../../src/lib/public/PoweredBy.svelte')).default;
-const { setStrings } = await import('../../../src/lib/i18n/i18n.svelte.ts');
+const { setStrings } = await import('#lib/i18n/i18n.svelte.ts');
 
 type BootWindow = { __ND_BOOT__?: Record<string, unknown> };
 const boot = (value: Record<string, unknown> | undefined) =>

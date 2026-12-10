@@ -44,6 +44,7 @@ function physical(file: string): string[] {
 
 test('the shell names no side of a padding or margin by left or right', () => {
 	const files = fs.readdirSync(dir).filter((f) => f.endsWith('.svelte'));
-	expect(files.length).toBeGreaterThan(5);
+	// NeoDesk's own parts of the frame; the kit checks its own
+	expect(files.length).toBeGreaterThan(3);
 	expect(files.flatMap(physical)).toEqual([]);
 });

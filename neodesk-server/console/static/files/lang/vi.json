@@ -3565,7 +3565,9 @@
     "network": "Không kết nối được máy chủ. Hãy kiểm tra kết nối rồi thử lại.",
     "invalid_response": "Máy chủ gửi một phản hồi mà bảng điều khiển không mong đợi.",
     "request_failed": "Yêu cầu thất bại (HTTP {status})",
-    "page_out_of_date": "Trang này đã cũ. Hãy tải lại trang rồi thử lại."
+    "page_out_of_date": "Trang này đã cũ. Hãy tải lại trang rồi thử lại.",
+    "go_start": "Đến trang bắt đầu",
+    "go_to": "Đến {page}"
   },
   "remote": {
     "title": "Máy tính để bàn từ xa",
@@ -5893,7 +5895,8 @@
     "auto": "Hệ thống",
     "title": "Giao diện",
     "custom": "Tùy chỉnh",
-    "console_default": "Mặc định của bảng điều khiển"
+    "console_default": "Mặc định của bảng điều khiển",
+    "system": "Theo hệ thống"
   },
   "days": {
     "mon": "T2",
@@ -7747,7 +7750,8 @@
     "load_failed": "Không tải được thông báo.",
     "kind_ticket": "Phiếu mới từ máy tính",
     "kind_ticket_reply": "Phản hồi từ máy tính",
-    "kind_restart_back": "Trực tuyến trở lại sau khi bạn khởi động lại"
+    "kind_restart_back": "Trực tuyến trở lại sau khi bạn khởi động lại",
+    "empty": "Không có gì để hiển thị."
   },
   "accessibility": {
     "title": "Trợ năng",
@@ -9194,7 +9198,8 @@
   "shell": {
     "skip_to_content": "Chuyển đến nội dung chính",
     "start_failed": "Không thể khởi động bảng điều khiển.",
-    "loading_console": "Đang tải bảng điều khiển"
+    "loading_console": "Đang tải bảng điều khiển",
+    "areas": "Khu vực"
   },
   "sessions": {
     "title": "Thiết bị đã đăng nhập",

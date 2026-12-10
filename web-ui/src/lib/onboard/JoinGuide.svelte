@@ -20,7 +20,7 @@
 	import FormStatus from '#lib/ui/FormStatus.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Select, { type SelectOption } from '#lib/ui/Select.svelte';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import { GUIDE_STEPS, deviceLabel, reachOptions } from './guide.ts';
 	import { go, viewerPath } from './quick-support.ts';
 

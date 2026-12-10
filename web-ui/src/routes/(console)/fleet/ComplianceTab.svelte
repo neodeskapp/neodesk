@@ -35,7 +35,7 @@
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
-	import { ICONS } from '#lib/util/display.ts';
+	import { ICONS } from '#lib/util/icons.ts';
 	import ComplianceSheet from './ComplianceSheet.svelte';
 	import Filter from './Filter.svelte';
 

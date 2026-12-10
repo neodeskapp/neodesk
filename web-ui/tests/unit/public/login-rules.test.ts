@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { ApiError, clientMessages } from '../../../src/lib/api/client.ts';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { fingerprintOf } from '../../../src/lib/public/fingerprint.ts';
 import {
 	autoStartsSso,

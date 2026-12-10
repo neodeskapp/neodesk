@@ -5,11 +5,11 @@
  */
 import { render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 
 const getShell = vi.hoisted(() => vi.fn());
 vi.mock('#lib/api/shell.ts', () => ({ getShell }));
-vi.mock('#lib/ui/Terminal.svelte', async () => ({
+vi.mock('#lib/remote/terminal/Terminal.svelte', async () => ({
 	default: (await import('./TerminalStub.svelte')).default
 }));
 

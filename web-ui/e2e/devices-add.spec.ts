@@ -18,8 +18,8 @@ test.describe('as a super admin', () => {
 	}) => {
 		await page.goto(`${UI}/devices`);
 		await expect(page.locator('main').getByRole('button', { name: 'Add a computer' })).toBeVisible();
-		await page.locator('.shell-rail').getByRole('link', { name: 'Manage' }).click();
-		const nav = page.locator('.shell-sidebar');
+		await page.locator('.rail').getByRole('link', { name: 'Manage' }).click();
+		const nav = page.locator('.area-nav');
 		await expect(nav.getByRole('link', { name: 'Install' })).toHaveAttribute(
 			'href',
 			/\/devices\/add\?tab=invites$/

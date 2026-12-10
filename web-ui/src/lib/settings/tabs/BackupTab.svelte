@@ -88,7 +88,7 @@
 	import KeepCount from '#lib/ui/settings/KeepCount.svelte';
 	import SettingRow, { type ValueSource } from '#lib/ui/settings/SettingRow.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
-	import SettingsPage from '#lib/ui/settings/SettingsPage.svelte';
+	import SettingsPage from '#lib/settings/SettingsPage.svelte';
 	import { SettingsDraft, saveAndConfirm } from '#lib/ui/settings/draft.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 

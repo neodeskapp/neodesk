@@ -14,7 +14,7 @@ vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: stri
 
 import JoiningTab from '../../../src/lib/settings/tabs/JoiningTab.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { toasts } from '../../../src/lib/ui/toasts.svelte.ts';
+import { toasts } from '#lib/ui/toasts.svelte.ts';
 
 const ENROLLMENT = '/api/settings/enrollment';
 const SCOPE = '/api/settings/device-scope';

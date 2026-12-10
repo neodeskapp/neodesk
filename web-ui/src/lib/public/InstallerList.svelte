@@ -22,7 +22,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
-	import OsIcon from '#lib/ui/OsIcon.svelte';
+	import OsIcon from '#lib/devices/OsIcon.svelte';
 	import RowList from '#lib/ui/RowList.svelte';
 	import Status from '#lib/ui/Status.svelte';
 

@@ -13,7 +13,7 @@ vi.mock('$app/state', () => ({ page: pageUrl }));
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceState: vi.fn() }));
 const confirmed = vi.hoisted(() => ({ answer: true, asked: [] as string[] }));
-vi.mock('../../../src/lib/ui/dialogs.svelte.ts', async (load) => ({
+vi.mock('#lib/ui/dialogs.svelte.ts', async (load) => ({
 	...(await load<object>()),
 	confirm: (o: { title: string }) => {
 		confirmed.asked.push(o.title);
@@ -23,7 +23,7 @@ vi.mock('../../../src/lib/ui/dialogs.svelte.ts', async (load) => ({
 
 import Page from '../../../src/routes/(console)/+page.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
-import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
+import { dismissAll } from '#lib/ui/toasts.svelte.ts';
 
 beforeAll(async () => {
 	await import('../../../src/lib/people/Trends.svelte');

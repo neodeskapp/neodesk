@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { STORAGE_KEY, V1_KEY, applyToRoot, load } from '../../src/lib/shell/a11y.svelte.ts';
-import { writePref } from '../../src/lib/util/storage.ts';
+import { applyToRoot, load } from '#lib/shell/a11y.svelte.ts';
+import { PREF, writePref } from '#lib/util/storage.ts';
+
+// The kit's key after NeoDesk's prefix (kit-host.ts, set up before each file), the one the boot script reads
+const storageKey = () => PREF.a11y;
 
 // /console-boot.js applies the accessibility settings before the first
 // paint (neodesk-server/console/routes/console/boot.go). Run the script
@@ -18,14 +21,18 @@ function goString(name: string): string {
 	const from = start + `const ${name} = \``.length;
 	let text = '';
 	let i = from;
-	// A Go raw string, possibly joined with other constants: ` + name + `
+	// A Go raw string, possibly joined with other constants: ` + name + other + `
 	for (;;) {
 		const end = source.indexOf('`', i);
 		text += source.slice(i, end);
 		const rest = source.slice(end + 1);
-		const joined = /^ \+ (\w+) \+ `/.exec(rest);
+		const joined = /^((?: \+ \w+)+) \+ `/.exec(rest);
 		if (!joined) break;
-		text += goString(joined[1]!);
+		for (const name of joined[1]!
+			.split('+')
+			.map((n) => n.trim())
+			.filter(Boolean))
+			text += goString(name);
 		i = end + 1 + joined[0].length;
 	}
 	return text;
@@ -71,12 +78,11 @@ beforeEach(() => {
 		vi.fn(() => new Promise(() => {}))
 	);
 	localStorage.clear();
-	writePref(STORAGE_KEY, null);
-	writePref(V1_KEY, null);
+	writePref(storageKey(), null);
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const cases: { name: string; v2?: unknown; v1?: unknown; system?: Record<string, boolean> }[] = [
+const cases: { name: string; v2?: unknown; system?: Record<string, boolean> }[] = [
 	{ name: 'nothing stored', system: {} },
 	{
 		name: 'nothing stored, the system asks for less motion and more contrast',
@@ -96,16 +102,6 @@ const cases: { name: string; v2?: unknown; v1?: unknown; system?: Record<string,
 		name: 'unknown values follow the system',
 		v2: { reduceMotion: 'maybe', readableFont: 'yes' },
 		system: { '(prefers-reduced-motion: reduce)': true }
-	},
-	{
-		name: 'the old panel',
-		v1: { reduceMotion: true, contrast: 'yellow-black', dyslexiaFont: true, fontScale: 140 },
-		system: {}
-	},
-	{
-		name: 'the old panel with pause animations',
-		v1: { pauseAnimations: true, underlineLinks: true, contrast: 'normal' },
-		system: {}
 	}
 ];
 
@@ -114,10 +110,8 @@ for (const c of cases) {
 		stubSystem(c.system ?? {});
 		const store = () => {
 			localStorage.clear();
-			writePref(STORAGE_KEY, null);
-			writePref(V1_KEY, null);
-			if (c.v2) localStorage.setItem(STORAGE_KEY, JSON.stringify(c.v2));
-			if (c.v1) localStorage.setItem(V1_KEY, JSON.stringify(c.v1));
+			writePref(storageKey(), null);
+			if (c.v2) localStorage.setItem(storageKey(), JSON.stringify(c.v2));
 		};
 		store();
 		const fromBoot = runBoot();
@@ -128,18 +122,9 @@ for (const c of cases) {
 	});
 }
 
-test('the old settings show before the app moves them', () => {
-	stubSystem({});
-	localStorage.setItem(
-		V1_KEY,
-		JSON.stringify({ reduceMotion: true, contrast: 'high-dark', underlineLinks: true })
-	);
-	expect(runBoot()).toEqual({
-		a11yReduceMotion: 'true',
-		a11yMoreContrast: 'true',
-		a11yUnderlineLinks: 'true',
-		a11yReadableFont: 'false'
-	});
+test("the key is the kit's accessibility key after NeoDesk's prefix", () => {
+	expect(storageKey()).toBe('neodesk_accessibility');
+	expect(script).toContain(`get('${storageKey()}')`);
 });
 
 test('blocked storage: the defaults, no error', () => {
