@@ -153,10 +153,10 @@
 	};
 
 	function onMode(mode: ThemeMode) {
-		const prev = v.themeMode;
-		setValue('themeMode', mode);
+		const prev = v.theme_mode;
+		setValue('theme_mode', mode);
 		// Start the custom colours from what the console looks like now
-		if (mode === 'custom' && prev !== 'custom' && form.saved.themeMode !== 'custom')
+		if (mode === 'custom' && prev !== 'custom' && form.saved.theme_mode !== 'custom')
 			usePalette(lookPalette(prev));
 	}
 
@@ -168,18 +168,18 @@
 	 * choice out. Picking a theme there replaces the stored one.
 	 */
 	const shownMode = $derived<ThemeMode>(
-		form.mode !== 'custom' && v.themeMode === 'custom' ? 'system' : v.themeMode
+		form.mode !== 'custom' && v.theme_mode === 'custom' ? 'system' : v.theme_mode
 	);
 
 	const previewPalette = $derived.by(() => {
 		// In NeoDesk mode the stored colours are not used
 		if (form.mode !== 'custom') return lookPalette(shownMode);
-		if (v.themeMode !== 'custom') {
+		if (v.theme_mode !== 'custom') {
 			// the accent colour is the brand's: it applies in every theme, in a shade that reads there
-			const accent = v.colors.accentBlue;
-			const look = lookPalette(v.themeMode);
-			const dark = looksDark(v.themeMode);
-			return isHex(accent) ? { ...look, accentBlue: readableAccent(accent, dark, look.bgSecondary) } : look;
+			const accent = v.colors.accent_blue;
+			const look = lookPalette(v.theme_mode);
+			const dark = looksDark(v.theme_mode);
+			return isHex(accent) ? { ...look, accent_blue: readableAccent(accent, dark, look.bg_secondary) } : look;
 		}
 		const out: Record<string, string> = { ...lookPalette('light') };
 		for (const [k, c] of Object.entries(v.colors)) if (isHex(c)) out[k] = c.trim();
@@ -301,13 +301,13 @@
 	});
 
 	function pickLibrary(url: string) {
-		setValue('bgImageUrl', url);
-		setValue('bgType', 'image');
+		setValue('bg_image_url', url);
+		setValue('bg_type', 'image');
 	}
 
 	/** A picture the saved settings, a saved appearance or the changes here use can't be deleted */
 	function mayDelete(item: BackgroundImage): boolean {
-		return canEdit && !item.inUse && !!item.url && !JSON.stringify(values).includes(item.url);
+		return canEdit && !item.in_use && !!item.url && !JSON.stringify(values).includes(item.url);
 	}
 
 	let deleting = $state('');
@@ -349,8 +349,8 @@
 	// never closed here, so a link or search that opened it keeps it open
 	$effect(() => {
 		if (
-			String(values.customCss ?? '').trim() ||
-			form.refusedAt('customCss') ||
+			String(values.custom_css ?? '').trim() ||
+			form.refusedAt('custom_css') ||
 			(filter.active && filter.shown.get('custom-css'))
 		)
 			advancedOpen = true;
@@ -564,7 +564,7 @@
 		...(!custom
 			? []
 			: [
-					...(v.themeMode === 'custom'
+					...(v.theme_mode === 'custom'
 						? [{ id: 'branding-custom-colors', label: t('settings.appearance.custom_colors') }]
 						: []),
 					{ id: 'branding-fonts', label: t('branding.typography_title') },
@@ -592,11 +592,11 @@
 	<ThemePreview
 		palette={previewPalette}
 		mode={shownMode}
-		name={custom ? v.appName : 'NeoDesk'}
-		logoType={custom ? v.logoType : 'default'}
-		logoSrc={custom ? v.logoUrl : ''}
-		fontHeading={custom ? v.fontHeading : ''}
-		fontBody={custom ? v.fontBody : ''}
+		name={custom ? v.app_name : 'NeoDesk'}
+		logoType={custom ? v.logo_type : 'default'}
+		logoSrc={custom ? v.logo_url : ''}
+		fontHeading={custom ? v.font_heading : ''}
+		fontBody={custom ? v.font_body : ''}
 	/>
 {/snippet}
 
@@ -648,8 +648,8 @@
 						<div class="library-tile">
 							<button
 								type="button"
-								class={['library-item', v.bgImageUrl === url && 'active']}
-								aria-pressed={v.bgImageUrl === url}
+								class={['library-item', v.bg_image_url === url && 'active']}
+								aria-pressed={v.bg_image_url === url}
 								disabled={!canEdit}
 								onclick={() => pickLibrary(url)}
 							>
@@ -703,7 +703,7 @@
 						'What everyone sees, unless they pick light or dark for themselves in the top bar.'
 					)}
 					group
-					{...edit('themeMode')}
+					{...edit('theme_mode')}
 				>
 					{#snippet control(f)}
 						<!-- Short choices in one line; what the picked one does is the line under them -->
@@ -759,7 +759,7 @@
 			</SettingsGroup>
 
 			<div class="custom-part" hidden={!custom}>
-				<ShowWhen id="branding-custom-colors" when={v.themeMode === 'custom'}>
+				<ShowWhen id="branding-custom-colors" when={v.theme_mode === 'custom'}>
 					<SettingsGroup
 						id="branding-colors"
 						title={t('settings.appearance.custom_colors')}
@@ -902,7 +902,7 @@
 						id="font-heading-search"
 						label={t('branding.font_heading')}
 						help={t('branding.font_heading_hint')}
-						{...edit('fontHeading')}
+						{...edit('font_heading')}
 					>
 						{#snippet control(f)}
 							<FontPicker
@@ -910,7 +910,7 @@
 								bare
 								inputId={f.id}
 								describedby={f.describedby}
-								bind:value={() => String(values.fontHeading ?? ''), (font) => setValue('fontHeading', font)}
+								bind:value={() => String(values.font_heading ?? ''), (font) => setValue('font_heading', font)}
 								source={fontSource === 'google' ? 'google' : 'local'}
 								category={fontCategory === 'all' ? '' : fontCategory}
 								{canEdit}
@@ -923,7 +923,7 @@
 						id="font-body-search"
 						label={t('branding.font_body')}
 						help={t('branding.font_body_hint')}
-						{...edit('fontBody')}
+						{...edit('font_body')}
 					>
 						{#snippet control(f)}
 							<FontPicker
@@ -931,7 +931,7 @@
 								bare
 								inputId={f.id}
 								describedby={f.describedby}
-								bind:value={() => String(values.fontBody ?? ''), (font) => setValue('fontBody', font)}
+								bind:value={() => String(values.font_body ?? ''), (font) => setValue('font_body', font)}
 								source={fontSource === 'google' ? 'google' : 'local'}
 								category={fontCategory === 'all' ? '' : fontCategory}
 								{canEdit}
@@ -958,12 +958,12 @@
 						effects={['bg-effects-group', 'bg-overlay-group']}
 						disabled={!canEdit}
 					>
-						<ShowWhen id="bg-effects-group" when={v.bgType !== 'none'}>
+						<ShowWhen id="bg-effects-group" when={v.bg_type !== 'none'}>
 							<SettingRow
 								id="bg-blur"
 								label={t('branding.bg_blur')}
 								help={tf('settings.appearance.blur_help', 'Blurs the background so the pages stand out.')}
-								{...edit('bgBlur')}
+								{...edit('bg_blur')}
 							>
 								{#snippet control(f)}<RangeField
 										{...f}
@@ -971,16 +971,16 @@
 										min={0}
 										max={30}
 										disabled={!canEdit}
-										bind:value={() => Number(values.bgBlur ?? 0), (n) => setValue('bgBlur', n)}
+										bind:value={() => Number(values.bg_blur ?? 0), (n) => setValue('bg_blur', n)}
 									/>{/snippet}
 							</SettingRow>
 						</ShowWhen>
-						<ShowWhen id="bg-overlay-group" when={v.bgType !== 'none'}>
+						<ShowWhen id="bg-overlay-group" when={v.bg_type !== 'none'}>
 							<SettingRow
 								id="bg-overlay"
 								label={t('branding.bg_overlay')}
 								help={t('branding.bg_overlay_hint')}
-								{...edit('bgOverlay')}
+								{...edit('bg_overlay')}
 							>
 								{#snippet control(f)}<RangeField
 										{...f}
@@ -989,7 +989,7 @@
 										max={90}
 										step={5}
 										disabled={!canEdit}
-										bind:value={() => Number(values.bgOverlay ?? 0), (n) => setValue('bgOverlay', n)}
+										bind:value={() => Number(values.bg_overlay ?? 0), (n) => setValue('bg_overlay', n)}
 									/>{/snippet}
 							</SettingRow>
 						</ShowWhen>
@@ -1012,8 +1012,8 @@
 									help="{t('branding.custom_css_desc')} {t('branding.custom_css_code_pages')} {t(
 										'branding.custom_css_hint'
 									)}"
-									error={form.refusedAt('customCss')}
-									{...edit('customCss')}
+									error={form.refusedAt('custom_css')}
+									{...edit('custom_css')}
 								>
 									{#snippet control(f)}
 										<Textarea
@@ -1024,7 +1024,7 @@
 											class="mono"
 											rows={10}
 											spellcheck={false}
-											bind:value={() => String(values.customCss ?? ''), (css) => setValue('customCss', css)}
+											bind:value={() => String(values.custom_css ?? ''), (css) => setValue('custom_css', css)}
 										/>
 									{/snippet}
 								</SettingRow>

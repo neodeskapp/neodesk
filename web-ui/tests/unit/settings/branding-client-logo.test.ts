@@ -13,18 +13,18 @@ import type { ClientBranding } from '../../../src/lib/api/clientBranding.ts';
 
 const answer = (over: Partial<BrandingAnswer['data']> = {}): BrandingAnswer => ({
 	data: {
-		appName: 'Nordlicht IT',
-		logoType: 'image',
-		logoUrl: '/uploads/logo-0000000000000001.png',
-		loginPromoMode: 'classic',
-		colors: { accentBlue: '#c2410c' },
-		showPoweredBy: 'true',
-		agentShowPoweredBy: 'true',
+		app_name: 'Nordlicht IT',
+		logo_type: 'image',
+		logo_url: '/uploads/logo-0000000000000001.png',
+		login_promo_mode: 'classic',
+		colors: { accent_blue: '#c2410c' },
+		show_powered_by: 'true',
+		agent_show_powered_by: 'true',
 		...over
 	},
 	readability: null,
 	mode: 'custom',
-	canHidePoweredBy: false
+	can_hide_powered_by: false
 });
 
 const STORED_ICON = { mime: 'image/png', data_base64: 'aWNvbg==' };
@@ -52,9 +52,9 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 		data: body,
 		readability: null,
 		mode: 'custom',
-		canHidePoweredBy: false
+		can_hide_powered_by: false
 	})),
-	uploadLogo: vi.fn(async (_file: File, target = 'logoUrl') => `/uploads/${target}-new.png`)
+	uploadLogo: vi.fn(async (_file: File, target = 'logo_url') => `/uploads/${target}-new.png`)
 }));
 vi.mock('#lib/api/clientBranding.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/clientBranding.ts')>()),
@@ -102,7 +102,7 @@ describe("the clients' logo goes with the console's", () => {
 		await loaded();
 		await user.click(screen.getByRole('radio', { name: 'branding.logo_type_default' }));
 		await save(user);
-		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ logoType: 'default' });
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ logo_type: 'default' });
 		expect(sentToClient()).toMatchObject({ clear_logo: true });
 		expect(sentToClient()).not.toHaveProperty('logo');
 		// The icon is another picture and stays
@@ -150,7 +150,7 @@ describe("the clients' logo goes with the console's", () => {
 	test('a logo that was no picture before leaves the clients theirs', async () => {
 		const user = userEvent.setup();
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
-			answer({ logoType: 'text', logoText: 'Nordlicht', logoUrl: '' })
+			answer({ logo_type: 'text', logo_text: 'Nordlicht', logo_url: '' })
 		);
 		await loaded();
 		await user.click(screen.getByRole('radio', { name: 'branding.logo_type_default' }));

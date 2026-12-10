@@ -42,7 +42,7 @@ func TestOfFollowsTheBrandingMode(t *testing.T) {
 	if err := b.SaveBranding(ctx, branding.NewObject()); err != nil {
 		t.Fatal(err)
 	}
-	updates, err := branding.ParseJSON([]byte(`{"appName":"Nordlicht IT","colors":{"accentBlue":"#c2410c"}}`))
+	updates, err := branding.ParseJSON([]byte(`{"app_name":"Nordlicht IT","colors":{"accent_blue":"#c2410c"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func TestOfFollowsTheBrandingMode(t *testing.T) {
 	}
 	t.Run("gate open", func(t *testing.T) {
 		gate.OpenHidePoweredBy(t)
-		off, _ := branding.ParseJSON([]byte(`{"showPoweredBy":"false"}`))
+		off, _ := branding.ParseJSON([]byte(`{"show_powered_by":"false"}`))
 		if err := b.SaveBranding(ctx, off); err != nil {
 			t.Fatal(err)
 		}

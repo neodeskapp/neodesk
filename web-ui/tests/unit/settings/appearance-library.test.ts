@@ -19,19 +19,19 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
 		data: {
-			appName: 'Desk',
-			themeMode: 'system',
-			bgType: 'image',
-			bgImageUrl: '/uploads/bg-0000000000000003.png',
-			customCss: ''
+			app_name: 'Desk',
+			theme_mode: 'system',
+			bg_type: 'image',
+			bg_image_url: '/uploads/bg-0000000000000003.png',
+			custom_css: ''
 		},
 		readability: null,
 		mode: 'custom'
 	})),
 	listBackgrounds: vi.fn(async () => [
-		{ name: 'bg-0000000000000001.png', url: '/uploads/bg-0000000000000001.png', inUse: false },
-		{ name: 'bg-0000000000000002.png', url: '/uploads/bg-0000000000000002.png', inUse: true },
-		{ name: 'bg-0000000000000003.png', url: '/uploads/bg-0000000000000003.png', inUse: false }
+		{ name: 'bg-0000000000000001.png', url: '/uploads/bg-0000000000000001.png', in_use: false },
+		{ name: 'bg-0000000000000002.png', url: '/uploads/bg-0000000000000002.png', in_use: true },
+		{ name: 'bg-0000000000000003.png', url: '/uploads/bg-0000000000000003.png', in_use: false }
 	]),
 	listLocalFonts: vi.fn(async () => []),
 	listProfiles: vi.fn(async () => []),

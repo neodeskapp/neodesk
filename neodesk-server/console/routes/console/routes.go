@@ -7,7 +7,7 @@ import "github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 
 type handlers struct {
 	d *kit.Deps
-	// appName is the console's configured name, the bootstrap's appName
+	// appName is the console's configured name, the bootstrap's app_name
 	// when the branding has none.
 	appName string
 	// appVersion is the product version, read once at start.

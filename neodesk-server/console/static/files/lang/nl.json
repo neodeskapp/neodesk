@@ -1445,6 +1445,7 @@
       "readability_type_image": "een afbeelding",
       "readability_type_gradient": "een kleurverloop",
       "refused_theme_file": "Dit is geen weergavebestand van de console.",
+      "refused_old_theme_file": "Dit weergavebestand komt uit een NeoDesk-versie van vóór 4.0.0 en kan niet worden geïmporteerd.",
       "refused_font_file": "Dit is geen lettertypebestand. Upload een .woff2- of .ttf-bestand.",
       "refused_image_file": "Dit is geen afbeelding. Upload een PNG-, JPG-, GIF- of WebP-bestand.",
       "refused_picture_missing": "Deze afbeelding staat niet meer op de server.",

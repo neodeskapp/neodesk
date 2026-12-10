@@ -3,6 +3,7 @@ package settings_test
 import (
 	"net/http"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
@@ -69,10 +70,10 @@ func TestBrandingRefusalsInTheCallersLanguage(t *testing.T) {
 			{"lang=fr", `{"success":false,"error":"Choisissez NeoDesk ou « Votre propre marque » comme mode de marque."}`,
 				`{"success":false,"error":"Impossible d'envoyer une image pour ce paramètre."}`},
 		} {
-			if res := admin.Do("POST", "/api/settings/branding?"+lang.query, `{"brandingMode":"branded"}`); res.Status != http.StatusBadRequest || res.Body != lang.mode {
+			if res := admin.Do("POST", "/api/settings/branding?"+lang.query, `{"branding_mode":"branded"}`); res.Status != http.StatusBadRequest || res.Body != lang.mode {
 				t.Errorf("mode %q: %d %s", lang.query, res.Status, res.Body)
 			}
-			if res := upload(t, admin, "/api/settings/branding/upload-logo?for=bgImageUrl&"+lang.query, logo); res.Status != http.StatusBadRequest || res.Body != lang.target {
+			if res := upload(t, admin, "/api/settings/branding/upload-logo?for=bg_image_url&"+lang.query, logo); res.Status != http.StatusBadRequest || res.Body != lang.target {
 				t.Errorf("target %q: %d %s", lang.query, res.Status, res.Body)
 			}
 		}
@@ -100,17 +101,62 @@ func TestPictureRefusalsNameTheTypesOfTheirSetting(t *testing.T) {
 			file part
 			want string
 		}{
-			{"/api/settings/branding/upload-logo?for=iconUrl", jpeg, "Pick a file of one of these types: PNG, SVG."},
-			{"/api/settings/branding/upload-logo?for=mailLogoUrl", webp, "Pick a file of one of these types: PNG, JPEG, GIF."},
-			{"/api/settings/branding/upload-logo?for=logoDarkUrl", page, "Pick a file of one of these types: PNG, JPEG, GIF, WebP, SVG."},
+			{"/api/settings/branding/upload-logo?for=icon_url", jpeg, "Pick a file of one of these types: PNG, SVG."},
+			{"/api/settings/branding/upload-logo?for=mail_logo_url", webp, "Pick a file of one of these types: PNG, JPEG, GIF."},
+			{"/api/settings/branding/upload-logo?for=logo_dark_url", page, "Pick a file of one of these types: PNG, JPEG, GIF, WebP, SVG."},
 			{"/api/settings/branding/upload-background", bmp, "Pick a file of one of these types: PNG, JPEG, GIF, WebP, SVG."},
 			// The language of the query stays for the requests after it
-			{"/api/settings/branding/upload-logo?for=iconUrl&lang=de", jpeg, "Wähle eine Datei in einem dieser Formate: PNG, SVG."},
+			{"/api/settings/branding/upload-logo?for=icon_url&lang=de", jpeg, "Wähle eine Datei in einem dieser Formate: PNG, SVG."},
 		} {
 			res := upload(t, admin, c.path, c.file)
 			if res.Status != http.StatusBadRequest || decode(t, res.Body)["error"] != c.want {
 				t.Errorf("%s %s: %d %s, want the error %q", c.path, c.file.contentType, res.Status, res.Body, c.want)
 			}
+		}
+	})
+}
+
+// A theme file of a version before 4.0.0 is refused with a sentence that
+// names the version, in the caller's language.
+func TestImportRefusesOldThemeFilesInTheCallersLanguage(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db, Config: func(cfg *config.Config) {
+			cfg.LangDir = filepath.Join("..", "..", "static", "files", "lang")
+		}})
+		old := `{"version":"2.0","type":"neodesk-theme","branding":{"appName":"Old","colors":{"accentBlue":"#123456"}}}`
+		// each case with its own agent: a ?lang= choice stays in a cookie
+		for query, want := range map[string]string{
+			"":         `{"success":false,"error":"This appearance file comes from a NeoDesk version before 4.0.0 and can't be imported."}`,
+			"?lang=de": `{"success":false,"error":"Diese Darstellungsdatei stammt aus einer NeoDesk-Version vor 4.0.0 und lässt sich nicht importieren."}`,
+		} {
+			if res := w.As("admin").Do("POST", "/api/settings/branding/import"+query, old); res.Status != http.StatusBadRequest || res.Body != want {
+				t.Errorf("import %q: %d %s", query, res.Status, res.Body)
+			}
+		}
+	})
+}
+
+// A branding setting sent under its name from before 4.0.0 is refused
+// with the new name, flat, nested in the appearance or in a profile, and
+// so is the reset's old remove_pictures; nothing is saved.
+func TestBrandingRefusesTheNamesFromBefore400(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db})
+		admin := w.As("admin")
+		for _, c := range []struct{ method, path, body, want string }{
+			{"POST", "/api/settings/branding", `{"appName":"Old"}`, "appName is now named app_name; send app_name"},
+			{"POST", "/api/settings/branding", `{"appearance":{"identity":{"logoDarkUrl":"/x.png"}}}`, "logoDarkUrl is now named logo_dark_url; send logo_dark_url"},
+			{"POST", "/api/settings/branding", `{"brandingMode":"custom"}`, "brandingMode is now named branding_mode; send branding_mode"},
+			{"POST", "/api/settings/branding/reset", `{"removePictures":true}`, "removePictures is now named remove_pictures; send remove_pictures"},
+			{"POST", "/api/settings/branding/profiles", `{"name":"P","branding":{"type":"neodesk-theme","branding":{"footerText":"x"}}}`, "footerText is now named footer_text; send footer_text"},
+		} {
+			res := admin.Do(c.method, c.path, c.body)
+			if res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"`+c.want+`"}` {
+				t.Errorf("%s %s %s: %d %s", c.method, c.path, c.body, res.Status, res.Body)
+			}
+		}
+		if res := admin.Do("GET", "/api/settings/branding", ""); !strings.Contains(res.Body, `"app_name":"NeoDesk"`) {
+			t.Errorf("a refused save stored something: %s", res.Body)
 		}
 	})
 }

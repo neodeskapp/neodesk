@@ -90,7 +90,7 @@ async function customBranding(browser: Browser, baseURL: string): Promise<void> 
 	if (branding.mode !== 'custom') {
 		const r = await ctx.request.post('/api/settings/branding', {
 			headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken },
-			data: { brandingMode: 'custom' }
+			data: { branding_mode: 'custom' }
 		});
 		if (!r.ok()) throw new Error(`switch to custom branding: ${r.status()} ${await r.text()}`);
 	}

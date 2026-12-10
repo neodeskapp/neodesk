@@ -29,8 +29,8 @@
 	interface Props {
 		form: AppearanceForm;
 		prefix: string;
-		/** The draft's fields: "bg" for bgType, bgColor, bgGradient, bgImageUrl, bgSize */
-		field: 'bg' | 'loginBg' | 'agentBg' | 'rdclientBg';
+		/** The draft's fields: "bg" for bg_type, bg_color, bg_gradient, bg_image_url, bg_size */
+		field: 'bg' | 'login_bg' | 'agent_bg' | 'rdclient_bg';
 		types: readonly BgType[];
 		showSize?: boolean;
 		/** What the kind choice is for, under its name */
@@ -57,11 +57,11 @@
 
 	const values = $derived(form.draft.values as Record<string, unknown>);
 	const k = $derived({
-		type: `${field}Type`,
-		color: `${field}Color`,
-		gradient: `${field}Gradient`,
-		imageUrl: `${field}ImageUrl`,
-		size: `${field}Size`
+		type: `${field}_type`,
+		color: `${field}_color`,
+		gradient: `${field}_gradient`,
+		image_url: `${field}_image_url`,
+		size: `${field}_size`
 	});
 	const get = (key: string) => String(values[key] ?? '');
 	const set = (key: string, v: string) => ((form.draft.values as Record<string, unknown>)[key] = v);
@@ -112,7 +112,7 @@
 		}
 		progress = { state: 'uploading', message: `${file.name}: ${t('branding.status_saving')}`, percent: 1 };
 		try {
-			await form.uploadBackground(file, k.imageUrl, k.type, (percent) => {
+			await form.uploadBackground(file, k.image_url, k.type, (percent) => {
 				progress = { state: 'uploading', message: `${file.name}: ${formatPercent(percent)}`, percent };
 			});
 			progress = {
@@ -259,9 +259,9 @@
 				'settings.appearance.image_url_help',
 				"Filled in when you upload or pick a picture. You can also enter an address on this server that starts with /, for example /uploads/wallpaper.jpg. Pictures from other websites don't load."
 			)}
-			error={form.refusedAt(k.imageUrl)}
-			changed={changed(k.imageUrl)}
-			onreset={changed(k.imageUrl) ? reset(k.imageUrl) : undefined}
+			error={form.refusedAt(k.image_url)}
+			changed={changed(k.image_url)}
+			onreset={changed(k.image_url) ? reset(k.image_url) : undefined}
 			resetLabel={undo}
 		>
 			{#snippet control(f)}
@@ -270,7 +270,7 @@
 					describedby={f.describedby}
 					invalid={f.invalid}
 					{disabled}
-					bind:value={() => get(k.imageUrl), (v) => set(k.imageUrl, v)}
+					bind:value={() => get(k.image_url), (v) => set(k.image_url, v)}
 				/>
 			{/snippet}
 		</SettingRow>

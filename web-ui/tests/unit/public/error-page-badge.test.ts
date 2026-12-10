@@ -14,10 +14,10 @@ vi.mock('$app/state', () => ({
 	page: { route: { id: null }, url: new URL('http://localhost/nowhere'), status: 404, error: null }
 }));
 vi.mock('#lib/api/signin.ts', () => ({
-	getLoginPage: async () => ({ signedIn: signin.signedIn, appName: 'Fernhill IT' })
+	getLoginPage: async () => ({ signedIn: signin.signedIn, app_name: 'Fernhill IT' })
 }));
 vi.mock('#lib/state/session.svelte.ts', () => ({
-	session: { ready: false, raw: null, user: { username: 'admin', role: 'admin' }, appName: 'Fernhill IT' },
+	session: { ready: false, raw: null, user: { username: 'admin', role: 'admin' }, app_name: 'Fernhill IT' },
 	startSession: async () => {}
 }));
 vi.mock('#lib/state/theme.svelte.ts', () => ({ theme: { shown: 'light' }, initTheme: () => {} }));

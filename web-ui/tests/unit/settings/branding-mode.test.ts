@@ -13,17 +13,17 @@ import type { BrandingAnswer } from '../../../src/lib/api/settings.ts';
 
 const answer = (over: Partial<BrandingAnswer> = {}): BrandingAnswer => ({
 	data: {
-		appName: 'Nordlicht IT',
-		logoType: 'image',
-		logoUrl: '/uploads/logo-0000000000000001.png',
-		loginPromoMode: 'classic',
-		colors: { accentBlue: '#c2410c' },
-		showPoweredBy: 'true',
-		agentShowPoweredBy: 'true'
+		app_name: 'Nordlicht IT',
+		logo_type: 'image',
+		logo_url: '/uploads/logo-0000000000000001.png',
+		login_promo_mode: 'classic',
+		colors: { accent_blue: '#c2410c' },
+		show_powered_by: 'true',
+		agent_show_powered_by: 'true'
 	},
 	readability: null,
 	mode: 'custom',
-	canHidePoweredBy: false,
+	can_hide_powered_by: false,
 	...over
 });
 
@@ -37,10 +37,10 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 	saveBranding: vi.fn(async (body: Record<string, unknown>) => ({
 		data: body,
 		readability: null,
-		mode: body.brandingMode ?? 'custom',
-		canHidePoweredBy: false
+		mode: body.branding_mode ?? 'custom',
+		can_hide_powered_by: false
 	})),
-	uploadLogo: vi.fn(async (_file: File, target = 'logoUrl') => `/uploads/${target}-new.png`)
+	uploadLogo: vi.fn(async (_file: File, target = 'logo_url') => `/uploads/${target}-new.png`)
 }));
 vi.mock('#lib/api/clientBranding.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/clientBranding.ts')>()),
@@ -122,9 +122,9 @@ describe('the branding mode', () => {
 		const bar = screen.getByRole('region', { name: 'Unsaved changes' });
 		expect(bar).toHaveTextContent('branding.mode_title: branding.mode_custom → NeoDesk');
 		await save(user);
-		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ brandingMode: 'neodesk' });
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ branding_mode: 'neodesk' });
 		// The stored branding goes along unchanged and the client app is not touched
-		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ appName: 'Nordlicht IT' });
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ app_name: 'Nordlicht IT' });
 		expect(clientApi.saveClientBranding).not.toHaveBeenCalled();
 	}, 20_000);
 
@@ -133,7 +133,7 @@ describe('the branding mode', () => {
 		await loaded();
 		await user.type(screen.getByLabelText('branding.footer_text'), '(c) Nordlicht IT');
 		await save(user);
-		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).not.toHaveProperty('brandingMode');
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).not.toHaveProperty('branding_mode');
 	}, 20_000);
 
 	test('NeoDesk mode hides every other group and says the branding is kept; custom shows them', async () => {
@@ -226,8 +226,8 @@ describe('one set of fields for both stores', () => {
 		await fireEvent.input(accent, { target: { value: '#0f766e' } });
 		await save(user);
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
-			appName: 'Nordlicht Support',
-			colors: { accentBlue: '#0f766e' }
+			app_name: 'Nordlicht Support',
+			colors: { accent_blue: '#0f766e' }
 		});
 		expect(vi.mocked(clientApi.saveClientBranding).mock.calls[0]![0]).toMatchObject({
 			company_name: 'Nordlicht Support',
@@ -275,9 +275,9 @@ describe('one set of fields for both stores', () => {
 		await pick('branding.logo_image_upload', new File(['png!'], 'logo.png', { type: 'image/png' }));
 		expect(document.getElementById('logo-client-unfit')).toBeNull();
 		await save(user);
-		expect(settingsApi.uploadLogo).toHaveBeenCalledWith(expect.any(File), 'logoUrl');
+		expect(settingsApi.uploadLogo).toHaveBeenCalledWith(expect.any(File), 'logo_url');
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
-			logoUrl: '/uploads/logoUrl-new.png'
+			logo_url: '/uploads/logo_url-new.png'
 		});
 		expect(vi.mocked(clientApi.saveClientBranding).mock.calls[0]![0]).toMatchObject({
 			logo: { mime: 'image/png', data_base64: btoa('png!') }
@@ -324,18 +324,18 @@ describe('the pictures beside the logo', () => {
 				.mocked(settingsApi.uploadLogo)
 				.mock.calls.map((c) => c[1])
 				.sort()
-		).toEqual(['iconUrl', 'logoDarkUrl']);
+		).toEqual(['icon_url', 'logo_dark_url']);
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
-			logoDarkUrl: '/uploads/logoDarkUrl-new.png',
-			iconUrl: '/uploads/iconUrl-new.png',
-			mailLogoUrl: ''
+			logo_dark_url: '/uploads/logo_dark_url-new.png',
+			icon_url: '/uploads/icon_url-new.png',
+			mail_logo_url: ''
 		});
 	}, 20_000);
 
 	test('Remove picture empties the setting', async () => {
 		const user = userEvent.setup();
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
-			answer({ data: { ...answer().data, iconUrl: '/uploads/logo-00000000000000aa.png' } })
+			answer({ data: { ...answer().data, icon_url: '/uploads/logo-00000000000000aa.png' } })
 		);
 		await loaded();
 		const row =
@@ -343,7 +343,7 @@ describe('the pictures beside the logo', () => {
 			document.getElementById('brand-icon')!.parentElement!;
 		await user.click(within(row as HTMLElement).getByRole('button', { name: 'branding.remove_picture' }));
 		await save(user);
-		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ iconUrl: '' });
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ icon_url: '' });
 	}, 20_000);
 });
 
@@ -358,7 +358,7 @@ describe('the switches of the "Powered by NeoDesk" badge', () => {
 
 	test('are shown and work on a server that may hide it', async () => {
 		const user = userEvent.setup();
-		vi.mocked(settingsApi.getBranding).mockImplementation(async () => answer({ canHidePoweredBy: true }));
+		vi.mocked(settingsApi.getBranding).mockImplementation(async () => answer({ can_hide_powered_by: true }));
 		await loaded();
 		await vi.waitFor(() => expect(document.getElementById('show-powered')).not.toBeNull());
 		expect(document.getElementById('agent-show-powered')).not.toBeNull();
@@ -366,8 +366,8 @@ describe('the switches of the "Powered by NeoDesk" badge', () => {
 		await user.click(screen.getByLabelText('branding.companion_page_show_powered'));
 		await save(user);
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
-			showPoweredBy: 'false',
-			agentShowPoweredBy: 'false'
+			show_powered_by: 'false',
+			agent_show_powered_by: 'false'
 		});
 	}, 20_000);
 });

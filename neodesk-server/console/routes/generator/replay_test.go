@@ -81,7 +81,7 @@ func TestNodeAnswers(t *testing.T) {
 			cfg.PubKeyPath = keyFile
 		}, replay.RoleOverrides{"viewer": {"enrollment.approve": true}})
 		deps := w.Server.Deps()
-		for _, row := range [][2]string{{"agentBgType", "color"}, {"agentBgColor", "#102030"}, {"agentShowPoweredBy", "false"}, {"appName", "Panel Name"}} {
+		for _, row := range [][2]string{{"agent_bg_type", "color"}, {"agent_bg_color", "#102030"}, {"agent_show_powered_by", "false"}, {"app_name", "Panel Name"}} {
 			if _, err := db.Exec(context.Background(), "INSERT INTO branding_config (key, value) VALUES (?, ?)", row[0], row[1]); err != nil {
 				t.Fatal(err)
 			}

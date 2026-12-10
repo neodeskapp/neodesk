@@ -46,9 +46,9 @@ const nodeA11y = `    // Accessibility panel settings: same key, defaults and li
 // browser's choice was light or dark only. The console's (bootScriptTheme)
 // also takes the system's.
 const nodeTheme = `    var choice = get('nd-theme-choice');
-    var mode = boot.themeMode;
+    var mode = boot.theme_mode;
     if ((choice === 'light' || choice === 'dark') && boot.palettes[choice]) {
-        root.setAttribute('data-theme-default', boot.themeMode);
+        root.setAttribute('data-theme-default', boot.theme_mode);
         root.setAttribute('data-theme-mode', choice);
         mode = choice;
         var p = boot.palettes[choice];

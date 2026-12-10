@@ -59,7 +59,7 @@ const clean = (s: string) => s.replace(/\s+/g, ' ').replace(/:$/, '').trim();
 /**
  * The rows of the two switches of the "Powered by NeoDesk" badge, which
  * Settings › Branding shows only on a server that may hide it (the
- * server's gate, canHidePoweredBy of the bootstrap)
+ * server's gate, can_hide_powered_by of the bootstrap)
  */
 export const BADGE_ROWS: ReadonlySet<string> = new Set(['show-powered', 'agent-show-powered']);
 

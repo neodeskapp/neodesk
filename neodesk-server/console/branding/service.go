@@ -173,10 +173,14 @@ func (s *Service) Revision() string {
 	return s.revision
 }
 
-// LoadBranding reads the stored settings over the defaults, fills the
-// cache and sets the revision. It runs at start and after every change.
+// LoadBranding renames what was stored before 4.0.0 (convertOldKeys),
+// reads the stored settings over the defaults, fills the cache and sets
+// the revision. It runs at start and after every change.
 // When the database cannot be read the cache holds the defaults.
 func (s *Service) LoadBranding(ctx context.Context) *Object {
+	if err := convertOldKeys(ctx, s.opts.DB); err != nil {
+		s.opts.Logf("[Branding] Failed to rename the settings stored before 4.0.0: %v", err)
+	}
 	var branding *Object
 	rows, err := getBrandingConfig(ctx, s.opts.DB)
 	if err == nil {
@@ -233,8 +237,8 @@ func brandingFromRows(rows []configRow, logf func(format string, args ...any)) *
 			logf("[Branding] Ignoring the stored setting %s: %v", row.key, err)
 		}
 	}
-	if logoType, _ := branding.Get("logoType"); logoType != "default" && usesDefaultLogo(branding) {
-		branding.Set("logoType", "default")
+	if logoType, _ := branding.Get("logo_type"); logoType != "default" && usesDefaultLogo(branding) {
+		branding.Set("logo_type", "default")
 	}
 	return branding
 }
@@ -249,11 +253,11 @@ func applyRow(branding *Object, row configRow) {
 		}
 		colors, _ := branding.Get("colors")
 		assign(colors.(*Object), saved)
-	case "loginSlides":
-		branding.Set("loginSlides", sanitizeLoginSlides(row.value))
-	case "loginPromoMode":
-		branding.Set("loginPromoMode", normalizeLoginPromoMode(row.value))
-	case "logoSvg", "faviconSvg":
+	case "login_slides":
+		branding.Set("login_slides", sanitizeLoginSlides(row.value))
+	case "login_promo_mode":
+		branding.Set("login_promo_mode", normalizeLoginPromoMode(row.value))
+	case "logo_svg", "favicon_svg":
 		// a row an older version stored, or one restored from a backup,
 		// went through an older cleaner or none
 		branding.Set(row.key, SanitizeSVG(row.value))
@@ -275,10 +279,10 @@ func assign(dst *Object, src any) {
 }
 
 // GetBranding returns the settings in effect from the cache: every
-// setting a string, "colors" an object, "loginSlides" a list. In NeoDesk
+// setting a string, "colors" an object, "login_slides" a list. In NeoDesk
 // mode they are the defaults whatever is stored, in custom mode the stored
 // settings (see mode.go; StoredBranding is what is stored), with
-// showPoweredBy and agentShowPoweredBy on unless this server may turn them
+// show_powered_by and agent_show_powered_by on unless this server may turn them
 // off. The object is
 // shared and must not be changed. Before the first LoadBranding, and after
 // InvalidateCache, it answers the defaults of NeoDesk mode.
@@ -304,8 +308,8 @@ func (s *Service) InvalidateCache() {
 }
 
 var (
-	urlSettings   = map[string]bool{"logoUrl": true, "logoDarkUrl": true, "iconUrl": true, "mailLogoUrl": true, "faviconUrl": true, "bgImageUrl": true, "loginBgImageUrl": true, "agentBgImageUrl": true, "rdclientBgImageUrl": true}
-	colorSettings = map[string]bool{"bgColor": true, "bgGradient": true, "loginBgColor": true, "loginBgGradient": true, "agentBgColor": true, "agentBgGradient": true, "rdclientBgColor": true, "rdclientBgGradient": true, "glassColor": true}
+	urlSettings   = map[string]bool{"logo_url": true, "logo_dark_url": true, "icon_url": true, "mail_logo_url": true, "bg_image_url": true, "login_bg_image_url": true, "agent_bg_image_url": true, "rdclient_bg_image_url": true}
+	colorSettings = map[string]bool{"bg_color": true, "bg_gradient": true, "login_bg_color": true, "login_bg_gradient": true, "agent_bg_color": true, "agent_bg_gradient": true, "rdclient_bg_color": true, "rdclient_bg_gradient": true, "glass_color": true}
 )
 
 // SaveBranding stores settings and reloads the cache. updates is an
@@ -338,7 +342,7 @@ func (s *Service) SaveBranding(ctx context.Context, updates any) (err error) {
 			// the badge is not this server's to turn off: the stored
 			// switch stays as it is
 			return
-		case key == "logoSvg" || key == "faviconSvg":
+		case key == "logo_svg" || key == "favicon_svg":
 			text = SanitizeSVG(toString(value))
 		case urlSettings[key]:
 			normalized, ok := validateBrandingURL(value)
@@ -346,17 +350,17 @@ func (s *Service) SaveBranding(ctx context.Context, updates any) (err error) {
 				return
 			}
 			text = normalized
-		case key == "loginSlides":
+		case key == "login_slides":
 			text = Stringify(sanitizeLoginSlides(value))
-		case key == "loginPromoMode":
+		case key == "login_promo_mode":
 			text = normalizeLoginPromoMode(value)
 		case colorSettings[key]:
 			text = sanitizeCSSColorValue(value)
-		case key == "bgSize" || key == "rdclientBgSize":
+		case key == "bg_size" || key == "rdclient_bg_size":
 			text = normalizeBackgroundSize(value)
-		case key == "themeMode":
+		case key == "theme_mode":
 			text = normalizeThemeMode(value)
-		case key == "customCss":
+		case key == "custom_css":
 			text = sanitizeCustomCSS(value)
 		default:
 			text = toString(value)
@@ -398,7 +402,7 @@ const defaultFaviconFallback = `<svg xmlns="http://www.w3.org/2000/svg" viewBox=
 // administrator's own favicon when one is set, otherwise the NeoDesk
 // mark from FaviconFile. The file is read once.
 func (s *Service) GenerateFavicon() string {
-	if own, _ := s.GetBranding().Get("faviconSvg"); Truthy(own) {
+	if own, _ := s.GetBranding().Get("favicon_svg"); Truthy(own) {
 		if text, ok := own.(string); ok && trim(text) != "" {
 			return text
 		}
@@ -435,7 +439,7 @@ func (s *Service) exportPreset() *Object {
 
 // ImportPreset applies a theme file. It answers false when preset is not
 // a theme (type "neodesk-theme" with an appearance or a branding
-// part). When both are there, the flat settings of the branding part are
+// part), and ErrOldThemeFile for a theme a version before 4.0.0 wrote. When both are there, the flat settings of the branding part are
 // laid over the appearance part: the console's own export writes both,
 // and only the flat part holds every setting by its stored name (the
 // custom CSS among them). Values are cut to their length limits and then
@@ -448,6 +452,9 @@ func (s *Service) ImportPreset(ctx context.Context, preset any) (ok bool, err er
 	appearance, branding := property(preset, "appearance"), property(preset, "branding")
 	if !Truthy(branding) && !Truthy(appearance) {
 		return false, nil
+	}
+	if holdsOldKeys(appearance) || holdsOldKeys(branding) {
+		return false, ErrOldThemeFile
 	}
 	input := NewObject()
 	if Truthy(appearance) {
@@ -478,18 +485,18 @@ func (s *Service) ImportPreset(ctx context.Context, preset any) (ok bool, err er
 				}
 			}
 			sanitized.Set("colors", colors)
-		case "loginSlides":
+		case "login_slides":
 			sanitized.Set(key, sanitizeLoginSlides(value))
-		case "loginPromoMode":
+		case "login_promo_mode":
 			sanitized.Set(key, normalizeLoginPromoMode(value))
 		default:
 			limit := 500
 			switch key {
-			case "logoSvg", "faviconSvg":
+			case "logo_svg", "favicon_svg":
 				limit = 50000
-			case "customCss":
+			case "custom_css":
 				limit = 20000
-			case "bgGradient", "loginBgGradient", "agentBgGradient", "rdclientBgGradient":
+			case "bg_gradient", "login_bg_gradient", "agent_bg_gradient", "rdclient_bg_gradient":
 				limit = 1000
 			}
 			sanitized.Set(key, substring(toString(value), limit))

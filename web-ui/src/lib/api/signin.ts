@@ -10,8 +10,8 @@ import { Language } from './console';
 
 const Slide = v.object({
 	id: v.string(),
-	slideKey: v.string(),
-	imageUrl: v.string(),
+	slide_key: v.string(),
+	image_url: v.string(),
 	title: v.string(),
 	body: v.string(),
 	overlay: v.number()
@@ -22,25 +22,25 @@ export type Slide = v.InferOutput<typeof Slide>;
 export const LoginPage = v.object({
 	success: v.literal(true),
 	csrfToken: v.string(),
-	appName: v.string(),
+	app_name: v.string(),
 	appVersion: v.string(),
 	desktopMode: v.boolean(),
 	/** This browser has a console session (absent on servers before it was added) */
 	signedIn: v.optional(v.boolean(), false),
 	branding: v.object({
-		logoType: v.string(),
-		logoSvg: v.string(),
-		logoUrl: v.string(),
-		logoDarkUrl: v.optional(v.string()),
-		logoText: v.string(),
-		logoTextAccent: v.string(),
-		logoIcon: v.optional(v.string(), ''),
-		loginTitle: v.string(),
-		loginSubtitle: v.string(),
-		loginPromoMode: v.picklist(['classic', 'single', 'slides']),
-		loginSlides: v.array(Slide),
-		footerText: v.string(),
-		showPoweredBy: v.boolean()
+		logo_type: v.string(),
+		logo_svg: v.string(),
+		logo_url: v.string(),
+		logo_dark_url: v.optional(v.string()),
+		logo_text: v.string(),
+		logo_text_accent: v.string(),
+		logo_icon: v.optional(v.string(), ''),
+		login_title: v.string(),
+		login_subtitle: v.string(),
+		login_promo_mode: v.picklist(['classic', 'single', 'slides']),
+		login_slides: v.array(Slide),
+		footer_text: v.string(),
+		show_powered_by: v.boolean()
 	}),
 	languages: v.array(Language),
 	attestation: v.nullable(

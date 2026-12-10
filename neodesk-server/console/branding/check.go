@@ -14,8 +14,8 @@ import (
 // the reason instead of storing something else than what was typed
 // (BUGS L366, L367, L368).
 
-// Problem is a value a save refuses: the setting ("bgColor",
-// "colors.accentBlue", "loginSlides.1.imageUrl") and the reason, the key
+// Problem is a value a save refuses: the setting ("bg_color",
+// "colors.accent_blue", "login_slides.1.image_url") and the reason, the key
 // of its text in the language files,
 // with the parameters of that text: settings.appearance.refused_<reason>.
 type Problem struct {
@@ -51,13 +51,13 @@ var (
 // longer text through the API was stored as it came and showed in the
 // console's title, the mails and the desktop clients.
 var textLimits = map[string]int{
-	"appName":        50,
-	"appDescription": 120,
-	"logoText":       30,
-	"logoTextAccent": 30,
-	"footerText":     200,
-	"loginTitle":     80,
-	"loginSubtitle":  160,
+	"app_name":         50,
+	"app_description":  120,
+	"logo_text":        30,
+	"logo_text_accent": 30,
+	"footer_text":      200,
+	"login_title":      80,
+	"login_subtitle":   160,
 }
 
 // isCSSColor reports a colour the stylesheet can use as it is: #rgb,
@@ -157,7 +157,7 @@ func CheckSettings(updates, current any) (problems []Problem) {
 			if text, ok := checkText(value); ok && len(units(text)) > textLimits[key] {
 				refuse(key, RefusedTooLong, "max", strconv.Itoa(textLimits[key]))
 			}
-		case key == "bgColor" || key == "loginBgColor" || key == "agentBgColor" || key == "rdclientBgColor" || key == "glassColor":
+		case key == "bg_color" || key == "login_bg_color" || key == "agent_bg_color" || key == "rdclient_bg_color" || key == "glass_color":
 			checkColor(key, value)
 		case colorSettings[key]:
 			// the gradients
@@ -166,7 +166,7 @@ func CheckSettings(updates, current any) (problems []Problem) {
 			if !ok || text != "" && (sanitizeCSSColorValue(text) != text || !reGradient.MatchString(strings.ToLower(text))) {
 				refuse(key, RefusedGradient)
 			}
-		case key == "logoSvg" || key == "faviconSvg":
+		case key == "logo_svg" || key == "favicon_svg":
 			text, ok := checkText(value)
 			if !ok {
 				refuse(key, RefusedSVG)
@@ -182,7 +182,7 @@ func CheckSettings(updates, current any) (problems []Problem) {
 			case len(removed) > 0:
 				refuse(key, RefusedSVGParts, "parts", strings.Join(removed, ", "))
 			}
-		case key == "customCss":
+		case key == "custom_css":
 			text, ok := checkText(value)
 			switch {
 			case !ok:
@@ -192,25 +192,25 @@ func CheckSettings(updates, current any) (problems []Problem) {
 			case sanitizeCustomCSS(text) != text:
 				refuse(key, RefusedCustomCSS)
 			}
-		case key == "themeMode":
+		case key == "theme_mode":
 			if text, _ := checkText(value); normalizeThemeMode(text) != text {
 				refuse(key, RefusedChoice)
 			}
-		case key == "loginPromoMode":
+		case key == "login_promo_mode":
 			if text, _ := checkText(value); normalizeLoginPromoMode(text) != text {
 				refuse(key, RefusedChoice)
 			}
-		case key == "bgSize" || key == "rdclientBgSize":
+		case key == "bg_size" || key == "rdclient_bg_size":
 			// flattenAppearanceInput already made the size one of the
 			// choices: look at what was sent
 			section := "console"
-			if key == "rdclientBgSize" {
+			if key == "rdclient_bg_size" {
 				section = "rdclient"
 			}
 			if text, _ := checkText(sentSetting(updates, section, key)); text != "" && normalizeBackgroundSize(text) != text {
 				refuse(key, RefusedChoice)
 			}
-		case key == "loginSlides":
+		case key == "login_slides":
 			checkSlides(value, refuse, checkAddress)
 		}
 	}
@@ -232,13 +232,13 @@ func withoutStored(problems []Problem, updates any, flat *Object, current any) [
 	for _, p := range problems {
 		var sent, stored any = Undefined, Undefined
 		switch color, isColor := strings.CutPrefix(p.Field, "colors."); {
-		case p.Field == "bgSize":
+		case p.Field == "bg_size":
 			sent, stored = sentSetting(updates, "console", p.Field), property(current, p.Field)
-		case p.Field == "rdclientBgSize":
+		case p.Field == "rdclient_bg_size":
 			sent, stored = sentSetting(updates, "rdclient", p.Field), property(current, p.Field)
 		case isColor:
 			sent, stored = property(property(flat, "colors"), color), property(property(current, "colors"), color)
-		case !strings.Contains(p.Field, ".") && p.Field != "colors" && p.Field != "loginSlides":
+		case !strings.Contains(p.Field, ".") && p.Field != "colors" && p.Field != "login_slides":
 			sent, stored = property(flat, p.Field), property(current, p.Field)
 		}
 		if sent != Undefined && stored != Undefined && same(sent, stored) {
@@ -277,26 +277,26 @@ func checkSlides(value any, refuse func(field, reason string, params ...string),
 	if text, ok := value.(string); ok {
 		parsed, err := parseJSON(text)
 		if err != nil {
-			refuse("loginSlides", RefusedSlides)
+			refuse("login_slides", RefusedSlides)
 			return
 		}
 		value = parsed
 	}
 	items, ok := value.([]any)
 	if !ok {
-		refuse("loginSlides", RefusedSlides)
+		refuse("login_slides", RefusedSlides)
 		return
 	}
 	if len(items) > MaxLoginSlides {
-		refuse("loginSlides", RefusedSlides)
+		refuse("login_slides", RefusedSlides)
 	}
 	for i, item := range items {
-		field := "loginSlides." + strconv.Itoa(i)
+		field := "login_slides." + strconv.Itoa(i)
 		if !Truthy(item) || !isObjectLike(item) {
 			refuse(field, RefusedSlides)
 			continue
 		}
-		checkAddress(field+".imageUrl", property(item, "imageUrl"))
+		checkAddress(field+".image_url", property(item, "image_url"))
 		for _, part := range []struct {
 			key string
 			max int

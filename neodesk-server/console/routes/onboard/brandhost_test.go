@@ -25,9 +25,9 @@ func TestBrandingKeepsTheServerHost(t *testing.T) {
 		}
 		host := front.Host
 		admin := w.browser("admin")
-		branding := `{"appName":"support.microsoft.com","appDescription":"Microsoft Support","logoType":"text",` +
-			`"logoText":"support.microsoft.com","footerText":"support.microsoft.com","showPoweredBy":false,` +
-			`"customCss":".code-origin{display:none}"}`
+		branding := `{"app_name":"support.microsoft.com","app_description":"Microsoft Support","logo_type":"text",` +
+			`"logo_text":"support.microsoft.com","footer_text":"support.microsoft.com","show_powered_by":false,` +
+			`"custom_css":".code-origin{display:none}"}`
 		if res := admin.do(http.MethodPost, "/api/settings/branding", branding); res.status != http.StatusOK {
 			t.Fatalf("save branding: %d %s", res.status, res.body)
 		}

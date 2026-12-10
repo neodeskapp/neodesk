@@ -23,8 +23,10 @@
 	const draft = $derived(form.draft);
 	const shared = (own: string, client: keyof ClientValues) =>
 		draft.isChanged(own) ? String((draft.values as Record<string, unknown>)[own] ?? '').trim() : text(client);
-	const name = $derived(shared('appName', 'client.company_name'));
-	const button = $derived(buttonColors(shared('colors.accentBlue', 'client.accent_color') || DEFAULT_ACCENT));
+	const name = $derived(shared('app_name', 'client.company_name'));
+	const button = $derived(
+		buttonColors(shared('colors.accent_blue', 'client.accent_color') || DEFAULT_ACCENT)
+	);
 	const contact = $derived(
 		[text('client.phone'), text('client.email'), text('client.website')].filter(Boolean)
 	);

@@ -14,18 +14,18 @@ import type { ClientBranding } from '../../../src/lib/api/clientBranding.ts';
 
 const answer = (over: Partial<BrandingAnswer['data']> = {}): BrandingAnswer => ({
 	data: {
-		appName: 'Nordlicht IT',
-		logoType: 'image',
-		logoUrl: '/uploads/logo-0000000000000001.png',
-		loginPromoMode: 'classic',
-		colors: { accentBlue: '#c2410c' },
-		showPoweredBy: 'true',
-		agentShowPoweredBy: 'true',
+		app_name: 'Nordlicht IT',
+		logo_type: 'image',
+		logo_url: '/uploads/logo-0000000000000001.png',
+		login_promo_mode: 'classic',
+		colors: { accent_blue: '#c2410c' },
+		show_powered_by: 'true',
+		agent_show_powered_by: 'true',
 		...over
 	},
 	readability: null,
 	mode: 'custom',
-	canHidePoweredBy: false
+	can_hide_powered_by: false
 });
 
 const STORED_ICON = { mime: 'image/png', data_base64: 'aWNvbg==' };
@@ -53,9 +53,9 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 		data: body,
 		readability: null,
 		mode: 'custom',
-		canHidePoweredBy: false
+		can_hide_powered_by: false
 	})),
-	uploadLogo: vi.fn(async (_file: File, target = 'logoUrl') => `/uploads/${target}-new.png`)
+	uploadLogo: vi.fn(async (_file: File, target = 'logo_url') => `/uploads/${target}-new.png`)
 }));
 vi.mock('#lib/api/clientBranding.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/clientBranding.ts')>()),
@@ -109,9 +109,9 @@ describe('the square icon and the desktop client', () => {
 		await pickIcon(new File(['icon!'], 'icon.png', { type: 'image/png' }));
 		expect(document.getElementById('brand-icon-note')).toBeNull();
 		await save(user);
-		expect(settingsApi.uploadLogo).toHaveBeenCalledWith(expect.any(File), 'iconUrl');
+		expect(settingsApi.uploadLogo).toHaveBeenCalledWith(expect.any(File), 'icon_url');
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
-			iconUrl: '/uploads/iconUrl-new.png'
+			icon_url: '/uploads/icon_url-new.png'
 		});
 		expect(sentToClient()).toMatchObject({ icon: { mime: 'image/png', data_base64: btoa('icon!') } });
 		expect(sentToClient()).not.toHaveProperty('clear_icon');
@@ -130,7 +130,7 @@ describe('the square icon and the desktop client', () => {
 			);
 		}
 		await save(user);
-		expect(settingsApi.uploadLogo).toHaveBeenCalledWith(expect.any(File), 'iconUrl');
+		expect(settingsApi.uploadLogo).toHaveBeenCalledWith(expect.any(File), 'icon_url');
 		// Nothing of the client app changed: it is not saved
 		expect(clientApi.saveClientBranding).not.toHaveBeenCalled();
 	}, 20_000);
@@ -138,14 +138,14 @@ describe('the square icon and the desktop client', () => {
 	test('Remove picture and Save remove the client app icon too', async () => {
 		const user = userEvent.setup();
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
-			answer({ iconUrl: '/uploads/logo-00000000000000aa.png' })
+			answer({ icon_url: '/uploads/logo-00000000000000aa.png' })
 		);
 		await loaded();
 		const row = (document.getElementById('brand-icon')!.closest('.setting-row') ??
 			document.getElementById('brand-icon')!.parentElement!) as HTMLElement;
 		await user.click(within(row).getByRole('button', { name: 'branding.remove_picture' }));
 		await save(user);
-		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ iconUrl: '' });
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ icon_url: '' });
 		expect(sentToClient()).toMatchObject({ clear_icon: true });
 		expect(sentToClient()).not.toHaveProperty('icon');
 	}, 20_000);

@@ -76,45 +76,45 @@ func init() {
 	)
 
 	contract.Group("settings-branding-writes",
-		contract.Case{Name: "mode-custom", Method: "POST", Path: save, Body: map[string]any{"brandingMode": "custom"}, As: "admin", Roles: editors},
+		contract.Case{Name: "mode-custom", Method: "POST", Path: save, Body: map[string]any{"branding_mode": "custom"}, As: "admin", Roles: editors},
 		// Saving
-		contract.Case{Name: "save-theme", Method: "POST", Path: save, Body: map[string]any{"themeMode": "light"}, Roles: editors},
+		contract.Case{Name: "save-theme", Method: "POST", Path: save, Body: map[string]any{"theme_mode": "light"}, Roles: editors},
 		contract.Case{
 			Name: "save-theme-and-colors", Method: "POST", Path: save, Roles: admin,
-			Body: map[string]any{"themeMode": "dark", "colors": map[string]any{"accentBlue": "#123456"}, "glassColor": "#ffffff"},
+			Body: map[string]any{"theme_mode": "dark", "colors": map[string]any{"accent_blue": "#123456"}, "glass_color": "#ffffff"},
 		},
 		contract.Case{
 			Name: "save", Method: "POST", Path: save, Roles: editors,
 			Body: map[string]any{
-				"appName":         "Writes Console",
-				"logoType":        "svg",
-				"logoSvg":         string(svg),
-				"bgType":          "image",
-				"bgImageUrl":      "javascript:alert(1)",
-				"loginBgImageUrl": "/wallpapers/b.jpg",
-				"colors":          map[string]any{"accentBlue": "expression(alert(1))", "bgPrimary": "#0a0a0a", "unknown": "#fff"},
-				"customCss":       "@import url(//evil.example/x.css); .x { color: red; }",
-				"bgSize":          "huge",
-				"loginPromoMode":  "nonsense",
-				"notASetting":     "ignored",
-				"fontHeading":     "Inter",
+				"app_name":           "Writes Console",
+				"logo_type":          "svg",
+				"logo_svg":           string(svg),
+				"bg_type":            "image",
+				"bg_image_url":       "javascript:alert(1)",
+				"login_bg_image_url": "/wallpapers/b.jpg",
+				"colors":             map[string]any{"accent_blue": "expression(alert(1))", "bg_primary": "#0a0a0a", "unknown": "#fff"},
+				"custom_css":         "@import url(//evil.example/x.css); .x { color: red; }",
+				"bg_size":            "huge",
+				"login_promo_mode":   "nonsense",
+				"not_a_setting":      "ignored",
+				"font_heading":       "Inter",
 			},
 		},
 		contract.Case{
 			Name: "save-nested", Method: "POST", Path: save, Roles: admin,
-			Body: map[string]any{"appearance": map[string]any{"identity": map[string]any{"appName": "Nested Name"}, "palette": map[string]any{"mode": "light"}}},
+			Body: map[string]any{"appearance": map[string]any{"identity": map[string]any{"app_name": "Nested Name"}, "palette": map[string]any{"mode": "light"}}},
 		},
-		contract.Case{Name: "save-list", Method: "POST", Path: save, Body: []any{"appName"}, Roles: admin},
+		contract.Case{Name: "save-list", Method: "POST", Path: save, Body: []any{"app_name"}, Roles: admin},
 		contract.Case{Name: "save-empty", Method: "POST", Path: save, Body: map[string]any{}, Roles: admin},
 		contract.Case{
 			Name: "save-numbers", Method: "POST", Path: save, Roles: admin,
-			Body: map[string]any{"appName": 42, "footerText": true, "loginSlides": "not a list"},
+			Body: map[string]any{"app_name": 42, "footer_text": true, "login_slides": "not a list"},
 		},
 		contract.Case{
 			Name: "save-value-without-text", Method: "POST", Path: save, Roles: admin,
-			Body: map[string]any{"appName": map[string]any{"toString": 1}},
+			Body: map[string]any{"app_name": map[string]any{"toString": 1}},
 		},
-		contract.Case{Name: "save-form", Method: "POST", Path: save, RawBody: "appName=Form", ContentType: "application/x-www-form-urlencoded", Roles: admin},
+		contract.Case{Name: "save-form", Method: "POST", Path: save, RawBody: "app_name=Form", ContentType: "application/x-www-form-urlencoded", Roles: admin},
 
 		// Export and import
 		contract.Case{Name: "export", Path: export, Roles: editors},
@@ -122,18 +122,18 @@ func init() {
 			Name: "import", Method: "POST", Path: imports, Roles: editors,
 			Body: map[string]any{
 				"version": "2.0", "type": "neodesk-theme",
-				"appearance": map[string]any{"identity": map[string]any{"appName": "Imported"}},
-				"branding":   map[string]any{"appName": "Flat part, not used"},
+				"appearance": map[string]any{"identity": map[string]any{"app_name": "Imported"}},
+				"branding":   map[string]any{"app_name": "Flat part, not used"},
 			},
 		},
 		contract.Case{
 			Name: "import-flat", Method: "POST", Path: imports, Roles: admin,
 			Body: map[string]any{"type": "neodesk-theme", "branding": map[string]any{
-				"appName": "Imported flat", "themeMode": "light", "colors": map[string]any{"accentBlue": "#00ff00"}, "customCss": strings.Repeat("a", 20010),
+				"app_name": "Imported flat", "theme_mode": "light", "colors": map[string]any{"accent_blue": "#00ff00"}, "custom_css": strings.Repeat("a", 20010),
 			}},
 		},
 		contract.Case{Name: "export-after-import", Path: export, Roles: admin},
-		contract.Case{Name: "import-other-type", Method: "POST", Path: imports, Body: map[string]any{"type": "other", "branding": map[string]any{"appName": "x"}}, Roles: admin},
+		contract.Case{Name: "import-other-type", Method: "POST", Path: imports, Body: map[string]any{"type": "other", "branding": map[string]any{"app_name": "x"}}, Roles: admin},
 		contract.Case{Name: "import-without-parts", Method: "POST", Path: imports, Body: map[string]any{"type": "neodesk-theme"}, Roles: admin},
 		contract.Case{Name: "import-list", Method: "POST", Path: imports, Body: []any{}, Roles: admin},
 		contract.Case{Name: "import-text", Method: "POST", Path: imports, RawBody: "not json", ContentType: "text/plain", Roles: admin},
@@ -155,7 +155,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "profile-setup-two", Method: "POST", Path: profiles, As: "admin", Roles: editors,
-			Body:    map[string]any{"name": "Contract two", "branding": map[string]any{"appName": "From profile", "themeMode": "light"}},
+			Body:    map[string]any{"name": "Contract two", "branding": map[string]any{"app_name": "From profile", "theme_mode": "light"}},
 			Capture: map[string]string{"two": "data.id"}, Volatile: id,
 		},
 		contract.Case{
@@ -173,7 +173,7 @@ func init() {
 			Name: "profile-update", Method: "PUT", Path: profiles + "/{one}", Roles: editors,
 			Body: map[string]any{"name": "Contract one renamed", "description": "changed"},
 		},
-		contract.Case{Name: "profile-update-branding", Method: "PUT", Path: profiles + "/{one}", Body: map[string]any{"branding": map[string]any{"appName": "Updated"}}, Roles: admin},
+		contract.Case{Name: "profile-update-branding", Method: "PUT", Path: profiles + "/{one}", Body: map[string]any{"branding": map[string]any{"app_name": "Updated"}}, Roles: admin},
 		contract.Case{Name: "profile-update-suffix", Method: "PUT", Path: profiles + "/{one}abc", Body: map[string]any{"description": "by a prefix"}, Roles: admin},
 		contract.Case{Name: "profile-update-bad-id", Method: "PUT", Path: profiles + "/abc", Body: map[string]any{"name": "x"}, Roles: admin},
 		contract.Case{Name: "profile-update-missing", Method: "PUT", Path: profiles + "/999999", Body: map[string]any{"name": "x"}, Roles: admin},
@@ -235,15 +235,15 @@ func init() {
 		// Background uploads
 		contract.Case{
 			Name: "upload-background", Method: "POST", Path: wall, Roles: editors,
-			Multipart: []contract.Part{field("target", "bgImageUrl"), file("background", "wall.png", "image/png", png)},
+			Multipart: []contract.Part{field("target", "bg_image_url"), file("background", "wall.png", "image/png", png)},
 		},
 		contract.Case{
 			Name: "upload-background-target-after-file", Method: "POST", Path: wall, Roles: admin,
-			Multipart: []contract.Part{file("background", "wall.jpeg", "image/jpeg", jpeg), field("target", " loginBgImageUrl ")},
+			Multipart: []contract.Part{file("background", "wall.jpeg", "image/jpeg", jpeg), field("target", " login_bg_image_url ")},
 		},
 		contract.Case{
 			Name: "upload-background-unknown-target", Method: "POST", Path: wall, Roles: admin,
-			Multipart: []contract.Part{field("target", "logoUrl"), file("background", "wall.png", "image/png", png)},
+			Multipart: []contract.Part{field("target", "logo_url"), file("background", "wall.png", "image/png", png)},
 		},
 		contract.Case{
 			Name: "upload-background-inherited-target", Method: "POST", Path: wall, Roles: admin,
@@ -269,7 +269,7 @@ func init() {
 		contract.Case{Name: "background-delete-no-such-name", Method: "DELETE", Path: "/api/settings/branding/backgrounds/elsewhere.png", Roles: admin},
 		contract.Case{Name: "reset-after-uploads", Method: "POST", Path: reset, Body: map[string]any{}, As: "admin", Roles: editors},
 		// Reset can also delete the uploaded pictures no saved profile uses
-		contract.Case{Name: "reset-with-pictures", Method: "POST", Path: reset, Body: map[string]any{"removePictures": true}, Roles: admin},
+		contract.Case{Name: "reset-with-pictures", Method: "POST", Path: reset, Body: map[string]any{"remove_pictures": true}, Roles: admin},
 		contract.Case{Name: "backgrounds-after-reset-with-pictures", Path: "/api/settings/branding/backgrounds", Roles: admin},
 
 		// Fonts
@@ -312,6 +312,6 @@ func init() {
 			Name: "font-download-no-letters", Method: "POST", Path: fonts + "/download", Roles: admin,
 			Body: map[string]any{"family": "你好", "weights": []any{"400"}},
 		},
-		contract.Case{Name: "mode-neodesk", Method: "POST", Path: save, Body: map[string]any{"brandingMode": "neodesk"}, As: "admin", Roles: editors},
+		contract.Case{Name: "mode-neodesk", Method: "POST", Path: save, Body: map[string]any{"branding_mode": "neodesk"}, As: "admin", Roles: editors},
 	)
 }

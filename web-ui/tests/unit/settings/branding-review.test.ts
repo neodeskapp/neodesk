@@ -18,20 +18,20 @@ import type { BrandingAnswer } from '../../../src/lib/api/settings.ts';
 
 const answer = (over: Partial<BrandingAnswer> = {}, data: Record<string, unknown> = {}): BrandingAnswer => ({
 	data: {
-		appName: 'Nordlicht IT',
-		logoType: 'image',
-		logoUrl: '/uploads/logo-0000000000000001.png',
-		fontHeading: 'Lora',
-		loginPromoMode: 'classic',
-		themeMode: 'light',
-		colors: { accentBlue: '#c2410c' },
-		showPoweredBy: 'true',
-		agentShowPoweredBy: 'true',
+		app_name: 'Nordlicht IT',
+		logo_type: 'image',
+		logo_url: '/uploads/logo-0000000000000001.png',
+		font_heading: 'Lora',
+		login_promo_mode: 'classic',
+		theme_mode: 'light',
+		colors: { accent_blue: '#c2410c' },
+		show_powered_by: 'true',
+		agent_show_powered_by: 'true',
 		...data
 	},
 	readability: null,
 	mode: 'custom',
-	canHidePoweredBy: false,
+	can_hide_powered_by: false,
 	...over
 });
 
@@ -45,10 +45,10 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 	saveBranding: vi.fn(async (body: Record<string, unknown>) => ({
 		data: body,
 		readability: null,
-		mode: body.brandingMode ?? 'custom',
-		canHidePoweredBy: false
+		mode: body.branding_mode ?? 'custom',
+		can_hide_powered_by: false
 	})),
-	uploadLogo: vi.fn(async (_file: File, target = 'logoUrl') => `/uploads/${target}-new.png`)
+	uploadLogo: vi.fn(async (_file: File, target = 'logo_url') => `/uploads/${target}-new.png`)
 }));
 vi.mock('#lib/api/clientBranding.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/clientBranding.ts')>()),
@@ -77,8 +77,8 @@ const palettes = theme.palettes;
 beforeEach(() => {
 	session.isSuperAdmin = true;
 	theme.palettes = {
-		light: { bgPrimary: '#ffffff', accentBlue: '#1f6feb' },
-		dark: { bgPrimary: '#0d1117', accentBlue: '#58a6ff' }
+		light: { bg_primary: '#ffffff', accent_blue: '#1f6feb' },
+		dark: { bg_primary: '#0d1117', accent_blue: '#58a6ff' }
 	} as typeof theme.palettes;
 	vi.mocked(settingsApi.getBranding).mockImplementation(async () => answer());
 	vi.mocked(settingsApi.saveBranding).mockClear();
@@ -126,7 +126,7 @@ describe('the console preview', () => {
 	test('shows the accent in the shade the theme shows: lighter on dark, darker on light, as it is where it reads', async () => {
 		// A navy on the dark theme, as the server shades it (readableAccent in console/branding/css.go)
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
-			answer({}, { themeMode: 'dark', colors: { accentBlue: '#1e3a8a' } })
+			answer({}, { theme_mode: 'dark', colors: { accent_blue: '#1e3a8a' } })
 		);
 		await loaded();
 		expect(accent()).toBe('#7889b9');
@@ -142,7 +142,7 @@ describe('the console preview', () => {
 		cleanup();
 		// The same blue on the light theme
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
-			answer({}, { themeMode: 'light', colors: { accentBlue: '#58a6ff' } })
+			answer({}, { theme_mode: 'light', colors: { accent_blue: '#58a6ff' } })
 		);
 		await loaded();
 		expect(accent()).toBe('#396ca6');
@@ -150,7 +150,7 @@ describe('the console preview', () => {
 
 	test('on the Branding tab has every stored colour with the custom theme', async () => {
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
-			answer({}, { themeMode: 'custom', colors: { accentBlue: '#c2410c', bgPrimary: '#fff7ed' } })
+			answer({}, { theme_mode: 'custom', colors: { accent_blue: '#c2410c', bg_primary: '#fff7ed' } })
 		);
 		await loaded();
 		expect(accent()).toBe('#c2410c');
@@ -179,7 +179,7 @@ describe('the default theme in NeoDesk mode', () => {
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
 			answer(
 				{ mode: 'neodesk' },
-				{ themeMode: 'custom', colors: { accentBlue: '#7c3aed', bgPrimary: '#fff7ed' } }
+				{ theme_mode: 'custom', colors: { accent_blue: '#7c3aed', bg_primary: '#fff7ed' } }
 			)
 		);
 		await loaded(AppearanceTab);
@@ -200,11 +200,11 @@ describe('the default theme in NeoDesk mode', () => {
 		await user.click(within(row).getByRole('radio', { name: 'theme.dark' }));
 		await save(user);
 		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
-		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ themeMode: 'dark' });
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ theme_mode: 'dark' });
 	}, 20_000);
 
 	test('custom mode keeps the Custom theme', async () => {
-		vi.mocked(settingsApi.getBranding).mockImplementation(async () => answer({}, { themeMode: 'custom' }));
+		vi.mocked(settingsApi.getBranding).mockImplementation(async () => answer({}, { theme_mode: 'custom' }));
 		await loaded(AppearanceTab);
 		const row = document.getElementById('theme-mode-selector')!;
 		expect(within(row).getByRole('radio', { name: 'theme.custom' })).toBeChecked();
@@ -213,38 +213,40 @@ describe('the default theme in NeoDesk mode', () => {
 
 describe('the console after a save', () => {
 	const boot = () =>
-		({ branding: { appName: 'Nordlicht IT', showPoweredBy: true, revision: '1' } }) as unknown as Bootstrap;
+		({
+			branding: { app_name: 'Nordlicht IT', show_powered_by: true, revision: '1' }
+		}) as unknown as Bootstrap;
 
 	test('keeps the "Powered by NeoDesk" line when the stored switch is off and the server may not hide it', async () => {
 		const user = userEvent.setup();
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
-			answer({}, { showPoweredBy: 'false', agentShowPoweredBy: 'false' })
+			answer({}, { show_powered_by: 'false', agent_show_powered_by: 'false' })
 		);
 		session.raw = boot();
 		await loaded();
 		await user.type(screen.getByLabelText('branding.footer_text'), '(c) Nordlicht IT');
 		await save(user);
-		await vi.waitFor(() => expect(session.raw?.branding.footerText).toBe('(c) Nordlicht IT'));
-		expect(session.raw?.branding.showPoweredBy).toBe(true);
+		await vi.waitFor(() => expect(session.raw?.branding.footer_text).toBe('(c) Nordlicht IT'));
+		expect(session.raw?.branding.show_powered_by).toBe(true);
 	}, 20_000);
 
 	test('follows the stored switch on a server that may hide the line', async () => {
 		const user = userEvent.setup();
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
-			answer({ canHidePoweredBy: true }, { showPoweredBy: 'false' })
+			answer({ can_hide_powered_by: true }, { show_powered_by: 'false' })
 		);
 		vi.mocked(settingsApi.saveBranding).mockImplementationOnce(async (body) => ({
 			data: body,
 			readability: null,
 			mode: 'custom',
-			canHidePoweredBy: true
+			can_hide_powered_by: true
 		}));
 		session.raw = boot();
 		await loaded();
 		await user.type(screen.getByLabelText('branding.footer_text'), '(c) Nordlicht IT');
 		await save(user);
-		await vi.waitFor(() => expect(session.raw?.branding.footerText).toBe('(c) Nordlicht IT'));
-		expect(session.raw?.branding.showPoweredBy).toBe(false);
+		await vi.waitFor(() => expect(session.raw?.branding.footer_text).toBe('(c) Nordlicht IT'));
+		expect(session.raw?.branding.show_powered_by).toBe(false);
 	}, 20_000);
 });
 

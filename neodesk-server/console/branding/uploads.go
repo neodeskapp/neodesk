@@ -132,20 +132,20 @@ func (s *Service) storeUpload(prefix string, limit int64, mimeType string, conte
 // branding, each with the content types it takes. All of them are stored
 // as the logo is (StoreLogo, at most LogoMaxBytes):
 //
-//   - logoUrl, the logo, and logoDarkUrl, the logo for dark backgrounds:
+//   - logo_url, the logo, and logo_dark_url, the logo for dark backgrounds:
 //     every picture type AcceptImageUpload takes;
-//   - iconUrl, the square icon (favicon): PNG or SVG;
-//   - mailLogoUrl, the logo for mails: PNG, JPEG or GIF, the types mail
+//   - icon_url, the square icon (favicon): PNG or SVG;
+//   - mail_logo_url, the logo for mails: PNG, JPEG or GIF, the types mail
 //     clients show (MailLogo).
 var pictureTypes = map[string][]string{
-	"logoUrl":     {"image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"},
-	"logoDarkUrl": {"image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"},
-	"iconUrl":     {"image/png", "image/svg+xml"},
-	"mailLogoUrl": {"image/png", "image/jpeg", "image/gif"},
+	"logo_url":      {"image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"},
+	"logo_dark_url": {"image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"},
+	"icon_url":      {"image/png", "image/svg+xml"},
+	"mail_logo_url": {"image/png", "image/jpeg", "image/gif"},
 }
 
 // PictureSetting reports whether target is a setting that holds an
-// uploaded picture: logoUrl, logoDarkUrl, iconUrl or mailLogoUrl.
+// uploaded picture: logo_url, logo_dark_url, icon_url or mail_logo_url.
 func PictureSetting(target string) bool {
 	_, ok := pictureTypes[target]
 	return ok
@@ -170,7 +170,7 @@ func namesOf(accepted func(mimeType string) bool) []string {
 }
 
 // PictureTypeNames are the names of the picture types the picture
-// setting target takes ("PNG", "SVG" for iconUrl), for a refusal.
+// setting target takes ("PNG", "SVG" for icon_url), for a refusal.
 func PictureTypeNames(target string) []string {
 	return namesOf(func(mimeType string) bool { return AcceptPicture(target, mimeType) })
 }
@@ -197,7 +197,7 @@ func AcceptPicture(target, mimeType string) bool {
 // /uploads/), is a regular file, and is not newFileName. Failures are
 // ignored. The logo upload calls it after StoreLogo.
 func (s *Service) RemovePreviousLogo(newFileName string) {
-	s.RemovePreviousPicture("logoUrl", newFileName)
+	s.RemovePreviousPicture("logo_url", newFileName)
 }
 
 // RemovePreviousPicture is RemovePreviousLogo for any picture setting
@@ -229,7 +229,7 @@ func (s *Service) RemovePreviousPicture(target, newFileName string) {
 
 // ListBackgrounds lists the background pictures this service stored
 // (bg-<16 hex>.png, jpg, jpeg, gif or webp; regular files only), newest
-// first, each as {name, url, size, updatedAt}.
+// first, each as {name, url, size, updated_at}.
 func (s *Service) ListBackgrounds() ([]any, error) {
 	list, err := os.ReadDir(s.opts.UploadsDir)
 	if err != nil {
@@ -259,7 +259,7 @@ func (s *Service) ListBackgrounds() ([]any, error) {
 				"name", name,
 				"url", "/uploads/"+name,
 				"size_bytes", float64(info.Size()),
-				"updatedAt", time.UnixMilli(modified).UTC().Format("2006-01-02T15:04:05.000Z"),
+				"updated_at", time.UnixMilli(modified).UTC().Format("2006-01-02T15:04:05.000Z"),
 			),
 			modified: modified,
 		})
@@ -283,15 +283,15 @@ func jsFileTime(info os.FileInfo) int64 {
 // backgroundTargets pairs each setting that holds a background picture
 // with the setting that holds the kind of that background.
 var backgroundTargets = map[string]string{
-	"bgImageUrl":         "bgType",
-	"loginBgImageUrl":    "loginBgType",
-	"agentBgImageUrl":    "agentBgType",
-	"rdclientBgImageUrl": "rdclientBgType",
+	"bg_image_url":          "bg_type",
+	"login_bg_image_url":    "login_bg_type",
+	"agent_bg_image_url":    "agent_bg_type",
+	"rdclient_bg_image_url": "rdclient_bg_type",
 }
 
 // ApplyBackground stores an uploaded picture as the background named by
-// target (bgImageUrl, loginBgImageUrl, agentBgImageUrl or
-// rdclientBgImageUrl) and switches that background to "image". For any
+// target (bg_image_url, login_bg_image_url, agent_bg_image_url or
+// rdclient_bg_image_url) and switches that background to "image". For any
 // other target, also one named like something every JavaScript object has
 // ("constructor", "toString" ...), it does nothing and answers applied
 // false. With applied true, branding is the stored settings.
@@ -406,30 +406,30 @@ func fontUploadFamily(family any, originalName string) string {
 }
 
 // MailLogo is the logo for a mail to carry as an inline image: its bytes
-// and content type. The logo for mails (mailLogoUrl) comes first; without
+// and content type. The logo for mails (mail_logo_url) comes first; without
 // one it is the logo itself, when the settings show an uploaded logo
-// (logoType image). Either must be a PNG, JPEG or GIF this service stored
+// (logo_type image). Either must be a PNG, JPEG or GIF this service stored
 // under /uploads/, at most LogoMaxBytes. A linked logo, an SVG or a WebP
 // is no mail logo (mail clients don't show SVG or WebP, and a mail loads
 // nothing from elsewhere), and the answer is ok false.
 func (s *Service) MailLogo() (data []byte, contentType string, ok bool) {
 	b := s.GetBranding()
 	mailTypes := map[string]string{".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif"}
-	if data, contentType, ok = s.uploadedPicture(b.Text("mailLogoUrl"), mailTypes); ok {
+	if data, contentType, ok = s.uploadedPicture(b.Text("mail_logo_url"), mailTypes); ok {
 		return data, contentType, true
 	}
-	if b.Text("logoType") != "image" {
+	if b.Text("logo_type") != "image" {
 		return nil, "", false
 	}
-	return s.uploadedPicture(b.Text("logoUrl"), mailTypes)
+	return s.uploadedPicture(b.Text("logo_url"), mailTypes)
 }
 
-// Icon is the square icon (iconUrl) for /branding/favicon.svg: its bytes
+// Icon is the square icon (icon_url) for /branding/favicon.svg: its bytes
 // and content type, when the settings in effect point to a PNG or SVG this
 // service stored under /uploads/, at most LogoMaxBytes. ok is false
 // otherwise.
 func (s *Service) Icon() (data []byte, contentType string, ok bool) {
-	return s.uploadedPicture(s.GetBranding().Text("iconUrl"),
+	return s.uploadedPicture(s.GetBranding().Text("icon_url"),
 		map[string]string{".png": "image/png", ".svg": "image/svg+xml"})
 }
 

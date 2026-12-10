@@ -5,7 +5,7 @@
   "path": "/api/settings/branding/profiles/{one}",
   "body": {
    "branding": {
-    "appName": "Updated"
+    "app_name": "Updated"
    }
   }
  },

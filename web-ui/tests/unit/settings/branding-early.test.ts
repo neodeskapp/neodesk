@@ -14,16 +14,16 @@ import type { BrandingAnswer } from '../../../src/lib/api/settings.ts';
 
 const answer = (): BrandingAnswer => ({
 	data: {
-		appName: 'Nordlicht IT',
-		logoType: 'default',
-		loginPromoMode: 'classic',
-		colors: { accentBlue: '#c2410c' },
-		showPoweredBy: 'true',
-		agentShowPoweredBy: 'true'
+		app_name: 'Nordlicht IT',
+		logo_type: 'default',
+		login_promo_mode: 'classic',
+		colors: { accent_blue: '#c2410c' },
+		show_powered_by: 'true',
+		agent_show_powered_by: 'true'
 	},
 	readability: null,
 	mode: 'custom',
-	canHidePoweredBy: false
+	can_hide_powered_by: false
 });
 
 const client = (): ClientBranding =>
@@ -48,8 +48,8 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 	saveBranding: vi.fn(async (body: Record<string, unknown>) => ({
 		data: body,
 		readability: null,
-		mode: body.brandingMode ?? 'custom',
-		canHidePoweredBy: false
+		mode: body.branding_mode ?? 'custom',
+		can_hide_powered_by: false
 	}))
 }));
 vi.mock('#lib/api/clientBranding.ts', async (orig) => ({

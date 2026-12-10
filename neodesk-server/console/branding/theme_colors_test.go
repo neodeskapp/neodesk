@@ -20,42 +20,42 @@ const brandedTheme = `{
   "type": "neodesk-theme",
   "displayName": "Example Core Server",
   "branding": {
-    "themeMode": "custom",
-    "appName": "Example Core Server",
-    "appDescription": "Example Device Management",
-    "logoType": "text",
-    "logoText": "example",
-    "logoTextAccent": "Core Server",
-    "logoIcon": "",
-    "logoSvg": "",
-    "logoUrl": "",
-    "faviconSvg": "",
-    "fontHeading": "Space Grotesk",
-    "fontBody": "Inter",
+    "theme_mode": "custom",
+    "app_name": "Example Core Server",
+    "app_description": "Example Device Management",
+    "logo_type": "text",
+    "logo_text": "example",
+    "logo_text_accent": "Core Server",
+    "logo_icon": "",
+    "logo_svg": "",
+    "logo_url": "",
+    "favicon_svg": "",
+    "font_heading": "Space Grotesk",
+    "font_body": "Inter",
     "colors": {
-      "bgPrimary": "#0c0f14",
-      "bgSecondary": "#12161e",
-      "bgTertiary": "#1a1f2b",
-      "bgElevated": "#252b38",
-      "textPrimary": "#e8ecf1",
-      "textSecondary": "#8a94a6",
-      "accentBlue": "#ffd600",
-      "accentBlueHover": "#ffe040",
-      "accentBlueMuted": "#c8a800",
-      "accentGreen": "#2ea44f",
-      "accentGreenHover": "#3fb950",
-      "accentGreenMuted": "#2ea44f",
-      "accentRed": "#f85149",
-      "accentRedHover": "#ff6b6b",
-      "accentRedMuted": "#f85149",
-      "accentYellow": "#ffd600",
-      "accentYellowHover": "#ffe040",
-      "accentYellowMuted": "#c8a800",
-      "accentPurple": "#a371f7",
-      "accentPurpleHover": "#bc8cff",
-      "accentPurpleMuted": "#a371f7",
-      "borderPrimary": "#6e7481",
-      "borderSecondary": "#1a1f2b"
+      "bg_primary": "#0c0f14",
+      "bg_secondary": "#12161e",
+      "bg_tertiary": "#1a1f2b",
+      "bg_elevated": "#252b38",
+      "text_primary": "#e8ecf1",
+      "text_secondary": "#8a94a6",
+      "accent_blue": "#ffd600",
+      "accent_blue_hover": "#ffe040",
+      "accent_blue_muted": "#c8a800",
+      "accent_green": "#2ea44f",
+      "accent_green_hover": "#3fb950",
+      "accent_green_muted": "#2ea44f",
+      "accent_red": "#f85149",
+      "accent_red_hover": "#ff6b6b",
+      "accent_red_muted": "#f85149",
+      "accent_yellow": "#ffd600",
+      "accent_yellow_hover": "#ffe040",
+      "accent_yellow_muted": "#c8a800",
+      "accent_purple": "#a371f7",
+      "accent_purple_hover": "#bc8cff",
+      "accent_purple_muted": "#a371f7",
+      "border_primary": "#6e7481",
+      "border_secondary": "#1a1f2b"
     }
   }
 }`
@@ -113,10 +113,10 @@ func TestBuiltinThemesShowTheirColours(t *testing.T) {
 
 		applyShipped(t, s, "branded")
 		b := s.GetBranding()
-		if got := b.Text("themeMode"); got != "custom" {
+		if got := b.Text("theme_mode"); got != "custom" {
 			t.Errorf("after the branded theme the theme mode is %q, want custom", got)
 		}
-		if got := b.Text("appName"); got != "Example Core Server" {
+		if got := b.Text("app_name"); got != "Example Core Server" {
 			t.Errorf("after the branded theme the name is %q", got)
 		}
 		if css := mustCSS(t, s); !strings.Contains(stripConsoleRules(css), "--accent-blue: #ffd600;") {
@@ -126,8 +126,8 @@ func TestBuiltinThemesShowTheirColours(t *testing.T) {
 		applyShipped(t, s, "light")
 		b = s.GetBranding()
 		for key, want := range map[string]string{
-			"themeMode": "light", "appName": "NeoDesk", "logoType": "default",
-			"logoText": "", "logoTextAccent": "", "fontHeading": "", "fontBody": "",
+			"theme_mode": "light", "app_name": "NeoDesk", "logo_type": "default",
+			"logo_text": "", "logo_text_accent": "", "font_heading": "", "font_body": "",
 		} {
 			if got := b.Text(key); got != want {
 				t.Errorf("after NeoDesk Light %s = %q, want %q", key, got, want)
@@ -135,7 +135,7 @@ func TestBuiltinThemesShowTheirColours(t *testing.T) {
 		}
 
 		applyShipped(t, s, "default")
-		if got := s.GetBranding().Text("themeMode"); got != "dark" {
+		if got := s.GetBranding().Text("theme_mode"); got != "dark" {
 			t.Errorf("after NeoDesk Dark the theme mode is %q, want dark", got)
 		}
 	})
@@ -162,10 +162,10 @@ func hex2(v int) string {
 func TestCustomColoursHaveTheirOwnHoverShades(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
-		setRows(t, s, [2]string{"themeMode", "custom"},
-			[2]string{"colors", `{"bgPrimary":"#ffffff","accentBlue":"#6633cc","accentRed":"#b00020","accentGreen":"#1c7a3b","accentGreenHover":"#123456"}`})
+		setRows(t, s, [2]string{"theme_mode", "custom"},
+			[2]string{"colors", `{"bg_primary":"#ffffff","accent_blue":"#6633cc","accent_red":"#b00020","accent_green":"#1c7a3b","accent_green_hover":"#123456"}`})
 		css := mustCSS(t, s)
-		darkBlueHover, _ := s.palette("dark").Get("accentBlueHover")
+		darkBlueHover, _ := s.palette("dark").Get("accent_blue_hover")
 		for _, want := range []string{
 			"--accent-blue-hover: " + mixHexForTest("#6633cc", 0, 0.15) + ";",
 			"--accent-blue-muted: rgba(102, 51, 204, 0.15);",
@@ -183,14 +183,14 @@ func TestCustomColoursHaveTheirOwnHoverShades(t *testing.T) {
 		}
 
 		// a dark page: lighter shades
-		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"bgPrimary":"#101418","accentBlue":"#6633cc"}`})
+		setRows(t, s, [2]string{"theme_mode", "custom"}, [2]string{"colors", `{"bg_primary":"#101418","accent_blue":"#6633cc"}`})
 		if css := mustCSS(t, s); !strings.Contains(css, "--accent-blue-hover: "+mixHexForTest("#6633cc", 255, 0.2)+";") {
 			t.Errorf("on a dark page the hover is not lighter:\n%s", css)
 		}
 
 		// not custom: the built-in palettes, with no stored colour but the
 		// accent (TestTheBrandAccentAppliesInEveryTheme)
-		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentRed":"#b00020"}`})
+		setRows(t, s, [2]string{"theme_mode", "light"}, [2]string{"colors", `{"accent_red":"#b00020"}`})
 		if css := mustCSS(t, s); strings.Contains(css, consoleRulesMark) {
 			t.Errorf("the light theme got shades of stored colours:\n%s", css)
 		}
@@ -218,7 +218,7 @@ func shadeForTest(t *testing.T, accent, surface string, dark bool) string {
 	return ""
 }
 
-// The accent colour of the Branding tab (colors.accentBlue) is the
+// The accent colour of the Branding tab (colors.accent_blue) is the
 // brand's: it reaches the buttons in the light, dark and system themes
 // too, not only in the custom theme, and the palettes the boot script
 // sends for a viewer's own light or dark choice carry it. Each theme
@@ -259,7 +259,7 @@ func TestTheBrandAccentAppliesInEveryTheme(t *testing.T) {
 			{"dark", rule(true) + onAccent},
 			{"system", rule(false) + "@media (prefers-color-scheme: dark) {\n" + rule(true) + "}\n" + onAccent},
 		} {
-			setRows(t, s, [2]string{"themeMode", c.mode}, [2]string{"colors", `{"accentBlue":"#C2410C","accentRed":"#b00020"}`})
+			setRows(t, s, [2]string{"theme_mode", c.mode}, [2]string{"colors", `{"accent_blue":"#C2410C","accent_red":"#b00020"}`})
 			css := mustCSS(t, s)
 			mark := strings.Index(css, consoleRulesMark)
 			if mark < 0 || !strings.Contains(css[mark:], c.want) {
@@ -271,30 +271,30 @@ func TestTheBrandAccentAppliesInEveryTheme(t *testing.T) {
 			palettes := s.BootPalettes()
 			light, _ := palettes.Get("light")
 			dark, _ := palettes.Get("dark")
-			if l, d := light.(*Object), dark.(*Object); l.Text("accentBlue") != lightAccent || l.Text("accentBlueHover") != lightHover ||
-				d.Text("accentBlue") != darkAccent || d.Text("accentBlueHover") != darkHover || l.Text("accentRed") == "#b00020" {
+			if l, d := light.(*Object), dark.(*Object); l.Text("accent_blue") != lightAccent || l.Text("accent_blue_hover") != lightHover ||
+				d.Text("accent_blue") != darkAccent || d.Text("accent_blue_hover") != darkHover || l.Text("accent_red") == "#b00020" {
 				t.Errorf("%s theme: boot palettes %s", c.mode, clip(Stringify(palettes)))
 			}
 		}
 		// a light accent gets black text
-		setRows(t, s, [2]string{"themeMode", "dark"}, [2]string{"colors", `{"accentBlue":"#fde68a"}`})
+		setRows(t, s, [2]string{"theme_mode", "dark"}, [2]string{"colors", `{"accent_blue":"#fde68a"}`})
 		if css := mustCSS(t, s); !strings.Contains(css, "html:root[data-theme='dark'] {\n    --on-accent: #000000;") ||
 			!strings.Contains(css, "--accent-blue: #fde68a;") {
 			t.Errorf("a light accent does not stay as it is on the dark theme, with black text:\n%s", css)
 		}
 		// #rgb counts as the same colour
-		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#b30"}`})
+		setRows(t, s, [2]string{"theme_mode", "light"}, [2]string{"colors", `{"accent_blue":"#b30"}`})
 		if css := mustCSS(t, s); !strings.Contains(css, "--accent-blue: #bb3300;") {
 			t.Errorf("a #rgb accent does not apply:\n%s", css)
 		}
 
 		// NeoDesk mode: NeoDesk's palettes, whatever is stored
 		s.pinned = brandmode.NeoDesk
-		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#c2410c"}`})
+		setRows(t, s, [2]string{"theme_mode", "light"}, [2]string{"colors", `{"accent_blue":"#c2410c"}`})
 		if css := mustCSS(t, s); strings.Contains(css, accent) {
 			t.Errorf("NeoDesk mode shows the stored accent:\n%s", css)
 		}
-		if light, _ := s.BootPalettes().Get("light"); light.(*Object).Text("accentBlue") == accent {
+		if light, _ := s.BootPalettes().Get("light"); light.(*Object).Text("accent_blue") == accent {
 			t.Error("NeoDesk mode sends the stored accent in the boot palettes")
 		}
 	})
@@ -330,7 +330,7 @@ func TestABrandAccentReadsOnBothThemes(t *testing.T) {
 			{"white", "#ffffff", false, true},
 		} {
 			for _, mode := range []string{"light", "dark", "system"} {
-				setRows(t, s, [2]string{"themeMode", mode}, [2]string{"colors", `{"accentBlue":"` + c.accent + `"}`})
+				setRows(t, s, [2]string{"theme_mode", mode}, [2]string{"colors", `{"accent_blue":"` + c.accent + `"}`})
 				palettes := s.BootPalettes()
 				css := mustCSS(t, s)
 				for _, theme := range []struct {
@@ -340,7 +340,7 @@ func TestABrandAccentReadsOnBothThemes(t *testing.T) {
 					keep    bool
 				}{{"light", false, surfaces.light, c.keepLight}, {"dark", true, surfaces.dark, c.keepDark}} {
 					p, _ := palettes.Get(theme.name)
-					shown := p.(*Object).Text("accentBlue")
+					shown := p.(*Object).Text("accent_blue")
 					ratio, ok := contrastRatio(shown, theme.surface)
 					if !ok || ratio < 4.5 {
 						t.Errorf("%s, default theme %s: the %s theme shows %s, %.2f:1 on %s", c.name, mode, theme.name, shown, ratio, theme.surface)
@@ -370,7 +370,7 @@ func TestABrandAccentReadsOnBothThemes(t *testing.T) {
 		}
 
 		// The custom theme shows the stored colours as they are
-		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"bgPrimary":"#ffffff","accentBlue":"#facc15"}`})
+		setRows(t, s, [2]string{"theme_mode", "custom"}, [2]string{"colors", `{"bg_primary":"#ffffff","accent_blue":"#facc15"}`})
 		if css := mustCSS(t, s); !strings.Contains(css, "--accent-blue: #facc15;") {
 			t.Errorf("the custom theme does not show its accent as stored:\n%s", css)
 		}
@@ -386,7 +386,7 @@ func TestSettingsReadabilityFollowsTheTheme(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
 		settings := func(mode string) *Object {
-			return mustParse(t, `{"themeMode":"`+mode+`","colors":{"textPrimary":"#777777","bgPrimary":"#888888","bgSecondary":"#888888","textSecondary":"#808080","accentBlue":"#58a6ff"},"bgType":"image","bgOverlay":"10"}`).(*Object)
+			return mustParse(t, `{"theme_mode":"`+mode+`","colors":{"text_primary":"#777777","bg_primary":"#888888","bg_secondary":"#888888","text_secondary":"#808080","accent_blue":"#58a6ff"},"bg_type":"image","bg_overlay":"10"}`).(*Object)
 		}
 		ids := func(o *Object) string {
 			issues, _ := property(o, "issues").([]any)
@@ -414,11 +414,11 @@ func TestSettingsReadabilityFollowsTheTheme(t *testing.T) {
 			}
 		}
 		// nil stands for the settings in effect
-		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#58a6ff"}`})
+		setRows(t, s, [2]string{"theme_mode", "light"}, [2]string{"colors", `{"accent_blue":"#58a6ff"}`})
 		if got, _ := s.SettingsReadability(nil); Stringify(got) != `{"ok":true,"issues":[]}` {
 			t.Errorf("the light theme with a light accent: %s", Stringify(got))
 		}
-		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"accentBlue":"#58a6ff"}`})
+		setRows(t, s, [2]string{"theme_mode", "custom"}, [2]string{"colors", `{"accent_blue":"#58a6ff"}`})
 		if got, _ := s.SettingsReadability(nil); ids(got) != "button-primary" {
 			t.Errorf("the custom theme with a light accent: %s", Stringify(got))
 		}

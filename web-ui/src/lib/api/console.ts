@@ -87,23 +87,23 @@ export const Bootstrap = v.object({
 		available: v.array(Language)
 	}),
 	branding: v.object({
-		appName: v.string(),
-		appDescription: v.string(),
-		themeMode: v.string(),
-		logoType: v.nullable(v.string()),
+		app_name: v.string(),
+		app_description: v.string(),
+		theme_mode: v.string(),
+		logo_type: v.nullable(v.string()),
 		/* The logo and footer from Settings › Appearance */
-		logoIcon: v.optional(v.string(), ''),
-		logoSvg: v.optional(v.string(), ''),
-		logoUrl: v.optional(v.string(), ''),
+		logo_icon: v.optional(v.string(), ''),
+		logo_svg: v.optional(v.string(), ''),
+		logo_url: v.optional(v.string(), ''),
 		/* The logo for dark backgrounds, shown instead while the console is dark */
-		logoDarkUrl: v.optional(v.string()),
-		logoText: v.optional(v.string(), ''),
-		logoTextAccent: v.optional(v.string(), ''),
-		footerText: v.optional(v.string(), ''),
-		showPoweredBy: v.optional(v.boolean(), true),
+		logo_dark_url: v.optional(v.string()),
+		logo_text: v.optional(v.string(), ''),
+		logo_text_accent: v.optional(v.string(), ''),
+		footer_text: v.optional(v.string(), ''),
+		show_powered_by: v.optional(v.boolean(), true),
 		/* The branding mode, and whether this server may hide the "Powered by NeoDesk" badge */
 		mode: v.optional(v.picklist(['neodesk', 'custom'])),
-		canHidePoweredBy: v.optional(v.boolean()),
+		can_hide_powered_by: v.optional(v.boolean()),
 		revision: v.union([v.string(), v.number()])
 	}),
 	palettes: v.object({ light: Palette, dark: Palette }),

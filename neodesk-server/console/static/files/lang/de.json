@@ -1445,6 +1445,7 @@
       "readability_type_image": "ein Bild",
       "readability_type_gradient": "ein Farbverlauf",
       "refused_theme_file": "Das ist keine Darstellungsdatei der Konsole.",
+      "refused_old_theme_file": "Diese Darstellungsdatei stammt aus einer NeoDesk-Version vor 4.0.0 und lässt sich nicht importieren.",
       "refused_font_file": "Das ist keine Schriftdatei. Lade eine .woff2- oder .ttf-Datei hoch.",
       "refused_image_file": "Das ist kein Bild. Lade eine PNG-, JPG-, GIF- oder WebP-Datei hoch.",
       "refused_picture_missing": "Dieses Bild ist nicht mehr auf dem Server.",

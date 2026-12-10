@@ -13,23 +13,23 @@ function page(over: Partial<LoginPage> = {}, branding: Partial<LoginPage['brandi
 	return {
 		success: true,
 		csrfToken: 'tok',
-		appName: 'NeoDesk',
+		app_name: 'NeoDesk',
 		appVersion: '3.5.0',
 		desktopMode: false,
 		signedIn: false,
 		branding: {
-			logoType: 'default',
-			logoSvg: '',
-			logoUrl: '',
-			logoText: '',
-			logoTextAccent: '',
-			logoIcon: '',
-			loginTitle: '',
-			loginSubtitle: '',
-			loginPromoMode: 'classic',
-			loginSlides: [],
-			footerText: '',
-			showPoweredBy: true,
+			logo_type: 'default',
+			logo_svg: '',
+			logo_url: '',
+			logo_text: '',
+			logo_text_accent: '',
+			logo_icon: '',
+			login_title: '',
+			login_subtitle: '',
+			login_promo_mode: 'classic',
+			login_slides: [],
+			footer_text: '',
+			show_powered_by: true,
 			...branding
 		},
 		languages: [
@@ -343,7 +343,7 @@ describe('notices, branding and the compact sign-in', () => {
 	test('admin title, subtitle, footer and version; the wallpaper classes on <body>', () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
 		render(LoginView, {
-			page: page({}, { loginTitle: 'Acme support', loginSubtitle: 'Staff only', footerText: '(c) Acme' }),
+			page: page({}, { login_title: 'Acme support', login_subtitle: 'Staff only', footer_text: '(c) Acme' }),
 			query: readLoginQuery(''),
 			go: vi.fn()
 		});
@@ -360,7 +360,7 @@ describe('notices, branding and the compact sign-in', () => {
 		const w = window as unknown as { __ND_BOOT__?: Record<string, unknown> };
 		w.__ND_BOOT__ = { poweredBy: true };
 		try {
-			render(LoginView, { page: page({ appName: 'Acme' }), query: readLoginQuery(''), go: vi.fn() });
+			render(LoginView, { page: page({ app_name: 'Acme' }), query: readLoginQuery(''), go: vi.fn() });
 			expect(document.querySelector('.login-version')).toBeNull();
 		} finally {
 			delete w.__ND_BOOT__;
@@ -371,7 +371,10 @@ describe('notices, branding and the compact sign-in', () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
 		const evil = '<img src=x onerror="window.__pwned=1">';
 		render(LoginView, {
-			page: page({ appName: evil }, { logoType: 'text', logoText: evil, loginTitle: evil, footerText: evil }),
+			page: page(
+				{ app_name: evil },
+				{ logo_type: 'text', logo_text: evil, login_title: evil, footer_text: evil }
+			),
 			query: readLoginQuery(''),
 			go: vi.fn()
 		});
@@ -383,7 +386,7 @@ describe('notices, branding and the compact sign-in', () => {
 		reply('/api/auth/oidc/status', { body: { enabled: true, prefer_sso: true } });
 		const go = vi.fn();
 		render(LoginView, {
-			page: page({}, { loginPromoMode: 'single', loginTitle: 'Acme' }),
+			page: page({}, { login_promo_mode: 'single', login_title: 'Acme' }),
 			query: readLoginQuery('?desktop=1'),
 			go
 		});

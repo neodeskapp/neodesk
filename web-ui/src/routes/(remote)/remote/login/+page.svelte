@@ -162,13 +162,13 @@
 </script>
 
 <svelte:head>
-	<title>{tf('viewer_login.title', 'Sign in to NeoDesk Viewer')} - {info?.appName ?? 'NeoDesk'}</title>
+	<title>{tf('viewer_login.title', 'Sign in to NeoDesk Viewer')} - {info?.app_name ?? 'NeoDesk'}</title>
 </svelte:head>
 
 <main class="login-main">
 	<div class="login-box">
 		<div class="login-brand">
-			<RemoteBrand appName={info?.appName ?? 'NeoDesk'} branding={info?.branding ?? null} />
+			<RemoteBrand appName={info?.app_name ?? 'NeoDesk'} branding={info?.branding ?? null} />
 		</div>
 
 		<h1 class="login-title">{tf('viewer_login.title', 'Sign in to NeoDesk Viewer')}</h1>
@@ -272,7 +272,7 @@
 			{#if i18n.available.length > 1}
 				<span class="lang-row"><LangFlag code={i18n.lang} /><LanguageSelect /></span>
 			{/if}
-			{#if info}<p class="version">{info.appName} {info.appVersion}</p>{/if}
+			{#if info}<p class="version">{info.app_name} {info.appVersion}</p>{/if}
 		</div>
 	</div>
 </main>

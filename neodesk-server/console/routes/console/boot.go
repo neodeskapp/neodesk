@@ -39,7 +39,7 @@ func (h *handlers) publicBoot(r *http.Request) *branding.Object {
 	boot := branding.NewObject()
 	boot.Set("lang", lang)
 	boot.Set("dir", dir)
-	boot.Set("themeMode", s.ThemeMode())
+	boot.Set("theme_mode", s.ThemeMode())
 	boot.Set("palettes", s.BootPalettes())
 	boot.Set("brandingRevision", s.Revision())
 	// Whether the page carries the "Powered by NeoDesk" badge: the
@@ -75,19 +75,19 @@ func bootScriptBody(boot *branding.Object) []byte {
 const bootScriptHead = `(function (boot) {
     var root = document.documentElement;
     var VARS = {
-        bgPrimary: '--bg-primary', bgSecondary: '--bg-secondary', bgTertiary: '--bg-tertiary',
-        bgElevated: '--bg-elevated', textPrimary: '--text-primary', textSecondary: '--text-secondary',
-        accentBlue: '--accent-blue', accentBlueHover: '--accent-blue-hover', accentBlueMuted: '--accent-blue-muted',
-        accentGreen: '--accent-green', accentGreenHover: '--accent-green-hover', accentGreenMuted: '--accent-green-muted',
-        accentRed: '--accent-red', accentRedHover: '--accent-red-hover', accentRedMuted: '--accent-red-muted',
-        accentYellow: '--accent-yellow', accentYellowHover: '--accent-yellow-hover', accentYellowMuted: '--accent-yellow-muted',
-        accentPurple: '--accent-purple', accentPurpleHover: '--accent-purple-hover', accentPurpleMuted: '--accent-purple-muted',
-        borderPrimary: '--border-primary', borderSecondary: '--border-secondary'
+        bg_primary: '--bg-primary', bg_secondary: '--bg-secondary', bg_tertiary: '--bg-tertiary',
+        bg_elevated: '--bg-elevated', text_primary: '--text-primary', text_secondary: '--text-secondary',
+        accent_blue: '--accent-blue', accent_blue_hover: '--accent-blue-hover', accent_blue_muted: '--accent-blue-muted',
+        accent_green: '--accent-green', accent_green_hover: '--accent-green-hover', accent_green_muted: '--accent-green-muted',
+        accent_red: '--accent-red', accent_red_hover: '--accent-red-hover', accent_red_muted: '--accent-red-muted',
+        accent_yellow: '--accent-yellow', accent_yellow_hover: '--accent-yellow-hover', accent_yellow_muted: '--accent-yellow-muted',
+        accent_purple: '--accent-purple', accent_purple_hover: '--accent-purple-hover', accent_purple_muted: '--accent-purple-muted',
+        border_primary: '--border-primary', border_secondary: '--border-secondary'
     };
     function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     root.lang = boot.lang;
     root.dir = boot.dir;
-    root.setAttribute('data-theme-mode', boot.themeMode);
+    root.setAttribute('data-theme-mode', boot.theme_mode);
 ` + bootScriptTheme + bootScriptA11y + `    window.__ND_BOOT__ = boot;
     // Start both requests now, before the app's modules load
     var opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
@@ -104,16 +104,16 @@ const bootScriptHead = `(function (boot) {
 // the theme it shows, with the same key and rules as
 // web-ui/src/lib/shell/theme-choice.ts.
 const bootScriptTheme = `    var choice = get('nd-theme-choice');
-    var mode = boot.themeMode;
+    var mode = boot.theme_mode;
     if (choice === 'light' || choice === 'dark' || choice === 'system') {
-        root.setAttribute('data-theme-default', boot.themeMode);
+        root.setAttribute('data-theme-default', boot.theme_mode);
         root.setAttribute('data-theme-mode', choice);
         mode = choice;
     }
     var theme = mode === 'dark' ? 'dark' : 'light';
     if (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
     // The browser's own choice takes the palette of the theme it shows (web-ui/src/lib/shell/theme-choice.ts)
-    var p = mode === boot.themeMode ? null : boot.palettes[theme];
+    var p = mode === boot.theme_mode ? null : boot.palettes[theme];
     if (p && root.hasAttribute('data-theme-default')) { for (var k in VARS) { if (p[k]) root.style.setProperty(VARS[k], p[k]); } }
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;

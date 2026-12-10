@@ -1449,6 +1449,7 @@
       "readability_type_image": "une image",
       "readability_type_gradient": "un dégradé",
       "refused_theme_file": "Ce n'est pas un fichier d'apparence de la console.",
+      "refused_old_theme_file": "Ce fichier d'apparence provient d'une version de NeoDesk antérieure à 4.0.0 et ne peut pas être importé.",
       "refused_font_file": "Ce n'est pas un fichier de police. Importez un fichier .woff2 ou .ttf.",
       "refused_image_file": "Ce n'est pas une image. Importez un fichier PNG, JPG, GIF ou WebP.",
       "refused_picture_missing": "Cette image n'est plus sur le serveur.",

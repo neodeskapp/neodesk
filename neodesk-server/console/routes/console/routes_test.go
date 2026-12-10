@@ -279,7 +279,7 @@ func TestBootstrap(t *testing.T) {
 			t.Errorf("sessionPolicy = %s", policy)
 		}
 		branding, _ := got["branding"].(map[string]any)
-		if branding["appName"] != "NeoDesk" || branding["revision"] != "0" || branding["showPoweredBy"] != true || branding["mode"] != "neodesk" || branding["canHidePoweredBy"] != false {
+		if branding["app_name"] != "NeoDesk" || branding["revision"] != "0" || branding["show_powered_by"] != true || branding["mode"] != "neodesk" || branding["can_hide_powered_by"] != false {
 			t.Errorf("branding = %v", branding)
 		}
 
@@ -296,13 +296,13 @@ func TestBootstrap(t *testing.T) {
 		// The branding as stored, once loaded: a name of its own puts the
 		// server into custom mode, where the line is on whatever the
 		// stored switch says
-		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('appName', 'Stored Name', '2026-01-02 03:04:05'), ('showPoweredBy', 'false', '2026-01-02 03:04:05')")
+		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('app_name', 'Stored Name', '2026-01-02 03:04:05'), ('show_powered_by', 'false', '2026-01-02 03:04:05')")
 		w.Server.Deps().Branding.DeriveMode(ctx)
 		branding = decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)
-		if branding["appName"] != "Stored Name" || branding["showPoweredBy"] != true || branding["mode"] != "custom" {
+		if branding["app_name"] != "Stored Name" || branding["show_powered_by"] != true || branding["mode"] != "custom" {
 			t.Errorf("branding after a load = %v", branding)
 		}
-		if branding["revision"] != "95f662d6" {
+		if branding["revision"] != "65214acd" {
 			t.Errorf("revision = %v", branding["revision"])
 		}
 
@@ -364,27 +364,27 @@ func TestBrandingSavedShowsAtOnce(t *testing.T) {
 		}
 		viewer := w.As("viewer")
 		appName := func() any {
-			return decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)["appName"]
+			return decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)["app_name"]
 		}
 		before := bootRevision(t, viewer.Do("GET", "/console-boot.js", "").Body)
-		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('appName', 'Written past it', '2026-01-02 03:04:05')")
+		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('app_name', 'Written past it', '2026-01-02 03:04:05')")
 		if name, after := appName(), bootRevision(t, viewer.Do("GET", "/console-boot.js", "").Body); name != "NeoDesk" || after != before {
-			t.Errorf("a row written past the service shows: appName %v, revision %q before and %q after", name, before, after)
+			t.Errorf("a row written past the service shows: app_name %v, revision %q before and %q after", name, before, after)
 		}
 		if err := w.Server.Deps().Branding.SaveBranding(ctx, branding.NewObject()); err != nil {
 			t.Fatal(err)
 		}
 		if name, after := appName(), bootRevision(t, viewer.Do("GET", "/console-boot.js", "").Body); name != "Written past it" || after == before {
-			t.Errorf("after a save: appName %v, revision %q before and %q after", name, before, after)
+			t.Errorf("after a save: app_name %v, revision %q before and %q after", name, before, after)
 		}
 		// The logo for dark backgrounds goes out with the logo
 		dark := branding.NewObject()
-		dark.Set("logoDarkUrl", "/uploads/logo-00000000000000aa.png")
+		dark.Set("logo_dark_url", "/uploads/logo-00000000000000aa.png")
 		if err := w.Server.Deps().Branding.SaveBranding(ctx, dark); err != nil {
 			t.Fatal(err)
 		}
-		if got := decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)["logoDarkUrl"]; got != "/uploads/logo-00000000000000aa.png" {
-			t.Errorf("bootstrap logoDarkUrl = %v, want the saved one", got)
+		if got := decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)["logo_dark_url"]; got != "/uploads/logo-00000000000000aa.png" {
+			t.Errorf("bootstrap logo_dark_url = %v, want the saved one", got)
 		}
 	})
 }
@@ -415,7 +415,7 @@ func TestBootScriptAnswer(t *testing.T) {
 			boot.Header.Get("Cache-Control") != "no-store" || boot.Header.Get("ETag") == "" {
 			t.Errorf("boot script: %d %v", boot.Status, boot.Header)
 		}
-		for _, part := range []string{`{"lang":"ar","dir":"rtl","themeMode":"system","palettes":{"light":{`, `"brandingRevision":"0","poweredBy":false,"stringsUrl":"/api/console/strings/ar?v=`, `"publicPaths":["/login","/portal","/d","/remote","/join","/s","/invite","/set-password","/confirm-email","/error"]});` + "\n"} {
+		for _, part := range []string{`{"lang":"ar","dir":"rtl","theme_mode":"system","palettes":{"light":{`, `"brandingRevision":"0","poweredBy":false,"stringsUrl":"/api/console/strings/ar?v=`, `"publicPaths":["/login","/portal","/d","/remote","/join","/s","/invite","/set-password","/confirm-email","/error"]});` + "\n"} {
 			if !strings.Contains(boot.Body, part) {
 				t.Errorf("boot script lacks %s:\n%s", part, tailOf(boot.Body))
 			}

@@ -11,7 +11,7 @@ import en from '../../../../neodesk-server/console/static/files/lang/en.json';
 vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
-		data: { appName: 'Desk' },
+		data: { app_name: 'Desk' },
 		mode: 'custom',
 		readability: {
 			ok: false,
@@ -19,15 +19,15 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 				{
 					id: 'page-text',
 					severity: 'error',
-					messageKey: 'branding.readability_contrast',
-					messageParams: { item: 'page-text', ratio: '1.16', minimum: 4.5 },
+					message_key: 'branding.readability_contrast',
+					message_params: { item: 'page-text', ratio: '1.16', minimum: 4.5 },
 					message: 'page-text contrast ratio 1.16 is below 4.5:1'
 				},
 				{
 					id: 'console-background',
 					severity: 'warning',
-					messageKey: 'branding.readability_background',
-					messageParams: { item: 'console-background', type: 'image' },
+					message_key: 'branding.readability_background',
+					message_params: { item: 'console-background', type: 'image' },
 					message: 'console-background uses image with a low overlay; text may be hard to read.'
 				}
 			]

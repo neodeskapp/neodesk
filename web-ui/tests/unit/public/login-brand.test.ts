@@ -19,18 +19,18 @@ type Branding = LoginPage['branding'];
 
 function branding(over: Partial<Branding> = {}): Branding {
 	return {
-		logoType: 'default',
-		logoIcon: '',
-		logoSvg: '',
-		logoUrl: '',
-		logoText: '',
-		logoTextAccent: '',
-		loginTitle: '',
-		loginSubtitle: '',
-		loginPromoMode: 'classic',
-		loginSlides: [],
-		footerText: '',
-		showPoweredBy: true,
+		logo_type: 'default',
+		logo_icon: '',
+		logo_svg: '',
+		logo_url: '',
+		logo_text: '',
+		logo_text_accent: '',
+		login_title: '',
+		login_subtitle: '',
+		login_promo_mode: 'classic',
+		login_slides: [],
+		footer_text: '',
+		show_powered_by: true,
 		...over
 	};
 }
@@ -39,7 +39,7 @@ function page(over: Partial<Branding> = {}): LoginPage {
 	return {
 		success: true,
 		csrfToken: 'tok',
-		appName: 'Acme Remote',
+		app_name: 'Acme Remote',
 		appVersion: '3.6.3',
 		desktopMode: false,
 		signedIn: false,
@@ -68,7 +68,7 @@ afterEach(() => {
 describe('logo', () => {
 	test('the sign-in page shows the icon logo with its icon', () => {
 		render(LoginBrand, {
-			branding: branding({ logoType: 'icon', logoIcon: 'cloud' }),
+			branding: branding({ logo_type: 'icon', logo_icon: 'cloud' }),
 			appName: 'Acme Remote'
 		});
 		const brand = document.querySelector('.login-brand')!;
@@ -78,7 +78,7 @@ describe('logo', () => {
 
 	test('the second line of a text logo is a line of its own on the sign-in page', () => {
 		render(LoginBrand, {
-			branding: branding({ logoType: 'text', logoText: 'Example', logoTextAccent: 'Core Server' }),
+			branding: branding({ logo_type: 'text', logo_text: 'Example', logo_text_accent: 'Core Server' }),
 			appName: 'x'
 		});
 		const login = document.querySelector('.brand-text-logo')!;
@@ -97,7 +97,7 @@ describe('attribution on the sign-in page', () => {
 	});
 
 	test('switched off, the footer shows no attribution', () => {
-		render(LoginView, { page: page({ showPoweredBy: false }), query: readLoginQuery(''), go: vi.fn() });
+		render(LoginView, { page: page({ show_powered_by: false }), query: readLoginQuery(''), go: vi.fn() });
 		expect(document.querySelector('.login-version')).toBeNull();
 		expect(screen.queryByText(/NeoDesk/)).toBeNull();
 	});

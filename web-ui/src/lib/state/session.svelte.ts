@@ -133,7 +133,7 @@ export function applyBootstrap(boot: Bootstrap): void {
 	session.access = boot.access ?? null;
 	session.isSuperAdmin = boot.isSuperAdmin;
 	session.nav = boot.nav;
-	session.appName = boot.branding.appName;
+	session.appName = boot.branding.app_name;
 	session.appVersion = boot.appVersion;
 	session.serverTimeZone = boot.server_time_zone;
 	setFormatPrefs({

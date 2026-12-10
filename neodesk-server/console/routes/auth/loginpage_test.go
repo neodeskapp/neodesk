@@ -49,10 +49,10 @@ func TestLoginPage(t *testing.T) {
 			var skip json.RawMessage
 			_ = dec.Decode(&skip)
 		}
-		if got := strings.Join(keys, ","); got != "success,csrfToken,appName,appVersion,desktopMode,signedIn,branding,languages,attestation" {
+		if got := strings.Join(keys, ","); got != "success,csrfToken,app_name,appVersion,desktopMode,signedIn,branding,languages,attestation" {
 			t.Errorf("keys = %s", got)
 		}
-		if page["appName"] != "NeoDesk" || page["appVersion"] != "1.2.3" || page["desktopMode"] != false ||
+		if page["app_name"] != "NeoDesk" || page["appVersion"] != "1.2.3" || page["desktopMode"] != false ||
 			page["signedIn"] != false || page["attestation"] != nil {
 			t.Errorf("login page = %v", page)
 		}
@@ -79,7 +79,7 @@ func TestLoginPage(t *testing.T) {
 		}
 
 		// The branding's name and the capacity badge
-		if _, err := db.Exec(context.Background(), "INSERT INTO branding_config (key, value, updated_at) VALUES ('appName', 'Our Console', '2026-01-02 03:04:05')"); err != nil {
+		if _, err := db.Exec(context.Background(), "INSERT INTO branding_config (key, value, updated_at) VALUES ('app_name', 'Our Console', '2026-01-02 03:04:05')"); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := db.Exec(context.Background(), "INSERT INTO settings (key, value) VALUES ('server_attestation_result', ?)", `{"tier":"titanium","maxConnections":250}`); err != nil {
@@ -88,8 +88,8 @@ func TestLoginPage(t *testing.T) {
 		w.Server.Deps().Branding.LoadBranding(context.Background())
 		_, page = loginPage(t, w.SignedOut())
 		badge, _ := json.Marshal(page["attestation"])
-		if page["appName"] != "Our Console" || string(badge) != `{"badgeTitle":"Our Console Server Attestation","brand":"Our Console","tier":"titanium","tierLabel":"TITANIUM"}` {
-			t.Errorf("appName %v, attestation %s", page["appName"], badge)
+		if page["app_name"] != "Our Console" || string(badge) != `{"badgeTitle":"Our Console Server Attestation","brand":"Our Console","tier":"titanium","tierLabel":"TITANIUM"}` {
+			t.Errorf("app_name %v, attestation %s", page["app_name"], badge)
 		}
 	})
 }
@@ -99,15 +99,15 @@ func TestLoginPage(t *testing.T) {
 func TestLoginPageShowsASaveAtOnce(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := routetest.New(t, routetest.Options{DB: db})
-		updates, err := branding.ParseJSON([]byte(`{"appName":"Saved"}`))
+		updates, err := branding.ParseJSON([]byte(`{"app_name":"Saved"}`))
 		if err != nil {
 			t.Fatal(err)
 		}
 		if err := w.Server.Deps().Branding.SaveBranding(context.Background(), updates); err != nil {
 			t.Fatal(err)
 		}
-		if _, page := loginPage(t, w.SignedOut()); page["appName"] != "Saved" {
-			t.Errorf("appName = %v", page["appName"])
+		if _, page := loginPage(t, w.SignedOut()); page["app_name"] != "Saved" {
+			t.Errorf("app_name = %v", page["app_name"])
 		}
 	})
 }

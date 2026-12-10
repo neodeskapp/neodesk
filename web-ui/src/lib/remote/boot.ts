@@ -13,7 +13,7 @@ interface BootWindow {
 	__ND_BOOT__?: {
 		lang: string;
 		dir: 'ltr' | 'rtl';
-		themeMode?: string;
+		theme_mode?: string;
 		palettes?: { light: Record<string, string> | null; dark: Record<string, string> | null };
 		stringsUrl: string;
 		strings?: Promise<Response>;
@@ -36,7 +36,7 @@ export async function startRemotePage(): Promise<void> {
 		}));
 	if (!res.ok) throw new Error(`HTTP ${res.status}`);
 	setStrings(lang, dir, (await res.json()) as Strings);
-	initTheme(boot?.themeMode || document.documentElement.getAttribute('data-theme-mode') || 'system', {
+	initTheme(boot?.theme_mode || document.documentElement.getAttribute('data-theme-mode') || 'system', {
 		light: boot?.palettes?.light ?? null,
 		dark: boot?.palettes?.dark ?? null
 	});

@@ -23,7 +23,7 @@ type brandingAnswer struct {
 	Readability      *branding.Object `json:"readability"`
 	Revision         string           `json:"revision"`
 	Mode             string           `json:"mode"`
-	CanHidePoweredBy bool             `json:"canHidePoweredBy"`
+	CanHidePoweredBy bool             `json:"can_hide_powered_by"`
 }
 
 // appearanceAnswer is GET /api/settings/appearance: the same with the model
@@ -35,7 +35,7 @@ type appearanceAnswer struct {
 	Readability      *branding.Object `json:"readability"`
 	Revision         string           `json:"revision"`
 	Mode             string           `json:"mode"`
-	CanHidePoweredBy bool             `json:"canHidePoweredBy"`
+	CanHidePoweredBy bool             `json:"can_hide_powered_by"`
 }
 
 // serverError is the answer of a read that failed: 500 with the
@@ -82,7 +82,7 @@ func (h *handlers) getAppearance(w http.ResponseWriter, r *http.Request) {
 }
 
 // listBackgrounds answers GET /api/settings/branding/backgrounds: the
-// uploaded background pictures, newest first, each with inUse: whether
+// uploaded background pictures, newest first, each with in_use: whether
 // the stored settings or a saved profile use it (such a picture cannot be
 // deleted).
 func (h *handlers) listBackgrounds(w http.ResponseWriter, r *http.Request) {
@@ -98,7 +98,7 @@ func (h *handlers) listBackgrounds(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, item := range list {
 		if o, ok := item.(*branding.Object); ok {
-			o.Set("inUse", used[o.Text("name")])
+			o.Set("in_use", used[o.Text("name")])
 		}
 	}
 	kit.OK(w, r, list)
@@ -247,7 +247,7 @@ func (h *handlers) themeCSS(w http.ResponseWriter, r *http.Request) {
 }
 
 // favicon answers GET /branding/favicon.svg: the square icon of a custom
-// branding (iconUrl, a PNG or SVG upload) with its own content type, else
+// branding (icon_url, a PNG or SVG upload) with its own content type, else
 // the administrator's own favicon SVG, else the NeoDesk mark, cached for
 // five minutes. The console's policy gets the directive sandbox: nothing
 // in an SVG document runs, even when someone opens the address itself.

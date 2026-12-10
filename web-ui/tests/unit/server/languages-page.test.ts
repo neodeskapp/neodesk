@@ -46,7 +46,7 @@ beforeEach(() => {
 					untranslated_keys: 1150
 				}
 			],
-			refKeyCount: 10
+			ref_key_count: 10
 		};
 		return {
 			ok: true,

@@ -34,8 +34,8 @@
 
 	function text(slide: Slide, part: 'title' | 'body'): string {
 		if (slide[part]) return slide[part];
-		const key = `login_promo.slides.${slide.slideKey}.${part}`;
-		return slide.slideKey && has(key) ? t(key) : '';
+		const key = `login_promo.slides.${slide.slide_key}.${part}`;
+		return slide.slide_key && has(key) ? t(key) : '';
 	}
 
 	function go(to: number) {
@@ -136,7 +136,7 @@
 				{@const title = text(slide, 'title')}
 				{@const body = text(slide, 'body')}
 				<div
-					class={['login-promo-slide', slide.imageUrl && 'has-image']}
+					class={['login-promo-slide', slide.image_url && 'has-image']}
 					role="group"
 					aria-roledescription={tf('login_promo.slide', 'slide')}
 					aria-label={tf('login_promo.slide_n', 'Slide {n} of {count}', {
@@ -145,8 +145,8 @@
 					})}
 					hidden={i !== current}
 				>
-					{#if slide.imageUrl}
-						<img class="login-promo-slide-bg" src={slide.imageUrl} alt="" />
+					{#if slide.image_url}
+						<img class="login-promo-slide-bg" src={slide.image_url} alt="" />
 						<div
 							class="login-promo-slide-overlay"
 							style:opacity={Math.min(90, Math.max(0, slide.overlay)) / 100}

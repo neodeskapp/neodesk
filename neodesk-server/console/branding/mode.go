@@ -24,14 +24,14 @@ import (
 // modeNeutral are the settings that are no part of a brand. They apply in
 // both modes, and a server that changed only these is not customised.
 var modeNeutral = map[string]bool{
-	"themeMode":               true, // light, dark or the visitor's own: all three are NeoDesk's palettes (inEffect for "custom")
-	"appearanceSchemaVersion": true,
+	"theme_mode":                true, // light, dark or the visitor's own: all three are NeoDesk's palettes (inEffect for "custom")
+	"appearance_schema_version": true,
 }
 
 // poweredBySettings are the two stored switches that hid the "Powered by
 // NeoDesk" line: on the sign-in page and in the console, and on the public
 // download page.
-var poweredBySettings = map[string]bool{"showPoweredBy": true, "agentShowPoweredBy": true}
+var poweredBySettings = map[string]bool{"show_powered_by": true, "agent_show_powered_by": true}
 
 // customised reports whether stored settings differ from the defaults in
 // anything that is part of a brand.
@@ -59,7 +59,7 @@ func customised(stored *Object) bool {
 // dark at the switch to NeoDesk mode.) The stored theme stays, and is back
 // with custom mode.
 //
-// showPoweredBy and agentShowPoweredBy, the two switches of the "Powered
+// show_powered_by and agent_show_powered_by, the two switches of the "Powered
 // by NeoDesk" line, are on in both results: by default in NeoDesk mode,
 // where the line is NeoDesk's own version line, and forced in custom mode.
 // Only on a server that may hide the badge do the stored switches count in
@@ -72,8 +72,8 @@ func inEffect(stored *Object, mode string, hide bool) *Object {
 				out.Set(key, value)
 			}
 		}
-		if normalizeThemeMode(property(out, "themeMode")) == "custom" {
-			out.Set("themeMode", property(DefaultBranding(), "themeMode"))
+		if normalizeThemeMode(property(out, "theme_mode")) == "custom" {
+			out.Set("theme_mode", property(DefaultBranding(), "theme_mode"))
 		}
 		return out
 	}
@@ -109,20 +109,20 @@ func (s *Service) Custom() bool {
 // PoweredBy reports whether the "Powered by NeoDesk" badge is shown:
 // under every mail and on every page a customer sees. It is shown in
 // custom mode and never in NeoDesk mode. Only a server that may hide it
-// (gate.HidePoweredBy) and has the showPoweredBy switch off shows none in
+// (gate.HidePoweredBy) and has the show_powered_by switch off shows none in
 // custom mode.
 //
 // The line "Powered by NeoDesk <version>" of the console's sidebar and of
 // the sign-in page is older than the badge and is not it: it follows
-// showPoweredBy of the settings in effect, which is on in NeoDesk mode.
+// show_powered_by of the settings in effect, which is on in NeoDesk mode.
 func (s *Service) PoweredBy() bool {
-	return s.Custom() && s.GetBranding().Text("showPoweredBy") != "false"
+	return s.Custom() && s.GetBranding().Text("show_powered_by") != "false"
 }
 
 // DownloadPoweredBy is PoweredBy for the public download page, which has
-// a switch of its own (agentShowPoweredBy).
+// a switch of its own (agent_show_powered_by).
 func (s *Service) DownloadPoweredBy() bool {
-	return s.Custom() && s.GetBranding().Text("agentShowPoweredBy") != "false"
+	return s.Custom() && s.GetBranding().Text("agent_show_powered_by") != "false"
 }
 
 // StoredBranding returns the settings as the hoster stored them, over the

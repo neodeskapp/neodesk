@@ -321,7 +321,7 @@ func TestRestoreReloadsTheBranding(t *testing.T) {
 		}
 		src := newInstall(t, dialect)
 		srcService, srcBranding := withBranding(src)
-		if err := srcBranding.SaveBranding(ctx, parsedJSON(t, `{"appName":"From the backup"}`)); err != nil {
+		if err := srcBranding.SaveBranding(ctx, parsedJSON(t, `{"app_name":"From the backup"}`)); err != nil {
 			t.Fatal(err)
 		}
 		archive, _, err := srcService.CreateFullBackup(ctx)
@@ -331,14 +331,14 @@ func TestRestoreReloadsTheBranding(t *testing.T) {
 
 		dst := newInstall(t, dialect)
 		dstService, dstBranding := withBranding(dst)
-		if name := dstBranding.GetBranding().Text("appName"); name == "From the backup" {
+		if name := dstBranding.GetBranding().Text("app_name"); name == "From the backup" {
 			t.Fatalf("the branding is restored before the restore: %q", name)
 		}
 		res, err := dstService.RestoreFullBackup(ctx, archive, RestoreOptions{Database: true})
 		if err != nil || len(res.Warnings) != 0 {
 			t.Fatalf("restore: %+v %v", res, err)
 		}
-		if name := dstBranding.GetBranding().Text("appName"); name != "From the backup" {
+		if name := dstBranding.GetBranding().Text("app_name"); name != "From the backup" {
 			t.Errorf("app name after the restore: %q", name)
 		}
 	})

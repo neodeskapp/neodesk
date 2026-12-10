@@ -13,9 +13,9 @@ func DefaultLoginSlides() []any {
 	for i, key := range builtinSlideKeys {
 		out[i] = object(
 			"id", key,
-			"slideKey", key,
+			"slide_key", key,
 			"order", float64(i),
-			"imageUrl", "/img/login-slides/"+key+".jpg",
+			"image_url", "/img/login-slides/"+key+".jpg",
 			"title", "",
 			"body", "",
 			"overlay", "45",
@@ -124,12 +124,12 @@ func sanitizeLoginSlides(raw any) []any {
 		if !Truthy(item) || !isObjectLike(item) {
 			continue
 		}
-		imageURL, valid := validateBrandingURL(property(item, "imageUrl"))
+		imageURL, valid := validateBrandingURL(property(item, "image_url"))
 		if !valid {
 			continue
 		}
 		fallbackID := "slide-" + strconv.Itoa(i+1)
-		slideKey := keepRunes(toLower(trim(toString(or(property(item, "slideKey"), "")))), isSlideKeyRune)
+		slideKey := keepRunes(toLower(trim(toString(or(property(item, "slide_key"), "")))), isSlideKeyRune)
 		if len(slideKey) > 32 {
 			slideKey = ""
 		}
@@ -144,9 +144,9 @@ func sanitizeLoginSlides(raw any) []any {
 		}
 		out = append(out, object(
 			"id", id,
-			"slideKey", slideKey,
+			"slide_key", slideKey,
 			"order", float64(len(out)),
-			"imageUrl", imageURL,
+			"image_url", imageURL,
 			"title", substring(toString(or(property(item, "title"), "")), 120),
 			"body", substring(toString(or(property(item, "body"), "")), 400),
 			"overlay", overlay,
@@ -159,7 +159,7 @@ func sanitizeLoginSlides(raw any) []any {
 }
 
 // UsesDefaultLogo reports whether the console shows the NeoDesk logo:
-// logoType "default", or what older versions stored as the default (the
+// logo_type "default", or what older versions stored as the default (the
 // icon "dns", the old logo image, or a type whose content is empty).
 func UsesDefaultLogo(branding any) (out bool, err error) {
 	defer catch(&err)
@@ -168,19 +168,19 @@ func UsesDefaultLogo(branding any) (out bool, err error) {
 
 func usesDefaultLogo(branding any) bool {
 	b := or(branding, NewObject())
-	logoType := toString(or(property(b, "logoType"), ""))
+	logoType := toString(or(property(b, "logo_type"), ""))
 	if logoType == "default" {
 		return true
 	}
-	if logoType == "text" && Truthy(property(b, "logoText")) {
+	if logoType == "text" && Truthy(property(b, "logo_text")) {
 		return false
 	}
-	if logoType == "svg" && Truthy(property(b, "logoSvg")) {
+	if logoType == "svg" && Truthy(property(b, "logo_svg")) {
 		return false
 	}
-	if logoURL := property(b, "logoUrl"); logoType == "image" && Truthy(logoURL) {
+	if logoURL := property(b, "logo_url"); logoType == "image" && Truthy(logoURL) {
 		return logoURL == LegacyDefaultLogoURL
 	}
-	icon := trim(toString(or(property(b, "logoIcon"), "")))
+	icon := trim(toString(or(property(b, "logo_icon"), "")))
 	return icon == "" || icon == "dns"
 }

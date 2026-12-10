@@ -414,7 +414,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-bgPrimary',
+		'color-bg_primary',
 		'settings.appearance.color_bg',
 		'settings.appearance.custom_colors',
 		[],
@@ -422,7 +422,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-bgSecondary',
+		'color-bg_secondary',
 		'settings.appearance.color_bg_subtle',
 		'settings.appearance.custom_colors',
 		[],
@@ -430,7 +430,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-bgTertiary',
+		'color-bg_tertiary',
 		'settings.appearance.color_hover',
 		'settings.appearance.custom_colors',
 		[],
@@ -438,7 +438,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-bgElevated',
+		'color-bg_elevated',
 		'settings.appearance.color_float',
 		'settings.appearance.custom_colors',
 		[],
@@ -446,7 +446,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-textPrimary',
+		'color-text_primary',
 		'settings.appearance.color_text',
 		'settings.appearance.custom_colors',
 		[],
@@ -454,7 +454,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-textSecondary',
+		'color-text_secondary',
 		'settings.appearance.color_text_muted',
 		'settings.appearance.custom_colors',
 		[],
@@ -462,7 +462,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-accentBlue',
+		'color-accent_blue',
 		'settings.appearance.color_accent',
 		'settings.appearance.custom_colors',
 		[],
@@ -470,7 +470,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-accentGreen',
+		'color-accent_green',
 		'settings.appearance.color_success',
 		'settings.appearance.custom_colors',
 		[],
@@ -478,7 +478,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-accentRed',
+		'color-accent_red',
 		'settings.appearance.color_danger',
 		'settings.appearance.custom_colors',
 		[],
@@ -486,7 +486,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-accentYellow',
+		'color-accent_yellow',
 		'settings.appearance.color_warning',
 		'settings.appearance.custom_colors',
 		[],
@@ -494,7 +494,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-accentPurple',
+		'color-accent_purple',
 		'settings.appearance.color_info',
 		'settings.appearance.custom_colors',
 		[],
@@ -502,7 +502,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-borderPrimary',
+		'color-border_primary',
 		'settings.appearance.color_border',
 		'settings.appearance.custom_colors',
 		[],
@@ -510,7 +510,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'branding',
-		'color-borderSecondary',
+		'color-border_secondary',
 		'settings.appearance.color_rule',
 		'settings.appearance.custom_colors',
 		[],
@@ -2146,7 +2146,7 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 	joining:
 		'availability-history-enabled availability-history-form availability-history-retention availability-history-settings-panel availability-retention-group availability-title device-scope device-scope-form device-scope-open device-scope-restricted device-scope-settings-panel device-scope-title device-scope-warning enrollment-mode enrollment-pending-hint enrollment-rich-approve enrollment-settings-section enrollment-tag-picker joining-mode-section joining-mode-title key-exchange-devices key-exchange-min key-exchange-section key-exchange-shut-out key-exchange-unseen key-exchange-v0 key-exchange-v1 server-key-check server-key-check-hint server-key-check-section',
 	branding:
-		'bg-blur bg-blur-value bg-color bg-color-panel bg-color-picker bg-effects-group bg-file-name bg-gradient bg-gradient-panel bg-image-file bg-image-library bg-image-panel bg-image-url bg-overlay bg-overlay-group bg-overlay-value bg-size bg-upload-status branding-background branding-background-title branding-builtin-themes branding-colors-title branding-css branding-css-title branding-custom-colors branding-danger-title branding-export-btn branding-fonts branding-fonts-title branding-form branding-ie-status branding-ie-title branding-import-export branding-import-input branding-profile-apply-btn branding-profile-delete-btn branding-profile-duplicate-btn branding-profile-menu branding-profile-new-btn branding-profile-save-btn branding-profile-select branding-profile-status branding-profiles branding-profiles-title branding-readability-alert branding-readability-text branding-reset-btn branding-revert-btn branding-save-btn branding-theme branding-theme-apply branding-theme-gallery branding-theme-select branding-theme-title branding-toc color-accentBlue color-accentGreen color-accentPurple color-accentRed color-accentYellow color-bgElevated color-bgPrimary color-bgSecondary color-bgTertiary color-borderPrimary color-borderSecondary color-textPrimary color-textSecondary custom-css font-body-clear font-body-current font-body-dropdown font-body-search font-body-slot font-body-value font-heading-clear font-heading-current font-heading-dropdown font-heading-search font-heading-slot font-heading-value font-local-count font-local-info font-local-list font-source-google font-source-label font-source-local font-source-upload font-upload-file font-upload-name theme-mode-selector',
+		'bg-blur bg-blur-value bg-color bg-color-panel bg-color-picker bg-effects-group bg-file-name bg-gradient bg-gradient-panel bg-image-file bg-image-library bg-image-panel bg-image-url bg-overlay bg-overlay-group bg-overlay-value bg-size bg-upload-status branding-background branding-background-title branding-builtin-themes branding-colors-title branding-css branding-css-title branding-custom-colors branding-danger-title branding-export-btn branding-fonts branding-fonts-title branding-form branding-ie-status branding-ie-title branding-import-export branding-import-input branding-profile-apply-btn branding-profile-delete-btn branding-profile-duplicate-btn branding-profile-menu branding-profile-new-btn branding-profile-save-btn branding-profile-select branding-profile-status branding-profiles branding-profiles-title branding-readability-alert branding-readability-text branding-reset-btn branding-revert-btn branding-save-btn branding-theme branding-theme-apply branding-theme-gallery branding-theme-select branding-theme-title branding-toc color-accent_blue color-accent_green color-accent_purple color-accent_red color-accent_yellow color-bg_elevated color-bg_primary color-bg_secondary color-bg_tertiary color-border_primary color-border_secondary color-text_primary color-text_secondary custom-css font-body-clear font-body-current font-body-dropdown font-body-search font-body-slot font-body-value font-heading-clear font-heading-current font-heading-dropdown font-heading-search font-heading-slot font-heading-value font-local-count font-local-info font-local-list font-source-google font-source-label font-source-local font-source-upload font-upload-file font-upload-name theme-mode-selector',
 	brand:
 		'agent-bg-color agent-bg-color-panel agent-bg-color-picker agent-bg-file-name agent-bg-gradient agent-bg-gradient-panel agent-bg-image-file agent-bg-image-panel agent-bg-image-url agent-bg-upload-status agent-show-powered brand-accent brand-accent-client brand-description brand-icon brand-name brand-name-client branding-agent branding-agent-title branding-custom branding-footer branding-footer-title branding-identity branding-identity-title branding-login branding-login-title branding-mode branding-mode-choice branding-mode-kept branding-viewer branding-viewer-title cb-contact-title client-app client-app-email client-app-phone client-app-support client-app-title client-app-website footer-text login-bg-color login-bg-color-panel login-bg-color-picker login-bg-config login-bg-file-name login-bg-gradient login-bg-gradient-panel login-bg-image-file login-bg-image-panel login-bg-image-url login-bg-overlay login-bg-overlay-group login-bg-overlay-value login-bg-upload-status login-promo-mode-selector login-slides-add login-slides-list login-slides-max-hint login-slides-panel login-slides-restore login-subtitle login-title logo-client-unfit logo-dark logo-dark-panel logo-file-name logo-icon-name logo-icon-panel logo-image-file logo-image-panel logo-image-url logo-svg-input logo-svg-panel logo-text-accent logo-text-input logo-text-panel mail-logo rdclient-bg-color rdclient-bg-color-panel rdclient-bg-color-picker rdclient-bg-file-name rdclient-bg-gradient rdclient-bg-gradient-panel rdclient-bg-image-file rdclient-bg-image-panel rdclient-bg-image-url rdclient-bg-overlay rdclient-bg-overlay-group rdclient-bg-overlay-value rdclient-bg-size rdclient-bg-upload-status show-powered',
 	email:

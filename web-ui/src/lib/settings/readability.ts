@@ -8,8 +8,8 @@ import { t } from '#lib/i18n/i18n.svelte.ts';
 
 export interface ReadabilityIssue {
 	severity?: string | null;
-	messageKey?: string | null;
-	messageParams?: Record<string, unknown> | null;
+	message_key?: string | null;
+	message_params?: Record<string, unknown> | null;
 	message?: string | null;
 }
 
@@ -35,9 +35,9 @@ export function readabilityText(issues: readonly ReadabilityIssue[]): string {
 	return issues
 		.slice(0, 3)
 		.map((issue) => {
-			if (issue.messageKey) {
-				const tr = t(issue.messageKey, readableParams(issue.messageParams));
-				if (tr !== issue.messageKey) return tr;
+			if (issue.message_key) {
+				const tr = t(issue.message_key, readableParams(issue.message_params));
+				if (tr !== issue.message_key) return tr;
 			}
 			return issue.message ?? '';
 		})

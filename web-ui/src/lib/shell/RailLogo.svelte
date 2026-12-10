@@ -16,25 +16,25 @@
 
 	const OTHER_LOGOS = new Set(['text', 'svg', 'image', 'icon']);
 	const branding = $derived(session.raw ? brandingExtras(session.raw.branding) : null);
-	const logoType = $derived(branding?.logoType || session.raw?.branding.logoType || 'default');
+	const logoType = $derived(branding?.logo_type || session.raw?.branding.logo_type || 'default');
 	const svgSrc = $derived(
-		branding?.logoSvg && /^\s*<svg[\s>]/i.test(branding.logoSvg)
-			? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(branding.logoSvg)}`
+		branding?.logo_svg && /^\s*<svg[\s>]/i.test(branding.logo_svg)
+			? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(branding.logo_svg)}`
 			: ''
 	);
-	const imgSrc = $derived(logoAddress(branding?.logoUrl));
+	const imgSrc = $derived(logoAddress(branding?.logo_url));
 </script>
 
 {#if !OTHER_LOGOS.has(logoType)}
 	<BrandLogo mark name={session.appName} />
-{:else if logoType === 'text' && branding?.logoText}
-	<span class="logo-monogram" aria-hidden="true">{branding.logoText.trim().slice(0, 2).toUpperCase()}</span>
+{:else if logoType === 'text' && branding?.logo_text}
+	<span class="logo-monogram" aria-hidden="true">{branding.logo_text.trim().slice(0, 2).toUpperCase()}</span>
 {:else if logoType === 'svg' && svgSrc}
-	<img class="logo-img" src={logoPicture(svgSrc, branding?.logoDarkUrl, dark)} alt="" />
+	<img class="logo-img" src={logoPicture(svgSrc, branding?.logo_dark_url, dark)} alt="" />
 {:else if logoType === 'image' && imgSrc}
-	<img class="logo-img" src={logoPicture(imgSrc, branding?.logoDarkUrl, dark)} alt="" />
+	<img class="logo-img" src={logoPicture(imgSrc, branding?.logo_dark_url, dark)} alt="" />
 {:else if logoType === 'icon' || branding}
-	<Icon name={branding?.logoIcon || 'dns'} class="logo-icon" />
+	<Icon name={branding?.logo_icon || 'dns'} class="logo-icon" />
 {:else}
 	<BrandLogo mark name={session.appName} />
 {/if}

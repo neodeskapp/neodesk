@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/settings/branding",
   "body": {
-   "appName": {
+   "app_name": {
     "toString": 1
    }
   }

@@ -81,7 +81,7 @@ func paletteDeclarations(colors *Object) []string {
 		if trim(text) == "" {
 			continue
 		}
-		if strings.HasSuffix(pair[0], "Muted") && strings.HasPrefix(text, "#") {
+		if strings.HasSuffix(pair[0], "_muted") && strings.HasPrefix(text, "#") {
 			if muted, ok := hexToMutedRGBA(value, 0.15); ok {
 				text = muted
 			}
@@ -106,21 +106,21 @@ const glassOffCSS = `:root {
 
 // glassCSS are the custom properties of the frosted panel surfaces.
 func glassCSS(branding *Object, themeMode string, colors *Object) string {
-	if v, _ := branding.Get("glassEnabled"); v == "false" {
+	if v, _ := branding.Get("glass_enabled"); v == "false" {
 		return glassOffCSS
 	}
-	blur, ok := clampNumber(property(branding, "glassBlur"), 0, 40)
+	blur, ok := clampNumber(property(branding, "glass_blur"), 0, 40)
 	if !ok {
 		blur = 16
 	}
-	percent, ok := clampNumber(property(branding, "glassOpacity"), 0, 100)
+	percent, ok := clampNumber(property(branding, "glass_opacity"), 0, 100)
 	if !ok {
 		percent = 55
 	}
 	opacity := percent / 100
-	color := trim(toString(or(property(branding, "glassColor"), "")))
+	color := trim(toString(or(property(branding, "glass_color"), "")))
 	if !reHashHex6.MatchString(color) {
-		if fromColors := toString(or(property(colors, "bgSecondary"), "")); reHashHex6.MatchString(fromColors) {
+		if fromColors := toString(or(property(colors, "bg_secondary"), "")); reHashHex6.MatchString(fromColors) {
 			color = fromColors
 		} else if themeMode == "light" {
 			color = "#ffffff"
@@ -177,20 +177,20 @@ func backgroundCSS(branding *Object) string {
 	get := func(key string) any { return property(branding, key) }
 	var out strings.Builder
 
-	consoleBg := buildBackgroundValue(get("bgType"), get("bgColor"), get("bgGradient"), get("bgImageUrl"))
+	consoleBg := buildBackgroundValue(get("bg_type"), get("bg_color"), get("bg_gradient"), get("bg_image_url"))
 	if consoleBg != "" {
 		size := ""
-		if get("bgType") == "image" {
-			size = sizeRule(get("bgSize"))
+		if get("bg_type") == "image" {
+			size = sizeRule(get("bg_size"))
 		}
 		out.WriteString("body.app-page::before {\n" +
 			"    content: '';\n    position: fixed;\n    inset: 0;\n    z-index: 0;\n    pointer-events: none;\n" +
 			"    background: " + consoleBg + ";\n    " + size + "\n")
-		if blur, ok := clampNumber(get("bgBlur"), 0, 40); ok && blur != 0 {
+		if blur, ok := clampNumber(get("bg_blur"), 0, 40); ok && blur != 0 {
 			out.WriteString("    filter: blur(" + numberString(blur) + "px);\n    transform: scale(1.05);\n")
 		}
 		out.WriteString("}\n")
-		if alpha, ok := overlayAlpha(get("bgOverlay")); ok {
+		if alpha, ok := overlayAlpha(get("bg_overlay")); ok {
 			out.WriteString("body.app-page::after {\n" +
 				"    content: '';\n    position: fixed;\n    inset: 0;\n    z-index: 0;\n" +
 				"    background: rgba(0, 0, 0, " + alpha + ");\n    pointer-events: none;\n}\n")
@@ -201,17 +201,17 @@ func backgroundCSS(branding *Object) string {
 		out.WriteString("body.app-page .main-content,\nbody.app-page .ux35-content { background: transparent; }\n")
 	}
 
-	loginType := get("loginBgType")
+	loginType := get("login_bg_type")
 	ownLogin := Truthy(loginType) && loginType != "none"
-	switch normalizeLoginPromoMode(get("loginPromoMode")) {
+	switch normalizeLoginPromoMode(get("login_promo_mode")) {
 	case "classic":
 		loginBg := ""
 		var overlay any
 		if loginType == "inherit" {
-			loginBg, overlay = consoleBg, get("bgOverlay")
+			loginBg, overlay = consoleBg, get("bg_overlay")
 		} else if ownLogin {
-			loginBg = buildBackgroundValue(loginType, get("loginBgColor"), get("loginBgGradient"), get("loginBgImageUrl"))
-			overlay = get("loginBgOverlay")
+			loginBg = buildBackgroundValue(loginType, get("login_bg_color"), get("login_bg_gradient"), get("login_bg_image_url"))
+			overlay = get("login_bg_overlay")
 		}
 		alpha, hasOverlay := "", false
 		if loginType == "inherit" || ownLogin {
@@ -233,14 +233,14 @@ func backgroundCSS(branding *Object) string {
 		if loginType == "inherit" {
 			promoBg = consoleBg
 		} else if ownLogin {
-			promoBg = buildBackgroundValue(loginType, get("loginBgColor"), get("loginBgGradient"), get("loginBgImageUrl"))
+			promoBg = buildBackgroundValue(loginType, get("login_bg_color"), get("login_bg_gradient"), get("login_bg_image_url"))
 		}
 		if promoBg != "" {
 			out.WriteString("body.login-page.login-layout-single .login-promo {\n    background: " + promoBg + ";\n    background-size: cover;\n    background-position: center;\n}\n")
 		}
-		overlay := get("loginBgOverlay")
+		overlay := get("login_bg_overlay")
 		if loginType == "inherit" {
-			overlay = get("bgOverlay")
+			overlay = get("bg_overlay")
 		}
 		if alpha, ok := overlayAlpha(overlay); ok {
 			out.WriteString("body.login-page.login-layout-single .login-promo::after {\n" +
@@ -248,21 +248,21 @@ func backgroundCSS(branding *Object) string {
 		}
 	}
 
-	rdType := or(get("rdclientBgType"), "inherit")
+	rdType := or(get("rdclient_bg_type"), "inherit")
 	rdBg := ""
 	rdAlpha, rdOverlay := "", false
 	if rdType == "inherit" {
 		rdBg = consoleBg
-		rdType = get("bgType")
-		rdAlpha, rdOverlay = overlayAlpha(get("bgOverlay"))
+		rdType = get("bg_type")
+		rdAlpha, rdOverlay = overlayAlpha(get("bg_overlay"))
 	} else if rdType != "none" {
-		rdBg = buildBackgroundValue(rdType, get("rdclientBgColor"), get("rdclientBgGradient"), get("rdclientBgImageUrl"))
-		rdAlpha, rdOverlay = overlayAlpha(get("rdclientBgOverlay"))
+		rdBg = buildBackgroundValue(rdType, get("rdclient_bg_color"), get("rdclient_bg_gradient"), get("rdclient_bg_image_url"))
+		rdAlpha, rdOverlay = overlayAlpha(get("rdclient_bg_overlay"))
 	}
 	if rdBg != "" {
 		size := ""
 		if rdType == "image" {
-			size = sizeRule(or(get("rdclientBgSize"), get("bgSize")))
+			size = sizeRule(or(get("rdclient_bg_size"), get("bg_size")))
 		}
 		out.WriteString("body.rd-desk-body::before {\n" +
 			"    content: '';\n    position: fixed;\n    inset: 0;\n    z-index: 0;\n    pointer-events: none;\n" +
@@ -312,11 +312,11 @@ func wallpaperRules(scope, surface, background, size string, blur float64, overl
 // customAccents are the accent colours of a custom theme whose hover and
 // tint shades are made from them.
 var customAccents = [][3]string{
-	{"accentBlue", "--accent-blue-hover", "--accent-blue-muted"},
-	{"accentGreen", "--accent-green-hover", "--accent-green-muted"},
-	{"accentRed", "--accent-red-hover", "--accent-red-muted"},
-	{"accentYellow", "--accent-yellow-hover", "--accent-yellow-muted"},
-	{"accentPurple", "--accent-purple-hover", "--accent-purple-muted"},
+	{"accent_blue", "--accent-blue-hover", "--accent-blue-muted"},
+	{"accent_green", "--accent-green-hover", "--accent-green-muted"},
+	{"accent_red", "--accent-red-hover", "--accent-red-muted"},
+	{"accent_yellow", "--accent-yellow-hover", "--accent-yellow-muted"},
+	{"accent_purple", "--accent-purple-hover", "--accent-purple-muted"},
 }
 
 // mixHex moves a #rrggbb colour toward black (toward 0) or white (255) by
@@ -351,7 +351,7 @@ func customShadesCSS(colors any) string {
 		return trim(toString(or(property(colors, key), "")))
 	}
 	toward, share := 255, 0.2
-	if bg := stored("bgPrimary"); reHashHex6.MatchString(bg) {
+	if bg := stored("bg_primary"); reHashHex6.MatchString(bg) {
 		if c, ok := hexToRGB(bg); ok && luminance(c) > 0.5 {
 			toward, share = 0, 0.15
 		}
@@ -362,12 +362,12 @@ func customShadesCSS(colors any) string {
 		if !reHashHex6.MatchString(color) {
 			continue
 		}
-		if stored(accent[0]+"Hover") == "" {
+		if stored(accent[0]+"_hover") == "" {
 			if hover, ok := mixHex(color, toward, share); ok {
 				lines = append(lines, "    "+accent[1]+": "+hover+";")
 			}
 		}
-		if stored(accent[0]+"Muted") == "" {
+		if stored(accent[0]+"_muted") == "" {
 			if muted, ok := hexToMutedRGBA(color, 0.15); ok {
 				lines = append(lines, "    "+accent[2]+": "+muted+";")
 			}
@@ -380,12 +380,12 @@ func customShadesCSS(colors any) string {
 }
 
 // brandAccent is the accent colour of the stored colours
-// (colors.accentBlue) as #rrggbb, "" when there is none.
+// (colors.accent_blue) as #rrggbb, "" when there is none.
 func brandAccent(colors any) string {
 	if !Truthy(colors) {
 		return ""
 	}
-	accent := trim(toString(or(property(colors, "accentBlue"), "")))
+	accent := trim(toString(or(property(colors, "accent_blue"), "")))
 	if reHashHex3.MatchString(accent) {
 		accent = "#" + string([]byte{accent[1], accent[1], accent[2], accent[2], accent[3], accent[3]})
 	}
@@ -398,7 +398,7 @@ func brandAccent(colors any) string {
 var reHashHex3 = regexp.MustCompile(`^#[0-9a-fA-F]{3}$`)
 
 // accentSurfaces are the surfaces of the built-in light and dark themes a
-// brand accent has to read on as text: their second surface (bgSecondary:
+// brand accent has to read on as text: their second surface (bg_secondary:
 // the sidebar, table heads and cards), which is the harder of the two
 // page surfaces for an accent in both palettes.
 type accentSurfaces struct{ light, dark string }
@@ -409,10 +409,10 @@ var builtinSurfaces = accentSurfaces{light: "#f3f4f4", dark: "#1b1e1e"}
 
 func (s *Service) accentSurfaces() accentSurfaces {
 	out := builtinSurfaces
-	if c := s.palette("light").Text("bgSecondary"); reHashHex6.MatchString(c) {
+	if c := s.palette("light").Text("bg_secondary"); reHashHex6.MatchString(c) {
 		out.light = c
 	}
-	if c := s.palette("dark").Text("bgSecondary"); reHashHex6.MatchString(c) {
+	if c := s.palette("dark").Text("bg_secondary"); reHashHex6.MatchString(c) {
 		out.dark = c
 	}
 	return out
@@ -468,19 +468,19 @@ func accentShades(accent string, dark bool, surface string) [][2]string {
 	if dark {
 		toward, share = 255, 0.2
 	}
-	out := [][2]string{{"accentBlue", accent}}
+	out := [][2]string{{"accent_blue", accent}}
 	if hover, ok := mixHex(accent, toward, share); ok {
-		out = append(out, [2]string{"accentBlueHover", hover})
+		out = append(out, [2]string{"accent_blue_hover", hover})
 	}
 	if muted, ok := hexToMutedRGBA(accent, 0.15); ok {
-		out = append(out, [2]string{"accentBlueMuted", muted})
+		out = append(out, [2]string{"accent_blue_muted", muted})
 	}
 	return out
 }
 
 // brandAccentCSS lays the accent colour of the branding over the built-in
 // palettes of the light, dark and system themes. The Branding tab sets
-// one accent colour (colors.accentBlue) for the whole brand, but the
+// one accent colour (colors.accent_blue) for the whole brand, but the
 // stored colours used to apply only with the custom theme, so a brand's
 // accent never reached the buttons of a console on light, dark or system.
 // The custom theme has its own rules (customShadesCSS).
@@ -502,7 +502,7 @@ func brandAccentCSS(themeMode string, colors any, surfaces accentSurfaces) strin
 	if accent == "" {
 		return ""
 	}
-	vars := map[string]string{"accentBlue": "--accent-blue", "accentBlueHover": "--accent-blue-hover", "accentBlueMuted": "--accent-blue-muted"}
+	vars := map[string]string{"accent_blue": "--accent-blue", "accent_blue_hover": "--accent-blue-hover", "accent_blue_muted": "--accent-blue-muted"}
 	block := func(dark bool) string {
 		var lines []string
 		for _, shade := range accentShades(accent, dark, surfaces.of(dark)) {
@@ -558,38 +558,38 @@ func consoleCSS(branding *Object, surfaces accentSurfaces) string {
 		}
 		return ""
 	}
-	consoleBg := buildBackgroundValue(get("bgType"), get("bgColor"), get("bgGradient"), get("bgImageUrl"))
+	consoleBg := buildBackgroundValue(get("bg_type"), get("bg_color"), get("bg_gradient"), get("bg_image_url"))
 	if consoleBg != "" {
-		blur, ok := clampNumber(get("bgBlur"), 0, 40)
+		blur, ok := clampNumber(get("bg_blur"), 0, 40)
 		if !ok {
 			blur = 0
 		}
-		alpha, hasOverlay := overlayAlpha(get("bgOverlay"))
-		out.WriteString(wallpaperRules("body:has(> #bd-root .shell)", "#bd-root .shell", consoleBg, imageSize(get("bgType"), get("bgSize")), blur, alpha, hasOverlay))
+		alpha, hasOverlay := overlayAlpha(get("bg_overlay"))
+		out.WriteString(wallpaperRules("body:has(> #bd-root .shell)", "#bd-root .shell", consoleBg, imageSize(get("bg_type"), get("bg_size")), blur, alpha, hasOverlay))
 	}
 
-	rdType := or(get("rdclientBgType"), "inherit")
+	rdType := or(get("rdclient_bg_type"), "inherit")
 	rdBg, rdSize := "", ""
 	rdAlpha, rdOverlay := "", false
 	if rdType == "inherit" {
-		rdBg, rdSize = consoleBg, imageSize(get("bgType"), get("bgSize"))
-		rdAlpha, rdOverlay = overlayAlpha(get("bgOverlay"))
+		rdBg, rdSize = consoleBg, imageSize(get("bg_type"), get("bg_size"))
+		rdAlpha, rdOverlay = overlayAlpha(get("bg_overlay"))
 	} else if rdType != "none" {
-		rdBg = buildBackgroundValue(rdType, get("rdclientBgColor"), get("rdclientBgGradient"), get("rdclientBgImageUrl"))
-		rdSize = imageSize(rdType, or(get("rdclientBgSize"), get("bgSize")))
-		rdAlpha, rdOverlay = overlayAlpha(get("rdclientBgOverlay"))
+		rdBg = buildBackgroundValue(rdType, get("rdclient_bg_color"), get("rdclient_bg_gradient"), get("rdclient_bg_image_url"))
+		rdSize = imageSize(rdType, or(get("rdclient_bg_size"), get("bg_size")))
+		rdAlpha, rdOverlay = overlayAlpha(get("rdclient_bg_overlay"))
 	}
 	if rdBg != "" {
 		out.WriteString(wallpaperRules("body:has(> #bd-root .desk)", "#bd-root .desk", rdBg, rdSize, 0, rdAlpha, rdOverlay))
 	}
 
-	if themeMode := normalizeThemeMode(get("themeMode")); themeMode == "custom" {
+	if themeMode := normalizeThemeMode(get("theme_mode")); themeMode == "custom" {
 		out.WriteString(customShadesCSS(get("colors")))
 	} else {
 		out.WriteString(brandAccentCSS(themeMode, get("colors"), surfaces))
 	}
 
-	if font, ok := get("fontBody").(string); ok && trim(font) != "" {
+	if font, ok := get("font_body").(string); ok && trim(font) != "" {
 		// html:root outweighs the :root of the console's own stylesheet,
 		// which comes after this one
 		out.WriteString("html:root {\n    --font: '" + escapeCSSString(trim(font)) +
@@ -625,12 +625,12 @@ func (s *Service) GenerateThemeCSSWithoutCustom() (css string, err error) {
 func (s *Service) generateThemeCSS(withCustom bool) (css string, err error) {
 	defer catch(&err)
 	branding := s.GetBranding()
-	themeMode := normalizeThemeMode(property(branding, "themeMode"))
+	themeMode := normalizeThemeMode(property(branding, "theme_mode"))
 	colors := s.resolveThemeColors(branding)
 	overrides := paletteDeclarations(colors)
 
 	var out strings.Builder
-	if fontCSS := s.generateFontCSS(property(branding, "fontHeading"), property(branding, "fontBody")); fontCSS != "" {
+	if fontCSS := s.generateFontCSS(property(branding, "font_heading"), property(branding, "font_body")); fontCSS != "" {
 		out.WriteString(fontCSS + "\n")
 	}
 	if len(overrides) > 0 {
@@ -645,7 +645,7 @@ func (s *Service) generateThemeCSS(withCustom bool) (css string, err error) {
 	out.WriteString(glassCSS(branding, themeMode, colors))
 	out.WriteString(backgroundCSS(branding))
 	out.WriteString(consoleCSS(branding, s.accentSurfaces()))
-	if custom := sanitizeCustomCSS(property(branding, "customCss")); withCustom && trim(custom) != "" {
+	if custom := sanitizeCustomCSS(property(branding, "custom_css")); withCustom && trim(custom) != "" {
 		out.WriteString("\n/* --- custom branding CSS --- */\n" + custom + "\n")
 	}
 	return out.String(), nil

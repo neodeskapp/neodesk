@@ -107,15 +107,15 @@ type logoAnswer struct {
 
 // uploadLogo answers POST /api/settings/branding/upload-logo with the
 // picture in the field "logo" (2 MB at most). The query parameter "for"
-// names the setting the picture is for (branding.PictureSetting): logoUrl,
-// the default, logoDarkUrl, iconUrl or mailLogoUrl, each with its own
+// names the setting the picture is for (branding.PictureSetting): logo_url,
+// the default, logo_dark_url, icon_url or mail_logo_url, each with its own
 // picture types (branding.AcceptPicture). The picture this service stored
 // before for that setting goes when the settings point to it; the settings
 // themselves are not changed.
 func (h *handlers) uploadLogo(w http.ResponseWriter, r *http.Request) {
 	target := r.URL.Query().Get("for")
 	if target == "" {
-		target = "logoUrl"
+		target = "logo_url"
 	}
 	if !branding.PictureSetting(target) {
 		kit.Fail(w, r, http.StatusBadRequest, inCallersLanguage(r, "Invalid upload target"))
@@ -139,7 +139,7 @@ func (h *handlers) uploadLogo(w http.ResponseWriter, r *http.Request) {
 	}
 	b.RemovePreviousPicture(target, stored)
 	details := "Uploaded logo: " + stored
-	if target != "logoUrl" {
+	if target != "logo_url" {
 		details += " (" + target + ")"
 	}
 	_ = h.d.LogAction(r, "branding_logo_upload", details)
@@ -156,8 +156,8 @@ type backgroundAnswer struct {
 
 // uploadBackground answers POST /api/settings/branding/upload-background
 // with the picture in the field "background" (8 MB at most) and, in the
-// text field "target", the setting that takes it (bgImageUrl,
-// loginBgImageUrl, agentBgImageUrl or rdclientBgImageUrl). With a known
+// text field "target", the setting that takes it (bg_image_url,
+// login_bg_image_url, agent_bg_image_url or rdclient_bg_image_url). With a known
 // target the picture becomes that background at once and the answer
 // carries the saved settings. Without a target the picture is only
 // stored (the settings page saves it with the next Save); any other

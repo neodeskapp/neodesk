@@ -628,7 +628,7 @@ func panelRows(t testing.TB, body string) (rows map[string]string, total float64
 	for _, row := range list(answer, "languages") {
 		rows[str(row, "code")] = stringify(row, "")
 	}
-	return rows, num(answer, "refKeyCount")
+	return rows, num(answer, "ref_key_count")
 }
 
 // One broken file no longer takes the whole overview down: a file that

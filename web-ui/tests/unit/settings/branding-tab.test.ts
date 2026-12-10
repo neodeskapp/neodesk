@@ -12,10 +12,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
-		data: { appName: 'Desk', logoType: 'image', logoUrl: '/uploads/old.png', loginPromoMode: 'classic' },
+		data: { app_name: 'Desk', logo_type: 'image', logo_url: '/uploads/old.png', login_promo_mode: 'classic' },
 		readability: null,
 		mode: 'custom',
-		canHidePoweredBy: false
+		can_hide_powered_by: false
 	})),
 	listBackgrounds: vi.fn(async () => []),
 	listLocalFonts: vi.fn(async () => []),
@@ -128,7 +128,7 @@ describe('Settings › Branding', () => {
 		expect(bar).toHaveTextContent('+49 30 1234');
 		await user.click(within(bar).getByRole('button', { name: 'Save changes' }));
 		await vi.waitFor(() => expect(clientApi.saveClientBranding).toHaveBeenCalledTimes(1));
-		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ appName: 'Help desk' });
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ app_name: 'Help desk' });
 		expect(vi.mocked(clientApi.saveClientBranding).mock.calls[0]![0]).toMatchObject({
 			company_name: 'Help desk',
 			phone: '+49 30 1234'
@@ -152,7 +152,7 @@ describe('Settings › Branding', () => {
 		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
 		expect(settingsApi.uploadLogo).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
-			logoUrl: '/uploads/new-logo.png'
+			logo_url: '/uploads/new-logo.png'
 		});
 	}, 20_000);
 

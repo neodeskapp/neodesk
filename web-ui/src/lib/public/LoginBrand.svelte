@@ -14,32 +14,32 @@
 	let { branding, appName }: { branding: LoginBranding; appName: string } = $props();
 
 	const svgSrc = $derived(
-		/^\s*<svg[\s>]/i.test(branding.logoSvg)
-			? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(branding.logoSvg)}`
+		/^\s*<svg[\s>]/i.test(branding.logo_svg)
+			? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(branding.logo_svg)}`
 			: ''
 	);
-	const imgSrc = $derived(logoAddress(branding.logoUrl));
+	const imgSrc = $derived(logoAddress(branding.logo_url));
 	// The logo for dark backgrounds in place of a picture logo while the page is dark
 	const dark = $derived(theme.shown === 'dark');
 </script>
 
 <div class="login-brand">
-	{#if branding.logoType === 'default'}
+	{#if branding.logo_type === 'default'}
 		<BrandLogo name={appName} />
-	{:else if branding.logoType === 'text' && branding.logoText}
-		<span class={['brand-text-logo', branding.logoTextAccent && 'has-second-line']}
-			><span>{branding.logoText}</span>{#if branding.logoTextAccent}<span class="brand-text-accent"
-					>{branding.logoTextAccent}</span
+	{:else if branding.logo_type === 'text' && branding.logo_text}
+		<span class={['brand-text-logo', branding.logo_text_accent && 'has-second-line']}
+			><span>{branding.logo_text}</span>{#if branding.logo_text_accent}<span class="brand-text-accent"
+					>{branding.logo_text_accent}</span
 				>{/if}</span
 		>
-	{:else if branding.logoType === 'icon'}
-		<Icon name={branding.logoIcon || 'dns'} /><span class="login-logo-text">{appName}</span>
-	{:else if branding.logoType === 'svg' && svgSrc}
-		<img class="login-logo-img" src={logoPicture(svgSrc, branding.logoDarkUrl, dark)} alt="" /><span
+	{:else if branding.logo_type === 'icon'}
+		<Icon name={branding.logo_icon || 'dns'} /><span class="login-logo-text">{appName}</span>
+	{:else if branding.logo_type === 'svg' && svgSrc}
+		<img class="login-logo-img" src={logoPicture(svgSrc, branding.logo_dark_url, dark)} alt="" /><span
 			class="login-logo-text">{appName}</span
 		>
-	{:else if branding.logoType === 'image' && imgSrc}
-		<img class="login-logo-img" src={logoPicture(imgSrc, branding.logoDarkUrl, dark)} alt="" /><span
+	{:else if branding.logo_type === 'image' && imgSrc}
+		<img class="login-logo-img" src={logoPicture(imgSrc, branding.logo_dark_url, dark)} alt="" /><span
 			class="login-logo-text">{appName}</span
 		>
 	{:else}

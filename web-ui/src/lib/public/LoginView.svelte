@@ -96,7 +96,7 @@
 	const compact = $derived(query.desktop || page.desktopMode);
 	/** This server's address, under the title when the admin set no subtitle */
 	const host = typeof location !== 'undefined' ? location.host : '';
-	const mode = $derived(compact ? 'classic' : page.branding.loginPromoMode);
+	const mode = $derived(compact ? 'classic' : page.branding.login_promo_mode);
 
 	let step = $state<'password' | 'totp' | 'change' | 'setup' | 'passkey-setup' | 'codes'>('password');
 	/** The browser can use passkeys on this page */
@@ -480,23 +480,23 @@
 {/snippet}
 
 <svelte:head>
-	<title>{t('auth.login_title')} - {page.appName}</title>
+	<title>{t('auth.login_title')} - {page.app_name}</title>
 </svelte:head>
 
 <div class={['login-root', compact && 'is-compact']}>
 	{#if !compact && (mode === 'single' || mode === 'slides')}
-		<PromoPanel {mode} slides={page.branding.loginSlides} />
+		<PromoPanel {mode} slides={page.branding.login_slides} />
 	{/if}
 
 	<main class="login-main">
 		<div class="login-box">
-			<LoginBrand branding={page.branding} appName={page.appName} />
+			<LoginBrand branding={page.branding} appName={page.app_name} />
 
 			<h1 class="login-title">
-				{compact ? t('auth.login_title') : page.branding.loginTitle || t('auth.login_title')}
+				{compact ? t('auth.login_title') : page.branding.login_title || t('auth.login_title')}
 			</h1>
-			{#if !compact && page.branding.loginSubtitle}
-				<p class="login-subtitle">{page.branding.loginSubtitle}</p>
+			{#if !compact && page.branding.login_subtitle}
+				<p class="login-subtitle">{page.branding.login_subtitle}</p>
 			{:else if host}
 				<!-- Which server this is, for people who sign in to more than one -->
 				<p class="login-subtitle">{host}</p>
@@ -804,7 +804,7 @@
 			{/if}
 
 			{#if page.attestation}
-				<AttestBadge badge={page.attestation} appName={page.appName} />
+				<AttestBadge badge={page.attestation} appName={page.app_name} />
 			{/if}
 		</div>
 
@@ -823,18 +823,18 @@
 						onclick={() => (a11y.open = true)}>{t('accessibility.title')}</Button
 					>
 				</div>
-				{#if page.branding.showPoweredBy && !poweredByShown()}
+				{#if page.branding.show_powered_by && !poweredByShown()}
 					<p class="login-version">
 						{t('branding.powered_by')} <span translate="no">NeoDesk</span>
 						{page.appVersion}
 					</p>
 				{:else if compact}
-					<p class="login-version">{page.appName} {page.appVersion}</p>
+					<p class="login-version">{page.app_name} {page.appVersion}</p>
 				{/if}
 			</div>
 			{#if languageError}<p class="login-language-error" role="alert">{languageError}</p>{/if}
-			{#if !compact && page.branding.footerText}
-				<p class="login-footer-custom">{page.branding.footerText}</p>
+			{#if !compact && page.branding.footer_text}
+				<p class="login-footer-custom">{page.branding.footer_text}</p>
 			{/if}
 		</footer>
 	</main>

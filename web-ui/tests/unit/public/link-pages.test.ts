@@ -25,7 +25,7 @@ vi.mock('#lib/api/passwordlinks.ts', () => ({
 	requestPasswordReset: links.request
 }));
 vi.mock('#lib/api/signin.ts', () => ({
-	getLoginPage: vi.fn(async () => ({ csrfToken: 'tok', appName: 'NeoDesk' }))
+	getLoginPage: vi.fn(async () => ({ csrfToken: 'tok', app_name: 'NeoDesk' }))
 }));
 vi.mock('#lib/public/boot.svelte.ts', () => ({ dropEarlySession: () => {} }));
 const invites = vi.hoisted(() => ({ lookup: vi.fn() }));

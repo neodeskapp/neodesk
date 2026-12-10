@@ -25,7 +25,7 @@ type handlers struct {
 	log *kit.Logger
 	// translate is req.t for the badge texts
 	translate func(r *http.Request) attestation.Translate
-	// brand is brandingService.getBranding().appName
+	// brand is brandingService.getBranding().app_name
 	brand func(r *http.Request) any
 	// logAction is db.logAction(req.session.userId, action, details, req.ip)
 	logAction func(r *http.Request, action, details string) error
@@ -50,7 +50,7 @@ func RegisterWith(d *kit.Deps, svc *attestation.Service) {
 			return func(key string) string { return kit.T(r, key, nil) }
 		},
 		brand: func(r *http.Request) any {
-			return branding.Field(d.Branding.GetBranding(), "appName")
+			return branding.Field(d.Branding.GetBranding(), "app_name")
 		},
 		logAction: d.LogAction,
 	}

@@ -1445,6 +1445,7 @@
       "readability_type_image": "그림",
       "readability_type_gradient": "그라데이션",
       "refused_theme_file": "콘솔의 모양 파일이 아닙니다.",
+      "refused_old_theme_file": "이 모양 파일은 4.0.0 이전 NeoDesk 버전에서 만들어져 가져올 수 없습니다.",
       "refused_font_file": "글꼴 파일이 아닙니다. .woff2 또는 .ttf 파일을 업로드하세요.",
       "refused_image_file": "그림이 아닙니다. PNG, JPG, GIF 또는 WebP 파일을 업로드하세요.",
       "refused_picture_missing": "이 이미지는 더 이상 서버에 없습니다.",

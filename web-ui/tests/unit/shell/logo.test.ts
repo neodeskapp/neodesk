@@ -1,5 +1,5 @@
 /**
- * The logo for dark backgrounds (logoDarkUrl): the sign-in page, the
+ * The logo for dark backgrounds (logo_dark_url): the sign-in page, the
  * sidebar and the remote pages show it in place of a picture logo while
  * the page is dark, and the logo otherwise or without one.
  */
@@ -39,19 +39,19 @@ describe('logoPicture', () => {
 });
 
 const branding = (over: Partial<LoginPage['branding']> = {}): LoginPage['branding'] => ({
-	logoType: 'image',
-	logoIcon: '',
-	logoSvg: '',
-	logoUrl: '/uploads/logo-light.png',
-	logoDarkUrl: '/uploads/logo-dark.png',
-	logoText: '',
-	logoTextAccent: '',
-	loginTitle: '',
-	loginSubtitle: '',
-	loginPromoMode: 'classic',
-	loginSlides: [],
-	footerText: '',
-	showPoweredBy: true,
+	logo_type: 'image',
+	logo_icon: '',
+	logo_svg: '',
+	logo_url: '/uploads/logo-light.png',
+	logo_dark_url: '/uploads/logo-dark.png',
+	logo_text: '',
+	logo_text_accent: '',
+	login_title: '',
+	login_subtitle: '',
+	login_promo_mode: 'classic',
+	login_slides: [],
+	footer_text: '',
+	show_powered_by: true,
 	...over
 });
 
@@ -72,7 +72,7 @@ describe('the pages show the logo for dark backgrounds while dark', () => {
 
 	test('a text logo stays text', () => {
 		theme.shown = 'dark';
-		render(LoginBrand, { branding: branding({ logoType: 'text', logoText: 'Nordlicht' }), appName: 'N' });
+		render(LoginBrand, { branding: branding({ logo_type: 'text', logo_text: 'Nordlicht' }), appName: 'N' });
 		expect(document.querySelector('.login-logo-img')).toBeNull();
 	});
 });

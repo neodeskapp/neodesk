@@ -14,39 +14,46 @@ import {
 
 describe('the draft fields of the appearance', () => {
 	test('each colour is a field of its own; everything else keeps its name', () => {
-		const v = brandingFromServer({ appName: 'Desk', colors: { accentBlue: '#123456' } });
+		const v = brandingFromServer({ app_name: 'Desk', colors: { accent_blue: '#123456' } });
 		const flat = flatBranding(v);
-		expect(flat['colors.accentBlue']).toBe('#123456');
-		expect(flat['colors.bgPrimary']).toBe('');
-		expect(flat.appName).toBe('Desk');
+		expect(flat['colors.accent_blue']).toBe('#123456');
+		expect(flat['colors.bg_primary']).toBe('');
+		expect(flat.app_name).toBe('Desk');
 		expect(flat).not.toHaveProperty('colors');
-		expect(flat.loginSlides).toEqual(v.loginSlides);
+		expect(flat.login_slides).toEqual(v.login_slides);
 	});
 
 	test('back for the save: the same appearance, and no field of the draft leaks into it', () => {
 		const v = brandingFromServer({
-			appName: 'Desk',
-			bgType: 'color',
-			bgColor: '#000000',
-			colors: { textPrimary: '#ffffff' }
+			app_name: 'Desk',
+			bg_type: 'color',
+			bg_color: '#000000',
+			colors: { text_primary: '#ffffff' }
 		});
 		const flat = {
 			...flatBranding(v),
-			'colors.accentRed': '#ff0000',
+			'colors.accent_red': '#ff0000',
 			logoUpload: 'logo.png',
 			'client.phone': '1'
 		};
 		const back = nestBranding(flat);
-		expect(back).toEqual({ ...v, colors: { ...v.colors, accentRed: '#ff0000' } });
+		expect(back).toEqual({ ...v, colors: { ...v.colors, accent_red: '#ff0000' } });
 		expect(back).not.toHaveProperty('logoUpload');
 		expect(back).not.toHaveProperty('client.phone');
 	});
 
 	test('slides in words: their title, else their built-in name, else their picture', () => {
 		const words = slideNames([
-			{ id: 'a', slideKey: 'free', imageUrl: '/img/login-slides/free.jpg', title: '', body: '', overlay: 45 },
-			{ id: 'b', slideKey: '', imageUrl: '/uploads/beach.jpg', title: '', body: '', overlay: 45 },
-			{ id: 'c', slideKey: '', imageUrl: '', title: 'Welcome', body: '', overlay: 45 }
+			{
+				id: 'a',
+				slide_key: 'free',
+				image_url: '/img/login-slides/free.jpg',
+				title: '',
+				body: '',
+				overlay: 45
+			},
+			{ id: 'b', slide_key: '', image_url: '/uploads/beach.jpg', title: '', body: '', overlay: 45 },
+			{ id: 'c', slide_key: '', image_url: '', title: 'Welcome', body: '', overlay: 45 }
 		]);
 		expect(words).toEqual(['free', 'beach.jpg', 'Welcome']);
 	});

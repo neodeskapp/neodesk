@@ -4,22 +4,22 @@
   "method": "POST",
   "path": "/api/settings/branding",
   "body": {
-   "appName": "Writes Console",
-   "bgImageUrl": "javascript:alert(1)",
-   "bgSize": "huge",
-   "bgType": "image",
+   "app_name": "Writes Console",
+   "bg_image_url": "javascript:alert(1)",
+   "bg_size": "huge",
+   "bg_type": "image",
    "colors": {
-    "accentBlue": "expression(alert(1))",
-    "bgPrimary": "#0a0a0a",
+    "accent_blue": "expression(alert(1))",
+    "bg_primary": "#0a0a0a",
     "unknown": "#fff"
    },
-   "customCss": "@import url(//evil.example/x.css); .x { color: red; }",
-   "fontHeading": "Inter",
-   "loginBgImageUrl": "/wallpapers/b.jpg",
-   "loginPromoMode": "nonsense",
-   "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" onload=\"alert(1)\"><script>alert(1)</script><rect width=\"4\" height=\"4\"/></svg>",
-   "logoType": "svg",
-   "notASetting": "ignored"
+   "custom_css": "@import url(//evil.example/x.css); .x { color: red; }",
+   "font_heading": "Inter",
+   "login_bg_image_url": "/wallpapers/b.jpg",
+   "login_promo_mode": "nonsense",
+   "logo_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" onload=\"alert(1)\"><script>alert(1)</script><rect width=\"4\" height=\"4\"/></svg>",
+   "logo_type": "svg",
+   "not_a_setting": "ignored"
   }
  },
  "recordings": 2,
@@ -120,30 +120,30 @@
     "kind": "json",
     "json": {
      "error": "The SVG has parts the console doesn't allow: onload, <script>. Remove them and save again.",
-     "field": "logoSvg",
+     "field": "logo_svg",
      "fields": [
       {
-       "field": "logoSvg",
+       "field": "logo_svg",
        "message": "The SVG has parts the console doesn't allow: onload, <script>. Remove them and save again."
       },
       {
-       "field": "bgImageUrl",
+       "field": "bg_image_url",
        "message": "This address can't be used. Upload a picture, or enter an address on this server that starts with /, such as /uploads/logo.png."
       },
       {
-       "field": "bgSize",
+       "field": "bg_size",
        "message": "This value is not one of the choices."
       },
       {
-       "field": "loginPromoMode",
+       "field": "login_promo_mode",
        "message": "This value is not one of the choices."
       },
       {
-       "field": "customCss",
+       "field": "custom_css",
        "message": "Custom CSS can't contain HTML tags, @import, expression(), behavior, -moz-binding, event attributes, or script and data addresses. Remove them and save again."
       },
       {
-       "field": "colors.accentBlue",
+       "field": "colors.accent_blue",
        "message": "Enter a colour like #1e293b."
       }
      ],

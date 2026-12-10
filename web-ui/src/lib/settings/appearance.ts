@@ -10,34 +10,34 @@ export const COLOR_GROUPS = [
 	{
 		legend: 'branding.colors_backgrounds',
 		colors: [
-			['bgPrimary', 'color_bg'],
-			['bgSecondary', 'color_bg_subtle'],
-			['bgTertiary', 'color_hover'],
-			['bgElevated', 'color_float']
+			['bg_primary', 'color_bg'],
+			['bg_secondary', 'color_bg_subtle'],
+			['bg_tertiary', 'color_hover'],
+			['bg_elevated', 'color_float']
 		]
 	},
 	{
 		legend: 'branding.colors_text',
 		colors: [
-			['textPrimary', 'color_text'],
-			['textSecondary', 'color_text_muted']
+			['text_primary', 'color_text'],
+			['text_secondary', 'color_text_muted']
 		]
 	},
 	{
 		legend: 'settings.appearance.colors_accents',
 		colors: [
-			['accentBlue', 'color_accent'],
-			['accentGreen', 'color_success'],
-			['accentRed', 'color_danger'],
-			['accentYellow', 'color_warning'],
-			['accentPurple', 'color_info']
+			['accent_blue', 'color_accent'],
+			['accent_green', 'color_success'],
+			['accent_red', 'color_danger'],
+			['accent_yellow', 'color_warning'],
+			['accent_purple', 'color_info']
 		]
 	},
 	{
 		legend: 'settings.appearance.colors_lines',
 		colors: [
-			['borderPrimary', 'color_border'],
-			['borderSecondary', 'color_rule']
+			['border_primary', 'color_border'],
+			['border_secondary', 'color_rule']
 		]
 	}
 ] as const;
@@ -52,8 +52,8 @@ export type PromoMode = 'classic' | 'single' | 'slides';
 
 export interface Slide {
 	id: string;
-	slideKey: string;
-	imageUrl: string;
+	slide_key: string;
+	image_url: string;
 	title: string;
 	body: string;
 	overlay: number;
@@ -63,60 +63,60 @@ export const MAX_SLIDES = 10;
 
 export const DEFAULT_SLIDES: readonly Slide[] = ['free', 'remote', 'secure', 'platforms'].map((key) => ({
 	id: key,
-	slideKey: key,
-	imageUrl: `/img/login-slides/${key}.jpg`,
+	slide_key: key,
+	image_url: `/img/login-slides/${key}.jpg`,
 	title: '',
 	body: '',
 	overlay: 45
 }));
 
 export interface BrandingValues {
-	appName: string;
-	appDescription: string;
-	logoType: LogoType;
-	logoIcon: string;
-	logoSvg: string;
-	logoUrl: string;
-	logoText: string;
-	logoTextAccent: string;
+	app_name: string;
+	app_description: string;
+	logo_type: LogoType;
+	logo_icon: string;
+	logo_svg: string;
+	logo_url: string;
+	logo_text: string;
+	logo_text_accent: string;
 	/** The pictures of a custom branding next to the logo, uploads like the logo (PICTURES) */
-	logoDarkUrl: string;
-	iconUrl: string;
-	mailLogoUrl: string;
-	fontHeading: string;
-	fontBody: string;
+	logo_dark_url: string;
+	icon_url: string;
+	mail_logo_url: string;
+	font_heading: string;
+	font_body: string;
 	colors: Record<ColorKey, string>;
-	themeMode: ThemeMode;
-	bgType: BgType;
-	bgColor: string;
-	bgGradient: string;
-	bgImageUrl: string;
-	bgBlur: number;
-	bgOverlay: number;
-	bgSize: string;
-	loginTitle: string;
-	loginSubtitle: string;
-	loginPromoMode: PromoMode;
-	loginSlides: Slide[];
-	loginBgType: BgType;
-	loginBgColor: string;
-	loginBgGradient: string;
-	loginBgImageUrl: string;
-	loginBgOverlay: number;
-	agentBgType: BgType;
-	agentBgColor: string;
-	agentBgGradient: string;
-	agentBgImageUrl: string;
-	agentShowPoweredBy: boolean;
-	rdclientBgType: BgType;
-	rdclientBgColor: string;
-	rdclientBgGradient: string;
-	rdclientBgImageUrl: string;
-	rdclientBgOverlay: number;
-	rdclientBgSize: string;
-	footerText: string;
-	showPoweredBy: boolean;
-	customCss: string;
+	theme_mode: ThemeMode;
+	bg_type: BgType;
+	bg_color: string;
+	bg_gradient: string;
+	bg_image_url: string;
+	bg_blur: number;
+	bg_overlay: number;
+	bg_size: string;
+	login_title: string;
+	login_subtitle: string;
+	login_promo_mode: PromoMode;
+	login_slides: Slide[];
+	login_bg_type: BgType;
+	login_bg_color: string;
+	login_bg_gradient: string;
+	login_bg_image_url: string;
+	login_bg_overlay: number;
+	agent_bg_type: BgType;
+	agent_bg_color: string;
+	agent_bg_gradient: string;
+	agent_bg_image_url: string;
+	agent_show_powered_by: boolean;
+	rdclient_bg_type: BgType;
+	rdclient_bg_color: string;
+	rdclient_bg_gradient: string;
+	rdclient_bg_image_url: string;
+	rdclient_bg_overlay: number;
+	rdclient_bg_size: string;
+	footer_text: string;
+	show_powered_by: boolean;
+	custom_css: string;
 }
 
 const s = (v: unknown, fallback = ''): string =>
@@ -142,70 +142,70 @@ export function isHex(v: string): boolean {
 export function brandingFromServer(d: Record<string, unknown>): BrandingValues {
 	const colorsIn = d.colors && typeof d.colors === 'object' ? (d.colors as Record<string, unknown>) : {};
 	const colors = Object.fromEntries(COLOR_KEYS.map((k) => [k, s(colorsIn[k])])) as Record<ColorKey, string>;
-	const rawSlides = Array.isArray(d.loginSlides) ? (d.loginSlides as Record<string, unknown>[]) : [];
+	const rawSlides = Array.isArray(d.login_slides) ? (d.login_slides as Record<string, unknown>[]) : [];
 	const slides = rawSlides.length
 		? rawSlides.slice(0, MAX_SLIDES).map((x, i) => ({
 				id: s(x.id, `slide-${i + 1}`),
-				slideKey: s(x.slideKey),
-				imageUrl: s(x.imageUrl),
+				slide_key: s(x.slide_key),
+				image_url: s(x.image_url),
 				title: s(x.title),
 				body: s(x.body),
 				overlay: n(x.overlay, 45)
 			}))
 		: DEFAULT_SLIDES.map((x) => ({ ...x }));
-	const mode = d.themeMode === 'auto' ? 'dark' : d.themeMode;
+	const mode = d.theme_mode === 'auto' ? 'dark' : d.theme_mode;
 	return {
-		appName: s(d.appName),
-		appDescription: s(d.appDescription),
-		logoType: pick(d.logoType, ['default', 'text', 'icon', 'svg', 'image'], 'default'),
-		logoIcon: s(d.logoIcon, 'dns'),
-		logoSvg: s(d.logoSvg),
-		logoUrl: s(d.logoUrl),
-		logoText: s(d.logoText),
-		logoTextAccent: s(d.logoTextAccent),
-		logoDarkUrl: s(d.logoDarkUrl),
-		iconUrl: s(d.iconUrl),
-		mailLogoUrl: s(d.mailLogoUrl),
-		fontHeading: s(d.fontHeading),
-		fontBody: s(d.fontBody),
+		app_name: s(d.app_name),
+		app_description: s(d.app_description),
+		logo_type: pick(d.logo_type, ['default', 'text', 'icon', 'svg', 'image'], 'default'),
+		logo_icon: s(d.logo_icon, 'dns'),
+		logo_svg: s(d.logo_svg),
+		logo_url: s(d.logo_url),
+		logo_text: s(d.logo_text),
+		logo_text_accent: s(d.logo_text_accent),
+		logo_dark_url: s(d.logo_dark_url),
+		icon_url: s(d.icon_url),
+		mail_logo_url: s(d.mail_logo_url),
+		font_heading: s(d.font_heading),
+		font_body: s(d.font_body),
 		colors,
-		themeMode: pick(mode, ['system', 'light', 'dark', 'custom'], 'system'),
-		bgType: pick(d.bgType, BG4, 'none'),
-		bgColor: s(d.bgColor),
-		bgGradient: s(d.bgGradient),
-		bgImageUrl: s(d.bgImageUrl),
-		bgBlur: n(d.bgBlur, 0),
-		bgOverlay: n(d.bgOverlay, 0),
-		bgSize: s(d.bgSize, 'cover'),
-		loginTitle: s(d.loginTitle),
-		loginSubtitle: s(d.loginSubtitle),
-		loginPromoMode: pick(d.loginPromoMode, ['classic', 'single', 'slides'], 'slides'),
-		loginSlides: slides,
-		loginBgType: pick(d.loginBgType, BG_LOGIN, 'inherit'),
-		loginBgColor: s(d.loginBgColor),
-		loginBgGradient: s(d.loginBgGradient),
-		loginBgImageUrl: s(d.loginBgImageUrl),
-		loginBgOverlay: n(d.loginBgOverlay, 0),
-		agentBgType: pick(d.agentBgType, BG4, 'none'),
-		agentBgColor: s(d.agentBgColor),
-		agentBgGradient: s(d.agentBgGradient),
-		agentBgImageUrl: s(d.agentBgImageUrl),
-		agentShowPoweredBy: d.agentShowPoweredBy !== 'false' && d.agentShowPoweredBy !== false,
-		rdclientBgType: pick(d.rdclientBgType, BG_LOGIN, 'inherit'),
-		rdclientBgColor: s(d.rdclientBgColor),
-		rdclientBgGradient: s(d.rdclientBgGradient),
-		rdclientBgImageUrl: s(d.rdclientBgImageUrl),
-		rdclientBgOverlay: n(d.rdclientBgOverlay, 0),
-		rdclientBgSize: s(d.rdclientBgSize, 'cover'),
-		footerText: s(d.footerText),
-		showPoweredBy: d.showPoweredBy !== 'false' && d.showPoweredBy !== false,
-		customCss: s(d.customCss)
+		theme_mode: pick(mode, ['system', 'light', 'dark', 'custom'], 'system'),
+		bg_type: pick(d.bg_type, BG4, 'none'),
+		bg_color: s(d.bg_color),
+		bg_gradient: s(d.bg_gradient),
+		bg_image_url: s(d.bg_image_url),
+		bg_blur: n(d.bg_blur, 0),
+		bg_overlay: n(d.bg_overlay, 0),
+		bg_size: s(d.bg_size, 'cover'),
+		login_title: s(d.login_title),
+		login_subtitle: s(d.login_subtitle),
+		login_promo_mode: pick(d.login_promo_mode, ['classic', 'single', 'slides'], 'slides'),
+		login_slides: slides,
+		login_bg_type: pick(d.login_bg_type, BG_LOGIN, 'inherit'),
+		login_bg_color: s(d.login_bg_color),
+		login_bg_gradient: s(d.login_bg_gradient),
+		login_bg_image_url: s(d.login_bg_image_url),
+		login_bg_overlay: n(d.login_bg_overlay, 0),
+		agent_bg_type: pick(d.agent_bg_type, BG4, 'none'),
+		agent_bg_color: s(d.agent_bg_color),
+		agent_bg_gradient: s(d.agent_bg_gradient),
+		agent_bg_image_url: s(d.agent_bg_image_url),
+		agent_show_powered_by: d.agent_show_powered_by !== 'false' && d.agent_show_powered_by !== false,
+		rdclient_bg_type: pick(d.rdclient_bg_type, BG_LOGIN, 'inherit'),
+		rdclient_bg_color: s(d.rdclient_bg_color),
+		rdclient_bg_gradient: s(d.rdclient_bg_gradient),
+		rdclient_bg_image_url: s(d.rdclient_bg_image_url),
+		rdclient_bg_overlay: n(d.rdclient_bg_overlay, 0),
+		rdclient_bg_size: s(d.rdclient_bg_size, 'cover'),
+		footer_text: s(d.footer_text),
+		show_powered_by: d.show_powered_by !== 'false' && d.show_powered_by !== false,
+		custom_css: s(d.custom_css)
 	};
 }
 
 /**
  * The appearance as the fields of a settings draft: one field per setting,
- * each colour its own ("colors.accentBlue"), so the save bar names what
+ * each colour its own ("colors.accent_blue"), so the save bar names what
  * changed. The slides stay one field, a list.
  */
 export type FlatBranding = Omit<BrandingValues, 'colors'> & { [K in `colors.${ColorKey}`]: string };
@@ -232,7 +232,7 @@ export function nestBranding(flat: Partial<FlatBranding> & Record<string, unknow
 
 /** The slides by what people recognise them by: the title, the built-in slide's name, or the picture's file name */
 export function slideNames(slides: readonly Slide[]): string[] {
-	return slides.map((s) => s.title.trim() || s.slideKey || s.imageUrl.split('/').pop() || s.id);
+	return slides.map((s) => s.title.trim() || s.slide_key || s.image_url.split('/').pop() || s.id);
 }
 
 /** What POST /api/settings/branding takes: the old page's flat keys, numbers and switches as strings */
@@ -243,59 +243,59 @@ export function brandingPayload(v: BrandingValues): Record<string, unknown> {
 		if (HEX_COLOR.test(c)) colors[k] = c;
 	}
 	return {
-		appName: v.appName || 'NeoDesk',
-		appDescription: v.appDescription.trim(),
-		logoType: v.logoType,
-		logoIcon: v.logoIcon || 'dns',
-		logoSvg: v.logoSvg,
-		logoUrl: v.logoUrl,
-		logoText: v.logoText,
-		logoTextAccent: v.logoTextAccent,
-		logoDarkUrl: v.logoDarkUrl,
-		iconUrl: v.iconUrl,
-		mailLogoUrl: v.mailLogoUrl,
-		fontHeading: v.fontHeading,
-		fontBody: v.fontBody,
+		app_name: v.app_name || 'NeoDesk',
+		app_description: v.app_description.trim(),
+		logo_type: v.logo_type,
+		logo_icon: v.logo_icon || 'dns',
+		logo_svg: v.logo_svg,
+		logo_url: v.logo_url,
+		logo_text: v.logo_text,
+		logo_text_accent: v.logo_text_accent,
+		logo_dark_url: v.logo_dark_url,
+		icon_url: v.icon_url,
+		mail_logo_url: v.mail_logo_url,
+		font_heading: v.font_heading,
+		font_body: v.font_body,
 		colors,
-		themeMode: v.themeMode,
-		bgType: v.bgType,
-		bgColor: v.bgColor.trim(),
-		bgGradient: v.bgGradient.trim(),
-		bgImageUrl: v.bgImageUrl.trim(),
-		bgBlur: String(v.bgBlur),
-		bgOverlay: String(v.bgOverlay),
-		bgSize: v.bgSize || 'cover',
-		loginBgType: v.loginBgType,
-		loginBgColor: v.loginBgColor.trim(),
-		loginBgGradient: v.loginBgGradient.trim(),
-		loginBgImageUrl: v.loginBgImageUrl.trim(),
-		loginBgOverlay: String(v.loginBgOverlay),
-		loginTitle: v.loginTitle.trim(),
-		loginSubtitle: v.loginSubtitle.trim(),
-		loginPromoMode: v.loginPromoMode,
-		loginSlides: v.loginSlides.slice(0, MAX_SLIDES).map((x, i) => ({
+		theme_mode: v.theme_mode,
+		bg_type: v.bg_type,
+		bg_color: v.bg_color.trim(),
+		bg_gradient: v.bg_gradient.trim(),
+		bg_image_url: v.bg_image_url.trim(),
+		bg_blur: String(v.bg_blur),
+		bg_overlay: String(v.bg_overlay),
+		bg_size: v.bg_size || 'cover',
+		login_bg_type: v.login_bg_type,
+		login_bg_color: v.login_bg_color.trim(),
+		login_bg_gradient: v.login_bg_gradient.trim(),
+		login_bg_image_url: v.login_bg_image_url.trim(),
+		login_bg_overlay: String(v.login_bg_overlay),
+		login_title: v.login_title.trim(),
+		login_subtitle: v.login_subtitle.trim(),
+		login_promo_mode: v.login_promo_mode,
+		login_slides: v.login_slides.slice(0, MAX_SLIDES).map((x, i) => ({
 			id: x.id || `slide-${i + 1}`,
-			slideKey: x.slideKey,
+			slide_key: x.slide_key,
 			order: i,
-			imageUrl: x.imageUrl.trim(),
+			image_url: x.image_url.trim(),
 			title: x.title.trim(),
 			body: x.body.trim(),
 			overlay: String(x.overlay)
 		})),
-		agentBgType: v.agentBgType,
-		agentBgColor: v.agentBgColor.trim(),
-		agentBgGradient: v.agentBgGradient.trim(),
-		agentBgImageUrl: v.agentBgImageUrl.trim(),
-		agentShowPoweredBy: v.agentShowPoweredBy ? 'true' : 'false',
-		rdclientBgType: v.rdclientBgType,
-		rdclientBgColor: v.rdclientBgColor.trim(),
-		rdclientBgGradient: v.rdclientBgGradient.trim(),
-		rdclientBgImageUrl: v.rdclientBgImageUrl.trim(),
-		rdclientBgOverlay: String(v.rdclientBgOverlay),
-		rdclientBgSize: v.rdclientBgSize || 'cover',
-		footerText: v.footerText.trim(),
-		showPoweredBy: v.showPoweredBy ? 'true' : 'false',
-		customCss: v.customCss
+		agent_bg_type: v.agent_bg_type,
+		agent_bg_color: v.agent_bg_color.trim(),
+		agent_bg_gradient: v.agent_bg_gradient.trim(),
+		agent_bg_image_url: v.agent_bg_image_url.trim(),
+		agent_show_powered_by: v.agent_show_powered_by ? 'true' : 'false',
+		rdclient_bg_type: v.rdclient_bg_type,
+		rdclient_bg_color: v.rdclient_bg_color.trim(),
+		rdclient_bg_gradient: v.rdclient_bg_gradient.trim(),
+		rdclient_bg_image_url: v.rdclient_bg_image_url.trim(),
+		rdclient_bg_overlay: String(v.rdclient_bg_overlay),
+		rdclient_bg_size: v.rdclient_bg_size || 'cover',
+		footer_text: v.footer_text.trim(),
+		show_powered_by: v.show_powered_by ? 'true' : 'false',
+		custom_css: v.custom_css
 	};
 }
 
@@ -351,8 +351,8 @@ function addressProblem(url: string): string | null {
 }
 
 /**
- * The values a save would refuse, by field ("bgColor", "colors.accentBlue",
- * "loginSlides.1.imageUrl"), each with the key of its reason: what the
+ * The values a save would refuse, by field ("bg_color", "colors.accent_blue",
+ * "login_slides.1.image_url"), each with the key of its reason: what the
  * server would otherwise clean or drop without a word (server:
  * branding.CheckSettings), and a logo kind without its content. Only what
  * the form shows is checked, and a value that is still the saved one
@@ -372,18 +372,18 @@ export function appearanceProblems(
 	// The accent colour is the brand's (Settings › Branding) and applies in
 	// every theme; the other colours only with the custom one
 	for (const k of COLOR_KEYS) {
-		if (v.themeMode !== 'custom' && k !== 'accentBlue') continue;
+		if (v.theme_mode !== 'custom' && k !== 'accent_blue') continue;
 		const c = (v.colors[k] ?? '').trim();
 		if (c && !HEX_COLOR.test(c) && changed(c, saved.colors[k])) refuse(`colors.${k}`, 'refused_color');
 	}
 	const backgrounds = [
-		['bgType', 'bgColor', 'bgGradient', 'bgImageUrl'],
-		['loginBgType', 'loginBgColor', 'loginBgGradient', 'loginBgImageUrl'],
-		['agentBgType', 'agentBgColor', 'agentBgGradient', 'agentBgImageUrl'],
-		['rdclientBgType', 'rdclientBgColor', 'rdclientBgGradient', 'rdclientBgImageUrl']
+		['bg_type', 'bg_color', 'bg_gradient', 'bg_image_url'],
+		['login_bg_type', 'login_bg_color', 'login_bg_gradient', 'login_bg_image_url'],
+		['agent_bg_type', 'agent_bg_color', 'agent_bg_gradient', 'agent_bg_image_url'],
+		['rdclient_bg_type', 'rdclient_bg_color', 'rdclient_bg_gradient', 'rdclient_bg_image_url']
 	] as const;
 	for (const [typeKey, colorKey, gradientKey, urlKey] of backgrounds) {
-		if (typeKey === 'loginBgType' && v.loginPromoMode === 'slides') continue;
+		if (typeKey === 'login_bg_type' && v.login_promo_mode === 'slides') continue;
 		const type = v[typeKey];
 		const color = v[colorKey].trim();
 		const gradient = v[gradientKey].trim();
@@ -396,28 +396,30 @@ export function appearanceProblems(
 		}
 		if (type === 'image' && changed(v[urlKey], saved[urlKey])) refuse(urlKey, addressProblem(v[urlKey]));
 	}
-	if (v.loginPromoMode === 'slides') {
-		v.loginSlides.forEach((slide, i) => refuse(`loginSlides.${i}.imageUrl`, addressProblem(slide.imageUrl)));
+	if (v.login_promo_mode === 'slides') {
+		v.login_slides.forEach((slide, i) =>
+			refuse(`login_slides.${i}.image_url`, addressProblem(slide.image_url))
+		);
 	}
-	switch (v.logoType) {
+	switch (v.logo_type) {
 		case 'text':
-			if (!v.logoText.trim()) refuse('logoText', 'refused_logo_text');
+			if (!v.logo_text.trim()) refuse('logo_text', 'refused_logo_text');
 			break;
 		case 'svg':
-			if (!v.logoSvg.trim()) refuse('logoSvg', 'refused_logo_svg');
+			if (!v.logo_svg.trim()) refuse('logo_svg', 'refused_logo_svg');
 			break;
 		case 'image':
-			if (!v.logoUrl.trim() && !opts.pendingLogo) refuse('logoUrl', 'refused_logo_image');
-			else if (changed(v.logoUrl, saved.logoUrl)) refuse('logoUrl', addressProblem(v.logoUrl));
+			if (!v.logo_url.trim() && !opts.pendingLogo) refuse('logo_url', 'refused_logo_image');
+			else if (changed(v.logo_url, saved.logo_url)) refuse('logo_url', addressProblem(v.logo_url));
 			break;
 		case 'icon':
-			if (!LOGO_ICONS.includes(v.logoIcon.trim())) refuse('logoIcon', 'refused_icon');
+			if (!LOGO_ICONS.includes(v.logo_icon.trim())) refuse('logo_icon', 'refused_icon');
 			break;
 	}
 	return out;
 }
 
-/** The value at a field path of the form ("colors.accentBlue", "loginSlides.1.imageUrl") */
+/** The value at a field path of the form ("colors.accent_blue", "login_slides.1.image_url") */
 export function valueAt(values: unknown, path: string): unknown {
 	let at: unknown = values;
 	for (const part of path.split('.')) {
@@ -525,10 +527,10 @@ export const LOGO_MAX = LIMITS.brandingLogoBytes;
  * the types the server takes (branding.AcceptPicture), all under LOGO_MAX.
  */
 export const PICTURES = {
-	logoUrl: { upload: 'logoUpload', types: LOGO_TYPES },
-	logoDarkUrl: { upload: 'logoDarkUpload', types: LOGO_TYPES },
-	iconUrl: { upload: 'iconUpload', types: ['image/png', 'image/svg+xml'] },
-	mailLogoUrl: { upload: 'mailLogoUpload', types: ['image/png', 'image/jpeg', 'image/gif'] }
+	logo_url: { upload: 'logoUpload', types: LOGO_TYPES },
+	logo_dark_url: { upload: 'logoDarkUpload', types: LOGO_TYPES },
+	icon_url: { upload: 'iconUpload', types: ['image/png', 'image/svg+xml'] },
+	mail_logo_url: { upload: 'mailLogoUpload', types: ['image/png', 'image/jpeg', 'image/gif'] }
 } as const;
 export type PictureField = keyof typeof PICTURES;
 export const PICTURE_FIELDS = Object.keys(PICTURES) as PictureField[];

@@ -29,7 +29,7 @@ func uploadedBackground(t *testing.T, a *routetest.Agent, target string) string 
 	return strings.TrimPrefix(url, "/uploads/")
 }
 
-// inUse is the list of backgrounds as name -> inUse.
+// inUse is the list of backgrounds as name -> in_use.
 func inUse(t *testing.T, a *routetest.Agent) map[string]any {
 	t.Helper()
 	res := a.Do("GET", "/api/settings/branding/backgrounds", "")
@@ -40,7 +40,7 @@ func inUse(t *testing.T, a *routetest.Agent) map[string]any {
 	list, _ := decode(t, res.Body)["data"].([]any)
 	for _, item := range list {
 		o := item.(map[string]any)
-		out[o["name"].(string)] = o["inUse"]
+		out[o["name"].(string)] = o["in_use"]
 	}
 	return out
 }
@@ -56,20 +56,20 @@ func TestUnusedBackgroundsCanBeDeleted(t *testing.T) {
 		admin := w.As("admin")
 		uploads := filepath.Join(w.DataDir, "uploads")
 		unused := uploadedBackground(t, admin, "")
-		applied := uploadedBackground(t, admin, "loginBgImageUrl")
+		applied := uploadedBackground(t, admin, "login_bg_image_url")
 		inProfile := uploadedBackground(t, admin, "")
 		// a profile keeps the picture after the settings let go of it
-		admin.Do("POST", "/api/settings/branding", `{"agentBgImageUrl":"/uploads/`+inProfile+`","agentBgType":"image"}`)
+		admin.Do("POST", "/api/settings/branding", `{"agent_bg_image_url":"/uploads/`+inProfile+`","agent_bg_type":"image"}`)
 		if res := admin.Do("POST", "/api/settings/branding/profiles", `{"name":"With agent wallpaper"}`); res.Status != http.StatusOK {
 			t.Fatalf("profile: %d %s", res.Status, res.Body)
 		}
-		admin.Do("POST", "/api/settings/branding", `{"agentBgImageUrl":"","agentBgType":"default"}`)
+		admin.Do("POST", "/api/settings/branding", `{"agent_bg_image_url":"","agent_bg_type":"default"}`)
 		inCSS := uploadedBackground(t, admin, "")
-		admin.Do("POST", "/api/settings/branding", `{"customCss":"body { background: url(/uploads/`+inCSS+`) }"}`)
+		admin.Do("POST", "/api/settings/branding", `{"custom_css":"body { background: url(/uploads/`+inCSS+`) }"}`)
 
 		want := map[string]any{unused: false, applied: true, inProfile: true, inCSS: true}
 		if got := inUse(t, admin); len(got) != len(want) || got[unused] != false || got[applied] != true || got[inProfile] != true || got[inCSS] != true {
-			t.Errorf("inUse: %v, want %v", got, want)
+			t.Errorf("in_use: %v, want %v", got, want)
 		}
 
 		path := func(name string) string { return "/api/settings/branding/backgrounds/" + name }
@@ -115,7 +115,7 @@ func TestUnusedBackgroundsCanBeDeleted(t *testing.T) {
 }
 
 // TestResetCanRemoveUploadedPictures: Reset to default with
-// removePictures deletes the uploaded logos and backgrounds that no saved
+// remove_pictures deletes the uploaded logos and backgrounds that no saved
 // profile uses; without it every picture stays (#409).
 func TestResetCanRemoveUploadedPictures(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
@@ -124,16 +124,16 @@ func TestResetCanRemoveUploadedPictures(t *testing.T) {
 		uploads := filepath.Join(w.DataDir, "uploads")
 		// a profile that keeps one wallpaper, saved before the rest
 		inProfile := uploadedBackground(t, admin, "")
-		admin.Do("POST", "/api/settings/branding", `{"loginBgImageUrl":"/uploads/`+inProfile+`","loginBgType":"image"}`)
+		admin.Do("POST", "/api/settings/branding", `{"login_bg_image_url":"/uploads/`+inProfile+`","login_bg_type":"image"}`)
 		if res := admin.Do("POST", "/api/settings/branding/profiles", `{"name":"Keeps a wallpaper"}`); res.Status != http.StatusOK {
 			t.Fatalf("profile: %d %s", res.Status, res.Body)
 		}
-		admin.Do("POST", "/api/settings/branding", `{"loginBgImageUrl":"","loginBgType":"default"}`)
+		admin.Do("POST", "/api/settings/branding", `{"login_bg_image_url":"","login_bg_type":"default"}`)
 		// pictures the settings use until the reset, and one nothing uses
 		res := upload(t, admin, "/api/settings/branding/upload-logo", part{field: "logo", name: "logo.png", contentType: "image/png", content: pngBytes})
 		logo := strings.TrimPrefix(decode(t, res.Body)["url"].(string), "/uploads/")
-		admin.Do("POST", "/api/settings/branding", `{"logoType":"image","logoUrl":"/uploads/`+logo+`"}`)
-		applied := uploadedBackground(t, admin, "bgImageUrl")
+		admin.Do("POST", "/api/settings/branding", `{"logo_type":"image","logo_url":"/uploads/`+logo+`"}`)
+		applied := uploadedBackground(t, admin, "bg_image_url")
 		unused := uploadedBackground(t, admin, "")
 		if err := os.WriteFile(filepath.Join(uploads, "elsewhere.png"), pngBytes, 0o644); err != nil {
 			t.Fatal(err)
@@ -148,7 +148,7 @@ func TestResetCanRemoveUploadedPictures(t *testing.T) {
 			t.Errorf("a plain reset removed pictures: %v, before %v", got, all)
 		}
 
-		res = admin.Do("POST", "/api/settings/branding/reset", `{"removePictures":true}`)
+		res = admin.Do("POST", "/api/settings/branding/reset", `{"remove_pictures":true}`)
 		removed := []string{logo, applied, unused}
 		sort.Strings(removed)
 		if res.Status != http.StatusOK || res.Body != `{"success":true,"message":"Branding reset to defaults","removed":["`+strings.Join(removed, `","`)+`"]}` {
@@ -168,9 +168,9 @@ func TestResetCanRemoveUploadedPictures(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(uploads, unused), pngBytes, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		admin.Do("POST", "/api/settings/branding/reset", `{"removePictures":"yes"}`)
+		admin.Do("POST", "/api/settings/branding/reset", `{"remove_pictures":"yes"}`)
 		if _, err := os.Stat(filepath.Join(uploads, unused)); err != nil {
-			t.Errorf(`removePictures "yes" removed a picture: %v`, err)
+			t.Errorf(`remove_pictures "yes" removed a picture: %v`, err)
 		}
 	})
 }

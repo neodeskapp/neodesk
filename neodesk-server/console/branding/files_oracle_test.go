@@ -553,7 +553,7 @@ func (r *filesReplay) uploadSteps() {
 			}
 			status = 200
 			for j := 1; j < len(list); j++ {
-				if list[j-1].(*Object).Text("updatedAt") < list[j].(*Object).Text("updatedAt") {
+				if list[j-1].(*Object).Text("updated_at") < list[j].(*Object).Text("updated_at") {
 					t.Errorf("step %d: the background list is not newest first: %s", i, Stringify(list))
 				}
 			}
@@ -564,14 +564,14 @@ func (r *filesReplay) uploadSteps() {
 			}
 			sort.SliceStable(list, func(a, b int) bool {
 				x, y := list[a].(*Object), list[b].(*Object)
-				if x.Text("updatedAt") != y.Text("updatedAt") {
-					return x.Text("updatedAt") > y.Text("updatedAt")
+				if x.Text("updated_at") != y.Text("updated_at") {
+					return x.Text("updated_at") > y.Text("updated_at")
 				}
 				return lessUTF16(x.Text("name"), y.Text("name"))
 			})
 			for _, item := range list {
 				if o := item.(*Object); strings.Contains(o.Text("name"), "<HEX>") {
-					o.Set("updatedAt", "<T>")
+					o.Set("updated_at", "<T>")
 				}
 			}
 			body = Stringify(list)
@@ -602,8 +602,8 @@ func (r *filesReplay) uploadSteps() {
 		if got, want := Stringify(tree(t, r.uploadsDir())), decimalListing(Stringify(property(entry, "uploads"))); got != want {
 			t.Errorf("%s: the uploads folder\n got  %s\n want %s", what, clip(got), clip(want))
 		}
-		if got, want := maskNames(s.GetBranding().Text("logoUrl")), toString(property(entry, "logoUrl")); got != want {
-			t.Errorf("%s: logoUrl %q, want %q", what, got, want)
+		if got, want := maskNames(s.GetBranding().Text("logo_url")), toString(property(entry, "logo_url")); got != want {
+			t.Errorf("%s: logo_url %q, want %q", what, got, want)
 		}
 		if recorded := property(entry, "fonts"); recorded != Undefined {
 			if got, want := Stringify(tree(t, r.fontsDir())), decimalListing(Stringify(recorded)); got != want {

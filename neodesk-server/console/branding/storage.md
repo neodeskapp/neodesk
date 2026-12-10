@@ -22,15 +22,15 @@ to `POST /api/settings/branding` and then the client part to
 
 | Field | Console appearance | Client branding |
 |---|---|---|
-| Product name | `appName` | `company_name` |
-| Short description | `appDescription` | |
-| Logo for light backgrounds | `logoType`, `logoUrl` and the other logo settings | `logo`, when the picked file is PNG, JPEG or WebP of at most 512 KiB |
-| Logo for dark backgrounds | `logoDarkUrl` | |
-| Square icon | `iconUrl` | `icon`, when the picked file is a PNG of at most 512 KiB |
-| Logo for mails | `mailLogoUrl` | |
-| Accent colour | `colors.accentBlue` | `accent_color` |
+| Product name | `app_name` | `company_name` |
+| Short description | `app_description` | |
+| Logo for light backgrounds | `logo_type`, `logo_url` and the other logo settings | `logo`, when the picked file is PNG, JPEG or WebP of at most 512 KiB |
+| Logo for dark backgrounds | `logo_dark_url` | |
+| Square icon | `icon_url` | `icon`, when the picked file is a PNG of at most 512 KiB |
+| Logo for mails | `mail_logo_url` | |
+| Accent colour | `colors.accent_blue` | `accent_color` |
 | Phone, e-mail, website, support contact | | `phone`, `email`, `website`, `support_contact` |
-| Footer text | `footerText` | |
+| Footer text | `footer_text` | |
 
 - The name and the accent go to the client branding when they change on
   the page. A save of other fields leaves the client's own values alone,
@@ -70,9 +70,9 @@ appearance, uploads stored as the logo is
 
 | Setting | Types | Used by |
 |---|---|---|
-| `logoDarkUrl` | the logo's | the console's menu, the sign-in page and the remote pages while the page is dark; without one the logo |
-| `iconUrl` | PNG, SVG | `/branding/favicon.svg`, which every page names as its icon; without one `faviconSvg`, then the NeoDesk mark |
-| `mailLogoUrl` | PNG, JPEG, GIF | `MailLogo`, the logo in the head of every mail; without one the uploaded logo |
+| `logo_dark_url` | the logo's | the console's menu, the sign-in page and the remote pages while the page is dark; without one the logo |
+| `icon_url` | PNG, SVG | `/branding/favicon.svg`, which every page names as its icon; without one `favicon_svg`, then the NeoDesk mark |
+| `mail_logo_url` | PNG, JPEG, GIF | `MailLogo`, the logo in the head of every mail; without one the uploaded logo |
 
 A PNG icon of at most 512 KiB is the NeoDesk apps' app icon too
 (`icon` of the client branding, see above); an SVG or a larger PNG is the
@@ -93,7 +93,7 @@ both sides read: the API server answers `GET /api/branding` without the
 console, also on a server whose console is switched off, and the console
 works on the server's database and reads `server_config` in many places.
 Only the console writes it (`Service.SetMode`), from the mode control of
-Settings, Branding: `brandingMode` next to the settings in
+Settings, Branding: `branding_mode` next to the settings in
 `POST /api/settings/branding`. A save of the settings never changes the
 mode, and neither does a save of the client branding.
 
@@ -117,9 +117,9 @@ Who obeys it:
 - The mail footer's contact falls back to the client branding's company,
   e-mail and website only in custom mode (`mail.Service.Contact`).
 
-Two settings are no part of a brand and apply in both modes: `themeMode`
+Two settings are no part of a brand and apply in both modes: `theme_mode`
 (light, dark and "as the visitor's system" are all NeoDesk's palettes)
-and `appearanceSchemaVersion`. The custom theme is the hoster's
+and `appearance_schema_version`. The custom theme is the hoster's
 colours: while it is the stored theme, NeoDesk mode shows the system
 theme, and the Appearance tab offers only the other three there.
 
@@ -144,7 +144,7 @@ In custom mode every mail and every page a customer sees carries the
 place, package `gate` (`gate.HidePoweredBy`), which answers no for every
 server today.
 
-`showPoweredBy` and `agentShowPoweredBy` are the two stored switches from
+`show_powered_by` and `agent_show_powered_by` are the two stored switches from
 before the mode. They switch the line "Powered by NeoDesk" with the
 version on the sign-in page and in the console's menu, and the same
 line on the public download page. Their rows and values stay. In NeoDesk
@@ -155,7 +155,7 @@ in effect (`GetBranding`) hold that answer instead of the stored value,
 and routes send it; the browser never decides. On a server that may hide
 the badge the stored switches count again, for the line and for the
 badge. The bootstrap carries the gate's answer as
-`branding.canHidePoweredBy`, so the settings page can show the switches on
+`branding.can_hide_powered_by`, so the settings page can show the switches on
 a server that may use them, and `/console-boot.js` carries `poweredBy`,
 the answer for the badge.
 
@@ -168,8 +168,8 @@ the answer for the badge.
 - One row per setting that was ever saved. A missing row means the
   default. `ResetBranding` deletes every row.
 - Every value is text. `colors` is a JSON object of the colours that were
-  given, `loginSlides` a JSON list of cleaned slides.
-- `appearanceSchemaVersion` is written as "2" by every save.
+  given, `login_slides` a JSON list of cleaned slides.
+- `appearance_schema_version` is written as "2" by every save.
 - Rows whose key is no setting are ignored when loading. (A row named
   like something every JavaScript object has, such as `constructor`,
   becomes a key of the settings object. No save writes such a row.)

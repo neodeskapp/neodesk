@@ -11,8 +11,8 @@
 	import BrandLogo from './BrandLogo.svelte';
 
 	const branding = $derived(session.raw ? brandingExtras(session.raw.branding) : null);
-	const showPoweredBy = $derived(branding ? branding.showPoweredBy : true);
-	const footerText = $derived(branding?.footerText ?? '');
+	const showPoweredBy = $derived(branding ? branding.show_powered_by : true);
+	const footerText = $derived(branding?.footer_text ?? '');
 	const poweredBy = $derived(`${t('branding.powered_by')} NeoDesk`);
 </script>
 

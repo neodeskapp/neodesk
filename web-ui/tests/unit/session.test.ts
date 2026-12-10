@@ -27,12 +27,12 @@ const boot = {
 		available: [{ code: 'en', name: 'English', native: 'English', flag: 'en', rtl: false }]
 	},
 	branding: {
-		appName: 'NeoDesk',
-		appDescription: '',
-		themeMode: 'system',
-		logoType: 'text',
-		logoText: 'Acme',
-		showPoweredBy: false,
+		app_name: 'NeoDesk',
+		app_description: '',
+		theme_mode: 'system',
+		logo_type: 'text',
+		logo_text: 'Acme',
+		show_powered_by: false,
 		revision: 1
 	},
 	palettes: { light: null, dark: null },
@@ -102,11 +102,11 @@ describe('startSession', () => {
 		);
 		await startSession();
 		expect(session.raw?.branding).toMatchObject({
-			logoType: 'text',
-			logoText: 'Acme',
-			logoSvg: '',
-			footerText: '',
-			showPoweredBy: false
+			logo_type: 'text',
+			logo_text: 'Acme',
+			logo_svg: '',
+			footer_text: '',
+			show_powered_by: false
 		});
 		expect(session.user?.avatarVersion).toBe('pic-1');
 		vi.unstubAllGlobals();

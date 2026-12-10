@@ -1449,6 +1449,7 @@
       "readability_type_image": "圖片",
       "readability_type_gradient": "漸層",
       "refused_theme_file": "這不是主控台的外觀檔案。",
+      "refused_old_theme_file": "此外觀檔案來自 4.0.0 之前的 NeoDesk 版本，無法匯入。",
       "refused_font_file": "這不是字型檔案。請上傳 .woff2 或 .ttf 檔案。",
       "refused_image_file": "這不是圖片。請上傳 PNG、JPG、GIF 或 WebP 檔案。",
       "refused_picture_missing": "這張圖片已不在伺服器上。",

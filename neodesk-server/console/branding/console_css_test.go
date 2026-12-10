@@ -29,8 +29,8 @@ func stripConsoleRules(css string) string {
 func TestConsoleBackgroundIsBehindTheConsolePages(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
-		setRows(t, s, [2]string{"bgType", "image"}, [2]string{"bgImageUrl", "/uploads/bg-test.jpg"}, [2]string{"bgOverlay", "20"},
-			[2]string{"bgSize", "contain"}, [2]string{"bgBlur", "8"}, [2]string{"rdclientBgType", "none"})
+		setRows(t, s, [2]string{"bg_type", "image"}, [2]string{"bg_image_url", "/uploads/bg-test.jpg"}, [2]string{"bg_overlay", "20"},
+			[2]string{"bg_size", "contain"}, [2]string{"bg_blur", "8"}, [2]string{"rdclient_bg_type", "none"})
 		css := mustCSS(t, s)
 		for _, want := range []string{
 			"body:has(> #bd-root .shell) { isolation: isolate; }\n",
@@ -49,7 +49,7 @@ func TestConsoleBackgroundIsBehindTheConsolePages(t *testing.T) {
 		}
 
 		// no console background: nothing for the shell
-		setRows(t, s, [2]string{"bgType", "none"}, [2]string{"bgColor", "#102030"})
+		setRows(t, s, [2]string{"bg_type", "none"}, [2]string{"bg_color", "#102030"})
 		if css := mustCSS(t, s); strings.Contains(css, ".shell") || strings.Contains(css, consoleRulesMark) {
 			t.Errorf("without a console background the stylesheet still paints the shell:\n%s", css)
 		}
@@ -59,7 +59,7 @@ func TestConsoleBackgroundIsBehindTheConsolePages(t *testing.T) {
 func TestWebRemoteClientBackgroundIsBehindTheDeviceList(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
-		setRows(t, s, [2]string{"rdclientBgType", "color"}, [2]string{"rdclientBgColor", "#203040"}, [2]string{"rdclientBgOverlay", "40"})
+		setRows(t, s, [2]string{"rdclient_bg_type", "color"}, [2]string{"rdclient_bg_color", "#203040"}, [2]string{"rdclient_bg_overlay", "40"})
 		css := mustCSS(t, s)
 		for _, want := range []string{
 			"body:has(> #bd-root .desk)::before {\n    content: '';\n    position: fixed;\n    inset: 0;\n    z-index: -1;\n    pointer-events: none;\n    background: #203040;\n}\n",
@@ -76,7 +76,7 @@ func TestWebRemoteClientBackgroundIsBehindTheDeviceList(t *testing.T) {
 		}
 
 		// Same as console takes the console's background
-		setRows(t, s, [2]string{"bgType", "gradient"}, [2]string{"bgGradient", "linear-gradient(#000, #fff)"})
+		setRows(t, s, [2]string{"bg_type", "gradient"}, [2]string{"bg_gradient", "linear-gradient(#000, #fff)"})
 		css = mustCSS(t, s)
 		for _, scope := range []string{"body:has(> #bd-root .shell)::before", "body:has(> #bd-root .desk)::before"} {
 			if !strings.Contains(css, scope+" {\n    content: '';\n    position: fixed;\n    inset: 0;\n    z-index: -1;\n    pointer-events: none;\n    background: linear-gradient(#000, #fff);\n}\n") {
@@ -89,14 +89,14 @@ func TestWebRemoteClientBackgroundIsBehindTheDeviceList(t *testing.T) {
 func TestTextFontIsTheConsoleFont(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
-		setRows(t, s, [2]string{"fontBody", " Lora's Body "})
+		setRows(t, s, [2]string{"font_body", " Lora's Body "})
 		css := mustCSS(t, s)
 		want := "html:root {\n    --font: 'Lora\\'s Body', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;\n}\n"
 		if !strings.Contains(css, want) {
 			t.Errorf("the stylesheet lacks %q in:\n%s", want, css)
 		}
 		// the rules come before the administrator's own CSS, which can still override them
-		setRows(t, s, [2]string{"fontBody", "Lora"}, [2]string{"customCss", ".x { color: red }"})
+		setRows(t, s, [2]string{"font_body", "Lora"}, [2]string{"custom_css", ".x { color: red }"})
 		css = mustCSS(t, s)
 		if font, custom := strings.Index(css, "--font: 'Lora'"), strings.Index(css, "custom branding CSS"); font < 0 || custom < font {
 			t.Errorf("the console font is not before the custom CSS:\n%s", css)

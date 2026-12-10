@@ -1451,6 +1451,7 @@
       "readability_type_image": "egy kép",
       "readability_type_gradient": "egy színátmenet",
       "refused_theme_file": "Ez nem a konzol megjelenésfájlja.",
+      "refused_old_theme_file": "Ez a megjelenésfájl egy 4.0.0 előtti NeoDesk-verzióból származik, ezért nem importálható.",
       "refused_font_file": "Ez nem betűtípusfájl. Töltsön fel .woff2 vagy .ttf fájlt.",
       "refused_image_file": "Ez nem kép. Töltsön fel PNG, JPG, GIF vagy WebP fájlt.",
       "refused_picture_missing": "Ez a kép már nincs a szerveren.",

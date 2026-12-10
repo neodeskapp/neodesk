@@ -5,7 +5,7 @@
   "path": "/api/settings/branding/import",
   "body": {
    "branding": {
-    "appName": "x"
+    "app_name": "x"
    },
    "type": "other"
   }

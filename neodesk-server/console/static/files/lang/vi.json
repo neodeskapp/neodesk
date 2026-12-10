@@ -1451,6 +1451,7 @@
       "readability_type_image": "một ảnh",
       "readability_type_gradient": "một dải màu",
       "refused_theme_file": "Đây không phải tệp giao diện của bảng điều khiển.",
+      "refused_old_theme_file": "Tệp giao diện này đến từ phiên bản NeoDesk trước 4.0.0 và không thể nhập.",
       "refused_font_file": "Đây không phải tệp phông chữ. Hãy tải lên tệp .woff2 hoặc .ttf.",
       "refused_image_file": "Đây không phải ảnh. Hãy tải lên tệp PNG, JPG, GIF hoặc WebP.",
       "refused_picture_missing": "Hình ảnh này không còn trên máy chủ.",

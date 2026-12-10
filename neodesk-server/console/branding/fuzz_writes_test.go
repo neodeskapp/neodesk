@@ -17,11 +17,11 @@ import (
 func FuzzImportPreset(f *testing.F) {
 	for _, seed := range []string{
 		`{}`, `[]`, `null`, `"x"`, `{"type":"neodesk-theme"}`, `{"type":"neodesk-theme","branding":"x"}`,
-		`{"type":"neodesk-theme","branding":{"colors":"red"}}`, `{"type":"neodesk-theme","branding":{"colors":{"bgPrimary":{"toString":1}}}}`,
-		`{"type":"neodesk-theme","appearance":{"identity":{"appName":"A"},"palette":{"mode":"light","semantic":{"constructor":1}}}}`,
-		`{"type":"neodesk-theme","branding":{"appName":{"toString":1}}}`, `{"type":"neodesk-theme","branding":[1,2,3]}`,
-		`{"type":"neodesk-theme","branding":{"loginSlides":[{"imageUrl":"/a"},{"title":{"x":1}}],"customCss":"@import x;"}}`,
-		`{"version":"2.0","type":"neodesk-theme","appearance":{"backgrounds":{"console":{"type":"image","imageUrl":"/u.png"}}},"branding":{"appName":"B"}}`,
+		`{"type":"neodesk-theme","branding":{"colors":"red"}}`, `{"type":"neodesk-theme","branding":{"colors":{"bg_primary":{"toString":1}}}}`,
+		`{"type":"neodesk-theme","appearance":{"identity":{"app_name":"A"},"palette":{"mode":"light","semantic":{"constructor":1}}}}`,
+		`{"type":"neodesk-theme","branding":{"app_name":{"toString":1}}}`, `{"type":"neodesk-theme","branding":[1,2,3]}`,
+		`{"type":"neodesk-theme","branding":{"login_slides":[{"image_url":"/a"},{"title":{"x":1}}],"custom_css":"@import x;"}}`,
+		`{"version":"2.0","type":"neodesk-theme","appearance":{"backgrounds":{"console":{"type":"image","image_url":"/u.png"}}},"branding":{"app_name":"B"}}`,
 	} {
 		f.Add([]byte(seed))
 	}

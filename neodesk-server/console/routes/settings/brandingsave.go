@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -32,10 +33,10 @@ func failMessage(w http.ResponseWriter, r *http.Request, status int, err error, 
 // saveBranding answers POST /api/settings/branding: the settings in the
 // flat or the nested shape are cleaned and stored, and the answer is what
 // GET /api/settings/branding answers now. A body that only switches the
-// theme (themeMode with at most colors and glassColor) is audited as a
+// theme (theme_mode with at most colors and glass_color) is audited as a
 // theme switch.
 //
-// brandingMode, next to the settings, sets the branding mode (neodesk or
+// branding_mode, next to the settings, sets the branding mode (neodesk or
 // custom, see console/branding/storage.md); any other value is refused
 // with 400 before anything is stored. A body without it leaves the mode
 // as it is, whatever the settings are.
@@ -49,6 +50,10 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 	// be stored as a new revision and audited as a change
 	if _, isObject := updates.(*branding.Object); !isObject {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_branding_data", nil))
+		return
+	}
+	if refused := oldBrandingName(updates); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
 		return
 	}
 	mode, setMode := "", false
@@ -89,7 +94,7 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 	}
 	action, details := "branding_update", "Updated branding configuration"
 	if themeOnly(updates) {
-		mode, err := branding.ToString(branding.Field(updates, "themeMode"))
+		mode, err := branding.ToString(branding.Field(updates, "theme_mode"))
 		if err != nil {
 			h.serverError(w, r, "Save branding", err)
 			return
@@ -112,7 +117,7 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 }
 
 // modeField is the member of the save's body that sets the branding mode.
-const modeField = "brandingMode"
+const modeField = "branding_mode"
 
 // modeOnly reports a body that sets the branding mode and nothing else.
 func modeOnly(updates any) bool {
@@ -149,8 +154,8 @@ func refuseSettings(w http.ResponseWriter, r *http.Request, problems []branding.
 	kit.JSON(w, r, http.StatusBadRequest, answer)
 }
 
-// themeOnly reports a body whose keys are all themeMode, colors or
-// glassColor, with a themeMode that is not empty. A list has index keys
+// themeOnly reports a body whose keys are all theme_mode, colors or
+// glass_color, with a theme_mode that is not empty. A list has index keys
 // and never is one.
 func themeOnly(updates any) bool {
 	o, ok := updates.(*branding.Object)
@@ -158,11 +163,11 @@ func themeOnly(updates any) bool {
 		return false
 	}
 	for _, key := range o.Keys() {
-		if key != "themeMode" && key != "colors" && key != "glassColor" {
+		if key != "theme_mode" && key != "colors" && key != "glass_color" {
 			return false
 		}
 	}
-	return branding.Truthy(branding.Field(o, "themeMode"))
+	return branding.Truthy(branding.Field(o, "theme_mode"))
 }
 
 type messageAnswer struct {
@@ -173,18 +178,22 @@ type messageAnswer struct {
 type resetAnswer struct {
 	Success bool   `json:"success"`
 	Message string `json:"message"`
-	// Removed are the pictures deleted with removePictures
+	// Removed are the pictures deleted with remove_pictures
 	Removed []string `json:"removed,omitempty"`
 }
 
 // resetBranding answers POST /api/settings/branding/reset: every stored
-// setting is deleted, so the defaults apply. With removePictures true in
+// setting is deleted, so the defaults apply. With remove_pictures true in
 // the body, the uploaded logos and backgrounds that no saved profile uses
 // are deleted too (branding.RemoveUnusedPictures); the answer names them
 // in removed.
 func (h *handlers) resetBranding(w http.ResponseWriter, r *http.Request) {
 	body, _ := requestBody(r)
-	removePictures := branding.Field(body, "removePictures") == true
+	if refused := oldBrandingName(body); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
+	removePictures := branding.Field(body, "remove_pictures") == true
 	b := h.d.Branding
 	if err := b.ResetBranding(r.Context()); err != nil {
 		h.serverError(w, r, "Reset branding", err)
@@ -229,6 +238,10 @@ func (h *handlers) importBranding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ok, err := h.d.Branding.ImportPreset(r.Context(), preset)
+	if errors.Is(err, branding.ErrOldThemeFile) {
+		kit.Fail(w, r, http.StatusBadRequest, inCallersLanguage(r, err.Error()))
+		return
+	}
 	if err != nil {
 		h.serverError(w, r, "Import branding", err)
 		return

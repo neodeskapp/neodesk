@@ -8,7 +8,7 @@ import "strings"
 // cannot hold them, so the oracle tests compare only the recorded keys:
 // recordedOnly takes these out of what Go made before the comparison.
 // Everything else about them is tested in pictures_test.go.
-var newerSettings = map[string]bool{"logoDarkUrl": true, "iconUrl": true, "mailLogoUrl": true}
+var newerSettings = map[string]bool{"logo_dark_url": true, "icon_url": true, "mail_logo_url": true}
 
 // recordedOnly is a copy of value without the newer settings, at any depth.
 func recordedOnly(value any) any {

@@ -13,7 +13,7 @@ const calls = vi.hoisted(() => ({ info: vi.fn() }));
 vi.mock('#lib/api/remote.ts', () => ({ getGuestInfo: calls.info }));
 
 const page = {
-	appName: 'NeoDesk',
+	app_name: 'NeoDesk',
 	appVersion: '1',
 	branding: {},
 	languages: [],

@@ -165,28 +165,28 @@ export async function listUsersForSearch(
 
 /** The logo and footer from Settings › Appearance, as the sidebar draws them */
 export interface BrandingExtras {
-	logoType: string;
-	logoIcon: string;
-	logoSvg: string;
-	logoUrl: string;
-	/** The logo for dark backgrounds; empty uses logoUrl */
-	logoDarkUrl?: string;
-	logoText: string;
-	logoTextAccent: string;
-	footerText: string;
-	showPoweredBy: boolean;
+	logo_type: string;
+	logo_icon: string;
+	logo_svg: string;
+	logo_url: string;
+	/** The logo for dark backgrounds; empty uses logo_url */
+	logo_dark_url?: string;
+	logo_text: string;
+	logo_text_accent: string;
+	footer_text: string;
+	show_powered_by: boolean;
 }
 
 export function brandingExtras(b: Bootstrap['branding']): BrandingExtras {
 	return {
-		logoType: b.logoType ?? '',
-		logoIcon: b.logoIcon,
-		logoSvg: b.logoSvg,
-		logoUrl: b.logoUrl,
-		logoDarkUrl: b.logoDarkUrl ?? '',
-		logoText: b.logoText,
-		logoTextAccent: b.logoTextAccent,
-		footerText: b.footerText,
-		showPoweredBy: b.showPoweredBy
+		logo_type: b.logo_type ?? '',
+		logo_icon: b.logo_icon,
+		logo_svg: b.logo_svg,
+		logo_url: b.logo_url,
+		logo_dark_url: b.logo_dark_url ?? '',
+		logo_text: b.logo_text,
+		logo_text_accent: b.logo_text_accent,
+		footer_text: b.footer_text,
+		show_powered_by: b.show_powered_by
 	};
 }
