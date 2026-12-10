@@ -413,6 +413,8 @@ export async function bulkDelete(ids: string[]): Promise<number> {
 export const AccessPolicy = v.looseObject({
 	/** The device's organization, "" for none */
 	org_id: Str,
+	/** The server's decision for NeoDesk Desktop: "on", "off", "none", "" when it can't be read */
+	unattended_access: Str,
 	unattended_enabled: BoolLike,
 	password_set: BoolLike,
 	schedule_enabled: BoolLike,

@@ -32,6 +32,32 @@ export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 /** The device types NeoDesk Companion reports: neodesk-support (the name the server keeps), neodesk-companion */
 const COMPANION_TYPES: readonly string[] = ['neodesk-support', 'neodesk-companion'];
 
+/** The device type NeoDesk Desktop reports */
+const DESKTOP_TYPE = 'neodesk';
+
+/** Whether the device runs NeoDesk Desktop */
+export function isDesktopDevice(d: { device_type?: unknown; remote_target?: unknown }): boolean {
+	return !d.remote_target && String(d.device_type ?? '') === DESKTOP_TYPE;
+}
+
+/**
+ * The line for a NeoDesk Desktop device: what the server tells it about
+ * unattended access in its sealed heartbeat (unattended_access of the
+ * access policy answer, from the server's DeviceAccess). Off closes its
+ * permanent password, on leaves it open; null for none (its own settings
+ * decide) or a decision that can't be read now.
+ */
+export function desktopLine(access: unknown, t: T): string | null {
+	switch (access) {
+		case 'off':
+			return t('devices.unattended_line_desktop_off');
+		case 'on':
+			return t('devices.unattended_line_desktop_on');
+		default:
+			return null;
+	}
+}
+
 /** Whether the device runs NeoDesk Companion */
 export function isCompanionDevice(d: { device_type?: unknown; remote_target?: unknown }): boolean {
 	return !d.remote_target && COMPANION_TYPES.includes(String(d.device_type ?? ''));

@@ -818,7 +818,9 @@
     "strategy_perm_audit_file_names": "Nombres de archivo en el archivo de auditoría del dispositivo",
     "strategy_audit_file_hint": "Los nombres de los archivos transferidos son datos personales. Los dispositivos macOS y los dispositivos Linux que no son NeoDesk Headless aún no reciben los dos ajustes del archivo de auditoría.",
     "strategy_audit_file_names_needs": "Solo quien tiene el permiso «Cambiar los ajustes del servidor» puede cambiar «Nombres de archivo en el archivo de auditoría del dispositivo»: decide qué datos personales escriben los dispositivos.",
-    "strategy_audit_file_names_forbidden": "Solo quien tiene el permiso «Cambiar los ajustes del servidor» puede cambiar «Nombres de archivo en el archivo de auditoría del dispositivo»."
+    "strategy_audit_file_names_forbidden": "Solo quien tiene el permiso «Cambiar los ajustes del servidor» puede cambiar «Nombres de archivo en el archivo de auditoría del dispositivo».",
+    "unattended_line_desktop_off": "No acepta contraseña permanente: el acceso no supervisado está desactivado para este ordenador.",
+    "unattended_line_desktop_on": "Acepta su contraseña permanente: el acceso no supervisado está activado para este ordenador."
   },
   "keys": {
     "download": "Descargar archivo de clave",
@@ -6157,7 +6159,7 @@
     "col_source": "Cambiado desde",
     "audit_failed": "No se pudieron cargar los cambios recientes.",
     "save_failed_groups": "No guardado: {groups}.",
-    "help_mode": "Qué hace NeoDesk cuando se conecta el personal. Asistido: alguien en el ordenador hace clic en Permitir, salvo que la política de acceso del ordenador active el acceso no supervisado. No asistido: el personal con sesión iniciada en NeoDesk que puede conectarse al ordenador entra sin preguntar y sin contraseña. Preguntar siempre: alguien en el ordenador siempre tiene que hacer clic en Permitir, y NeoDesk Desktop también rechaza su propia contraseña permanente. En los otros dos modos, NeoDesk Desktop conserva su propia contraseña; NeoDesk Companion no tiene ninguna.",
+    "help_mode": "Qué hace NeoDesk cuando se conecta el personal. Asistido: alguien en el ordenador hace clic en Permitir, salvo que la política de acceso del ordenador active el acceso no supervisado. No asistido: el personal con sesión iniciada en NeoDesk que puede conectarse al ordenador entra sin preguntar y sin contraseña. Preguntar siempre: alguien en el ordenador siempre tiene que hacer clic en Permitir. Mientras nadie pueda conectarse sin preguntar, NeoDesk Desktop y NeoDesk Companion tampoco aceptan una contraseña permanente; las sesiones en curso continúan. NeoDesk Headless no sigue este ajuste.",
     "help_max_session": "Una sesión remota termina tras estos minutos, de 0 a 1440.",
     "help_idle_lock": "El dispositivo se bloquea tras estos minutos sin actividad, de 0 a 120.",
     "help_wallpaper": "Si el fondo de escritorio se muestra mientras alguien se conecta.",

@@ -824,7 +824,9 @@
     "strategy_perm_audit_file_names": "Tiedostonimet laitteen tarkastustiedostossa",
     "strategy_audit_file_hint": "Siirtojen tiedostonimet ovat henkilötietoja. macOS-laitteet ja muut Linux-laitteet kuin NeoDesk Headless eivät vielä saa näitä kahta tarkastustiedoston asetusta.",
     "strategy_audit_file_names_needs": "Vain henkilöt, joilla on oikeus ”Muuttaa palvelimen asetuksia”, voivat muuttaa asetusta ”Tiedostonimet laitteen tarkastustiedostossa”: se ratkaisee, mitä henkilötietoja laitteet kirjoittavat.",
-    "strategy_audit_file_names_forbidden": "Vain henkilöt, joilla on oikeus ”Muuttaa palvelimen asetuksia”, voivat muuttaa asetusta ”Tiedostonimet laitteen tarkastustiedostossa”."
+    "strategy_audit_file_names_forbidden": "Vain henkilöt, joilla on oikeus ”Muuttaa palvelimen asetuksia”, voivat muuttaa asetusta ”Tiedostonimet laitteen tarkastustiedostossa”.",
+    "unattended_line_desktop_off": "Ei hyväksy pysyvää salasanaa: valvomaton pääsy on pois käytöstä tässä tietokoneessa.",
+    "unattended_line_desktop_on": "Hyväksyy pysyvän salasanansa: valvomaton pääsy on käytössä tässä tietokoneessa."
   },
   "keys": {
     "download": "Lataa avaintiedosto",
@@ -6163,7 +6165,7 @@
     "col_source": "Muutettu osoitteesta",
     "audit_failed": "Viimeisimpien muutosten lataaminen epäonnistui.",
     "save_failed_groups": "Ei tallennettu: {groups}.",
-    "help_mode": "Mitä NeoDesk tekee, kun henkilöstö muodostaa yhteyden. Valvottu: joku tietokoneen ääressä napsauttaa Salli, ellei tietokoneen käyttöoikeuskäytäntö ota valvomatonta pääsyä käyttöön. Valvomaton: NeoDeskiin kirjautunut henkilöstö, jolla on oikeus muodostaa yhteys tietokoneeseen, pääsee sisään kysymättä ja ilman salasanaa. Kysy aina: jonkun tietokoneen ääressä on aina napsautettava Salli, ja NeoDesk Desktop hylkää myös oman pysyvän salasanansa. Kahdessa muussa tilassa NeoDesk Desktop säilyttää oman salasanansa; NeoDesk Companionilla ei ole salasanaa.",
+    "help_mode": "Mitä NeoDesk tekee, kun henkilöstö muodostaa yhteyden. Valvottu: joku tietokoneen ääressä napsauttaa Salli, ellei tietokoneen käyttöoikeuskäytäntö ota valvomatonta pääsyä käyttöön. Valvomaton: NeoDeskiin kirjautunut henkilöstö, jolla on oikeus muodostaa yhteys tietokoneeseen, pääsee sisään kysymättä ja ilman salasanaa. Kysy aina: jonkun tietokoneen ääressä on aina napsautettava Salli. Niin kauan kuin kukaan ei saa muodostaa yhteyttä kysymättä, NeoDesk Desktop ja NeoDesk Companion eivät myöskään hyväksy pysyvää salasanaa; jo käynnissä olevat istunnot jatkuvat. NeoDesk Headless ei noudata tätä asetusta.",
     "help_max_session": "Etäistunto päättyy näin monen minuutin jälkeen, 0–1440.",
     "help_idle_lock": "Laite lukittuu näin monen minuutin jälkeen ilman syötettä, 0–120.",
     "help_wallpaper": "Näkyykö työpöydän taustakuva, kun joku on yhteydessä.",

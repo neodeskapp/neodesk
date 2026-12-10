@@ -7,7 +7,9 @@ import {
 	allowedOperators,
 	companionSentence,
 	daysText,
+	desktopLine,
 	isCompanionDevice,
+	isDesktopDevice,
 	scheduleText,
 	unattendedClosed,
 	type UnattendedAccess
@@ -20,6 +22,10 @@ afterEach(() => setFormatPrefs({ formats: 'auto', clock: 'auto' }));
 /* The English strings the sentence is made of */
 const EN: Record<string, string> = {
 	'devices.unattended_line_ask': 'Someone at the computer must click Allow.',
+	'devices.unattended_line_desktop_off':
+		'Takes no permanent password: unattended access is off for this computer.',
+	'devices.unattended_line_desktop_on':
+		'Takes its permanent password: unattended access is on for this computer.',
 	'devices.unattended_line_always': 'Staff can connect without asking.',
 	'devices.unattended_line_when': 'Staff can connect without asking, {when}.',
 	'devices.unattended_line_who': 'Staff can connect without asking, only {who}.',
@@ -214,5 +220,22 @@ describe('the sentence on the device page', () => {
 			})
 		).toEqual(office({ schedule_days: ['mon', 'tue'], allowed_operators: ['anna', 'ben'] }));
 		expect(accessFromAnswer({})).toEqual(access({ unattended_enabled: false }));
+	});
+
+	// neodeskapp/neodesk#1017: NeoDesk Desktop shows the server's decision
+	test('a Desktop device names whether it takes its permanent password', () => {
+		expect(isDesktopDevice({ device_type: 'neodesk' })).toBe(true);
+		expect(isDesktopDevice({ device_type: 'neodesk', remote_target: true })).toBe(false);
+		expect(isDesktopDevice({ device_type: 'neodesk-support' })).toBe(false);
+		expect(isDesktopDevice({ device_type: 'neodesk-headless' })).toBe(false);
+		expect(desktopLine('off', t)).toBe(
+			'Takes no permanent password: unattended access is off for this computer.'
+		);
+		expect(desktopLine('on', t)).toBe(
+			'Takes its permanent password: unattended access is on for this computer.'
+		);
+		expect(desktopLine('none', t)).toBeNull();
+		expect(desktopLine('', t)).toBeNull();
+		expect(desktopLine(undefined, t)).toBeNull();
 	});
 });

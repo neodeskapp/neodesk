@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -228,5 +229,200 @@ func TestGetAccessPolicyNamesTheOrganization(t *testing.T) {
 	}
 	if got := get("BD-ORG-3"); got["org_id"] != "" {
 		t.Errorf("without an organization: %v", got)
+	}
+}
+
+// TestUnattendedAccessOnlyInTheSealedHeartbeat: the sealed heartbeat
+// answer tells the device whether anyone gets in without the person at
+// the computer (#1017), from the organization's connection mode first and
+// then the device's access policy row; the plain answer never says it.
+func TestUnattendedAccessOnlyInTheSealedHeartbeat(t *testing.T) {
+	srv, deviceID, deviceUUID, priv, responsePub, responsePriv := newConnectionModeFixture(t)
+	raw, _ := json.Marshal(map[string]any{"id": deviceID, "uuid": deviceUUID})
+	req := httptest.NewRequest(http.MethodPost, "/api/heartbeat", bytes.NewReader(raw))
+	req.RemoteAddr = "198.51.100.10:1234"
+	rec := httptest.NewRecorder()
+	srv.handleClientHeartbeat(rec, req)
+	if bytes.Contains(rec.Body.Bytes(), []byte("unattended_access")) {
+		t.Fatalf("the plain answer carries unattended_access: %s", rec.Body.String())
+	}
+
+	seq := uint64(0)
+	sealedAnswer := func() map[string]any {
+		seq++
+		return openSealedHeartbeat(t, srv, postHeartbeat(t, srv, deviceID, deviceUUID,
+			sealClientHeartbeat(t, srv, deviceID, priv, seq, desktopIdentity(deviceID, deviceUUID, "normal"), responsePub)), responsePriv)
+	}
+	sealed := func() any { return sealedAnswer()["unattended_access"] }
+	check := func(what, want string) {
+		t.Helper()
+		if got := sealed(); got != want {
+			t.Errorf("%s: unattended_access %v, want %q", what, got, want)
+		}
+	}
+	setRow := func(on bool) {
+		t.Helper()
+		p := adminPolicy(deviceID)
+		p.UnattendedEnabled = on
+		if err := srv.db.SaveAccessPolicy(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setMode := func(value string) {
+		t.Helper()
+		if err := srv.db.SetOrgSetting("org-ua", "policy_connection", value); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	check("no organization, no access policy", "none")
+	// The device's own password report makes a row with unattended access
+	// off; no administrator saved it, so it is no rule (#1017)
+	if err := srv.db.SetAccessPolicyPasswordMarker(deviceID, true); err != nil {
+		t.Fatal(err)
+	}
+	if p, err := srv.db.GetAccessPolicy(deviceID); err != nil || p.UnattendedEnabled {
+		t.Fatalf("the marker made no row with unattended access off: %+v %v", p, err)
+	}
+	check("only the device's own password marker", "none")
+	setRow(true)
+	check("access policy on", "on")
+	setRow(false)
+	check("access policy off", "off")
+
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-ua", Name: "Org UA", Slug: "org-ua"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-ua", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	setMode(`{"mode":"unattended"}`)
+	check("unattended mode over the row off", "on")
+	setRow(true)
+	setMode(`{"mode":"ask_always"}`)
+	check("ask_always over the row on", "off")
+	setMode(`{"mode":"attended"}`)
+	check("attended with the row on", "on")
+	if err := srv.db.DeleteAccessPolicy(deviceID); err != nil {
+		t.Fatal(err)
+	}
+	check("attended without a row", "off")
+	setMode(`{"mode":7}`)
+	check("a mode of another shape", "off")
+	setMode(`not json`)
+	check("a policy that is no JSON", "off")
+
+	// A second organization: off in any of them wins, on needs none off
+	setMode(`{"mode":"unattended"}`)
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-ub", Name: "Org UB", Slug: "org-ub"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-ub", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	check("unattended in one organization, none in the other", "on")
+	if err := srv.db.SetOrgSetting("org-ub", "policy_connection", `{"mode":"ask_always"}`); err != nil {
+		t.Fatal(err)
+	}
+	check("unattended in one organization, ask_always in the other", "off")
+	setMode(`{"mode":"ask_always"}`)
+	if err := srv.db.SetOrgSetting("org-ub", "policy_connection", `{"mode":"unattended"}`); err != nil {
+		t.Fatal(err)
+	}
+	check("the other way round", "off")
+
+	// A database that can't be read: no decision, the device keeps its last
+	real := srv.db
+	for _, fail := range []string{"access", "orgs", "setting"} {
+		srv.db = failingReads{Database: real, fail: fail}
+		if got, present := sealedAnswer()["unattended_access"]; present {
+			t.Errorf("%s can't be read: unattended_access %v, want none sent", fail, got)
+		}
+	}
+	srv.db = real
+	check("readable again", "off")
+}
+
+// failingReads is a database whose read of one kind fails.
+type failingReads struct {
+	db.Database
+	fail string
+}
+
+var errReadFailed = errors.New("read failed")
+
+func (f failingReads) GetAccessPolicy(id string) (*db.AccessPolicy, error) {
+	if f.fail == "access" {
+		return nil, errReadFailed
+	}
+	return f.Database.GetAccessPolicy(id)
+}
+
+func (f failingReads) DeviceMembershipsOf(id string) (db.DeviceMemberships, error) {
+	if f.fail == "orgs" {
+		return db.DeviceMemberships{}, errReadFailed
+	}
+	return f.Database.DeviceMembershipsOf(id)
+}
+
+func (f failingReads) GetOrgSetting(orgID, key string) (string, error) {
+	if f.fail == "setting" {
+		return "", errReadFailed
+	}
+	return f.Database.GetOrgSetting(orgID, key)
+}
+
+// TestHeadlessGetsNoUnattendedDecision: NeoDesk Headless is not under the
+// rule (W108): its sealed answer says "none" even in an "Ask always"
+// organization with its access rule off.
+func TestHeadlessGetsNoUnattendedDecision(t *testing.T) {
+	srv, deviceID, deviceUUID, priv, responsePub, responsePriv := newConnectionModeFixture(t)
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-hl", Name: "Org HL", Slug: "org-hl"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-hl", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.SetOrgSetting("org-hl", "policy_connection", `{"mode":"ask_always"}`); err != nil {
+		t.Fatal(err)
+	}
+	identity := desktopIdentity(deviceID, deviceUUID, "normal")
+	identity["product_sku"] = headlessSKU
+	var got any
+	for seq := uint64(1); seq <= 2; seq++ {
+		answer := openSealedHeartbeat(t, srv, postHeartbeat(t, srv, deviceID, deviceUUID,
+			sealClientHeartbeat(t, srv, deviceID, priv, seq, identity, responsePub)), responsePriv)
+		got = answer["unattended_access"]
+	}
+	if got != "none" {
+		t.Fatalf("Headless in an ask_always organization: unattended_access %v, want none", got)
+	}
+	if p, _ := srv.db.GetPeer(deviceID); p == nil || p.DeviceType != headlessSKU {
+		t.Fatalf("the device is no Headless device: %+v", p)
+	}
+}
+
+// TestHeadlessOnlyByTheVerifiedIdentity: a stored device type that says
+// Headless (an enrolment request or an unverified heartbeat can write it)
+// doesn't take a Desktop out of the rule; its verified identity decides.
+func TestHeadlessOnlyByTheVerifiedIdentity(t *testing.T) {
+	srv, deviceID, deviceUUID, priv, responsePub, responsePriv := newConnectionModeFixture(t)
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-hv", Name: "Org HV", Slug: "org-hv"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-hv", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.SetOrgSetting("org-hv", "policy_connection", `{"mode":"ask_always"}`); err != nil {
+		t.Fatal(err)
+	}
+	// A signed heartbeat of NeoDesk Desktop: its verified identity
+	openSealedHeartbeat(t, srv, postHeartbeat(t, srv, deviceID, deviceUUID,
+		sealClientHeartbeat(t, srv, deviceID, priv, 1, desktopIdentity(deviceID, deviceUUID, "normal"), responsePub)), responsePriv)
+	if err := srv.db.UpdatePeerFields(deviceID, map[string]string{"device_type": headlessSKU}); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := srv.unattendedAccessWire(deviceID); !ok || got != "off" {
+		t.Fatalf("a Desktop whose stored type says Headless: %q (%v), want off", got, ok)
 	}
 }

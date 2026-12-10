@@ -824,7 +824,9 @@
     "strategy_perm_audit_file_names": "Cihaz denetim dosyasında dosya adları",
     "strategy_audit_file_hint": "Aktarımlardaki dosya adları kişisel veridir. macOS cihazları ve NeoDesk Headless dışındaki Linux cihazları denetim dosyasının iki ayarını henüz almaz.",
     "strategy_audit_file_names_needs": "“Cihaz denetim dosyasında dosya adları” ayarını yalnızca “Sunucu ayarlarını değiştirme” iznine sahip kişiler değiştirebilir: cihazların hangi kişisel verileri yazacağını belirler.",
-    "strategy_audit_file_names_forbidden": "“Cihaz denetim dosyasında dosya adları” ayarını yalnızca “Sunucu ayarlarını değiştirme” iznine sahip kişiler değiştirebilir."
+    "strategy_audit_file_names_forbidden": "“Cihaz denetim dosyasında dosya adları” ayarını yalnızca “Sunucu ayarlarını değiştirme” iznine sahip kişiler değiştirebilir.",
+    "unattended_line_desktop_off": "Kalıcı parola kabul etmez: bu bilgisayar için katılımsız erişim kapalı.",
+    "unattended_line_desktop_on": "Kalıcı parolasını kabul eder: bu bilgisayar için katılımsız erişim açık."
   },
   "keys": {
     "download": "Anahtar dosyasını indir",
@@ -6163,7 +6165,7 @@
     "col_source": "Değiştiren adres",
     "audit_failed": "Son değişiklikler yüklenemedi.",
     "save_failed_groups": "Kaydedilmedi: {groups}.",
-    "help_mode": "Personel bağlandığında NeoDesk'in yaptığı. Katılımlı: bilgisayarın erişim politikası katılımsız erişimi açmadıkça bilgisayarın başındaki biri İzin ver'e tıklar. Katılımsız: NeoDesk'te oturum açmış ve bilgisayara bağlanmasına izin verilen personel sormadan ve parola olmadan girer. Her zaman sor: bilgisayarın başındaki birinin her seferinde İzin ver'e tıklaması gerekir ve NeoDesk Desktop kendi kalıcı parolasını da reddeder. Diğer iki modda NeoDesk Desktop kendi parolasını korur; NeoDesk Companion'ın parolası yoktur.",
+    "help_mode": "Personel bağlandığında NeoDesk'in yaptığı. Katılımlı: bilgisayarın erişim politikası katılımsız erişimi açmadıkça bilgisayarın başındaki biri İzin ver'e tıklar. Katılımsız: NeoDesk'te oturum açmış ve bilgisayara bağlanmasına izin verilen personel sormadan ve parola olmadan girer. Her zaman sor: bilgisayarın başındaki birinin her seferinde İzin ver'e tıklaması gerekir. Kimse sormadan bağlanamadığı sürece NeoDesk Desktop ve NeoDesk Companion kalıcı parola da kabul etmez; süren oturumlar devam eder. NeoDesk Headless bu ayarı izlemez.",
     "help_max_session": "Uzak oturum bu kadar dakika sonra biter, 0 ile 1440 arası.",
     "help_idle_lock": "Cihaz bu kadar dakika giriş olmadan kilitlenir, 0 ile 120 arası.",
     "help_wallpaper": "Biri bağlıyken masaüstü arka planının görünüp görünmediği.",

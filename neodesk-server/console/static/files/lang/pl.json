@@ -822,7 +822,9 @@
     "strategy_perm_audit_file_names": "Nazwy plików w pliku audytu urządzenia",
     "strategy_audit_file_hint": "Nazwy przesyłanych plików są danymi osobowymi. Urządzenia z macOS i urządzenia z Linuksem inne niż NeoDesk Headless nie dostają jeszcze tych dwóch ustawień pliku audytu.",
     "strategy_audit_file_names_needs": "Tylko osoby z uprawnieniem „Zmiana ustawień serwera” mogą zmienić „Nazwy plików w pliku audytu urządzenia”: to ustawienie decyduje, jakie dane osobowe zapisują urządzenia.",
-    "strategy_audit_file_names_forbidden": "Tylko osoby z uprawnieniem „Zmiana ustawień serwera” mogą zmienić „Nazwy plików w pliku audytu urządzenia”."
+    "strategy_audit_file_names_forbidden": "Tylko osoby z uprawnieniem „Zmiana ustawień serwera” mogą zmienić „Nazwy plików w pliku audytu urządzenia”.",
+    "unattended_line_desktop_off": "Nie przyjmuje stałego hasła: dostęp nienadzorowany jest wyłączony dla tego komputera.",
+    "unattended_line_desktop_on": "Przyjmuje swoje stałe hasło: dostęp nienadzorowany jest włączony dla tego komputera."
   },
   "keys": {
     "download": "Pobierz plik klucza",
@@ -6616,7 +6618,7 @@
     "col_source": "Zmieniono z",
     "audit_failed": "Nie udało się wczytać ostatnich zmian.",
     "save_failed_groups": "Nie zapisano: {groups}.",
-    "help_mode": "Co robi NeoDesk, gdy łączy się personel. Z obsługą: ktoś przy komputerze klika Zezwól, chyba że polityka dostępu komputera włącza dostęp nienadzorowany. Bez obsługi: personel zalogowany do NeoDesk, który może łączyć się z komputerem, wchodzi bez pytania i bez hasła. Zawsze pytaj: ktoś przy komputerze zawsze musi kliknąć Zezwól, a NeoDesk Desktop odrzuca też własne stałe hasło. W pozostałych dwóch trybach NeoDesk Desktop zachowuje własne hasło; NeoDesk Companion nie ma żadnego.",
+    "help_mode": "Co robi NeoDesk, gdy łączy się personel. Z obsługą: ktoś przy komputerze klika Zezwól, chyba że polityka dostępu komputera włącza dostęp nienadzorowany. Bez obsługi: personel zalogowany do NeoDesk, który może łączyć się z komputerem, wchodzi bez pytania i bez hasła. Zawsze pytaj: ktoś przy komputerze zawsze musi kliknąć Zezwól. Dopóki nikt nie może łączyć się bez pytania, NeoDesk Desktop i NeoDesk Companion nie przyjmują też stałego hasła; trwające sesje toczą się dalej. NeoDesk Headless nie stosuje tego ustawienia.",
     "help_max_session": "Sesja zdalna kończy się po tej liczbie minut, od 0 do 1440.",
     "help_idle_lock": "Urządzenie blokuje się po tej liczbie minut bez aktywności, od 0 do 120.",
     "help_wallpaper": "Czy tapeta pulpitu jest widoczna, gdy ktoś jest połączony.",

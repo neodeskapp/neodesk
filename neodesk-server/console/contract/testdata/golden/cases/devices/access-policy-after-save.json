@@ -85,6 +85,7 @@
       "schedule_end_time": null,
       "schedule_start_time": null,
       "schedule_timezone": "",
+      "unattended_access": "none",
       "unattended_enabled": false,
       "updated_at": null,
       "updated_by": ""
@@ -137,6 +138,7 @@
       "password_set": false,
       "peer_id": "900100018",
       "schedule_enabled": false,
+      "unattended_access": "on",
       "unattended_enabled": true,
       "updated_at": "<volatile>",
       "updated_by": "e2e_global_admin"
@@ -189,6 +191,7 @@
       "password_set": false,
       "peer_id": "900100018",
       "schedule_enabled": false,
+      "unattended_access": "on",
       "unattended_enabled": true,
       "updated_at": "<volatile>",
       "updated_by": "e2e_super_admin"
@@ -241,6 +244,7 @@
       "password_set": false,
       "peer_id": "900100018",
       "schedule_enabled": false,
+      "unattended_access": "on",
       "unattended_enabled": true,
       "updated_at": "<volatile>",
       "updated_by": "e2e_admin"

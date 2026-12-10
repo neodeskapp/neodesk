@@ -822,7 +822,9 @@
     "strategy_perm_audit_file_names": "Noms de fichiers dans le fichier d'audit de l'appareil",
     "strategy_audit_file_hint": "Les noms des fichiers transférés sont des données personnelles. Les appareils macOS et les appareils Linux autres que NeoDesk Headless ne reçoivent pas encore les deux réglages du fichier d'audit.",
     "strategy_audit_file_names_needs": "Seules les personnes ayant l'autorisation « Modifier les paramètres du serveur » peuvent modifier « Noms de fichiers dans le fichier d'audit de l'appareil » : ce réglage décide des données personnelles que les appareils écrivent.",
-    "strategy_audit_file_names_forbidden": "Seules les personnes ayant l'autorisation « Modifier les paramètres du serveur » peuvent modifier « Noms de fichiers dans le fichier d'audit de l'appareil »."
+    "strategy_audit_file_names_forbidden": "Seules les personnes ayant l'autorisation « Modifier les paramètres du serveur » peuvent modifier « Noms de fichiers dans le fichier d'audit de l'appareil ».",
+    "unattended_line_desktop_off": "N'accepte aucun mot de passe permanent : l'accès sans surveillance est désactivé pour cet ordinateur.",
+    "unattended_line_desktop_on": "Accepte son mot de passe permanent : l'accès sans surveillance est activé pour cet ordinateur."
   },
   "keys": {
     "download": "Télécharger le fichier de clé",
@@ -6530,7 +6532,7 @@
     "col_source": "Modifié depuis",
     "audit_failed": "Impossible de charger les dernières modifications.",
     "save_failed_groups": "Non enregistré : {groups}.",
-    "help_mode": "Ce que fait NeoDesk quand le personnel se connecte. Assisté : quelqu'un devant l'ordinateur clique sur Autoriser, sauf si la politique d'accès de l'ordinateur active l'accès sans surveillance. Non assisté : le personnel connecté à NeoDesk qui peut se connecter à l'ordinateur entre sans demander et sans mot de passe. Toujours demander : quelqu'un devant l'ordinateur doit toujours cliquer sur Autoriser, et NeoDesk Desktop refuse aussi son propre mot de passe permanent. Dans les deux autres modes, NeoDesk Desktop garde son propre mot de passe ; NeoDesk Companion n'en a pas.",
+    "help_mode": "Ce que fait NeoDesk quand le personnel se connecte. Assisté : quelqu'un devant l'ordinateur clique sur Autoriser, sauf si la politique d'accès de l'ordinateur active l'accès sans surveillance. Non assisté : le personnel connecté à NeoDesk qui peut se connecter à l'ordinateur entre sans demander et sans mot de passe. Toujours demander : quelqu'un devant l'ordinateur doit toujours cliquer sur Autoriser. Tant que personne ne peut se connecter sans demander, NeoDesk Desktop et NeoDesk Companion n'acceptent pas non plus de mot de passe permanent ; les sessions en cours continuent. NeoDesk Headless ne suit pas ce réglage.",
     "help_max_session": "Une session à distance se termine après ce nombre de minutes, de 0 à 1440.",
     "help_idle_lock": "L'appareil se verrouille après ce nombre de minutes sans saisie, de 0 à 120.",
     "help_wallpaper": "Si le fond d'écran s'affiche pendant une connexion.",

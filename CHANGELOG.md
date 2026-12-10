@@ -20,6 +20,19 @@
   settings; organization owners outside those no longer define their
   organization's fields. Filling in values stays with Edit device fields.
 
+### Fixed
+- Where nobody may connect without asking, NeoDesk Desktop no longer
+  takes its permanent password (from Desktop 1.6.0), and NeoDesk
+  Companion no longer takes the password the console set for it. That
+  is an organization in "Attended" whose device has no access rule with
+  unattended access on (the commonest case), an organization in "Ask
+  always", and a device whose access rule switches unattended access
+  off. The one-time password and the person's Allow keep working, and
+  sessions already running go on. NeoDesk Headless doesn't follow it.
+  The server tells the device in the sealed heartbeat answer, and the
+  device panel of a Desktop says whether it takes its permanent password
+  (#1017).
+
 ---
 
 ## [4.0.0-rc.3] — 2026-12-05

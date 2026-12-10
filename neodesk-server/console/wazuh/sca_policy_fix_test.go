@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -62,7 +63,14 @@ func TestTheUnattendedCheckFollowsTheServersDecision(t *testing.T) {
 		if hasCheck() {
 			t.Error("no mode, no row: a check")
 		}
-		b.exec(`INSERT INTO access_policies (peer_id, unattended_enabled) VALUES (?, ?)`, dev(1), true)
+		// The row the device's own password report makes (unattended off,
+		// no administrator's save) is no rule (#1017)
+		b.exec(`INSERT INTO access_policies (peer_id, unattended_enabled, password_hash) VALUES (?, ?, 'LOCAL_ONLY')`, dev(1), false)
+		if hasCheck() {
+			t.Error("the device's own password marker: a check")
+		}
+		b.exec(`UPDATE access_policies SET unattended_enabled = ?, updated_at = ? WHERE peer_id = ?`,
+			true, time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC), dev(1))
 		if hasCheck() {
 			t.Error("row on: a check")
 		}

@@ -323,6 +323,12 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	if policy, ok := s.accessPolicyWire(deviceID); ok {
 		payload["access_policy"] = policy
 	}
+	// Whether anyone gets in without the person at the computer, which
+	// NeoDesk Desktop applies to its permanent password (#1017); left out
+	// when the database could not be read, so the device keeps its last
+	if access, ok := s.unattendedAccessWire(deviceID); ok {
+		payload["unattended_access"] = access
+	}
 	// The password the console set, while it waits for the device, sealed
 	// once more to the device's key
 	// The oldest key exchange version the server accepts: the app refuses
@@ -387,4 +393,78 @@ func (s *Server) accessPolicyWire(deviceID string) (map[string]any, bool) {
 		"schedule_timezone":  a.ScheduleTimezone,
 		"allowed_operators":  a.AllowedOperators,
 	}, true
+}
+
+// unattendedAccessWire is the device's unattended access as the sealed
+// heartbeat carries it: "on", "off" or "none" (unattended.DeviceAccess
+// per organization the device is in, the organization's connection mode
+// first, then the device's access policy row, when an administrator saved
+// it). A device in several
+// organizations is off when any of them says off, on when none says off
+// and one says on. NeoDesk Headless (by its verified identity) is
+// "none": nobody is at it to allow a session, and its device password has
+// the shell's own rules (A282, W108). An organization policy of another shape than the policy check
+// stores is off, as the caller check refuses then. ok is false when the
+// database could not be read: the answer then carries no decision and the
+// device keeps its last one.
+func (s *Server) unattendedAccessWire(deviceID string) (string, bool) {
+	// Headless by the device's verified identity (the signed heartbeat's
+	// product), as the shell rule reads it, not by the stored device type
+	// that an enrolment request or an unverified heartbeat can write too
+	snap, err := s.db.GetTelemetrySnapshot(deviceID, db.VerifiedIdentityKind)
+	if err != nil && !db.IsNoRows(err) {
+		log.Printf("[api] verified identity of %s for its heartbeat's unattended access: %v", deviceID, err)
+		return "", false
+	}
+	if snap != nil && snap.Payload != "" {
+		var identity verifiedDeviceIdentity
+		if json.Unmarshal([]byte(snap.Payload), &identity) == nil && identity.ProductSKU == headlessSKU {
+			return unattended.AccessNone, true
+		}
+	}
+	var row *bool
+	policy, err := s.db.GetAccessPolicy(deviceID)
+	switch {
+	case err != nil && !db.IsNoRows(err):
+		log.Printf("[api] access policy of %s for its heartbeat: %v", deviceID, err)
+		return "", false
+	case err == nil && policy.SavedByAdmin():
+		// Only a rule an administrator saved counts: the row the device's
+		// own password report makes is no rule (#1017)
+		row = &policy.UnattendedEnabled
+	}
+	memberships, err := s.db.DeviceMembershipsOf(deviceID)
+	if err != nil {
+		log.Printf("[api] organizations of %s for its heartbeat: %v", deviceID, err)
+		return "", false
+	}
+	if len(memberships.OrgIDs) == 0 {
+		return unattended.DeviceAccess("", true, row), true
+	}
+	answers := make([]string, 0, len(memberships.OrgIDs))
+	for _, orgID := range memberships.OrgIDs {
+		raw, err := s.db.GetOrgSetting(orgID, "policy_connection")
+		if err != nil && !db.IsNoRows(err) {
+			log.Printf("[api] connection policy of organization %s for %s's heartbeat: %v", orgID, deviceID, err)
+			return "", false
+		}
+		mode, known := orgConnectionMode(raw)
+		answers = append(answers, unattended.DeviceAccess(mode, known, row))
+	}
+	return unattended.Strictest(answers), true
+}
+
+// orgConnectionMode is an organization's connection mode as the rule reads
+// its stored connection policy: "" for none; known is false for a policy
+// that is no JSON or has another shape than the policy check stores.
+func orgConnectionMode(raw string) (mode string, known bool) {
+	if strings.TrimSpace(raw) == "" {
+		return "", true
+	}
+	var parsed any
+	if json.Unmarshal([]byte(raw), &parsed) != nil {
+		return "", false
+	}
+	mode, _, err := unattended.OrgInputs(map[string]any{"connection": parsed})
+	return mode, err == nil
 }

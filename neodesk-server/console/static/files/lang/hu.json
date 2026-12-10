@@ -824,7 +824,9 @@
     "strategy_perm_audit_file_names": "Fájlnevek az eszköz naplófájljában",
     "strategy_audit_file_hint": "Az átvitt fájlok nevei személyes adatok. A macOS-es eszközök és a NeoDesk Headlesstől eltérő linuxos eszközök még nem kapják meg a naplófájl két beállítását.",
     "strategy_audit_file_names_needs": "A(z) „Fájlnevek az eszköz naplófájljában” beállítást csak a(z) „Szerverbeállítások módosítása” jogosultsággal rendelkezők módosíthatják: ez dönti el, milyen személyes adatokat írnak az eszközök.",
-    "strategy_audit_file_names_forbidden": "A(z) „Fájlnevek az eszköz naplófájljában” beállítást csak a(z) „Szerverbeállítások módosítása” jogosultsággal rendelkezők módosíthatják."
+    "strategy_audit_file_names_forbidden": "A(z) „Fájlnevek az eszköz naplófájljában” beállítást csak a(z) „Szerverbeállítások módosítása” jogosultsággal rendelkezők módosíthatják.",
+    "unattended_line_desktop_off": "Nem fogad el állandó jelszót: a felügyelet nélküli hozzáférés ki van kapcsolva ennél a számítógépnél.",
+    "unattended_line_desktop_on": "Elfogadja az állandó jelszavát: a felügyelet nélküli hozzáférés be van kapcsolva ennél a számítógépnél."
   },
   "keys": {
     "download": "Kulcsfájl letöltése",
@@ -6163,7 +6165,7 @@
     "col_source": "Módosítás helye",
     "audit_failed": "Nem sikerült betölteni a legutóbbi módosításokat.",
     "save_failed_groups": "Nincs mentve: {groups}.",
-    "help_mode": "Mit tesz a NeoDesk, amikor munkatársak csatlakoznak. Felügyelt: a számítógépnél ülő valaki az Engedélyezés gombra kattint, hacsak a számítógép hozzáférési szabályzata be nem kapcsolja a felügyelet nélküli hozzáférést. Felügyelet nélkül: a NeoDeskbe bejelentkezett munkatársak, akik csatlakozhatnak a számítógéphez, kérdés és jelszó nélkül jutnak be. Mindig kérdezzen: a számítógépnél ülő valakinek mindig az Engedélyezés gombra kell kattintania, és a NeoDesk Desktop a saját állandó jelszavát is elutasítja. A másik két módban a NeoDesk Desktop megtartja a saját jelszavát; a NeoDesk Companion alkalmazásnak nincs jelszava.",
+    "help_mode": "Mit tesz a NeoDesk, amikor munkatársak csatlakoznak. Felügyelt: a számítógépnél ülő valaki az Engedélyezés gombra kattint, hacsak a számítógép hozzáférési szabályzata be nem kapcsolja a felügyelet nélküli hozzáférést. Felügyelet nélkül: a NeoDeskbe bejelentkezett munkatársak, akik csatlakozhatnak a számítógéphez, kérdés és jelszó nélkül jutnak be. Mindig kérdezzen: a számítógépnél ülő valakinek mindig az Engedélyezés gombra kell kattintania. Amíg senki sem csatlakozhat kérdés nélkül, a NeoDesk Desktop és a NeoDesk Companion állandó jelszót sem fogad el; a már futó munkamenetek folytatódnak. A NeoDesk Headless nem követi ezt a beállítást.",
     "help_max_session": "A távoli munkamenet ennyi perc után véget ér, 0 és 1440 között.",
     "help_idle_lock": "Az eszköz ennyi perc tétlenség után zárol, 0 és 120 között.",
     "help_wallpaper": "Látszik-e az asztal háttérképe, amíg valaki csatlakozik.",

@@ -486,6 +486,14 @@ type AccessPolicy struct {
 	UpdatedBy         string     `json:"updated_by,omitempty"` // Admin/operator who last changed the policy
 }
 
+// SavedByAdmin reports whether an administrator saved the policy: their
+// save stamps updated_at. A row the device's own password report made
+// (SetAccessPolicyPasswordMarker, the marker alone) has none, and is no
+// rule of anyone's: it must not switch unattended access off (#1017).
+func (p *AccessPolicy) SavedByAdmin() bool {
+	return p != nil && !p.UpdatedAt.IsZero()
+}
+
 // Organization roles as rows hold them. The routes give every new account,
 // membership and invitation OrgRoleUser; the other roles are in rows
 // stored earlier, where they still widen what an organization sign-in

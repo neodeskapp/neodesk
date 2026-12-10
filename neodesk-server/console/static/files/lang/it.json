@@ -818,7 +818,9 @@
     "strategy_perm_audit_file_names": "Nomi dei file nel file di audit del dispositivo",
     "strategy_audit_file_hint": "I nomi dei file trasferiti sono dati personali. I dispositivi macOS e i dispositivi Linux diversi da NeoDesk Headless non ricevono ancora le due impostazioni del file di audit.",
     "strategy_audit_file_names_needs": "Solo chi ha l'autorizzazione «Cambiare le impostazioni del server» può cambiare «Nomi dei file nel file di audit del dispositivo»: decide quali dati personali scrivono i dispositivi.",
-    "strategy_audit_file_names_forbidden": "Solo chi ha l'autorizzazione «Cambiare le impostazioni del server» può cambiare «Nomi dei file nel file di audit del dispositivo»."
+    "strategy_audit_file_names_forbidden": "Solo chi ha l'autorizzazione «Cambiare le impostazioni del server» può cambiare «Nomi dei file nel file di audit del dispositivo».",
+    "unattended_line_desktop_off": "Non accetta la password permanente: l'accesso non presidiato è disattivato per questo computer.",
+    "unattended_line_desktop_on": "Accetta la sua password permanente: l'accesso non presidiato è attivo per questo computer."
   },
   "keys": {
     "download": "Scarica il file della chiave",
@@ -6157,7 +6159,7 @@
     "col_source": "Modificato da",
     "audit_failed": "Impossibile caricare le modifiche recenti.",
     "save_failed_groups": "Non salvato: {groups}.",
-    "help_mode": "Cosa fa NeoDesk quando il personale si connette. Assistita: qualcuno al computer fa clic su Consenti, a meno che il criterio di accesso del computer non attivi l'accesso non presidiato. Non assistita: il personale che ha effettuato l'accesso a NeoDesk e può connettersi al computer entra senza chiedere e senza password. Chiedi sempre: qualcuno al computer deve sempre fare clic su Consenti, e NeoDesk Desktop rifiuta anche la propria password permanente. Nelle altre due modalità NeoDesk Desktop mantiene la propria password; NeoDesk Companion non ne ha.",
+    "help_mode": "Cosa fa NeoDesk quando il personale si connette. Assistita: qualcuno al computer fa clic su Consenti, a meno che il criterio di accesso del computer non attivi l'accesso non presidiato. Non assistita: il personale che ha effettuato l'accesso a NeoDesk e può connettersi al computer entra senza chiedere e senza password. Chiedi sempre: qualcuno al computer deve sempre fare clic su Consenti. Finché nessuno può connettersi senza chiedere, nemmeno NeoDesk Desktop e NeoDesk Companion accettano una password permanente; le sessioni già in corso continuano. NeoDesk Headless non segue questa impostazione.",
     "help_max_session": "Una sessione remota termina dopo questo numero di minuti, da 0 a 1440.",
     "help_idle_lock": "Il dispositivo si blocca dopo questo numero di minuti senza input, da 0 a 120.",
     "help_wallpaper": "Se lo sfondo del desktop si vede mentre qualcuno è connesso.",

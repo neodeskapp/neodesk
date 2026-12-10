@@ -37,7 +37,7 @@
     "kind": "bytes",
     "type": "application/javascript",
     "length": 5485,
-    "sha256": "770bf8297ba71a0099df524e81fffc343575d9047c993081f5359f539bd7002c",
+    "sha256": "335c3cd0ec3a5d56884226214dc1ab6a17b0b58b2e7188a4eca3949db0fa5e1e",
     "head": "(function (boot) {\n    var root = document.documentElement;\n    var VARS = {\n        bgPrimary: '--bg-primary', bgSecondary: '--bg-secondary', bgTertiary: '--bg-tertiary',\n        bgElevated: '--bg-elevated', textPrimary: '--text-primary', textSecondary: '--text-secondary',\n        accentBlue: '--ac"
    }
   }

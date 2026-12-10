@@ -527,21 +527,13 @@ func productOf(sku string) string {
 // policy that can't be read is off, as the server refuses then.
 func unattendedOf(mode string, modeKnown bool, row *bool) *bool {
 	off, on := false, true
-	if !modeKnown {
-		return &off
-	}
-	switch strings.TrimSpace(mode) {
-	case unattended.ModeAskAlways:
-		return &off
-	case unattended.ModeUnattended:
+	switch unattended.DeviceAccess(mode, modeKnown, row) {
+	case unattended.AccessOn:
 		return &on
-	case "":
-		return row
-	}
-	if row == nil {
+	case unattended.AccessOff:
 		return &off
 	}
-	return row
+	return nil
 }
 
 // orgMode is an organization's connection mode as the unattended rule
@@ -573,11 +565,17 @@ func noTable(err error) bool {
 	return strings.Contains(err.Error(), "no such table") || strings.Contains(err.Error(), "does not exist")
 }
 
+// accessSavedSQL is the condition for an access policy row an
+// administrator saved, on SQLite and PostgreSQL alike (their save stamps
+// updated_at, as db.AccessPolicy.SavedByAdmin reads it).
+const accessSavedSQL = `COALESCE(CAST(updated_at AS TEXT), '') <> ''`
+
 // accessRow is the device's access policy row's unattended_enabled, nil
-// without a row (or without the table).
+// without a row an administrator saved (or without the table): the row
+// the device's own password report makes is no rule (#1017).
 func (s *Service) accessRow(ctx context.Context, deviceID string) *bool {
 	var on bool
-	if err := s.o.DB.QueryRow(ctx, `SELECT unattended_enabled FROM access_policies WHERE peer_id = ?`, deviceID).Scan(&on); err != nil {
+	if err := s.o.DB.QueryRow(ctx, `SELECT unattended_enabled FROM access_policies WHERE peer_id = ? AND `+accessSavedSQL, deviceID).Scan(&on); err != nil {
 		return nil
 	}
 	return &on
@@ -672,7 +670,7 @@ func (s *Service) policyNames(ctx context.Context, c *Connection, ids, orgIDs, o
 	}
 	access := map[string]bool{}
 	_ = inSets(ids, func(marks string, args []any) error {
-		rows, err := s.o.DB.Query(ctx, `SELECT peer_id, unattended_enabled FROM access_policies WHERE peer_id IN (`+marks+`)`, args...)
+		rows, err := s.o.DB.Query(ctx, `SELECT peer_id, unattended_enabled FROM access_policies WHERE `+accessSavedSQL+` AND peer_id IN (`+marks+`)`, args...)
 		if err != nil {
 			// A server without the table has no access policies
 			return nil

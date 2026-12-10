@@ -824,7 +824,9 @@
     "strategy_perm_audit_file_names": "Filnavne i enhedens revisionsfil",
     "strategy_audit_file_hint": "Filnavne i overførsler er personoplysninger. macOS-enheder og Linux-enheder, der ikke er NeoDesk Headless, får endnu ikke de to indstillinger for revisionsfilen.",
     "strategy_audit_file_names_needs": "Kun personer med tilladelsen “Ændre serverindstillinger” kan ændre “Filnavne i enhedens revisionsfil”: den bestemmer, hvilke personoplysninger enhederne skriver.",
-    "strategy_audit_file_names_forbidden": "Kun personer med tilladelsen “Ændre serverindstillinger” kan ændre “Filnavne i enhedens revisionsfil”."
+    "strategy_audit_file_names_forbidden": "Kun personer med tilladelsen “Ændre serverindstillinger” kan ændre “Filnavne i enhedens revisionsfil”.",
+    "unattended_line_desktop_off": "Tager ikke imod en fast adgangskode: uovervåget adgang er slået fra for denne computer.",
+    "unattended_line_desktop_on": "Tager imod sin faste adgangskode: uovervåget adgang er slået til for denne computer."
   },
   "keys": {
     "download": "Download nøglefil",
@@ -6163,7 +6165,7 @@
     "col_source": "Ændret fra",
     "audit_failed": "De seneste ændringer kunne ikke indlæses.",
     "save_failed_groups": "Ikke gemt: {groups}.",
-    "help_mode": "Hvad NeoDesk gør, når medarbejdere opretter forbindelse. Overvåget: nogen ved computeren klikker på Tillad, medmindre computerens adgangspolitik slår uovervåget adgang til. Uovervåget: medarbejdere, der er logget ind i NeoDesk og må oprette forbindelse til computeren, kommer ind uden at spørge og uden adgangskode. Spørg altid: nogen ved computeren skal altid klikke på Tillad, og NeoDesk Desktop afviser også sin egen faste adgangskode. I de to andre tilstande beholder NeoDesk Desktop sin egen adgangskode; NeoDesk Companion har ingen.",
+    "help_mode": "Hvad NeoDesk gør, når medarbejdere opretter forbindelse. Overvåget: nogen ved computeren klikker på Tillad, medmindre computerens adgangspolitik slår uovervåget adgang til. Uovervåget: medarbejdere, der er logget ind i NeoDesk og må oprette forbindelse til computeren, kommer ind uden at spørge og uden adgangskode. Spørg altid: nogen ved computeren skal altid klikke på Tillad. Så længe ingen må oprette forbindelse uden at spørge, tager NeoDesk Desktop og NeoDesk Companion heller ikke imod en fast adgangskode; sessioner, der allerede kører, fortsætter. NeoDesk Headless følger ikke denne indstilling.",
     "help_max_session": "En fjernsession slutter efter dette antal minutter, fra 0 til 1440.",
     "help_idle_lock": "Enheden låses efter dette antal minutter uden input, fra 0 til 120.",
     "help_wallpaper": "Om skrivebordsbaggrunden vises, mens nogen er forbundet.",

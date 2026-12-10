@@ -2895,12 +2895,21 @@ func (s *Server) handleGetAccessPolicy(w http.ResponseWriter, r *http.Request) {
 	// organization's connection mode and operators from it to say what
 	// the Companion does
 	orgID, _ := s.db.GetDeviceOrgID(id)
+	// What the device's sealed heartbeat says about unattended access
+	// (#1017): "on", "off", "none", or "" when it can't be read now. The
+	// console shows it for NeoDesk Desktop, whose permanent password it
+	// closes when off
+	access, ok := s.unattendedAccessWire(id)
+	if !ok {
+		access = ""
+	}
 	policy, err := s.db.GetAccessPolicy(id)
 	if err != nil {
 		// No policy = defaults (all disabled)
 		writeJSON(w, http.StatusOK, map[string]any{
 			"peer_id":             id,
 			"org_id":              orgID,
+			"unattended_access":   access,
 			"unattended_enabled":  false,
 			"password_set":        false,
 			"schedule_enabled":    false,
@@ -2917,8 +2926,9 @@ func (s *Server) handleGetAccessPolicy(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, struct {
 		*db.AccessPolicy
-		OrgID string `json:"org_id"`
-	}{policy, orgID})
+		OrgID            string `json:"org_id"`
+		UnattendedAccess string `json:"unattended_access"`
+	}{policy, orgID, access})
 }
 
 func (s *Server) handleSaveAccessPolicy(w http.ResponseWriter, r *http.Request) {
