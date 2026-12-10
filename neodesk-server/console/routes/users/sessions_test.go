@@ -15,7 +15,7 @@ import (
 type userSession struct {
 	ID        string `json:"id"`
 	Current   bool   `json:"current"`
-	IPAddress string `json:"ipAddress"`
+	IPAddress string `json:"ip_address"`
 }
 
 // sessionsOf lists an account's sessions as the user's page reads them.

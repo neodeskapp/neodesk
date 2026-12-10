@@ -30,19 +30,19 @@ func plainMember(body middleware.JSONObject, name string) any {
 // that exists. It returns the strategy's guid.
 func (h *handlers) checkScope(ctx context.Context, body middleware.JSONObject) (string, error) {
 	// Only a list of folders is read, item by item as text
-	if ids := member(body, "folderIds"); body.Has("folderIds") && ids.IsArray() && hidesToString(ids) {
+	if ids := member(body, "folder_ids"); body.Has("folder_ids") && ids.IsArray() && hidesToString(ids) {
 		return "", errNotPrimitive
 	}
-	if body.Has("peerIds") && hidesToString(member(body, "peerIds")) {
+	if body.Has("peer_ids") && hidesToString(member(body, "peer_ids")) {
 		return "", errNotPrimitive
 	}
 	if err := h.checkKnown(ctx, body); err != nil {
 		return "", err
 	}
-	if !body.Has("strategyGuid") {
+	if !body.Has("strategy_guid") {
 		return "", nil
 	}
-	strategy, err := trimmedOr(member(body, "strategyGuid"), "")
+	strategy, err := trimmedOr(member(body, "strategy_guid"), "")
 	if err != nil || strategy == "" {
 		return "", err
 	}
@@ -77,7 +77,7 @@ func (h *handlers) checkKnown(ctx context.Context, body middleware.JSONObject) e
 			return badRequestKey("users.unknown_user_group")
 		}
 	}
-	if ids, isList := plainMember(body, "folderIds").([]any); body.Has("folderIds") && isList {
+	if ids, isList := plainMember(body, "folder_ids").([]any); body.Has("folder_ids") && isList {
 		folders, err := h.d.Access.AllFolders(ctx)
 		if err != nil {
 			return err
@@ -96,8 +96,8 @@ func (h *handlers) checkKnown(ctx context.Context, body middleware.JSONObject) e
 			}
 		}
 	}
-	if body.Has("peerIds") {
-		for _, id := range access.NormalizePeerIDs(plainMember(body, "peerIds")) {
+	if body.Has("peer_ids") {
+		for _, id := range access.NormalizePeerIDs(plainMember(body, "peer_ids")) {
 			if !devicePattern.MatchString(id) {
 				return badRequestKey("users.invalid_device_id")
 			}
@@ -107,22 +107,22 @@ func (h *handlers) checkKnown(ctx context.Context, body middleware.JSONObject) e
 }
 
 // applyScope is applyUserScopeFromBody after checkScope: the folders of
-// body.folderIds, the device grants of body.peerIds and the strategy,
+// body.folder_ids, the device grants of body.peer_ids and the strategy,
 // each only when the body has it, in this order. The assignment of the
 // strategy is told to the API server too; whether that works does not
 // matter.
 func (h *handlers) applyScope(ctx context.Context, userID int64, username string, body middleware.JSONObject, strategy string) error {
-	if body.Has("folderIds") {
-		if _, err := h.d.Access.SyncUserFolderAccess(ctx, username, plainMember(body, "folderIds")); err != nil {
+	if body.Has("folder_ids") {
+		if _, err := h.d.Access.SyncUserFolderAccess(ctx, username, plainMember(body, "folder_ids")); err != nil {
 			return err
 		}
 	}
-	if body.Has("peerIds") {
-		if _, err := h.d.Access.SyncUserPeerGrants(ctx, userID, plainMember(body, "peerIds")); err != nil {
+	if body.Has("peer_ids") {
+		if _, err := h.d.Access.SyncUserPeerGrants(ctx, userID, plainMember(body, "peer_ids")); err != nil {
 			return err
 		}
 	}
-	if body.Has("strategyGuid") {
+	if body.Has("strategy_guid") {
 		assigned, err := assignStrategy(ctx, h.d.Store, userID, strategy)
 		if err != nil {
 			return err

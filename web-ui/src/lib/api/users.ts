@@ -200,10 +200,10 @@ export interface UserInput {
 	password?: string;
 	role?: string;
 	email?: string;
-	groupGuids?: string[];
-	folderIds?: number[];
-	peerIds?: string[];
-	strategyGuid?: string;
+	group_guids?: string[];
+	folder_ids?: number[];
+	peer_ids?: string[];
+	strategy_guid?: string;
 	/** Disable (true) or enable (false) the account; never your own */
 	disabled?: boolean;
 	/** false turns off the account's two-factor sign-in; never your own */
@@ -518,7 +518,7 @@ export function getDeletePreview(id: number | string, signal?: AbortSignal): Pro
 export function resetUserPassword(id: number | string, newPassword: string) {
 	return api(Ok, `/api/users/${encodeURIComponent(String(id))}/reset-password`, {
 		method: 'POST',
-		body: { newPassword }
+		body: { new_password: newPassword }
 	});
 }
 

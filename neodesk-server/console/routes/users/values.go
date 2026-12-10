@@ -244,14 +244,14 @@ func normalizeGroupGUIDs(value jsbind.Value) ([]string, error) {
 	return out, nil
 }
 
-// groupGUIDsOf is validateGroupGuidsFromBody: the guids of body.groupGuids
+// groupGUIDsOf is validateGroupGuidsFromBody: the guids of body.group_guids
 // when the body has the member (given), refused when one of them is no
 // valid guid.
 func groupGUIDsOf(body middleware.JSONObject) (guids []string, given bool, err error) {
-	if !body.Has("groupGuids") {
+	if !body.Has("group_guids") {
 		return nil, false, nil
 	}
-	guids, err = normalizeGroupGUIDs(member(body, "groupGuids"))
+	guids, err = normalizeGroupGUIDs(member(body, "group_guids"))
 	if err != nil {
 		return nil, true, err
 	}

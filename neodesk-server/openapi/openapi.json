@@ -72054,7 +72054,7 @@
           "type": "string",
           "description": "Email address"
          },
-         "groupGuids": {
+         "group_guids": {
           "type": "array",
           "items": {
            "type": "string"
@@ -72062,7 +72062,7 @@
           "description": "User groups to put the account in",
           "maxItems": 100
          },
-         "folderIds": {
+         "folder_ids": {
           "type": "array",
           "items": {
            "type": [
@@ -72072,14 +72072,14 @@
           },
           "description": "Folders whose devices it may see (restricted scope)"
          },
-         "peerIds": {
+         "peer_ids": {
           "type": "array",
           "items": {
            "type": "string"
           },
           "description": "Devices it may see (restricted scope)"
          },
-         "strategyGuid": {
+         "strategy_guid": {
           "type": "string",
           "description": "A strategy for the account"
          }
@@ -73354,7 +73354,7 @@
           "type": "string",
           "description": "The address the invite goes to"
          },
-         "groupGuids": {
+         "group_guids": {
           "type": "array",
           "items": {
            "type": "string"
@@ -73362,7 +73362,7 @@
           "description": "User groups to put the account in",
           "maxItems": 100
          },
-         "folderIds": {
+         "folder_ids": {
           "type": "array",
           "items": {
            "type": [
@@ -73372,14 +73372,14 @@
           },
           "description": "Folders whose devices it may see (restricted scope)"
          },
-         "peerIds": {
+         "peer_ids": {
           "type": "array",
           "items": {
            "type": "string"
           },
           "description": "Devices it may see (restricted scope)"
          },
-         "strategyGuid": {
+         "strategy_guid": {
           "type": "string",
           "description": "A strategy for the account"
          }
@@ -74188,7 +74188,7 @@
           "type": "boolean",
           "description": "true keeps the account from the rule that disables accounts that don't sign in (for service accounts). Not for your own account"
          },
-         "groupGuids": {
+         "group_guids": {
           "type": "array",
           "items": {
            "type": "string"
@@ -74196,7 +74196,7 @@
           "description": "The user groups, replacing the old list",
           "maxItems": 100
          },
-         "folderIds": {
+         "folder_ids": {
           "type": "array",
           "items": {
            "type": [
@@ -74206,14 +74206,14 @@
           },
           "description": "Folders whose devices it may see, replacing the old list"
          },
-         "peerIds": {
+         "peer_ids": {
           "type": "array",
           "items": {
            "type": "string"
           },
           "description": "Devices it may see, replacing the old list"
          },
-         "strategyGuid": {
+         "strategy_guid": {
           "type": "string",
           "description": "Its strategy"
          }
@@ -76222,7 +76222,7 @@
        "schema": {
         "type": "object",
         "properties": {
-         "newPassword": {
+         "new_password": {
           "type": "string",
           "description": "The new password, 8 to 128 characters",
           "writeOnly": true,
@@ -76231,7 +76231,7 @@
          }
         },
         "required": [
-         "newPassword"
+         "new_password"
         ]
        }
       }
@@ -126065,23 +126065,23 @@
           "system": {
            "type": "string"
           },
-          "ipAddress": {
+          "ip_address": {
            "type": "string"
           },
-          "userAgent": {
+          "user_agent": {
            "type": "string"
           },
-          "createdAt": {
+          "created_at": {
            "type": "string",
            "format": "date-time",
            "description": "The sign-in"
           },
-          "lastActivityAt": {
+          "last_activity_at": {
            "type": "string",
            "format": "date-time",
            "description": "In"
           },
-          "expiresAt": {
+          "expires_at": {
            "type": "string",
            "format": "date-time",
            "description": "In"

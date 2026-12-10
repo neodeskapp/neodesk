@@ -24,11 +24,11 @@ func TestNoAccountWidensItsOwnAccess(t *testing.T) {
 	viewer := w.As("viewer")
 	const own = "/api/users/6"
 	for _, body := range []string{
-		`{"peerIds":["A","B"]}`,
-		`{"folderIds":[1]}`,
-		`{"groupGuids":["ug-wide"]}`,
-		`{"strategyGuid":""}`,
-		`{"email":"v@example.org","peerIds":["A"]}`,
+		`{"peer_ids":["A","B"]}`,
+		`{"folder_ids":[1]}`,
+		`{"group_guids":["ug-wide"]}`,
+		`{"strategy_guid":""}`,
+		`{"email":"v@example.org","peer_ids":["A"]}`,
 	} {
 		if got := viewer.Do("PATCH", own, body); got.Status != 403 {
 			t.Errorf("viewer widens its own account with %s: %d %s, want 403", body, got.Status, got.Body)
@@ -72,7 +72,7 @@ func TestNoAccountWidensItsOwnAccess(t *testing.T) {
 	}
 	// An account that may give viewer sets them
 	global := w.As("global_admin")
-	if got := global.Do("PATCH", own, `{"peerIds":["A"],"groupGuids":["ug-wide"]}`); got.Status != 200 || !strings.Contains(got.Body, `"peer_grants":["A"]`) {
+	if got := global.Do("PATCH", own, `{"peer_ids":["A"],"group_guids":["ug-wide"]}`); got.Status != 200 || !strings.Contains(got.Body, `"peer_grants":["A"]`) {
 		t.Errorf("global_admin sets a viewer's devices: %d %s, want 200", got.Status, got.Body)
 	}
 }

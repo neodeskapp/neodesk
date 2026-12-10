@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	oldnames "github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -72,7 +73,7 @@ var errOwnAccess = say(http.StatusForbidden, "You cannot change your own device 
 // accessFields are the members of an account change that decide what the
 // account may reach: its user groups, Direct devices, Folder access and
 // strategy.
-var accessFields = []string{"groupGuids", "folderIds", "peerIds", "strategyGuid"}
+var accessFields = []string{"group_guids", "folder_ids", "peer_ids", "strategy_guid"}
 
 // ownAccessUnchanged refuses a change of the caller's own access fields
 // unless the caller could change the account as someone else's: an
@@ -344,7 +345,7 @@ func isUniqueViolation(err error) bool {
 }
 
 // create answers POST /api/users with the body {"username", "password",
-// "role", "email", "groupGuids", "folderIds", "peerIds", "strategyGuid"}.
+// "role", "email", "group_guids", "folder_ids", "peer_ids", "strategy_guid"}.
 // What it checks, in order: both given, the username's form (text only),
 // that it is free, the user group guids, the password's strength, the
 // role the caller may give, the email, the device scope. Only then is
@@ -365,6 +366,10 @@ func (h *handlers) invite(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) createWith(w http.ResponseWriter, r *http.Request, inviting bool) {
+	if refused := oldnames.Refusal(oldnames.UserAccount, kit.Body(r).Has); refused != "" {
+		fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	created, err := h.createAccount(r, inviting, nil)
 	if err == nil {
 		answer(w, r, http.StatusOK, struct {
@@ -568,8 +573,8 @@ func (h *handlers) clientError(w http.ResponseWriter, r *http.Request, err error
 // ---- Changing ----
 
 // update answers PATCH /api/users/{id} with the body {"username", "role",
-// "password", "email", "groupGuids", "folderIds", "peerIds",
-// "strategyGuid", "disabled", "totp_enabled"}. What it checks, in order:
+// "password", "email", "group_guids", "folder_ids", "peer_ids",
+// "strategy_guid", "disabled", "totp_enabled"}. What it checks, in order:
 // the id, the account, whether the caller may change it (mayChange), the
 // password and role of a directory or single sign-on account, the new
 // username, the caller's own demotion, the role (the last administrator
@@ -586,6 +591,10 @@ func (h *handlers) clientError(w http.ResponseWriter, r *http.Request, err error
 // answer is then the refusal with its status and the members it saved
 // (sayPartly, A274).
 func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
+	if refused := oldnames.Refusal(oldnames.UserAccount, kit.Body(r).Has); refused != "" {
+		fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	userID, ok := pathID(r)
 	if !ok {
 		invalidID(w, r)
@@ -1049,17 +1058,21 @@ func (h *handlers) wipe(r *http.Request, user *account) error {
 // ---- Resetting a password ----
 
 // resetPassword answers POST /api/users/{id}/reset-password with the body
-// {"newPassword"}, for an account the caller may change (mayChange). The
+// {"new_password"}, for an account the caller may change (mayChange). The
 // account's sessions end and its access tokens are revoked, but the
 // caller keeps the session of a reset of their own password.
 func (h *handlers) resetPassword(w http.ResponseWriter, r *http.Request) {
+	if refused := oldnames.Refusal(oldnames.UserAccount, kit.Body(r).Has); refused != "" {
+		fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	userID, ok := pathID(r)
 	if !ok {
 		invalidID(w, r)
 		return
 	}
 	ctx := r.Context()
-	password := member(kit.Body(r), "newPassword")
+	password := member(kit.Body(r), "new_password")
 	user, err := accountByID(ctx, h.d.Store, userID)
 	if err != nil {
 		h.serverError(w, r, "Reset password error:", err)

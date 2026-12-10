@@ -97,7 +97,7 @@ func partlyRefused(r *http.Request, err error, saved []string) error {
 
 // updateFields are the members of PATCH /api/users/{id} besides email, in
 // the order the update writes them.
-var updateFields = []string{"username", "role", "password", "groupGuids", "folderIds", "peerIds", "strategyGuid", "disabled", "totp_enabled", "expires_at", "inactive_exempt"}
+var updateFields = []string{"username", "role", "password", "group_guids", "folder_ids", "peer_ids", "strategy_guid", "disabled", "totp_enabled", "expires_at", "inactive_exempt"}
 
 func varPairs(vars map[string]any) []any {
 	out := make([]any, 0, 2*len(vars))

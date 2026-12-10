@@ -85,8 +85,13 @@ func TestOldNamesAreGone(t *testing.T) {
 		names[n] = true
 	}
 	for _, f := range Fields {
-		switch f.Old {
-		case "size", "timeout", "duration":
+		switch {
+		case f.Old == "size", f.Old == "timeout", f.Old == "duration":
+		case strings.ToLower(f.Old) != f.Old:
+			// 4.0.0's camelCase names: the console keeps camelCase for
+			// its own variables, and the contract tests hold that no
+			// request or answer of a renamed group has one
+			// (TestRenamedGroupsAreSnakeCase)
 		default:
 			names[f.Old] = true
 		}

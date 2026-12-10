@@ -38,13 +38,13 @@ func TestUsersRefuseBadValues(t *testing.T) {
 		method, path, body, reason string
 	}{
 		{"POST", "/api/users", `{"username":"bad_role","password":"Strong-Pass-1!","role":"root"}`, "Invalid role"},
-		{"POST", "/api/users", `{"username":"bad_peer","password":"Strong-Pass-1!","peerIds":["<script>"]}`, "device ID"},
-		{"PATCH", "/api/users/6", `{"peerIds":["x y"]}`, "device ID"},
-		{"POST", "/api/users", `{"username":"bad_group","password":"Strong-Pass-1!","groupGuids":["no-such-group"]}`, "user group"},
-		{"PATCH", "/api/users/6", `{"groupGuids":["g1","no-such-group"]}`, "user group"},
-		{"PATCH", "/api/users/6", `{"folderIds":[1,999]}`, "folder"},
-		{"POST", "/api/users", `{"username":"bad_strategy","password":"Strong-Pass-1!","strategyGuid":"missing"}`, "strategy"},
-		{"PATCH", "/api/users/6", `{"strategyGuid":"missing"}`, "strategy"},
+		{"POST", "/api/users", `{"username":"bad_peer","password":"Strong-Pass-1!","peer_ids":["<script>"]}`, "device ID"},
+		{"PATCH", "/api/users/6", `{"peer_ids":["x y"]}`, "device ID"},
+		{"POST", "/api/users", `{"username":"bad_group","password":"Strong-Pass-1!","group_guids":["no-such-group"]}`, "user group"},
+		{"PATCH", "/api/users/6", `{"group_guids":["g1","no-such-group"]}`, "user group"},
+		{"PATCH", "/api/users/6", `{"folder_ids":[1,999]}`, "folder"},
+		{"POST", "/api/users", `{"username":"bad_strategy","password":"Strong-Pass-1!","strategy_guid":"missing"}`, "strategy"},
+		{"PATCH", "/api/users/6", `{"strategy_guid":"missing"}`, "strategy"},
 	} {
 		before := count()
 		got := admin.Do(c.method, c.path, c.body)
@@ -56,7 +56,7 @@ func TestUsersRefuseBadValues(t *testing.T) {
 		}
 	}
 	// Right values still go through
-	if got := admin.Do("PATCH", "/api/users/6", `{"peerIds":["900100001","dev-2"],"groupGuids":["g1"],"folderIds":[1]}`); got.Status != 200 {
+	if got := admin.Do("PATCH", "/api/users/6", `{"peer_ids":["900100001","dev-2"],"group_guids":["g1"],"folder_ids":[1]}`); got.Status != 200 {
 		t.Errorf("good values: %d %s", got.Status, got.Body)
 	}
 }
@@ -72,7 +72,7 @@ func TestUserGroupEditKeepsWhatTheBodyLeavesOut(t *testing.T) {
 		t.Fatalf("create: %d %s", created.Status, created.Body)
 	}
 	guid := between(created.Body, `"guid":"`, `"`)
-	if got := admin.Do("PATCH", "/api/users/6", `{"groupGuids":["`+guid+`"]}`); got.Status != 200 {
+	if got := admin.Do("PATCH", "/api/users/6", `{"group_guids":["`+guid+`"]}`); got.Status != 200 {
 		t.Fatalf("member: %d %s", got.Status, got.Body)
 	}
 	got := admin.Do("PATCH", "/api/panel/user-groups/"+guid, `{"name":"Helpdesk team"}`)

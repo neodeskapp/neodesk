@@ -192,7 +192,7 @@ func TestTemporaryPassword(t *testing.T) {
 	}
 	expect(t, "directory account", admin.Do("POST", "/api/users/"+id+"/temporary-password", `{}`), 400,
 		`{"success":false,"error":"This account signs in with LDAP/AD. Reset its password there."}`)
-	expect(t, "directory account, set now", admin.Do("POST", "/api/users/"+id+"/reset-password", `{"newPassword":"Some-Pass-123!"}`), 400,
+	expect(t, "directory account, set now", admin.Do("POST", "/api/users/"+id+"/reset-password", `{"new_password":"Some-Pass-123!"}`), 400,
 		`{"success":false,"error":"This account signs in with LDAP/AD. Reset its password there."}`)
 	expect(t, "directory account, link", admin.Do("POST", "/api/users/"+id+"/password-reset-link", `{}`), 400,
 		`{"success":false,"error":"This account signs in with LDAP/AD. Reset its password there."}`)

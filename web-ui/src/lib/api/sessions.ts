@@ -13,10 +13,10 @@ export const SignedInDevice = v.looseObject({
 	current: v.optional(v.boolean(), false),
 	browser: Text,
 	system: Text,
-	ipAddress: Text,
-	userAgent: Text,
-	createdAt: TimeMsOr0,
-	lastActivityAt: TimeMsOr0
+	ip_address: Text,
+	user_agent: Text,
+	created_at: TimeMsOr0,
+	last_activity_at: TimeMsOr0
 });
 export type SignedInDevice = v.InferOutput<typeof SignedInDevice>;
 

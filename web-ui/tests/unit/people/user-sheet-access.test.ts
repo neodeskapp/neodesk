@@ -91,10 +91,7 @@ test('the direct devices are saved as the list of rows', async () => {
 	await user.type(screen.getByRole('textbox', { name: 'Device 3' }), '777888999');
 	await user.click(screen.getByRole('button', { name: 'actions.save' }));
 	await vi.waitFor(() => expect(saved).not.toBeNull());
-	expect(
-		(saved as { peer_ids?: string[]; peerIds?: string[] }).peer_ids ??
-			(saved as { peerIds?: string[] }).peerIds
-	).toEqual(['111222333', '444555666', '777888999']);
+	expect((saved as { peer_ids?: string[] }).peer_ids).toEqual(['111222333', '444555666', '777888999']);
 });
 
 test('with something chosen it says what this user sees', () => {

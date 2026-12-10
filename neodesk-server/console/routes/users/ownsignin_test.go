@@ -42,7 +42,7 @@ func TestOwnSignInChangesOnYourAccount(t *testing.T) {
 		refused := `{"success":false,"error":"users.security_own"}`
 
 		expect(t, "own password", admin.Do("PATCH", "/api/users/"+own, `{"password":"Taken-Over-1!"}`), 400, refused)
-		expect(t, "own reset", admin.Do("POST", "/api/users/"+own+"/reset-password", `{"newPassword":"Taken-Over-1!"}`), 400, refused)
+		expect(t, "own reset", admin.Do("POST", "/api/users/"+own+"/reset-password", `{"new_password":"Taken-Over-1!"}`), 400, refused)
 		expect(t, "own address", admin.Do("PATCH", "/api/users/"+own, `{"email":"attacker@example.com"}`), 400, refused)
 		expect(t, "own address taken away", admin.Do("PATCH", "/api/users/"+own, `{"email":""}`), 400, refused)
 		if hashOf() != before {
@@ -54,7 +54,7 @@ func TestOwnSignInChangesOnYourAccount(t *testing.T) {
 		}
 
 		// The edit sheet sends the address as it is with every save
-		if got := admin.Do("PATCH", "/api/users/"+own, `{"email":" admin@example.com ","groupGuids":[]}`); got.Status != 200 {
+		if got := admin.Do("PATCH", "/api/users/"+own, `{"email":" admin@example.com ","group_guids":[]}`); got.Status != 200 {
 			t.Errorf("own save with the same address: %d %s", got.Status, got.Body)
 		}
 
@@ -62,7 +62,7 @@ func TestOwnSignInChangesOnYourAccount(t *testing.T) {
 		if got := admin.Do("PATCH", "/api/users/"+id, `{"password":"Second-Pass-2!","email":"otto@example.com"}`); got.Status != 200 {
 			t.Errorf("another account: %d %s", got.Status, got.Body)
 		}
-		if got := admin.Do("POST", "/api/users/"+id+"/reset-password", `{"newPassword":"Third-Pass-3!"}`); got.Status != 200 {
+		if got := admin.Do("POST", "/api/users/"+id+"/reset-password", `{"new_password":"Third-Pass-3!"}`); got.Status != 200 {
 			t.Errorf("another account's reset: %d %s", got.Status, got.Body)
 		}
 	})

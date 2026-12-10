@@ -84,7 +84,7 @@ describe('edit user, a refused address', () => {
 				success: false,
 				error: 'English from the server',
 				code: 'email_change_needs_mail',
-				saved: ['groupGuids']
+				saved: ['group_guids']
 			}
 		};
 		const { onsaved, onclose } = sheet(
@@ -110,7 +110,7 @@ describe('edit user, a refused address', () => {
 		session.permissions = ['user.view', 'user.edit'];
 		refusal = {
 			status: 409,
-			body: { success: false, error: 'x', code: 'email_change_needs_mail', saved: ['groupGuids'] }
+			body: { success: false, error: 'x', code: 'email_change_needs_mail', saved: ['group_guids'] }
 		};
 		sheet({ id: 7, username: 'carol', role: 'viewer', email: 'c@example.com' }, false);
 		await saveWithAddress('new@example.com');
@@ -125,7 +125,7 @@ describe('edit user, a refused address', () => {
 				success: false,
 				error: 'English from the server',
 				code: 'email_confirmation_not_sent',
-				saved: ['groupGuids']
+				saved: ['group_guids']
 			}
 		};
 		sheet({ id: 7, username: 'carol', role: 'viewer', email: 'c@example.com' }, true);

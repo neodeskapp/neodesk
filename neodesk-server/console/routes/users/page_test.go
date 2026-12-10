@@ -313,7 +313,7 @@ func TestSecurityNoticesUseThePersonsTimeZone(t *testing.T) {
 	bo := makeAccount(t, w, admin, "bob", "bob@example.test")
 	readPageUser(t, admin.Do("PUT", "/api/users/"+ana+"/profile", `{"time_zone":"Asia/Tokyo"}`))
 	for _, id := range []string{ana, bo} {
-		expect(t, "reset "+id, admin.Do("POST", "/api/users/"+id+"/reset-password", `{"newPassword":"Admin-Set-123!"}`), 200, "")
+		expect(t, "reset "+id, admin.Do("POST", "/api/users/"+id+"/reset-password", `{"new_password":"Admin-Set-123!"}`), 200, "")
 	}
 	if got := mailsTo(box, "ana@example.test", 500*time.Millisecond); len(got) != 1 || !strings.Contains(*got[0].Text, " JST") || strings.Contains(*got[0].Text, " UTC") {
 		t.Errorf("ana's mail: %q", textsOf(got))

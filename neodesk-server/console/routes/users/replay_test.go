@@ -419,10 +419,20 @@ func (p *replayer) send(step recordedStep) routetest.Answer {
 	}
 	body := ""
 	if step.Body != nil {
-		body = *step.Body
+		body = renamedMembers.Replace(*step.Body)
 	}
 	return a.Do(step.Method, p.fill(step.Path), body, header...)
 }
+
+// renamedMembers puts the request members the recordings send under their
+// names before 4.0.0 under their names now (docs/api-renames-4.0.0.md).
+var renamedMembers = strings.NewReplacer(
+	`"folderIds":`, `"folder_ids":`,
+	`"groupGuids":`, `"group_guids":`,
+	`"peerIds":`, `"peer_ids":`,
+	`"strategyGuid":`, `"strategy_guid":`,
+	`"newPassword":`, `"new_password":`,
+)
 
 func (p *replayer) capture(step recordedStep, body string) {
 	if len(step.Capture) == 0 {

@@ -4,8 +4,8 @@
   "method": "PATCH",
   "path": "/api/users/{account}",
   "body": {
-   "groupGuids": [],
-   "peerIds": [
+   "group_guids": [],
+   "peer_ids": [
     "900100003"
    ],
    "role": "viewer"
