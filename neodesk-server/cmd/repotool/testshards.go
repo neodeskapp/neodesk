@@ -43,7 +43,7 @@ const (
 //	test-shards run   --set NAME --shards N --shard K [--split-over S] [--packages P,... | --postgres] [--times-out FILE] -- go test flags
 //
 // --postgres takes the packages whose tests run on PostgreSQL too: test
-// files that use storetest.Postgres or storetest.Each (EachMigrated,
+// files that use storetest.Postgres, PostgresEnv or Each (EachMigrated,
 // EachOrigin), or read
 // NEODESK_TEST_POSTGRES_DSN.
 //
@@ -516,8 +516,12 @@ func packagesWithTests(dir string, goFlags []string) ([]string, error) {
 	return pkgs, nil
 }
 
-// rePostgresTest marks a test file whose tests run on PostgreSQL too.
-var rePostgresTest = regexp.MustCompile(`\bstoretest\.(Postgres|Each[A-Za-z]*)\b|NEODESK_TEST_POSTGRES_DSN`)
+// rePostgresTest marks a test file whose tests run on PostgreSQL too: it
+// names the variable with the server's DSN, or one of the names of
+// storetest that reach PostgreSQL (Postgres, its variable PostgresEnv, and
+// Each, EachMigrated and EachOrigin, which run on both databases). The other
+// names of storetest open SQLite or take a database the test opened.
+var rePostgresTest = regexp.MustCompile(`\bstoretest\.(Postgres|PostgresEnv|Each|EachMigrated|EachOrigin)\b|NEODESK_TEST_POSTGRES_DSN`)
 
 // postgresPackages keeps the packages of pkgs that have a test file
 // rePostgresTest matches.

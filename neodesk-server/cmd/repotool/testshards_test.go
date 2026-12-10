@@ -449,3 +449,33 @@ func TestPostgresPackagesAreTheOnesWhoseTestsUsePostgres(t *testing.T) {
 		t.Errorf("postgresPackages = %v, want %v", got, want)
 	}
 }
+
+// The packages of this module whose tests open PostgreSQL through
+// NEODESK_TEST_POSTGRES_DSN, by the variable's name, storetest.PostgresEnv
+// or storetest's helpers, are all in the --postgres set: a new way of
+// spelling it that the pattern misses fails here.
+func TestPostgresPackagesHoldTheOnesThatOpenPostgres(t *testing.T) {
+	if testing.Short() {
+		t.Skip("lists the module's packages with go list")
+	}
+	dir, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	all, err := packagesWithTests(dir, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := postgresPackages(dir, all)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		".", "./billing", "./cli", "./cluster", "./clustertest", "./console/authn",
+		"./console/backup", "./console/store", "./db", "./migrate",
+	} {
+		if !slices.Contains(got, want) {
+			t.Errorf("the --postgres set lacks %s, whose tests open PostgreSQL", want)
+		}
+	}
+}
