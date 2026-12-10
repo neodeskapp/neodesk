@@ -12,14 +12,15 @@
  *   branding.css, flags, OS icons, avatars), at their paths
  *
  * and tidies the recording on the way: the test accounts go, devices get
- * addresses that look like a real network, the test instance's name and
- * Docker addresses become the demo's (hosts.ts), and the boot script starts no
- * requests of its own (the demo's responder isn't running yet when it runs).
+ * addresses that look like a real network, the test instance's name, Docker
+ * addresses and the sample company's servers become the demo's (hosts.ts), and
+ * the boot script starts no requests of its own (the demo's responder isn't
+ * running yet when it runs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { DEMO_HOST, DOCKER_ADDRESS, TEST_HOST } from './hosts.ts';
+import { DEMO_HOST, DOCKER_ADDRESS, SAMPLE_HOST, TEST_HOST } from './hosts.ts';
 
 type Obj = Record<string, unknown>;
 interface Answer {
@@ -59,11 +60,12 @@ const LOOPBACK = /^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/;
 /** The test instance's console address: the demo's on the console's default port, plain HTTP as recorded */
 const TEST_CONSOLE = new RegExp(String.raw`https?://(?:${TEST_HOST.source}):5000`, 'g');
 
-/** A text with the test instance's name and Docker addresses made the demo's */
+/** A text with the test instance's name, Docker addresses and the sample company's servers made the demo's */
 function presentable(s: string): string {
 	return s
 		.replace(TEST_CONSOLE, `http://${DEMO_HOST}:3375`)
 		.replace(TEST_HOST, DEMO_HOST)
+		.replace(SAMPLE_HOST, DEMO_HOST)
 		.replace(DOCKER_ADDRESS, (ip) => addressFor(ip));
 }
 const IDS = ['id', 'device_id', 'deviceId', 'peer_id', 'peerId', 'hostname'];
