@@ -96,7 +96,7 @@
 	}
 	.link-label {
 		margin: var(--space-2) 0 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.link-value {
 		display: block;

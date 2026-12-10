@@ -269,7 +269,7 @@
 		font-size: var(--text-sm);
 	}
 	.chat-msg-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.chat-msg-state {
 		color: var(--text-muted);
@@ -362,7 +362,7 @@
 		cursor: pointer;
 	}
 	.chat-quote-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.chat-quote-text {
 		display: -webkit-box;
@@ -401,7 +401,7 @@
 		background: var(--hover);
 	}
 	.chat-file-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.chat-file-size {

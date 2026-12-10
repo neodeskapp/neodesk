@@ -385,7 +385,7 @@
 		padding-top: 0;
 	}
 	.strong {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.more {
 		display: flex;

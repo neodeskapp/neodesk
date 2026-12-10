@@ -265,7 +265,7 @@
 		min-width: 0;
 		color: var(--text-muted);
 		font-size: var(--text-sm);
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.widget-unit {

@@ -350,7 +350,7 @@
 		font-weight: 600;
 	}
 	.pd-held-device {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.pd-held-reason {
 		flex-basis: 100%;

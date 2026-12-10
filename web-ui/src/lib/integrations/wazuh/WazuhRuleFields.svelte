@@ -201,7 +201,7 @@
 		gap: 8px;
 	}
 	.actions legend {
-		font-weight: 600;
+		font-weight: var(--strong);
 		padding: 0;
 		margin-bottom: 4px;
 	}

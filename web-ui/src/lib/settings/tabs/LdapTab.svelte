@@ -637,7 +637,7 @@
 		padding: var(--space-4) var(--row-pad-x) var(--space-2);
 		border-bottom: 1px solid var(--rule);
 		font-size: var(--text-md);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.rows-subhead h3 {
 		margin: 0;

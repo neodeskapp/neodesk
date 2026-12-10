@@ -57,7 +57,7 @@
 	}
 	.stat-label {
 		font-size: var(--text-base);
-		font-weight: 600;
+		font-weight: var(--strong);
 		color: var(--text-muted);
 	}
 	.stat-value {

@@ -123,7 +123,7 @@
 	.token-presets legend {
 		padding: 0;
 		margin-bottom: var(--space-1);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.token-presets p {
 		margin: 0 0 var(--space-3);

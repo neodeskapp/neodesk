@@ -268,7 +268,7 @@
 		gap: var(--space-1);
 	}
 	.label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.hint {
 		margin: 0;

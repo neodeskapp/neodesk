@@ -276,6 +276,6 @@
 	.token-kind legend {
 		padding: 0;
 		margin-bottom: var(--space-2);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 </style>

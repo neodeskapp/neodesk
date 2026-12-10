@@ -546,7 +546,7 @@
 		min-width: 0;
 	}
 	.name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.row:not(.is-group) .name {
 		font-weight: 400;

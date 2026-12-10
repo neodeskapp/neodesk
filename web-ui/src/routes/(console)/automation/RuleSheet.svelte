@@ -703,7 +703,7 @@
 	}
 	.scope-label {
 		margin: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.quiet-days {
 		display: flex;

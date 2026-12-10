@@ -208,7 +208,7 @@
 		margin-bottom: var(--space-4);
 	}
 	.label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.hint {
 		margin: 0;

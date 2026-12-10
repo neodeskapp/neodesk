@@ -376,7 +376,7 @@
 	}
 	legend {
 		margin-bottom: var(--space-2);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.saml-idp {
 		display: grid;
@@ -413,7 +413,7 @@
 		margin: 0;
 	}
 	.saml-console-list dt {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.saml-console-list dd {
 		margin: 0 0 var(--space-2);

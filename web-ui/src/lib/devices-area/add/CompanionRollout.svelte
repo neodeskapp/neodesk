@@ -248,7 +248,7 @@
 		grid-column: 1 / -1;
 	}
 	summary {
-		font-weight: 600;
+		font-weight: var(--strong);
 		cursor: pointer;
 	}
 	.table-scroll {

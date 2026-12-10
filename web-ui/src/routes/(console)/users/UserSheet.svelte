@@ -624,7 +624,7 @@
 	.group legend {
 		margin-bottom: var(--space-1);
 		padding: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.group .note {
 		margin: var(--space-1) 0 0;

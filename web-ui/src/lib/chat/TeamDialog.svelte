@@ -207,7 +207,7 @@
 		display: block;
 		margin: 0 0 var(--space-1);
 		padding: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.td-cols {
 		margin-top: var(--space-4);

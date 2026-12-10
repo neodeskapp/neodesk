@@ -122,7 +122,7 @@
 		width: auto;
 	}
 	.name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.body {
 		display: flex;

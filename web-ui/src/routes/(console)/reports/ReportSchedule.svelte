@@ -391,7 +391,7 @@
 	}
 	.group-label {
 		margin: 0 0 var(--space-1);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.recipients .section-note {
 		margin: 0;

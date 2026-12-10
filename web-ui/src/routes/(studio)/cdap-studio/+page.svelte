@@ -1101,7 +1101,7 @@
 		max-width: 24ch;
 		margin-inline-end: var(--space-2);
 		overflow: hidden;
-		font-weight: 600;
+		font-weight: var(--strong);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -1316,7 +1316,7 @@
 		fill: var(--text);
 		font-family: var(--font);
 		font-size: 13px;
-		font-weight: 600;
+		font-weight: var(--strong);
 		pointer-events: none;
 	}
 	.node-type {

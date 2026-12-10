@@ -360,10 +360,8 @@
 	.filter-head {
 		margin: 0 0 var(--space-1);
 		color: var(--text-muted);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		font-size: var(--text-sm);
+		font-weight: var(--strong);
 	}
 	.filter-list {
 		margin: 0;
@@ -384,19 +382,28 @@
 		min-height: var(--row-h);
 		padding: 0 var(--space-2);
 		border: 0;
-		border-radius: var(--radius);
+		border-radius: var(--nav-radius);
 		background: transparent;
-		color: var(--text);
+		color: var(--nav-ink);
 		font: inherit;
 		text-align: start;
 		cursor: pointer;
 	}
-	.nav-item:hover {
-		background: var(--hover);
+	.nav-item:not(.active):hover {
+		background: var(--nav-hover-bg);
+		color: var(--nav-current-ink);
 	}
+	/* The chosen entry is filled like the open entry of the menu */
 	.nav-item.active {
-		background: var(--accent-tint);
-		font-weight: 600;
+		background: var(--nav-current-bg);
+		color: var(--nav-current-ink);
+		font-weight: var(--nav-current-weight);
+	}
+	@media (forced-colors: active) {
+		.nav-item.active {
+			outline: 2px solid Highlight;
+			outline-offset: -2px;
+		}
 	}
 	.nav-item:focus-visible {
 		outline: var(--focus-ring);
@@ -467,7 +474,7 @@
 	}
 	/* A host name keeps its line; it doesn't break at its hyphens */
 	.hostname {
-		font-weight: 600;
+		font-weight: var(--strong);
 		white-space: nowrap;
 	}
 	/* The ID has its own column in the table; under the name only where that column is hidden */
@@ -515,7 +522,7 @@
 	}
 	.card-name {
 		overflow: hidden;
-		font-weight: 600;
+		font-weight: var(--strong);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

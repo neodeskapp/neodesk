@@ -12,6 +12,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import { Copier } from '#lib/ui/clipboard.svelte.ts';
 	import type { InstallRun } from './install.svelte.ts';
 	import { PHASES, hasUpdateFailures, needsReload, type PhaseState } from './updates.ts';
@@ -155,7 +156,7 @@
 		</div>
 
 		{#if !running && o}
-			<div class={['banner', failed ? (o.restartTimeout ? 'is-warning' : 'is-error') : 'is-success']}>
+			<Notice class="update-result" tone={failed ? (o.restartTimeout ? 'warning' : 'danger') : 'ok'}>
 				{#if run.state === 'success_reload'}
 					<p>{t('updates.restart_complete_msg')}</p>
 				{:else}
@@ -204,7 +205,7 @@
 						{t('updates.reload_countdown', { seconds: formatNumber(Math.max(0, countdown)) })}
 					</p>
 				{/if}
-			</div>
+			</Notice>
 		{/if}
 	</div>
 
@@ -313,23 +314,12 @@
 	.log.is-expanded {
 		max-height: 420px;
 	}
-	.banner {
+	:global(.update-result .notice-body) {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
-		padding-inline-start: var(--space-3);
-		border-inline-start: 3px solid var(--rule);
 	}
-	.banner.is-success {
-		border-inline-start-color: var(--success);
-	}
-	.banner.is-warning {
-		border-inline-start-color: var(--warning);
-	}
-	.banner.is-error {
-		border-inline-start-color: var(--danger);
-	}
-	.banner ul {
+	:global(.update-result) ul {
 		margin: 0;
 		padding-inline-start: 1.25em;
 	}

@@ -320,7 +320,7 @@
 	.group-label {
 		margin: 0 0 var(--space-1);
 		padding: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	/* Start and end side by side; on a narrow sheet one under the other with the section's gap */
 	.pair {

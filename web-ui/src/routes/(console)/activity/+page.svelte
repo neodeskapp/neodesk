@@ -373,7 +373,7 @@
 	}
 	/* A host name keeps its line; it doesn't break at its hyphens */
 	.device-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 		white-space: nowrap;
 	}
 	.reports :global(.cell-sub) {
@@ -405,7 +405,7 @@
 		border-bottom: 1px solid var(--rule);
 	}
 	.app-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.app-sub {
 		color: var(--text-muted);

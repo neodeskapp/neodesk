@@ -1173,7 +1173,7 @@
 	.tool-checks legend {
 		margin-bottom: var(--space-1);
 		padding: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.tool-checks :global(.checkbox-row) {
 		display: flex;

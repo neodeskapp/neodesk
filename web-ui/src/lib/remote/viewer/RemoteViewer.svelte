@@ -657,6 +657,7 @@
 <div class="viewer-notes">
 	{#if viewer.httpWarning}
 		<div class="http-warning" role="status">
+			<Icon name="warning" class="note-mark" />
 			<span
 				>{tf(
 					'remote.http_warning',
@@ -673,6 +674,7 @@
 
 	{#if clipboardHttpNote && viewer.chromeVisible}
 		<div class="http-warning clipboard-note" role="status">
+			<Icon name="warning" class="note-mark" />
 			<span
 				>{tf(
 					'remote.clipboard_http_note',
@@ -764,8 +766,7 @@
 		font-size: 18px;
 	}
 	.session-bar :global(.bar-btn[aria-expanded='true']) {
-		border-color: var(--accent);
-		background: var(--accent-tint);
+		background: var(--btn-hover-bg);
 	}
 	.session-bar :global(.bar-end) {
 		margin-inline-start: auto;
@@ -789,14 +790,14 @@
 		flex-shrink: 0;
 		align-items: center;
 		max-width: 260px;
-		border-bottom: 2px solid transparent;
+		border-bottom: var(--tab-mark-h) solid transparent;
 		color: var(--text-muted);
 	}
 	.session-tab:hover {
 		color: var(--text);
 	}
 	.session-tab.active {
-		border-bottom-color: var(--accent);
+		border-bottom-color: var(--tab-mark);
 		color: var(--text);
 	}
 	.tab-select {
@@ -1013,7 +1014,7 @@
 	.rd-sheet-host :global(.ft-pane-head) {
 		padding: var(--space-2) var(--space-4);
 		border-bottom: 1px solid var(--rule);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.rd-sheet-host :global(.ft-pane-toolbar) {
 		display: flex;
@@ -1023,7 +1024,7 @@
 		padding: var(--space-2) var(--space-4);
 		border-bottom: 1px solid var(--rule);
 	}
-	/* The sheet's buttons: the console's button look (components.css .btn, .btn-sm, .icon-btn) */
+	/* The sheet's buttons: the console's button look (the kit's Button and IconButton) */
 	.rd-sheet-host :global(.file-transfer-modal .btn) {
 		display: inline-flex;
 		align-items: center;
@@ -1031,10 +1032,10 @@
 		gap: var(--space-2);
 		min-height: var(--control-h-sm);
 		padding: 0 var(--control-pad-x-sm);
-		border: 1px solid var(--border);
-		border-radius: var(--control-radius);
-		background: var(--bg);
-		color: var(--text);
+		border: 1px solid var(--btn-line);
+		border-radius: var(--btn-radius);
+		background: var(--btn-bg);
+		color: var(--btn-ink);
 		font: inherit;
 		font-size: var(--text-sm);
 		font-weight: var(--control-weight);
@@ -1043,20 +1044,20 @@
 		cursor: pointer;
 	}
 	.rd-sheet-host :global(.file-transfer-modal .btn:hover) {
-		background: var(--hover);
+		background: var(--btn-hover-bg);
 	}
 	.rd-sheet-host :global(.file-transfer-modal .btn:disabled) {
 		opacity: 0.5;
 		cursor: not-allowed;
 	}
 	.rd-sheet-host :global(.file-transfer-modal .btn-primary) {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--on-accent);
+		border-color: var(--btn-primary-bg);
+		background: var(--btn-primary-bg);
+		color: var(--btn-primary-ink);
 	}
 	.rd-sheet-host :global(.file-transfer-modal .btn-primary:hover) {
-		border-color: var(--accent-hover);
-		background: var(--accent-hover);
+		border-color: var(--btn-primary-hover);
+		background: var(--btn-primary-hover);
 	}
 	.rd-sheet-host :global(.file-transfer-modal .btn:focus-visible),
 	.rd-sheet-host :global(.file-transfer-modal .icon-btn:focus-visible),
@@ -1086,8 +1087,7 @@
 		font-size: var(--icon-btn-glyph);
 	}
 	.rd-sheet-host :global(.ft-btn.active) {
-		border-color: var(--accent);
-		background: var(--accent-tint);
+		background: var(--btn-hover-bg);
 	}
 	.rd-sheet-host :global(.ft-btn-action) {
 		margin-inline-start: auto;
@@ -1147,7 +1147,7 @@
 		white-space: nowrap;
 	}
 	.rd-sheet-host :global(.ft-row-dir .ft-row-name) {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.rd-sheet-host :global(.ft-row-size) {
 		flex-shrink: 0;
@@ -1263,7 +1263,7 @@
 	.rd-sheet-host :global(.ft-transfer-name) {
 		margin-bottom: var(--space-1);
 		overflow: hidden;
-		font-weight: 600;
+		font-weight: var(--strong);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -1317,10 +1317,9 @@
 	.rd-sheet-host :global(.ft-overwrite-panel) {
 		width: min(420px, 100%);
 		padding: var(--space-5);
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
+		border: 1px solid var(--float-line);
+		border-radius: var(--float-radius);
 		background: var(--bg-float);
-		box-shadow: var(--shadow-float);
 	}
 	.rd-sheet-host :global(.ft-overwrite-title) {
 		margin-bottom: var(--space-2);
@@ -1343,10 +1342,9 @@
 		z-index: 310;
 		min-width: 180px;
 		padding: var(--space-1) 0;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
+		border: 1px solid var(--float-line);
+		border-radius: var(--float-radius);
 		background: var(--bg-float);
-		box-shadow: var(--shadow-float);
 	}
 	:global(.ft-context-item) {
 		display: flex;
@@ -1430,7 +1428,7 @@
 		cursor: pointer;
 	}
 	.mobile-btn.active {
-		border-top-color: var(--accent);
+		border-top-color: var(--tab-mark);
 		font-weight: 600;
 	}
 	.mobile-btn:focus-visible {
@@ -1477,12 +1475,17 @@
 		align-items: flex-start;
 		gap: var(--space-2);
 		padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
-		border: 1px solid var(--rule);
-		border-inline-start: 3px solid var(--warning);
-		border-radius: var(--radius);
+		border: 1px solid var(--float-line);
+		border-radius: var(--float-radius);
 		background: var(--bg-float);
-		box-shadow: var(--shadow-float);
 		color: var(--text);
+	}
+	/* The note's mark says it is a warning, as on a toast */
+	.http-warning :global(.note-mark) {
+		flex: none;
+		margin-top: 2px;
+		color: var(--warning);
+		font-size: 18px;
 	}
 	.picker {
 		display: flex;

@@ -136,7 +136,7 @@
 	}
 	legend {
 		padding: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.block {
 		display: flex;
@@ -147,7 +147,7 @@
 	.label {
 		margin: 0;
 		font-size: inherit;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.hint {
 		margin: 0;

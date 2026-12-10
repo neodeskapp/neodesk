@@ -485,7 +485,7 @@
 
 <style>
 	.strong {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.cell-sub {
 		display: block;

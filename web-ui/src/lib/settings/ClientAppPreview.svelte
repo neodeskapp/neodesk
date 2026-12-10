@@ -99,7 +99,7 @@
 	.cb-sub {
 		margin: 0;
 		font-size: var(--text-sm);
-		font-weight: 600;
+		font-weight: var(--strong);
 		color: var(--text-muted);
 	}
 	.cb-note {

@@ -133,7 +133,7 @@
 		margin-bottom: var(--space-4);
 	}
 	.label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.period-row {
 		display: flex;

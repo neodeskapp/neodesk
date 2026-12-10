@@ -97,7 +97,7 @@
 		min-width: 0;
 	}
 	.field-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.quick-row {
 		display: flex;

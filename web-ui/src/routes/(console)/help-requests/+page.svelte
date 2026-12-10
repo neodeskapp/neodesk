@@ -554,7 +554,7 @@
 	}
 
 	.hr-message {
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.hr-message.is-missing,
@@ -564,7 +564,7 @@
 	}
 	/* A host name keeps its line; it doesn't break at its hyphens */
 	.hr-host {
-		font-weight: 600;
+		font-weight: var(--strong);
 		white-space: nowrap;
 	}
 	.cell-sub {

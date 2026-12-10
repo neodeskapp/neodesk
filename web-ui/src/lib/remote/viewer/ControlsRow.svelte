@@ -738,13 +738,12 @@
 		gap: var(--space-2);
 		width: min(360px, calc(100vw - 2 * var(--space-4)));
 		padding: var(--space-3);
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
+		border: 1px solid var(--float-line);
+		border-radius: var(--float-radius);
 		background: var(--bg-float);
-		box-shadow: var(--shadow-float);
 	}
 	.field-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.type-input {
 		box-sizing: border-box;
@@ -775,7 +774,7 @@
 		padding: var(--space-2) var(--space-3) var(--space-1);
 		color: var(--text-muted);
 		font-size: var(--text-xs);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	:global(.display-menu) {
 		width: min(640px, calc(100vw - 2 * var(--space-4)));

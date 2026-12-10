@@ -622,7 +622,7 @@
 	.form-label {
 		display: block;
 		margin-bottom: var(--space-1);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.form-hint {
 		margin: var(--space-1) 0 0;

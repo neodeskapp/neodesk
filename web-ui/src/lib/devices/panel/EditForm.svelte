@@ -166,7 +166,7 @@
 		margin-bottom: var(--space-4);
 	}
 	.dp-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.dp-hint {
 		margin: 0;

@@ -1457,7 +1457,7 @@
 		color: var(--text-muted);
 	}
 	.device-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.row-note {
 		margin-inline-start: var(--space-2);
@@ -1756,10 +1756,9 @@
 		gap: var(--space-2);
 		max-width: 280px;
 		padding: var(--space-2) var(--space-3);
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
+		border: 1px solid var(--float-line);
+		border-radius: var(--float-radius);
 		background: var(--bg-float);
-		box-shadow: var(--shadow-float);
 		color: var(--text);
 		font-size: var(--text-sm);
 		line-height: 1.35;
@@ -1771,7 +1770,7 @@
 	}
 	.drag-name {
 		overflow: hidden;
-		font-weight: 600;
+		font-weight: var(--strong);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

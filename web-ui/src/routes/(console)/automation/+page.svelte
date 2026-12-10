@@ -1102,7 +1102,7 @@
 		color: var(--text-muted);
 	}
 	.strong {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.filters {
 		display: flex;

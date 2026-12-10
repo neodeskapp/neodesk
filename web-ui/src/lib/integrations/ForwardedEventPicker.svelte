@@ -70,7 +70,7 @@
 	.group legend {
 		margin-bottom: var(--space-1);
 		padding: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.pick {
 		margin: 0;

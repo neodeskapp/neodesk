@@ -289,7 +289,7 @@
 		min-width: 0;
 	}
 	.form-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.form-hint {
 		margin: 0;

@@ -317,7 +317,7 @@
 		gap: var(--space-1);
 	}
 	.field-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.form-input {
 		box-sizing: border-box;

@@ -1024,7 +1024,7 @@
 		min-width: 0;
 	}
 	.part-mark {
-		color: var(--ok);
+		color: var(--success);
 	}
 	.part.is-out > span:first-child {
 		color: var(--text-muted);
@@ -1064,7 +1064,7 @@
 		margin: 0;
 	}
 	.action-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.action-help {
 		max-width: var(--measure);
@@ -1143,7 +1143,7 @@
 		min-width: 0;
 	}
 	.step-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.step-help {
 		margin: 0;

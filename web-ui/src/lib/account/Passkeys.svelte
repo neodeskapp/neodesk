@@ -268,12 +268,13 @@
 </section>
 
 <style>
+	/* One row per key between rules, like the console's other lists */
 	.passkey-list {
 		display: grid;
-		gap: var(--space-2);
 		max-width: var(--measure);
 		margin: 0 0 var(--space-3);
 		padding: 0;
+		border-top: 1px solid var(--rule);
 		list-style: none;
 	}
 	.passkey-row {
@@ -282,9 +283,8 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-2) var(--space-4);
-		padding: var(--space-3);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
+		padding: var(--space-3) 0;
+		border-bottom: 1px solid var(--rule);
 	}
 	.passkey-main {
 		display: grid;
@@ -292,7 +292,7 @@
 		min-width: 0;
 	}
 	.passkey-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.passkey-tags {

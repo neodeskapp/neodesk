@@ -270,7 +270,7 @@
 		padding: 0;
 	}
 	legend {
-		font-weight: 600;
+		font-weight: var(--strong);
 		margin-bottom: var(--space-2);
 	}
 	.perms .form-hint {

@@ -434,7 +434,7 @@
 		float: inline-start;
 		margin-inline-end: var(--space-2);
 		padding: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.date {
 		display: inline-flex;

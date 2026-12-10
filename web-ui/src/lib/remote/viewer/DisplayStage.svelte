@@ -166,7 +166,7 @@
 	}
 	.tile-label {
 		inset-inline-start: var(--space-1);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.tile-state {
 		inset-inline-end: var(--space-1);

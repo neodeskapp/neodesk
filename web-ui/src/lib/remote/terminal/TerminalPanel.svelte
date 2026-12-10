@@ -154,7 +154,7 @@
 	.terminal-who {
 		margin: 0;
 		margin-inline-end: auto;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.terminal-password {
 		display: flex;

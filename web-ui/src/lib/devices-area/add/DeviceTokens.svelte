@@ -403,7 +403,7 @@
 		gap: 0 var(--space-2);
 	}
 	.token-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.token-many {
 		color: var(--text-muted);
