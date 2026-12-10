@@ -3,6 +3,7 @@ package accessibility_test
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
@@ -10,7 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
-const defaults = `{"reduceMotion":"system","moreContrast":"system","underlineLinks":false,"readableFont":false,"noSingleKeyShortcuts":false,"pauseLiveUpdates":false}`
+const defaults = `{"reduce_motion":"system","more_contrast":"system","underline_links":false,"readable_font":false,"no_single_key_shortcuts":false,"pause_live_updates":false}`
 
 func data(t *testing.T, res routetest.Answer) string {
 	t.Helper()
@@ -38,13 +39,13 @@ func TestEveryAccountKeepsItsOwnSettings(t *testing.T) {
 			if got := data(t, a.Do("GET", "/api/accessibility", "")); got != defaults {
 				t.Errorf("%s before a change: %s", role, got)
 			}
-			got := data(t, a.Do("PUT", "/api/accessibility", `{"moreContrast":"on","underlineLinks":true}`))
-			want := `{"reduceMotion":"system","moreContrast":"on","underlineLinks":true,"readableFont":false,"noSingleKeyShortcuts":false,"pauseLiveUpdates":false}`
+			got := data(t, a.Do("PUT", "/api/accessibility", `{"more_contrast":"on","underline_links":true}`))
+			want := `{"reduce_motion":"system","more_contrast":"on","underline_links":true,"readable_font":false,"no_single_key_shortcuts":false,"pause_live_updates":false}`
 			if got != want {
 				t.Errorf("%s after a change: %s", role, got)
 			}
-			got = data(t, a.Do("PUT", "/api/accessibility", `{"pauseLiveUpdates":true,"reduceMotion":"off"}`))
-			want = `{"reduceMotion":"off","moreContrast":"on","underlineLinks":true,"readableFont":false,"noSingleKeyShortcuts":false,"pauseLiveUpdates":true}`
+			got = data(t, a.Do("PUT", "/api/accessibility", `{"pause_live_updates":true,"reduce_motion":"off"}`))
+			want = `{"reduce_motion":"off","more_contrast":"on","underline_links":true,"readable_font":false,"no_single_key_shortcuts":false,"pause_live_updates":true}`
 			if got != want {
 				t.Errorf("%s after a second change: %s", role, got)
 			}
@@ -80,12 +81,12 @@ func TestEveryAccountKeepsItsOwnSettings(t *testing.T) {
 func TestRefusedChanges(t *testing.T) {
 	w := routetest.New(t, routetest.Options{})
 	a := w.As("viewer")
-	data(t, a.Do("PUT", "/api/accessibility", `{"readableFont":true}`))
+	data(t, a.Do("PUT", "/api/accessibility", `{"readable_font":true}`))
 	for _, body := range []string{
-		`{"readableFont":false,"moreContrast":"high"}`,
-		`{"readableFont":false,"fontScale":120}`,
-		`{"readableFont":false,"underlineLinks":"yes"}`,
-		`{"readableFont":null}`,
+		`{"readable_font":false,"more_contrast":"high"}`,
+		`{"readable_font":false,"font_scale":120}`,
+		`{"readable_font":false,"underline_links":"yes"}`,
+		`{"readable_font":null}`,
 		`[]`,
 		`"on"`,
 	} {
@@ -93,7 +94,7 @@ func TestRefusedChanges(t *testing.T) {
 			t.Errorf("%s: %d %s", body, res.Status, res.Body)
 		}
 	}
-	want := `{"reduceMotion":"system","moreContrast":"system","underlineLinks":false,"readableFont":true,"noSingleKeyShortcuts":false,"pauseLiveUpdates":false}`
+	want := `{"reduce_motion":"system","more_contrast":"system","underline_links":false,"readable_font":true,"no_single_key_shortcuts":false,"pause_live_updates":false}`
 	if got := data(t, a.Do("GET", "/api/accessibility", "")); got != want {
 		t.Errorf("after the refused changes: %s", got)
 	}
@@ -102,10 +103,24 @@ func TestRefusedChanges(t *testing.T) {
 	if res := out.Do("GET", "/api/accessibility", ""); res.Status != http.StatusUnauthorized {
 		t.Errorf("signed out GET: %d %s", res.Status, res.Body)
 	}
-	if res := out.Do("PUT", "/api/accessibility", `{"readableFont":false}`); res.Status != http.StatusUnauthorized && res.Status != http.StatusForbidden {
+	if res := out.Do("PUT", "/api/accessibility", `{"readable_font":false}`); res.Status != http.StatusUnauthorized && res.Status != http.StatusForbidden {
 		t.Errorf("signed out PUT: %d %s", res.Status, res.Body)
 	}
-	if res := a.Do("PUT", "/api/accessibility", `{"readableFont":false}`, "X-CSRF-Token", "wrong"); res.Status != http.StatusForbidden {
+	if res := a.Do("PUT", "/api/accessibility", `{"readable_font":false}`, "X-CSRF-Token", "wrong"); res.Status != http.StatusForbidden {
 		t.Errorf("PUT without the right CSRF token: %d %s", res.Status, res.Body)
+	}
+}
+
+// A setting sent under its name from before 4.0.0 is refused with the new
+// name, not with "unknown setting", and nothing is saved.
+func TestRefusesTheNamesFromBefore400(t *testing.T) {
+	w := routetest.New(t, routetest.Options{})
+	a := w.As("viewer")
+	res := a.Do("PUT", "/api/accessibility", `{"reduceMotion":"on"}`)
+	if res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"reduceMotion is now named reduce_motion; send reduce_motion"}` {
+		t.Errorf("old name: %d %s", res.Status, res.Body)
+	}
+	if got := data(t, a.Do("GET", "/api/accessibility", "")); !strings.Contains(got, `"reduce_motion":"system"`) {
+		t.Errorf("after the refused change: %s", got)
 	}
 }

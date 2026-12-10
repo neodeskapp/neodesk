@@ -7,7 +7,7 @@
 // PUT is then the one write the impersonation may make besides its own
 // routes (impersonation.allowed), and it can only reach the admin's row.
 //
-//	GET /api/accessibility  {"success": true, "data": {"reduceMotion": "system", ...}}
+//	GET /api/accessibility  {"success": true, "data": {"reduce_motion": "system", ...}}
 //	PUT /api/accessibility  body: some or all of the settings; answers all of them
 package accessibility
 
@@ -18,6 +18,7 @@ import (
 
 	settings "github.com/neodeskapp/neodesk/neodesk-server/console/accessibility"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 type handlers struct {
@@ -46,6 +47,10 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 	var change map[string]json.RawMessage
 	if err := kit.Bind(r, &change); err != nil || change == nil {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.send_settings_json_object", nil))
+		return
+	}
+	if refused := renamed.Refusal(renamed.Accessibility, func(name string) bool { _, ok := change[name]; return ok }); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
 		return
 	}
 	ctx := r.Context()

@@ -4,7 +4,7 @@
   "method": "PUT",
   "path": "/api/accessibility",
   "body": {
-   "readableFont": true
+   "readable_font": true
   },
   "notes": [
    "no CSRF token"

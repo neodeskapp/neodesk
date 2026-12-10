@@ -6,6 +6,7 @@ import {
 	session,
 	startSession
 } from '#lib/state/session.svelte.ts';
+import { a11y } from '#lib/shell/a11y.svelte.ts';
 
 const boot = {
 	success: true,
@@ -52,6 +53,23 @@ afterEach(() => {
 });
 
 describe('startSession', () => {
+	test("the account's accessibility settings, named as the API names them, reach the kit in its own names", async () => {
+		const withA11y = {
+			...boot,
+			user: {
+				...boot.user,
+				accessibility: { reduce_motion: 'on', readable_font: true, pause_live_updates: true }
+			}
+		};
+		vi.stubGlobal(
+			'fetch',
+			vi.fn((url: string) => Promise.resolve(ok(url.includes('strings') ? {} : withA11y)))
+		);
+		await startSession();
+		expect(a11y.settings).toMatchObject({ reduceMotion: 'on', readableFont: true, pauseLiveUpdates: true });
+		vi.unstubAllGlobals();
+	});
+
 	test('a session ended elsewhere keeps the reason the server gives, so sign-in says why (A239)', async () => {
 		vi.stubGlobal(
 			'fetch',

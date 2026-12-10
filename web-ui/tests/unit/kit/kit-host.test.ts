@@ -23,6 +23,29 @@ afterEach(() => {
 });
 
 describe('what the kit reads', () => {
+	test('saving the accessibility settings sends them under the API\'s names', async () => {
+		const fetchMock = vi.fn(() => Promise.resolve(new Response('{"success":true}', { status: 200 })));
+		vi.stubGlobal('fetch', fetchMock);
+		await host().saveA11y({
+			reduceMotion: 'on',
+			moreContrast: 'system',
+			underlineLinks: false,
+			readableFont: true,
+			noSingleKeyShortcuts: false,
+			pauseLiveUpdates: false
+		});
+		const init = (fetchMock.mock.calls[0] as unknown[])[1] as RequestInit;
+		expect(JSON.parse(String(init.body))).toEqual({
+			reduce_motion: 'on',
+			more_contrast: 'system',
+			underline_links: false,
+			readable_font: true,
+			no_single_key_shortcuts: false,
+			pause_live_updates: false
+		});
+		vi.unstubAllGlobals();
+	});
+
 	test("the browser keys are NeoDesk's, the ones /console-boot.js reads", () => {
 		const boot = readFileSync(resolve(__dirname, '../../../../neodesk-server/console/routes/console/boot.go'), 'utf8');
 		expect(PREF.a11y).toBe('neodesk_accessibility');

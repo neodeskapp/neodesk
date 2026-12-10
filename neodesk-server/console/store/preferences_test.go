@@ -58,9 +58,9 @@ func TestMigrateAddsUserPreferences(t *testing.T) {
 		storetest.NodeSchema(t, db)
 		mustMigrate(t, db)
 		mustExec(t, db, `INSERT INTO users (id, username, password_hash, role) VALUES (41, 'prefs', 'x', 'viewer')`)
-		mustExec(t, db, `INSERT INTO user_preferences (user_id, accessibility) VALUES (41, '{"underlineLinks":true}')`)
+		mustExec(t, db, `INSERT INTO user_preferences (user_id, accessibility) VALUES (41, '{"underline_links":true}')`)
 		rows := queryStrings(t, db, `SELECT user_id, accessibility FROM user_preferences`)
-		if len(rows) != 1 || rows[0][1] != `{"underlineLinks":true}` {
+		if len(rows) != 1 || rows[0][1] != `{"underline_links":true}` {
 			t.Fatalf("user_preferences = %v", rows)
 		}
 		mustExec(t, db, `DELETE FROM users WHERE id = 41`)

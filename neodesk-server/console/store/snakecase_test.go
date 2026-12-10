@@ -80,3 +80,30 @@ func TestMigrationKeepsTheNewNameOfASettingStoredUnderBoth(t *testing.T) {
 		}
 	})
 }
+
+// An account's accessibility settings saved before 4.0.0 get the
+// snake_case names at start; a second start changes nothing.
+func TestMigrationNamesTheAccessibilitySettingsInSnakeCase(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		if _, err := db.Exec(ctx, "INSERT INTO users (id, username, password_hash, role) VALUES (41, 'old', 'h', 'admin')"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, `INSERT INTO user_preferences (user_id, accessibility) VALUES (41, '{"reduceMotion":"on","moreContrast":"system","underlineLinks":true,"readableFont":false,"noSingleKeyShortcuts":true,"pauseLiveUpdates":false}')`); err != nil {
+			t.Fatal(err)
+		}
+		want := `{"reduce_motion":"on","more_contrast":"system","underline_links":true,"readable_font":false,"no_single_key_shortcuts":true,"pause_live_updates":false}`
+		for start := 1; start <= 2; start++ {
+			if err := db.Migrate(ctx); err != nil {
+				t.Fatal(err)
+			}
+			var value string
+			if err := db.QueryRow(ctx, "SELECT accessibility FROM user_preferences WHERE user_id = 41").Scan(&value); err != nil {
+				t.Fatal(err)
+			}
+			if value != want {
+				t.Errorf("after start %d:\n got  %s\n want %s", start, value, want)
+			}
+		}
+	})
+}

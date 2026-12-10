@@ -17,7 +17,7 @@ func TestViewingAsKeepsTheAdminsOwnAccessibilitySettings(t *testing.T) {
 	w, _ := newWorld(t, options{})
 	ctx := context.Background()
 	admin := w.As("super_admin")
-	if res := admin.Do("PUT", "/api/accessibility", `{"moreContrast":"on","underlineLinks":true}`); res.Status != 200 {
+	if res := admin.Do("PUT", "/api/accessibility", `{"more_contrast":"on","underline_links":true}`); res.Status != 200 {
 		t.Fatalf("the admin's own save: %d %s", res.Status, res.Body)
 	}
 	// The viewed account chose otherwise
@@ -52,7 +52,7 @@ func TestViewingAsKeepsTheAdminsOwnAccessibilitySettings(t *testing.T) {
 		t.Errorf("GET while viewing as: %d %s, want the admin's own", res.Status, res.Body)
 	}
 
-	res = a.Do("PUT", "/api/accessibility", `{"pauseLiveUpdates":true}`)
+	res = a.Do("PUT", "/api/accessibility", `{"pause_live_updates":true}`)
 	if res.Status != 200 {
 		t.Fatalf("PUT while viewing as: %d %s", res.Status, res.Body)
 	}

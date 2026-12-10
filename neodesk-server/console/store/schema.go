@@ -297,6 +297,7 @@ func sqliteSteps() []step {
 	s = append(s, unitNamesInSettings()...)
 	s = append(s, savedReportMemory())
 	s = append(s, snakeCaseNamesInSettings()...)
+	s = append(s, snakeCaseNamesInColumns()...)
 	// What an alert rule saw, for the summary mail and the Alerts tab to
 	// write in their reader's language (alertreading.Stored)
 	s = append(s, addColumns(strict, "alert_history", "reading", "TEXT DEFAULT NULL")...)
@@ -417,6 +418,7 @@ func postgresSteps() []step {
 	s = append(s, unitNamesInSettings()...)
 	s = append(s, savedReportMemory())
 	s = append(s, snakeCaseNamesInSettings()...)
+	s = append(s, snakeCaseNamesInColumns()...)
 	// What an alert rule saw, for the summary mail and the Alerts tab to
 	// write in their reader's language (alertreading.Stored)
 	s = append(s, addColumns(strict, "alert_history", "reading", "TEXT DEFAULT NULL")...)

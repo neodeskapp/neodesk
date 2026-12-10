@@ -42,7 +42,11 @@ var answerNames = []string{
 var jsonOnly = map[string]bool{"expires_in": true, "timeout_sec": true,
 	// the console's components and session state keep these names for
 	// their own props; the API's members are snake_case
-	"appName": true, "logoType": true, "fontHeading": true, "fontBody": true}
+	"appName": true, "logoType": true, "fontHeading": true, "fontBody": true,
+	// the browser's copy of the accessibility settings
+	// (neodesk_accessibility_v2, read by /console-boot.js) keeps these
+	"reduceMotion": true, "moreContrast": true, "underlineLinks": true, "readableFont": true,
+	"noSingleKeyShortcuts": true, "pauseLiveUpdates": true}
 
 // oldTexts are texts of the API that changed with the formats standard:
 // the old text and what it is now.

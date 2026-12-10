@@ -85,3 +85,69 @@ func snakeCaseNamesInSettings() []step {
 	}
 	return steps
 }
+
+// snakeCaseColumns are the JSON columns whose members NeoDesk 4.0.0
+// renamed from camelCase to snake_case, in every row.
+var snakeCaseColumns = []struct {
+	table, id, column, step string
+	names                   []string
+}{
+	{"user_preferences", "user_id", "accessibility", "name the accessibility settings in snake_case", []string{
+		"reduceMotion", "moreContrast", "underlineLinks", "readableFont", "noSingleKeyShortcuts", "pauseLiveUpdates",
+	}},
+}
+
+// snakeCaseNamesInColumns renames the members of snakeCaseColumns in every
+// row that holds one of the old names.
+func snakeCaseNamesInColumns() []step {
+	var steps []step
+	for _, col := range snakeCaseColumns {
+		changes := snakeCaseChanges(col.names)
+		steps = append(steps, step{
+			name: col.step,
+			run: func(ctx context.Context, tx *Tx, m *migration) error {
+				rows, err := tx.Query(ctx, "SELECT "+col.id+", "+col.column+" FROM "+col.table)
+				if err != nil {
+					return err
+				}
+				type row struct {
+					id   int64
+					text string
+				}
+				var found []row
+				for rows.Next() {
+					var r row
+					var text sql.NullString
+					if err := rows.Scan(&r.id, &text); err != nil {
+						rows.Close()
+						return err
+					}
+					if text.Valid {
+						r.text = text.String
+						found = append(found, r)
+					}
+				}
+				rows.Close()
+				if err := rows.Err(); err != nil {
+					return err
+				}
+				n := 0
+				for _, r := range found {
+					renamed, changed, err := storedjson.Rename(r.text, changes)
+					if err != nil || !changed {
+						continue
+					}
+					if _, err := tx.Exec(ctx, "UPDATE "+col.table+" SET "+col.column+" = ? WHERE "+col.id+" = ?", renamed, r.id); err != nil {
+						return err
+					}
+					n++
+				}
+				if n > 0 {
+					m.note("Migration: named the members of %s.%s in snake_case in %d rows", col.table, col.column, n)
+				}
+				return nil
+			},
+		})
+	}
+	return steps
+}

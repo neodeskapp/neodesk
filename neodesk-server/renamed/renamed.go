@@ -48,6 +48,8 @@ const (
 	Backup = "backup and restore"
 	// The server attestation badge's texts
 	Attestation = "attestation badge"
+	// An account's accessibility settings
+	Accessibility = "accessibility settings"
 )
 
 // Field is a request field under its old name and its name now.
@@ -236,6 +238,12 @@ var Fields = []Field{
 	{Backup, "timeOfDay", "time_of_day", ""},
 	{Attestation, "badgeTitle", "badge_title", ""},
 	{Attestation, "tierLabels", "tier_labels", ""},
+	{Accessibility, "moreContrast", "more_contrast", ""},
+	{Accessibility, "noSingleKeyShortcuts", "no_single_key_shortcuts", ""},
+	{Accessibility, "pauseLiveUpdates", "pause_live_updates", ""},
+	{Accessibility, "readableFont", "readable_font", ""},
+	{Accessibility, "reduceMotion", "reduce_motion", ""},
+	{Accessibility, "underlineLinks", "underline_links", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

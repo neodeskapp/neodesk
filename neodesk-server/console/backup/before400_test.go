@@ -72,6 +72,13 @@ func TestRestoresAFullBackupFromBefore400(t *testing.T) {
 		if !strings.HasPrefix(created, "2026-12-09") || !neverSignedIn {
 			t.Errorf("the archive's account: created_at %q, no last_login %v", created, neverSignedIn)
 		}
+		var prefs string
+		if err := in.db.QueryRow(ctx, "SELECT accessibility FROM user_preferences WHERE user_id = 41").Scan(&prefs); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(prefs, `"reduce_motion":"on"`) || !strings.Contains(prefs, `"pause_live_updates":true`) || strings.Contains(prefs, `"reduceMotion"`) {
+			t.Errorf("accessibility after the restore: %s", prefs)
+		}
 		for key, want := range map[string][]string{
 			"scheduled_backup_config":         {`"interval_hours":24`, `"retention_count":7`, `"destination_type":"local"`, `"time_of_day":"03:00"`, `"changed_at":`},
 			"scheduled_backup_status":         {`"last_success_at":`, `"last_sha256":`, `"last_pruned":`, `"last_error":null`},

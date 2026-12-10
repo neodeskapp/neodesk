@@ -26,7 +26,13 @@ async function withAccount(page: Page, settings: Partial<typeof DEFAULTS>) {
 	const boot = await (await page.request.get(`${UI}/api/console/bootstrap`)).json();
 	const res = await page.request.put(`${UI}/api/accessibility`, {
 		headers: { 'X-CSRF-Token': boot.csrfToken },
-		data: { ...DEFAULTS, ...settings }
+		// the API names the settings in snake_case (the browser's copy keeps camelCase)
+		data: Object.fromEntries(
+			Object.entries({ ...DEFAULTS, ...settings }).map(([k, v]) => [
+				k.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()),
+				v
+			])
+		)
 	});
 	expect(res.status()).toBe(200);
 }
