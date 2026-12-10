@@ -452,7 +452,7 @@ func TestConnectionModeAndPublicEndpoints(t *testing.T) {
 		`"allow_shared_nat_initiator":false,"logged_in_only_initiator":true,"operator_only_outbound":false}}`)
 	s.API.Calls()
 	res = admin.Do("PUT", "/api/settings/connection-mode", `{"mode":"relay_only","p2p_fallback_ms":3000,"logged_in_only_initiator":true}`)
-	if res.Status != http.StatusOK || !strings.Contains(res.Body, `"source":"go-api"`) || !strings.Contains(res.Body, `"restartRequired":null`) {
+	if res.Status != http.StatusOK || !strings.Contains(res.Body, `"source":"go-api"`) || !strings.Contains(res.Body, `"restart_required":null`) {
 		t.Errorf("save through the server: %d %s", res.Status, res.Body)
 	}
 	if calls := s.API.Calls(); len(calls) != 2 || !strings.HasPrefix(calls[1], `PUT /api/connection/config {"mode":"relay_only","p2p_fallback_ms":3000,`) {

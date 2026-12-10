@@ -202,11 +202,11 @@ func (s Settings) Announcement() ([]byte, error) {
 	out = appendJSONString(out, s.Version)
 	out = append(out, `,"port":`...)
 	out = appendJSONNumber(out, s.Port)
-	out = append(out, `,"apiPort":`...)
+	out = append(out, `,"api_port":`...)
 	out = appendJSONNumber(out, s.APIPort)
 	out = append(out, `,"protocol":`...)
 	out = appendJSONString(out, s.protocol())
-	out = append(out, `,"publicKey":`...)
+	out = append(out, `,"public_key":`...)
 	out = appendJSONString(out, publicKey)
 	out = append(out, `,"addresses":[`...)
 	for i, address := range list {
@@ -215,9 +215,9 @@ func (s Settings) Announcement() ([]byte, error) {
 		}
 		out = appendJSONString(out, address)
 	}
-	out = append(out, `],"discoveryPort":`...)
+	out = append(out, `],"discovery_port":`...)
 	out = appendJSONNumber(out, s.DiscoveryPort)
-	out = append(out, `,"panelUrl":`...)
+	out = append(out, `,"panel_url":`...)
 	out = appendJSONString(out, panelURL)
 	return append(out, "}}"...), nil
 }

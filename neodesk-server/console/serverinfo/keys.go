@@ -362,29 +362,3 @@ func (s *Service) GetClientConfig(ctx context.Context, ep Endpoints) ClientConfi
 	}
 	return cfg
 }
-
-// ServerConfig says where the console finds the server and its keys.
-type ServerConfig struct {
-	PublicKey    NullString `json:"publicKey"`
-	APIKeyMasked *string    `json:"apiKeyMasked"`
-	HbbsAPIURL   string     `json:"hbbsApiUrl"`
-	DBPath       string     `json:"dbPath"`
-	PubKeyPath   string     `json:"pubKeyPath"`
-	APIKeyPath   string     `json:"apiKeyPath"`
-}
-
-// GetServerConfig returns the public key, the masked API key and the
-// configured paths.
-func (s *Service) GetServerConfig(ctx context.Context) ServerConfig {
-	cfg := ServerConfig{
-		PublicKey:  s.ResolvePublicKey(ctx),
-		HbbsAPIURL: s.opts.APIURL,
-		DBPath:     s.opts.DBPath,
-		PubKeyPath: s.opts.PubKeyPath,
-		APIKeyPath: s.opts.APIKeyPath,
-	}
-	if key, ok := s.GetAPIKey(true); ok {
-		cfg.APIKeyMasked = &key
-	}
-	return cfg
-}

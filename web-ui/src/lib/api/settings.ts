@@ -112,8 +112,8 @@ export function getMetricsSettings(signal?: AbortSignal): Promise<MetricsSetting
 
 export const ServerInfo = v.looseObject({
 	app: v.optional(v.looseObject({ version: Text })),
-	server: v.optional(v.looseObject({ uptimeSeconds: OptNum })),
-	goServer: v.optional(v.nullable(v.looseObject({ version: Text }))),
+	server: v.optional(v.looseObject({ uptime_seconds: OptNum })),
+	go_server: v.optional(v.nullable(v.looseObject({ version: Text }))),
 	paths: v.optional(v.looseObject({ database: Text }))
 });
 export type ServerInfo = v.InferOutput<typeof ServerInfo>;
@@ -192,11 +192,11 @@ export function getConnectionMode(signal?: AbortSignal): Promise<ConnectionMode>
 
 export async function saveConnectionMode(body: ConnectionModeSettings): Promise<RestartItem | null> {
 	const out = await api(
-		wrapped(v.looseObject({ restartRequired: v.optional(v.nullable(RestartItem), null) })),
+		wrapped(v.looseObject({ restart_required: v.optional(v.nullable(RestartItem), null) })),
 		'/api/settings/connection-mode',
 		{ method: 'PUT', body }
 	);
-	return out.restartRequired ?? null;
+	return out.restart_required ?? null;
 }
 
 export async function getDeviceScope(signal?: AbortSignal): Promise<'open' | 'restricted'> {

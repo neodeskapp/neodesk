@@ -106,7 +106,7 @@ type Options struct {
 	// returns the path the helper reports, or "".
 	WritePrivilegedEnv func(ctx context.Context, vars EnvVars) (path string, err error)
 	// DaemonReload reloads the systemd units and returns the object of
-	// updateService.daemonReload: {success}, {success, skipped} or
+	// the restart result's daemon_reload: {success}, {success, skipped} or
 	// {success, error}.
 	DaemonReload func(ctx context.Context) *goapi.Object
 	// RestartService restarts a system service and returns the object of

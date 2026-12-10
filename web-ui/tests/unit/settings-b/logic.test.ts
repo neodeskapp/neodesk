@@ -439,8 +439,8 @@ describe('configuration files', () => {
 	const file = (over: Partial<ConfigFile>): ConfigFile => ({
 		id: 'x',
 		path: '/x',
-		requiresRestart: 'none',
-		canCreate: false,
+		requires_restart: 'none',
+		can_create: false,
 		exists: true,
 		writable: true,
 		size: 1,
@@ -451,8 +451,8 @@ describe('configuration files', () => {
 	test('editable first (existing before new), read-only after, missing apart', () => {
 		const g = groupFiles([
 			file({ id: 'ro', writable: false }),
-			file({ id: 'new', exists: false, canCreate: true }),
-			file({ id: 'gone', exists: false, canCreate: false }),
+			file({ id: 'new', exists: false, can_create: true }),
+			file({ id: 'gone', exists: false, can_create: false }),
 			file({ id: 'rw' })
 		]);
 		expect(g.editable.map((f) => f.id)).toEqual(['rw', 'new']);
@@ -465,9 +465,9 @@ describe('configuration files', () => {
 		expect(restartHintKey('goserver')).toBe('settings.advanced_restart_goserver');
 		expect(restartHintKey('none')).toBe('settings.advanced_restart_none');
 		expect(restartHintKey('weird')).toBe('settings.advanced_restart_generic');
-		expect(showsRestart(file({ requiresRestart: 'console' }))).toBe(true);
-		expect(showsRestart(file({ requiresRestart: 'none' }))).toBe(false);
-		expect(showsRestart(file({ requiresRestart: 'console', exists: false, canCreate: false }))).toBe(false);
+		expect(showsRestart(file({ requires_restart: 'console' }))).toBe(true);
+		expect(showsRestart(file({ requires_restart: 'none' }))).toBe(false);
+		expect(showsRestart(file({ requires_restart: 'console', exists: false, can_create: false }))).toBe(false);
 		expect(showsRestart(null)).toBe(false);
 		expect(newFileText('New file')).toBe('# New file\n');
 		expect(isDirty('a', 'a')).toBe(false);

@@ -7746,7 +7746,7 @@
      "in": "body",
      "type": "string",
      "help": "the file",
-     "field": "fileId"
+     "field": "file_id"
     }
    ],
    "permission": "server.config"
@@ -8903,7 +8903,7 @@
      "in": "body",
      "type": "bool",
      "help": "only check, change nothing",
-     "field": "dryRun"
+     "field": "dry_run"
     }
    ],
    "permission": "server.config"

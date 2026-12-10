@@ -34,7 +34,8 @@ type vector struct {
 // The id of a transaction and its times are those of the run.
 var (
 	transactionID = regexp.MustCompile(`"id": ?"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"`)
-	nowISO        = regexp.MustCompile(`"(createdAt|updatedAt)": ?"20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z"`)
+	nowISO        = regexp.MustCompile(`"(createdAt|updatedAt|updated_at)": ?"20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z"`)
+	restartTimes  = strings.NewReplacer(`"startedAt":`, `"started_at":`, `"updatedAt":`, `"updated_at":`)
 )
 
 func normalize(text string) string {
@@ -108,7 +109,13 @@ func TestVectors(t *testing.T) {
 		if got := rec.Header().Get("Content-Type"); got != v.Type {
 			problems = append(problems, "Content-Type "+strconv.Quote(got)+", want "+strconv.Quote(v.Type))
 		}
-		if got, want := normalize(rec.Body.String()), normalize(v.Body); got != want {
+		// The switch's restart transaction names its times in snake_case
+		// since 4.0.0
+		nodeBody := v.Body
+		if strings.HasPrefix(strings.ToLower(v.Request.Path), "/api/cdap/toggle") {
+			nodeBody = restartTimes.Replace(nodeBody)
+		}
+		if got, want := normalize(rec.Body.String()), normalize(nodeBody); got != want {
 			problems = append(problems, "body "+strconv.Quote(got)+"\n      want "+strconv.Quote(want))
 		}
 		if got, want := describeCalls(calls), describeCalls(v.Calls); got != want {

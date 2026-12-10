@@ -56,7 +56,7 @@ func init() {
 		contract.Case{
 			Name: "restart-status", Path: "/api/settings/restart-status", Roles: few,
 			// The seconds since the start can agree in two recordings
-			Volatile: []string{"data.uptimeSeconds"},
+			Volatile: []string{"data.uptime_seconds"},
 		},
 		contract.Case{
 			Name: "restart-status-unknown-job", Path: "/api/settings/restart-status",
@@ -65,7 +65,7 @@ func init() {
 		contract.Case{
 			Name: "restart-status-job-without-token", Path: "/api/settings/restart-status",
 			Query: url.Values{"job": {"no-such-job"}}, Roles: ends,
-			Volatile: []string{"data.uptimeSeconds"},
+			Volatile: []string{"data.uptime_seconds"},
 		},
 		contract.Case{
 			Name: "restart-status-two-jobs", Path: "/api/settings/restart-status",
@@ -74,7 +74,7 @@ func init() {
 		contract.Case{
 			Name: "restart-status-empty-token", Path: "/api/settings/restart-status",
 			Query: url.Values{"job": {"a"}, "token": {""}}, Roles: admin,
-			Volatile: []string{"data.uptimeSeconds"},
+			Volatile: []string{"data.uptime_seconds"},
 		},
 
 		// The restart transaction, with ids nobody owns
@@ -117,7 +117,7 @@ func init() {
 			// device of an earlier group reported, so it changes within a
 			// full run.
 			Volatile: []string{
-				"~data.app.nodeVersion", "~data.goServer.uptime_seconds", "data.server.uptimeSeconds", "data.server.heapUsedBytes",
+				"~data.app.node_version", "~data.go_server.uptime_seconds", "data.server.uptime_seconds", "data.server.heap_used_bytes",
 				"data.stats.online", "data.stats.offline",
 			},
 		},
@@ -386,7 +386,7 @@ func init() {
 		contract.Case{
 			Name: "advanced-write-create", Method: "PUT", Path: secretFile,
 			Body:    map[string]any{"content": fileContent},
-			Capture: map[string]string{"tx": "data.restartRequired.id"},
+			Capture: map[string]string{"tx": "data.restart_required.id"},
 			Roles:   contract.Roles("operator", "super_admin", "admin"),
 		},
 		contract.Case{
@@ -403,7 +403,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "advanced-restart-number-file", Method: "POST", Path: "/api/settings/advanced/restart",
-			Body: map[string]any{"fileId": 7}, Roles: admin,
+			Body: map[string]any{"file_id": 7}, Roles: admin,
 		},
 		// Another operator acts on the transaction: admin, in the turn of
 		// the other writer
@@ -431,7 +431,7 @@ func init() {
 		contract.Case{
 			Name: "advanced-write-again", Method: "PUT", Path: secretFile,
 			Body:    map[string]any{"content": "contract-throwaway-session-secret-second-01\n"},
-			Capture: map[string]string{"tx2": "data.restartRequired.id"},
+			Capture: map[string]string{"tx2": "data.restart_required.id"},
 			Roles:   secretWriters,
 		},
 		contract.Case{
@@ -444,7 +444,7 @@ func init() {
 		// The caller has no transaction now: the two restart routes refuse
 		contract.Case{
 			Name: "advanced-restart-nothing-pending", Method: "POST", Path: "/api/settings/advanced/restart",
-			Body: map[string]any{"fileId": "console-env"}, Roles: readers,
+			Body: map[string]any{"file_id": "console-env"}, Roles: readers,
 		},
 		contract.Case{
 			Name: "connection-mode-restart-nothing-pending", Method: "POST", Path: "/api/settings/connection-mode/restart",

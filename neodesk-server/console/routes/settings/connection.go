@@ -99,7 +99,7 @@ func (g *general) setConnectionMode(w http.ResponseWriter, r *http.Request) {
 	case err == nil:
 		kit.JSON(w, r, http.StatusOK, answerMessage{
 			Success: true,
-			Data:    write.Object().Set("restartRequired", pending),
+			Data:    write.Object().Set("restart_required", pending),
 			Message: kit.T(r, "settings.connection_mode_saved", nil),
 		})
 	case errors.Is(err, serverinfo.ErrNotConfigurable):

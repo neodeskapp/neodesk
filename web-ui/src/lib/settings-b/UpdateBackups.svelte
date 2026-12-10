@@ -77,7 +77,7 @@
 			toast.success(t('updates.restore_success'));
 			// The console ends shortly after the answer: reload once it answers again
 			const end = await awaitRestart(before, {
-				version: async () => (await getConsoleStatus()).cacheVersion ?? '',
+				version: async () => (await getConsoleStatus()).cache_version ?? '',
 				sleep: sleepMs
 			});
 			if (end === 'restarted') location.reload();

@@ -49,7 +49,7 @@
       "id": "console-session-secret",
       "mtime": "<volatile>",
       "path": "/app/data/.session_secret",
-      "requiresRestart": "console",
+      "requires_restart": "console",
       "size_bytes": 45
      },
      "success": true

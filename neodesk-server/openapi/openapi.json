@@ -4812,14 +4812,14 @@
             "failed": {
              "type": "boolean"
             },
-            "startedAt": {
+            "started_at": {
              "type": [
               "string",
               "null"
              ],
              "format": "date-time"
             },
-            "updatedAt": {
+            "updated_at": {
              "type": "string",
              "format": "date-time"
             },
@@ -33532,7 +33532,7 @@
           "settings": {
            "$ref": "#/components/schemas/BillingClockSettings"
           },
-          "dockerMode": {
+          "docker_mode": {
            "type": "boolean",
            "description": "true where the server takes a save at once, without a restart"
           }
@@ -33613,7 +33613,7 @@
           "settings": {
            "$ref": "#/components/schemas/BillingClockSettings"
           },
-          "serviceConfig": {
+          "service_config": {
            "description": "What the check of the server's service definition found; null in the layout with two containers"
           },
           "status": {
@@ -33622,7 +33622,7 @@
           "restart": {
            "type": "null"
           },
-          "restartRequired": {
+          "restart_required": {
            "type": [
             "object",
             "null"
@@ -33644,11 +33644,11 @@
             "failed": {
              "type": "boolean"
             },
-            "startedAt": {
+            "started_at": {
              "type": "string",
              "format": "date-time"
             },
-            "updatedAt": {
+            "updated_at": {
              "type": "string",
              "format": "date-time"
             },
@@ -33671,7 +33671,7 @@
             }
            }
           },
-          "dockerMode": {
+          "docker_mode": {
            "type": "boolean"
           }
          }
@@ -54530,7 +54530,7 @@
              "writable": {
               "type": "boolean"
              },
-             "canCreate": {
+             "can_create": {
               "type": "boolean",
               "description": "Whether saving creates the file when it is missing"
              },
@@ -54544,7 +54544,7 @@
               ],
               "format": "date-time"
              },
-             "requiresRestart": {
+             "requires_restart": {
               "type": "string",
               "enum": [
                "console",
@@ -54635,7 +54635,7 @@
              "type": "string",
              "format": "date-time"
             },
-            "requiresRestart": {
+            "requires_restart": {
              "type": "string",
              "enum": [
               "console",
@@ -54778,14 +54778,14 @@
              "type": "string",
              "format": "date-time"
             },
-            "backupPath": {
+            "backup_path": {
              "type": [
               "string",
               "null"
              ],
              "description": "The backup of the old file, null when the file was created"
             },
-            "requiresRestart": {
+            "requires_restart": {
              "type": "string",
              "enum": [
               "console",
@@ -54798,7 +54798,7 @@
             "created": {
              "type": "boolean"
             },
-            "restartRequired": {
+            "restart_required": {
              "oneOf": [
               {
                "$ref": "#/components/schemas/RestartTransaction"
@@ -54813,7 +54813,7 @@
           "message": {
            "type": "string"
           },
-          "restartRequired": {
+          "restart_required": {
            "oneOf": [
             {
              "$ref": "#/components/schemas/RestartTransaction"
@@ -54829,7 +54829,7 @@
           "success",
           "data",
           "message",
-          "restartRequired"
+          "restart_required"
          ]
         }
        }
@@ -54907,13 +54907,13 @@
        "schema": {
         "type": "object",
         "properties": {
-         "fileId": {
+         "file_id": {
           "type": "string",
           "description": "The id of the file that was changed, for the audit log"
          }
         },
         "required": [
-         "fileId"
+         "file_id"
         ]
        }
       }
@@ -58058,7 +58058,7 @@
              "type": "string",
              "description": "For systemd: privileged_dropin or unit_direct"
             },
-            "restartRequired": {
+            "restart_required": {
              "oneOf": [
               {
                "$ref": "#/components/schemas/RestartTransaction"
@@ -58069,7 +58069,7 @@
              ],
              "description": "Your restart transaction, null when the server took the settings at once"
             },
-            "dockerMode": {
+            "docker_mode": {
              "type": "boolean"
             }
            },
@@ -60439,7 +60439,7 @@
               "version": {
                "type": "string"
               },
-              "nodeVersion": {
+              "node_version": {
                "type": "string",
                "description": "The Go version the console runs on (server.config only)"
               },
@@ -60466,17 +60466,17 @@
               "arch": {
                "type": "string"
               },
-              "uptimeSeconds": {
+              "uptime_seconds": {
                "type": "integer",
                "description": "Seconds since the console started"
               },
-              "heapUsedBytes": {
+              "heap_used_bytes": {
                "type": "integer",
                "description": "Heap in use, in bytes"
               }
              }
             },
-            "goServer": {
+            "go_server": {
              "type": "object",
              "properties": {
               "backend": {
@@ -60575,10 +60575,10 @@
               "database": {
                "type": "string"
               },
-              "publicKey": {
+              "public_key": {
                "type": "string"
               },
-              "apiKey": {
+              "api_key": {
                "type": "string"
               }
              }
@@ -60604,7 +60604,7 @@
            },
            "required": [
             "app",
-            "goServer"
+            "go_server"
            ]
           }
          },
@@ -61177,14 +61177,14 @@
               "type": "string"
              }
             },
-            "envPath": {
+            "env_path": {
              "type": "string"
             }
            },
            "required": [
             "keys",
             "values",
-            "envPath"
+            "env_path"
            ]
           }
          },
@@ -61253,7 +61253,7 @@
            ]
           }
          },
-         "dryRun": {
+         "dry_run": {
           "type": "boolean",
           "description": "Only check the changes"
          }
@@ -61282,7 +61282,7 @@
              "type": "object",
              "description": "With dryRun",
              "properties": {
-              "dryRun": {
+              "dry_run": {
                "const": true
               },
               "changes": {
@@ -61297,7 +61297,7 @@
               }
              },
              "required": [
-              "dryRun",
+              "dry_run",
               "changes",
               "capabilities"
              ]
@@ -61305,10 +61305,10 @@
             {
              "type": "object",
              "properties": {
-              "envPath": {
+              "env_path": {
                "type": "string"
               },
-              "backupPath": {
+              "backup_path": {
                "type": "string"
               },
               "changed": {
@@ -61324,16 +61324,16 @@
                 "type": "string"
                }
               },
-              "pendingRestart": {
+              "pending_restart": {
                "$ref": "#/components/schemas/RestartTransaction"
               }
              },
              "required": [
-              "envPath",
-              "backupPath",
+              "env_path",
+              "backup_path",
               "changed",
               "values",
-              "pendingRestart"
+              "pending_restart"
              ]
             }
            ]
@@ -62520,19 +62520,19 @@
               "status": {
                "const": "ok"
               },
-              "cacheVersion": {
+              "cache_version": {
                "type": "string",
                "description": "The version of the web app's files"
               },
-              "uptimeSeconds": {
+              "uptime_seconds": {
                "type": "integer",
                "description": "Seconds since the console started"
               }
              },
              "required": [
               "status",
-              "cacheVersion",
-              "uptimeSeconds"
+              "cache_version",
+              "uptime_seconds"
              ]
             },
             {
@@ -123467,22 +123467,22 @@
      "paths": {
       "type": "object",
       "properties": {
-       "consolePath": {
+       "console_path": {
         "type": "string"
        },
-       "serverPath": {
+       "server_path": {
         "type": "string"
        },
-       "dataPath": {
+       "data_path": {
         "type": "string"
        },
-       "backupPath": {
+       "backup_path": {
         "type": "string"
        },
-       "envPath": {
+       "env_path": {
         "type": "string"
        },
-       "examplePath": {
+       "example_path": {
         "type": "string"
        }
       }
@@ -125538,14 +125538,14 @@
      "failed": {
       "type": "boolean"
      },
-     "startedAt": {
+     "started_at": {
       "type": [
        "string",
        "null"
       ],
       "format": "date-time"
      },
-     "updatedAt": {
+     "updated_at": {
       "type": [
        "string",
        "null"
@@ -125585,7 +125585,7 @@
        "source": {
         "type": "string"
        },
-       "daemonReload": {
+       "daemon_reload": {
         "type": [
          "object",
          "null"

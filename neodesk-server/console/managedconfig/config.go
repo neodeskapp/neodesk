@@ -29,12 +29,12 @@ import (
 // Paths are the folders and files the management routes report and
 // check, in the order the old console sent them.
 type Paths struct {
-	ConsolePath string `json:"consolePath"`
-	ServerPath  string `json:"serverPath"`
-	DataPath    string `json:"dataPath"`
-	BackupPath  string `json:"backupPath"`
-	EnvPath     string `json:"envPath"`
-	ExamplePath string `json:"examplePath"`
+	ConsolePath string `json:"console_path"`
+	ServerPath  string `json:"server_path"`
+	DataPath    string `json:"data_path"`
+	BackupPath  string `json:"backup_path"`
+	EnvPath     string `json:"env_path"`
+	ExamplePath string `json:"example_path"`
 }
 
 // Options are the settings of a Config.

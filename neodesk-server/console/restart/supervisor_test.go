@@ -66,7 +66,7 @@ func TestConfirmUnderASupervisor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(raw) != `{"source":"supervisor","daemonReload":null,"restarts":[{"component":"server","service":"systemd","success":true,"method":"exit"}]}` {
+	if string(raw) != `{"source":"supervisor","daemon_reload":null,"restarts":[{"component":"server","service":"systemd","success":true,"method":"exit"}]}` {
 		t.Errorf("restart = %s", raw)
 	}
 	if scheduled == nil {
