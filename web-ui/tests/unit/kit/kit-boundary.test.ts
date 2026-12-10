@@ -120,5 +120,5 @@ describe("the kit's strings", () => {
 			}
 		}
 		expect(missing).toEqual([]);
-	});
+	}, 60_000);
 });

@@ -51,6 +51,13 @@ describe('what the kit reads', () => {
 		expect([m.area?.id, m.entry?.id, m.tab?.id]).toEqual(['settings', 'signin', 'settings:ldap']);
 	});
 
+	test('a text logo names the install over the entry list', () => {
+		expect(host().serverName()).toBe('');
+		session.raw = { branding: { logoType: 'text', logoText: 'Example', logoTextAccent: 'Core Server' } } as typeof session.raw;
+		expect(host().serverName()).toBe('Example Core Server');
+		session.raw = null;
+	});
+
 	test("Help links NeoDesk's documentation, Discord, source code and accessibility statement", () => {
 		expect(host().helpLinks().map((l) => l.href)).toEqual([
 			DOCS_URL,

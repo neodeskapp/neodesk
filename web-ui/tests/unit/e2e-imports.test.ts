@@ -71,10 +71,9 @@ describe('what the e2e specs import from src', () => {
 
 	test('the check sees a rune module behind a plain one', () => {
 		// format.ts imports i18n.svelte.ts
-		expect(svelteChain(join(KIT_LIB, 'i18n/format.ts'))?.map((f) => relative(ROOT, f).split('\\').join('/'))).toEqual([
-			'kit/src/lib/i18n/format.ts',
-			'kit/src/lib/i18n/i18n.svelte.ts'
-		]);
+		expect(
+			svelteChain(join(KIT_LIB, 'i18n/format.ts'))?.map((f) => relative(ROOT, f).split('\\').join('/'))
+		).toEqual(['kit/src/lib/i18n/format.ts', 'kit/src/lib/i18n/i18n.svelte.ts']);
 		// A spec's #lib path to a kit file leads into the kit
 		expect(valueImports(join(ROOT, 'e2e/x.ts'), "import { a } from '#lib/i18n/format.ts';")).toEqual([
 			join(KIT_LIB, 'i18n/format.ts')
