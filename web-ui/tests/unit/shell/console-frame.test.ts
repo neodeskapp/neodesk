@@ -76,11 +76,9 @@ describe("the rail and the entry list show the server's navigation", () => {
 		await open('/devices');
 		const [areas] = screen.getAllByRole('navigation', { name: 'shell.areas' });
 		expect(
-			within(areas!)
-				.getAllByRole('link')
-				.map((a) => a.textContent?.replace(/\s+/g, ' ').trim())
+			[...areas!.querySelectorAll<HTMLElement>('.rail-item')].map((a) => a.textContent?.replace(/\s+/g, ' ').trim())
 		).toEqual(['support_agent Support', 'tune Manage', 'settings Settings']);
-		expect(within(areas!).getByRole('link', { name: /Support/ })).toHaveAttribute('aria-current', 'true');
+		expect(within(areas!).getByRole('link', { name: 'Support' })).toHaveAttribute('aria-current', 'true');
 		const list = screen.getByRole('navigation', { name: 'Support' });
 		expect(within(list).getByRole('link', { name: 'Devices' })).toHaveAttribute('aria-current', 'page');
 	});

@@ -8,7 +8,7 @@
 	import DeviceStateList from '#lib/integrations/wazuh/DeviceStateList.svelte';
 	import { earlierClientPolicy, stillLinked } from '#lib/integrations/wazuh/device-state.ts';
 	import type { DeviceAgents } from '#lib/api/wazuh.ts';
-	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import AgentStatus from '#lib/integrations/wazuh/AgentStatus.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import { agentsHref, wazuhDashboardHref } from '#lib/integrations/wazuh/agents.ts';
@@ -136,7 +136,11 @@
 				{agent.version || '—'}
 				{#if agent.outdated}<span class="version-note">{t('wazuh_agents.older')}</span>{/if}
 			{/snippet}
-			{#snippet contact()}<Time value={agent.last_keepalive_at || null} seconds />{/snippet}
+			{#snippet contact()}<Time
+					value={agent.last_keepalive_at || null}
+					relativeLocale={i18n.lang}
+					seconds
+				/>{/snippet}
 			{#snippet linked()}
 				{t(`wazuh_agents.link_${agent.link_kind}`)}
 				{#if agent.linked_by}<span class="version-note"

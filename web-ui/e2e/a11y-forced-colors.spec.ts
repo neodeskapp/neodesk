@@ -96,7 +96,7 @@ test.describe('selection is visible in forced colours', () => {
 	test('the current item of the navigation', async ({ page }) => {
 		await forced(page);
 		await page.goto(`${UI}/devices`);
-		const nav = page.locator('.area-nav nav').first();
+		const nav = page.locator('nav.area-nav').first();
 		await expectDifferent(
 			nav.locator('a[aria-current="page"]').first(),
 			nav.locator('a:not([aria-current])').first()

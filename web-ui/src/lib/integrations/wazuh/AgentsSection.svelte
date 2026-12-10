@@ -10,7 +10,7 @@
 		type Connection
 	} from '#lib/api/wazuh.ts';
 	import { formatList, formatNumber } from '#lib/i18n/format.ts';
-	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -232,7 +232,7 @@
 			<p class="last-sync">
 				<strong>{t('wazuh_agents.last_sync')}</strong>
 				{#if coverage.last_sync_at}
-					<span><Time value={coverage.last_sync_at} seconds /></span>
+					<span><Time value={coverage.last_sync_at} relativeLocale={i18n.lang} seconds /></span>
 					<span
 						>{t(
 							`wazuh_agents.sync_${coverage.last_sync_error ? 'failed' : coverage.last_sync_complete ? 'complete' : 'partial'}`

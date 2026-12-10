@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { TestResult } from '#lib/api/wazuh.ts';
-	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Status from '#lib/ui/Status.svelte';
@@ -17,7 +17,7 @@
 			tone={result.ok ? 'good' : 'danger'}
 			label={t(result.ok ? 'wazuh.test_ok' : 'wazuh.test_failed')}
 		/>
-		<Time value={result.tested_at} />
+		<Time value={result.tested_at} relativeLocale={i18n.lang} />
 	</p>
 	{#if !result.stored}<Notice tone="warning" message={t('wazuh.test_unsaved')} />{/if}
 

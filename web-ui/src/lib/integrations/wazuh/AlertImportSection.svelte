@@ -19,7 +19,7 @@
 	} from '#lib/api/wazuh-alerts.ts';
 	import type { Connection } from '#lib/api/wazuh.ts';
 	import { formatDateTime, formatDuration, formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -232,7 +232,7 @@
 				{#if current.since && stored.stalled_since_at}
 					<p>
 						{t('wazuh_alerts.stalled_since')}
-						<Time value={stored.stalled_since_at} />
+						<Time value={stored.stalled_since_at} relativeLocale={i18n.lang} />
 					</p>
 				{/if}
 				{#if current.reason && (stored.reason || stored.last_error)}
@@ -318,6 +318,7 @@
 
 {#snippet lastRun()}<Time
 		value={stored?.last_run_at || null}
+		relativeLocale={i18n.lang}
 		seconds
 		empty={t('wazuh_agents.sync_never')}
 	/>{/snippet}

@@ -9,7 +9,7 @@
 		type Connection,
 		type WazuhAgent
 	} from '#lib/api/wazuh.ts';
-	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -151,7 +151,11 @@
 			{tn('customfields.tags_more_values', 'customfields.tags_more_values', row.groups.length - 2)}{/if}
 	</span>
 {/snippet}
-{#snippet contact(row: WazuhAgent)}<Time value={row.last_keepalive_at || null} seconds />{/snippet}
+{#snippet contact(row: WazuhAgent)}<Time
+		value={row.last_keepalive_at || null}
+		relativeLocale={i18n.lang}
+		seconds
+	/>{/snippet}
 {#snippet device(row: WazuhAgent)}
 	{#if row.device_id && can('device.view')}<a
 			href={link(`/devices?open=${encodeURIComponent(row.device_id)}`)}>{row.device_name || row.device_id}</a

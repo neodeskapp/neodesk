@@ -91,14 +91,18 @@ export const entryTab = (page: Page, name: string) =>
 
 /**
  * The page is open in its place in the menu: the title is the menu entry
- * and, when given, the open tab of the shell's row is the page's name
+ * and, when given and the entry shows a tab row, the open tab of the row
+ * is the page's name
  */
 export async function expectPlace(page: Page, entry: string, tab?: string): Promise<void> {
 	await expect(
 		page.locator('#main-content').getByRole('heading', { level: 1, name: entry, exact: true })
 	).toBeVisible();
-	if (tab !== undefined)
-		await expect(page.locator('.page-tabs [aria-current="page"]').first()).toHaveText(tab);
+	if (tab === undefined) return;
+	// An entry the account sees one tab of has no row: the title says it all
+	const row = page.locator('#main-content .page-tabs');
+	if ((await row.count()) === 0) return;
+	await expect(row.locator('[aria-current="page"]').first()).toHaveText(tab);
 }
 
 /**
