@@ -206,7 +206,7 @@ function idsOf(listPath: string): string[] {
 		if (Array.isArray(v)) return v.forEach((x) => visit(x, depth + 1));
 		if (typeof v !== 'object') return;
 		const o = v as Record<string, unknown>;
-		for (const k of ['id', 'device_id', 'deviceId', 'peer_id', 'code', 'key', 'name', 'role']) {
+		for (const k of ['id', 'guid', 'device_id', 'deviceId', 'peer_id', 'code', 'key', 'name', 'role']) {
 			const x = o[k];
 			if ((typeof x === 'string' && /^[\w.-]{1,64}$/.test(x)) || typeof x === 'number') {
 				out.add(String(x));
@@ -240,6 +240,9 @@ for (const p of srcPaths) {
 	let ids = idsOf(list);
 	if (/\/(devices|inventory|activity|viewer)$/.test(list)) ids = [...new Set([...ids, ...deviceIds])];
 	if (/\/(translations|languages|strings)$/.test(list)) ids = [...new Set([...ids, ...langCodes])];
+	// The access sheet of a person or a group, which has no list of its own
+	if (list === '/api/panel/access/users') ids = idsOf('/api/users');
+	if (list === '/api/panel/access/groups') ids = idsOf('/api/panel/user-groups');
 	for (const id of ids.slice(0, 30)) {
 		const one = [...parts];
 		one[i] = encodeURIComponent(id);
@@ -248,7 +251,7 @@ for (const p of srcPaths) {
 	}
 }
 const boot = answers['/api/console/bootstrap']?.body as
-	{ csrfToken?: string; lang?: { code?: string; available?: { code: string }[] } } | undefined;
+	{ lang?: { code?: string; available?: { code: string }[] } } | undefined;
 for (const l of boot?.lang?.available ?? []) probes.add(`/api/console/strings/${l.code}`);
 console.log(`probing ${probes.size} paths`);
 let found = 0;
@@ -273,8 +276,8 @@ console.log(`probe added ${found} answers`);
 
 /* ── The bootstrap in every language: its navigation comes translated ── */
 // This session's token (a recording loaded for ND_PROBE_ONLY holds an old one)
-const live = (await (await ctx.request.get('/api/console/bootstrap')).json()) as { csrfToken?: string };
-const csrf = { 'X-CSRF-Token': live.csrfToken ?? '', Accept: 'application/json' };
+const live = (await (await ctx.request.get('/api/console/bootstrap')).json()) as { csrf_token?: string };
+const csrf = { 'X-CSRF-Token': live.csrf_token ?? '', Accept: 'application/json' };
 for (const l of boot?.lang?.available ?? []) {
 	await ctx.request.post(`/api/i18n/set/${l.code}`, { headers: csrf, data: {} });
 	const r = await ctx.request.get('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
