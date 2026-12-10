@@ -165,7 +165,7 @@ jobs:
             race=
             tests=$(jq -nc '{include: (
               [range(1;5) | {db: "sqlite", shard: ., shards: 4, set: "go-sqlite", packages: ""}] +
-              [{db: "postgres", shard: 1, shards: 1, set: "go-postgres", packages: "./console/store,./db,./migrate,./console/devicefields,./console/wazuh"}]
+              [range(1;5) | {db: "postgres", shard: ., shards: 4, set: "go-postgres", packages: "", postgres: true}]
             )}')
           fi
           {
@@ -503,10 +503,14 @@ jobs:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ matrix.shards }}
           PACKAGES: ${{ matrix.packages }}
+          POSTGRES: ${{ matrix.postgres || false }}
           RACE: ${{ needs.changes.outputs.race }}
         run: |
           args=(--set "$SET" --shards "$SHARDS" --shard "$SHARD" --split-over 240 --times-out "$RUNNER_TEMP/test-times.json")
           [ -z "$PACKAGES" ] || args+=(--packages "$PACKAGES")
+          # Pull requests run on PostgreSQL the packages whose tests have a
+          # PostgreSQL side, in four shards (the nightly run takes them all)
+          [ "$POSTGRES" != true ] || args+=(--postgres)
           go run ./cmd/repotool test-shards run "${args[@]}" -- $RACE -count=1 -timeout 25m
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

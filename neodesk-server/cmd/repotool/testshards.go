@@ -39,8 +39,14 @@ const (
 // runners by the times they took before, runs one runner's share and
 // keeps the times of this run for the next layout.
 //
-//	test-shards plan  --set NAME --shards N [--split-over S] [--packages P,...] [-- go test flags]
-//	test-shards run   --set NAME --shards N --shard K [--split-over S] [--packages P,...] [--times-out FILE] -- go test flags
+//	test-shards plan  --set NAME --shards N [--split-over S] [--packages P,... | --postgres] [-- go test flags]
+//	test-shards run   --set NAME --shards N --shard K [--split-over S] [--packages P,... | --postgres] [--times-out FILE] -- go test flags
+//
+// --postgres takes the packages whose tests run on PostgreSQL too: test
+// files that use storetest.Postgres, PostgresEnv or Each (EachMigrated,
+// EachOrigin), or read
+// NEODESK_TEST_POSTGRES_DSN.
+//
 //	test-shards merge --out FILE TIMES...
 //
 // The times are in .github/test-times.json: per set (a database) the
@@ -390,6 +396,7 @@ type shardFlags struct {
 	times, set, dir, packages, timesOut string
 	shards, shard                       int
 	splitOver                           float64
+	postgres                            bool
 	goFlags                             []string
 }
 
@@ -401,6 +408,7 @@ func parseShardFlags(action string, args []string, stderr io.Writer) (*shardFlag
 	fs.StringVar(&f.set, "set", "", "the set of times to use (go-race-sqlite, go-race-postgres)")
 	fs.StringVar(&f.dir, "dir", "neodesk-server", "the module to test, from the repository's root")
 	fs.StringVar(&f.packages, "packages", "", "comma-separated packages (default: every package of the module that has tests)")
+	fs.BoolVar(&f.postgres, "postgres", false, "only the packages whose tests run on PostgreSQL too")
 	fs.StringVar(&f.timesOut, "times-out", "", "write the times of this run to this file")
 	fs.IntVar(&f.shards, "shards", 0, "the number of shards")
 	fs.IntVar(&f.shard, "shard", 0, "the shard to run, from 1")
@@ -445,6 +453,12 @@ func testShardsPlanOrRun(root, action string, args []string, stdout, stderr io.W
 	} else if pkgs, err = packagesWithTests(dir, f.goFlags); err != nil {
 		fmt.Fprintf(stderr, "test-shards %s: %v\n", action, err)
 		return 1
+	}
+	if f.postgres {
+		if pkgs, err = postgresPackages(dir, pkgs); err != nil {
+			fmt.Fprintf(stderr, "test-shards %s: %v\n", action, err)
+			return 1
+		}
 	}
 	shards := planShards(times.Sets[f.set], pkgs, f.shards, f.splitOver)
 	if action == "plan" {
@@ -500,6 +514,53 @@ func packagesWithTests(dir string, goFlags []string) ([]string, error) {
 		}
 	}
 	return pkgs, nil
+}
+
+// rePostgresTest marks a test file whose tests run on PostgreSQL too: it
+// names the variable with the server's DSN, or one of the names of
+// storetest that reach PostgreSQL (Postgres, its variable PostgresEnv, and
+// Each, EachMigrated and EachOrigin, which run on both databases). The other
+// names of storetest open SQLite or take a database the test opened.
+var rePostgresTest = regexp.MustCompile(`\bstoretest\.(Postgres|PostgresEnv|Each|EachMigrated|EachOrigin)\b|NEODESK_TEST_POSTGRES_DSN`)
+
+// postgresPackages keeps the packages of pkgs that have a test file
+// rePostgresTest matches.
+func postgresPackages(dir string, pkgs []string) ([]string, error) {
+	out, err := goOutput(dir, "list", "-e", "-f", "{{.ImportPath}}\t{{.Dir}}\t{{join .TestGoFiles \",\"}},{{join .XTestGoFiles \",\"}}", "./...")
+	if err != nil {
+		return nil, err
+	}
+	module, err := goOutput(dir, "list", "-m")
+	if err != nil {
+		return nil, err
+	}
+	uses := map[string]bool{}
+	for _, line := range strings.Split(out, "\n") {
+		fields := strings.Split(strings.TrimSpace(line), "\t")
+		if len(fields) != 3 {
+			continue
+		}
+		for _, name := range strings.Split(fields[2], ",") {
+			if name == "" {
+				continue
+			}
+			text, err := os.ReadFile(filepath.Join(fields[1], name))
+			if err != nil {
+				return nil, err
+			}
+			if rePostgresTest.Match(text) {
+				uses[shortPackage(fields[0], strings.TrimSpace(module))] = true
+				break
+			}
+		}
+	}
+	var kept []string
+	for _, p := range pkgs {
+		if uses[p] {
+			kept = append(kept, p)
+		}
+	}
+	return kept, nil
 }
 
 func shortPackage(importPath, module string) string {
