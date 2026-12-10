@@ -117,10 +117,11 @@ async function walkShell(page: Page, kept: Area[]): Promise<void> {
 		.click();
 	await page.waitForTimeout(500);
 	await page.keyboard.press('Escape');
-	await page.locator('.rail').getByRole('button', { name: 'Help', exact: true }).click();
+	// With one area there is no rail: Help and the account sit at the end of the entry list
+	await page.locator('.rail, .area-nav-foot').getByRole('button', { name: 'Help', exact: true }).click();
 	await expect(page.locator('.help-panel')).toBeVisible();
 	await page.keyboard.press('Escape');
-	await page.locator('.rail').locator('button').last().click();
+	await page.locator('.rail .rail-foot, .area-nav-foot').locator('button').last().click();
 	await expect(page.getByRole('menu', { name: 'Account' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await page.waitForTimeout(500);

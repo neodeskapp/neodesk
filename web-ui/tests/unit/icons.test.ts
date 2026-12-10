@@ -186,7 +186,7 @@ describe('icon font subset', () => {
 		const files = new Set([...scanned.values()].flatMap((f) => [...f]));
 		expect(files).toContain('src/lib/remote/client/file-modal.ts');
 		expect(files).toContain('src/lib/shell/Console.svelte');
-		expect(files).toContain('kit/src/lib/shell/Topbar.svelte');
+		expect(files).toContain('kit/src/lib/shell/NotificationsMenu.svelte');
 	});
 
 	test('has a glyph for every icon the console draws', () => {

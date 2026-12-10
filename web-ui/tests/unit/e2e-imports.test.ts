@@ -13,6 +13,15 @@ import { describe, expect, test } from 'vitest';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const LIB = join(ROOT, 'src/lib');
+/** The shared UI kit (the submodule web-ui/kit): package.json's imports send #lib paths of its files there */
+const KIT_LIB = join(ROOT, 'kit/src/lib');
+
+/** Where a #lib path leads: inside the kit to the kit's file, else to the console's file or the kit's */
+function libPath(rel: string, from: string): string {
+	if (from.startsWith(KIT_LIB)) return join(KIT_LIB, rel);
+	const own = join(LIB, rel);
+	return existsSync(own) || !existsSync(join(KIT_LIB, rel)) ? own : join(KIT_LIB, rel);
+}
 
 /** The modules a file imports at run time, as paths; packages are left out */
 export function valueImports(file: string, source: string): string[] {
@@ -23,7 +32,8 @@ export function valueImports(file: string, source: string): string[] {
 		if (typeOnly || !spec) continue;
 		let path: string;
 		if (spec === '#lib') path = join(LIB, 'index.ts');
-		else if (spec.startsWith('#lib/')) path = join(LIB, spec.slice(5));
+		else if (spec.startsWith('#lib/')) path = libPath(spec.slice(5), file);
+		else if (spec.startsWith('#kit/')) path = join(KIT_LIB, spec.slice(5));
 		else if (spec.startsWith('.')) path = resolve(dirname(file), spec);
 		else continue;
 		if (!existsSync(path) && existsSync(path + '.ts')) path += '.ts';
@@ -61,9 +71,13 @@ describe('what the e2e specs import from src', () => {
 
 	test('the check sees a rune module behind a plain one', () => {
 		// format.ts imports i18n.svelte.ts
-		expect(svelteChain(join(LIB, 'i18n/format.ts'))?.map((f) => relative(ROOT, f))).toEqual([
-			'src/lib/i18n/format.ts',
-			'src/lib/i18n/i18n.svelte.ts'
+		expect(svelteChain(join(KIT_LIB, 'i18n/format.ts'))?.map((f) => relative(ROOT, f).split('\\').join('/'))).toEqual([
+			'kit/src/lib/i18n/format.ts',
+			'kit/src/lib/i18n/i18n.svelte.ts'
+		]);
+		// A spec's #lib path to a kit file leads into the kit
+		expect(valueImports(join(ROOT, 'e2e/x.ts'), "import { a } from '#lib/i18n/format.ts';")).toEqual([
+			join(KIT_LIB, 'i18n/format.ts')
 		]);
 		expect(valueImports('/x/a.ts', "import type { A } from './b.ts';\nimport { c } from './c.ts';")).toEqual([
 			'/x/c.ts'

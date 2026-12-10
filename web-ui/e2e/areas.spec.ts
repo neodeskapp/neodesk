@@ -34,11 +34,19 @@ async function areas(page: Page, n: number): Promise<Area[]> {
 test.describe('one area', () => {
 	test.use({ role: 'operator' });
 
-	test('no area buttons on the rail; the entry list holds every entry', async ({ page }) => {
+	test('no rail; Help and the account at the end of the entry list, which holds every entry', async ({
+		page
+	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		const [support] = await areas(page, 1);
-		await expect(page.locator('.rail .rail-areas')).toHaveCount(0);
-		await expect(page.locator('.rail').getByRole('button', { name: 'Help', exact: true })).toBeVisible();
+		await expect(page.locator('.rail')).toHaveCount(0);
+		await expect(
+			page.locator('.area-nav-foot').getByRole('button', { name: 'Help', exact: true })
+		).toBeVisible();
+		await expect(page.locator('.area-nav-foot').locator('button').last()).toHaveAttribute(
+			'aria-haspopup',
+			'menu'
+		);
 		await expect(page.locator('.area-nav .area-list').getByRole('link')).toHaveText(
 			support!.entries.map((e) => new RegExp(`^${e.text}`))
 		);

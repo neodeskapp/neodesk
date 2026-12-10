@@ -194,9 +194,9 @@ test.describe('sidebar', () => {
 
 	test('no entry is cut off: long names wrap', async ({ page }) => {
 		await page.goto(`${UI}/devices`);
-		await expect(page.locator('.nav-label').first()).toBeVisible();
+		await expect(page.locator('.nav-entry-label').first()).toBeVisible();
 		const cut = await page.evaluate(() =>
-			[...document.querySelectorAll<HTMLElement>('.nav-label')]
+			[...document.querySelectorAll<HTMLElement>('.nav-entry-label')]
 				.filter((el) => el.getClientRects().length > 0)
 				.filter((el) => {
 					// Cut off: the text needs more room than the label has

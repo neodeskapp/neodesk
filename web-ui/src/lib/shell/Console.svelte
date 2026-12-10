@@ -104,6 +104,18 @@
 		};
 	});
 
+	// A page outside the menu that names no title of its own: its h1 names it
+	// in the frame too (the phone top bar), as the menu's entry would
+	let lent = '';
+	$effect(() => {
+		const heading = pageHeading;
+		if (match.entry || !heading) return;
+		if (pageInfo.title === null || pageInfo.title === lent) {
+			lent = heading;
+			pageInfo.title = heading;
+		}
+	});
+
 	function title(): string {
 		const base = documentTitle(match, detail, pageInfo.title || pageHeading || null, session.appName);
 		const user = session.user;

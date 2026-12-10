@@ -137,6 +137,8 @@
 	--font-display: var(--font);
 	/* Plex Mono (dotted zero) is only for values people copy: IDs, keys, addresses */
 	--mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
+	/* The top bar's search field: room for "Search pages, settings, devices and people" */
+	--search-w: 420px;
 
 	/* Chart series from the logo: blue, a warm orange, then the logo teal. Checked
 	   with the dataviz palette validator (lightness band, chroma, colour-blind and

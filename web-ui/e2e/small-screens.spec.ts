@@ -417,7 +417,7 @@ test.describe('top bar on a narrow phone', () => {
 		await open(page, '/users', 'en');
 		const button = page.locator('.phone-topbar .phone-menu-trigger');
 		await expect(button).toHaveAccessibleName(/People/);
-		const label = button.locator('.phone-nav-label');
+		const label = button.locator('.trigger-text');
 		await expect(label).toHaveText('People');
 		const cut = await label.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
 		expect(cut, 'the entry name is cut').toBe(false);
