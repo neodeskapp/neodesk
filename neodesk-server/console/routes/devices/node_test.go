@@ -104,7 +104,8 @@ var (
 	// the recordings name as before 4.0.0 under their names now
 	// (docs/api-renames-4.0.0.md); the steps keep their recorded names
 	renamedQuery   = strings.NewReplacer("sortBy", "sort_by", "sortOrder", "sort_order", "hasNotes", "has_notes", "includeDeleted", "include_deleted")
-	renamedMembers = strings.NewReplacer(`"groupGuids":`, `"group_guids":`, `"folderId":`, `"folder_id":`, `"deviceIds":`, `"device_ids":`, `"newId":`, `"new_id":`)
+	renamedMembers = strings.NewReplacer(`"groupGuids":`, `"group_guids":`, `"folderId":`, `"folder_id":`, `"deviceIds":`, `"device_ids":`, `"newId":`, `"new_id":`,
+		`"updatedDevices":`, `"updated_devices":`, `"updatedGroups":`, `"updated_groups":`, `"failedDevices":`, `"failed_devices":`, `"affectedGroups":`, `"affected_groups":`)
 )
 
 // renamedPath is a recorded path with its query parameters' names now.

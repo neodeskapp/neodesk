@@ -20,7 +20,7 @@ func init() {
 	writers := contract.Roles("operator", "server_admin", "super_admin", "admin")
 	baseline := map[string]any{
 		"host": "127.0.0.1", "port": 1, "secure": false, "user": "contract", "pass": "contract-smtp-pass",
-		"from": "console@example.com", "alert_email": "ops@example.com", "tlsVerify": false,
+		"from": "console@example.com", "alert_email": "ops@example.com", "tls_verify": false,
 	}
 	const smtp = "/api/settings/email/smtp"
 
@@ -60,7 +60,7 @@ func init() {
 			Name: "save-other-types", Method: "PUT", Path: smtp,
 			Body: map[string]any{
 				"host": []any{"127.0.0.1"}, "port": "1abc", "secure": "false", "user": 5, "pass": "********",
-				"from": 7, "alert_email": 8, "tlsVerify": nil,
+				"from": 7, "alert_email": 8, "tls_verify": nil,
 			},
 			Roles: writers,
 		},
@@ -69,7 +69,7 @@ func init() {
 			Name: "save-spaces-and-fractions", Method: "PUT", Path: smtp,
 			Body: map[string]any{
 				"host": "  127.0.0.1  ", "port": 25.9, "secure": 1, "user": "", "pass": "new-contract-pass",
-				"from": "", "alert_email": "  ops@example.com  ", "tlsVerify": "yes",
+				"from": "", "alert_email": "  ops@example.com  ", "tls_verify": "yes",
 			},
 			Roles: writers,
 		},

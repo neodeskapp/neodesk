@@ -44,17 +44,26 @@ func TestSMTPSettings(t *testing.T) {
 				t.Errorf("save %s: %d %s", c[0], res.Status, res.Body)
 			}
 		}
-		save := `{"host":" 127.0.0.1 ","port":"1","user":"contract","pass":"smtp-test-pass","from":"console@example.com","alert_email":" ops@example.com ","tlsVerify":false}`
+		save := `{"host":" 127.0.0.1 ","port":"1","user":"contract","pass":"smtp-test-pass","from":"console@example.com","alert_email":" ops@example.com ","tls_verify":false}`
 		if res := admin.Do("PUT", path, save, json...); res.Status != http.StatusOK || res.Body != `{"success":true}` {
 			t.Errorf("save: %d %s", res.Status, res.Body)
 		}
 		res := admin.Do("GET", path, "")
-		want := `{"configured":true,"host":"127.0.0.1","port":1,"secure":false,"user":"contract","pass":"********","from":"console@example.com","alert_email":"ops@example.com","tlsVerify":false}`
+		want := `{"configured":true,"host":"127.0.0.1","port":1,"secure":false,"user":"contract","pass":"********","from":"console@example.com","alert_email":"ops@example.com","tls_verify":false}`
 		if res.Body != want {
 			t.Errorf("read after save:\n%s\nwant\n%s", res.Body, want)
 		}
 		if strings.Contains(res.Body, "smtp-test-pass") {
 			t.Error("the password is in the answer")
+		}
+		// tlsVerify, the name before 4.0.0, is refused: it would leave the
+		// certificate check as it is, and nothing is written
+		old := `{"host":"127.0.0.1","port":1,"user":"contract","from":"console@example.com","tlsVerify":true}`
+		if res := admin.Do("PUT", path, old, json...); res.Status != http.StatusBadRequest || res.Body != `{"error":"tlsVerify is now named tls_verify; send tls_verify"}` {
+			t.Errorf("save with tlsVerify: %d %s", res.Status, res.Body)
+		}
+		if res := admin.Do("GET", path, ""); res.Body != want {
+			t.Errorf("read after a refused save:\n%s\nwant\n%s", res.Body, want)
 		}
 		if rows := w.AuditRows(); len(rows) != 1 || !strings.HasPrefix(rows[0], "smtp_config_updated|SMTP: 127.0.0.1:1|") {
 			t.Errorf("audit %q", rows)

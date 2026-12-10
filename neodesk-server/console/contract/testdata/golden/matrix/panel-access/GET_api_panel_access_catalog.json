@@ -115,42 +115,42 @@
      "data": {
       "features": [
        {
-        "hardLock": false,
+        "hard_lock": false,
         "key": "remote_control",
         "label": "Remote control"
        },
        {
-        "hardLock": false,
+        "hard_lock": false,
         "key": "file_transfer",
         "label": "File transfer"
        },
        {
-        "hardLock": false,
+        "hard_lock": false,
         "key": "clipboard",
         "label": "Clipboard"
        },
        {
-        "hardLock": false,
+        "hard_lock": false,
         "key": "audio",
         "label": "Audio"
        },
        {
-        "hardLock": false,
+        "hard_lock": false,
         "key": "tunnel",
         "label": "Tunnels and port forwarding"
        },
        {
-        "hardLock": false,
+        "hard_lock": false,
         "key": "terminal",
         "label": "Terminal"
        },
        {
-        "hardLock": false,
+        "hard_lock": false,
         "key": "reboot",
         "label": "Remote reboot"
        },
        {
-        "hardLock": false,
+        "hard_lock": false,
         "key": "privacy_mode",
         "label": "Privacy mode"
        }
@@ -191,239 +191,239 @@
         "group": "core",
         "key": "dashboard",
         "label": "Dashboard",
-        "readPermission": "device.view",
-        "writePermission": null
+        "read_permission": "device.view",
+        "write_permission": null
        },
        {
         "group": "core",
         "key": "devices",
         "label": "Devices",
-        "readPermission": "device.view",
-        "writePermission": "device.edit"
+        "read_permission": "device.view",
+        "write_permission": "device.edit"
        },
        {
         "group": "core",
         "key": "registrations",
         "label": "Registrations",
-        "readPermission": "enrollment.approve",
-        "writePermission": "enrollment.approve"
+        "read_permission": "enrollment.approve",
+        "write_permission": "enrollment.approve"
        },
        {
         "group": "core",
         "key": "remote",
         "label": "Remote access",
-        "readPermission": "remote_target.view",
-        "writePermission": "remote_target.connect"
+        "read_permission": "remote_target.view",
+        "write_permission": "remote_target.connect"
        },
        {
         "group": "administration",
         "key": "users",
         "label": "Users",
-        "readPermission": "user.view",
-        "writePermission": "user.edit"
+        "read_permission": "user.view",
+        "write_permission": "user.edit"
        },
        {
         "group": "administration",
         "key": "organizations",
         "label": "Organizations",
-        "readPermission": "user.view",
-        "writePermission": "org.manage_devices"
+        "read_permission": "user.view",
+        "write_permission": "org.manage_devices"
        },
        {
         "group": "administration",
         "key": "folders",
         "label": "Folders",
-        "readPermission": "device.view",
-        "writePermission": "device.edit"
+        "read_permission": "device.view",
+        "write_permission": "device.edit"
        },
        {
         "group": "administration",
         "key": "strategies",
         "label": "Strategies",
-        "readPermission": "device.view",
-        "writePermission": "device.edit"
+        "read_permission": "device.view",
+        "write_permission": "device.edit"
        },
        {
         "group": "administration",
         "key": "guests",
         "label": "Guest access",
-        "readPermission": "guest.create",
-        "writePermission": "guest.create"
+        "read_permission": "guest.create",
+        "write_permission": "guest.create"
        },
        {
         "group": "operations",
         "key": "tickets",
         "label": "Tickets",
-        "readPermission": "device.view",
-        "writePermission": "device.edit"
+        "read_permission": "device.view",
+        "write_permission": "device.edit"
        },
        {
         "group": "operations",
         "key": "help-requests",
         "label": "Help requests",
-        "readPermission": "device.view",
-        "writePermission": "device.edit"
+        "read_permission": "device.view",
+        "write_permission": "device.edit"
        },
        {
         "group": "operations",
         "key": "cdap",
         "label": "CDAP",
-        "readPermission": "cdap.view",
-        "writePermission": "cdap.command"
+        "read_permission": "cdap.view",
+        "write_permission": "cdap.command"
        },
        {
         "group": "operations",
         "key": "fleet",
         "label": "Fleet",
-        "readPermission": "org.manage_devices",
-        "writePermission": "org.manage_devices"
+        "read_permission": "org.manage_devices",
+        "write_permission": "org.manage_devices"
        },
        {
         "group": "operations",
         "key": "chat",
         "label": "Support chat",
-        "readPermission": "chat.support",
-        "writePermission": "chat.support"
+        "read_permission": "chat.support",
+        "write_permission": "chat.support"
        },
        {
         "group": "operations",
         "key": "team-chat",
         "label": "Team chat",
-        "readPermission": "chat.team",
-        "writePermission": "chat.team"
+        "read_permission": "chat.team",
+        "write_permission": "chat.team"
        },
        {
         "group": "operations",
         "key": "activity",
         "label": "Activity",
-        "readPermission": "audit.view",
-        "writePermission": null
+        "read_permission": "audit.view",
+        "write_permission": null
        },
        {
         "group": "operations",
         "key": "automation",
         "label": "Automation",
-        "readPermission": "server.config",
-        "writePermission": "server.config"
+        "read_permission": "server.config",
+        "write_permission": "server.config"
        },
        {
         "group": "operations",
         "key": "files",
         "label": "File transfer",
-        "readPermission": "device.view",
-        "writePermission": "device.edit"
+        "read_permission": "device.view",
+        "write_permission": "device.edit"
        },
        {
         "group": "operations",
         "key": "network",
         "label": "Network",
-        "readPermission": "metrics.view",
-        "writePermission": "server.config"
+        "read_permission": "metrics.view",
+        "write_permission": "server.config"
        },
        {
         "group": "operations",
         "key": "dataguard",
         "label": "Data guard",
-        "readPermission": "device.view",
-        "writePermission": "server.config"
+        "read_permission": "device.view",
+        "write_permission": "server.config"
        },
        {
         "group": "operations",
         "key": "reports",
         "label": "Reports",
-        "readPermission": "audit.view",
-        "writePermission": "audit.view"
+        "read_permission": "audit.view",
+        "write_permission": "audit.view"
        },
        {
         "group": "operations",
         "key": "agents",
         "label": "NeoDesk Companion",
-        "readPermission": "device.view",
-        "writePermission": "device.edit"
+        "read_permission": "device.view",
+        "write_permission": "device.edit"
        },
        {
         "group": "operations",
         "key": "toolkit",
         "label": "Toolkit",
-        "readPermission": "device.connect",
-        "writePermission": "device.connect"
+        "read_permission": "device.connect",
+        "write_permission": "device.connect"
        },
        {
         "group": "commercialization",
         "key": "commercialization",
         "label": "Commercialization",
-        "readPermission": "billing.view",
-        "writePermission": "billing.reports"
+        "read_permission": "billing.view",
+        "write_permission": "billing.reports"
        },
        {
         "group": "commercialization",
         "key": "scaling",
         "label": "Scaling",
-        "readPermission": "server.config",
-        "writePermission": "server.config"
+        "read_permission": "server.config",
+        "write_permission": "server.config"
        },
        {
         "group": "commercialization",
         "key": "cross-platform",
         "label": "Cross-platform",
-        "readPermission": "device.view",
-        "writePermission": "device.edit"
+        "read_permission": "device.view",
+        "write_permission": "device.edit"
        },
        {
         "group": "security",
         "key": "security-audit",
         "label": "Security audit",
-        "readPermission": "audit.view",
-        "writePermission": "server.config"
+        "read_permission": "audit.view",
+        "write_permission": "server.config"
        },
        {
         "group": "system",
         "key": "languages",
         "label": "Languages",
-        "readPermission": "server.config",
-        "writePermission": "server.config"
+        "read_permission": "server.config",
+        "write_permission": "server.config"
        },
        {
         "group": "system",
         "key": "resource-control",
         "label": "Resource control",
-        "readPermission": "server.config",
-        "writePermission": "server.config"
+        "read_permission": "server.config",
+        "write_permission": "server.config"
        },
        {
         "group": "system",
         "key": "system",
         "label": "System",
-        "readPermission": "server.config",
-        "writePermission": "server.config"
+        "read_permission": "server.config",
+        "write_permission": "server.config"
        },
        {
         "group": "system",
         "key": "permissions",
         "label": "Permissions",
-        "readPermission": "server.config",
-        "writePermission": "server.config"
+        "read_permission": "server.config",
+        "write_permission": "server.config"
        },
        {
         "group": "system",
         "key": "server-management",
         "label": "Server management",
-        "readPermission": "server.config",
-        "writePermission": "server.config"
+        "read_permission": "server.config",
+        "write_permission": "server.config"
        },
        {
         "group": "system",
         "key": "settings",
         "label": "Settings",
-        "readPermission": "server.config",
-        "writePermission": "server.config"
+        "read_permission": "server.config",
+        "write_permission": "server.config"
        },
        {
         "group": "system",
         "key": "server-attestation",
         "label": "Server attestation",
-        "readPermission": "server.attestation",
-        "writePermission": "server.attestation"
+        "read_permission": "server.attestation",
+        "write_permission": "server.attestation"
        }
       ]
      },

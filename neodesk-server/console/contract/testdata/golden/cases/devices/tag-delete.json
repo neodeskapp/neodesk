@@ -107,11 +107,11 @@
     "kind": "json",
     "json": {
      "data": {
-      "affectedGroups": 1,
-      "failedDevices": [],
+      "affected_groups": 1,
+      "failed_devices": [],
       "skipped": 0,
       "tag": "contract-tag-2",
-      "updatedDevices": 1
+      "updated_devices": 1
      },
      "success": true
     }

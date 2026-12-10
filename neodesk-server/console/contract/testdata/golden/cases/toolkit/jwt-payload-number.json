@@ -102,7 +102,7 @@
     "json": {
      "data": {
       "expiry": null,
-      "hasSig": false,
+      "has_sig": false,
       "header": "text",
       "payload": 42
      },

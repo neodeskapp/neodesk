@@ -217,7 +217,7 @@ func TestConnectionTestAnswers(t *testing.T) {
 
 // The certificate of the mail server is checked unless the configuration
 // says false or the console's default (SMTP_TLS_VERIFY) is off. A stored
-// tlsVerify that is no flag counts as not set (BUGS EM1).
+// tls_verify that is no flag counts as not set (BUGS EM1).
 func TestTLSVerification(t *testing.T) {
 	db := storetest.Migrated(t)
 	ctx := context.Background()
@@ -228,14 +228,14 @@ func TestTLSVerification(t *testing.T) {
 	}{
 		{`{"host":"h"}`, false, false},
 		{`{"host":"h"}`, true, true},
-		{`{"host":"h","tlsVerify":true}`, false, true},
-		{`{"host":"h","tlsVerify":false}`, true, false},
-		{`{"host":"h","tlsVerify":null}`, true, true},
-		{`{"host":"h","tlsVerify":null}`, false, false},
-		{`{"host":"h","tlsVerify":"false"}`, true, true},
-		{`{"host":"h","tlsVerify":"true"}`, false, false},
-		{`{"host":"h","tlsVerify":0}`, true, true},
-		{`{"host":"h","tlsVerify":1}`, false, false},
+		{`{"host":"h","tls_verify":true}`, false, true},
+		{`{"host":"h","tls_verify":false}`, true, false},
+		{`{"host":"h","tls_verify":null}`, true, true},
+		{`{"host":"h","tls_verify":null}`, false, false},
+		{`{"host":"h","tls_verify":"false"}`, true, true},
+		{`{"host":"h","tls_verify":"true"}`, false, false},
+		{`{"host":"h","tls_verify":0}`, true, true},
+		{`{"host":"h","tls_verify":1}`, false, false},
 	} {
 		storeConfig(t, db, c.stored)
 		s, transport, _ := newTestService(db, nil, Options{TLSVerify: c.byDefault})
@@ -247,8 +247,8 @@ func TestTLSVerification(t *testing.T) {
 		}
 		// The settings page sees a stored flag, and nothing for the default
 		answer := marshal(t, s.GetSMTPSettings(ctx).Body)
-		want := map[string]string{"true": `"tlsVerify":true`, "false": `"tlsVerify":false`}[strings.TrimSuffix(strings.TrimPrefix(c.stored, `{"host":"h","tlsVerify":`), "}")]
-		if want == "" && strings.Contains(answer, "tlsVerify") || want != "" && !strings.HasSuffix(answer, ","+want+"}") {
+		want := map[string]string{"true": `"tls_verify":true`, "false": `"tls_verify":false`}[strings.TrimSuffix(strings.TrimPrefix(c.stored, `{"host":"h","tls_verify":`), "}")]
+		if want == "" && strings.Contains(answer, "tls_verify") || want != "" && !strings.HasSuffix(answer, ","+want+"}") {
 			t.Errorf("%s: the settings answer %s", c.stored, answer)
 		}
 	}

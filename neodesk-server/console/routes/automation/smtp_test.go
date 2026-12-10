@@ -70,9 +70,9 @@ func TestSMTPSettings(t *testing.T) {
 		}
 
 		// A save, read back with the password masked
-		full := `{"host":"127.0.0.1","port":1,"secure":false,"user":"contract","pass":"` + secret + `","from":"console@example.com","alert_email":"ops@example.com","tlsVerify":false}`
+		full := `{"host":"127.0.0.1","port":1,"secure":false,"user":"contract","pass":"` + secret + `","from":"console@example.com","alert_email":"ops@example.com","tls_verify":false}`
 		expect(do("admin", "PUT", "/api/automation/smtp", full), 200, `{"success":true}`, "save")
-		masked := `{"configured":true,"host":"127.0.0.1","port":1,"secure":false,"user":"contract","pass":"********","from":"console@example.com","alert_email":"ops@example.com","tlsVerify":false}`
+		masked := `{"configured":true,"host":"127.0.0.1","port":1,"secure":false,"user":"contract","pass":"********","from":"console@example.com","alert_email":"ops@example.com","tls_verify":false}`
 		expect(do("admin", "GET", "/api/automation/smtp", ""), 200, masked, "read back")
 		expect(do("super_admin", "GET", "/api/automation/smtp", ""), 200, masked, "read back as super_admin")
 		if rows := stored(); !strings.Contains(rows, `\"pass\":\"`+secret+`\"`) {
@@ -84,7 +84,7 @@ func TestSMTPSettings(t *testing.T) {
 
 		// The masked password and none keep the stored one
 		for _, pass := range []string{`,"pass":"********"`, ``} {
-			body := `{"host":"127.0.0.1","port":1,"user":"contract"` + pass + `,"from":"console@example.com","alert_email":"ops@example.com","tlsVerify":false}`
+			body := `{"host":"127.0.0.1","port":1,"user":"contract"` + pass + `,"from":"console@example.com","alert_email":"ops@example.com","tls_verify":false}`
 			expect(do("admin", "PUT", "/api/automation/smtp", body), 200, `{"success":true}`, "save again")
 			if rows := stored(); !strings.Contains(rows, `\"pass\":\"`+secret+`\"`) {
 				t.Errorf("a save with %q lost the stored password: %s", pass, rows)
@@ -100,7 +100,7 @@ func TestSMTPSettings(t *testing.T) {
 		// RV33), on both mounts of the handler
 		for _, path := range []string{"/api/automation/smtp", "/api/settings/email/smtp"} {
 			for _, body := range []string{
-				`{"host":"mail.example.test","port":1,"user":"contract","pass":"********","from":"console@example.com","tlsVerify":false}`,
+				`{"host":"mail.example.test","port":1,"user":"contract","pass":"********","from":"console@example.com","tls_verify":false}`,
 				`{"host":"127.0.0.1","port":2,"user":"contract","from":"console@example.com"}`,
 				`{"host":"127.0.0.1","port":1,"user":"other","pass":"********","from":"console@example.com"}`,
 			} {
@@ -118,7 +118,7 @@ func TestSMTPSettings(t *testing.T) {
 		// RV40)
 		for _, path := range []string{"/api/automation/smtp", "/api/settings/email/smtp"} {
 			expect(do("admin", "PUT", path, full), 200, `{"success":true}`, "save with the password at "+path)
-			expect(do("admin", "PUT", path, `{"host":"127.0.0.1","port":1,"user":"","pass":"","from":"console@example.com","alert_email":"ops@example.com","tlsVerify":false}`),
+			expect(do("admin", "PUT", path, `{"host":"127.0.0.1","port":1,"user":"","pass":"","from":"console@example.com","alert_email":"ops@example.com","tls_verify":false}`),
 				200, `{"success":true}`, "save with an empty password at "+path)
 			if rows := stored(); strings.Contains(rows, secret) || !strings.Contains(rows, `\"pass\":\"\"`) {
 				t.Errorf("a save with an empty password at %s kept it: %s", path, rows)

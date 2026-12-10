@@ -545,7 +545,7 @@
 									{@render failed(sslRun)}
 									{#if sslRun.data}
 										{@const d = sslRun.data}
-										{@const days = Number(d.remainingDays)}
+										{@const days = Number(d.remaining_days)}
 										<dl class="facts tool-facts">
 											<dt>{t('toolkit.subject')}</dt>
 											<dd>{d.subject ?? ''}</dd>
@@ -555,9 +555,9 @@
 													({d.organization}){/if}
 											</dd>
 											<dt>{t('toolkit.valid_from')}</dt>
-											<dd><Time value={d.validFrom} relative={false} /></dd>
+											<dd><Time value={d.valid_from} relative={false} /></dd>
 											<dt>{t('toolkit.valid_to')}</dt>
-											<dd><Time value={d.validTo} relative={false} /></dd>
+											<dd><Time value={d.valid_to} relative={false} /></dd>
 											<dt>{t('toolkit.days_left')}</dt>
 											<dd>
 												<Status
@@ -573,10 +573,10 @@
 												<dd>{d.protocol}</dd>{/if}
 											{#if d.cipher?.name}<dt>{t('toolkit.cipher')}</dt>
 												<dd>{d.cipher.name}</dd>{/if}
-											{#if d.altNames?.length}<dt>{t('toolkit.alt_names')}</dt>
+											{#if d.alt_names?.length}<dt>{t('toolkit.alt_names')}</dt>
 												<dd>
 													<ul class="plain mono">
-														{#each d.altNames as n, i (i)}<li>{n}</li>{/each}
+														{#each d.alt_names as n, i (i)}<li>{n}</li>{/each}
 													</ul>
 												</dd>{/if}
 											{#if d.serial}<dt>{t('toolkit.serial')}</dt>

@@ -145,8 +145,8 @@ func TestCatalogContents(t *testing.T) {
 		if err := json.Unmarshal(body, &decoded); err != nil {
 			t.Fatal(err)
 		}
-		if value, present := decoded["writePermission"]; !present || value != nil {
-			t.Errorf("%s: writePermission is %v in %s, want null", key, value, body)
+		if value, present := decoded["write_permission"]; !present || value != nil {
+			t.Errorf("%s: write_permission is %v in %s, want null", key, value, body)
 		}
 	}
 	view := GetCatalog()

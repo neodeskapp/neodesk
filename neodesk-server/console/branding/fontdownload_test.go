@@ -57,7 +57,7 @@ func TestGoogleFontIsDownloaded(t *testing.T) {
 			t.Errorf("%s was not stored: %v", name, err)
 		}
 	}
-	if font := s.getLocalFont("Lora"); font == nil || font.Text("cssPath") != "/fonts/lora/font.css" {
+	if font := s.getLocalFont("Lora"); font == nil || font.Text("css_path") != "/fonts/lora/font.css" {
 		t.Errorf("the font is not installed: %v", font)
 	}
 }

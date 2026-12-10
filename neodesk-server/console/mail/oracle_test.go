@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"maps"
 	"math"
 	"net/http"
@@ -127,10 +128,22 @@ func readGzip(t testing.TB, name string, into any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.NewDecoder(unzipped).Decode(into); err != nil {
+	raw, err := io.ReadAll(unzipped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The recording names the certificate check tlsVerify, its name before
+	// 4.0.0 (docs/api-renames-4.0.0.md)
+	raw = []byte(namesNow.Replace(string(raw)))
+	if err := json.Unmarshal(raw, into); err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}
 }
+
+// namesNow puts the recording's old member name, also inside the JSON
+// texts it holds, and the errors that named it under the name now.
+var namesNow = strings.NewReplacer(`"tlsVerify"`, `"tls_verify"`, `\"tlsVerify\"`, `\"tls_verify\"`,
+	"Invalid tlsVerify", "Invalid tls_verify", "when tlsVerify is turned off", "when tls_verify is turned off")
 
 // bodyOf is req.body for a JSON request with the given text.
 func bodyOf(raw string) middleware.JSONObject {
@@ -319,7 +332,7 @@ func (r *replay) storedTLSVerifyIsNoFlag() bool {
 	if cfg == nil {
 		return false
 	}
-	v := cfg.get("tlsVerify")
+	v := cfg.get(tlsVerifyMember)
 	if v.isUndefined() || v.kind == kindBool {
 		return false
 	}
@@ -387,7 +400,7 @@ func refusedForCause(request, message string) bool {
 			n, _ = strconv.ParseFloat(digits, 64)
 		}
 		return !isNumber || n != math.Trunc(n) || n < 1 || n > 65535
-	case "Invalid secure", "Invalid tlsVerify":
+	case "Invalid secure", "Invalid tls_verify":
 		raw, ok := members[strings.TrimPrefix(message, "Invalid ")]
 		return ok && string(raw) != "true" && string(raw) != "false"
 	case "Invalid user", "Invalid pass", "Invalid from":
@@ -509,9 +522,9 @@ func clearedForEmpty(request, before, stored, nodeStored string) bool {
 	return got.json() == nodeStored
 }
 
-// tlsVerifyMember is the member a settings answer ends with when the
+// tlsVerifyMemberRx is the member a settings answer ends with when the
 // stored configuration has a tlsVerify.
-var tlsVerifyMember = regexp.MustCompile(`,"tlsVerify":(true|false)\}$`)
+var tlsVerifyMemberRx = regexp.MustCompile(`,"tls_verify":(true|false)\}$`)
 
 // wantSettings is what the recording says nodemailer connected with.
 func (r *replay) wantSettings(used oracleTransport) (Settings, bool) {
@@ -889,7 +902,7 @@ func (r *replay) run(i int, step oracleStep) {
 		}
 	case "get":
 		if r.storedTLSVerifyIsNoFlag() {
-			step.Body = tlsVerifyMember.ReplaceAllString(step.Body, "}")
+			step.Body = tlsVerifyMemberRx.ReplaceAllString(step.Body, "}")
 		}
 		r.checkAnswer(i, step, r.service.GetSMTPSettings(ctx))
 	case "test":

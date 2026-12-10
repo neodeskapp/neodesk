@@ -253,7 +253,7 @@ func (h *handlers) capabilities(w http.ResponseWriter, r *http.Request) {
 }
 
 type protocols struct {
-	TotalOnline int    `json:"totalOnline"`
+	TotalOnline int    `json:"total_online"`
 	Codecs      *tally `json:"codecs"`
 	Features    *tally `json:"features"`
 }

@@ -30,12 +30,12 @@ type sslData struct {
 	Subject      any         `json:"subject"`
 	Issuer       any         `json:"issuer"`
 	Organization any         `json:"organization"`
-	ValidFrom    string      `json:"validFrom"`
-	ValidTo      string      `json:"validTo"`
-	DaysLeft     int64       `json:"remainingDays"`
+	ValidFrom    string      `json:"valid_from"`
+	ValidTo      string      `json:"valid_to"`
+	DaysLeft     int64       `json:"remaining_days"`
 	Serial       string      `json:"serial"`
 	Fingerprint  string      `json:"fingerprint"`
-	AltNames     []string    `json:"altNames"`
+	AltNames     []string    `json:"alt_names"`
 	Protocol     string      `json:"protocol"`
 	Cipher       cipherInfo  `json:"cipher"`
 	Authorized   bool        `json:"authorized"`
@@ -44,7 +44,7 @@ type sslData struct {
 
 type cipherInfo struct {
 	Name         string `json:"name"`
-	StandardName string `json:"standardName"`
+	StandardName string `json:"standard_name"`
 	Version      string `json:"version"`
 }
 

@@ -12,6 +12,7 @@ import (
 	"reflect"
 	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
@@ -120,7 +121,8 @@ func (f *fixedVectors) matches(key, bug string, answer, node any) bool {
 		return true
 	}
 	want, ok := f.want[key]
-	return ok && want.Bug == bug && same(f.t, answer, want.Answer)
+	// the fixed answers were written before 4.0.0's names
+	return ok && want.Bug == bug && same(f.t, answer, json.RawMessage(tagCountNames.Replace(string(want.Answer))))
 }
 
 // finish fails for a recorded vector that no fix names, and writes the
@@ -350,6 +352,8 @@ func TestOracleTags(t *testing.T) {
 		}
 	}
 	for i, run := range v.Runs {
+		// The counts are named in snake_case since 4.0.0
+		run.Result = json.RawMessage(tagCountNames.Replace(string(run.Result)))
 		var devices []*goapi.Object
 		fixed := false
 		for _, d := range list(t, run.Devices) {
@@ -604,3 +608,8 @@ func withoutBanned(t *testing.T, data any, got, node string, banned map[string]b
 var halfCharacter = regexp.MustCompile(`\x5cud[89ab][0-9a-f]{2}`)
 
 func nodeText(s string) string { return halfCharacter.ReplaceAllString(s, "") }
+
+// tagCountNames are the members of a tag rename's or delete's answer as
+// Node named them, under their names now (docs/api-renames-4.0.0.md).
+var tagCountNames = strings.NewReplacer(`"updatedDevices":`, `"updated_devices":`, `"updatedGroups":`, `"updated_groups":`,
+	`"affectedGroups":`, `"affected_groups":`, `"failedDevices":`, `"failed_devices":`)

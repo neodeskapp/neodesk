@@ -25,8 +25,8 @@ var unitNames = map[string]string{
 	"compliance_rate":    "compliance_percent",
 	"avg_latency":        "avg_latency_ms",
 	"heartbeat_interval": "heartbeat_interval_seconds",
-	"secondsLeft":        "remainingSeconds",
-	"daysLeft":           "remainingDays",
+	"secondsLeft":        "remaining_seconds",
+	"daysLeft":           "remaining_days",
 	"artifact_size":      "artifact_size_bytes",
 	"expires_in":         "expires_in_seconds",
 }

@@ -214,16 +214,25 @@ func withNodeFeatures(t *testing.T) {
 // nodeFeatures returns the client features as the Node console had them.
 func nodeFeatures(t *testing.T) []ClientFeature {
 	t.Helper()
+	// Node named the lock hardLock (hard_lock since 4.0.0)
 	var normalize struct {
 		Catalog struct {
-			Features []ClientFeature `json:"features"`
+			Features []struct {
+				Key      string `json:"key"`
+				Label    string `json:"label"`
+				HardLock bool   `json:"hardLock"`
+			} `json:"features"`
 		} `json:"catalog"`
 	}
 	loadVectors(t, "normalize", &normalize)
 	if len(normalize.Catalog.Features) < 5 {
 		t.Fatalf("Node's client features look empty: %d", len(normalize.Catalog.Features))
 	}
-	return normalize.Catalog.Features
+	features := make([]ClientFeature, len(normalize.Catalog.Features))
+	for i, f := range normalize.Catalog.Features {
+		features[i] = ClientFeature{Key: f.Key, Label: f.Label, HardLock: f.HardLock}
+	}
+	return features
 }
 
 // featureFix is a change of the client features against Node's: a

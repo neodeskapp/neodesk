@@ -447,7 +447,7 @@ export const SmtpConfig = v.looseObject({
 	from: Text,
 	alert_email: Text,
 	/** Whether the server's certificate is checked; missing where the console's default applies */
-	tlsVerify: v.optional(v.boolean())
+	tls_verify: v.optional(v.boolean())
 });
 export type SmtpConfig = v.InferOutput<typeof SmtpConfig>;
 
@@ -466,7 +466,7 @@ export interface SmtpInput {
 	from: string;
 	alert_email: string;
 	/** Sent back as it was read: the page has no switch for it */
-	tlsVerify?: boolean;
+	tls_verify?: boolean;
 }
 
 export function saveSmtp(input: SmtpInput) {

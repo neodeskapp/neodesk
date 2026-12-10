@@ -30,6 +30,8 @@ var snakeCaseGroups = map[string][]string{
 	"server settings and restart": {"/api/settings/info", "/api/settings/management", "/api/settings/advanced", "/api/settings/connection-mode",
 		"/api/settings/restart", "/api/settings/restart-status", "/api/panel/billing/clock/settings"},
 	"server management": {"/api/server-management", "/api/system/info"},
+	"toolkit, tags, reports, mail, fonts and the small ones": {"/api/toolkit", "/api/tags", "/api/reports/trends", "/api/settings/email",
+		"/api/automation/smtp", "/api/settings/fonts", "/api/panel/access/catalog", "/api/panel/cross-platform/protocols"},
 }
 
 // notMembers are camelCase keys the goldens hold that are no member of the

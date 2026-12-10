@@ -594,9 +594,9 @@ func FuzzFontFile(f *testing.F) {
 					t.Fatalf("a refused font left %s", Stringify(inFonts))
 				}
 			} else {
-				safe := font.Text("safeName")
+				safe := font.Text("safe_name")
 				if !regexp.MustCompile(`^[a-z0-9-]+$`).MatchString(safe) {
-					t.Fatalf("safeName %q", safe)
+					t.Fatalf("safe_name %q", safe)
 				}
 				// stored by what the bytes are, whatever the name (BUGS BR4)
 				if !isFont {
@@ -622,7 +622,7 @@ func FuzzFontFile(f *testing.F) {
 					t.Fatalf("the temporary file stayed: %s", Stringify(left))
 				}
 				list, err := s.ListLocalFonts()
-				if err != nil || len(list) != 1 || property(list[0], "safeName") != safe {
+				if err != nil || len(list) != 1 || property(list[0], "safe_name") != safe {
 					t.Fatalf("installed fonts: %s, %v", Stringify(list), err)
 				}
 				if _, err := s.GenerateFontCSS(font.Text("family"), ""); err != nil {

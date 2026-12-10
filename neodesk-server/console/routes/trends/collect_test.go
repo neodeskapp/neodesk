@@ -278,7 +278,7 @@ func TestCollectMatchesNode(t *testing.T) {
 				`"end":null}]`, `"end":null},{"start":1794279600000,"end":null}]`, 1),
 				`"devicesChecked":500`, `"devicesChecked":503`, 1))
 		}
-		node = json.RawMessage(apiTrends(string(node)))
+		node = json.RawMessage(strings.NewReplacer(`"devicesChecked":`, `"devices_checked":`, `"devicesTotal":`, `"devices_total":`).Replace(apiTrends(string(node))))
 		if a, b := anyOrder(t, encoded), anyOrder(t, node); a != b {
 			t.Errorf("%s:\n got %s\nNode %s", sc.Name, a, b)
 		}

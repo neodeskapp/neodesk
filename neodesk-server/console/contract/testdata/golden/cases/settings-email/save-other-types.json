@@ -12,7 +12,7 @@
    "pass": "********",
    "port": "1abc",
    "secure": "false",
-   "tlsVerify": null,
+   "tls_verify": null,
    "user": 5
   }
  },

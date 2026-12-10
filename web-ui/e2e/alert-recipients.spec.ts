@@ -138,7 +138,7 @@ test.describe('an alert rule made in the console', () => {
 			user: '',
 			pass: '',
 			from: 'alerts@e2e.example',
-			tlsVerify: false
+			tls_verify: false
 		});
 		expect(saved.ok(), `mail settings: ${saved.status()} ${await saved.text()}`).toBe(true);
 

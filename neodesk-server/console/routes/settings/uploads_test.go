@@ -303,7 +303,7 @@ func TestUploadFont(t *testing.T) {
 		// a font is stored by what its first bytes are (BUGS BR4)
 		font, woff2 := []byte("\x00\x01\x00\x00 a TrueType font"), []byte("wOF2 a WOFF2 font")
 		res := upload(t, admin, "/api/settings/fonts/upload", part{field: "family", content: []byte("  My Font  ")}, part{field: "font", name: "file.TTF", contentType: "application/octet-stream", content: font})
-		if res.Body != `{"success":true,"data":{"family":"My Font","safeName":"my-font","cssPath":"/fonts/my-font/font.css","downloaded":true}}` {
+		if res.Body != `{"success":true,"data":{"family":"My Font","safe_name":"my-font","css_path":"/fonts/my-font/font.css","downloaded":true}}` {
 			t.Fatalf("upload: %d %s", res.Status, res.Body)
 		}
 		if got := strings.Join(files(t, filepath.Join(fonts, "my-font")), ","); got != "font.css,meta.json,my-font.ttf" {
@@ -320,7 +320,7 @@ func TestUploadFont(t *testing.T) {
 		}
 		// without a family the file name names the font; a woff2 by type
 		res = upload(t, admin, "/api/settings/fonts/upload", part{field: "font", name: "Other Face.bin", contentType: "font/woff2", content: woff2})
-		if !strings.Contains(res.Body, `"family":"Other Face","safeName":"other-face"`) {
+		if !strings.Contains(res.Body, `"family":"Other Face","safe_name":"other-face"`) {
 			t.Errorf("by type: %d %s", res.Status, res.Body)
 		}
 		if got := lastAudit(t, w); got != "font_upload|Uploaded font: Other Face|127.0.0.1|1" {
@@ -564,6 +564,8 @@ func TestUploadsLikeNode(t *testing.T) {
 			}
 			if wantBody != "" {
 				// the settings newer than the recording are left out (recordedOnly)
+				// a font's members are named in snake_case since 4.0.0
+				wantBody = strings.NewReplacer(`"safeName":`, `"safe_name":`, `"cssPath":`, `"css_path":`, `"fileCount":`, `"file_count":`).Replace(wantBody)
 				if got := maskUploadNames(reRevisionField.ReplaceAllLiteralString(recordedOnly(body), `"revision":"<REV>"`)); got != decimalListing(wantBody) {
 					t.Errorf("%s: body\n got  %s\n want %s", what, clipText(got), clipText(wantBody))
 				}
@@ -584,7 +586,7 @@ func TestUploadsLikeNode(t *testing.T) {
 			}
 			// the font folder the upload wrote, when the recording's font
 			// steps had not made one of that name before
-			if safe := regexp.MustCompile(`"safeName":"([^"]+)"`).FindStringSubmatch(body); safe != nil && !earlier[safe[1]] {
+			if safe := regexp.MustCompile(`"safe_name":"([^"]+)"`).FindStringSubmatch(body); safe != nil && !earlier[safe[1]] {
 				var want []string
 				for _, line := range lines(branding.Field(entry, "fonts")) {
 					if strings.HasPrefix(line, safe[1]+"/") {

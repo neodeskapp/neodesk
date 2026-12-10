@@ -38,7 +38,7 @@ const list = <S extends v.GenericSchema>(item: S) =>
 export const AccessCatalog = v.looseObject({
 	groups: list(v.looseObject({ key: v.string(), label: Str })),
 	sections: list(v.looseObject({ key: v.string(), label: Str, group: Str })),
-	features: list(v.looseObject({ key: v.string(), label: Str, hardLock: Flag }))
+	features: list(v.looseObject({ key: v.string(), label: Str, hard_lock: Flag }))
 });
 export type AccessCatalog = v.InferOutput<typeof AccessCatalog>;
 

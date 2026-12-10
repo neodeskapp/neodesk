@@ -70,7 +70,7 @@ type passwordData struct {
 	Password    string `json:"password"`
 	Length      int    `json:"length"`
 	Entropy     int    `json:"entropy"`
-	CharsetSize int    `json:"charsetSize"`
+	CharsetSize int    `json:"charset_size"`
 }
 
 // password answers POST /api/toolkit/password with the body {"length":16,
@@ -339,13 +339,13 @@ type jwtData struct {
 	Header  jsJSON     `json:"header"`
 	Payload jsJSON     `json:"payload"`
 	Expiry  *jwtExpiry `json:"expiry"`
-	HasSig  bool       `json:"hasSig"`
+	HasSig  bool       `json:"has_sig"`
 }
 
 type jwtExpiry struct {
 	Date        string `json:"date"`
 	Expired     bool   `json:"expired"`
-	SecondsLeft int64  `json:"remainingSeconds"`
+	SecondsLeft int64  `json:"remaining_seconds"`
 }
 
 type jwtAnswer struct {

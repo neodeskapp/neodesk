@@ -286,6 +286,10 @@ func replayEndToEnd(t *testing.T, sess *e2eSession, panelBaseURL string, roots *
 		if _, err := db.Exec(ctx, "INSERT INTO settings (key, value) VALUES (?, ?)", "smtp_config", stored); err != nil {
 			t.Fatal(err)
 		}
+		// Node's row names tlsVerify; the console renames it at its start
+		if err := mail.EnsureNames(ctx, db); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	// What nodemailer made up for the recorded message

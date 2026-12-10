@@ -85,8 +85,8 @@ describe('counts', () => {
 			archs: {},
 			versions: {}
 		});
-		expect(v.parse(Protocols, { totalOnline: null, codecs: { vp9: 2 } })).toMatchObject({
-			totalOnline: 0,
+		expect(v.parse(Protocols, { total_online: null, codecs: { vp9: 2 } })).toMatchObject({
+			total_online: 0,
 			codecs: { vp9: 2 },
 			features: {}
 		});
