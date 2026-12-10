@@ -34,12 +34,12 @@
    "body": {
     "kind": "json",
     "json": {
-     "badgeTitle": "Measured capacity",
+     "badge_title": "Measured capacity",
      "brand": "NeoDesk",
-     "maxConnections": 0,
-     "testedAt": null,
+     "max_connections": 0,
+     "tested_at": null,
      "tier": null,
-     "tierLabels": {
+     "tier_labels": {
       "bronze": "Starter",
       "iron": "Iron",
       "obsidian": "Top",
@@ -81,12 +81,12 @@
    "body": {
     "kind": "json",
     "json": {
-     "badgeTitle": "Measured capacity",
+     "badge_title": "Measured capacity",
      "brand": "NeoDesk",
-     "maxConnections": 0,
-     "testedAt": null,
+     "max_connections": 0,
+     "tested_at": null,
      "tier": null,
-     "tierLabels": {
+     "tier_labels": {
       "bronze": "Starter",
       "iron": "Iron",
       "obsidian": "Top",
@@ -128,12 +128,12 @@
    "body": {
     "kind": "json",
     "json": {
-     "badgeTitle": "Saved by the role",
+     "badge_title": "Saved by the role",
      "brand": "NeoDesk",
-     "maxConnections": 0,
-     "testedAt": null,
+     "max_connections": 0,
+     "tested_at": null,
      "tier": null,
-     "tierLabels": {
+     "tier_labels": {
       "bronze": "Bronze",
       "iron": "Eisen",
       "obsidian": "Obsidian",
@@ -175,12 +175,12 @@
    "body": {
     "kind": "json",
     "json": {
-     "badgeTitle": "second",
+     "badge_title": "second",
      "brand": "NeoDesk",
-     "maxConnections": 0,
-     "testedAt": null,
+     "max_connections": 0,
+     "tested_at": null,
      "tier": null,
-     "tierLabels": {
+     "tier_labels": {
       "bronze": "Bronze",
       "iron": "a",
       "obsidian": "Obsidian",

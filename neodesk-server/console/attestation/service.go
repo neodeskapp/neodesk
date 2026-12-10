@@ -95,7 +95,7 @@ type Service struct {
 	abortRequested bool
 	pool           *pool
 	current        *run
-	// lastResult is the result of the last test of this process, or the
+	// last_result is the result of the last test of this process, or the
 	// one stored when the service first gave its status
 	lastResult   any
 	resultLoaded bool

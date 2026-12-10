@@ -27,13 +27,13 @@ export const Result = v.looseObject({
 	valid: Bool,
 	mode: Str,
 	tier: v.optional(v.nullable(v.string()), null),
-	maxConnections: Num,
-	signalConnections: Num,
-	relaySessions: Num,
-	testedAt: v.optional(v.nullable(v.string()), null),
+	max_connections: Num,
+	signal_connections: Num,
+	relay_sessions: Num,
+	tested_at: v.optional(v.nullable(v.string()), null),
 	aborted: Bool,
-	finalMetrics: v.optional(
-		v.nullable(v.looseObject({ cpuPercent: Num, memPercent: Num, diskPercent: Num })),
+	final_metrics: v.optional(
+		v.nullable(v.looseObject({ cpu_percent: Num, mem_percent: Num, disk_percent: Num })),
 		null
 	)
 });
@@ -50,7 +50,7 @@ export type Progress = v.InferOutput<typeof Progress>;
 export const Status = v.looseObject({
 	running: Bool,
 	progress: v.optional(v.nullable(Progress), null),
-	lastResult: v.optional(v.nullable(Result), null)
+	last_result: v.optional(v.nullable(Result), null)
 });
 export type Status = v.InferOutput<typeof Status>;
 
@@ -79,14 +79,14 @@ const Labels = v.pipe(
 	})
 );
 
-export const BadgeConfig = v.looseObject({ badgeTitle: Str, tierLabels: Labels });
+export const BadgeConfig = v.looseObject({ badge_title: Str, tier_labels: Labels });
 export type BadgeConfig = v.InferOutput<typeof BadgeConfig>;
 
-export const BadgePresentation = v.looseObject({ brand: Str, badgeTitle: Str, tierLabels: Labels });
+export const BadgePresentation = v.looseObject({ brand: Str, badge_title: Str, tier_labels: Labels });
 export type BadgePresentation = v.InferOutput<typeof BadgePresentation>;
 
 const Badge = v.looseObject({
-	config: v.optional(BadgeConfig, { badgeTitle: '', tierLabels: {} }),
+	config: v.optional(BadgeConfig, { badge_title: '', tier_labels: {} }),
 	presentation: v.optional(v.nullable(BadgePresentation), null)
 });
 export type Badge = v.InferOutput<typeof Badge>;
@@ -95,6 +95,6 @@ export function getBadge(signal?: AbortSignal) {
 	return api(Badge, '/api/server-attestation/badge-config', { signal });
 }
 
-export function saveBadge(config: { badgeTitle: string; tierLabels: Record<string, string> }) {
+export function saveBadge(config: { badge_title: string; tier_labels: Record<string, string> }) {
 	return api(Badge, '/api/server-attestation/badge-config', { method: 'PUT', body: config });
 }

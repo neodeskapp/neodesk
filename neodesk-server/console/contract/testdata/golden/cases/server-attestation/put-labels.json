@@ -4,8 +4,8 @@
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
   "body": {
-   "badgeTitle": "Saved by the role",
-   "tierLabels": {
+   "badge_title": "Saved by the role",
+   "tier_labels": {
     "iron": "Eisen"
    }
   }
@@ -110,8 +110,8 @@
     "kind": "json",
     "json": {
      "config": {
-      "badgeTitle": "Saved by the role",
-      "tierLabels": {
+      "badge_title": "Saved by the role",
+      "tier_labels": {
        "bronze": "",
        "iron": "Eisen",
        "obsidian": "",
@@ -120,10 +120,10 @@
       }
      },
      "presentation": {
-      "badgeTitle": "Saved by the role",
+      "badge_title": "Saved by the role",
       "brand": "NeoDesk",
-      "tierLabel": null,
-      "tierLabels": {
+      "tier_label": null,
+      "tier_labels": {
        "bronze": "Bronze",
        "iron": "Eisen",
        "obsidian": "Obsidian",

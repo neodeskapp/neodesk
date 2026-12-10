@@ -4,8 +4,8 @@
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
   "body": {
-   "badgeTitle": "",
-   "tierLabels": "iron"
+   "badge_title": "",
+   "tier_labels": "iron"
   }
  },
  "recordings": 2,
@@ -39,8 +39,8 @@
     "kind": "json",
     "json": {
      "config": {
-      "badgeTitle": "",
-      "tierLabels": {
+      "badge_title": "",
+      "tier_labels": {
        "bronze": "",
        "iron": "",
        "obsidian": "",
@@ -49,10 +49,10 @@
       }
      },
      "presentation": {
-      "badgeTitle": "Server capacity tested with NeoDesk",
+      "badge_title": "Server capacity tested with NeoDesk",
       "brand": "NeoDesk",
-      "tierLabel": null,
-      "tierLabels": {
+      "tier_label": null,
+      "tier_labels": {
        "bronze": "Bronze",
        "iron": "Iron",
        "obsidian": "Obsidian",

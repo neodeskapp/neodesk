@@ -82,7 +82,8 @@ func TestMigrationNamesTheUnitsOfTheAttestationResult(t *testing.T) {
 		if err := db.QueryRow(ctx, "SELECT value FROM settings WHERE key = 'server_attestation_result'").Scan(&value); err != nil {
 			t.Fatal(err)
 		}
-		want := `{"valid":true,"thresholdPercent":80,"errorPercent":25,"finalMetrics":{"cpuPercent":12.5,"memPercent":40,"diskPercent":null},"baseline":{"cpuPercent":3,"memTotalBytes":8589934592}}`
+		// the units' names, then the snake_case of 4.0.0
+		want := `{"valid":true,"threshold_percent":80,"error_percent":25,"final_metrics":{"cpu_percent":12.5,"mem_percent":40,"disk_percent":null},"baseline":{"cpu_percent":3,"mem_total_bytes":8589934592}}`
 		if value != want {
 			t.Errorf("result after the migration:\n got  %s\n want %s", value, want)
 		}

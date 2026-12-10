@@ -57,12 +57,12 @@ func (r *run) pause(ctx context.Context, d time.Duration) error {
 func (r *run) loadTest(ctx context.Context) (*branding.Object, error) {
 	s := r.s
 	s.opts.Warm()
-	s.emit("phase", "baseline", "message", "Collecting baseline metrics…", "connections", float64(0), "rampSteps", []any{})
+	s.emit("phase", "baseline", "message", "Collecting baseline metrics…", "connections", float64(0), "ramp_steps", []any{})
 	if err := r.pause(ctx, baselineWait); err != nil {
 		return nil, err
 	}
 	baseline := s.collectMetrics(ctx)
-	s.emit("phase", "probe", "message", "Probing WebSocket endpoints…", "connections", float64(0), "baseline", baseline.object(), "rampSteps", []any{})
+	s.emit("phase", "probe", "message", "Probing WebSocket endpoints…", "connections", float64(0), "baseline", baseline.object(), "ramp_steps", []any{})
 
 	urls, err := r.resolveTargets(ctx)
 	if err != nil {
@@ -75,7 +75,7 @@ func (r *run) loadTest(ctx context.Context) (*branding.Object, error) {
 	if urls.resolved {
 		message = "Ramping up connections…"
 	}
-	s.emit("phase", "ramp-up", "message", message, "connections", float64(0), "baseline", baseline.object(), "rampSteps", []any{}, "probeLog", urls.probeLog())
+	s.emit("phase", "ramp-up", "message", message, "connections", float64(0), "baseline", baseline.object(), "ramp_steps", []any{}, "probe_log", urls.probeLog())
 
 	var best, last stable
 	if urls.resolved {
@@ -100,15 +100,15 @@ func (r *run) loadTest(ctx context.Context) (*branding.Object, error) {
 			step := branding.NewObject()
 			step.Set("at", httpx.ISOTime(time.UnixMilli(m.ts)))
 			step.Set("connections", float64(total))
-			step.Set("signalConnections", float64(signal))
-			step.Set("relaySessions", float64(pairs))
-			step.Set("cpuPercent", m.cpu)
-			step.Set("memPercent", m.memPercent)
-			step.Set("diskPercent", m.diskPercent)
-			step.Set("errorPercent", rate*100)
+			step.Set("signal_connections", float64(signal))
+			step.Set("relay_sessions", float64(pairs))
+			step.Set("cpu_percent", m.cpu)
+			step.Set("mem_percent", m.memPercent)
+			step.Set("disk_percent", m.diskPercent)
+			step.Set("error_percent", rate*100)
 			r.rampSteps = append(r.rampSteps, step)
 			s.emit("phase", "ramp-up", "message", fmt.Sprintf("Testing %d connections…", total), "connections", float64(total),
-				"metrics", m.object(), "rampSteps", r.steps())
+				"metrics", m.object(), "ramp_steps", r.steps())
 
 			if total == 0 && attempts >= 12 {
 				break
@@ -134,7 +134,7 @@ func (r *run) loadTest(ctx context.Context) (*branding.Object, error) {
 	s.mu.Lock()
 	s.phase = "stabilize"
 	s.mu.Unlock()
-	s.emit("phase", "stabilize", "message", "Stabilizing…", "connections", float64(r.total()), "rampSteps", r.steps())
+	s.emit("phase", "stabilize", "message", "Stabilizing…", "connections", float64(r.total()), "ramp_steps", r.steps())
 
 	stabilizeStart := s.opts.Clock.Now()
 	final, finalMetrics := best.connections, best.metrics
@@ -179,31 +179,31 @@ func (r *run) loadTest(ctx context.Context) (*branding.Object, error) {
 	now := s.opts.Clock.Now()
 	stamp := now.UTC().Format("2006-01-02T15:04:05.000Z")
 	finalObject := branding.NewObject()
-	finalObject.Set("cpuPercent", finalMetrics.cpu)
-	finalObject.Set("memPercent", finalMetrics.memPercent)
-	finalObject.Set("diskPercent", finalMetrics.diskPercent)
+	finalObject.Set("cpu_percent", finalMetrics.cpu)
+	finalObject.Set("mem_percent", finalMetrics.memPercent)
+	finalObject.Set("disk_percent", finalMetrics.diskPercent)
 
 	result := branding.NewObject()
 	result.Set("valid", final > 0 && tier != nil)
 	result.Set("mode", mode)
 	result.Set("tier", tier)
-	result.Set("maxConnections", final)
-	result.Set("signalConnections", float64(signal))
-	result.Set("relaySessions", float64(pairs))
-	result.Set("thresholdPercent", float64(Threshold))
-	result.Set("testedAt", stamp)
-	result.Set("completedAt", stamp)
-	result.Set("durationMs", float64(now.UnixMilli()-r.started.UnixMilli()))
+	result.Set("max_connections", final)
+	result.Set("signal_connections", float64(signal))
+	result.Set("relay_sessions", float64(pairs))
+	result.Set("threshold_percent", float64(Threshold))
+	result.Set("tested_at", stamp)
+	result.Set("completed_at", stamp)
+	result.Set("duration_ms", float64(now.UnixMilli()-r.started.UnixMilli()))
 	result.Set("aborted", false)
-	result.Set("metricsHost", finalMetrics.hostname)
-	result.Set("finalMetrics", finalObject)
+	result.Set("metrics_host", finalMetrics.hostname)
+	result.Set("final_metrics", finalObject)
 	result.Set("baseline", baseline.object())
-	result.Set("rampSteps", r.steps())
+	result.Set("ramp_steps", r.steps())
 	result.Set("targets", urls.object())
-	result.Set("probeLog", urls.probeLog())
-	result.Set("errorPercent", rate*100)
-	result.Set("diskBaselineHigh", baseline.diskPercent >= 75)
-	result.Set("wsResolved", urls.resolved)
+	result.Set("probe_log", urls.probeLog())
+	result.Set("error_percent", rate*100)
+	result.Set("disk_baseline_high", baseline.diskPercent >= 75)
+	result.Set("ws_resolved", urls.resolved)
 
 	if err := s.opts.Settings.Set(ctx, ResultKey, branding.Stringify(result)); err != nil {
 		return nil, err
@@ -212,7 +212,7 @@ func (r *run) loadTest(ctx context.Context) (*branding.Object, error) {
 	s.lastResult, s.resultLoaded = result, true
 	s.phase = "done"
 	s.mu.Unlock()
-	s.emit("phase", "done", "message", "Benchmark complete", "result", result, "rampSteps", r.steps())
+	s.emit("phase", "done", "message", "Benchmark complete", "result", result, "ramp_steps", r.steps())
 	return result, nil
 }
 

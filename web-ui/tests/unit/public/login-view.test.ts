@@ -407,7 +407,7 @@ describe('notices, branding and the compact sign-in', () => {
 	test('the capacity badge shows the tier after a test', () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
 		render(LoginView, {
-			page: page({ attestation: { tier: 'platinum', brand: 'Acme', badgeTitle: 'Tested', tierLabel: '' } }),
+			page: page({ attestation: { tier: 'platinum', brand: 'Acme', badge_title: 'Tested', tier_label: '' } }),
 			query: readLoginQuery(''),
 			go: vi.fn()
 		});

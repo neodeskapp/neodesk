@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -169,8 +170,12 @@ func loadRouteVectors(t *testing.T) routeVectors {
 	if err != nil {
 		t.Fatal(err)
 	}
+	raw, err := io.ReadAll(zr)
+	if err != nil {
+		t.Fatal(err)
+	}
 	var v routeVectors
-	if err := json.NewDecoder(zr).Decode(&v); err != nil {
+	if err := json.Unmarshal(withNewNames(raw), &v); err != nil {
 		t.Fatal(err)
 	}
 	return v
@@ -232,7 +237,7 @@ func TestRoutesAsNodeAnswered(t *testing.T) {
 		if got := call(h.badgeConfig, http.MethodGet, ""); got != c.First {
 			differ("get %d %s (failing %v, brand %s, %s):\n  node %d %s\n    go %d %s", i, show(c.Config), c.Failing, c.Brand, c.Texts, c.First.Status, c.First.Body, got.Status, got.Body)
 		}
-		changed := `{"badgeTitle":"changed behind its back"}`
+		changed := `{"badge_title":"changed behind its back"}`
 		settings.rows[attestation.BadgeConfigKey] = &changed
 		settings.failing = map[string]bool{}
 		second := c.Second
@@ -311,7 +316,7 @@ func show(s *string) string {
 }
 
 // withoutTexts reports whether a request body is a JSON object, or none,
-// with neither badgeTitle nor tierLabels.
+// with neither badge_title nor tier_labels.
 func withoutTexts(body string) bool {
 	if strings.TrimSpace(body) == "" {
 		return true
@@ -320,8 +325,8 @@ func withoutTexts(body string) bool {
 	if json.Unmarshal([]byte(body), &fields) != nil {
 		return false
 	}
-	_, title := fields["badgeTitle"]
-	_, labels := fields["tierLabels"]
+	_, title := fields["badge_title"]
+	_, labels := fields["tier_labels"]
 	return !title && !labels
 }
 

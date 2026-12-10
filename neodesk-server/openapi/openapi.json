@@ -53175,13 +53175,13 @@
       "application/json": {
        "schema": {
         "type": "object",
-        "description": "Needs badgeTitle or tierLabels",
+        "description": "Needs badge_title or tier_labels",
         "properties": {
-         "badgeTitle": {
+         "badge_title": {
           "type": "string",
           "description": "The badge title, at most 96 characters"
          },
-         "tierLabels": {
+         "tier_labels": {
           "type": "object",
           "description": "The tier labels, at most 32 characters each",
           "properties": {
@@ -53219,7 +53219,7 @@
       }
      },
      "400": {
-      "description": "The body is not an object with badgeTitle or tierLabels",
+      "description": "The body is not an object with badge_title or tier_labels",
       "content": {
        "application/json": {
         "schema": {
@@ -53408,7 +53408,7 @@
             "baseline": {
              "type": "object"
             },
-            "rampSteps": {
+            "ramp_steps": {
              "type": "array",
              "items": {
               "type": "object",
@@ -53420,28 +53420,28 @@
                "connections": {
                 "type": "integer"
                },
-               "signalConnections": {
+               "signal_connections": {
                 "type": "integer"
                },
-               "relaySessions": {
+               "relay_sessions": {
                 "type": "integer"
                },
-               "cpuPercent": {
+               "cpu_percent": {
                 "type": "number"
                },
-               "memPercent": {
+               "mem_percent": {
                 "type": "number"
                },
-               "diskPercent": {
+               "disk_percent": {
                 "type": "number"
                },
-               "errorPercent": {
+               "error_percent": {
                 "type": "number"
                }
               }
              }
             },
-            "probeLog": {
+            "probe_log": {
              "type": "array",
              "items": {}
             },
@@ -53450,7 +53450,7 @@
             }
            }
           },
-          "lastResult": {
+          "last_result": {
            "oneOf": [
             {
              "$ref": "#/components/schemas/AttestationResult"
@@ -53466,7 +53466,7 @@
           "running",
           "phase",
           "progress",
-          "lastResult"
+          "last_result"
          ]
         }
        }
@@ -117995,10 +117995,10 @@
       "type": "object",
       "description": "The stored texts; empty texts use the defaults",
       "properties": {
-       "badgeTitle": {
+       "badge_title": {
         "type": "string"
        },
-       "tierLabels": {
+       "tier_labels": {
         "type": "object",
         "properties": {
          "bronze": {
@@ -118027,8 +118027,8 @@
        }
       },
       "required": [
-       "badgeTitle",
-       "tierLabels"
+       "badge_title",
+       "tier_labels"
       ]
      },
      "presentation": {
@@ -118038,10 +118038,10 @@
        "brand": {
         "type": "string"
        },
-       "badgeTitle": {
+       "badge_title": {
         "type": "string"
        },
-       "tierLabels": {
+       "tier_labels": {
         "type": "object",
         "properties": {
          "bronze": {
@@ -118068,7 +118068,7 @@
          "obsidian"
         ]
        },
-       "tierLabel": {
+       "tier_label": {
         "type": [
          "string",
          "null"
@@ -118113,48 +118113,48 @@
        null
       ]
      },
-     "maxConnections": {
+     "max_connections": {
       "type": "number",
       "description": "The connections the server held"
      },
-     "signalConnections": {
+     "signal_connections": {
       "type": "integer"
      },
-     "relaySessions": {
+     "relay_sessions": {
       "type": "integer"
      },
-     "thresholdPercent": {
+     "threshold_percent": {
       "type": "integer",
       "description": "The load in percent of processor, memory or disk at which the test stops adding connections (80)"
      },
-     "testedAt": {
+     "tested_at": {
       "type": "string",
       "format": "date-time"
      },
-     "completedAt": {
+     "completed_at": {
       "type": "string",
       "format": "date-time"
      },
-     "durationMs": {
+     "duration_ms": {
       "type": "integer"
      },
      "aborted": {
       "type": "boolean"
      },
-     "metricsHost": {
+     "metrics_host": {
       "type": "string",
       "description": "The host name the metrics came from"
      },
-     "finalMetrics": {
+     "final_metrics": {
       "type": "object",
       "properties": {
-       "cpuPercent": {
+       "cpu_percent": {
         "type": "number"
        },
-       "memPercent": {
+       "mem_percent": {
         "type": "number"
        },
-       "diskPercent": {
+       "disk_percent": {
         "type": "number"
        }
       }
@@ -118163,7 +118163,7 @@
       "type": "object",
       "description": "The machine before the test: CPU, memory and disk use"
      },
-     "rampSteps": {
+     "ramp_steps": {
       "type": "array",
       "items": {
        "type": "object",
@@ -118175,22 +118175,22 @@
         "connections": {
          "type": "integer"
         },
-        "signalConnections": {
+        "signal_connections": {
          "type": "integer"
         },
-        "relaySessions": {
+        "relay_sessions": {
          "type": "integer"
         },
-        "cpuPercent": {
+        "cpu_percent": {
          "type": "number"
         },
-        "memPercent": {
+        "mem_percent": {
          "type": "number"
         },
-        "diskPercent": {
+        "disk_percent": {
          "type": "number"
         },
-        "errorPercent": {
+        "error_percent": {
          "type": "number"
         }
        }
@@ -118200,18 +118200,18 @@
       "type": "object",
       "description": "The signal and relay addresses the test connected to"
      },
-     "probeLog": {
+     "probe_log": {
       "type": "array",
       "items": {}
      },
-     "errorPercent": {
+     "error_percent": {
       "type": "number"
      },
-     "diskBaselineHigh": {
+     "disk_baseline_high": {
       "type": "boolean",
       "description": "True when the disk was 75% full or more before the test"
      },
-     "wsResolved": {
+     "ws_resolved": {
       "type": "boolean",
       "description": "Whether the WebSocket addresses could be worked out"
      }

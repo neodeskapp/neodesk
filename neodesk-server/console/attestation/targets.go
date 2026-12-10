@@ -102,7 +102,7 @@ type targets struct {
 	resolved              bool
 }
 
-// probeLog is the list of tried addresses as the result holds it.
+// probe_log is the list of tried addresses as the result holds it.
 func (t *targets) probeLog() []any {
 	out := make([]any, 0, len(t.probes))
 	for _, p := range t.probes {
@@ -121,10 +121,10 @@ func (t *targets) object() *branding.Object {
 	o.Set("signal", nullable(t.signal))
 	o.Set("relay", nullable(t.relay))
 	o.Set("host", t.host)
-	o.Set("signalPort", float64(t.signalPort))
-	o.Set("relayPort", float64(t.relayPort))
+	o.Set("signal_port", float64(t.signalPort))
+	o.Set("relay_port", float64(t.relayPort))
 	o.Set("scheme", t.scheme)
-	o.Set("probeLog", t.probeLog())
+	o.Set("probe_log", t.probeLog())
 	o.Set("resolved", t.resolved)
 	return o
 }

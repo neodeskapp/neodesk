@@ -4,7 +4,7 @@
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
   "body": {
-   "tierLabels": {
+   "tier_labels": {
     "titanium": [
      "a",
      {

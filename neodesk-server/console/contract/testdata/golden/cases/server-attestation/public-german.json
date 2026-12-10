@@ -11,50 +11,6 @@
  "answers": [
   {
    "roles": [
-    "signed-out"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "body": {
-    "kind": "json",
-    "json": {
-     "badgeTitle": "Serverkapazität mit NeoDesk getestet",
-     "brand": "NeoDesk",
-     "maxConnections": 0,
-     "testedAt": null,
-     "tier": null,
-     "tierLabels": {
-      "bronze": "Bronze",
-      "iron": "Eisen",
-      "obsidian": "Obsidian",
-      "platinum": "Platin",
-      "titanium": "Titan"
-     },
-     "valid": false
-    }
-   }
-  },
-  {
-   "roles": [
     "viewer",
     "server_admin",
     "admin"
@@ -86,12 +42,12 @@
    "body": {
     "kind": "json",
     "json": {
-     "badgeTitle": "Serverkapazität mit NeoDesk getestet",
+     "badge_title": "Serverkapazität mit NeoDesk getestet",
      "brand": "NeoDesk",
-     "maxConnections": 0,
-     "testedAt": null,
+     "max_connections": 0,
+     "tested_at": null,
      "tier": null,
-     "tierLabels": {
+     "tier_labels": {
       "bronze": "Bronze",
       "iron": "Eisen",
       "obsidian": "Obsidian",

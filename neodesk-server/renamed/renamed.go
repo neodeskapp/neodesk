@@ -46,6 +46,8 @@ const (
 	Branding = "branding settings"
 	// The restore's parts and the scheduled backup's settings
 	Backup = "backup and restore"
+	// The server attestation badge's texts
+	Attestation = "attestation badge"
 )
 
 // Field is a request field under its old name and its name now.
@@ -232,6 +234,8 @@ var Fields = []Field{
 	{Backup, "intervalHours", "interval_hours", ""},
 	{Backup, "retentionCount", "retention_count", ""},
 	{Backup, "timeOfDay", "time_of_day", ""},
+	{Attestation, "badgeTitle", "badge_title", ""},
+	{Attestation, "tierLabels", "tier_labels", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

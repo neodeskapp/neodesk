@@ -17,7 +17,7 @@ func TestRunIsRefusedWhileOneRuns(t *testing.T) {
 	if got := call(h.run, http.MethodPost, "{}"); got.Status != http.StatusConflict || got.Body != `{"success":false,"error":"Benchmark already running"}` {
 		t.Errorf("second run = %d %s", got.Status, got.Body)
 	}
-	if got := call(h.status, http.MethodGet, ""); got.Body != `{"success":true,"running":true,"phase":"baseline","progress":null,"lastResult":null}` {
+	if got := call(h.status, http.MethodGet, ""); got.Body != `{"success":true,"running":true,"phase":"baseline","progress":null,"last_result":null}` {
 		t.Errorf("status = %s", got.Body)
 	}
 	if got := call(h.abort, http.MethodPost, "{}"); got.Body != `{"success":true,"aborted":true}` {

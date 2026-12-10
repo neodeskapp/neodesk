@@ -4,7 +4,7 @@
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
   "body": {
-   "badgeTitle": {
+   "badge_title": {
     "toString": 1
    }
   }

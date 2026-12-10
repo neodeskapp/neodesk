@@ -7,8 +7,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const earlier = {
-	testedAt: '2026-11-20T10:00:00Z',
-	maxConnections: 900,
+	tested_at: '2026-11-20T10:00:00Z',
+	max_connections: 900,
 	tier: 'iron',
 	valid: true,
 	aborted: false,
@@ -21,12 +21,12 @@ vi.mock('#lib/api/serverAttestation.ts', async (orig) => ({
 		running: state.running,
 		phase: state.running ? 'ramp-up' : 'idle',
 		progress: { phase: state.running ? 'ramp-up' : 'idle', connections: 10, message: '', result: null },
-		lastResult: earlier
+		last_result: earlier
 	})),
 	stopTest: vi.fn(async () => {
 		state.running = false;
 	}),
-	getBadge: vi.fn(async () => ({ config: { badgeTitle: '', tierLabels: {} }, presentation: null }))
+	getBadge: vi.fn(async () => ({ config: { badge_title: '', tier_labels: {} }, presentation: null }))
 }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
 vi.mock('#lib/ui/toasts.svelte.ts', async (orig) => ({

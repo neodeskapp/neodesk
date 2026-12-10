@@ -3,7 +3,7 @@
  "request": {
   "method": "PUT",
   "path": "/api/server-attestation/badge-config",
-  "body": "{\"badgeTitle\":",
+  "body": "{\"badge_title\":",
   "notes": [
    "raw body, content type \"application/json\""
   ]

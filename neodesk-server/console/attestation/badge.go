@@ -30,11 +30,11 @@ func labels(l [5]string) *branding.Object {
 }
 
 // Object is the texts as the routes send and store them:
-// {badgeTitle, tierLabels: {bronze, iron, platinum, titanium, obsidian}}.
+// {badge_title, tier_labels: {bronze, iron, platinum, titanium, obsidian}}.
 func (c BadgeConfig) Object() *branding.Object {
 	o := branding.NewObject()
-	o.Set("badgeTitle", c.BadgeTitle)
-	o.Set("tierLabels", labels(c.TierLabels))
+	o.Set("badge_title", c.BadgeTitle)
+	o.Set("tier_labels", labels(c.TierLabels))
 	return o
 }
 
@@ -61,7 +61,7 @@ func NormalizeBadgeConfig(input any) (BadgeConfig, error) {
 	if _, ok := source.(*branding.Object); !ok {
 		source = branding.NewObject()
 	}
-	configured := branding.Field(source, "tierLabels")
+	configured := branding.Field(source, "tier_labels")
 	switch configured.(type) {
 	case *branding.Object, []any:
 	default:
@@ -75,7 +75,7 @@ func NormalizeBadgeConfig(input any) (BadgeConfig, error) {
 		}
 		c.TierLabels[i] = label
 	}
-	title, err := normalizeBadgeText(branding.Field(source, "badgeTitle"), BadgeTitleMax)
+	title, err := normalizeBadgeText(branding.Field(source, "badge_title"), BadgeTitleMax)
 	if err != nil {
 		return BadgeConfig{}, err
 	}
@@ -114,13 +114,13 @@ func value(v any) any {
 }
 
 // Object is the presentation as the badge routes send it:
-// {brand, badgeTitle, tierLabels, tierLabel}.
+// {brand, badge_title, tier_labels, tier_label}.
 func (p *Presentation) Object() *branding.Object {
 	o := branding.NewObject()
 	o.Set("brand", p.Brand)
-	o.Set("badgeTitle", p.BadgeTitle)
-	o.Set("tierLabels", labels(p.TierLabels))
-	o.Set("tierLabel", value(p.TierLabel))
+	o.Set("badge_title", p.BadgeTitle)
+	o.Set("tier_labels", labels(p.TierLabels))
+	o.Set("tier_label", value(p.TierLabel))
 	return o
 }
 
@@ -171,7 +171,7 @@ func ResolveBadgePresentation(config any, tier any, t Translate, brandName any) 
 		p.BadgeTitle = translated(t, "server_attestation.badge_tooltip", brand+" Server Attestation")
 	}
 	if branding.Truthy(tier) {
-		// tierLabels[tier]: the tier is made text to be a key
+		// tier_labels[tier]: the tier is made text to be a key
 		key, err := branding.ToString(tier)
 		if err != nil {
 			return nil, err
@@ -181,7 +181,7 @@ func ResolveBadgePresentation(config any, tier any, t Translate, brandName any) 
 	return p, nil
 }
 
-// labelOf is tierLabels[key] || null.
+// labelOf is tier_labels[key] || null.
 func (p *Presentation) labelOf(key string) any {
 	for i, id := range tierNames {
 		if id == key {
@@ -211,7 +211,7 @@ func translated(t Translate, key, fallback string) string {
 
 // BuildPublicSummary is the public badge for a stored result and the
 // presentation of its tier (buildPublicSummary). Without a result that has
-// a tier it is {tier: null, maxConnections: 0, testedAt: null, valid:
+// a tier it is {tier: null, max_connections: 0, tested_at: null, valid:
 // false} with the brand, title and labels; with one, the tier as stored,
 // the number of connections, the time of the test, whether it is valid,
 // and the tier's label. Nothing else of the result is given out.
@@ -221,25 +221,25 @@ func BuildPublicSummary(result any, p *Presentation) *branding.Object {
 	tier := branding.Field(result, "tier")
 	if !branding.Truthy(result) || !branding.Truthy(tier) {
 		o.Set("tier", nil)
-		o.Set("maxConnections", float64(0))
-		o.Set("testedAt", nil)
+		o.Set("max_connections", float64(0))
+		o.Set("tested_at", nil)
 		o.Set("valid", false)
 		if p != nil {
 			o.Set("brand", p.Brand)
-			o.Set("badgeTitle", p.BadgeTitle)
-			o.Set("tierLabels", labels(p.TierLabels))
+			o.Set("badge_title", p.BadgeTitle)
+			o.Set("tier_labels", labels(p.TierLabels))
 		}
 		return o
 	}
 	o.Set("tier", tier)
-	o.Set("maxConnections", or(branding.Field(result, "maxConnections"), float64(0)))
-	o.Set("testedAt", or(or(branding.Field(result, "testedAt"), branding.Field(result, "completedAt")), nil))
+	o.Set("max_connections", or(branding.Field(result, "max_connections"), float64(0)))
+	o.Set("tested_at", or(or(branding.Field(result, "tested_at"), branding.Field(result, "completed_at")), nil))
 	o.Set("valid", branding.Field(result, "valid") != false)
 	if p != nil {
 		o.Set("brand", p.Brand)
-		o.Set("badgeTitle", p.BadgeTitle)
-		o.Set("tierLabel", value(p.TierLabel))
-		o.Set("tierLabels", labels(p.TierLabels))
+		o.Set("badge_title", p.BadgeTitle)
+		o.Set("tier_label", value(p.TierLabel))
+		o.Set("tier_labels", labels(p.TierLabels))
 	}
 	return o
 }
@@ -264,8 +264,8 @@ func tierOf(result any) any {
 func unavailable() *branding.Object {
 	o := branding.NewObject()
 	o.Set("tier", nil)
-	o.Set("maxConnections", float64(0))
-	o.Set("testedAt", nil)
+	o.Set("max_connections", float64(0))
+	o.Set("tested_at", nil)
 	o.Set("valid", false)
 	return o
 }
@@ -282,7 +282,7 @@ func publicBadge(result any, config BadgeConfig, t Translate, brandName any) *br
 }
 
 // SignInBadge is the capacity badge of the sign-in page ("attestation" of
-// GET /api/auth/login-page): {tier, brand, badgeTitle, tierLabel} for the
+// GET /api/auth/login-page): {tier, brand, badge_title, tier_label} for the
 // last capacity test that passed, nil (null) without one. It reads both
 // settings at every call; a setting that cannot be read counts as
 // missing. brandName is the console's name from the branding.
@@ -309,10 +309,10 @@ func signInBadge(result any, config BadgeConfig, brandName string, t Translate) 
 	badge := branding.NewObject()
 	badge.Set("tier", text)
 	badge.Set("brand", or(branding.Field(summary, "brand"), ""))
-	badge.Set("badgeTitle", or(branding.Field(summary, "badgeTitle"), ""))
-	// The summary's tierLabel is the presentation's; a function there
+	badge.Set("badge_title", or(branding.Field(summary, "badge_title"), ""))
+	// The summary's tier_label is the presentation's; a function there
 	// is truthy and is left out of the JSON
-	badge.Set("tierLabel", value(or(p.TierLabel, "")))
+	badge.Set("tier_label", value(or(p.TierLabel, "")))
 	return badge
 }
 

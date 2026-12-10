@@ -105,8 +105,8 @@
     "kind": "json",
     "json": {
      "config": {
-      "badgeTitle": "Saved by the role",
-      "tierLabels": {
+      "badge_title": "Saved by the role",
+      "tier_labels": {
        "bronze": "",
        "iron": "Eisen",
        "obsidian": "",
@@ -115,10 +115,10 @@
       }
      },
      "presentation": {
-      "badgeTitle": "Saved by the role",
+      "badge_title": "Saved by the role",
       "brand": "NeoDesk",
-      "tierLabel": null,
-      "tierLabels": {
+      "tier_label": null,
+      "tier_labels": {
        "bronze": "Bronze",
        "iron": "Eisen",
        "obsidian": "Obsidian",
@@ -162,8 +162,8 @@
     "kind": "json",
     "json": {
      "config": {
-      "badgeTitle": "second",
-      "tierLabels": {
+      "badge_title": "second",
+      "tier_labels": {
        "bronze": "",
        "iron": "a",
        "obsidian": "",
@@ -172,10 +172,10 @@
       }
      },
      "presentation": {
-      "badgeTitle": "second",
+      "badge_title": "second",
       "brand": "NeoDesk",
-      "tierLabel": null,
-      "tierLabels": {
+      "tier_label": null,
+      "tier_labels": {
        "bronze": "Bronze",
        "iron": "a",
        "obsidian": "Obsidian",

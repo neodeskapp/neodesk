@@ -101,7 +101,7 @@ type snapRecord struct {
 	} `json:"mem"`
 	Disks    []Disk `json:"disks"`
 	Hostname string `json:"hostname"`
-	CPUCount int    `json:"cpuCount"`
+	CPUCount int    `json:"cpu_count"`
 }
 
 type runRecord struct {
@@ -124,7 +124,7 @@ type runRecord struct {
 	StatusAfter string  `json:"statusAfter"`
 	AbortAfter  bool    `json:"abortAfter"`
 	Row         *string `json:"row"`
-	LastResult  string  `json:"lastResult"`
+	LastResult  string  `json:"last_result"`
 }
 
 type scenarioRecord struct {
@@ -354,7 +354,7 @@ func statusString(st Status) string {
 	o.Set("running", st.Running)
 	o.Set("phase", st.Phase)
 	o.Set("progress", st.Progress)
-	o.Set("lastResult", st.LastResult)
+	o.Set("last_result", st.LastResult)
 	return branding.Stringify(o)
 }
 
@@ -599,7 +599,7 @@ func loadFixedRuns(t *testing.T) map[string]map[string]fixedRun {
 		t.Fatalf("read %s: %v", fixedRunsFile, err)
 	}
 	var fixed map[string]map[string]fixedRun
-	if err := json.Unmarshal(raw, &fixed); err != nil {
+	if err := json.Unmarshal(withNewNames(raw), &fixed); err != nil {
 		t.Fatalf("parse %s: %v", fixedRunsFile, err)
 	}
 	return fixed
@@ -649,12 +649,12 @@ var nodeUnits = []struct {
 	name   string
 	factor float64
 }{
-	{regexp.MustCompile(`"errorRate":(-?[0-9][0-9.eE+-]*)`), "errorPercent", 100},
-	{regexp.MustCompile(`"threshold":(-?[0-9][0-9.eE+-]*)`), "thresholdPercent", 1},
-	{regexp.MustCompile(`"cpu":(-?[0-9][0-9.eE+-]*|null)`), "cpuPercent", 1},
-	{regexp.MustCompile(`"mem":(-?[0-9][0-9.eE+-]*|null)`), "memPercent", 1},
-	{regexp.MustCompile(`"disk":(-?[0-9][0-9.eE+-]*|null)`), "diskPercent", 1},
-	{regexp.MustCompile(`"memTotal":(-?[0-9][0-9.eE+-]*|null)`), "memTotalBytes", 1},
+	{regexp.MustCompile(`"errorRate":(-?[0-9][0-9.eE+-]*)`), "error_percent", 100},
+	{regexp.MustCompile(`"threshold":(-?[0-9][0-9.eE+-]*)`), "threshold_percent", 1},
+	{regexp.MustCompile(`"cpu":(-?[0-9][0-9.eE+-]*|null)`), "cpu_percent", 1},
+	{regexp.MustCompile(`"mem":(-?[0-9][0-9.eE+-]*|null)`), "mem_percent", 1},
+	{regexp.MustCompile(`"disk":(-?[0-9][0-9.eE+-]*|null)`), "disk_percent", 1},
+	{regexp.MustCompile(`"memTotal":(-?[0-9][0-9.eE+-]*|null)`), "mem_total_bytes", 1},
 }
 
 // unitNames is Node's text with its members named and in the units of now.

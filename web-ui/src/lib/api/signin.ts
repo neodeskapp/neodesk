@@ -44,7 +44,7 @@ export const LoginPage = v.object({
 	}),
 	languages: v.array(Language),
 	attestation: v.nullable(
-		v.object({ tier: v.string(), brand: v.string(), badgeTitle: v.string(), tierLabel: v.string() })
+		v.object({ tier: v.string(), brand: v.string(), badge_title: v.string(), tier_label: v.string() })
 	),
 	/** The server turned "Remember me" off (SESSION_REMEMBER_MAX_AGE=0); absent while it is on */
 	rememberMeOff: v.optional(v.boolean())

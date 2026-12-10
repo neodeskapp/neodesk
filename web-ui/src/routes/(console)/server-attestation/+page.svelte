@@ -70,7 +70,7 @@
 	function follow() {
 		stopPoll?.();
 		// The result known when the run started: a stopped run stores none, so this one comes back
-		const before = result?.testedAt ?? null;
+		const before = result?.tested_at ?? null;
 		stopPoll = poll(
 			async () => {
 				const s = await getStatus();
@@ -80,7 +80,7 @@
 					stopPoll?.();
 					stopPoll = null;
 					stopping = false;
-					const r = s.lastResult ?? s.progress?.result ?? null;
+					const r = s.last_result ?? s.progress?.result ?? null;
 					const { end, fresh } = endOfRun(r, before);
 					if (r) result = r;
 					if (end === 'stopped')
@@ -106,7 +106,7 @@
 		untrack(() => {
 			getStatus().then(
 				(s) => {
-					if (s.lastResult) result = s.lastResult;
+					if (s.last_result) result = s.last_result;
 					if (s.running) {
 						running = true;
 						progress = s.progress;
@@ -174,10 +174,10 @@
 	const form = createForm({
 		initial: { title: '', bronze: '', iron: '', platinum: '', titanium: '', obsidian: '' },
 		submit: async (v) => {
-			const tierLabels = Object.fromEntries(TIERS.map((tier) => [tier, v[tier]]));
+			const tier_labels = Object.fromEntries(TIERS.map((tier) => [tier, v[tier]]));
 			let out;
 			try {
-				out = await saveBadge({ badgeTitle: v.title, tierLabels });
+				out = await saveBadge({ badge_title: v.title, tier_labels });
 			} catch (err) {
 				throw new Error(
 					tf('server_attestation.badge_save_failed', 'Could not save the badge settings: {error}', {
@@ -186,9 +186,9 @@
 					{ cause: err }
 				);
 			}
-			saved = out.config.tierLabels;
+			saved = out.config.tier_labels;
 			if (out.presentation?.brand) brand = out.presentation.brand;
-			return { title: out.config.badgeTitle, ...pick(out.config.tierLabels) };
+			return { title: out.config.badge_title, ...pick(out.config.tier_labels) };
 		},
 		savedMessage: tf('server_attestation.badge_settings_saved', 'Badge settings saved.')
 	});
@@ -202,9 +202,9 @@
 	async function loadBadge() {
 		try {
 			const b = await getBadge();
-			saved = b.config.tierLabels;
+			saved = b.config.tier_labels;
 			brand = b.presentation?.brand || '';
-			form.reset({ title: b.config.badgeTitle, ...pick(b.config.tierLabels) });
+			form.reset({ title: b.config.badge_title, ...pick(b.config.tier_labels) });
 		} catch {
 			/* the fields stay empty: the defaults apply */
 		}
@@ -217,7 +217,7 @@
 	const sentence = $derived(
 		result
 			? around('server_attestation.result_sentence', 'date', {
-					count: formatNumber(result.maxConnections || 0),
+					count: formatNumber(result.max_connections || 0),
 					pct: formatPercent(THRESHOLD_PERCENT),
 					tier: resultTier
 				})
@@ -268,8 +268,8 @@
 							>
 						</div>
 						<p class="sentence">
-							{#if result.testedAt}{sentence[0]}<Time
-									value={result.testedAt}
+							{#if result.tested_at}{sentence[0]}<Time
+									value={result.tested_at}
 									relative={false}
 								/>{sentence[1]}{:else}{t('server_attestation.no_test_yet')}{/if}
 						</p>
@@ -279,14 +279,14 @@
 						<dl class="facts sa-facts">
 							<dt>{t('server_attestation.max_connections')}</dt>
 							<dd>
-								{#if result.maxConnections !== null}<span class="num"
-										>{formatNumber(result.maxConnections)}</span
+								{#if result.max_connections !== null}<span class="num"
+										>{formatNumber(result.max_connections)}</span
 									>{:else}<Empty />{/if}
-								{#if result.signalConnections !== null || result.relaySessions !== null}
+								{#if result.signal_connections !== null || result.relay_sessions !== null}
 									<span class="sub"
 										>{t('server_attestation.conn_detail', {
-											signal: formatNumber(result.signalConnections || 0),
-											relay: formatNumber(result.relaySessions || 0)
+											signal: formatNumber(result.signal_connections || 0),
+											relay: formatNumber(result.relay_sessions || 0)
 										})}</span
 									>
 								{/if}
@@ -294,11 +294,11 @@
 							<dt>{t('server_attestation.tier_label')}</dt>
 							<dd>{resultTier}</dd>
 							<dt>{t('server_attestation.cpu_at_end')}</dt>
-							<dd>{metric(result.finalMetrics?.cpuPercent) || '–'}</dd>
+							<dd>{metric(result.final_metrics?.cpu_percent) || '–'}</dd>
 							<dt>{t('server_attestation.mem_at_end')}</dt>
-							<dd>{metric(result.finalMetrics?.memPercent) || '–'}</dd>
+							<dd>{metric(result.final_metrics?.mem_percent) || '–'}</dd>
 							<dt>{t('server_attestation.disk_at_end')}</dt>
-							<dd>{metric(result.finalMetrics?.diskPercent) || '–'}</dd>
+							<dd>{metric(result.final_metrics?.disk_percent) || '–'}</dd>
 						</dl>
 						<p class="section-note">{t('server_attestation.docker_note')}</p>
 					</section>

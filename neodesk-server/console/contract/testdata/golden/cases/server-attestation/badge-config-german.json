@@ -109,8 +109,8 @@
     "kind": "json",
     "json": {
      "config": {
-      "badgeTitle": "",
-      "tierLabels": {
+      "badge_title": "",
+      "tier_labels": {
        "bronze": "",
        "iron": "",
        "obsidian": "",
@@ -119,10 +119,10 @@
       }
      },
      "presentation": {
-      "badgeTitle": "Serverkapazität mit NeoDesk getestet",
+      "badge_title": "Serverkapazität mit NeoDesk getestet",
       "brand": "NeoDesk",
-      "tierLabel": null,
-      "tierLabels": {
+      "tier_label": null,
+      "tier_labels": {
        "bronze": "Bronze",
        "iron": "Eisen",
        "obsidian": "Obsidian",

@@ -86,26 +86,26 @@ describe('capacity test answers', () => {
 			running: true,
 			phase: 'ramp-up',
 			progress: { phase: 'ramp-up', connections: 40 },
-			lastResult: null
+			last_result: null
 		});
 		expect(s).toMatchObject({
 			running: true,
 			progress: { phase: 'ramp-up', connections: 40 },
-			lastResult: null
+			last_result: null
 		});
 	});
 
 	test('a result keeps the fields the page does not read (for the report download)', () => {
 		const s = v.parse(AttestationStatus, {
 			running: false,
-			lastResult: {
+			last_result: {
 				tier: 'iron',
-				maxConnections: 60,
-				rampSteps: [1, 2],
-				finalMetrics: { cpu_percent: 80, mem_percent: 40, diskPercent: 10 }
+				max_connections: 60,
+				ramp_steps: [1, 2],
+				final_metrics: { cpu_percent: 80, mem_percent: 40, disk_percent: 10 }
 			}
 		});
-		expect(s.lastResult).toMatchObject({ tier: 'iron', rampSteps: [1, 2], valid: false, aborted: false });
+		expect(s.last_result).toMatchObject({ tier: 'iron', ramp_steps: [1, 2], valid: false, aborted: false });
 	});
 });
 

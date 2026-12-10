@@ -54,16 +54,16 @@ export function outcome(r: Pick<Result, 'aborted' | 'valid'>): 'stopped' | 'comp
 }
 
 /**
- * How a run the page followed ended. `before` is the testedAt of the
+ * How a run the page followed ended. `before` is the tested_at of the
  * result known when it started: a stopped run stores no result, so the
  * status then carries that earlier one again (fresh false) and the run
  * counts as stopped, also when another tab pressed Stop.
  */
 export function endOfRun(
-	r: Pick<Result, 'testedAt' | 'aborted' | 'valid'> | null,
+	r: Pick<Result, 'tested_at' | 'aborted' | 'valid'> | null,
 	before: string | null
 ): { end: 'stopped' | 'complete' | 'incomplete'; fresh: boolean } {
-	if (!r || (r.testedAt ?? null) === before) return { end: 'stopped', fresh: false };
+	if (!r || (r.tested_at ?? null) === before) return { end: 'stopped', fresh: false };
 	return { end: outcome(r), fresh: true };
 }
 
@@ -81,6 +81,6 @@ export function tierName(
 	return v === key ? tier : v;
 }
 
-export function reportFileName(r: Pick<Result, 'testedAt'>, now = Date.now()): string {
-	return `neodesk-server-attestation-${r.testedAt || now}.json`;
+export function reportFileName(r: Pick<Result, 'tested_at'>, now = Date.now()): string {
+	return `neodesk-server-attestation-${r.tested_at || now}.json`;
 }
