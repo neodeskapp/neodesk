@@ -4,12 +4,16 @@
  * nginx.conf): signs in with the button, opens every page, its tabs and
  * rows, and lists what went wrong: answers the recording lacks ("[demo] no
  * recorded answer"), answers the console didn't expect, errors on the page
- * and requests that left the page. Exits 1 when it found any.
+ * and requests that left the page. Before that it reads the build's
+ * recorded answers for the test instance's name, a Docker address or a
+ * server of the sample company (hosts.ts), which build.ts replaces, and for
+ * the demo's own server in the client settings. Exits 1 when it found any.
  *
  *   ND_URL=http://nd-demo-web node scripts/demo/check.ts
  */
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
+import { DEMO_HOST, testTraces } from './hosts.ts';
 
 const BASE = process.env.ND_URL ?? 'http://127.0.0.1:25190';
 const ROUTES = JSON.parse(fs.readFileSync('build/routes.json', 'utf8')) as { id: string }[];
@@ -29,6 +33,25 @@ const note = (text: string) => {
 	const key = text.slice(0, 300);
 	if (!problems.has(key)) problems.set(key, where);
 };
+
+// The demo shows its own server, never the test instance it was recorded from
+for (const [key, a] of Object.entries(DATA.answers)) {
+	const b = a.body as { base64?: unknown } | null;
+	const text =
+		b && typeof b.base64 === 'string'
+			? Buffer.from(b.base64, 'base64').toString('latin1')
+			: JSON.stringify(a.body);
+	where = key;
+	for (const t of new Set(testTraces(text))) note(`real server in the recording: ${t}`);
+}
+where = '/api/dashboard/client-config';
+const clientConfig = DATA.answers['/api/dashboard/client-config']?.body as
+	{ data?: { server_id?: string } } | undefined;
+if (clientConfig?.data?.server_id !== DEMO_HOST)
+	note(`the demo's server is ${clientConfig?.data?.server_id ?? 'missing'}, not ${DEMO_HOST}`);
+where = '/console-boot.js';
+for (const t of new Set(testTraces(fs.readFileSync('build/console-boot.js', 'utf8'))))
+	note(`real server in the recording: ${t}`);
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ baseURL: BASE, viewport: { width: 1440, height: 900 } });
