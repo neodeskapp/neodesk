@@ -3,6 +3,8 @@ package dashboards
 import (
 	"encoding/json"
 	"fmt"
+	"math"
+	"strconv"
 	"strings"
 )
 
@@ -15,12 +17,10 @@ import (
 // where an unmapped field matches nothing.
 
 const (
-	tableRow = 34
-	// The time column fits Wazuh's default date format,
-	// "Dec 17, 2026 @ 08:20:04.235", at 14 px.
-	timeWidth  = 216
-	countWidth = 120
-	cellInset  = 8
+	tableRow  = 34
+	cellInset = 8
+	// The count column has room for ten digits.
+	widestCount = 9_999_999_999
 	// The table font is the dashboard's own, so the cells line up with the
 	// panel titles and Vega measures the same widths for truncation.
 	tableFont = `"Inter UI", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif`
@@ -76,8 +76,10 @@ func (f fields) termTable(p panel, filters []properties) (properties, error) {
 	rows := properties{"terms": properties{"field": field, "size": b.size, "order": properties{"_count": "desc"}}}
 	columns := []vegaColumn{
 		{label: b.label, expr: "datum.key", weight: 3},
-		// Bold header text needs about 9 px a character at 14 px.
-		{label: count, expr: "format(datum.doc_count, ',')", fixed: max(countWidth, 9*len(count)+2*cellInset)},
+		{label: count, expr: "format(datum.doc_count, ',')"},
+	}
+	if columns[1].fixed, err = fixedWidth(count, groupThousands(widestCount)); err != nil {
+		return nil, err
 	}
 	if p.latest.field != "" {
 		latest, err := f.require(p.latest.field, "keyword", "number", "date")
@@ -107,6 +109,14 @@ func (f fields) recentTable(p panel, filters []properties) (properties, error) {
 		key = p.rowKey
 	}
 	event, err := f.require(key, "keyword")
+	if err != nil {
+		return nil, err
+	}
+	widest, err := widestTime(vegaTimeFormat)
+	if err != nil {
+		return nil, err
+	}
+	timeWidth, err := fixedWidth("Alert time", widest)
 	if err != nil {
 		return nil, err
 	}
@@ -248,4 +258,96 @@ func vegaTable(p panel, search properties, columns []vegaColumn, more bool) (pro
 		return nil, err
 	}
 	return properties{"title": p.title, "type": "vega", "params": properties{"spec": string(rawSpec)}, "aggs": []any{}}, nil
+}
+
+// textWidth is the most a string can take in the table font at 14 px, bold
+// as in the header row or regular as in the cells.
+func textWidth(s string, bold bool) (float64, error) {
+	widths := &interRegular14
+	if bold {
+		widths = &interSemiBold14
+	}
+	sum := 0.0
+	for _, r := range s {
+		if r < ' ' || r > '~' {
+			return 0, fmt.Errorf("no width for %q in %q", r, s)
+		}
+		sum += widths[r-' ']
+	}
+	return sum, nil
+}
+
+// fixedWidth is the width of a column whose bold header is label and whose
+// widest cell is widest. Vega cuts a text that isn't narrower than its limit.
+func fixedWidth(label, widest string) (int, error) {
+	head, err := textWidth(label, true)
+	if err != nil {
+		return 0, err
+	}
+	cell, err := textWidth(widest, false)
+	if err != nil {
+		return 0, err
+	}
+	return int(math.Floor(max(head, cell))) + 1 + 2*cellInset, nil
+}
+
+// timeParts are the values each directive of vegaTimeFormat can write.
+var timeParts = map[string][]string{
+	"%b":  strings.Fields("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"),
+	"%-d": numbers(1, 31, "%d"),
+	"%Y":  numbers(0, 9999, "%04d"),
+	"%H":  numbers(0, 23, "%02d"),
+	"%M":  numbers(0, 59, "%02d"),
+	"%S":  numbers(0, 59, "%02d"),
+	"%L":  numbers(0, 999, "%03d"),
+}
+
+func numbers(from, to int, format string) []string {
+	var out []string
+	for n := from; n <= to; n++ {
+		out = append(out, fmt.Sprintf(format, n))
+	}
+	return out
+}
+
+// widestTime is the widest text a d3 time format writes: each directive's
+// widest value, so a two-digit day, the widest month and wide digits.
+func widestTime(format string) (string, error) {
+	var out strings.Builder
+	for rest := format; rest != ""; {
+		if rest[0] != '%' {
+			out.WriteByte(rest[0])
+			rest = rest[1:]
+			continue
+		}
+		n := 2
+		if strings.HasPrefix(rest, "%-") {
+			n = 3
+		}
+		if len(rest) < n {
+			return "", fmt.Errorf("time format %q ends in %q", format, rest)
+		}
+		values, ok := timeParts[rest[:n]]
+		if !ok {
+			return "", fmt.Errorf("no widths for %s in the time format %q", rest[:n], format)
+		}
+		widest, most := "", -1.0
+		for _, v := range values {
+			if w, _ := textWidth(v, false); w > most {
+				widest, most = v, w
+			}
+		}
+		out.WriteString(widest)
+		rest = rest[n:]
+	}
+	return out.String(), nil
+}
+
+// groupThousands writes n as Vega's format(n, ',') does.
+func groupThousands(n int) string {
+	s := strconv.Itoa(n)
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	return s
 }
