@@ -141,9 +141,9 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	activity.Register(d.At("/api/activity"))
 	// routes/automation.routes.js at /api/automation; its device routes at /api/nd are gone, since commands go out as fleet tasks (#856)
 	automation.Register(d.At("/api/automation"))
-	// routes/fileTransfer.routes.js at /api/files and at /api/nd, with the device routes file-transfer
+	// routes/fileTransfer.routes.js at /api/files, and its device routes file-transfer at /api/nd too
 	filetransfer.Register(d.At("/api/files"))
-	filetransfer.Register(d.At("/api/nd"))
+	filetransfer.RegisterDevice(d.At("/api/nd"))
 	// routes/network.routes.js at /api/network
 	network.Register(d.At("/api/network"))
 	// routes/dataguard.routes.js at /api/dataguard and at /api/nd, without the device routes dlp-policies and dlp-events

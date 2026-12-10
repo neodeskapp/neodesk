@@ -7,7 +7,7 @@
    "device_id": "900100003",
    "direction": "download",
    "filename": "big.bin",
-   "sizeBytes": 4000000000
+   "size_bytes": 4000000000
   }
  },
  "recordings": 2,
@@ -39,7 +39,7 @@
    },
    "volatile": [
     {
-     "path": "createdAt",
+     "path": "created_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
@@ -47,26 +47,26 @@
      "pattern": "^[9aA+/_=-]{32}$"
     },
     {
-     "path": "updatedAt",
+     "path": "updated_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "chunksReceived": 0,
-     "createdAt": "<volatile>",
-     "createdBy": "e2e_admin",
-     "deviceId": "900100003",
+     "chunks_received": 0,
+     "created_at": "<volatile>",
+     "created_by": "e2e_admin",
+     "device_id": "900100003",
      "direction": "download",
      "filename": "big.bin",
      "id": "<volatile>",
-     "mimeType": "application/octet-stream",
-     "sizeBytes": 4000000000,
+     "mime_type": "application/octet-stream",
+     "size_bytes": 4000000000,
      "status": "pending",
-     "totalChunks": 15259,
-     "transferredBytes": 0,
-     "updatedAt": "<volatile>"
+     "total_chunks": 15259,
+     "transferred_bytes": 0,
+     "updated_at": "<volatile>"
     }
    }
   }

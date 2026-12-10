@@ -10459,6 +10459,7 @@
      "name": "size",
      "in": "body",
      "type": "int",
+     "field": "size_bytes",
      "help": "file size in bytes, at most 4 GB (left out: unknown)"
     },
     {
@@ -14610,18 +14611,6 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
-   "route": "GET /api/nd/transfers",
-   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
-  },
-  {
-   "route": "GET /api/nd/transfers/{id}",
-   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
-  },
-  {
-   "route": "GET /api/nd/transfers/{id}/download",
-   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
-  },
-  {
    "route": "GET /api/nd/{id}",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
@@ -15240,14 +15229,6 @@
   {
    "route": "POST /api/nd/telemetry",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
-  },
-  {
-   "route": "POST /api/nd/transfer",
-   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
-  },
-  {
-   "route": "POST /api/nd/transfers/{id}/cancel",
-   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
    "route": "POST /api/nd/unattended/caller",

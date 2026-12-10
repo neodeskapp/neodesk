@@ -356,6 +356,8 @@ func TestNodeVectors(t *testing.T) {
 					continue
 				}
 				want = fixed[number].onto(t, want)
+				// the fixed answers were written before 4.0.0's names
+				unitNames().change(step, &want)
 			}
 			problems := got.differences(want)
 			if len(problems) > 0 {

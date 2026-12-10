@@ -85,12 +85,18 @@ func apiTimes() rewrite {
 	}}
 }
 
-// nodeUnitNames are the members Node named without their unit, and their
-// names now (the formats standard).
-var nodeUnitNames = strings.NewReplacer(`"size":`, `"sizeBytes":`, `"bytesTransferred":`, `"transferredBytes":`)
+// nodeUnitNames are the members Node named without their unit or in
+// camelCase, and their names now (the formats standard, 4.0.0's names).
+var nodeUnitNames = strings.NewReplacer(
+	`"size":`, `"size_bytes":`, `"bytesTransferred":`, `"transferred_bytes":`, `"sizeBytes":`, `"size_bytes":`, `"transferredBytes":`, `"transferred_bytes":`,
+	`"transferId":`, `"transfer_id":`, `"deviceId":`, `"device_id":`, `"mimeType":`, `"mime_type":`,
+	`"totalChunks":`, `"total_chunks":`, `"chunksReceived":`, `"chunks_received":`, `"totalBytes":`, `"total_bytes":`,
+	`"createdBy":`, `"created_by":`, `"createdAt":`, `"created_at":`, `"updatedAt":`, `"updated_at":`,
+)
 
-// unitNames: a record's size is sizeBytes and what it moved
-// transferredBytes, where Node wrote size and bytesTransferred.
+// unitNames: a record's size is size_bytes and what it moved
+// transferred_bytes, where Node wrote size and bytesTransferred, and the
+// other members are in snake_case.
 func unitNames() rewrite {
 	return rewrite{bug: "formats", change: func(_ vectorStep, want *answer) bool {
 		changed := false

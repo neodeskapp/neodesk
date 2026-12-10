@@ -9,8 +9,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 )
 
-// File transfers as people start and watch them, under /api/files and
-// under /api/nd, where the same routes answer too. A transfer is a record
+// File transfers as people start and watch them, under /api/files; /api/nd
+// has only the routes of a device since 4.0.0. A transfer is a record
 // in the console's memory; the file itself comes from the device, through
 // the two routes that take a device token (fileTransferDeviceCases). In
 // the cases for people no transfer gets past "pending", and a download
@@ -23,14 +23,13 @@ import (
 // transfers of another.
 func init() {
 	const files = "/api/files"
-	const nd = "/api/nd"
 	few := contract.Roles("signed-out", "viewer", "operator", "admin")
 	ends := contract.Roles("signed-out", "admin")
 	admin := contract.Roles("admin")
 	some := contract.Roles("viewer", "operator", "admin")
 	pending := url.Values{"status": {"pending"}}
 	empty := map[string]any{}
-	transfer := map[string]any{"direction": "download", "device_id": "900100001", "filename": "../../etc/pass wd?.txt", "sizeBytes": 600000, "mime_type": "text/plain"}
+	transfer := map[string]any{"direction": "download", "device_id": "900100001", "filename": "../../etc/pass wd?.txt", "size_bytes": 600000, "mime_type": "text/plain"}
 	start := func(name string, body any, roles ...contract.Role) contract.Case {
 		return contract.Case{Name: name, Method: "POST", Path: files + "/transfer", Body: body, Roles: roles}
 	}
@@ -47,7 +46,8 @@ func init() {
 		{Name: "list-empty", Path: files + "/transfers", Query: pending},
 		{Name: "list-head", Method: "HEAD", Path: files + "/transfers", Query: pending, Roles: ends},
 		{Name: "list-other-spelling", Path: "/API/Files/Transfers/", Query: pending, Roles: few},
-		{Name: "nd-list-empty", Path: nd + "/transfers", Query: pending},
+		// The routes for people at /api/nd are gone
+		{Name: "nd-list-gone", Path: "/api/nd/transfers", Query: pending, Roles: ends},
 
 		// What a transfer needs
 		start("start-without-device", map[string]any{"direction": "download", "filename": "a.txt"}),
@@ -55,8 +55,8 @@ func init() {
 		start("start-without-direction", map[string]any{"device_id": "900100001", "filename": "a.txt"}, some...),
 		start("start-unknown-direction", map[string]any{"direction": "sideways", "device_id": "900100001", "filename": "a.txt"}, some...),
 		start("start-direction-as-list", map[string]any{"direction": []any{"upload"}, "device_id": "900100001", "filename": "a.txt"}, admin...),
-		start("start-too-large", map[string]any{"direction": "upload", "device_id": "900100001", "filename": "a.iso", "sizeBytes": 4000000001}, some...),
-		start("start-too-large-as-text", map[string]any{"direction": "upload", "device_id": "900100001", "filename": "a.iso", "sizeBytes": "4000000001 bytes"}, admin...),
+		start("start-too-large", map[string]any{"direction": "upload", "device_id": "900100001", "filename": "a.iso", "size_bytes": 4000000001}, some...),
+		start("start-too-large-as-text", map[string]any{"direction": "upload", "device_id": "900100001", "filename": "a.iso", "size_bytes": "4000000001 bytes"}, admin...),
 		start("start-filename-that-cannot-be-text", map[string]any{"direction": "upload", "device_id": "900100001", "filename": map[string]any{"toString": 1}}, ends...),
 		{
 			Name: "start-list-body", Method: "POST", Path: files + "/transfer",
@@ -78,9 +78,7 @@ func init() {
 		},
 		{Name: "progress", Path: files + "/transfers/{transfer}"},
 		{Name: "progress-head", Method: "HEAD", Path: files + "/transfers/{transfer}", Roles: ends},
-		{Name: "nd-progress", Path: nd + "/transfers/{transfer}"},
 		{Name: "list-pending", Path: files + "/transfers", Query: pending},
-		{Name: "nd-list-pending", Path: nd + "/transfers", Query: pending, Roles: some},
 		{
 			Name: "list-of-the-device", Path: files + "/transfers",
 			Query: url.Values{"status": {"pending"}, "device_id": {"900100001"}, "direction": {"download"}}, Roles: some,
@@ -106,33 +104,30 @@ func init() {
 			Query: url.Values{"status": {"pending"}, "device_id": {""}, "direction": {""}}, Roles: admin,
 		},
 		{Name: "download-not-completed", Path: files + "/transfers/{transfer}/download"},
-		{Name: "nd-download-not-completed", Path: nd + "/transfers/{transfer}/download", Roles: some},
 		{Name: "cancel", Method: "POST", Path: files + "/transfers/{transfer}/cancel", Body: empty},
 		{Name: "cancel-as-admin", Method: "POST", Path: files + "/transfers/{transfer}/cancel", Body: empty, As: "admin"},
 		{Name: "progress-after-cancel", Path: files + "/transfers/{transfer}"},
 		{Name: "download-after-cancel", Path: files + "/transfers/{transfer}/download", Roles: some},
-		{Name: "nd-cancel-again", Method: "POST", Path: nd + "/transfers/{transfer}/cancel", Body: empty, Roles: some},
 		{Name: "list-after-cancel", Path: files + "/transfers", Query: pending, Roles: some},
 		{
 			Name: "list-cancelled-of-the-device", Path: files + "/transfers",
 			Query: url.Values{"status": {"cancelled"}, "device_id": {"no-such-device"}}, Roles: some,
 		},
 
-		// The same under /api/nd
+		// An upload with its size as text
 		{
-			Name: "nd-start", Method: "POST", Path: nd + "/transfer",
-			Body:    map[string]any{"direction": "upload", "device_id": "900100002", "filename": "report.pdf", "sizeBytes": "262145"},
+			Name: "start-upload", Method: "POST", Path: files + "/transfer",
+			Body:    map[string]any{"direction": "upload", "device_id": "900100002", "filename": "report.pdf", "size_bytes": "262145"},
 			Capture: map[string]string{"second": "id"},
 		},
-		{Name: "nd-start-progress", Path: files + "/transfers/{second}", Roles: some},
-		{Name: "nd-cancel", Method: "POST", Path: nd + "/transfers/{second}/cancel", Body: empty},
-		{Name: "nd-cancel-as-admin", Method: "POST", Path: nd + "/transfers/{second}/cancel", Body: empty, As: "admin"},
+		{Name: "start-upload-progress", Path: files + "/transfers/{second}", Roles: some},
+		{Name: "start-upload-cancel", Method: "POST", Path: files + "/transfers/{second}/cancel", Body: empty},
+		{Name: "start-upload-cancel-as-admin", Method: "POST", Path: files + "/transfers/{second}/cancel", Body: empty, As: "admin"},
 
 		// Without a transfer
 		{Name: "progress-unknown", Path: files + "/transfers/no-such-transfer"},
 		{Name: "cancel-unknown", Method: "POST", Path: files + "/transfers/no-such-transfer/cancel", Body: empty},
 		{Name: "download-unknown", Path: files + "/transfers/no-such-transfer/download"},
-		{Name: "nd-download-unknown", Path: nd + "/transfers/no-such-transfer/download", Roles: few},
 		{Name: "cancel-without-body", Method: "POST", Path: files + "/transfers/no-such-transfer/cancel", Roles: few},
 		{Name: "cancel-without-csrf-token", Method: "POST", Path: files + "/transfers/no-such-transfer/cancel", Body: empty, NoCSRF: true, Roles: few},
 		{Name: "progress-id-bad-escape", Path: files + "/transfers/%ff", Roles: ends},
@@ -141,10 +136,10 @@ func init() {
 	// The values of a transfer as the record keeps them
 	odd := [][]contract.Case{
 		started("start-plain", map[string]any{"direction": "download", "device_id": "900100003", "filename": "plain"}, some...),
-		started("start-odd-values", map[string]any{"direction": "upload", "device_id": 5, "filename": []any{"a", "b c"}, "sizeBytes": "12abc", "mime_type": map[string]any{"x": 1}}, some...),
-		started("start-size-below-zero", map[string]any{"direction": "upload", "device_id": "900100003", "filename": "/", "sizeBytes": -5, "mime_type": 0}, admin...),
-		started("start-largest", map[string]any{"direction": "download", "device_id": "900100003", "filename": "big.bin", "sizeBytes": 4000000000}, admin...),
-		started("start-fraction", map[string]any{"direction": "download", "device_id": "900100003", "filename": "..", "sizeBytes": 262144.5}, admin...),
+		started("start-odd-values", map[string]any{"direction": "upload", "device_id": 5, "filename": []any{"a", "b c"}, "size_bytes": "12abc", "mime_type": map[string]any{"x": 1}}, some...),
+		started("start-size-below-zero", map[string]any{"direction": "upload", "device_id": "900100003", "filename": "/", "size_bytes": -5, "mime_type": 0}, admin...),
+		started("start-largest", map[string]any{"direction": "download", "device_id": "900100003", "filename": "big.bin", "size_bytes": 4000000000}, admin...),
+		started("start-fraction", map[string]any{"direction": "download", "device_id": "900100003", "filename": "..", "size_bytes": 262144.5}, admin...),
 	}
 	for _, pair := range odd {
 		cases = append(cases, pair...)
@@ -263,7 +258,7 @@ func fileTransferChainCases() []contract.Case {
 	return []contract.Case{
 		{
 			Name: "chain-start", Method: "POST", Path: files + "/transfer", As: "admin", Roles: once,
-			Body:    map[string]any{"direction": "download", "device_id": "900100001", "filename": "log.txt", "sizeBytes": 5},
+			Body:    map[string]any{"direction": "download", "device_id": "900100001", "filename": "log.txt", "size_bytes": 5},
 			Capture: map[string]string{"chain": "id"},
 		},
 		asDevice(contract.Case{Name: "chain-device-reads", Path: nd + "/file-transfer/{chain}"}),
@@ -271,7 +266,7 @@ func fileTransferChainCases() []contract.Case {
 		{Name: "chain-progress", Path: files + "/transfers/{chain}", As: "admin", Roles: once},
 		asDevice(contract.Case{Name: "chain-device-sends-the-rest", Body: chunk("chain", 1, "lo")}),
 		asDevice(contract.Case{Name: "chain-device-reads-completed", Path: nd + "/file-transfer/{chain}"}),
-		{Name: "chain-progress-completed", Path: nd + "/transfers/{chain}", As: "admin", Roles: once},
+		{Name: "chain-progress-completed", Path: files + "/transfers/{chain}", As: "admin", Roles: once},
 		{Name: "chain-download", Path: files + "/transfers/{chain}/download", As: "admin", Roles: once},
 		{
 			Name: "chain-list-completed", Path: files + "/transfers", As: "admin", Roles: once,

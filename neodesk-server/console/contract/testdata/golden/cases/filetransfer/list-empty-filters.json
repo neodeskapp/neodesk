@@ -36,7 +36,7 @@
    },
    "volatile": [
     {
-     "path": "[*].createdAt",
+     "path": "[*].created_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
@@ -44,7 +44,7 @@
      "pattern": "^[9aA+/_=-]{32}$"
     },
     {
-     "path": "[*].updatedAt",
+     "path": "[*].updated_at",
      "format": "9999-99-99A99:99:99.999A"
     }
    ],
@@ -52,19 +52,19 @@
     "kind": "json",
     "json": [
      {
-      "chunksReceived": 0,
-      "createdAt": "<volatile>",
-      "createdBy": "e2e_admin",
-      "deviceId": "900100001",
+      "chunks_received": 0,
+      "created_at": "<volatile>",
+      "created_by": "e2e_admin",
+      "device_id": "900100001",
       "direction": "download",
       "filename": "pass_wd_.txt",
       "id": "<volatile>",
-      "mimeType": "text/plain",
-      "sizeBytes": 600000,
+      "mime_type": "text/plain",
+      "size_bytes": 600000,
       "status": "pending",
-      "totalChunks": 3,
-      "transferredBytes": 0,
-      "updatedAt": "<volatile>"
+      "total_chunks": 3,
+      "transferred_bytes": 0,
+      "updated_at": "<volatile>"
      }
     ]
    }
