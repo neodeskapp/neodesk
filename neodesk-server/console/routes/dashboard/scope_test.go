@@ -57,10 +57,10 @@ func TestFeedAndCountsKeepToTheScope(t *testing.T) {
 			t.Errorf("the viewer's feed: %d %s", got.Status, got.Body)
 		}
 		stats := operator.Do("GET", "/api/stats", "")
-		if stats.Status != http.StatusOK || !strings.Contains(stats.Body, `"devices":{"total":1,"online":1,"offline":0,"banned":0,"withNotes":0}`) {
+		if stats.Status != http.StatusOK || !strings.Contains(stats.Body, `"devices":{"total":1,"online":1,"offline":0,"banned":0,"with_notes":0}`) {
 			t.Errorf("the operator's counts: %d %s", stats.Status, stats.Body)
 		}
-		if got := viewer.Do("GET", "/api/stats", ""); !strings.Contains(got.Body, `"devices":{"total":2,"online":2,"offline":0,"banned":1,"withNotes":1}`) {
+		if got := viewer.Do("GET", "/api/stats", ""); !strings.Contains(got.Body, `"devices":{"total":2,"online":2,"offline":0,"banned":1,"with_notes":1}`) {
 			t.Errorf("the viewer's counts: %d %s", got.Status, got.Body)
 		}
 	})

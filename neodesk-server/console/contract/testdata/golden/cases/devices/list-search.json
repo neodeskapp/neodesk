@@ -2,7 +2,7 @@
  "id": "devices/list-search",
  "request": {
   "method": "GET",
-  "path": "/api/devices?search=DEMO-LAB&sortBy=id&sortOrder=asc"
+  "path": "/api/devices?search=DEMO-LAB&sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

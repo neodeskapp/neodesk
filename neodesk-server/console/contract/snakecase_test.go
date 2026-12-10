@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -22,6 +23,7 @@ import (
 // routes: a prefix takes the path itself and every path below it.
 var snakeCaseGroups = map[string][]string{
 	"users and sessions lists": {"/api/users"},
+	"devices and folders":      {"/api/devices", "/api/folders", "/api/stats"},
 }
 
 // notMembers are camelCase keys the goldens hold that are no member of the
@@ -33,6 +35,8 @@ var notMembers = map[string]string{
 var camelCase = regexp.MustCompile(`^[a-z][a-z0-9]*[A-Z]`)
 
 func inGroups(path string, groups map[string][]string) bool {
+	// the console takes other spellings of a route (/API/Stats/)
+	path = strings.ToLower(path)
 	for _, prefixes := range groups {
 		for _, p := range prefixes {
 			if path == p || strings.HasPrefix(path, p+"/") || strings.HasPrefix(path, p+"?") {
@@ -166,6 +170,15 @@ func goldenCamelMembers(t *testing.T, dir string, groups map[string][]string) []
 		found := map[string]bool{}
 		camelKeys(g.Request.Body, "request", found)
 		camelKeys(g.Request.Query, "query", found)
+		if _, query, ok := strings.Cut(g.Request.Path, "?"); ok {
+			if values, err := url.ParseQuery(query); err == nil {
+				for name := range values {
+					if camelCase.MatchString(strings.TrimSuffix(name, "[]")) {
+						found["query."+name] = true
+					}
+				}
+			}
+		}
 		for _, a := range g.Answers {
 			camelKeys(a.Body.JSON, "answer", found)
 		}
@@ -217,9 +230,10 @@ func TestSnakeCaseCheckFindsCamelCase(t *testing.T) {
 	}
 	write("in.json", `{"request":{"method":"POST","path":"/api/x/7","body":{"folderIds":[1],"note":{"toString":1}}},"answers":[{"body":{"json":{"data":[{"lastSeen":1,"ok":true}]}}}]}`)
 	write("out.json", `{"request":{"method":"GET","path":"/api/xy"},"answers":[{"body":{"json":{"lastSeen":1}}}]}`)
+	write("query.json", `{"request":{"method":"GET","path":"/api/x?sortBy=id&status=1"},"answers":[]}`)
 	got = goldenCamelMembers(t, dir, groups)
 	sort.Strings(got)
-	want = []string{"in.json (POST /api/x/7): answer.data[].lastSeen", "in.json (POST /api/x/7): request.folderIds"}
+	want = []string{"in.json (POST /api/x/7): answer.data[].lastSeen", "in.json (POST /api/x/7): request.folderIds", "query.json (GET /api/x?sortBy=id&status=1): query.sortBy"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("goldens: %q, want %q", got, want)
 	}

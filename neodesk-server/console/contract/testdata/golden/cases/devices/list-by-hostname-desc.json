@@ -2,7 +2,7 @@
  "id": "devices/list-by-hostname-desc",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=hostname&sortOrder=DESC"
+  "path": "/api/devices?sort_by=hostname&sort_order=DESC"
  },
  "recordings": 2,
  "answers": [

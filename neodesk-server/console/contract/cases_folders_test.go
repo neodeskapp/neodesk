@@ -28,7 +28,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "setup-restricted-device", Method: "POST", Path: "/api/folders/{restricted}/devices", As: "admin",
-			Body: map[string]any{"deviceIds": []any{"900100020"}},
+			Body: map[string]any{"device_ids": []any{"900100020"}},
 		},
 
 		// Reading, with the scope of the role
@@ -113,63 +113,63 @@ func init() {
 		// Devices into folders
 		contract.Case{
 			Name: "assign-no-devices", Method: "POST", Path: "/api/folders/{folder}/devices",
-			Body: map[string]any{"deviceIds": []any{}},
+			Body: map[string]any{"device_ids": []any{}},
 		},
 		contract.Case{
 			Name: "assign-not-a-list", Method: "POST", Path: "/api/folders/{folder}/devices",
-			Body: map[string]any{"deviceIds": "900100021"},
+			Body: map[string]any{"device_ids": "900100021"},
 		},
 		contract.Case{
 			Name: "assign-unknown-folder", Method: "POST", Path: "/api/folders/999999999/devices",
-			Body: map[string]any{"deviceIds": []any{"900100021"}},
+			Body: map[string]any{"device_ids": []any{"900100021"}},
 		},
 		contract.Case{
 			Name: "assign-unknown-device", Method: "POST", Path: "/api/folders/{folder}/devices",
-			Body: map[string]any{"deviceIds": []any{"900100021", "999999998"}},
+			Body: map[string]any{"device_ids": []any{"900100021", "999999998"}},
 		},
 		contract.Case{
 			Name: "assign-deleted-device", Method: "POST", Path: "/api/folders/{folder}/devices",
-			Body: map[string]any{"deviceIds": []any{"900100030"}},
+			Body: map[string]any{"device_ids": []any{"900100030"}},
 		},
 		contract.Case{
 			Name: "assign-out-of-scope", Method: "POST", Path: "/api/folders/{folder}/devices",
-			Body: map[string]any{"deviceIds": []any{"900100021", "900100020"}},
+			Body: map[string]any{"device_ids": []any{"900100021", "900100020"}},
 		},
 		contract.Case{
 			Name: "assign", Method: "POST", Path: "/api/folders/{folder}/devices",
-			Body: map[string]any{"deviceIds": []any{"900100021", 900100021}},
+			Body: map[string]any{"device_ids": []any{"900100021", 900100021}},
 		},
 		contract.Case{Name: "list-after-assign", Path: "/api/folders"},
 		contract.Case{
 			Name: "unassign-with-folder-zero", Method: "POST", Path: "/api/folders/0/devices",
-			Body: map[string]any{"deviceIds": []any{"900100021"}},
+			Body: map[string]any{"device_ids": []any{"900100021"}},
 		},
 
 		// One device
 		contract.Case{
 			Name: "move-unknown-device", Method: "PATCH", Path: "/api/devices/999999999/folder",
-			Body: map[string]any{"folderId": "{folder}"},
+			Body: map[string]any{"folder_id": "{folder}"},
 		},
 		contract.Case{
 			Name: "move-to-unknown-folder", Method: "PATCH", Path: "/api/devices/900100021/folder",
-			Body: map[string]any{"folderId": 999999999},
+			Body: map[string]any{"folder_id": 999999999},
 		},
 		contract.Case{
 			Name: "move-to-folder-not-a-number", Method: "PATCH", Path: "/api/devices/900100021/folder",
-			Body: map[string]any{"folderId": "abc"},
+			Body: map[string]any{"folder_id": "abc"},
 		},
 		contract.Case{
 			Name: "move-out-of-scope", Method: "PATCH", Path: "/api/devices/900100020/folder",
-			Body: map[string]any{"folderId": "{restricted}"},
+			Body: map[string]any{"folder_id": "{restricted}"},
 		},
 		contract.Case{
 			Name: "move", Method: "PATCH", Path: "/api/devices/900100021/folder",
-			Body: map[string]any{"folderId": "{folder}"},
+			Body: map[string]any{"folder_id": "{folder}"},
 		},
 		contract.Case{Name: "list-after-move", Path: "/api/folders"},
 		contract.Case{
 			Name: "move-out", Method: "PATCH", Path: "/api/devices/900100021/folder",
-			Body: map[string]any{"folderId": nil},
+			Body: map[string]any{"folder_id": nil},
 		},
 		contract.Case{
 			Name: "move-without-folder", Method: "PATCH", Path: "/api/devices/900100021/folder",

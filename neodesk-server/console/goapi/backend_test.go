@@ -286,14 +286,14 @@ func TestGetStats(t *testing.T) {
 		want  string
 	}{
 		{"the API server's names", `{"peers_total":10,"peers_online":4,"peers_banned":2,"peers_online_live":9}`,
-			`{"total":10,"online":4,"offline":6,"banned":2,"withNotes":0}`},
+			`{"total":10,"online":4,"offline":6,"banned":2,"with_notes":0}`},
 		{"older names", `{"total_peers":5,"online_peers":1,"banned_peers":1,"with_notes":3}`,
-			`{"total":5,"online":1,"offline":4,"banned":1,"withNotes":3}`},
+			`{"total":5,"online":1,"offline":4,"banned":1,"with_notes":3}`},
 		{"live count when the stored one is missing", `{"total":3,"peers_online_live":2,"banned":0}`,
-			`{"total":3,"online":2,"offline":1,"banned":0,"withNotes":0}`},
+			`{"total":3,"online":2,"offline":1,"banned":0,"with_notes":0}`},
 		{"a zero is a value", `{"peers_total":0,"total_peers":8,"peers_online":0,"online":5}`,
-			`{"total":0,"online":0,"offline":0,"banned":0,"withNotes":0}`},
-		{"nothing", `{}`, `{"total":0,"online":0,"offline":0,"banned":0,"withNotes":0}`},
+			`{"total":0,"online":0,"offline":0,"banned":0,"with_notes":0}`},
+		{"nothing", `{}`, `{"total":0,"online":0,"offline":0,"banned":0,"with_notes":0}`},
 	}
 	for _, c := range cases {
 		b := NewBackend(New(&fakeAPI{answer: answerJSON(200, c.stats)}), &fakeStore{})

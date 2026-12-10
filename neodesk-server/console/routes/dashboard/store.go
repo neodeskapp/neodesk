@@ -69,7 +69,7 @@ func scopedCounts(peers []*goapi.Object, scope *access.DeviceScope) *goapi.Objec
 			withNotes++
 		}
 	}
-	return goapi.NewObject("total", total, "online", online, "offline", total-online, "banned", banned, "withNotes", withNotes)
+	return goapi.NewObject("total", total, "online", online, "offline", total-online, "banned", banned, "with_notes", withNotes)
 }
 
 // auditRow is an entry of the console's audit log as the activity feed

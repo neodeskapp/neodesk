@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/devices/900100098/change-id",
   "body": {
-   "newId": "900100018"
+   "new_id": "900100018"
   },
   "notes": [
    "sent as admin in every role's turn"

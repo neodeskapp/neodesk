@@ -2,7 +2,7 @@
  "id": "devices/list-search-list",
  "request": {
   "method": "GET",
-  "path": "/api/devices?search%5B%5D=demo&sortBy=id&sortOrder=asc"
+  "path": "/api/devices?search%5B%5D=demo&sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

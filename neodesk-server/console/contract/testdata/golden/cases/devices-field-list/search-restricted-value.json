@@ -2,7 +2,7 @@
  "id": "devices-field-list/search-restricted-value",
  "request": {
   "method": "GET",
-  "path": "/api/devices?search=zebra-77&sortBy=id&sortOrder=asc"
+  "path": "/api/devices?search=zebra-77&sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

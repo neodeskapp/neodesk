@@ -2,7 +2,7 @@
  "id": "GET /api/devices (2)",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=id&sortOrder=asc"
+  "path": "/api/devices?sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

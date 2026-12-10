@@ -2,7 +2,7 @@
  "id": "devices/list-status-list",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=id&sortOrder=asc&status%5B%5D=banned"
+  "path": "/api/devices?sort_by=id&sort_order=asc&status%5B%5D=banned"
  },
  "recordings": 2,
  "answers": [

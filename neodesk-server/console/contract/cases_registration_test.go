@@ -172,7 +172,7 @@ func init() {
 		contract.Case{Name: "cleanup-registration", Method: "DELETE", Path: "/api/registrations/{registration}", As: "admin"},
 		contract.Case{Name: "restore-device", Method: "PATCH", Path: "/api/devices/900100021", As: "admin", Body: map[string]any{"note": "", "display_name": ""}},
 		contract.Case{Name: "restore-tags", Method: "PUT", Path: "/api/devices/900100021/tags", As: "admin", Body: map[string]any{"tags": []any{"kiosk"}}},
-		contract.Case{Name: "restore-folder", Method: "PATCH", Path: "/api/devices/900100021/folder", As: "admin", Body: map[string]any{"folderId": nil}},
+		contract.Case{Name: "restore-folder", Method: "PATCH", Path: "/api/devices/900100021/folder", As: "admin", Body: map[string]any{"folder_id": nil}},
 		contract.Case{Name: "cleanup-group", Method: "DELETE", Path: "/api/device-groups/{group}", As: "admin"},
 		contract.Case{Name: "cleanup-folder", Method: "DELETE", Path: "/api/folders/{folder}", As: "admin"},
 		contract.Case{Name: "restored-device", Path: "/api/devices/900100021", As: "admin"},
@@ -241,7 +241,7 @@ func init() {
 		contract.Case{Name: "enrollment-clear-ban-nd", Method: "POST", Path: nd + "/api/enrollment/clear-rejection/contract-enroll-y", Body: map[string]any{}},
 		contract.Case{Name: "cleanup-enrollment-x", Method: "POST", Path: "/api/enrollment/clear-rejection/contract-enroll-x", As: "admin", Body: map[string]any{}},
 		contract.Case{Name: "cleanup-enrollment-y", Method: "POST", Path: "/api/enrollment/clear-rejection/contract-enroll-y", As: "admin", Body: map[string]any{}},
-		contract.Case{Name: "cleanup-check-devices", Path: "/api/devices", As: "admin", Query: url.Values{"search": {"contract-enroll"}, "includeDeleted": {"true"}}},
+		contract.Case{Name: "cleanup-check-devices", Path: "/api/devices", As: "admin", Query: url.Values{"search": {"contract-enroll"}, "include_deleted": {"true"}}},
 		contract.Case{Name: "cleanup-check-history", Path: "/api/enrollment/history", As: "admin", Query: url.Values{"status": {"rejected"}}},
 
 		// Help requests: the seeded request 2 (pending at the start) is

@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/folders/{restricted}/devices",
   "body": {
-   "deviceIds": [
+   "device_ids": [
     "900100020"
    ]
   },

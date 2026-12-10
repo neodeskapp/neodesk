@@ -4,7 +4,7 @@
   "method": "PUT",
   "path": "/api/devices/900100019/groups",
   "body": {
-   "groupGuids": []
+   "group_guids": []
   },
   "notes": [
    "sent as admin in every role's turn"
@@ -49,7 +49,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "groupGuids": []
+      "group_guids": []
      },
      "success": true
     }

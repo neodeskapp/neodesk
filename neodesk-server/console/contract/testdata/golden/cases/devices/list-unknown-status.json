@@ -2,7 +2,7 @@
  "id": "devices/list-unknown-status",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=id&sortOrder=asc&status=sleeping"
+  "path": "/api/devices?sort_by=id&sort_order=asc&status=sleeping"
  },
  "recordings": 2,
  "answers": [

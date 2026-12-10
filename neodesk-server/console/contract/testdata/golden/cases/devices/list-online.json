@@ -2,7 +2,7 @@
  "id": "devices/list-online",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=id&sortOrder=asc&status=online"
+  "path": "/api/devices?sort_by=id&sort_order=asc&status=online"
  },
  "recordings": 2,
  "answers": [

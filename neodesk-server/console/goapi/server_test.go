@@ -73,7 +73,7 @@ func TestAgainstAPIServer(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		wantJSON(t, "Backend.GetStats", got, `{"total":2,"online":0,"offline":2,"banned":0,"withNotes":0}`)
+		wantJSON(t, "Backend.GetStats", got, `{"total":2,"online":0,"offline":2,"banned":0,"with_notes":0}`)
 	})
 
 	t.Run("peers", func(t *testing.T) {

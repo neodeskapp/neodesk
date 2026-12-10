@@ -231,7 +231,7 @@ func TestDeviceWazuhRouteNeedsThePermissionAndTheDevice(t *testing.T) {
 	// Acme's two devices are in a folder only the operator may see
 	data(t, admin.Do("POST", "/api/folders", `{"name":"Acme","allowed_users":["e2e_operator"]}`), nil)
 	for _, dev := range []string{"123456789", "PC4"} {
-		data(t, admin.Do("PATCH", "/api/devices/"+dev+"/folder", `{"folderId":1}`), nil)
+		data(t, admin.Do("PATCH", "/api/devices/"+dev+"/folder", `{"folder_id":1}`), nil)
 	}
 	data(t, admin.Do("POST", base+"/"+id+"/sync", "{}"), nil)
 	data(t, admin.Do("PUT", base+"/"+id+"/agents/001/link", `{"device_id":"PC3"}`), nil)

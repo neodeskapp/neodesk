@@ -183,7 +183,7 @@ func TestACommandThatCannotFinishIsNotDelivered(t *testing.T) {
 	}
 
 	// The device's id changes: its waiting command goes with it
-	if got := admin.post("/api/devices/CMDDESK1/change-id", `{"newId":"CMDDESK2"}`); got.status != 200 {
+	if got := admin.post("/api/devices/CMDDESK1/change-id", `{"new_id":"CMDDESK2"}`); got.status != 200 {
 		t.Fatalf("change the id: %d %s", got.status, got.body)
 	}
 	if got := admin.get("/api/automation/commands?device_id=CMDDESK2"); !strings.Contains(got.body, `"payload":"d"`) {

@@ -100,7 +100,21 @@ var (
 var (
 	unitQuery = strings.NewReplacer("tz_offset=", "tz_offset_minutes=", "tz_offset[", "tz_offset_minutes[", "tz_offset%5B", "tz_offset_minutes%5B")
 	nodeQuery = strings.NewReplacer("tz_offset_minutes=", "tz_offset=", "tz_offset_minutes[", "tz_offset[", "tz_offset_minutes%5B", "tz_offset%5B")
+	// renamedQuery and renamedMembers put the query parameters and members
+	// the recordings name as before 4.0.0 under their names now
+	// (docs/api-renames-4.0.0.md); the steps keep their recorded names
+	renamedQuery   = strings.NewReplacer("sortBy", "sort_by", "sortOrder", "sort_order", "hasNotes", "has_notes", "includeDeleted", "include_deleted")
+	renamedMembers = strings.NewReplacer(`"groupGuids":`, `"group_guids":`, `"folderId":`, `"folder_id":`, `"deviceIds":`, `"device_ids":`, `"newId":`, `"new_id":`)
 )
+
+// renamedPath is a recorded path with its query parameters' names now.
+func renamedPath(path string) string {
+	route, query, ok := strings.Cut(path, "?")
+	if !ok {
+		return path
+	}
+	return route + "?" + renamedQuery.Replace(query)
+}
 
 // unsetDeviceTimes are a device's times Node answered as "" when unset.
 var unsetDeviceTimes = regexp.MustCompile(`"(created_at|last_online)":""`)
@@ -272,9 +286,9 @@ func TestNodeAnswers(t *testing.T) {
 			api.step(step.API)
 			body := ""
 			if step.Body != nil {
-				body = *step.Body
+				body = renamedMembers.Replace(*step.Body)
 			}
-			got := a.Do(step.Method, unitQuery.Replace(step.Path), body, "Accept", "application/json")
+			got := a.Do(step.Method, unitQuery.Replace(renamedPath(step.Path)), body, "Accept", "application/json")
 			calls := api.taken()
 			if isFixed && recordFixed {
 				answers[key] = fixedAnswer{Status: got.Status, Answer: normalize(got.Body), Calls: normalizeAll(calls)}
@@ -284,7 +298,7 @@ func TestNodeAnswers(t *testing.T) {
 			// tables has the API's times; what it passes on from the
 			// stand-in API server is as that sent it, but a device's unset
 			// created_at and last_online, which are null
-			nodeAnswer := metricNames(unsetDeviceTimes.ReplaceAllString(sincePrivacyRule(sinceFO1(step.Answer)), `"$1":null`))
+			nodeAnswer := renamedMembers.Replace(metricNames(unsetDeviceTimes.ReplaceAllString(sincePrivacyRule(sinceFO1(step.Answer)), `"$1":null`)))
 			same := got.Status == step.Status && (step.StatusOnly || normalize(got.Body) == normalize(nodeAnswer) ||
 				normalize(got.Body) == normalize(storetest.SQLiteTimes(nodeAnswer))) &&
 				normalize(strings.Join(calls, "\n")) == normalize(unitQuery.Replace(strings.Join(step.Extra.Calls, "\n")))

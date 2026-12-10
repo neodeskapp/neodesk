@@ -2,7 +2,7 @@
  "id": "devices-field-list/filter-eq",
  "request": {
   "method": "GET",
-  "path": "/api/devices?f=contract_customer%3Aeq%3Aacme+contract&sortBy=id&sortOrder=asc"
+  "path": "/api/devices?f=contract_customer%3Aeq%3Aacme+contract&sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

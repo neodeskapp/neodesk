@@ -2,7 +2,7 @@
  "id": "registration/cleanup-check-devices",
  "request": {
   "method": "GET",
-  "path": "/api/devices?includeDeleted=true&search=contract-enroll",
+  "path": "/api/devices?include_deleted=true&search=contract-enroll",
   "notes": [
    "sent as admin in every role's turn"
   ]

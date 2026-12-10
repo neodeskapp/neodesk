@@ -1,6 +1,7 @@
 package folders
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"net/http"
 	"strconv"
 	"strings"
@@ -30,19 +31,23 @@ type movedCount struct {
 	Count int `json:"count"`
 }
 
-// assignDevices answers POST /api/folders/{id}/devices with {deviceIds}:
+// assignDevices answers POST /api/folders/{id}/devices with {device_ids}:
 // the devices go into the folder, or out of their folder for the id 0.
 // Every device has to exist and be one the account may see, and the
 // folder has to be open to the account. The id of the
 // device that was found is stored, as text, whatever JSON type the body
 // gave it as.
 func (h *handlers) assignDevices(w http.ResponseWriter, r *http.Request) {
+	if refused := renamed.Refusal(renamed.Device, kit.Body(r).Has); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	ctx := r.Context()
 	id, ok := folderID(w, r)
 	if !ok {
 		return
 	}
-	list, isList := kit.Body(r).Get("deviceIds").Array()
+	list, isList := kit.Body(r).Get("device_ids").Array()
 	if !isList || len(list) == 0 {
 		fail(w, r, http.StatusBadRequest, "folders.no_devices_selected")
 		return
@@ -105,15 +110,19 @@ func (h *handlers) assignDevices(w http.ResponseWriter, r *http.Request) {
 	answer(w, r, http.StatusOK, moved{Success: true, Data: movedCount{Count: len(list)}})
 }
 
-// assignDevice answers PATCH /api/devices/{id}/folder with {folderId}: the
+// assignDevice answers PATCH /api/devices/{id}/folder with {folder_id}: the
 // device goes into the folder, or out of its folder for null or no
-// folderId. A folderId that is no whole number (as a number or in
+// folder_id. A folder_id that is no whole number (as a number or in
 // digits) is refused with 400, a folder closed to the account with 403.
 // The move goes into the audit log as devices_moved.
 func (h *handlers) assignDevice(w http.ResponseWriter, r *http.Request) {
+	if refused := renamed.Refusal(renamed.Device, kit.Body(r).Has); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	ctx := r.Context()
 	deviceID := r.PathValue("id")
-	folder := jsbind.Of(kit.Body(r).Get("folderId"))
+	folder := jsbind.Of(kit.Body(r).Get("folder_id"))
 	device := h.backend.GetDeviceByID(ctx, deviceID, false)
 	if device == nil {
 		fail(w, r, http.StatusNotFound, "devices.not_found")
@@ -130,7 +139,7 @@ func (h *handlers) assignDevice(w http.ResponseWriter, r *http.Request) {
 	}
 	var row *goapi.Object
 	if !folder.IsNull() && !folder.IsUndefined() {
-		id, ok := bodyFolderID(kit.Body(r).Get("folderId"))
+		id, ok := bodyFolderID(kit.Body(r).Get("folder_id"))
 		if !ok {
 			kit.Fail(w, r, http.StatusBadRequest, invalidFolderID)
 			return

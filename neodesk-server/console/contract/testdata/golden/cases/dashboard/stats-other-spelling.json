@@ -80,7 +80,7 @@
        "offline": 16,
        "online": 14,
        "total": 30,
-       "withNotes": 0
+       "with_notes": 0
       },
       "hbbs": {
        "backend": "neodesk",
@@ -111,7 +111,7 @@
        "uptime_seconds": 0,
        "version": "<version>"
       },
-      "publicKey": true
+      "public_key": true
      },
      "success": true
     }

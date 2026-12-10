@@ -365,7 +365,7 @@ func (d *demo) seedViaAPI(ctx context.Context, c *consoleClient) error {
 			}
 		}
 		if dv.Folder != "" && truthy(get(folderIDs, dv.Folder)) {
-			if _, err := c.api(ctx, http.MethodPatch, "/api/devices/"+dv.ID+"/folder", object{{"folderId", folderIDs[dv.Folder]}}); err != nil {
+			if _, err := c.api(ctx, http.MethodPatch, "/api/devices/"+dv.ID+"/folder", object{{"folder_id", folderIDs[dv.Folder]}}); err != nil {
 				return err
 			}
 		}
@@ -391,7 +391,7 @@ func (d *demo) seedViaAPI(ctx context.Context, c *consoleClient) error {
 		}
 		if truthy(group) && g.Members != nil {
 			for _, id := range g.Members {
-				if _, err := c.api(ctx, http.MethodPut, "/api/devices/"+id+"/groups", object{{"groupGuids", []any{prop(group, "guid")}}}); err != nil {
+				if _, err := c.api(ctx, http.MethodPut, "/api/devices/"+id+"/groups", object{{"group_guids", []any{prop(group, "guid")}}}); err != nil {
 					return err
 				}
 			}
@@ -498,7 +498,7 @@ func (d *demo) seedOrganizations(ctx context.Context, c *consoleClient) (map[str
 		if truthy(group) {
 			orgIDs[o.Key+":group"] = prop(group, "guid")
 			for _, dv := range o.Devices {
-				if _, err := c.api(ctx, http.MethodPut, "/api/devices/"+dv.DeviceID+"/groups", object{{"groupGuids", []any{prop(group, "guid")}}}); err != nil {
+				if _, err := c.api(ctx, http.MethodPut, "/api/devices/"+dv.DeviceID+"/groups", object{{"group_guids", []any{prop(group, "guid")}}}); err != nil {
 					return nil, err
 				}
 			}

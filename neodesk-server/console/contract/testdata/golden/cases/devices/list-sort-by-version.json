@@ -2,7 +2,7 @@
  "id": "devices/list-sort-by-version",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=version&sortOrder=asc"
+  "path": "/api/devices?sort_by=version&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

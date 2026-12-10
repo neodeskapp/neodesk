@@ -116,11 +116,11 @@ func TestFolderRoutes(t *testing.T) {
 		}
 
 		// Devices into the folder only e2e_viewer may see
-		want(t, "assign nothing", admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":[]}`), 400, `{"success":false,"error":"No devices selected"}`)
-		want(t, "assign to no folder", admin.Do("POST", "/api/folders/99/devices", `{"deviceIds":["A"]}`), 404, noFolder)
-		want(t, "assign an unknown device", admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":["A","Z"]}`), 404, `{"success":false,"error":"Device not found","id":"Z"}`)
-		want(t, "assign", admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":["A","B"]}`), 200, `{"success":true,"data":{"count":2}}`)
-		want(t, "assign what the operator may not see", operator.Do("POST", "/api/folders/2/devices", `{"deviceIds":["C","A"]}`), 403, forbidden)
+		want(t, "assign nothing", admin.Do("POST", "/api/folders/1/devices", `{"device_ids":[]}`), 400, `{"success":false,"error":"No devices selected"}`)
+		want(t, "assign to no folder", admin.Do("POST", "/api/folders/99/devices", `{"device_ids":["A"]}`), 404, noFolder)
+		want(t, "assign an unknown device", admin.Do("POST", "/api/folders/1/devices", `{"device_ids":["A","Z"]}`), 404, `{"success":false,"error":"Device not found","id":"Z"}`)
+		want(t, "assign", admin.Do("POST", "/api/folders/1/devices", `{"device_ids":["A","B"]}`), 200, `{"success":true,"data":{"count":2}}`)
+		want(t, "assign what the operator may not see", operator.Do("POST", "/api/folders/2/devices", `{"device_ids":["C","A"]}`), 403, forbidden)
 
 		// The counts follow the scope of the account
 		count := func(a *routetest.Agent) string {
@@ -144,13 +144,18 @@ func TestFolderRoutes(t *testing.T) {
 		}
 
 		// One device
-		want(t, "move an unknown device", admin.Do("PATCH", "/api/devices/Z/folder", `{"folderId":1}`), 404, noDevice)
-		want(t, "move what the operator may not see", operator.Do("PATCH", "/api/devices/A/folder", `{"folderId":null}`), 403, forbidden)
-		want(t, "move into a folder that is text", admin.Do("PATCH", "/api/devices/C/folder", `{"folderId":"abc"}`), 400, invalidID)
-		want(t, "move into no folder", admin.Do("PATCH", "/api/devices/C/folder", `{"folderId":99}`), 404, noFolder)
-		want(t, "move", operator.Do("PATCH", "/api/devices/C/folder", `{"folderId":2}`), 200, ok)
+		want(t, "move an unknown device", admin.Do("PATCH", "/api/devices/Z/folder", `{"folder_id":1}`), 404, noDevice)
+		want(t, "move what the operator may not see", operator.Do("PATCH", "/api/devices/A/folder", `{"folder_id":null}`), 403, forbidden)
+		want(t, "move into a folder that is text", admin.Do("PATCH", "/api/devices/C/folder", `{"folder_id":"abc"}`), 400, invalidID)
+		want(t, "move into no folder", admin.Do("PATCH", "/api/devices/C/folder", `{"folder_id":99}`), 404, noFolder)
+		want(t, "move", operator.Do("PATCH", "/api/devices/C/folder", `{"folder_id":2}`), 200, ok)
+		// the names before 4.0.0 are refused, and nothing moves
+		want(t, "move with the old name", admin.Do("PATCH", "/api/devices/C/folder", `{"folderId":1}`), 400,
+			`{"success":false,"error":"folderId is now named folder_id; send folder_id"}`)
+		want(t, "assign with the old name", admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":["C"]}`), 400,
+			`{"success":false,"error":"deviceIds is now named device_ids; send device_ids"}`)
 		want(t, "move out", admin.Do("PATCH", "/api/devices/A/folder", `{}`), 200, ok)
-		want(t, "out with folder 0", admin.Do("POST", "/api/folders/0/devices", `{"deviceIds":["B"]}`), 200, `{"success":true,"data":{"count":1}}`)
+		want(t, "out with folder 0", admin.Do("POST", "/api/folders/0/devices", `{"device_ids":["B"]}`), 200, `{"success":true,"data":{"count":1}}`)
 		if got := rows(t, db, `SELECT device_id FROM device_folder_assignments ORDER BY device_id`); got != "C" {
 			t.Errorf("assignments: %q", got)
 		}
@@ -207,7 +212,7 @@ func TestLimitedScopeKeepsToItsFolders(t *testing.T) {
 			200, `{"success":true,"data":{"id":1,"name":"Closed","color":"#6366f1","icon":"folder","allowed_users":["e2e_admin"],"allowed_groups":[]}}`)
 		want(t, "create a folder for the operator", admin.Do("POST", "/api/folders", `{"name":"Open","allowed_users":["e2e_operator"]}`),
 			200, `{"success":true,"data":{"id":2,"name":"Open","color":"#6366f1","icon":"folder","allowed_users":["e2e_operator"],"allowed_groups":[]}}`)
-		want(t, "assign", admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":["A"]}`), 200, `{"success":true,"data":{"count":1}}`)
+		want(t, "assign", admin.Do("POST", "/api/folders/1/devices", `{"device_ids":["A"]}`), 200, `{"success":true,"data":{"count":1}}`)
 
 		const refused = `{"success":false,"error":"You don't have permission to do this. Ask an administrator."}`
 		want(t, "put itself on a closed folder", operator.Do("PATCH", "/api/folders/1", `{"allowed_users":["e2e_admin","e2e_operator"]}`), 403, refused)
@@ -220,7 +225,7 @@ func TestLimitedScopeKeepsToItsFolders(t *testing.T) {
 		if got := rows(t, db, `SELECT name FROM folders ORDER BY id`); got != "Closed,Open" {
 			t.Errorf("folders after the refusals: %q", got)
 		}
-		want(t, "the device stays closed", operator.Do("PATCH", "/api/devices/A/folder", `{"folderId":null}`), 403, forbidden)
+		want(t, "the device stays closed", operator.Do("PATCH", "/api/devices/A/folder", `{"folder_id":null}`), 403, forbidden)
 
 		want(t, "save its own folder as the web app does", operator.Do("PATCH", "/api/folders/2", `{"name":"Mine","color":"#123","allowed_users":"e2e_operator","allowed_groups":[]}`), 200, ok)
 		want(t, "create a folder without lists as the web app does", operator.Do("POST", "/api/folders", `{"name":"New","allowed_users":"","allowed_groups":[]}`),
@@ -303,16 +308,16 @@ func TestLimitedScopeMovesOnlyIntoItsFolders(t *testing.T) {
 			}
 		}
 		const refused = `{"success":false,"error":"You don't have permission to do this. Ask an administrator."}`
-		want(t, "move B into the closed folder", operator.Do("POST", "/api/folders/1/devices", `{"deviceIds":["B"]}`), 403, refused)
-		want(t, "move B alone into the closed folder", operator.Do("PATCH", "/api/devices/B/folder", `{"folderId":1}`), 403, refused)
+		want(t, "move B into the closed folder", operator.Do("POST", "/api/folders/1/devices", `{"device_ids":["B"]}`), 403, refused)
+		want(t, "move B alone into the closed folder", operator.Do("PATCH", "/api/devices/B/folder", `{"folder_id":1}`), 403, refused)
 		if got := rows(t, db, `SELECT device_id FROM device_folder_assignments`); got != "" {
 			t.Errorf("assignments after the refusals: %q", got)
 		}
-		want(t, "move B into its own folder", operator.Do("POST", "/api/folders/2/devices", `{"deviceIds":["B"]}`), 200, `{"success":true,"data":{"count":1}}`)
-		want(t, "move C alone into its own folder", operator.Do("PATCH", "/api/devices/C/folder", `{"folderId":"2"}`), 200, ok)
-		want(t, "take B out", operator.Do("POST", "/api/folders/0/devices", `{"deviceIds":["B"]}`), 200, `{"success":true,"data":{"count":1}}`)
-		want(t, "take C out", operator.Do("PATCH", "/api/devices/C/folder", `{"folderId":null}`), 200, ok)
-		want(t, "the admin fills the closed folder", admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":["B"]}`), 200, `{"success":true,"data":{"count":1}}`)
+		want(t, "move B into its own folder", operator.Do("POST", "/api/folders/2/devices", `{"device_ids":["B"]}`), 200, `{"success":true,"data":{"count":1}}`)
+		want(t, "move C alone into its own folder", operator.Do("PATCH", "/api/devices/C/folder", `{"folder_id":"2"}`), 200, ok)
+		want(t, "take B out", operator.Do("POST", "/api/folders/0/devices", `{"device_ids":["B"]}`), 200, `{"success":true,"data":{"count":1}}`)
+		want(t, "take C out", operator.Do("PATCH", "/api/devices/C/folder", `{"folder_id":null}`), 200, ok)
+		want(t, "the admin fills the closed folder", admin.Do("POST", "/api/folders/1/devices", `{"device_ids":["B"]}`), 200, `{"success":true,"data":{"count":1}}`)
 	})
 }
 
@@ -346,12 +351,12 @@ func TestTheDeviceScopeCheckComesFirst(t *testing.T) {
 	}
 	operator, admin := w.As("operator"), w.As("admin")
 	api.Calls()
-	want(t, "operator, deleted E", operator.Do("PATCH", "/api/devices/E/folder", `{"folderId":null}`), http.StatusForbidden, forbidden)
+	want(t, "operator, deleted E", operator.Do("PATCH", "/api/devices/E/folder", `{"folder_id":null}`), http.StatusForbidden, forbidden)
 	if calls := strings.Join(api.Calls(), ","); calls != "GET /api/peers/E,GET /api/peers?include_deleted=true" {
 		t.Errorf("operator, deleted E: calls %s", calls)
 	}
-	want(t, "admin, deleted E", admin.Do("PATCH", "/api/devices/E/folder", `{"folderId":null}`), http.StatusNotFound, `{"success":false,"error":"Device not found"}`)
-	want(t, "operator, A", operator.Do("PATCH", "/api/devices/A/folder", `{"folderId":null}`), http.StatusOK, `{"success":true}`)
+	want(t, "admin, deleted E", admin.Do("PATCH", "/api/devices/E/folder", `{"folder_id":null}`), http.StatusNotFound, `{"success":false,"error":"Device not found"}`)
+	want(t, "operator, A", operator.Do("PATCH", "/api/devices/A/folder", `{"folder_id":null}`), http.StatusOK, `{"success":true}`)
 }
 
 // TestScopeRefusalInEveryLanguage: the refusal of a device outside the
@@ -362,7 +367,7 @@ func TestScopeRefusalInEveryLanguage(t *testing.T) {
 	admin, operator := w.As("admin"), w.As("operator")
 	want(t, "create", admin.Do("POST", "/api/folders", `{"name":"Lab","allowed_users":["e2e_viewer"]}`),
 		200, `{"success":true,"data":{"id":1,"name":"Lab","color":"#6366f1","icon":"folder","allowed_users":["e2e_viewer"],"allowed_groups":[]}}`)
-	want(t, "assign", admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":["A"]}`), 200, `{"success":true,"data":{"count":1}}`)
+	want(t, "assign", admin.Do("POST", "/api/folders/1/devices", `{"device_ids":["A"]}`), 200, `{"success":true,"data":{"count":1}}`)
 	files, err := os.ReadDir(langDir)
 	if err != nil {
 		t.Fatal(err)
@@ -373,7 +378,7 @@ func TestScopeRefusalInEveryLanguage(t *testing.T) {
 		if !isJSON {
 			continue
 		}
-		got := operator.Do("POST", "/api/folders/0/devices", `{"deviceIds":["A"]}`, "Accept-Language", code)
+		got := operator.Do("POST", "/api/folders/0/devices", `{"device_ids":["A"]}`, "Accept-Language", code)
 		var answer struct {
 			Error string `json:"error"`
 		}
@@ -415,7 +420,7 @@ func TestAssignStoresTheDevicesID(t *testing.T) {
 		admin := routetest.New(t, routetest.Options{DB: db, API: api, Config: realLanguages}).As("admin")
 		want(t, "create", admin.Do("POST", "/api/folders", `{"name":"Lab"}`),
 			200, `{"success":true,"data":{"id":1,"name":"Lab","color":"#6366f1","icon":"folder","allowed_users":[],"allowed_groups":[]}}`)
-		want(t, "assign a number", admin.Do("POST", "/api/folders/1/devices", `{"deviceIds":[900100021]}`), 200, `{"success":true,"data":{"count":1}}`)
+		want(t, "assign a number", admin.Do("POST", "/api/folders/1/devices", `{"device_ids":[900100021]}`), 200, `{"success":true,"data":{"count":1}}`)
 		if got := rows(t, db, `SELECT device_id FROM device_folder_assignments`); got != "900100021" {
 			t.Errorf("stored device ids: %q", got)
 		}
@@ -454,15 +459,15 @@ func TestFolderIDsAreWholeNumbers(t *testing.T) {
 		for _, id := range []string{"abc", "1.5", "-1", "1e3", "%201", "2147483648", "99999999999"} {
 			want(t, "change folder "+id, admin.Do("PATCH", "/api/folders/"+id, `{"name":"x"}`), 400, invalidID)
 			want(t, "delete folder "+id, admin.Do("DELETE", "/api/folders/"+id, ""), 400, invalidID)
-			want(t, "assign to folder "+id, admin.Do("POST", "/api/folders/"+id+"/devices", `{"deviceIds":["A"]}`), 400, invalidID)
+			want(t, "assign to folder "+id, admin.Do("POST", "/api/folders/"+id+"/devices", `{"device_ids":["A"]}`), 400, invalidID)
 		}
 		for _, id := range []string{`"abc"`, `1.5`, `-1`, `"1.0"`, `" 1"`, `2147483648`, `true`, `[1]`, `{}`} {
-			want(t, "move into folder "+id, admin.Do("PATCH", "/api/devices/A/folder", `{"folderId":`+id+`}`), 400, invalidID)
+			want(t, "move into folder "+id, admin.Do("PATCH", "/api/devices/A/folder", `{"folder_id":`+id+`}`), 400, invalidID)
 		}
 		want(t, "change folder 2147483647", admin.Do("PATCH", "/api/folders/2147483647", `{"name":"x"}`), 404, noFolder)
-		want(t, "move into folder 2147483647", admin.Do("PATCH", "/api/devices/A/folder", `{"folderId":2147483647}`), 404, noFolder)
-		want(t, "move into folder \"1\"", admin.Do("PATCH", "/api/devices/A/folder", `{"folderId":"1"}`), 200, ok)
-		want(t, "move into folder 1.0", admin.Do("PATCH", "/api/devices/B/folder", `{"folderId":1.0}`), 200, ok)
+		want(t, "move into folder 2147483647", admin.Do("PATCH", "/api/devices/A/folder", `{"folder_id":2147483647}`), 404, noFolder)
+		want(t, "move into folder \"1\"", admin.Do("PATCH", "/api/devices/A/folder", `{"folder_id":"1"}`), 200, ok)
+		want(t, "move into folder 1.0", admin.Do("PATCH", "/api/devices/B/folder", `{"folder_id":1.0}`), 200, ok)
 		if got := rows(t, db, `SELECT device_id FROM device_folder_assignments ORDER BY device_id`); got != "A,B" {
 			t.Errorf("assignments: %q", got)
 		}

@@ -2,7 +2,7 @@
  "id": "devices/list-pages-ignored",
  "request": {
   "method": "GET",
-  "path": "/api/devices?limit=3&offset=5&page=2&sortBy=id&sortOrder=asc"
+  "path": "/api/devices?limit=3&offset=5&page=2&sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

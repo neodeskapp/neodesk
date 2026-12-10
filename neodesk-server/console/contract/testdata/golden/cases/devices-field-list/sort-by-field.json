@@ -2,7 +2,7 @@
  "id": "devices-field-list/sort-by-field",
  "request": {
   "method": "GET",
-  "path": "/api/devices?f=contract_customer%3Anotempty&sortBy=field.contract_customer&sortOrder=desc"
+  "path": "/api/devices?f=contract_customer%3Anotempty&sort_by=field.contract_customer&sort_order=desc"
  },
  "recordings": 2,
  "answers": [

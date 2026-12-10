@@ -26,14 +26,14 @@ var sortFields = map[string]bool{
 	"os": true, "version": true, "username": true, "note": true,
 }
 
-// fieldSortPrefix starts a sortBy that orders the list by a device field:
+// fieldSortPrefix starts a sort_by that orders the list by a device field:
 // field.<key>.
 const fieldSortPrefix = "field."
 
 // list answers GET /api/devices: the devices of the server and the remote
 // targets, with their folder and their device groups, those the account
 // may see, filtered and ordered as the query says (search, status,
-// hasNotes, includeDeleted, sortBy, sortOrder; no pages). A parameter the
+// has_notes, include_deleted, sort_by, sort_order; no pages). A parameter the
 // query gives as a list or an object is ignored.
 //
 // Device fields (console/devicefields), for the fields the account sees:
@@ -42,28 +42,32 @@ const fieldSortPrefix = "field."
 // organization's devices). f (repeated, key:op:value) keeps the devices
 // whose values meet every condition, and refuses a key the account
 // doesn't see like one that doesn't exist (400 device_field_unknown_field).
-// sortBy=field.<key> orders by the field's values, devices without one
-// last; a key the account doesn't see is ignored like any unknown sortBy.
+// sort_by=field.<key> orders by the field's values, devices without one
+// last; a key the account doesn't see is ignored like any unknown sort_by.
 // The search also finds the values of text, long text and link fields.
 // Remote targets have no fields and meet no field condition.
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
+	if refused := renamedfields.InQuery(renamedfields.DeviceList, r.URL.Query()); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	ctx := r.Context()
 	filters := goapi.DeviceFilters{SortBy: "last_online", SortOrder: "desc"}
 	fieldSort := ""
-	if s, ok := jsreq.Query(r, "sortBy").(string); ok && sortFields[s] {
+	if s, ok := jsreq.Query(r, "sort_by").(string); ok && sortFields[s] {
 		filters.SortBy = s
 	} else if ok && strings.HasPrefix(s, fieldSortPrefix) && h.d.DeviceFields != nil {
 		fieldSort = strings.TrimPrefix(s, fieldSortPrefix)
 	}
-	if order, ok := jsreq.Query(r, "sortOrder").(string); ok {
+	if order, ok := jsreq.Query(r, "sort_order").(string); ok {
 		if lower := jsbind.ToLower(order); lower == "asc" || lower == "desc" {
 			filters.SortOrder = lower
 		}
 	}
-	filters.IncludeDeleted = jsreq.Query(r, "includeDeleted") == "true"
+	filters.IncludeDeleted = jsreq.Query(r, "include_deleted") == "true"
 	filters.Search, _ = jsreq.Query(r, "search").(string)
 	filters.Status, _ = jsreq.Query(r, "status").(string)
-	filters.HasNotes = jsreq.Query(r, "hasNotes") == "true"
+	filters.HasNotes = jsreq.Query(r, "has_notes") == "true"
 
 	fields := h.d.DeviceFields
 	var viewer *devicefields.Viewer

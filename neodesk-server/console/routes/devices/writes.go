@@ -2,6 +2,7 @@ package devices
 
 import (
 	"fmt"
+	oldnames "github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -352,14 +353,18 @@ const goIDReservedDeleted = "This ID belongs to a deleted device. Restore or per
 
 var newIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 
-// changeID answers POST /api/devices/{id}/change-id with {newId}: text of
+// changeID answers POST /api/devices/{id}/change-id with {new_id}: text of
 // 6 to 16 letters, digits, - and _, not taken by a device, also not by a
 // deleted one. Anything but text is refused like an id of the wrong
 // length. The console's tables follow the new id.
 func (h *handlers) changeID(w http.ResponseWriter, r *http.Request) {
+	if refused := oldnames.Refusal(oldnames.Device, kit.Body(r).Has); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	ctx := r.Context()
 	oldID := r.PathValue("id")
-	newID, isText := value(r, "newId").(string)
+	newID, isText := value(r, "new_id").(string)
 	if n := length(newID); !isText || n < 6 || n > 16 {
 		fail(w, r, http.StatusBadRequest, "devices.invalid_id")
 		return

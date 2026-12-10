@@ -23,12 +23,12 @@ func init() {
 		contract.Case{Name: "open", Path: "/ws/device-status", Socket: &contract.Socket{Name: "status"}},
 		contract.Case{
 			Name: "change-id", Method: "POST", Path: "/api/devices/900100018/change-id", As: "admin",
-			Body: map[string]any{"newId": "900100098"},
+			Body: map[string]any{"new_id": "900100098"},
 		},
 		contract.Case{Name: "id-changed", Path: "/ws/device-status", Socket: &contract.Socket{Name: "status", Expect: 1, Filter: changed}},
 		contract.Case{
 			Name: "change-id-back", Method: "POST", Path: "/api/devices/900100098/change-id", As: "admin",
-			Body: map[string]any{"newId": "900100018"},
+			Body: map[string]any{"new_id": "900100018"},
 		},
 		contract.Case{Name: "id-changed-back", Path: "/ws/device-status", Socket: &contract.Socket{Name: "status", Expect: 1, Filter: changed, Close: true}},
 		contract.Case{Name: "browser-sends", Path: "/ws/device-status", Socket: &contract.Socket{Name: "talk", Send: []any{"hello", map[string]any{"type": "subscribe"}}, Close: true}},

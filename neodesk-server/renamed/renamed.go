@@ -30,6 +30,8 @@ const (
 	DeviceToken       = "device token"
 	// The members 4.0.0 named in snake_case (docs/api-renames-4.0.0.md)
 	UserAccount = "user account"
+	DeviceList  = "device list"
+	Device      = "device"
 )
 
 // Field is a request field under its old name and its name now.
@@ -64,6 +66,14 @@ var Fields = []Field{
 	{UserAccount, "peerIds", "peer_ids", ""},
 	{UserAccount, "strategyGuid", "strategy_guid", ""},
 	{UserAccount, "newPassword", "new_password", ""},
+	{DeviceList, "hasNotes", "has_notes", ""},
+	{DeviceList, "includeDeleted", "include_deleted", ""},
+	{DeviceList, "sortBy", "sort_by", ""},
+	{DeviceList, "sortOrder", "sort_order", ""},
+	{Device, "newId", "new_id", ""},
+	{Device, "folderId", "folder_id", ""},
+	{Device, "groupGuids", "group_guids", ""},
+	{Device, "deviceIds", "device_ids", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

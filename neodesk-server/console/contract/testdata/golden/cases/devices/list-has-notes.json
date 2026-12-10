@@ -2,7 +2,7 @@
  "id": "devices/list-has-notes",
  "request": {
   "method": "GET",
-  "path": "/api/devices?hasNotes=true&sortBy=id&sortOrder=asc"
+  "path": "/api/devices?has_notes=true&sort_by=id&sort_order=asc"
  },
  "recordings": 2,
  "answers": [

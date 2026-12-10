@@ -2,7 +2,7 @@
  "id": "devices/list-banned-after-ban",
  "request": {
   "method": "GET",
-  "path": "/api/devices?sortBy=id&sortOrder=asc&status=banned"
+  "path": "/api/devices?sort_by=id&sort_order=asc&status=banned"
  },
  "recordings": 2,
  "answers": [

@@ -651,7 +651,7 @@ func TestHelpAndOutputFromTheAgentTest(t *testing.T) {
 	if strings.Contains(out, "No results.") || !strings.Contains(out, "state: revoked") {
 		t.Errorf("a record with an empty list:\n%s", out)
 	}
-	if code, out, stderr := runCLI(t, env, "", "devices", "list", "--include-deleted"); code != 0 || !strings.Contains(out, "No results.") || f.reqs[len(f.reqs)-1].URL.Query().Get("includeDeleted") != "true" {
+	if code, out, stderr := runCLI(t, env, "", "devices", "list", "--include-deleted"); code != 0 || !strings.Contains(out, "No results.") || f.reqs[len(f.reqs)-1].URL.Query().Get("include_deleted") != "true" {
 		t.Errorf("--include-deleted: %d %s %s", code, out, stderr)
 	}
 }

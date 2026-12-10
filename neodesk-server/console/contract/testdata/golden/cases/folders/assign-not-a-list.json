@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/folders/{folder}/devices",
   "body": {
-   "deviceIds": "900100021"
+   "device_ids": "900100021"
   }
  },
  "recordings": 2,
