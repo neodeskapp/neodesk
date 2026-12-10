@@ -17,7 +17,7 @@ const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', '
 interface Who {
 	role: string;
 	permissions: string[];
-	isSuperAdmin: boolean;
+	is_super_admin: boolean;
 	csrf: string;
 }
 
@@ -28,7 +28,12 @@ async function who(page: Page): Promise<Who> {
 			headers: { Accept: 'application/json' }
 		});
 		const b = await r.json();
-		return { role: b.user.role, permissions: b.permissions, isSuperAdmin: b.isSuperAdmin, csrf: b.csrfToken };
+		return {
+			role: b.user.role,
+			permissions: b.permissions,
+			is_super_admin: b.is_super_admin,
+			csrf: b.csrf_token
+		};
 	});
 }
 
@@ -69,7 +74,7 @@ for (const role of ROLES) {
 		}) => {
 			await page.goto(`${UI}/users`);
 			const me = await who(page);
-			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			const can = (p: string) => me.is_super_admin || me.permissions.includes(p);
 			if (!can('user.view')) {
 				await expect(noAccess(page)).toBeVisible();
 				await expectNoAxeViolations(page);
@@ -77,11 +82,11 @@ for (const role of ROLES) {
 			}
 			// People has a row of tabs when the account also has Organizations or Roles in its menu
 			const orgsInMenu = can('org.create') || can('org.edit') || can('org.manage_users');
-			if (orgsInMenu || me.isSuperAdmin) await expectPlace(page, 'People', 'People');
+			if (orgsInMenu || me.is_super_admin) await expectPlace(page, 'People', 'People');
 			else await expectOwnTitle(page, 'People');
 			const rows = page.locator('.users-table tbody tr[data-index]');
 			await expect(rows.first()).toBeVisible();
-			const assigns = me.isSuperAdmin || me.role === 'global_admin';
+			const assigns = me.is_super_admin || me.role === 'global_admin';
 			await expect(page.locator('.page-actions .add-user')).toHaveCount(
 				can('user.create') && assigns ? 1 : 0
 			);
@@ -139,7 +144,7 @@ for (const role of ROLES) {
 		}) => {
 			await page.goto(`${UI}/users`);
 			const me = await who(page);
-			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			const can = (p: string) => me.is_super_admin || me.permissions.includes(p);
 			if (!can('user.view')) {
 				await expect(noAccess(page)).toBeVisible();
 				await expect(page.locator('.access-sheet')).toHaveCount(0);
@@ -272,7 +277,7 @@ for (const role of ROLES) {
 		}) => {
 			await page.goto(`${UI}/organizations`);
 			const me = await who(page);
-			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			const can = (p: string) => me.is_super_admin || me.permissions.includes(p);
 			if (!can('user.view')) {
 				// A39: reading organizations needs user.view
 				await expect(noAccess(page)).toBeVisible();
@@ -359,7 +364,7 @@ for (const role of ROLES) {
 		test('permissions: super admins only, ?role= follows the picker', async ({ page }) => {
 			await page.goto(`${UI}/permissions?role=viewer`);
 			const me = await who(page);
-			if (!me.isSuperAdmin) {
+			if (!me.is_super_admin) {
 				await expect(noAccess(page)).toBeVisible();
 				expect(await refused(page, me.csrf, 'POST', '/api/panel/role-permissions')).toBe(403);
 				return;
@@ -378,7 +383,7 @@ for (const role of ROLES) {
 		}) => {
 			await page.goto(`${UI}/security-audit?tab=audit&q=login&type=signins&from=2026-11-01&to=2026-11-30`);
 			const me = await who(page);
-			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			const can = (p: string) => me.is_super_admin || me.permissions.includes(p);
 			if (!can('audit.view')) {
 				await expect(noAccess(page)).toBeVisible();
 				return;
@@ -411,7 +416,7 @@ for (const role of ROLES) {
 		test('app usage: audit.view', async ({ page }) => {
 			await page.goto(`${UI}/activity`);
 			const me = await who(page);
-			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			const can = (p: string) => me.is_super_admin || me.permissions.includes(p);
 			if (!can('audit.view')) {
 				await expect(noAccess(page)).toBeVisible();
 				return;
@@ -423,7 +428,7 @@ for (const role of ROLES) {
 		test('audit log check: audit.verify, the admin roles only', async ({ page }) => {
 			await page.goto(`${UI}/security-audit?tab=forwarding`);
 			const me = await who(page);
-			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			const can = (p: string) => me.is_super_admin || me.permissions.includes(p);
 			if (!can('audit.view')) {
 				await expect(noAccess(page)).toBeVisible();
 				return;
@@ -440,7 +445,7 @@ for (const role of ROLES) {
 		test('reports: audit.view; save only for super_admin, admin and global_admin', async ({ page }) => {
 			await page.goto(`${UI}/reports`);
 			const me = await who(page);
-			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			const can = (p: string) => me.is_super_admin || me.permissions.includes(p);
 			if (!can('audit.view')) {
 				await expect(noAccess(page)).toBeVisible();
 				return;

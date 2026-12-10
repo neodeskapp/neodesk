@@ -22,8 +22,8 @@ async function boot(page: Page): Promise<{ permissions: string[]; superAdmin: bo
 		const b = await r.json();
 		return {
 			permissions: b.permissions as string[],
-			superAdmin: !!b.isSuperAdmin,
-			csrf: b.csrfToken as string
+			superAdmin: !!b.is_super_admin,
+			csrf: b.csrf_token as string
 		};
 	});
 }

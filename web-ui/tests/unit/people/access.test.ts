@@ -221,7 +221,7 @@ describe('the panel access sheet', () => {
 
 	beforeEach(() => {
 		calls = [];
-		session.user = { id: 1, username: 'demo', role: 'admin', preferredLanguage: null, avatarVersion: null };
+		session.user = { id: 1, username: 'demo', role: 'admin', preferred_language: null, avatar_version: null };
 		vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
 			const url = new URL(input, location.origin);
 			const method = init.method ?? 'GET';

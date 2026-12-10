@@ -93,7 +93,7 @@
 	const uid = $props.id();
 	/** How a recovery code looks; a format, not text to translate */
 	const RECOVERY_FORMAT = 'XXXX-XXXX';
-	const compact = $derived(query.desktop || page.desktopMode);
+	const compact = $derived(query.desktop || page.desktop_mode);
 	/** This server's address, under the title when the admin set no subtitle */
 	const host = typeof location !== 'undefined' ? location.host : '';
 	const mode = $derived(compact ? 'classic' : page.branding.login_promo_mode);
@@ -118,7 +118,7 @@
 	let afterCodes = $state<string | undefined>(undefined);
 	// The QR code comes as a data URL from the server; anything else is not shown
 	const qrSrc = $derived(
-		setup && /^data:image\/(png|svg\+xml|jpeg|gif);base64,/i.test(setup.qrCode) ? setup.qrCode : ''
+		setup && /^data:image\/(png|svg\+xml|jpeg|gif);base64,/i.test(setup.qr_code) ? setup.qr_code : ''
 	);
 	let useRecovery = $state(false);
 	/** ?username= fills it (a sign-in link from the user's page) */
@@ -213,8 +213,8 @@
 			const res = await signIn({
 				username: name,
 				password,
-				...(compact || page.rememberMeOff ? {} : { remember }),
-				clientFingerprint: fingerprint,
+				...(compact || page.remember_me_off ? {} : { remember }),
+				client_fingerprint: fingerprint,
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
 			busy = false;
@@ -230,14 +230,14 @@
 
 	/** Goes on with what a step's answer asks for, or leaves the page when the sign-in is done */
 	async function nextStep(res: SignInResult) {
-		if (res.totpRequired) {
+		if (res.totp_required) {
 			methods = res.methods ?? ['totp', 'recovery'];
 			await showTotp();
-		} else if (res.passwordChangeRequired) {
+		} else if (res.password_change_required) {
 			showChange();
-		} else if (res.passkeySetupRequired) {
+		} else if (res.passkey_setup_required) {
 			showPasskeySetup();
-		} else if (res.totpSetupRequired) {
+		} else if (res.totp_setup_required) {
 			await showSetup();
 		} else {
 			done(res.redirect);
@@ -259,11 +259,11 @@
 		try {
 			const res = await signInWithPasskey({
 				...(second ? { step: 'second' as const } : {}),
-				clientFingerprint: fingerprint,
+				client_fingerprint: fingerprint,
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
 			busy = false;
-			await nextStep({ ...res, totpRequired: false });
+			await nextStep({ ...res, totp_required: false });
 		} catch (err) {
 			busy = false;
 			error = passkeyError(err, 'auth.passkey_not_accepted');
@@ -290,8 +290,8 @@
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
 			busy = false;
-			if (res.recoveryCodes.length > 0) {
-				recoveryCodes = res.recoveryCodes;
+			if (res.recovery_codes.length > 0) {
+				recoveryCodes = res.recovery_codes;
 				afterCodes = res.redirect;
 				step = 'codes';
 				return;
@@ -341,8 +341,8 @@
 		busy = true;
 		try {
 			const res = await changeRequiredPassword({
-				newPassword,
-				confirmPassword: newAgain,
+				new_password: newPassword,
+				confirm_password: newAgain,
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
 			busy = false;
@@ -388,7 +388,7 @@
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
 			busy = false;
-			recoveryCodes = res.recoveryCodes;
+			recoveryCodes = res.recovery_codes;
 			afterCodes = res.redirect;
 			step = 'codes';
 		} catch (err) {
@@ -433,12 +433,12 @@
 		busy = true;
 		try {
 			const res = await verifyTotp({
-				...(useRecovery ? { recoveryCode: value } : { code: value }),
-				clientFingerprint: fingerprint,
+				...(useRecovery ? { recovery_code: value } : { code: value }),
+				client_fingerprint: fingerprint,
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
 			busy = false;
-			await nextStep({ ...res, totpRequired: false });
+			await nextStep({ ...res, totp_required: false });
 		} catch (err) {
 			busy = false;
 			error = signInErrorText(err, 'auth.totp_invalid_code');
@@ -464,7 +464,7 @@
 			await switchLanguage(next, saveLanguage);
 			// The badge's tier names come translated from the server
 			const fresh = await getLoginPage();
-			setCsrfToken(fresh.csrfToken);
+			setCsrfToken(fresh.csrf_token);
 			page = fresh;
 		} catch {
 			// The strings switched but the page's own values didn't reload: nothing to say
@@ -572,7 +572,7 @@
 							</div>
 						{/snippet}
 					</Field>
-					{#if !compact && !page.rememberMeOff}
+					{#if !compact && !page.remember_me_off}
 						<Checkbox
 							inline
 							class="remember-me"
@@ -826,10 +826,10 @@
 				{#if page.branding.show_powered_by && !poweredByShown()}
 					<p class="login-version">
 						{t('branding.powered_by')} <span translate="no">NeoDesk</span>
-						{page.appVersion}
+						{page.app_version}
 					</p>
 				{:else if compact}
-					<p class="login-version">{page.app_name} {page.appVersion}</p>
+					<p class="login-version">{page.app_name} {page.app_version}</p>
 				{/if}
 			</div>
 			{#if languageError}<p class="login-language-error" role="alert">{languageError}</p>{/if}

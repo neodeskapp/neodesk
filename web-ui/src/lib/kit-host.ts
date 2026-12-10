@@ -83,9 +83,9 @@ export function setupNeoDeskKit(): void {
 				? {
 						id: String(u.id),
 						username: u.username,
-						displayName: u.displayName || u.username,
-						roleLabel: u.roleLabel || roleTitle(u.role, t),
-						avatarVersion: u.avatarVersion == null ? null : String(u.avatarVersion)
+						displayName: u.display_name || u.username,
+						roleLabel: u.role_label || roleTitle(u.role, t),
+						avatarVersion: u.avatar_version == null ? null : String(u.avatar_version)
 					}
 				: null;
 		},

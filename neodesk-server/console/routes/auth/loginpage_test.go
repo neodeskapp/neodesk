@@ -49,15 +49,15 @@ func TestLoginPage(t *testing.T) {
 			var skip json.RawMessage
 			_ = dec.Decode(&skip)
 		}
-		if got := strings.Join(keys, ","); got != "success,csrfToken,app_name,appVersion,desktopMode,signedIn,branding,languages,attestation" {
+		if got := strings.Join(keys, ","); got != "success,csrf_token,app_name,app_version,desktop_mode,signed_in,branding,languages,attestation" {
 			t.Errorf("keys = %s", got)
 		}
-		if page["app_name"] != "NeoDesk" || page["appVersion"] != "1.2.3" || page["desktopMode"] != false ||
-			page["signedIn"] != false || page["attestation"] != nil {
+		if page["app_name"] != "NeoDesk" || page["app_version"] != "1.2.3" || page["desktop_mode"] != false ||
+			page["signed_in"] != false || page["attestation"] != nil {
 			t.Errorf("login page = %v", page)
 		}
-		if token, _ := page["csrfToken"].(string); len(token) < 32 {
-			t.Errorf("csrfToken = %q", token)
+		if token, _ := page["csrf_token"].(string); len(token) < 32 {
+			t.Errorf("csrf_token = %q", token)
 		}
 		languages, _ := json.Marshal(page["languages"])
 		if string(languages) != `[{"code":"de","flag":"🇩🇪","name":"German","native":"Deutsch","rtl":false},{"code":"en","flag":"🇬🇧","name":"English","native":"English","rtl":false}]` {
@@ -66,16 +66,16 @@ func TestLoginPage(t *testing.T) {
 
 		// The old desktop mode's cookie, exactly "true"
 		for value, want := range map[string]bool{"true": true, "TRUE": false, "1": false} {
-			if _, page := loginPage(t, w.SignedOut(), "Cookie", "neodesk_desktop_mode="+value); page["desktopMode"] != want {
-				t.Errorf("desktop mode cookie %q: %v", value, page["desktopMode"])
+			if _, page := loginPage(t, w.SignedOut(), "Cookie", "neodesk_desktop_mode="+value); page["desktop_mode"] != want {
+				t.Errorf("desktop mode cookie %q: %v", value, page["desktop_mode"])
 			}
 		}
-		if _, page := loginPage(t, w.As("viewer")); page["signedIn"] != true {
-			t.Errorf("signed in as viewer: %v", page["signedIn"])
+		if _, page := loginPage(t, w.As("viewer")); page["signed_in"] != true {
+			t.Errorf("signed in as viewer: %v", page["signed_in"])
 		}
 		// A pro account may not use the console
-		if _, page := loginPage(t, w.As("pro")); page["signedIn"] != false {
-			t.Errorf("signed in as pro: %v", page["signedIn"])
+		if _, page := loginPage(t, w.As("pro")); page["signed_in"] != false {
+			t.Errorf("signed in as pro: %v", page["signed_in"])
 		}
 
 		// The branding's name and the capacity badge

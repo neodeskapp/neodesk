@@ -165,7 +165,7 @@ func TestImportWithoutMail(t *testing.T) {
 	if !temporaryForm.MatchString(password) {
 		t.Fatalf("temporary password %q", password)
 	}
-	if got := signIn(w, "kim", password); got.Body != `{"success":true,"passwordChangeRequired":true}` {
+	if got := signIn(w, "kim", password); got.Body != `{"success":true,"password_change_required":true}` {
 		t.Errorf("kim's first sign-in: %s", got.Body)
 	}
 

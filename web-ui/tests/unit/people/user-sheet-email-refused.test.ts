@@ -40,8 +40,8 @@ beforeEach(() => {
 		id: 1,
 		username: 'root',
 		role: 'super_admin',
-		preferredLanguage: null,
-		avatarVersion: null
+		preferred_language: null,
+		avatar_version: null
 	};
 });
 

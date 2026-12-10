@@ -36,7 +36,7 @@
 			// The public answer says whether there is a session, so visitors without one
 			// never send a session request that the server refuses
 			const info = await getLoginPage().catch(() => null);
-			if (info?.signedIn) {
+			if (info?.signed_in) {
 				try {
 					await startSession();
 					if (session.raw) initTheme(session.raw.branding.theme_mode, session.raw.palettes);

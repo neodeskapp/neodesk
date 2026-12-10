@@ -93,7 +93,7 @@ describe('session guard', () => {
 
 	test('activity here reaches the server at most once a minute, the last one late', async () => {
 		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
-		g.startGuard({ idleTimeoutMs: 30 * 60_000, warnBeforeMs: 60_000 });
+		g.startGuard({ idle_timeout_ms: 30 * 60_000, warn_before_ms: 60_000 });
 		vi.mocked(fetch).mockClear();
 		vi.mocked(fetch).mockImplementation(() =>
 			Promise.resolve(new Response('{"success":true}', { headers: { 'Content-Type': 'application/json' } }))
@@ -118,7 +118,7 @@ describe('session guard', () => {
 
 	test('starting pings the server as activity once, so the page load is stored', async () => {
 		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
-		g.startGuard({ idleTimeoutMs: 30 * 60_000, warnBeforeMs: 60_000 });
+		g.startGuard({ idle_timeout_ms: 30 * 60_000, warn_before_ms: 60_000 });
 		const pings = vi
 			.mocked(fetch)
 			.mock.calls.filter(([url]) => String(url).startsWith('/api/auth/verify'))
@@ -128,7 +128,7 @@ describe('session guard', () => {
 
 	test('idle: a warning before the timeout, hidden again by any activity', async () => {
 		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
-		g.startGuard({ idleTimeoutMs: 120_000, warnBeforeMs: 30_000 });
+		g.startGuard({ idle_timeout_ms: 120_000, warn_before_ms: 30_000 });
 		await vi.advanceTimersByTimeAsync(89_000);
 		expect(g.guard.warning).toBeNull();
 		await vi.advanceTimersByTimeAsync(1_500);
@@ -140,7 +140,7 @@ describe('session guard', () => {
 	test('a "Remember me" session of 30 days warns near its end, not at once (setTimeout keeps at most 24.8 days)', async () => {
 		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
 		const day = 24 * 3_600_000;
-		g.startGuard({ idleTimeoutMs: 30 * day, warnBeforeMs: 60_000, maxAgeMs: 30 * day });
+		g.startGuard({ idle_timeout_ms: 30 * day, warn_before_ms: 60_000, max_age_ms: 30 * day });
 		await vi.advanceTimersByTimeAsync(1_000);
 		expect(g.guard.warning).toBeNull();
 		await vi.advanceTimersByTimeAsync(30 * day - 62_000);
@@ -151,7 +151,7 @@ describe('session guard', () => {
 
 	test('at the end of the idle time a failed check (502, network) signs nobody out and is tried again', async () => {
 		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
-		g.startGuard({ idleTimeoutMs: 120_000, warnBeforeMs: 30_000 });
+		g.startGuard({ idle_timeout_ms: 120_000, warn_before_ms: 30_000 });
 		vi.mocked(fetch).mockImplementation(() => Promise.resolve(new Response('bad gateway', { status: 502 })));
 		await vi.advanceTimersByTimeAsync(125_000);
 		expect(assign).not.toHaveBeenCalled();
@@ -167,13 +167,13 @@ describe('session guard', () => {
 
 	test('a passed check after another tab kept the session alive hides the warning and waits again', async () => {
 		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
-		g.startGuard({ idleTimeoutMs: 120_000, warnBeforeMs: 30_000 });
+		g.startGuard({ idle_timeout_ms: 120_000, warn_before_ms: 30_000 });
 		await vi.advanceTimersByTimeAsync(91_000);
 		expect(g.guard.warning).not.toBeNull();
 		vi.mocked(fetch).mockImplementation(() =>
 			Promise.resolve(
 				new Response(
-					JSON.stringify({ session: { lastActivityAt: new Date(Date.now() + 20_000).toISOString() } }),
+					JSON.stringify({ session: { last_activity_at: new Date(Date.now() + 20_000).toISOString() } }),
 					{
 						headers: { 'Content-Type': 'application/json' }
 					}

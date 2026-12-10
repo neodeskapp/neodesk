@@ -156,7 +156,7 @@ and routes send it; the browser never decides. On a server that may hide
 the badge the stored switches count again, for the line and for the
 badge. The bootstrap carries the gate's answer as
 `branding.can_hide_powered_by`, so the settings page can show the switches on
-a server that may use them, and `/console-boot.js` carries `poweredBy`,
+a server that may use them, and `/console-boot.js` carries `powered_by`,
 the answer for the badge.
 
 ## `branding_config`

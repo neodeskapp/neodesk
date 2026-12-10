@@ -61,7 +61,7 @@ const nodeTheme = `    var choice = get('nd-theme-choice');
 `
 
 // nodePublicPaths are the pages without a session in the Node recordings.
-const nodePublicPaths = `"publicPaths":["/login","/portal","/d","/remote"]`
+const nodePublicPaths = `"public_paths":["/login","/portal","/d","/remote"]`
 
 // nodeSidebarWidth set the old sidebar's saved width before the app
 // loaded; the rail and the entry list have fixed widths, so the console
@@ -76,7 +76,7 @@ const nodeSidebarWidth = `    // Sidebar width (same key and 200-320 px range as
 // console, see testdata/README.md): the script itself, the values as
 // JSON.stringify wrote them, and every "<" escaped. Two exceptions: the
 // accessibility settings are the new ones (nodeA11y), so is the theme
-// (nodeTheme), and publicPaths lists more pages (nodePublicPaths).
+// (nodeTheme), and public_paths lists more pages (nodePublicPaths).
 func TestBootScriptAsNodeSentIt(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("testdata", "bootscript.json"))
 	if err != nil {
@@ -100,7 +100,7 @@ func TestBootScriptAsNodeSentIt(t *testing.T) {
 			t.Fatalf("vector %d: %v", i, err)
 		}
 		boot := parsed.(*branding.Object)
-		boot.Set("publicPaths", publicPaths)
+		boot.Set("public_paths", publicPaths)
 		if strings.Count(v.Body, nodeA11y) != 1 {
 			t.Fatalf("vector %d: the recording has no accessibility part", i)
 		}
@@ -121,7 +121,7 @@ func TestBootScriptAsNodeSentIt(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want = strings.Replace(want, nodePublicPaths, `"publicPaths":`+string(paths), 1)
+		want = strings.Replace(want, nodePublicPaths, `"public_paths":`+string(paths), 1)
 		if got := string(bootScriptBody(boot)); got != want {
 			t.Errorf("vector %d (%s): the script differs\n  node: ...%s\n    go: ...%s", i, v.Boot, tail(v.Body), tail(got))
 		}
@@ -155,7 +155,7 @@ func TestBootScriptSkipsTheSessionOnEveryPublicPage(t *testing.T) {
 		}
 		pages++
 		if !listed["/"+e.Name()] {
-			t.Errorf("publicPaths lacks /%s, a page of web-ui/src/routes/(public)", e.Name())
+			t.Errorf("public_paths lacks /%s, a page of web-ui/src/routes/(public)", e.Name())
 		}
 	}
 	if pages < 5 {

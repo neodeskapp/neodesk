@@ -36,15 +36,15 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "appVersion": "<version>",
      "app_name": "NeoDesk",
+     "app_version": "<version>",
      "attestation": null,
      "branding": {
       "footer_text": "",
@@ -61,8 +61,8 @@
       "logo_url": "",
       "show_powered_by": true
      },
-     "csrfToken": "<volatile>",
-     "desktopMode": false,
+     "csrf_token": "<volatile>",
+     "desktop_mode": false,
      "languages": [
       {
        "code": "id",
@@ -247,7 +247,7 @@
        "rtl": false
       }
      ],
-     "signedIn": false,
+     "signed_in": false,
      "success": true
     }
    }
@@ -283,15 +283,15 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "appVersion": "<version>",
      "app_name": "NeoDesk",
+     "app_version": "<version>",
      "attestation": null,
      "branding": {
       "footer_text": "",
@@ -308,8 +308,8 @@
       "logo_url": "",
       "show_powered_by": true
      },
-     "csrfToken": "<volatile>",
-     "desktopMode": false,
+     "csrf_token": "<volatile>",
+     "desktop_mode": false,
      "languages": [
       {
        "code": "id",
@@ -494,7 +494,7 @@
        "rtl": false
       }
      ],
-     "signedIn": true,
+     "signed_in": true,
      "success": true
     }
    }

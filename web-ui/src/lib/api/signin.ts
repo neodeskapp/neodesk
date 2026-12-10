@@ -21,12 +21,12 @@ export type Slide = v.InferOutput<typeof Slide>;
 /** GET /api/auth/login-page: what the page shows before sign-in (no user data) */
 export const LoginPage = v.object({
 	success: v.literal(true),
-	csrfToken: v.string(),
+	csrf_token: v.string(),
 	app_name: v.string(),
-	appVersion: v.string(),
-	desktopMode: v.boolean(),
+	app_version: v.string(),
+	desktop_mode: v.boolean(),
 	/** This browser has a console session (absent on servers before it was added) */
-	signedIn: v.optional(v.boolean(), false),
+	signed_in: v.optional(v.boolean(), false),
 	branding: v.object({
 		logo_type: v.string(),
 		logo_svg: v.string(),
@@ -47,7 +47,7 @@ export const LoginPage = v.object({
 		v.object({ tier: v.string(), brand: v.string(), badge_title: v.string(), tier_label: v.string() })
 	),
 	/** The server turned "Remember me" off (SESSION_REMEMBER_MAX_AGE=0); absent while it is on */
-	rememberMeOff: v.optional(v.boolean())
+	remember_me_off: v.optional(v.boolean())
 });
 export type LoginPage = v.InferOutput<typeof LoginPage>;
 export type LoginBranding = LoginPage['branding'];
@@ -60,15 +60,15 @@ export function getLoginPage(signal?: AbortSignal): Promise<LoginPage> {
 /** POST /api/auth/login and /api/auth/totp/verify */
 export const SignInResult = v.looseObject({
 	success: v.literal(true),
-	totpRequired: v.optional(v.boolean(), false),
+	totp_required: v.optional(v.boolean(), false),
 	/** Two-factor sign-in is mandatory and the account has none: set it up first */
-	totpSetupRequired: v.optional(v.boolean(), false),
+	totp_setup_required: v.optional(v.boolean(), false),
 	/** An admin requires a new password: choose it before the sign-in ends */
-	passwordChangeRequired: v.optional(v.boolean(), false),
+	password_change_required: v.optional(v.boolean(), false),
 	/** The account's role must sign in with a passkey and it has none: add one first */
-	passkeySetupRequired: v.optional(v.boolean(), false),
+	passkey_setup_required: v.optional(v.boolean(), false),
 	/**
-	 * With totpRequired: how the account can give its second factor
+	 * With totp_required: how the account can give its second factor
 	 * ("passkey", "totp", "recovery"). Servers before passkeys send none:
 	 * the app's code and a recovery code then.
 	 */
@@ -81,7 +81,7 @@ export interface PasswordSignIn {
 	username: string;
 	password: string;
 	remember?: boolean;
-	clientFingerprint: string;
+	client_fingerprint: string;
 	return?: string;
 }
 
@@ -89,8 +89,8 @@ export function signIn(body: PasswordSignIn): Promise<SignInResult> {
 	return api(SignInResult, '/api/auth/login', { method: 'POST', body, allowAnonymous: true });
 }
 
-export type TotpSignIn = ({ code: string } | { recoveryCode: string }) & {
-	clientFingerprint: string;
+export type TotpSignIn = ({ code: string } | { recovery_code: string }) & {
+	client_fingerprint: string;
 	return?: string;
 };
 
@@ -101,11 +101,11 @@ export function verifyTotp(body: TotpSignIn): Promise<SignInResult> {
 /**
  * The new password an admin asked for, after the password step (and the
  * code, with a second factor). The answer finishes the sign-in, or asks for
- * the set-up of a mandatory second factor (totpSetupRequired).
+ * the set-up of a mandatory second factor (totp_setup_required).
  */
 export function changeRequiredPassword(body: {
-	newPassword: string;
-	confirmPassword: string;
+	new_password: string;
+	confirm_password: string;
 	return?: string;
 }): Promise<SignInResult> {
 	return api(SignInResult, '/api/auth/password/required', { method: 'POST', body, allowAnonymous: true });
@@ -113,7 +113,7 @@ export function changeRequiredPassword(body: {
 
 /** The secret and QR code of the two-factor set-up a mandatory second factor asks for after the password */
 export const RequiredTotpSetup = v.looseObject({
-	qrCode: v.optional(v.string(), ''),
+	qr_code: v.optional(v.string(), ''),
 	secret: v.optional(v.string(), '')
 });
 export type RequiredTotpSetup = v.InferOutput<typeof RequiredTotpSetup>;
@@ -126,7 +126,7 @@ export function setupRequiredTotp(): Promise<RequiredTotpSetup> {
 export const RequiredTotpResult = v.looseObject({
 	success: v.literal(true),
 	redirect: v.optional(v.string()),
-	recoveryCodes: v.optional(v.array(v.string()), [])
+	recovery_codes: v.optional(v.array(v.string()), [])
 });
 export type RequiredTotpResult = v.InferOutput<typeof RequiredTotpResult>;
 

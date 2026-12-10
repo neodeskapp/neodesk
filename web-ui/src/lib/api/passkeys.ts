@@ -179,7 +179,7 @@ const Added = v.looseObject({
 	success: v.literal(true),
 	data: v.optional(Passkey),
 	redirect: v.optional(v.string()),
-	recoveryCodes: v.optional(v.array(v.string()), [])
+	recovery_codes: v.optional(v.array(v.string()), [])
 });
 export type PasskeyAdded = v.InferOutput<typeof Added>;
 
@@ -221,7 +221,7 @@ export function removePasskey(id: number, proof: { password?: string; code?: str
  */
 export async function signInWithPasskey(body: {
 	step?: 'second';
-	clientFingerprint: string;
+	client_fingerprint: string;
 	return?: string;
 }): Promise<SignInResult> {
 	const step = body.step ? { step: body.step } : {};

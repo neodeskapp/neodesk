@@ -14,16 +14,16 @@ import (
 // to the web app.
 type Policy struct {
 	// IdleTimeoutMs ends a session that long after its last counted request.
-	IdleTimeoutMs int64 `json:"idleTimeoutMs"`
+	IdleTimeoutMs int64 `json:"idle_timeout_ms"`
 	// MaxAgeMs ends a session that long after sign-in, whatever happens.
-	MaxAgeMs int64 `json:"maxAgeMs"`
+	MaxAgeMs int64 `json:"max_age_ms"`
 	// WarnBeforeMs is how long before the idle end the web app warns.
-	WarnBeforeMs int64 `json:"warnBeforeMs"`
+	WarnBeforeMs int64 `json:"warn_before_ms"`
 	// MaxSessionsPerUser is the number of sessions an account may have at
 	// once. 0 means any number. Without SESSION_MAX_PER_USER it is the cap
 	// of DefaultMaxPerUser, and the setting "One session per account"
 	// (Manager.Limit) can make it 1.
-	MaxSessionsPerUser int `json:"maxSessionsPerUser"`
+	MaxSessionsPerUser int `json:"max_sessions_per_user"`
 	// MaxPerUserEnv is SESSION_MAX_PER_USER as it was set, trimmed; "" when
 	// it was not set or not a number. A value here decides over the
 	// setting.

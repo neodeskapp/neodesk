@@ -173,8 +173,8 @@ func TestSignInFlow(t *testing.T) {
 		return map[string]any{"username": flowUser, "password": password}
 	}
 	sessionTimes := []string{
-		"data.sessions[*].id", "data.sessions[*].createdAt integer", "data.sessions[*].lastActivityAt integer",
-		"data.sessions[*].endedAt integer", "data.sessions[*].expiresAt integer",
+		"data.sessions[*].id", "data.sessions[*].created_at integer", "data.sessions[*].last_activity_at integer",
+		"data.sessions[*].ended_at integer", "data.sessions[*].expires_at integer",
 	}
 
 	// Enrolment.
@@ -182,20 +182,20 @@ func TestSignInFlow(t *testing.T) {
 	f.do("status-before", browser, "GET", "/api/auth/totp/status", nil)
 	f.do("enable-before-setup", browser, "POST", "/api/auth/totp/enable", map[string]any{"code": "123456"})
 	setup := f.do("setup", browser, "POST", "/api/auth/totp/setup", map[string]any{},
-		`qrCode ^aaaa:aaaaa/aaa;aaaa99,[9aA+/_=-]+$`, `secret ^[9aA+/_=-]{32}$`, "otpauthUrl")
+		`qr_code ^aaaa:aaaaa/aaa;aaaa99,[9aA+/_=-]+$`, `secret ^[9aA+/_=-]{32}$`, "otpauth_url")
 	secret, _ := field(t, setup, "secret").(string)
 	if !regexp.MustCompile(`^[A-Z2-7]{32}$`).MatchString(secret) {
 		t.Fatalf("setup: the secret is not 32 base32 characters")
 	}
 	wantURL := "otpauth://totp/NeoDesk:" + flowUser + "?secret=" + secret + "&issuer=NeoDesk&digits=6&period=30"
-	if got := field(t, setup, "otpauthUrl"); got != wantURL {
-		t.Errorf("setup: otpauthUrl is not the address of the secret for %s", flowUser)
+	if got := field(t, setup, "otpauth_url"); got != wantURL {
+		t.Errorf("setup: otpauth_url is not the address of the secret for %s", flowUser)
 	}
 	f.do("enable-wrong-code", browser, "POST", "/api/auth/totp/enable", map[string]any{"code": wrongCode(t, secret)})
 	f.do("status-while-pending", browser, "GET", "/api/auth/totp/status", nil)
 	enabled := f.do("enable", browser, "POST", "/api/auth/totp/enable", map[string]any{"code": currentCode(t, secret)},
-		`recoveryCodes[*] ^[9aA+/_=-]{9}$`)
-	codes, _ := field(t, enabled, "recoveryCodes").([]any)
+		`recovery_codes[*] ^[9aA+/_=-]{9}$`)
+	codes, _ := field(t, enabled, "recovery_codes").([]any)
 	if len(codes) != 8 {
 		t.Fatalf("enable: %d recovery codes, want 8", len(codes))
 	}
@@ -215,8 +215,8 @@ func TestSignInFlow(t *testing.T) {
 	f.do("code-missing", browser, "POST", "/api/auth/totp/verify", map[string]any{})
 	f.do("code-right", browser, "POST", "/api/auth/totp/verify", map[string]any{"code": currentCode(t, secret), "return": "/devices"})
 	f.do("verify-after-code", browser, "GET", "/api/auth/verify", nil,
-		"user.id integer", "session.createdAt integer", "session.lastActivityAt integer",
-		"session.idleExpiresAt integer", "session.absoluteExpiresAt integer", "session.serverNow integer")
+		"user.id integer", "session.created_at integer", "session.last_activity_at integer",
+		"session.idle_expires_at integer", "session.absolute_expires_at integer", "session.server_now integer")
 	f.do("code-after-sign-in", browser, "POST", "/api/auth/totp/verify", map[string]any{"code": currentCode(t, secret)})
 	f.do("sessions-after-code", browser, "GET", "/api/auth/sessions", nil, sessionTimes...)
 	f.do("sign-out-2", browser, "POST", "/api/auth/logout", map[string]any{})
@@ -225,12 +225,12 @@ func TestSignInFlow(t *testing.T) {
 	first, _ := codes[0].(string)
 	secondCode, _ := codes[1].(string)
 	f.do("password-step-2", browser, "POST", "/api/auth/login", credentials(flowPassword))
-	f.do("recovery-wrong", browser, "POST", "/api/auth/totp/verify", map[string]any{"recoveryCode": "0000-0000"})
-	f.do("recovery-right", browser, "POST", "/api/auth/totp/verify", map[string]any{"recoveryCode": first})
+	f.do("recovery-wrong", browser, "POST", "/api/auth/totp/verify", map[string]any{"recovery_code": "0000-0000"})
+	f.do("recovery-right", browser, "POST", "/api/auth/totp/verify", map[string]any{"recovery_code": first})
 	f.do("sign-out-3", browser, "POST", "/api/auth/logout", map[string]any{})
 	f.do("password-step-3", browser, "POST", "/api/auth/login", credentials(flowPassword))
-	f.do("recovery-used", browser, "POST", "/api/auth/totp/verify", map[string]any{"recoveryCode": first})
-	f.do("recovery-lower-case", browser, "POST", "/api/auth/totp/verify", map[string]any{"recoveryCode": " " + strings.ToLower(secondCode) + " "})
+	f.do("recovery-used", browser, "POST", "/api/auth/totp/verify", map[string]any{"recovery_code": first})
+	f.do("recovery-lower-case", browser, "POST", "/api/auth/totp/verify", map[string]any{"recovery_code": " " + strings.ToLower(secondCode) + " "})
 
 	// Switching the second factor off needs the password.
 	f.do("disable-wrong-password", browser, "POST", "/api/auth/totp/disable", map[string]any{"password": "not-the-password"})
@@ -240,14 +240,14 @@ func TestSignInFlow(t *testing.T) {
 	// The password. Creating the account and these two requests are the
 	// three that the limit of password changes lets through in five minutes.
 	f.do("password-mismatch", browser, "POST", "/api/auth/password",
-		map[string]any{"currentPassword": flowPassword, "newPassword": flowNewPassword, "confirmPassword": flowPassword})
+		map[string]any{"current_password": flowPassword, "new_password": flowNewPassword, "confirm_password": flowPassword})
 	f.do("password-change", browser, "POST", "/api/auth/password",
-		map[string]any{"currentPassword": flowPassword, "newPassword": flowNewPassword, "confirmPassword": flowNewPassword})
+		map[string]any{"current_password": flowPassword, "new_password": flowNewPassword, "confirm_password": flowNewPassword})
 	// The sign-out page refuses a GET and keeps the session; its form posts
 	f.do("sign-out-page", browser, "GET", "/logout", nil)
 	f.do("verify-after-sign-out-page", browser, "GET", "/api/auth/verify", nil,
-		"user.id integer", "session.createdAt integer", "session.lastActivityAt integer",
-		"session.idleExpiresAt integer", "session.absoluteExpiresAt integer", "session.serverNow integer")
+		"user.id integer", "session.created_at integer", "session.last_activity_at integer",
+		"session.idle_expires_at integer", "session.absolute_expires_at integer", "session.server_now integer")
 	f.do("sign-out-form", browser, "POST", "/logout", nil)
 	f.do("verify-after-sign-out-form", browser, "GET", "/api/auth/verify", nil)
 	f.do("old-password", browser, "POST", "/api/auth/login", credentials(flowPassword))

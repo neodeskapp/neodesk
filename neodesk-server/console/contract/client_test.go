@@ -58,14 +58,14 @@ func (f *fakeConsole) handler() http.Handler {
 		_ = json.NewEncoder(w).Encode(v)
 	}
 	mux.HandleFunc("GET /api/auth/login-page", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 200, map[string]any{"success": true, "csrfToken": token(w, r)})
+		writeJSON(w, 200, map[string]any{"success": true, "csrf_token": token(w, r)})
 	})
 	mux.HandleFunc("GET /api/console/bootstrap", func(w http.ResponseWriter, r *http.Request) {
 		if !signedIn(r) {
 			writeJSON(w, 401, map[string]any{"success": false})
 			return
 		}
-		writeJSON(w, 200, map[string]any{"success": true, "csrfToken": token(w, r)})
+		writeJSON(w, 200, map[string]any{"success": true, "csrf_token": token(w, r)})
 	})
 	mux.HandleFunc("GET /api/auth/verify", func(w http.ResponseWriter, r *http.Request) {
 		if !signedIn(r) {

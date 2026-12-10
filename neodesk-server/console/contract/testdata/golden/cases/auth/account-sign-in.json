@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/auth/login",
   "body": {
-   "clientFingerprint": "contract-fingerprint-01",
+   "client_fingerprint": "contract-fingerprint-01",
    "password": "Contract-Auth-1!x",
    "return": "/devices?tab=1",
    "username": "contract_auth_tmp"
@@ -45,9 +45,9 @@
     "json": {
      "redirect": "/devices?tab=1",
      "session": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "replacedPriorSessions": 0
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "replaced_prior_sessions": 0
      },
      "success": true,
      "user": {

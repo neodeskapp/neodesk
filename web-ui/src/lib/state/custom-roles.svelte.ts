@@ -77,7 +77,7 @@ export function customRoleFallback(name: string): string {
 	if (!isCustomRoleName(name)) return name;
 	// The signed-in account's own role: the bootstrap names its label
 	const own = session.user;
-	if (own && own.role === name && own.roleLabel) return own.roleLabel;
+	if (own && own.role === name && own.role_label) return own.role_label;
 	const words = name.slice(CUSTOM_ROLE_PREFIX.length).replace(/_/g, ' ').trim();
 	return words ? words.charAt(0).toUpperCase() + words.slice(1) : name;
 }

@@ -185,7 +185,7 @@ func (c *consoleClient) refreshCSRF(ctx context.Context) error {
 			return err
 		}
 		c.keepCookies(res.header)
-		token := prop(res.json(), "csrfToken")
+		token := prop(res.json(), "csrf_token")
 		if res.ok() && truthy(token) {
 			c.csrf = toString(token)
 			return nil

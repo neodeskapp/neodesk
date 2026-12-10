@@ -197,7 +197,7 @@ func TestRoleChangeEndsTheAccountsSessions(t *testing.T) {
 const (
 	// ownPassword is a change of one's own password that is refused: the
 	// test accounts have no password that "x" matches
-	ownPassword = `{"currentPassword":"x","newPassword":"Other-Pass-2!","confirmPassword":"Other-Pass-2!"}`
+	ownPassword = `{"current_password":"x","new_password":"Other-Pass-2!","confirm_password":"Other-Pass-2!"}`
 	// passwordPolicy is the RateLimit-Policy of the password change limit
 	passwordPolicy = "3;w=300"
 	tooManyChanges = `{"success":false,"error":"Too many password change attempts. Please try again later."}`

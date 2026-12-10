@@ -119,7 +119,7 @@
 		totpBusy = true;
 		try {
 			const s = await setupTotp();
-			setup = { qrCode: s.qrCode ?? '', secret: s.secret ?? '' };
+			setup = { qrCode: s.qr_code ?? '', secret: s.secret ?? '' };
 			code = '';
 			codeStatus = NO_LINE;
 			totpView = 'setup';

@@ -29,13 +29,13 @@ Things that hold for all of them:
 
 ### `GET /api/auth/login-page` (91-144)
 
-No service call. `signedIn` is `sess.UserID() != 0` and the session user's
+No service call. `signed_in` is `sess.UserID() != 0` and the session user's
 role is not `pro`. Everything else comes from branding, i18n and
 attestation.
 
 ### `POST /api/auth/login` (149-297), `loginLimiter`
 
-1. `meta := m.ClientMeta(r, body.clientFingerprint || body.fingerprint)`.
+1. `meta := m.ClientMeta(r, body.client_fingerprint || body.fingerprint)`.
 2. `username` or `password` falsy: `400 <auth.invalid_credentials>`.
    `username.length > 128 || password.length > 128`: the same 400. (A
    number or an object has no length and passes this check.)
@@ -72,7 +72,7 @@ attestation.
    fails), then `sess.Set("pendingTotpUserId", user.ID)`,
    `sess.Set("pendingTotpUser", user)` (the `authn.User` marshals to what
    Node stored), `sess.Set("pendingClientMeta", meta)`, answer
-   `200 {success:true, totpRequired:true}`. Node also stored
+   `200 {success:true, totp_required:true}`. Node also stored
    `goPartialToken` when the user object had one; it never has (kept
    defect S10).
 10. Else `sess.Regenerate()`, `sess.Establish(session.User{...}, meta)`,
@@ -97,8 +97,8 @@ No service call: `m.Policy()`, the session's fields, `m.List(ctx, userID, sess.I
 
 ### `POST /api/auth/password` (372-422), `requireAuth`, `passwordChangeLimiter`
 
-1. `currentPassword` or `newPassword` falsy: `400 <auth.password_required>`.
-2. `newPassword !== confirmPassword`: `400 <auth.passwords_mismatch>`.
+1. `current_password` or `new_password` falsy: `400 <auth.password_required>`.
+2. `new_password !== confirm_password`: `400 <auth.passwords_mismatch>`.
 3. `err := s.ChangePassword(ctx, sess.UserID(), currentPassword, newPassword)`.
    A `Refusal` (`ErrUserNotFound`, `ErrWrongPassword`,
    `ErrPasswordTooShort`): `400 {success:false, error:<its text>}`, in
@@ -157,8 +157,8 @@ No second factor and no `pro` check on this path (kept defect S11).
    `Go server rejected TOTP` and `401 <auth.totp_invalid_code>`, a `token`
    finishes the sign-in with the method `totp (Go delegated)`. Never
    reached (kept defect S10).
-3. `recoveryCode` truthy: `ok, err := s.VerifyRecoveryCode(ctx, id, recoveryCode)`,
-   method `recovery`. A `recoveryCode` that is not text made Node throw:
+3. `recovery_code` truthy: `ok, err := s.VerifyRecoveryCode(ctx, id, recoveryCode)`,
+   method `recovery`. A `recovery_code` that is not text made Node throw:
    500. Else `code` truthy: `ok, err := s.VerifyTOTPCode(ctx, id, code)`,
    method `totp`. A `code` that is not text is never right, but the stored
    secret is still read, so a secret that is no base32 is a 500 either way.
@@ -174,7 +174,7 @@ No second factor and no `pro` check on this path (kept defect S11).
 1. `s.IsTOTPEnabled(ctx, userID)` true: `400 <auth.totp_already_enabled>`.
 2. `setup, err := s.GenerateTOTPSetup(ctx, userID)`. `Refusal`
    (`ErrUserNotFound`): `400 {success:false, error}`.
-3. `200 {success:true, qrCode, secret, otpauthUrl}`: `setup` marshals to
+3. `200 {success:true, qr_code, secret, otpauth_url}`: `setup` marshals to
    the three fields in this order.
 
 ### `POST /api/auth/totp/enable` (831-873), `requireAuth`
@@ -185,7 +185,7 @@ No second factor and no `pro` check on this path (kept defect S11).
    (`ErrTOTPNotSetUp`, `ErrInvalidTOTPCode`): `400 {success:false, error}`.
 3. Mirror to the Go server (`userSync.mirrorTotpEnable`, best effort).
 4. Audit `totp_enabled` / `2FA enabled`,
-   `200 {success:true, recoveryCodes: codes}`.
+   `200 {success:true, recovery_codes: codes}`.
 
 ### `POST /api/auth/totp/disable` (878-923), `requireAuth`
 

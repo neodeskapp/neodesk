@@ -20,7 +20,7 @@ import { UI } from './roles.ts';
 import { httpSink, mailSink, ownAddresses, unquote, until, type HttpSink, type MailSink } from './sinks.ts';
 
 interface Boot {
-	csrfToken: string;
+	csrf_token: string;
 }
 
 interface Api {
@@ -31,7 +31,7 @@ interface Api {
 async function api(page: Page): Promise<Api> {
 	const r = await page.request.get('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
 	const boot = (await r.json()) as Boot;
-	const headers = { Accept: 'application/json', 'X-CSRF-Token': boot.csrfToken };
+	const headers = { Accept: 'application/json', 'X-CSRF-Token': boot.csrf_token };
 	return {
 		get: (path) => page.request.get(path, { headers }),
 		send: (method, path, data) => page.request.fetch(path, { method, data: data ?? {}, headers })

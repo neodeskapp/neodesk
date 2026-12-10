@@ -119,7 +119,7 @@ func init() {
 		// the limit sends one here.
 		contract.Case{
 			Name: "password-refused", Method: "POST", Path: "/api/auth/password",
-			Body: map[string]any{"currentPassword": "a", "newPassword": "b", "confirmPassword": "b"}, Roles: guests,
+			Body: map[string]any{"current_password": "a", "new_password": "b", "confirm_password": "b"}, Roles: guests,
 		},
 
 		// Single sign-on on an instance without an identity provider.
@@ -151,7 +151,7 @@ func init() {
 		},
 		login("account-sign-in", map[string]any{
 			"username": authTmpUser, "password": authTmpPassword,
-			"return": "/devices?tab=1", "clientFingerprint": "contract-fingerprint-01",
+			"return": "/devices?tab=1", "client_fingerprint": "contract-fingerprint-01",
 		}),
 		contract.Case{Name: "account-verify", Path: "/api/auth/verify", Roles: signedOut},
 		contract.Case{Name: "account-sessions", Path: "/api/auth/sessions", Roles: signedOut},
@@ -167,7 +167,7 @@ func init() {
 		contract.Case{Name: "account-sessions-after", Path: "/api/auth/sessions", Roles: signedOut},
 		contract.Case{
 			Name: "account-password-change", Method: "POST", Path: "/api/auth/password", Roles: signedOut,
-			Body: map[string]any{"currentPassword": authTmpPassword, "newPassword": authTmpNewPassword, "confirmPassword": authTmpNewPassword},
+			Body: map[string]any{"current_password": authTmpPassword, "new_password": authTmpNewPassword, "confirm_password": authTmpNewPassword},
 		},
 		contract.Case{Name: "account-logout", Method: "POST", Path: "/api/auth/logout", Body: map[string]any{}, Roles: signedOut},
 		contract.Case{Name: "account-verify-after-logout", Path: "/api/auth/verify", Roles: signedOut},

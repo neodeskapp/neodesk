@@ -47,9 +47,9 @@
     "json": {
      "redirect": "/",
      "session": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "replacedPriorSessions": 1
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "replaced_prior_sessions": 1
      },
      "success": true,
      "user": {

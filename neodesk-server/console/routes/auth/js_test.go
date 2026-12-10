@@ -209,7 +209,7 @@ func TestStoredJSON(t *testing.T) {
 }
 
 func TestPendingAccount(t *testing.T) {
-	who := pendingAccount(json.RawMessage(`{"id":"12","username":"alice","role":"admin","preferred_language":"de","totpRequired":true,"goPartialToken":null}`))
+	who := pendingAccount(json.RawMessage(`{"id":"12","username":"alice","role":"admin","preferred_language":"de","totp_required":true,"goPartialToken":null}`))
 	if who.id != 12 || string(who.ID) != `"12"` || who.username != "alice" || who.role != "admin" || who.language != "de" ||
 		string(who.Username) != `"alice"` || string(who.Role) != `"admin"` || string(who.PreferredLanguage) != `"de"` {
 		t.Errorf("account: %+v", who)

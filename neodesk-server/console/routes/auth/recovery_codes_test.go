@@ -35,7 +35,7 @@ func TestNewRecoveryCodesWithACurrentCode(t *testing.T) {
 		res := a.post("/api/auth/totp/recovery-codes", fmt.Sprintf(`{"code":%q}`, code))
 		var out struct {
 			Success       bool     `json:"success"`
-			RecoveryCodes []string `json:"recoveryCodes"`
+			RecoveryCodes []string `json:"recovery_codes"`
 		}
 		if err := json.Unmarshal([]byte(res.body), &out); res.status != http.StatusOK || err != nil || !out.Success || len(out.RecoveryCodes) != 8 {
 			t.Fatalf("new codes: %d %s", res.status, res.body)
@@ -58,8 +58,8 @@ func TestNewRecoveryCodesWithACurrentCode(t *testing.T) {
 		// The old code no longer signs in, a new one does
 		b := w.agent()
 		want(t, "password step", b.post("/api/auth/login", login("mia", password)), http.StatusOK, secondFactorDue)
-		want(t, "an old code", b.post("/api/auth/totp/verify", `{"recoveryCode":"3FA9-0C7E"}`), http.StatusUnauthorized, invalidCode)
-		if res := b.post("/api/auth/totp/verify", fmt.Sprintf(`{"recoveryCode":%q}`, out.RecoveryCodes[3])); res.status != http.StatusOK {
+		want(t, "an old code", b.post("/api/auth/totp/verify", `{"recovery_code":"3FA9-0C7E"}`), http.StatusUnauthorized, invalidCode)
+		if res := b.post("/api/auth/totp/verify", fmt.Sprintf(`{"recovery_code":%q}`, out.RecoveryCodes[3])); res.status != http.StatusOK {
 			t.Errorf("a new code: %d %s", res.status, res.body)
 		}
 	})

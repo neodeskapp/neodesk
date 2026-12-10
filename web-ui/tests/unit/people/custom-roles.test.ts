@@ -148,9 +148,9 @@ describe('the account own custom role', () => {
 			id: 7,
 			username: 'hd',
 			role: 'custom_helpdesk',
-			roleLabel: 'Helpdesk team',
-			preferredLanguage: null,
-			avatarVersion: null
+			role_label: 'Helpdesk team',
+			preferred_language: null,
+			avatar_version: null
 		};
 		expect(customRoleFallback('custom_helpdesk')).toBe('Helpdesk team');
 		expect(roleLabel('custom_helpdesk', (k) => k)).toBe('Helpdesk team');

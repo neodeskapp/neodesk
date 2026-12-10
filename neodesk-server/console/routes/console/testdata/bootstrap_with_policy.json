@@ -381,7 +381,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/",
@@ -391,7 +391,7 @@
       },
       {
        "core": true,
-       "countId": "reg-sidebar-badge",
+       "count_id": "reg-sidebar-badge",
        "external": false,
        "group": "",
        "href": "/registrations",
@@ -401,7 +401,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/?activateAgent=1",
@@ -411,7 +411,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": true,
        "group": "",
        "href": "/remote",
@@ -421,7 +421,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/network",
@@ -431,7 +431,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/fleet",
@@ -441,7 +441,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/cross-platform",
@@ -451,7 +451,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/cdap",
@@ -468,7 +468,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/help-requests",
@@ -478,7 +478,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/tickets",
@@ -488,7 +488,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/toolkit",
@@ -505,7 +505,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/users",
@@ -515,7 +515,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/organizations",
@@ -525,7 +525,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/permissions",
@@ -542,7 +542,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/security-audit",
@@ -552,7 +552,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/activity",
@@ -562,7 +562,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/reports",
@@ -572,7 +572,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/commercialization?tab=sessions",
@@ -589,7 +589,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/settings",
@@ -599,7 +599,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/settings?tab=branding",
@@ -609,7 +609,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/settings?tab=auth",
@@ -619,7 +619,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/settings?tab=backup",
@@ -629,7 +629,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/settings?tab=updates",
@@ -639,7 +639,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/settings?tab=email",
@@ -649,7 +649,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/settings?tab=time",
@@ -659,7 +659,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/settings?tab=advanced",
@@ -669,7 +669,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Console",
        "href": "/languages",
@@ -679,7 +679,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Clients and enrollment",
        "href": "/keys",
@@ -689,7 +689,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Clients and enrollment",
        "href": "/tokens",
@@ -699,7 +699,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Clients and enrollment",
        "href": "/pairing",
@@ -709,7 +709,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Clients and enrollment",
        "href": "/agents",
@@ -719,7 +719,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Clients and enrollment",
        "href": "/client-branding",
@@ -729,7 +729,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Rules",
        "href": "/policies",
@@ -739,7 +739,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Rules",
        "href": "/automation",
@@ -749,7 +749,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Rules",
        "href": "/resource-control",
@@ -759,7 +759,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Rules",
        "href": "/dataguard",
@@ -769,7 +769,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Rules",
        "href": "/attestation",
@@ -779,7 +779,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Server",
        "href": "/server-management?tab=overview",
@@ -789,7 +789,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Server",
        "href": "/server-management?tab=terminal",
@@ -799,7 +799,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Server",
        "href": "/server-management?tab=files",
@@ -809,7 +809,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Server",
        "href": "/server-management?tab=services",
@@ -819,7 +819,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Server",
        "href": "/scaling",
@@ -829,7 +829,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Server",
        "href": "/server-attestation",
@@ -839,7 +839,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Billing",
        "href": "/commercialization?tab=packages",
@@ -849,7 +849,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Developer tools",
        "href": "/cdap-studio",
@@ -1269,7 +1269,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/",
@@ -1279,7 +1279,7 @@
       },
       {
        "core": true,
-       "countId": "reg-sidebar-badge",
+       "count_id": "reg-sidebar-badge",
        "external": false,
        "group": "",
        "href": "/registrations",
@@ -1289,7 +1289,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/?activateAgent=1",
@@ -1299,7 +1299,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": true,
        "group": "",
        "href": "/remote",
@@ -1309,7 +1309,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/fleet",
@@ -1319,7 +1319,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/cdap",
@@ -1336,7 +1336,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/help-requests",
@@ -1346,7 +1346,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/help-requests/feedback",
@@ -1356,7 +1356,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/tickets",
@@ -1366,7 +1366,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/toolkit",
@@ -1383,7 +1383,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/users",
@@ -1393,7 +1393,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/organizations",
@@ -1410,7 +1410,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/security-audit",
@@ -1420,7 +1420,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/activity",
@@ -1430,7 +1430,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/reports",
@@ -1440,7 +1440,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/commercialization?tab=sessions",
@@ -1457,7 +1457,7 @@
      "pages": [
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Clients and enrollment",
        "href": "/pairing",
@@ -1467,7 +1467,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Clients and enrollment",
        "href": "/agents",
@@ -1477,7 +1477,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Rules",
        "href": "/attestation",
@@ -1487,7 +1487,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Billing",
        "href": "/commercialization?tab=packages",
@@ -1903,7 +1903,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/",
@@ -1913,7 +1913,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": true,
        "group": "",
        "href": "/remote",
@@ -1923,7 +1923,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/fleet",
@@ -1933,7 +1933,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/cdap",
@@ -1950,7 +1950,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/help-requests",
@@ -1960,7 +1960,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/help-requests/feedback",
@@ -1970,7 +1970,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/tickets",
@@ -1980,7 +1980,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/toolkit",
@@ -1997,7 +1997,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/users",
@@ -2014,7 +2014,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/security-audit",
@@ -2024,7 +2024,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/activity",
@@ -2034,7 +2034,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/reports",
@@ -2044,7 +2044,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/commercialization?tab=sessions",
@@ -2061,7 +2061,7 @@
      "pages": [
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Billing",
        "href": "/commercialization?tab=packages",
@@ -2071,7 +2071,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "Developer tools",
        "href": "/cdap-studio",
@@ -2466,7 +2466,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/",
@@ -2476,7 +2476,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/cdap",
@@ -2493,7 +2493,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/help-requests",
@@ -2503,7 +2503,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/tickets",
@@ -2520,7 +2520,7 @@
      "pages": [
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/security-audit",
@@ -2530,7 +2530,7 @@
       },
       {
        "core": false,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/activity",
@@ -2540,7 +2540,7 @@
       },
       {
        "core": true,
-       "countId": null,
+       "count_id": null,
        "external": false,
        "group": "",
        "href": "/reports",

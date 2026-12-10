@@ -41,11 +41,11 @@ func (h *handlers) publicBoot(r *http.Request) *branding.Object {
 	boot.Set("dir", dir)
 	boot.Set("theme_mode", s.ThemeMode())
 	boot.Set("palettes", s.BootPalettes())
-	boot.Set("brandingRevision", s.Revision())
+	boot.Set("branding_revision", s.Revision())
 	// Whether the page carries the "Powered by NeoDesk" badge: the
 	// server's answer, which the page only draws
-	boot.Set("poweredBy", s.PoweredBy())
-	boot.Set("stringsUrl", h.d.I18n.StringsURL(lang))
+	boot.Set("powered_by", s.PoweredBy())
+	boot.Set("strings_url", h.d.I18n.StringsURL(lang))
 	return boot
 }
 
@@ -56,7 +56,7 @@ func (h *handlers) publicBoot(r *http.Request) *branding.Object {
 // What it carries is what the sign-in page shows anyway.
 func (h *handlers) bootScript(w http.ResponseWriter, r *http.Request) {
 	boot := h.publicBoot(r)
-	boot.Set("publicPaths", publicPaths)
+	boot.Set("public_paths", publicPaths)
 	w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	httpx.WriteBody(w, r, http.StatusOK, "", bootScriptBody(boot))
@@ -91,11 +91,11 @@ const bootScriptHead = `(function (boot) {
 ` + bootScriptTheme + bootScriptA11y + `    window.__ND_BOOT__ = boot;
     // Start both requests now, before the app's modules load
     var opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
-    window.__ND_BOOT__.strings = fetch(boot.stringsUrl, opts);
+    window.__ND_BOOT__.strings = fetch(boot.strings_url, opts);
     // Public pages (login, portal, downloads) have no session to ask for
     var path = location.pathname || '/';
     var isPublic = false;
-    for (var i = 0; i < boot.publicPaths.length; i++) { if (path === boot.publicPaths[i] || path.indexOf(boot.publicPaths[i] + '/') === 0) isPublic = true; }
+    for (var i = 0; i < boot.public_paths.length; i++) { if (path === boot.public_paths[i] || path.indexOf(boot.public_paths[i] + '/') === 0) isPublic = true; }
     if (!isPublic) window.__ND_BOOT__.session = fetch('/api/console/bootstrap', opts);
 })(`
 

@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	changeDue = `{"success":true,"passwordChangeRequired":true}`
-	setupDue  = `{"success":true,"totpSetupRequired":true}`
+	changeDue = `{"success":true,"password_change_required":true}`
+	setupDue  = `{"success":true,"totp_setup_required":true}`
 )
 
 // mustChange makes an account choose a new password at its next sign-in,
@@ -35,11 +35,11 @@ func TestPasswordChangeAtSignIn(t *testing.T) {
 		w.mustChange(pat)
 
 		a := w.agent()
-		want(t, "without a password step", a.post("/api/auth/password/required", `{"newPassword":"x","confirmPassword":"x"}`), http.StatusBadRequest, noPendingSignIn)
+		want(t, "without a password step", a.post("/api/auth/password/required", `{"new_password":"x","confirm_password":"x"}`), http.StatusBadRequest, noPendingSignIn)
 		want(t, "password step", a.post("/api/auth/login", login("pat", password)), http.StatusOK, changeDue)
 		want(t, "not signed in yet", a.get("/api/auth/verify"), http.StatusUnauthorized, notSignedIn)
-		want(t, "too short", a.post("/api/auth/password/required", `{"newPassword":"short","confirmPassword":"short"}`), http.StatusBadRequest, `{"success":false,"error":"Password must be at least 8 characters"}`)
-		res := a.post("/api/auth/password/required", fmt.Sprintf(`{"newPassword":%q,"confirmPassword":%q,"return":"/devices"}`, otherPassword, otherPassword))
+		want(t, "too short", a.post("/api/auth/password/required", `{"new_password":"short","confirm_password":"short"}`), http.StatusBadRequest, `{"success":false,"error":"Password must be at least 8 characters"}`)
+		res := a.post("/api/auth/password/required", fmt.Sprintf(`{"new_password":%q,"confirm_password":%q,"return":"/devices"}`, otherPassword, otherPassword))
 		if res.status != http.StatusOK || !strings.Contains(res.body, `"redirect":"/devices"`) {
 			t.Fatalf("new password: %d %s", res.status, res.body)
 		}
@@ -53,7 +53,7 @@ func TestPasswordChangeAtSignIn(t *testing.T) {
 			t.Errorf("still required: %d", got)
 		}
 		b := w.agent()
-		if res := b.post("/api/auth/login", login("pat", otherPassword)); res.status != http.StatusOK || strings.Contains(res.body, "passwordChangeRequired") {
+		if res := b.post("/api/auth/login", login("pat", otherPassword)); res.status != http.StatusOK || strings.Contains(res.body, "password_change_required") {
 			t.Errorf("next sign-in: %d %s", res.status, res.body)
 		}
 	})
@@ -68,10 +68,10 @@ func TestPasswordChangeOrderWithTwoFactor(t *testing.T) {
 		w.mustChange(quin)
 		a := w.agent()
 		want(t, "password step", a.post("/api/auth/login", login("quin", password)), http.StatusOK, secondFactorDue)
-		want(t, "no change before the code", a.post("/api/auth/password/required", fmt.Sprintf(`{"newPassword":%q,"confirmPassword":%q}`, otherPassword, otherPassword)), http.StatusBadRequest, noPendingSignIn)
+		want(t, "no change before the code", a.post("/api/auth/password/required", fmt.Sprintf(`{"new_password":%q,"confirm_password":%q}`, otherPassword, otherPassword)), http.StatusBadRequest, noPendingSignIn)
 		want(t, "code", a.post("/api/auth/totp/verify", fmt.Sprintf(`{"code":%q}`, currentCode(t, totpSecret))), http.StatusOK, changeDue)
 		want(t, "not signed in yet", a.get("/api/auth/verify"), http.StatusUnauthorized, notSignedIn)
-		if res := a.post("/api/auth/password/required", fmt.Sprintf(`{"newPassword":%q,"confirmPassword":%q}`, otherPassword, otherPassword)); res.status != http.StatusOK || !strings.Contains(res.body, `"success":true,"user"`) {
+		if res := a.post("/api/auth/password/required", fmt.Sprintf(`{"new_password":%q,"confirm_password":%q}`, otherPassword, otherPassword)); res.status != http.StatusOK || !strings.Contains(res.body, `"success":true,"user"`) {
 			t.Fatalf("new password: %d %s", res.status, res.body)
 		}
 		if got := a.get("/api/auth/verify"); got.status != http.StatusOK {
@@ -82,7 +82,7 @@ func TestPasswordChangeOrderWithTwoFactor(t *testing.T) {
 		w.exec(`INSERT INTO account_security (user_id, must_change_password, two_factor_required) VALUES (?, 1, 1)`, ron)
 		b := w.agent()
 		want(t, "password step", b.post("/api/auth/login", login("ron", password)), http.StatusOK, changeDue)
-		want(t, "new password", b.post("/api/auth/password/required", fmt.Sprintf(`{"newPassword":%q,"confirmPassword":%q}`, otherPassword, otherPassword)), http.StatusOK, setupDue)
+		want(t, "new password", b.post("/api/auth/password/required", fmt.Sprintf(`{"new_password":%q,"confirm_password":%q}`, otherPassword, otherPassword)), http.StatusOK, setupDue)
 		want(t, "not signed in before the set-up", b.get("/api/auth/verify"), http.StatusUnauthorized, notSignedIn)
 		if res := b.post("/api/auth/totp/required/setup", `{}`); res.status != http.StatusOK || !strings.Contains(res.body, `"secret"`) {
 			t.Errorf("set-up: %d %s", res.status, res.body)

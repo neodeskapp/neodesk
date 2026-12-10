@@ -11,11 +11,11 @@ const LoginView = (await import('../../../src/lib/public/LoginView.svelte')).def
 function page(over: Partial<LoginPage> = {}, branding: Partial<LoginPage['branding']> = {}): LoginPage {
 	return {
 		success: true,
-		csrfToken: 'tok',
+		csrf_token: 'tok',
 		app_name: 'NeoDesk',
-		appVersion: '3.5.0',
-		desktopMode: false,
-		signedIn: false,
+		app_version: '3.5.0',
+		desktop_mode: false,
+		signed_in: false,
 		branding: {
 			logo_type: 'default',
 			logo_svg: '',
@@ -76,7 +76,7 @@ const posted = (path: string) => sent.filter((s) => s.url.startsWith(path)).map(
 describe('a new password at sign-in, as an admin asked', () => {
 	test('after the password the person sets a new one, then the sign-in goes on', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
-		reply('/api/auth/login', { body: { success: true, passwordChangeRequired: true } });
+		reply('/api/auth/login', { body: { success: true, password_change_required: true } });
 		reply('/api/auth/password/required', { body: { success: true, redirect: '/tickets' } });
 		const go = vi.fn();
 		render(LoginView, { page: page(), query: readLoginQuery('?return=%2Ftickets'), go });
@@ -95,16 +95,16 @@ describe('a new password at sign-in, as an admin asked', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'auth.change_required_save' }));
 		await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/tickets'));
 		expect(posted('/api/auth/password/required')).toEqual([
-			{ newPassword: 'Chosen-Pass-1!', confirmPassword: 'Chosen-Pass-1!', return: '/tickets' }
+			{ new_password: 'Chosen-Pass-1!', confirm_password: 'Chosen-Pass-1!', return: '/tickets' }
 		]);
 	}, 30_000);
 
 	test('with a second factor the code comes first; a mandatory set-up comes after', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
-		reply('/api/auth/login', { body: { success: true, totpRequired: true } });
-		reply('/api/auth/totp/verify', { body: { success: true, passwordChangeRequired: true } });
-		reply('/api/auth/password/required', { body: { success: true, totpSetupRequired: true } });
-		reply('/api/auth/totp/required/setup', { body: { success: true, qrCode: '', secret: 'GEZDGNBV' } });
+		reply('/api/auth/login', { body: { success: true, totp_required: true } });
+		reply('/api/auth/totp/verify', { body: { success: true, password_change_required: true } });
+		reply('/api/auth/password/required', { body: { success: true, totp_setup_required: true } });
+		reply('/api/auth/totp/required/setup', { body: { success: true, qr_code: '', secret: 'GEZDGNBV' } });
 		const go = vi.fn();
 		render(LoginView, { page: page(), query: readLoginQuery(''), go });
 		await userEvent.type(screen.getByLabelText('auth.username'), 'demo');

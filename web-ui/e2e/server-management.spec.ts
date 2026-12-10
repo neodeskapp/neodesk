@@ -16,8 +16,8 @@ const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', '
 async function allowed(page: Page, permission: string): Promise<boolean> {
 	return page.evaluate(async (p) => {
 		const r = await fetch('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
-		const boot = (await r.json()) as { permissions: string[]; isSuperAdmin: boolean };
-		return boot.isSuperAdmin || boot.permissions.includes(p);
+		const boot = (await r.json()) as { permissions: string[]; is_super_admin: boolean };
+		return boot.is_super_admin || boot.permissions.includes(p);
 	}, permission);
 }
 
@@ -62,7 +62,7 @@ for (const role of ROLES) {
 			// Only a super admin opens files; the others are told so and the page asks for none
 			const superAdmin = await page.evaluate(async () => {
 				const r = await fetch('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
-				return ((await r.json()) as { isSuperAdmin: boolean }).isSuperAdmin;
+				return ((await r.json()) as { is_super_admin: boolean }).is_super_admin;
 			});
 			if (!superAdmin) {
 				await expect(page.locator('.super-admin-only')).toBeVisible();

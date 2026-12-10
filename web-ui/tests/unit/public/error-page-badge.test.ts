@@ -7,14 +7,14 @@
 import { cleanup, render } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const signin = vi.hoisted(() => ({ signedIn: true }));
+const signin = vi.hoisted(() => ({ signed_in: true }));
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 vi.mock('$app/state', () => ({
 	page: { route: { id: null }, url: new URL('http://localhost/nowhere'), status: 404, error: null }
 }));
 vi.mock('#lib/api/signin.ts', () => ({
-	getLoginPage: async () => ({ signedIn: signin.signedIn, app_name: 'Fernhill IT' })
+	getLoginPage: async () => ({ signed_in: signin.signed_in, app_name: 'Fernhill IT' })
 }));
 vi.mock('#lib/state/session.svelte.ts', () => ({
 	session: { ready: false, raw: null, user: { username: 'admin', role: 'admin' }, app_name: 'Fernhill IT' },
@@ -36,7 +36,7 @@ type BootWindow = { __ND_BOOT__?: Record<string, unknown> };
 const badge = () => document.querySelector('footer.powered-by-badge');
 
 beforeEach(() => {
-	(window as unknown as BootWindow).__ND_BOOT__ = { poweredBy: true };
+	(window as unknown as BootWindow).__ND_BOOT__ = { powered_by: true };
 });
 afterEach(() => {
 	cleanup();
@@ -45,7 +45,7 @@ afterEach(() => {
 
 describe('the error page in custom branding mode', () => {
 	test('inside the console shell it carries no badge', async () => {
-		signin.signedIn = true;
+		signin.signed_in = true;
 		render(ErrorRoute);
 		await vi.waitFor(() => expect(document.querySelector('[data-shell]')).not.toBeNull());
 		expect(badge()).toBeNull();
@@ -53,7 +53,7 @@ describe('the error page in custom branding mode', () => {
 	});
 
 	test('the standalone page for a visitor carries it', async () => {
-		signin.signedIn = false;
+		signin.signed_in = false;
 		render(ErrorRoute);
 		await vi.waitFor(() => expect(document.querySelector('[data-shell]')).toBeNull());
 		await vi.waitFor(() => expect(badge()).not.toBeNull());

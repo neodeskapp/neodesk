@@ -215,20 +215,20 @@ function applyPolicy(info: SessionInfo): void {
 	const s = info.session;
 	if (!s) return;
 	policy = {
-		idleTimeoutMs: s.idleTimeoutMs && s.idleTimeoutMs > 0 ? s.idleTimeoutMs : policy.idleTimeoutMs,
-		warnBeforeMs: s.warnBeforeMs && s.warnBeforeMs > 0 ? s.warnBeforeMs : policy.warnBeforeMs,
-		maxAgeMs: s.maxAgeMs && s.maxAgeMs > 0 ? s.maxAgeMs : policy.maxAgeMs
+		idleTimeoutMs: s.idle_timeout_ms && s.idle_timeout_ms > 0 ? s.idle_timeout_ms : policy.idleTimeoutMs,
+		warnBeforeMs: s.warn_before_ms && s.warn_before_ms > 0 ? s.warn_before_ms : policy.warnBeforeMs,
+		maxAgeMs: s.max_age_ms && s.max_age_ms > 0 ? s.max_age_ms : policy.maxAgeMs
 	};
-	if (s.lastActivityAt) lastActivity = Math.max(lastActivity, s.lastActivityAt);
+	if (s.last_activity_at) lastActivity = Math.max(lastActivity, s.last_activity_at);
 	// Activity in another tab moved the end: the warning goes until it is due again
 	if (guard.warning !== null && lastActivity + policy.idleTimeoutMs - policy.warnBeforeMs > Date.now()) {
 		guard.warning = null;
 		guard.deadline = null;
 	}
-	if (s.absoluteExpiresAt) {
+	if (s.absolute_expires_at) {
 		// The server's clock may differ from this one
-		const skew = s.serverNow ? Date.now() - s.serverNow : 0;
-		const end = s.absoluteExpiresAt + skew;
+		const skew = s.server_now ? Date.now() - s.server_now : 0;
+		const end = s.absolute_expires_at + skew;
 		// Request time moves the guess by a little each time; only a real change reschedules
 		if (absoluteEnd === null || Math.abs(end - absoluteEnd) > 5000) {
 			absoluteEnd = end;
@@ -239,9 +239,9 @@ function applyPolicy(info: SessionInfo): void {
 }
 
 function readPolicy(raw: Record<string, unknown> | null | undefined): Policy {
-	const idle = Number(raw?.idleTimeoutMs);
-	const warn = Number(raw?.warnBeforeMs);
-	const max = Number(raw?.maxAgeMs);
+	const idle = Number(raw?.idle_timeout_ms);
+	const warn = Number(raw?.warn_before_ms);
+	const max = Number(raw?.max_age_ms);
 	return {
 		idleTimeoutMs: Number.isFinite(idle) && idle > 0 ? idle : DEFAULT_POLICY.idleTimeoutMs,
 		warnBeforeMs: Number.isFinite(warn) && warn > 0 ? warn : DEFAULT_POLICY.warnBeforeMs,

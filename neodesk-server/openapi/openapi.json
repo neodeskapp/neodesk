@@ -1510,7 +1510,7 @@
           "session": {
            "type": "object",
            "properties": {
-            "createdAt": {
+            "created_at": {
              "type": [
               "string",
               "null"
@@ -1518,30 +1518,30 @@
              "format": "date-time",
              "description": "The sign-in"
             },
-            "lastActivityAt": {
+            "last_activity_at": {
              "type": [
               "string",
               "null"
              ],
              "format": "date-time"
             },
-            "loginIp": {
+            "login_ip": {
              "type": [
               "string",
               "null"
              ],
              "description": "The address of the sign-in"
             },
-            "idleTimeoutMs": {
+            "idle_timeout_ms": {
              "type": "integer"
             },
-            "maxAgeMs": {
+            "max_age_ms": {
              "type": "integer"
             },
-            "warnBeforeMs": {
+            "warn_before_ms": {
              "type": "integer"
             },
-            "idleExpiresAt": {
+            "idle_expires_at": {
              "type": [
               "string",
               "null"
@@ -1549,7 +1549,7 @@
              "format": "date-time",
              "description": "When the session ends without a request"
             },
-            "absoluteExpiresAt": {
+            "absolute_expires_at": {
              "type": [
               "string",
               "null"
@@ -1557,7 +1557,7 @@
              "format": "date-time",
              "description": "When the session ends at the latest"
             },
-            "serverNow": {
+            "server_now": {
              "type": "string",
              "format": "date-time",
              "description": "The server's clock"

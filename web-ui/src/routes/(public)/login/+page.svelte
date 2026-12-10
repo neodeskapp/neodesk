@@ -23,7 +23,7 @@
 	let retrying = $state(false);
 
 	function apply(p: LoginPage) {
-		setCsrfToken(p.csrfToken);
+		setCsrfToken(p.csrf_token);
 		i18n.available = p.languages;
 		login = p;
 	}

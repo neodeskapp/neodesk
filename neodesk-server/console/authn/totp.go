@@ -130,10 +130,10 @@ func (s *Service) generateSecret() (string, error) {
 // TOTPSetup is what the set-up of two-factor sign-in shows the user.
 type TOTPSetup struct {
 	// QRCode is OtpauthURL as a PNG data URL.
-	QRCode string `json:"qrCode"`
+	QRCode string `json:"qr_code"`
 	// Secret is the new secret, for typing it into an app.
 	Secret     string `json:"secret"`
-	OtpauthURL string `json:"otpauthUrl"`
+	OtpauthURL string `json:"otpauth_url"`
 }
 
 // GenerateTOTPSetup makes a new secret for the account, stores it at once

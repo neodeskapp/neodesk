@@ -3,7 +3,7 @@
  *
  * A server in custom branding mode shows it at the bottom of every page a
  * customer sees. Whether it is shown is the server's answer, which
- * /console-boot.js puts on the page as `poweredBy`; nothing here decides.
+ * /console-boot.js puts on the page as `powered_by`; nothing here decides.
  * The two layouts of those pages (routes/(public), routes/(remote)) and the
  * app's error page draw it through PoweredBy.svelte, so a new page gets it
  * without anyone remembering.
@@ -28,8 +28,8 @@ export const NO_BADGE_ROUTES: Record<string, string> = {
 /** The server's answer: does this page carry the badge? */
 export function poweredByShown(): boolean {
 	if (typeof window === 'undefined') return false;
-	const boot = (window as unknown as { __ND_BOOT__?: { poweredBy?: unknown } }).__ND_BOOT__;
-	return boot?.poweredBy === true;
+	const boot = (window as unknown as { __ND_BOOT__?: { powered_by?: unknown } }).__ND_BOOT__;
+	return boot?.powered_by === true;
 }
 
 /** Whether the page at this route id carries the badge when the server says so */

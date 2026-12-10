@@ -86,14 +86,14 @@ describe('end of the session', () => {
 				Response.json({
 					success: true,
 					session: {
-						createdAt: new Date(now).toISOString(),
-						lastActivityAt: new Date(now).toISOString(),
-						idleTimeoutMs: 3 * 3_600_000,
-						maxAgeMs,
-						warnBeforeMs: 60_000,
-						absoluteExpiresAt: new Date(now + maxAgeMs).toISOString(),
+						created_at: new Date(now).toISOString(),
+						last_activity_at: new Date(now).toISOString(),
+						idle_timeout_ms: 3 * 3_600_000,
+						max_age_ms: maxAgeMs,
+						warn_before_ms: 60_000,
+						absolute_expires_at: new Date(now + maxAgeMs).toISOString(),
 						// The server's clock at the time of the answer
-						serverNow: new Date().toISOString()
+						server_now: new Date().toISOString()
 					}
 				})
 			);
@@ -102,7 +102,7 @@ describe('end of the session', () => {
 	test('a session that ends after 2 hours warns before the end, with time to save', async () => {
 		const now = Date.now();
 		vi.stubGlobal('fetch', vi.fn().mockImplementation(verifyAnswer(now, 2 * 3_600_000)));
-		startGuard({ idleTimeoutMs: 3 * 3_600_000, maxAgeMs: 2 * 3_600_000, warnBeforeMs: 60_000 });
+		startGuard({ idle_timeout_ms: 3 * 3_600_000, max_age_ms: 2 * 3_600_000, warn_before_ms: 60_000 });
 		await vi.advanceTimersByTimeAsync(2 * 3_600_000 - END_WARN_MS - 1000);
 		expect(guard.ending).toBeNull();
 		await vi.advanceTimersByTimeAsync(2000);
@@ -113,7 +113,7 @@ describe('end of the session', () => {
 	test('a session of 20 hours or more gets no such warning', async () => {
 		const now = Date.now();
 		vi.stubGlobal('fetch', vi.fn().mockImplementation(verifyAnswer(now, 24 * 3_600_000)));
-		startGuard({ idleTimeoutMs: 30 * 3_600_000, maxAgeMs: 24 * 3_600_000, warnBeforeMs: 60_000 });
+		startGuard({ idle_timeout_ms: 30 * 3_600_000, max_age_ms: 24 * 3_600_000, warn_before_ms: 60_000 });
 		await vi.advanceTimersByTimeAsync(24 * 3_600_000 - END_WARN_MS + 1000);
 		expect(guard.ending).toBeNull();
 	});

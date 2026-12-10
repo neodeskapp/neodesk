@@ -95,7 +95,7 @@ func TestPasskeySignIn(t *testing.T) {
 				Name         string `json:"name"`
 				Passwordless bool   `json:"passwordless"`
 			} `json:"data"`
-			RecoveryCodes []string `json:"recoveryCodes"`
+			RecoveryCodes []string `json:"recovery_codes"`
 		}
 		if err := json.Unmarshal([]byte(res.body), &added); res.status != http.StatusOK || err != nil || added.Data.Name != "Laptop" || !added.Data.Passwordless || len(added.RecoveryCodes) != 8 {
 			t.Fatalf("add: %d %s", res.status, res.body)
@@ -120,7 +120,7 @@ func TestPasskeySignIn(t *testing.T) {
 		// The password alone no longer signs in: the passkey is the second factor
 		c := w.passkeyAgent()
 		want(t, "password step", c.post("/api/auth/login", login("ada", password)), http.StatusOK,
-			`{"success":true,"totpRequired":true,"methods":["passkey","recovery"]}`)
+			`{"success":true,"totp_required":true,"methods":["passkey","recovery"]}`)
 		want(t, "not signed in yet", c.get("/api/auth/verify"), http.StatusUnauthorized, notSignedIn)
 		res = passkeyStep(t, c, key, "/api/auth/passkeys/signin/options", "/api/auth/passkeys/signin", `"step":"second"`)
 		if res.status != http.StatusOK || !strings.Contains(res.body, `"username":"ada"`) {
@@ -246,9 +246,9 @@ func TestPasskeyRequiredForRole(t *testing.T) {
 		w.addUser(user{name: "olga", role: "operator", totpSecret: totpSecret, totpEnabled: true})
 		a := w.passkeyAgent()
 		want(t, "password step", a.post("/api/auth/login", login("olga", password)), http.StatusOK,
-			`{"success":true,"totpRequired":true}`)
+			`{"success":true,"totp_required":true}`)
 		want(t, "app code", a.post("/api/auth/totp/verify", fmt.Sprintf(`{"code":%q}`, currentCode(t, totpSecret))), http.StatusOK,
-			`{"success":true,"passkeySetupRequired":true}`)
+			`{"success":true,"passkey_setup_required":true}`)
 		want(t, "not signed in yet", a.get("/api/auth/verify"), http.StatusUnauthorized, notSignedIn)
 		key := passkeytest.New(passkeyOrigin)
 		res := addPasskey(t, a, key, "Phone", `{}`)
@@ -261,7 +261,7 @@ func TestPasskeyRequiredForRole(t *testing.T) {
 
 		b := w.passkeyAgent()
 		want(t, "next password step", b.post("/api/auth/login", login("olga", password)), http.StatusOK,
-			`{"success":true,"totpRequired":true,"methods":["passkey"]}`)
+			`{"success":true,"totp_required":true,"methods":["passkey"]}`)
 		want(t, "app code refused", b.post("/api/auth/totp/verify", fmt.Sprintf(`{"code":%q}`, currentCode(t, totpSecret))), http.StatusUnauthorized, invalidCode)
 
 		var list struct {
@@ -283,8 +283,8 @@ func TestPasskeyRequiredForRole(t *testing.T) {
 		w.addUser(user{name: "otto", role: "operator"})
 		c := w.passkeyAgent()
 		want(t, "password step without a factor", c.post("/api/auth/login", login("otto", password)), http.StatusOK,
-			`{"success":true,"passkeySetupRequired":true}`)
-		if res := addPasskey(t, c, passkeytest.New(passkeyOrigin), "Key", `{}`); res.status != http.StatusOK || !strings.Contains(res.body, `"recoveryCodes":[`) {
+			`{"success":true,"passkey_setup_required":true}`)
+		if res := addPasskey(t, c, passkeytest.New(passkeyOrigin), "Key", `{}`); res.status != http.StatusOK || !strings.Contains(res.body, `"recovery_codes":[`) {
 			t.Fatalf("passkey at sign-in: %d %s", res.status, res.body)
 		}
 	})
@@ -323,7 +323,7 @@ func TestPasskeyProof(t *testing.T) {
 			return out.Data.Proof
 		}
 		p := proof()
-		if res := a.post("/api/auth/totp/recovery-codes", fmt.Sprintf(`{"code":%q}`, p)); res.status != http.StatusOK || !strings.Contains(res.body, `"recoveryCodes":[`) {
+		if res := a.post("/api/auth/totp/recovery-codes", fmt.Sprintf(`{"code":%q}`, p)); res.status != http.StatusOK || !strings.Contains(res.body, `"recovery_codes":[`) {
 			t.Fatalf("new codes with a proof: %d %s", res.status, res.body)
 		}
 		want(t, "the proof again", a.post("/api/auth/totp/recovery-codes", fmt.Sprintf(`{"code":%q}`, p)), http.StatusBadRequest, invalidCode)

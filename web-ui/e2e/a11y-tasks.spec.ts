@@ -182,7 +182,7 @@ test.describe('signed out, keyboard only', () => {
 			r.fulfill({
 				status: 200,
 				contentType: 'application/json',
-				body: '{"success":true,"totpRequired":true}'
+				body: '{"success":true,"totp_required":true}'
 			})
 		);
 		let sent = '';

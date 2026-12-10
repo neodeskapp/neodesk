@@ -121,7 +121,7 @@ afterEach(() => {
 function signIn(permissions: string[]) {
 	session.isSuperAdmin = false;
 	session.permissions = permissions;
-	session.user = { id: 1, username: 'demo', role: 'x', preferredLanguage: null, avatarVersion: null };
+	session.user = { id: 1, username: 'demo', role: 'x', preferred_language: null, avatar_version: null };
 }
 
 describe('maintenance tab', () => {

@@ -18,21 +18,21 @@ const configuredAppName = "NeoDesk Console"
 // in the order the web app has always received them.
 type loginPageAnswer struct {
 	Success    bool   `json:"success"`
-	CSRFToken  string `json:"csrfToken"`
+	CSRFToken  string `json:"csrf_token"`
 	AppName    string `json:"app_name"`
-	AppVersion string `json:"appVersion"`
+	AppVersion string `json:"app_version"`
 	// DesktopMode is set by the old desktop mode's cookie, which still
 	// asks for the compact sign-in.
-	DesktopMode bool `json:"desktopMode"`
+	DesktopMode bool `json:"desktop_mode"`
 	// SignedIn says whether this browser has a console session: error
 	// pages then keep the console shell.
-	SignedIn    bool             `json:"signedIn"`
+	SignedIn    bool             `json:"signed_in"`
 	Branding    *branding.Object `json:"branding"`
 	Languages   []*i18n.Object   `json:"languages"`
 	Attestation *branding.Object `json:"attestation"`
 	// RememberOff hides "Remember me" when SESSION_REMEMBER_MAX_AGE=0
 	// turned it off; left out while it is on.
-	RememberOff bool `json:"rememberMeOff,omitempty"`
+	RememberOff bool `json:"remember_me_off,omitempty"`
 }
 
 // loginPage answers GET /api/auth/login-page: what the sign-in page shows

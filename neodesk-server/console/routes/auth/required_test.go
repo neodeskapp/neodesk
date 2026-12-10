@@ -25,14 +25,14 @@ func TestMandatoryTwoFactorSetUpAtSignIn(t *testing.T) {
 		sam := w.addUser(user{name: "sam"})
 		a := w.agent()
 		want(t, "set-up without a password step", a.post("/api/auth/totp/required/setup", `{}`), http.StatusBadRequest, noPendingSignIn)
-		want(t, "password step", a.post("/api/auth/login", login("sam", password)), http.StatusOK, `{"success":true,"totpSetupRequired":true}`)
+		want(t, "password step", a.post("/api/auth/login", login("sam", password)), http.StatusOK, `{"success":true,"totp_setup_required":true}`)
 		want(t, "not signed in yet", a.get("/api/auth/verify"), http.StatusUnauthorized, notSignedIn)
 		want(t, "nothing else yet", a.get("/api/auth/totp/status"), http.StatusUnauthorized, notSignedIn)
 
 		res := a.post("/api/auth/totp/required/setup", `{}`)
 		var setup struct {
 			Secret string `json:"secret"`
-			QR     string `json:"qrCode"`
+			QR     string `json:"qr_code"`
 		}
 		if err := json.Unmarshal([]byte(res.body), &setup); res.status != http.StatusOK || err != nil || setup.Secret == "" || setup.QR == "" {
 			t.Fatalf("set-up: %d %s", res.status, res.body)
@@ -44,7 +44,7 @@ func TestMandatoryTwoFactorSetUpAtSignIn(t *testing.T) {
 		var done struct {
 			Success       bool     `json:"success"`
 			Redirect      string   `json:"redirect"`
-			RecoveryCodes []string `json:"recoveryCodes"`
+			RecoveryCodes []string `json:"recovery_codes"`
 		}
 		if err := json.Unmarshal([]byte(res.body), &done); res.status != http.StatusOK || err != nil || !done.Success || done.Redirect != "/devices" || len(done.RecoveryCodes) != 8 {
 			t.Fatalf("first code: %d %s", res.status, res.body)

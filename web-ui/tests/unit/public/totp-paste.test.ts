@@ -16,11 +16,11 @@ const LoginView = (await import('../../../src/lib/public/LoginView.svelte')).def
 function page(over: Partial<LoginPage> = {}, branding: Partial<LoginPage['branding']> = {}): LoginPage {
 	return {
 		success: true,
-		csrfToken: 'tok',
+		csrf_token: 'tok',
 		app_name: 'NeoDesk',
-		appVersion: '3.5.0',
-		desktopMode: false,
-		signedIn: false,
+		app_version: '3.5.0',
+		desktop_mode: false,
+		signed_in: false,
 		branding: {
 			logo_type: 'default',
 			logo_svg: '',
@@ -82,7 +82,7 @@ describe('pasting a two-factor code', () => {
 	for (const pasted of ['123 456', '123-456', ' 123456 ']) {
 		test(`"${pasted}" sends all six digits`, async () => {
 			reply('/api/auth/oidc/status', { body: { enabled: false } });
-			reply('/api/auth/login', { body: { success: true, totpRequired: true } });
+			reply('/api/auth/login', { body: { success: true, totp_required: true } });
 			reply('/api/auth/totp/verify', { body: { success: true, redirect: '/devices' } });
 			const go = vi.fn();
 			render(LoginView, { page: page(), query: readLoginQuery(''), go });

@@ -55,14 +55,14 @@ describe('what the kit reads', () => {
 	});
 
 	test('the signed-in person: display name, and the role in words', () => {
-		session.user = { id: 7, username: 'olga', role: 'operator', displayName: 'Olga Berg', avatarVersion: 3 } as User;
+		session.user = { id: 7, username: 'olga', role: 'operator', display_name: 'Olga Berg', avatar_version: 3 } as User;
 		expect(host().user()).toMatchObject({
 			id: '7',
 			username: 'olga',
 			displayName: 'Olga Berg',
 			avatarVersion: '3'
 		});
-		session.user = { id: 8, username: 'x', role: 'help_desk', roleLabel: 'Help desk team' } as User;
+		session.user = { id: 8, username: 'x', role: 'help_desk', role_label: 'Help desk team' } as User;
 		expect(host().user()?.roleLabel).toBe('Help desk team');
 	});
 

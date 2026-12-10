@@ -86,8 +86,8 @@ beforeEach(() => {
 		id: 1,
 		username: 'demo',
 		role: 'server_admin',
-		preferredLanguage: null,
-		avatarVersion: null
+		preferred_language: null,
+		avatar_version: null
 	};
 });
 

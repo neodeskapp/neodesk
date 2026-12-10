@@ -44,7 +44,7 @@ function signIn(permissions: string[], id = 1) {
 	session.isSuperAdmin = false;
 	session.permissions = permissions;
 	session.access = null;
-	session.user = { id, username: 'admin', role: 'admin', preferredLanguage: null, avatarVersion: null };
+	session.user = { id, username: 'admin', role: 'admin', preferred_language: null, avatar_version: null };
 }
 
 beforeEach(() => {

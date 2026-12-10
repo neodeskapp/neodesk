@@ -55,6 +55,8 @@ const (
 	// The wires and the nodes' settings of a CDAP Studio flow, at any
 	// depth of its flow_json
 	StudioFlow = "CDAP Studio flow"
+	// The console's sign-in, its second factor and the password changes
+	SignIn = "sign-in"
 )
 
 // Field is a request field under its old name and its name now.
@@ -268,6 +270,11 @@ var Fields = []Field{
 	{StudioFlow, "unitId", "unit_id", ""},
 	{StudioFlow, "valueField", "value_field", ""},
 	{StudioFlow, "widgetId", "widget_id", ""},
+	{SignIn, "clientFingerprint", "client_fingerprint", ""},
+	{SignIn, "confirmPassword", "confirm_password", ""},
+	{SignIn, "currentPassword", "current_password", ""},
+	{SignIn, "newPassword", "new_password", ""},
+	{SignIn, "recoveryCode", "recovery_code", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

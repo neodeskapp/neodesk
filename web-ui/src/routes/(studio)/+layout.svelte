@@ -39,7 +39,7 @@
 			const boot = session.raw;
 			if (boot) initTheme(boot.branding.theme_mode, boot.palettes);
 			initPresence();
-			startGuard(boot?.sessionPolicy);
+			startGuard(boot?.session_policy);
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 401) {
 				goLogin(err.code);

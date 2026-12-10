@@ -24,7 +24,7 @@ const ATTENDED = 'Attended: the person at the device must accept';
 
 async function csrf(page: Page): Promise<string> {
 	const r = await page.request.get('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
-	return ((await r.json()) as { csrfToken: string }).csrfToken;
+	return ((await r.json()) as { csrf_token: string }).csrf_token;
 }
 
 /** A new organization with no policies, named for this test and browser */

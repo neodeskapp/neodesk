@@ -43,15 +43,15 @@ func TestStartOpensASeparateSession(t *testing.T) {
 		t.Error("the start changed the admin's session cookie")
 	}
 	name, boot := whoAmI(t, a)
-	if name != "e2e_operator" || !strings.Contains(boot.Body, `"impersonation":{"adminUsername":"e2e_super_admin","reason":"Reproduce the ticket 4711"`) {
+	if name != "e2e_operator" || !strings.Contains(boot.Body, `"impersonation":{"admin_username":"e2e_super_admin","reason":"Reproduce the ticket 4711"`) {
 		t.Fatalf("the bootstrap: %s", boot.Body)
 	}
-	if strings.Contains(boot.Body, strings.TrimPrefix(adminSID, "s%3A")[:10]) || strings.Contains(boot.Body, "adminSid") {
+	if strings.Contains(boot.Body, strings.TrimPrefix(adminSID, "s%3A")[:10]) || strings.Contains(boot.Body, "adminSid") || strings.Contains(boot.Body, "admin_sid") {
 		t.Error("the bootstrap names the admin's session")
 	}
 	// The bar names the admin by display name
 	exec(t, w, `UPDATE users SET first_name = 'Sue', last_name = 'Admin' WHERE id = ?`, idSuper)
-	if _, boot := whoAmI(t, a); !strings.Contains(boot.Body, `"adminDisplayName":"Sue Admin"`) {
+	if _, boot := whoAmI(t, a); !strings.Contains(boot.Body, `"admin_display_name":"Sue Admin"`) {
 		t.Errorf("no display name of the admin: %.200s", boot.Body[strings.Index(boot.Body, `"impersonation"`):])
 	}
 	if active, _, by := impRow(t, w, idOperator); !active || by != idSuper {

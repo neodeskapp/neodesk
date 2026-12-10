@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	secondFactorDue = `{"success":true,"totpRequired":true}`
+	secondFactorDue = `{"success":true,"totp_required":true}`
 	noPendingSignIn = `{"success":false,"error":"Session expired. Sign in again."}`
 	recoveryCodes   = `["3FA9-0C7E","AAAA-BBBB","1234-5678"]`
 )
@@ -78,9 +78,9 @@ func TestSecondFactor(t *testing.T) {
 		}
 		// Five wrong codes end a wait: the password starts a new one
 		a.post("/api/auth/login", login("alice", password))
-		want(t, "wrong recovery code", a.post("/api/auth/totp/verify", `{"recoveryCode":"0000-0000"}`), http.StatusUnauthorized, invalidCode)
+		want(t, "wrong recovery code", a.post("/api/auth/totp/verify", `{"recovery_code":"0000-0000"}`), http.StatusUnauthorized, invalidCode)
 		// A recovery code that is not text is a wrong one (BUGS.md AR2)
-		want(t, "recovery code as a number", a.post("/api/auth/totp/verify", `{"recoveryCode":12345678}`), http.StatusUnauthorized, invalidCode)
+		want(t, "recovery code as a number", a.post("/api/auth/totp/verify", `{"recovery_code":12345678}`), http.StatusUnauthorized, invalidCode)
 		pending = a.sessionID()
 
 		// The right code, sent from another client than the password
@@ -189,10 +189,10 @@ func TestRecoveryCodes(t *testing.T) {
 		// A used code is gone; the sign-in from a second browser ends the first session
 		second := w.agent()
 		second.post("/api/auth/login", login("alice", password))
-		want(t, "a used code", second.post("/api/auth/totp/verify", `{"recoveryCode":"AAAA-BBBB"}`), http.StatusUnauthorized, invalidCode)
+		want(t, "a used code", second.post("/api/auth/totp/verify", `{"recovery_code":"AAAA-BBBB"}`), http.StatusUnauthorized, invalidCode)
 		// With both, the recovery code is the one that counts
-		res := second.post("/api/auth/totp/verify", `{"code":"000000","recoveryCode":"1234-5678"}`)
-		if res.status != http.StatusOK || !strings.Contains(res.body, `"replacedPriorSessions":1`) {
+		res := second.post("/api/auth/totp/verify", `{"code":"000000","recovery_code":"1234-5678"}`)
+		if res.status != http.StatusOK || !strings.Contains(res.body, `"replaced_prior_sessions":1`) {
 			t.Errorf("second sign-in: %d %s", res.status, res.body)
 		}
 		rows := w.audit()
@@ -209,7 +209,7 @@ func TestRecoveryCodes(t *testing.T) {
 func (a *agent) signInWithRecoveryCode(code string) {
 	a.w.t.Helper()
 	a.post("/api/auth/login", login("alice", password))
-	if res := a.post("/api/auth/totp/verify", fmt.Sprintf(`{"recoveryCode":%q}`, code)); res.status != http.StatusOK {
+	if res := a.post("/api/auth/totp/verify", fmt.Sprintf(`{"recovery_code":%q}`, code)); res.status != http.StatusOK {
 		a.w.t.Fatalf("sign in with the recovery code %q: %d %s", code, res.status, res.body)
 	}
 }
@@ -269,7 +269,7 @@ func TestSecondFactorCheckedByTheSignalServer(t *testing.T) {
 	w.api.json("POST /api/auth/login/2fa", 401, `{"error":"Invalid code"}`)
 	b := w.agent()
 	b.setSession(pending)
-	want(t, "refused", b.post("/api/auth/totp/verify", `{"recoveryCode":"AAAA-BBBB"}`), http.StatusUnauthorized, invalidCode)
+	want(t, "refused", b.post("/api/auth/totp/verify", `{"recovery_code":"AAAA-BBBB"}`), http.StatusUnauthorized, invalidCode)
 	if calls := w.api.seen("POST /api/auth/login/2fa"); calls[len(calls)-1].Body != `{"partial_token":"partial-1","code":"AAAA-BBBB"}` {
 		t.Errorf("the recovery code did not go to the signal server: %+v", calls)
 	}
@@ -284,14 +284,14 @@ func TestSecondFactorCheckedByTheSignalServer(t *testing.T) {
 	const unavailable = `{"success":false,"error":"Two-factor verification is temporarily unavailable. Please try again shortly.","code":"totp_backend_unavailable"}`
 	want(t, "no answer, wrong code", b.post("/api/auth/totp/verify", fmt.Sprintf(`{"code":%q}`, wrongCode(t, totpSecret))), http.StatusServiceUnavailable, unavailable)
 	want(t, "no answer, right code", b.post("/api/auth/totp/verify", fmt.Sprintf(`{"code":%q}`, currentCode(t, totpSecret))), http.StatusServiceUnavailable, unavailable)
-	want(t, "no answer, recovery code", b.post("/api/auth/totp/verify", `{"recoveryCode":"AAAA-BBBB"}`), http.StatusServiceUnavailable, unavailable)
+	want(t, "no answer, recovery code", b.post("/api/auth/totp/verify", `{"recovery_code":"AAAA-BBBB"}`), http.StatusServiceUnavailable, unavailable)
 	want(t, "still waiting", b.get("/api/auth/verify"), http.StatusUnauthorized, notSignedIn)
 	if calls := w.api.seen("POST /api/auth/login/2fa"); len(calls) != 6 {
 		t.Errorf("%d calls to the signal server, want 6", len(calls))
 	}
 	// Once it answers again, the waiting session finishes there
 	w.api.json("POST /api/auth/login/2fa", 200, `{"token":"jwt"}`)
-	want(t, "back again", b.post("/api/auth/totp/verify", `{"code":"654321"}`), http.StatusOK, strings.Replace(signedInAlice, `"replacedPriorSessions":0`, `"replacedPriorSessions":1`, 1))
+	want(t, "back again", b.post("/api/auth/totp/verify", `{"code":"654321"}`), http.StatusOK, strings.Replace(signedInAlice, `"replaced_prior_sessions":0`, `"replaced_prior_sessions":1`, 1))
 
 	unavailableEntry := fmt.Sprintf("totp_unavailable|Delegated 2FA unavailable (Go unreachable)|127.0.0.1|%d", alice)
 	equal(t, "audit", w.audit(), []string{
@@ -330,7 +330,7 @@ func TestTwoFactorEnrolment(t *testing.T) {
 		want(t, "enable before set-up", a.post("/api/auth/totp/enable", `{"code":"123456"}`), http.StatusBadRequest, `{"success":false,"error":"Two-factor sign-in is not set up"}`)
 
 		res := a.post("/api/auth/totp/setup", `{}`)
-		setup := regexp.MustCompile(`^\{"success":true,"qrCode":"(data:image/png;base64,[A-Za-z0-9+/=]+)","secret":"([A-Z2-7]{32})","otpauthUrl":"otpauth://totp/NeoDesk:alice\?secret=([A-Z2-7]{32})&issuer=NeoDesk&digits=6&period=30"\}$`).FindStringSubmatch(res.body)
+		setup := regexp.MustCompile(`^\{"success":true,"qr_code":"(data:image/png;base64,[A-Za-z0-9+/=]+)","secret":"([A-Z2-7]{32})","otpauth_url":"otpauth://totp/NeoDesk:alice\?secret=([A-Z2-7]{32})&issuer=NeoDesk&digits=6&period=30"\}$`).FindStringSubmatch(res.body)
 		if res.status != http.StatusOK || setup == nil || setup[2] != setup[3] {
 			t.Fatalf("set-up: %d %s", res.status, res.body)
 		}
@@ -358,13 +358,15 @@ func TestTwoFactorEnrolment(t *testing.T) {
 		want(t, "status after refusals", a.get("/api/auth/totp/status"), http.StatusOK, off)
 
 		res = a.post("/api/auth/totp/enable", fmt.Sprintf(`{"code":%q}`, currentCode(t, secret)))
-		if res.status != http.StatusOK || !regexp.MustCompile(`^\{"success":true,"recoveryCodes":\["[0-9A-F]{4}-[0-9A-F]{4}"(,"[0-9A-F]{4}-[0-9A-F]{4}"){7}\]\}$`).MatchString(res.body) {
+		if res.status != http.StatusOK || !regexp.MustCompile(`^\{"success":true,"recovery_codes":\["[0-9A-F]{4}-[0-9A-F]{4}"(,"[0-9A-F]{4}-[0-9A-F]{4}"){7}\]\}$`).MatchString(res.body) {
 			t.Fatalf("enable: %d %s", res.status, res.body)
 		}
 		// Only hashes of the codes are stored, which the API server's check
 		// takes (BUGS S12)
 		stored := w.text(`SELECT totp_recovery_codes FROM users WHERE id = ?`, alice)
-		var answer struct{ RecoveryCodes []string }
+		var answer struct {
+			RecoveryCodes []string `json:"recovery_codes"`
+		}
 		if err := json.Unmarshal([]byte(res.body), &answer); err != nil {
 			t.Fatal(err)
 		}

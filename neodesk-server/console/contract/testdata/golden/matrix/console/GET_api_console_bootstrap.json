@@ -73,7 +73,7 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -424,7 +424,7 @@
        "users": "none"
       }
      },
-     "appVersion": "<version>",
+     "app_version": "<version>",
      "branding": {
       "app_description": "NeoDesk Server Management",
       "app_name": "NeoDesk",
@@ -442,8 +442,8 @@
       "show_powered_by": true,
       "theme_mode": "system"
      },
-     "csrfToken": "<volatile>",
-     "emergencyMode": false,
+     "csrf_token": "<volatile>",
+     "emergency_mode": false,
      "formats_locales": [
       "en-GB",
       "en-US",
@@ -523,7 +523,7 @@
       "zh-SG",
       "zh-MO"
      ],
-     "isSuperAdmin": false,
+     "is_super_admin": false,
      "lang": {
       "available": [
        {
@@ -711,18 +711,18 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8aff4d626519aa52"
+      "strings_url": "/api/console/strings/en?v=8aff4d626519aa52"
      },
      "nav": [
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/",
          "id": "home",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/",
            "keywords": "home overview dashboard start",
@@ -733,12 +733,12 @@
          "text": "Home"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/devices",
          "id": "devices",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices",
            "keywords": "all devices computers peers machines connect",
@@ -746,7 +746,7 @@
            "text": "All devices"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/address-books",
            "keywords": "address books shared contacts computers app members",
@@ -754,7 +754,7 @@
            "text": "Address books"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/sites",
            "keywords": "sites offices locations relay nodes networks",
@@ -765,12 +765,12 @@
          "text": "Devices"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/help-requests",
          "id": "requests",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests",
            "keywords": "help requests support requests",
@@ -778,7 +778,7 @@
            "text": "Help requests"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/tickets",
            "keywords": "tickets issues",
@@ -851,21 +851,21 @@
       "guest.create"
      ],
      "server_time_zone": "UTC",
-     "sessionPolicy": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "maxSessionsPerUser": 1,
-      "warnBeforeMs": 60000
+     "session_policy": {
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "max_sessions_per_user": 1,
+      "warn_before_ms": 60000
      },
      "success": true,
      "user": {
       "accessibility": null,
-      "avatarVersion": null,
+      "avatar_version": null,
       "clock": "auto",
-      "displayName": "e2e_guest_issuer",
+      "display_name": "e2e_guest_issuer",
       "formats": "auto",
       "id": 11,
-      "preferredLanguage": null,
+      "preferred_language": null,
       "role": "guest_issuer",
       "time_zone": "",
       "username": "e2e_guest_issuer"
@@ -905,7 +905,7 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -1256,7 +1256,7 @@
        "users": "none"
       }
      },
-     "appVersion": "<version>",
+     "app_version": "<version>",
      "branding": {
       "app_description": "NeoDesk Server Management",
       "app_name": "NeoDesk",
@@ -1274,8 +1274,8 @@
       "show_powered_by": true,
       "theme_mode": "system"
      },
-     "csrfToken": "<volatile>",
-     "emergencyMode": false,
+     "csrf_token": "<volatile>",
+     "emergency_mode": false,
      "formats_locales": [
       "en-GB",
       "en-US",
@@ -1355,7 +1355,7 @@
       "zh-SG",
       "zh-MO"
      ],
-     "isSuperAdmin": false,
+     "is_super_admin": false,
      "lang": {
       "available": [
        {
@@ -1543,18 +1543,18 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8aff4d626519aa52"
+      "strings_url": "/api/console/strings/en?v=8aff4d626519aa52"
      },
      "nav": [
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/",
          "id": "home",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/",
            "keywords": "home overview dashboard start",
@@ -1565,12 +1565,12 @@
          "text": "Home"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/devices",
          "id": "devices",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices",
            "keywords": "all devices computers peers machines connect",
@@ -1578,7 +1578,7 @@
            "text": "All devices"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/address-books",
            "keywords": "address books shared contacts computers app members",
@@ -1586,7 +1586,7 @@
            "text": "Address books"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/sites",
            "keywords": "sites offices locations relay nodes networks",
@@ -1597,12 +1597,12 @@
          "text": "Devices"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/help-requests",
          "id": "requests",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests",
            "keywords": "help requests support requests",
@@ -1610,7 +1610,7 @@
            "text": "Help requests"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/tickets",
            "keywords": "tickets issues",
@@ -1621,12 +1621,12 @@
          "text": "Requests"
         },
         {
-         "countId": "chat-unread",
+         "count_id": "chat-unread",
          "href": "/chat",
          "id": "chat",
          "tabs": [
           {
-           "countId": "chat-unread",
+           "count_id": "chat-unread",
            "external": false,
            "href": "/chat",
            "keywords": "chat messages support team",
@@ -1644,12 +1644,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/inventory",
          "id": "monitoring",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/inventory",
            "keywords": "inventory hardware software",
@@ -1657,7 +1657,7 @@
            "text": "Inventory"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/network",
            "keywords": "network network monitoring ping monitor latency targets",
@@ -1665,7 +1665,7 @@
            "text": "Network"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-checks",
            "keywords": "security checks hardening vulnerabilities",
@@ -1673,7 +1673,7 @@
            "text": "Security checks"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/activity",
            "keywords": "app usage activity monitoring",
@@ -1684,12 +1684,12 @@
          "text": "Monitoring"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/reports",
          "id": "reports",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/reports",
            "keywords": "reports export trends",
@@ -1697,7 +1697,7 @@
            "text": "Reports"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit",
            "keywords": "audit log security audit who banned",
@@ -1705,7 +1705,7 @@
            "text": "Audit log"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit?tab=events",
            "keywords": "server events audit log events",
@@ -1782,21 +1782,21 @@
       "chat.team"
      ],
      "server_time_zone": "UTC",
-     "sessionPolicy": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "maxSessionsPerUser": 1,
-      "warnBeforeMs": 60000
+     "session_policy": {
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "max_sessions_per_user": 1,
+      "warn_before_ms": 60000
      },
      "success": true,
      "user": {
       "accessibility": null,
-      "avatarVersion": null,
+      "avatar_version": null,
       "clock": "auto",
-      "displayName": "e2e_viewer",
+      "display_name": "e2e_viewer",
       "formats": "auto",
       "id": 10,
-      "preferredLanguage": null,
+      "preferred_language": null,
       "role": "viewer",
       "time_zone": "",
       "username": "e2e_viewer"
@@ -1836,7 +1836,7 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -2187,7 +2187,7 @@
        "users": "none"
       }
      },
-     "appVersion": "<version>",
+     "app_version": "<version>",
      "branding": {
       "app_description": "NeoDesk Server Management",
       "app_name": "NeoDesk",
@@ -2205,8 +2205,8 @@
       "show_powered_by": true,
       "theme_mode": "system"
      },
-     "csrfToken": "<volatile>",
-     "emergencyMode": false,
+     "csrf_token": "<volatile>",
+     "emergency_mode": false,
      "formats_locales": [
       "en-GB",
       "en-US",
@@ -2286,7 +2286,7 @@
       "zh-SG",
       "zh-MO"
      ],
-     "isSuperAdmin": false,
+     "is_super_admin": false,
      "lang": {
       "available": [
        {
@@ -2474,18 +2474,18 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8aff4d626519aa52"
+      "strings_url": "/api/console/strings/en?v=8aff4d626519aa52"
      },
      "nav": [
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/",
          "id": "home",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/",
            "keywords": "home overview dashboard start",
@@ -2496,12 +2496,12 @@
          "text": "Home"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/devices",
          "id": "devices",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices",
            "keywords": "all devices computers peers machines connect",
@@ -2509,7 +2509,7 @@
            "text": "All devices"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/address-books",
            "keywords": "address books shared contacts computers app members",
@@ -2517,7 +2517,7 @@
            "text": "Address books"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/sites",
            "keywords": "sites offices locations relay nodes networks",
@@ -2525,7 +2525,7 @@
            "text": "Sites"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/toolkit",
            "keywords": "network tools toolkit ping dns port ssl diagnostics",
@@ -2536,12 +2536,12 @@
          "text": "Devices"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/help-requests",
          "id": "requests",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests",
            "keywords": "help requests support requests",
@@ -2549,7 +2549,7 @@
            "text": "Help requests"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/tickets",
            "keywords": "tickets issues",
@@ -2557,7 +2557,7 @@
            "text": "Tickets"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests/feedback",
            "keywords": "feedback quick support rating stars answers survey",
@@ -2568,12 +2568,12 @@
          "text": "Requests"
         },
         {
-         "countId": "chat-unread",
+         "count_id": "chat-unread",
          "href": "/chat",
          "id": "chat",
          "tabs": [
           {
-           "countId": "chat-unread",
+           "count_id": "chat-unread",
            "external": false,
            "href": "/chat",
            "keywords": "chat messages support team",
@@ -2584,12 +2584,12 @@
          "text": "Chat"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/remote/sessions",
          "id": "sessions",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/remote/sessions",
            "keywords": "open now remote sessions web client browser remote control sessions",
@@ -2674,21 +2674,21 @@
       "device.fields_edit"
      ],
      "server_time_zone": "UTC",
-     "sessionPolicy": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "maxSessionsPerUser": 1,
-      "warnBeforeMs": 60000
+     "session_policy": {
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "max_sessions_per_user": 1,
+      "warn_before_ms": 60000
      },
      "success": true,
      "user": {
       "accessibility": null,
-      "avatarVersion": null,
+      "avatar_version": null,
       "clock": "auto",
-      "displayName": "e2e_operator",
+      "display_name": "e2e_operator",
       "formats": "auto",
       "id": 9,
-      "preferredLanguage": null,
+      "preferred_language": null,
       "role": "operator",
       "time_zone": "",
       "username": "e2e_operator"
@@ -2728,7 +2728,7 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -3079,7 +3079,7 @@
        "users": "write"
       }
      },
-     "appVersion": "<version>",
+     "app_version": "<version>",
      "branding": {
       "app_description": "NeoDesk Server Management",
       "app_name": "NeoDesk",
@@ -3097,8 +3097,8 @@
       "show_powered_by": true,
       "theme_mode": "system"
      },
-     "csrfToken": "<volatile>",
-     "emergencyMode": false,
+     "csrf_token": "<volatile>",
+     "emergency_mode": false,
      "formats_locales": [
       "en-GB",
       "en-US",
@@ -3178,7 +3178,7 @@
       "zh-SG",
       "zh-MO"
      ],
-     "isSuperAdmin": false,
+     "is_super_admin": false,
      "lang": {
       "available": [
        {
@@ -3366,18 +3366,18 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8aff4d626519aa52"
+      "strings_url": "/api/console/strings/en?v=8aff4d626519aa52"
      },
      "nav": [
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/",
          "id": "home",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/",
            "keywords": "home overview dashboard start",
@@ -3388,12 +3388,12 @@
          "text": "Home"
         },
         {
-         "countId": "reg-sidebar-badge",
+         "count_id": "reg-sidebar-badge",
          "href": "/devices",
          "id": "devices",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices",
            "keywords": "all devices computers peers machines connect",
@@ -3401,7 +3401,7 @@
            "text": "All devices"
           },
           {
-           "countId": "reg-sidebar-badge",
+           "count_id": "reg-sidebar-badge",
            "external": false,
            "href": "/registrations",
            "keywords": "waiting to join join requests enrollment approve new device registration pending",
@@ -3409,7 +3409,7 @@
            "text": "Waiting to join"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/address-books",
            "keywords": "address books shared contacts computers app members",
@@ -3417,7 +3417,7 @@
            "text": "Address books"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/sites",
            "keywords": "sites offices locations relay nodes networks",
@@ -3425,7 +3425,7 @@
            "text": "Sites"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/toolkit",
            "keywords": "network tools toolkit ping dns port ssl diagnostics",
@@ -3436,12 +3436,12 @@
          "text": "Devices"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/help-requests",
          "id": "requests",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests",
            "keywords": "help requests support requests",
@@ -3449,7 +3449,7 @@
            "text": "Help requests"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/tickets",
            "keywords": "tickets issues",
@@ -3457,7 +3457,7 @@
            "text": "Tickets"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests/feedback",
            "keywords": "feedback quick support rating stars answers survey",
@@ -3468,12 +3468,12 @@
          "text": "Requests"
         },
         {
-         "countId": "chat-unread",
+         "count_id": "chat-unread",
          "href": "/chat",
          "id": "chat",
          "tabs": [
           {
-           "countId": "chat-unread",
+           "count_id": "chat-unread",
            "external": false,
            "href": "/chat",
            "keywords": "chat messages support team",
@@ -3484,12 +3484,12 @@
          "text": "Chat"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/remote/sessions",
          "id": "sessions",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/remote/sessions",
            "keywords": "open now remote sessions web client browser remote control sessions",
@@ -3497,7 +3497,7 @@
            "text": "Open now"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/recordings",
            "keywords": "recordings session recording video playback replay audit",
@@ -3515,12 +3515,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/devices/add?tab=invites",
          "id": "install",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=invites",
            "keywords": "install links invites and install links add computers join",
@@ -3528,7 +3528,7 @@
            "text": "Install links"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=tokens",
            "keywords": "device tokens tokens enrollment mode install add computers",
@@ -3536,7 +3536,7 @@
            "text": "Device tokens"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=pairing",
            "keywords": "pairing codes pairing code install add computers",
@@ -3544,7 +3544,7 @@
            "text": "Pairing codes"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=companion",
            "keywords": "companion neodesk companion agents installers generator install add computers",
@@ -3552,7 +3552,7 @@
            "text": "Companion"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=silent-install",
            "keywords": "silent install receiver unattended msi deploy install",
@@ -3560,7 +3560,7 @@
            "text": "Silent install"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=server",
            "keywords": "server headless linux cli install",
@@ -3568,7 +3568,7 @@
            "text": "Server"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=manual",
            "keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
@@ -3579,12 +3579,12 @@
          "text": "Install"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/users",
          "id": "people",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/users",
            "keywords": "people users accounts operators",
@@ -3592,7 +3592,7 @@
            "text": "People"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/organizations",
            "keywords": "organizations tenants customers",
@@ -3603,12 +3603,12 @@
          "text": "People"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/policies",
          "id": "rules",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/policies",
            "keywords": "policies rules",
@@ -3616,7 +3616,7 @@
            "text": "Policies"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/attestation",
            "keywords": "device verification device identity attestation fingerprint hardware identity",
@@ -3624,7 +3624,7 @@
            "text": "Device verification"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/fleet",
            "keywords": "scheduled tasks fleet tasks bulk tasks workflows compliance",
@@ -3635,12 +3635,12 @@
          "text": "Rules"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/inventory",
          "id": "monitoring",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/inventory",
            "keywords": "inventory hardware software",
@@ -3648,7 +3648,7 @@
            "text": "Inventory"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/network",
            "keywords": "network network monitoring ping monitor latency targets",
@@ -3656,7 +3656,7 @@
            "text": "Network"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-checks",
            "keywords": "security checks hardening vulnerabilities",
@@ -3664,7 +3664,7 @@
            "text": "Security checks"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/activity",
            "keywords": "app usage activity monitoring",
@@ -3675,12 +3675,12 @@
          "text": "Monitoring"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/reports",
          "id": "reports",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/reports",
            "keywords": "reports export trends",
@@ -3688,7 +3688,7 @@
            "text": "Reports"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit",
            "keywords": "audit log security audit who banned",
@@ -3696,7 +3696,7 @@
            "text": "Audit log"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit?tab=events",
            "keywords": "server events audit log events",
@@ -3707,12 +3707,12 @@
          "text": "Reports and log"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/billing?tab=packages",
          "id": "billing",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=packages",
            "keywords": "billing packages contracts commercialization",
@@ -3720,7 +3720,7 @@
            "text": "Packages"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=sessions",
            "keywords": "billing sessions minutes work commercialization",
@@ -3728,7 +3728,7 @@
            "text": "Sessions"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=reports",
            "keywords": "billing reports work reports commercialization",
@@ -3746,12 +3746,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings",
          "id": "server",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings",
            "keywords": "general settings relay address public endpoints connection strategy prometheus metrics",
@@ -3762,12 +3762,12 @@
          "text": "Server"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=brand",
          "id": "brand",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=brand",
            "keywords": "branding brand logo name sign-in page download page client app white label",
@@ -3775,7 +3775,7 @@
            "text": "Branding"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=branding",
            "keywords": "appearance theme colours colors fonts dark mode",
@@ -3786,12 +3786,12 @@
          "text": "Look and brand"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=device-fields",
          "id": "device-options",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=device-fields",
            "keywords": "device fields custom fields customer contract warranty asset inventory tags",
@@ -3799,7 +3799,7 @@
            "text": "Device fields"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/cdap",
            "keywords": "iot devices cdap iot scada sensors gateway",
@@ -3807,7 +3807,7 @@
            "text": "IoT devices"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/cdap-studio",
            "keywords": "flow builder sdk studio flows widgets",
@@ -3818,12 +3818,12 @@
          "text": "Device options"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=recordings",
          "id": "recording",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=recordings",
            "keywords": "recording recordings storage s3 retention encryption rules",
@@ -3950,21 +3950,21 @@
       "device.shell"
      ],
      "server_time_zone": "UTC",
-     "sessionPolicy": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "maxSessionsPerUser": 1,
-      "warnBeforeMs": 60000
+     "session_policy": {
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "max_sessions_per_user": 1,
+      "warn_before_ms": 60000
      },
      "success": true,
      "user": {
       "accessibility": null,
-      "avatarVersion": null,
+      "avatar_version": null,
       "clock": "auto",
-      "displayName": "e2e_global_admin",
+      "display_name": "e2e_global_admin",
       "formats": "auto",
       "id": 8,
-      "preferredLanguage": null,
+      "preferred_language": null,
       "role": "global_admin",
       "time_zone": "",
       "username": "e2e_global_admin"
@@ -4004,7 +4004,7 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -4355,7 +4355,7 @@
        "users": "read"
       }
      },
-     "appVersion": "<version>",
+     "app_version": "<version>",
      "branding": {
       "app_description": "NeoDesk Server Management",
       "app_name": "NeoDesk",
@@ -4373,8 +4373,8 @@
       "show_powered_by": true,
       "theme_mode": "system"
      },
-     "csrfToken": "<volatile>",
-     "emergencyMode": false,
+     "csrf_token": "<volatile>",
+     "emergency_mode": false,
      "formats_locales": [
       "en-GB",
       "en-US",
@@ -4454,7 +4454,7 @@
       "zh-SG",
       "zh-MO"
      ],
-     "isSuperAdmin": false,
+     "is_super_admin": false,
      "lang": {
       "available": [
        {
@@ -4642,18 +4642,18 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8aff4d626519aa52"
+      "strings_url": "/api/console/strings/en?v=8aff4d626519aa52"
      },
      "nav": [
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/",
          "id": "home",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/",
            "keywords": "home overview dashboard start",
@@ -4664,12 +4664,12 @@
          "text": "Home"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/devices",
          "id": "devices",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices",
            "keywords": "all devices computers peers machines connect",
@@ -4677,7 +4677,7 @@
            "text": "All devices"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/address-books",
            "keywords": "address books shared contacts computers app members",
@@ -4685,7 +4685,7 @@
            "text": "Address books"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/sites",
            "keywords": "sites offices locations relay nodes networks",
@@ -4696,12 +4696,12 @@
          "text": "Devices"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/help-requests",
          "id": "requests",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests",
            "keywords": "help requests support requests",
@@ -4709,7 +4709,7 @@
            "text": "Help requests"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/tickets",
            "keywords": "tickets issues",
@@ -4727,12 +4727,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/devices/add?tab=tokens",
          "id": "install",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=tokens",
            "keywords": "device tokens tokens enrollment mode install add computers",
@@ -4740,7 +4740,7 @@
            "text": "Device tokens"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=companion",
            "keywords": "companion neodesk companion agents installers generator install add computers",
@@ -4748,7 +4748,7 @@
            "text": "Companion"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=silent-install",
            "keywords": "silent install receiver unattended msi deploy install",
@@ -4756,7 +4756,7 @@
            "text": "Silent install"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=manual",
            "keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
@@ -4764,7 +4764,7 @@
            "text": "Manual setup"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=joining",
            "keywords": "joining rules join joining enrollment approval visibility availability history",
@@ -4775,12 +4775,12 @@
          "text": "Install"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/users",
          "id": "people",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/users",
            "keywords": "people users accounts operators",
@@ -4791,12 +4791,12 @@
          "text": "People"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/policies",
          "id": "rules",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/policies",
            "keywords": "policies rules",
@@ -4804,7 +4804,7 @@
            "text": "Policies"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/automation",
            "keywords": "alerts and automation automation alerts commands rules maintenance",
@@ -4812,7 +4812,7 @@
            "text": "Alerts and automation"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/resource-control",
            "keywords": "usb and drives usb and drive access resource control drives disks",
@@ -4820,7 +4820,7 @@
            "text": "USB and drives"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/dataguard",
            "keywords": "data protection data loss prevention dataguard dlp data loss",
@@ -4828,7 +4828,7 @@
            "text": "Data protection"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/attestation",
            "keywords": "device verification device identity attestation fingerprint hardware identity",
@@ -4839,12 +4839,12 @@
          "text": "Rules"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/inventory",
          "id": "monitoring",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/inventory",
            "keywords": "inventory hardware software",
@@ -4852,7 +4852,7 @@
            "text": "Inventory"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/network",
            "keywords": "network network monitoring ping monitor latency targets",
@@ -4860,7 +4860,7 @@
            "text": "Network"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-checks",
            "keywords": "security checks hardening vulnerabilities",
@@ -4868,7 +4868,7 @@
            "text": "Security checks"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/activity",
            "keywords": "app usage activity monitoring",
@@ -4879,12 +4879,12 @@
          "text": "Monitoring"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/reports",
          "id": "reports",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/reports",
            "keywords": "reports export trends",
@@ -4892,7 +4892,7 @@
            "text": "Reports"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit",
            "keywords": "audit log security audit who banned",
@@ -4900,7 +4900,7 @@
            "text": "Audit log"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit?tab=events",
            "keywords": "server events audit log events",
@@ -4918,12 +4918,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings",
          "id": "server",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings",
            "keywords": "general settings relay address public endpoints connection strategy prometheus metrics",
@@ -4931,7 +4931,7 @@
            "text": "General"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=time",
            "keywords": "time time zone timezone ntp clock",
@@ -4939,7 +4939,7 @@
            "text": "Time"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server-management",
            "keywords": "status server status server management health cpu memory uptime files services systemd",
@@ -4950,12 +4950,12 @@
          "text": "Server"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/scaling",
          "id": "relays",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/scaling",
            "keywords": "relay servers scaling relays",
@@ -4966,12 +4966,12 @@
          "text": "Relay servers"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=auth",
          "id": "signin",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=auth",
            "keywords": "sign-in authentication 2fa two-factor require client sessions",
@@ -4979,7 +4979,7 @@
            "text": "Sign-in"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=ldap",
            "keywords": "directory ldap active directory sign-in",
@@ -4987,7 +4987,7 @@
            "text": "Directory"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=sso",
            "keywords": "single sign-on sso oidc oauth openid saml",
@@ -4998,12 +4998,12 @@
          "text": "Sign-in"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=brand",
          "id": "brand",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=brand",
            "keywords": "branding brand logo name sign-in page download page client app white label",
@@ -5011,7 +5011,7 @@
            "text": "Branding"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=branding",
            "keywords": "appearance theme colours colors fonts dark mode",
@@ -5019,7 +5019,7 @@
            "text": "Appearance"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/languages",
            "keywords": "translations languages i18n",
@@ -5030,12 +5030,12 @@
          "text": "Look and brand"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=email",
          "id": "mail",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=email",
            "keywords": "email smtp mail",
@@ -5043,7 +5043,7 @@
            "text": "Email"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=integrations",
            "keywords": "notification channels integrations webhooks slack teams discord ntfy gotify pushover events neopbx",
@@ -5051,7 +5051,7 @@
            "text": "Notification channels"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=quicksupport",
            "keywords": "quick support form quick support feedback form questions survey",
@@ -5062,12 +5062,12 @@
          "text": "Mail and notifications"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=recordings",
          "id": "recording",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=recordings",
            "keywords": "recording recordings storage s3 retention encryption rules",
@@ -5078,12 +5078,12 @@
          "text": "Recording"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/server/backups",
          "id": "backup",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/backups",
            "keywords": "backups backup restore schedule",
@@ -5091,7 +5091,7 @@
            "text": "Backups"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/updates",
            "keywords": "updates version upgrade channel",
@@ -5099,7 +5099,7 @@
            "text": "Updates"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/config-files",
            "keywords": "configuration files advanced configuration config files env restart",
@@ -5107,7 +5107,7 @@
            "text": "Configuration files"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server-attestation",
            "keywords": "capacity test server attestation benchmark load test badge",
@@ -5118,12 +5118,12 @@
          "text": "Backup and updates"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=meshcentral",
          "id": "integrations",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=meshcentral",
            "keywords": "meshcentral mesh meshagent",
@@ -5131,7 +5131,7 @@
            "text": "MeshCentral"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings/wazuh",
            "keywords": "wazuh agents alerts security siem",
@@ -5139,7 +5139,7 @@
            "text": "Wazuh"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit?tab=forwarding",
            "keywords": "log forwarding forwarding siem syslog retention hash chain verify",
@@ -5222,21 +5222,21 @@
       "device.security_view"
      ],
      "server_time_zone": "UTC",
-     "sessionPolicy": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "maxSessionsPerUser": 1,
-      "warnBeforeMs": 60000
+     "session_policy": {
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "max_sessions_per_user": 1,
+      "warn_before_ms": 60000
      },
      "success": true,
      "user": {
       "accessibility": null,
-      "avatarVersion": null,
+      "avatar_version": null,
       "clock": "auto",
-      "displayName": "e2e_server_admin",
+      "display_name": "e2e_server_admin",
       "formats": "auto",
       "id": 7,
-      "preferredLanguage": null,
+      "preferred_language": null,
       "role": "server_admin",
       "time_zone": "",
       "username": "e2e_server_admin"
@@ -5276,7 +5276,7 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -5627,7 +5627,7 @@
        "users": "write"
       }
      },
-     "appVersion": "<version>",
+     "app_version": "<version>",
      "branding": {
       "app_description": "NeoDesk Server Management",
       "app_name": "NeoDesk",
@@ -5645,8 +5645,8 @@
       "show_powered_by": true,
       "theme_mode": "system"
      },
-     "csrfToken": "<volatile>",
-     "emergencyMode": false,
+     "csrf_token": "<volatile>",
+     "emergency_mode": false,
      "formats_locales": [
       "en-GB",
       "en-US",
@@ -5726,7 +5726,7 @@
       "zh-SG",
       "zh-MO"
      ],
-     "isSuperAdmin": true,
+     "is_super_admin": true,
      "lang": {
       "available": [
        {
@@ -5914,18 +5914,18 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8aff4d626519aa52"
+      "strings_url": "/api/console/strings/en?v=8aff4d626519aa52"
      },
      "nav": [
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/",
          "id": "home",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/",
            "keywords": "home overview dashboard start",
@@ -5936,12 +5936,12 @@
          "text": "Home"
         },
         {
-         "countId": "reg-sidebar-badge",
+         "count_id": "reg-sidebar-badge",
          "href": "/devices",
          "id": "devices",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices",
            "keywords": "all devices computers peers machines connect",
@@ -5949,7 +5949,7 @@
            "text": "All devices"
           },
           {
-           "countId": "reg-sidebar-badge",
+           "count_id": "reg-sidebar-badge",
            "external": false,
            "href": "/registrations",
            "keywords": "waiting to join join requests enrollment approve new device registration pending",
@@ -5957,7 +5957,7 @@
            "text": "Waiting to join"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/address-books",
            "keywords": "address books shared contacts computers app members",
@@ -5965,7 +5965,7 @@
            "text": "Address books"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/sites",
            "keywords": "sites offices locations relay nodes networks",
@@ -5973,7 +5973,7 @@
            "text": "Sites"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/toolkit",
            "keywords": "network tools toolkit ping dns port ssl diagnostics",
@@ -5984,12 +5984,12 @@
          "text": "Devices"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/help-requests",
          "id": "requests",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests",
            "keywords": "help requests support requests",
@@ -5997,7 +5997,7 @@
            "text": "Help requests"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/tickets",
            "keywords": "tickets issues",
@@ -6005,7 +6005,7 @@
            "text": "Tickets"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests/feedback",
            "keywords": "feedback quick support rating stars answers survey",
@@ -6016,12 +6016,12 @@
          "text": "Requests"
         },
         {
-         "countId": "chat-unread",
+         "count_id": "chat-unread",
          "href": "/chat",
          "id": "chat",
          "tabs": [
           {
-           "countId": "chat-unread",
+           "count_id": "chat-unread",
            "external": false,
            "href": "/chat",
            "keywords": "chat messages support team",
@@ -6032,12 +6032,12 @@
          "text": "Chat"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/remote/sessions",
          "id": "sessions",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/remote/sessions",
            "keywords": "open now remote sessions web client browser remote control sessions",
@@ -6045,7 +6045,7 @@
            "text": "Open now"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/recordings",
            "keywords": "recordings session recording video playback replay audit",
@@ -6063,12 +6063,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/devices/add?tab=invites",
          "id": "install",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=invites",
            "keywords": "install links invites and install links add computers join",
@@ -6076,7 +6076,7 @@
            "text": "Install links"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=tokens",
            "keywords": "device tokens tokens enrollment mode install add computers",
@@ -6084,7 +6084,7 @@
            "text": "Device tokens"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=pairing",
            "keywords": "pairing codes pairing code install add computers",
@@ -6092,7 +6092,7 @@
            "text": "Pairing codes"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=companion",
            "keywords": "companion neodesk companion agents installers generator install add computers",
@@ -6100,7 +6100,7 @@
            "text": "Companion"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=silent-install",
            "keywords": "silent install receiver unattended msi deploy install",
@@ -6108,7 +6108,7 @@
            "text": "Silent install"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=server",
            "keywords": "server headless linux cli install",
@@ -6116,7 +6116,7 @@
            "text": "Server"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=manual",
            "keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
@@ -6124,7 +6124,7 @@
            "text": "Manual setup"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=joining",
            "keywords": "joining rules join joining enrollment approval visibility availability history",
@@ -6135,12 +6135,12 @@
          "text": "Install"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/users",
          "id": "people",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/users",
            "keywords": "people users accounts operators",
@@ -6148,7 +6148,7 @@
            "text": "People"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/organizations",
            "keywords": "organizations tenants customers",
@@ -6156,7 +6156,7 @@
            "text": "Organizations"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/permissions",
            "keywords": "roles roles and permissions rights access",
@@ -6167,12 +6167,12 @@
          "text": "People"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/policies",
          "id": "rules",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/policies",
            "keywords": "policies rules",
@@ -6180,7 +6180,7 @@
            "text": "Policies"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/automation",
            "keywords": "alerts and automation automation alerts commands rules maintenance",
@@ -6188,7 +6188,7 @@
            "text": "Alerts and automation"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/resource-control",
            "keywords": "usb and drives usb and drive access resource control drives disks",
@@ -6196,7 +6196,7 @@
            "text": "USB and drives"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/dataguard",
            "keywords": "data protection data loss prevention dataguard dlp data loss",
@@ -6204,7 +6204,7 @@
            "text": "Data protection"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/attestation",
            "keywords": "device verification device identity attestation fingerprint hardware identity",
@@ -6212,7 +6212,7 @@
            "text": "Device verification"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/fleet",
            "keywords": "scheduled tasks fleet tasks bulk tasks workflows compliance",
@@ -6223,12 +6223,12 @@
          "text": "Rules"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/inventory",
          "id": "monitoring",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/inventory",
            "keywords": "inventory hardware software",
@@ -6236,7 +6236,7 @@
            "text": "Inventory"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/network",
            "keywords": "network network monitoring ping monitor latency targets",
@@ -6244,7 +6244,7 @@
            "text": "Network"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-checks",
            "keywords": "security checks hardening vulnerabilities",
@@ -6252,7 +6252,7 @@
            "text": "Security checks"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/activity",
            "keywords": "app usage activity monitoring",
@@ -6263,12 +6263,12 @@
          "text": "Monitoring"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/reports",
          "id": "reports",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/reports",
            "keywords": "reports export trends",
@@ -6276,7 +6276,7 @@
            "text": "Reports"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit",
            "keywords": "audit log security audit who banned",
@@ -6284,7 +6284,7 @@
            "text": "Audit log"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit?tab=events",
            "keywords": "server events audit log events",
@@ -6295,12 +6295,12 @@
          "text": "Reports and log"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/billing?tab=packages",
          "id": "billing",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=packages",
            "keywords": "billing packages contracts commercialization",
@@ -6308,7 +6308,7 @@
            "text": "Packages"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=sessions",
            "keywords": "billing sessions minutes work commercialization",
@@ -6316,7 +6316,7 @@
            "text": "Sessions"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=reports",
            "keywords": "billing reports work reports commercialization",
@@ -6334,12 +6334,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings",
          "id": "server",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings",
            "keywords": "general settings relay address public endpoints connection strategy prometheus metrics",
@@ -6347,7 +6347,7 @@
            "text": "General"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=time",
            "keywords": "time time zone timezone ntp clock",
@@ -6355,7 +6355,7 @@
            "text": "Time"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server-management",
            "keywords": "status server status server management health cpu memory uptime files services systemd",
@@ -6366,12 +6366,12 @@
          "text": "Server"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/scaling",
          "id": "relays",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/scaling",
            "keywords": "relay servers scaling relays",
@@ -6382,12 +6382,12 @@
          "text": "Relay servers"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=auth",
          "id": "signin",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=auth",
            "keywords": "sign-in authentication 2fa two-factor require client sessions",
@@ -6395,7 +6395,7 @@
            "text": "Sign-in"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=ldap",
            "keywords": "directory ldap active directory sign-in",
@@ -6403,7 +6403,7 @@
            "text": "Directory"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=sso",
            "keywords": "single sign-on sso oidc oauth openid saml",
@@ -6414,12 +6414,12 @@
          "text": "Sign-in"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=brand",
          "id": "brand",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=brand",
            "keywords": "branding brand logo name sign-in page download page client app white label",
@@ -6427,7 +6427,7 @@
            "text": "Branding"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=branding",
            "keywords": "appearance theme colours colors fonts dark mode",
@@ -6435,7 +6435,7 @@
            "text": "Appearance"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/languages",
            "keywords": "translations languages i18n",
@@ -6446,12 +6446,12 @@
          "text": "Look and brand"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=email",
          "id": "mail",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=email",
            "keywords": "email smtp mail",
@@ -6459,7 +6459,7 @@
            "text": "Email"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=integrations",
            "keywords": "notification channels integrations webhooks slack teams discord ntfy gotify pushover events neopbx",
@@ -6467,7 +6467,7 @@
            "text": "Notification channels"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=quicksupport",
            "keywords": "quick support form quick support feedback form questions survey",
@@ -6478,12 +6478,12 @@
          "text": "Mail and notifications"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=device-fields",
          "id": "device-options",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=device-fields",
            "keywords": "device fields custom fields customer contract warranty asset inventory tags",
@@ -6491,7 +6491,7 @@
            "text": "Device fields"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/cdap",
            "keywords": "iot devices cdap iot scada sensors gateway",
@@ -6499,7 +6499,7 @@
            "text": "IoT devices"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/cdap-studio",
            "keywords": "flow builder sdk studio flows widgets",
@@ -6510,12 +6510,12 @@
          "text": "Device options"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=recordings",
          "id": "recording",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=recordings",
            "keywords": "recording recordings storage s3 retention encryption rules",
@@ -6526,12 +6526,12 @@
          "text": "Recording"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/server/backups",
          "id": "backup",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/backups",
            "keywords": "backups backup restore schedule",
@@ -6539,7 +6539,7 @@
            "text": "Backups"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/updates",
            "keywords": "updates version upgrade channel",
@@ -6547,7 +6547,7 @@
            "text": "Updates"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/config-files",
            "keywords": "configuration files advanced configuration config files env restart",
@@ -6555,7 +6555,7 @@
            "text": "Configuration files"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server-attestation",
            "keywords": "capacity test server attestation benchmark load test badge",
@@ -6566,12 +6566,12 @@
          "text": "Backup and updates"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=meshcentral",
          "id": "integrations",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=meshcentral",
            "keywords": "meshcentral mesh meshagent",
@@ -6579,7 +6579,7 @@
            "text": "MeshCentral"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings/wazuh",
            "keywords": "wazuh agents alerts security siem",
@@ -6587,7 +6587,7 @@
            "text": "Wazuh"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit?tab=forwarding",
            "keywords": "log forwarding forwarding siem syslog retention hash chain verify",
@@ -6727,21 +6727,21 @@
       "device.shell"
      ],
      "server_time_zone": "UTC",
-     "sessionPolicy": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "maxSessionsPerUser": 1,
-      "warnBeforeMs": 60000
+     "session_policy": {
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "max_sessions_per_user": 1,
+      "warn_before_ms": 60000
      },
      "success": true,
      "user": {
       "accessibility": null,
-      "avatarVersion": null,
+      "avatar_version": null,
       "clock": "auto",
-      "displayName": "e2e_super_admin",
+      "display_name": "e2e_super_admin",
       "formats": "auto",
       "id": 6,
-      "preferredLanguage": null,
+      "preferred_language": null,
       "role": "super_admin",
       "time_zone": "",
       "username": "e2e_super_admin"
@@ -6781,7 +6781,7 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     }
    ],
@@ -7132,7 +7132,7 @@
        "users": "write"
       }
      },
-     "appVersion": "<version>",
+     "app_version": "<version>",
      "branding": {
       "app_description": "NeoDesk Server Management",
       "app_name": "NeoDesk",
@@ -7150,8 +7150,8 @@
       "show_powered_by": true,
       "theme_mode": "system"
      },
-     "csrfToken": "<volatile>",
-     "emergencyMode": false,
+     "csrf_token": "<volatile>",
+     "emergency_mode": false,
      "formats_locales": [
       "en-GB",
       "en-US",
@@ -7231,7 +7231,7 @@
       "zh-SG",
       "zh-MO"
      ],
-     "isSuperAdmin": true,
+     "is_super_admin": true,
      "lang": {
       "available": [
        {
@@ -7419,18 +7419,18 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=8aff4d626519aa52"
+      "strings_url": "/api/console/strings/en?v=8aff4d626519aa52"
      },
      "nav": [
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/",
          "id": "home",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/",
            "keywords": "home overview dashboard start",
@@ -7441,12 +7441,12 @@
          "text": "Home"
         },
         {
-         "countId": "reg-sidebar-badge",
+         "count_id": "reg-sidebar-badge",
          "href": "/devices",
          "id": "devices",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices",
            "keywords": "all devices computers peers machines connect",
@@ -7454,7 +7454,7 @@
            "text": "All devices"
           },
           {
-           "countId": "reg-sidebar-badge",
+           "count_id": "reg-sidebar-badge",
            "external": false,
            "href": "/registrations",
            "keywords": "waiting to join join requests enrollment approve new device registration pending",
@@ -7462,7 +7462,7 @@
            "text": "Waiting to join"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/address-books",
            "keywords": "address books shared contacts computers app members",
@@ -7470,7 +7470,7 @@
            "text": "Address books"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/sites",
            "keywords": "sites offices locations relay nodes networks",
@@ -7478,7 +7478,7 @@
            "text": "Sites"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/toolkit",
            "keywords": "network tools toolkit ping dns port ssl diagnostics",
@@ -7489,12 +7489,12 @@
          "text": "Devices"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/help-requests",
          "id": "requests",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests",
            "keywords": "help requests support requests",
@@ -7502,7 +7502,7 @@
            "text": "Help requests"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/tickets",
            "keywords": "tickets issues",
@@ -7510,7 +7510,7 @@
            "text": "Tickets"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/help-requests/feedback",
            "keywords": "feedback quick support rating stars answers survey",
@@ -7521,12 +7521,12 @@
          "text": "Requests"
         },
         {
-         "countId": "chat-unread",
+         "count_id": "chat-unread",
          "href": "/chat",
          "id": "chat",
          "tabs": [
           {
-           "countId": "chat-unread",
+           "count_id": "chat-unread",
            "external": false,
            "href": "/chat",
            "keywords": "chat messages support team",
@@ -7537,12 +7537,12 @@
          "text": "Chat"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/remote/sessions",
          "id": "sessions",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/remote/sessions",
            "keywords": "open now remote sessions web client browser remote control sessions",
@@ -7550,7 +7550,7 @@
            "text": "Open now"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/recordings",
            "keywords": "recordings session recording video playback replay audit",
@@ -7568,12 +7568,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/devices/add?tab=invites",
          "id": "install",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=invites",
            "keywords": "install links invites and install links add computers join",
@@ -7581,7 +7581,7 @@
            "text": "Install links"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=tokens",
            "keywords": "device tokens tokens enrollment mode install add computers",
@@ -7589,7 +7589,7 @@
            "text": "Device tokens"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=pairing",
            "keywords": "pairing codes pairing code install add computers",
@@ -7597,7 +7597,7 @@
            "text": "Pairing codes"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=companion",
            "keywords": "companion neodesk companion agents installers generator install add computers",
@@ -7605,7 +7605,7 @@
            "text": "Companion"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=silent-install",
            "keywords": "silent install receiver unattended msi deploy install",
@@ -7613,7 +7613,7 @@
            "text": "Silent install"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=server",
            "keywords": "server headless linux cli install",
@@ -7621,7 +7621,7 @@
            "text": "Server"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/devices/add?tab=manual",
            "keywords": "manual setup keys public key qr client setup rustdesk config install add computers",
@@ -7629,7 +7629,7 @@
            "text": "Manual setup"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=joining",
            "keywords": "joining rules join joining enrollment approval visibility availability history",
@@ -7640,12 +7640,12 @@
          "text": "Install"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/users",
          "id": "people",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/users",
            "keywords": "people users accounts operators",
@@ -7653,7 +7653,7 @@
            "text": "People"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/organizations",
            "keywords": "organizations tenants customers",
@@ -7661,7 +7661,7 @@
            "text": "Organizations"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/permissions",
            "keywords": "roles roles and permissions rights access",
@@ -7672,12 +7672,12 @@
          "text": "People"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/policies",
          "id": "rules",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/policies",
            "keywords": "policies rules",
@@ -7685,7 +7685,7 @@
            "text": "Policies"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/automation",
            "keywords": "alerts and automation automation alerts commands rules maintenance",
@@ -7693,7 +7693,7 @@
            "text": "Alerts and automation"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/resource-control",
            "keywords": "usb and drives usb and drive access resource control drives disks",
@@ -7701,7 +7701,7 @@
            "text": "USB and drives"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/dataguard",
            "keywords": "data protection data loss prevention dataguard dlp data loss",
@@ -7709,7 +7709,7 @@
            "text": "Data protection"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/attestation",
            "keywords": "device verification device identity attestation fingerprint hardware identity",
@@ -7717,7 +7717,7 @@
            "text": "Device verification"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/fleet",
            "keywords": "scheduled tasks fleet tasks bulk tasks workflows compliance",
@@ -7728,12 +7728,12 @@
          "text": "Rules"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/inventory",
          "id": "monitoring",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/inventory",
            "keywords": "inventory hardware software",
@@ -7741,7 +7741,7 @@
            "text": "Inventory"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/network",
            "keywords": "network network monitoring ping monitor latency targets",
@@ -7749,7 +7749,7 @@
            "text": "Network"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-checks",
            "keywords": "security checks hardening vulnerabilities",
@@ -7757,7 +7757,7 @@
            "text": "Security checks"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/activity",
            "keywords": "app usage activity monitoring",
@@ -7768,12 +7768,12 @@
          "text": "Monitoring"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/reports",
          "id": "reports",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/reports",
            "keywords": "reports export trends",
@@ -7781,7 +7781,7 @@
            "text": "Reports"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit",
            "keywords": "audit log security audit who banned",
@@ -7789,7 +7789,7 @@
            "text": "Audit log"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit?tab=events",
            "keywords": "server events audit log events",
@@ -7800,12 +7800,12 @@
          "text": "Reports and log"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/billing?tab=packages",
          "id": "billing",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=packages",
            "keywords": "billing packages contracts commercialization",
@@ -7813,7 +7813,7 @@
            "text": "Packages"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=sessions",
            "keywords": "billing sessions minutes work commercialization",
@@ -7821,7 +7821,7 @@
            "text": "Sessions"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/billing?tab=reports",
            "keywords": "billing reports work reports commercialization",
@@ -7839,12 +7839,12 @@
       {
        "entries": [
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings",
          "id": "server",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings",
            "keywords": "general settings relay address public endpoints connection strategy prometheus metrics",
@@ -7852,7 +7852,7 @@
            "text": "General"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=time",
            "keywords": "time time zone timezone ntp clock",
@@ -7860,7 +7860,7 @@
            "text": "Time"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server-management",
            "keywords": "status server status server management health cpu memory uptime files services systemd",
@@ -7871,12 +7871,12 @@
          "text": "Server"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/scaling",
          "id": "relays",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/scaling",
            "keywords": "relay servers scaling relays",
@@ -7887,12 +7887,12 @@
          "text": "Relay servers"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=auth",
          "id": "signin",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=auth",
            "keywords": "sign-in authentication 2fa two-factor require client sessions",
@@ -7900,7 +7900,7 @@
            "text": "Sign-in"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=ldap",
            "keywords": "directory ldap active directory sign-in",
@@ -7908,7 +7908,7 @@
            "text": "Directory"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=sso",
            "keywords": "single sign-on sso oidc oauth openid saml",
@@ -7919,12 +7919,12 @@
          "text": "Sign-in"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=brand",
          "id": "brand",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=brand",
            "keywords": "branding brand logo name sign-in page download page client app white label",
@@ -7932,7 +7932,7 @@
            "text": "Branding"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=branding",
            "keywords": "appearance theme colours colors fonts dark mode",
@@ -7940,7 +7940,7 @@
            "text": "Appearance"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/languages",
            "keywords": "translations languages i18n",
@@ -7951,12 +7951,12 @@
          "text": "Look and brand"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=email",
          "id": "mail",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=email",
            "keywords": "email smtp mail",
@@ -7964,7 +7964,7 @@
            "text": "Email"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=integrations",
            "keywords": "notification channels integrations webhooks slack teams discord ntfy gotify pushover events neopbx",
@@ -7972,7 +7972,7 @@
            "text": "Notification channels"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=quicksupport",
            "keywords": "quick support form quick support feedback form questions survey",
@@ -7983,12 +7983,12 @@
          "text": "Mail and notifications"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=device-fields",
          "id": "device-options",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=device-fields",
            "keywords": "device fields custom fields customer contract warranty asset inventory tags",
@@ -7996,7 +7996,7 @@
            "text": "Device fields"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/cdap",
            "keywords": "iot devices cdap iot scada sensors gateway",
@@ -8004,7 +8004,7 @@
            "text": "IoT devices"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/cdap-studio",
            "keywords": "flow builder sdk studio flows widgets",
@@ -8015,12 +8015,12 @@
          "text": "Device options"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=recordings",
          "id": "recording",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=recordings",
            "keywords": "recording recordings storage s3 retention encryption rules",
@@ -8031,12 +8031,12 @@
          "text": "Recording"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/server/backups",
          "id": "backup",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/backups",
            "keywords": "backups backup restore schedule",
@@ -8044,7 +8044,7 @@
            "text": "Backups"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/updates",
            "keywords": "updates version upgrade channel",
@@ -8052,7 +8052,7 @@
            "text": "Updates"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server/config-files",
            "keywords": "configuration files advanced configuration config files env restart",
@@ -8060,7 +8060,7 @@
            "text": "Configuration files"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/server-attestation",
            "keywords": "capacity test server attestation benchmark load test badge",
@@ -8071,12 +8071,12 @@
          "text": "Backup and updates"
         },
         {
-         "countId": null,
+         "count_id": null,
          "href": "/settings?tab=meshcentral",
          "id": "integrations",
          "tabs": [
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings?tab=meshcentral",
            "keywords": "meshcentral mesh meshagent",
@@ -8084,7 +8084,7 @@
            "text": "MeshCentral"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/settings/wazuh",
            "keywords": "wazuh agents alerts security siem",
@@ -8092,7 +8092,7 @@
            "text": "Wazuh"
           },
           {
-           "countId": null,
+           "count_id": null,
            "external": false,
            "href": "/security-audit?tab=forwarding",
            "keywords": "log forwarding forwarding siem syslog retention hash chain verify",
@@ -8232,21 +8232,21 @@
       "device.shell"
      ],
      "server_time_zone": "UTC",
-     "sessionPolicy": {
-      "idleTimeoutMs": 1800000,
-      "maxAgeMs": 86400000,
-      "maxSessionsPerUser": 1,
-      "warnBeforeMs": 60000
+     "session_policy": {
+      "idle_timeout_ms": 1800000,
+      "max_age_ms": 86400000,
+      "max_sessions_per_user": 1,
+      "warn_before_ms": 60000
      },
      "success": true,
      "user": {
       "accessibility": null,
-      "avatarVersion": null,
+      "avatar_version": null,
       "clock": "auto",
-      "displayName": "e2e_admin",
+      "display_name": "e2e_admin",
       "formats": "auto",
       "id": 5,
-      "preferredLanguage": null,
+      "preferred_language": null,
       "role": "admin",
       "time_zone": "",
       "username": "e2e_admin"

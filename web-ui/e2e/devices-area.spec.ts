@@ -13,7 +13,7 @@ const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', '
 
 interface Boot {
 	permissions: string[];
-	isSuperAdmin: boolean;
+	is_super_admin: boolean;
 	nav: { entries: { tabs: { page: string }[] }[] }[];
 }
 
@@ -28,7 +28,7 @@ async function boot(page: Page): Promise<{ can: (p: string) => boolean; nav: Set
 			).json()) as Boot
 	);
 	return {
-		can: (p: string) => b.isSuperAdmin || b.permissions.includes(p),
+		can: (p: string) => b.is_super_admin || b.permissions.includes(p),
 		nav: new Set(b.nav.flatMap((a) => a.entries.flatMap((e) => e.tabs.map((x) => x.page))))
 	};
 }
@@ -145,11 +145,11 @@ for (const role of ROLES) {
 					const boot = (await (
 						await fetch('/api/console/bootstrap', { headers: { Accept: 'application/json' } })
 					).json()) as {
-						csrfToken: string;
+						csrf_token: string;
 					};
 					await fetch(`/api/panel/pairing/codes/${encodeURIComponent(String(id))}`, {
 						method: 'DELETE',
-						headers: { 'X-CSRF-Token': boot.csrfToken, Accept: 'application/json' }
+						headers: { 'X-CSRF-Token': boot.csrf_token, Accept: 'application/json' }
 					});
 				}, answer.id);
 			}

@@ -27,15 +27,15 @@ type bootstrapAnswer struct {
 	User          bootstrapUser             `json:"user"`
 	Permissions   []string                  `json:"permissions"`
 	Access        *access.BootstrapAccess   `json:"access"`
-	IsSuperAdmin  bool                      `json:"isSuperAdmin"`
-	EmergencyMode bool                      `json:"emergencyMode"`
+	IsSuperAdmin  bool                      `json:"is_super_admin"`
+	EmergencyMode bool                      `json:"emergency_mode"`
 	Nav           []access.BootstrapNavArea `json:"nav"`
 	Lang          bootstrapLang             `json:"lang"`
 	Branding      *branding.Object          `json:"branding"`
 	Palettes      any                       `json:"palettes"`
-	SessionPolicy session.Policy            `json:"sessionPolicy"`
-	CSRFToken     string                    `json:"csrfToken"`
-	AppVersion    string                    `json:"appVersion"`
+	SessionPolicy session.Policy            `json:"session_policy"`
+	CSRFToken     string                    `json:"csrf_token"`
+	AppVersion    string                    `json:"app_version"`
 	// ServerTimeZone is the server's time zone (SERVER_TIMEZONE), the
 	// zone of the times the server schedules: "UTC", "Europe/Berlin".
 	ServerTimeZone string `json:"server_time_zone"`
@@ -51,15 +51,15 @@ type bootstrapAnswer struct {
 // bootstrapImpersonation is what the web app knows of an impersonation.
 // The admin's session stays on the server.
 type bootstrapImpersonation struct {
-	AdminUsername string     `json:"adminUsername"`
+	AdminUsername string     `json:"admin_username"`
 	Reason        string     `json:"reason"`
-	StartedAt     httpx.Time `json:"startedAt"`
-	ExpiresAt     httpx.Time `json:"expiresAt"`
-	CanExtend     bool       `json:"canExtend"`
-	ServerNow     httpx.Time `json:"serverNow"`
+	StartedAt     httpx.Time `json:"started_at"`
+	ExpiresAt     httpx.Time `json:"expires_at"`
+	CanExtend     bool       `json:"can_extend"`
+	ServerNow     httpx.Time `json:"server_now"`
 	// AdminDisplayName is the admin's display name: first and last name,
 	// else the username.
-	AdminDisplayName string `json:"adminDisplayName"`
+	AdminDisplayName string `json:"admin_display_name"`
 }
 
 type bootstrapUser struct {
@@ -67,18 +67,18 @@ type bootstrapUser struct {
 	Username string `json:"username"`
 	Role     string `json:"role"`
 	// PreferredLanguage is null when the account has none.
-	PreferredLanguage *string `json:"preferredLanguage"`
+	PreferredLanguage *string `json:"preferred_language"`
 	// AvatarVersion is null without a picture: the app shows initials.
-	AvatarVersion store.NullString `json:"avatarVersion"`
+	AvatarVersion store.NullString `json:"avatar_version"`
 	// Accessibility is the account's own accessibility settings, null
 	// when it never saved any: the browser's copy stays then.
 	Accessibility *accessibility.Settings `json:"accessibility"`
 	// DisplayName is first and last name, else the username: the name
 	// the account menu shows.
-	DisplayName string `json:"displayName"`
+	DisplayName string `json:"display_name"`
 	// RoleLabel is a custom role's name in the console, left out for a
 	// built-in role: accounts that may not list the roles show it.
-	RoleLabel string `json:"roleLabel,omitempty"`
+	RoleLabel string `json:"role_label,omitempty"`
 	// TimeZone, Formats and Clock are how the account reads dates, times
 	// and numbers (account profile): an IANA name or "" for the browser's
 	// zone, "auto" or a Formats locale, "auto", "12h" or "24h".
@@ -90,7 +90,7 @@ type bootstrapUser struct {
 type bootstrapLang struct {
 	Code       string `json:"code"`
 	Dir        string `json:"dir"`
-	StringsURL string `json:"stringsUrl"`
+	StringsURL string `json:"strings_url"`
 	// Available is every language, sorted by its own name.
 	Available []*i18n.Object `json:"available"`
 }
@@ -119,7 +119,7 @@ func (h *handlers) bootstrap(w http.ResponseWriter, r *http.Request) {
 	boot := h.publicBoot(r)
 	lang, _ := boot.Get("lang")
 	dir, _ := boot.Get("dir")
-	stringsURL, _ := boot.Get("stringsUrl")
+	stringsURL, _ := boot.Get("strings_url")
 	palettes, _ := boot.Get("palettes")
 
 	answer := bootstrapAnswer{

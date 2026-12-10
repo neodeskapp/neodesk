@@ -744,12 +744,12 @@ func TestBootstrapNavShape(t *testing.T) {
 	}).Bootstrap()
 	body := jsJSON(t, nav[0])
 	want := `{"id":"support","icon":"support_agent","text":"nav.section_support","entries":[` +
-		`{"id":"home","text":"nav.dashboard","href":"/","countId":null,"tabs":[` +
-		`{"page":"dashboard","href":"/","text":"nav.dashboard","keywords":"home overview dashboard start","external":false,"countId":null}]},` +
-		`{"id":"devices","text":"nav.devices","href":"/registrations","countId":"reg-sidebar-badge","tabs":[` +
-		`{"page":"registrations","href":"/registrations","text":"nav.registrations","keywords":"waiting to join join requests enrollment approve new device registration pending","external":false,"countId":"reg-sidebar-badge"}]},` +
-		`{"id":"chat","text":"nav.chat","href":"/chat","countId":"chat-unread","tabs":[` +
-		`{"page":"chat","href":"/chat","text":"nav.chat","keywords":"chat messages support team","external":false,"countId":"chat-unread"}]}]}`
+		`{"id":"home","text":"nav.dashboard","href":"/","count_id":null,"tabs":[` +
+		`{"page":"dashboard","href":"/","text":"nav.dashboard","keywords":"home overview dashboard start","external":false,"count_id":null}]},` +
+		`{"id":"devices","text":"nav.devices","href":"/registrations","count_id":"reg-sidebar-badge","tabs":[` +
+		`{"page":"registrations","href":"/registrations","text":"nav.registrations","keywords":"waiting to join join requests enrollment approve new device registration pending","external":false,"count_id":"reg-sidebar-badge"}]},` +
+		`{"id":"chat","text":"nav.chat","href":"/chat","count_id":"chat-unread","tabs":[` +
+		`{"page":"chat","href":"/chat","text":"nav.chat","keywords":"chat messages support team","external":false,"count_id":"chat-unread"}]}]}`
 	if body != want {
 		t.Errorf("first area:\n got  %s\n want %s", body, want)
 	}

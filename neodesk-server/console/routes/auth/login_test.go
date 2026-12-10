@@ -12,7 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
-const signedInAlice = `{"success":true,"user":{"username":"alice","role":"operator"},"redirect":"/","session":{"replacedPriorSessions":0,"idleTimeoutMs":1800000,"maxAgeMs":86400000}}`
+const signedInAlice = `{"success":true,"user":{"username":"alice","role":"operator"},"redirect":"/","session":{"replaced_prior_sessions":0,"idle_timeout_ms":1800000,"max_age_ms":86400000}}`
 
 func login(name, pass string) string {
 	return fmt.Sprintf(`{"username":%q,"password":%q}`, name, pass)
@@ -358,11 +358,11 @@ func TestLoginRememberMe(t *testing.T) {
 	a := w.agent()
 	res := a.post("/api/auth/login", `{"username":"alice","password":"`+password+`","remember":true}`)
 	want(t, "sign-in with Remember me", res, http.StatusOK,
-		`{"success":true,"user":{"username":"alice","role":"operator"},"redirect":"/","session":{"replacedPriorSessions":0,"idleTimeoutMs":2592000000,"maxAgeMs":2592000000}}`)
+		`{"success":true,"user":{"username":"alice","role":"operator"},"redirect":"/","session":{"replaced_prior_sessions":0,"idle_timeout_ms":2592000000,"max_age_ms":2592000000}}`)
 	if left := expires(res); left < month*time.Millisecond-time.Hour || left > month*time.Millisecond+time.Hour {
 		t.Errorf("the cookie of a remembered session ends in %v", left)
 	}
-	if res := a.get("/api/auth/verify"); !strings.Contains(res.body, `"idleTimeoutMs":2592000000,"maxAgeMs":2592000000`) {
+	if res := a.get("/api/auth/verify"); !strings.Contains(res.body, `"idle_timeout_ms":2592000000,"max_age_ms":2592000000`) {
 		t.Errorf("verify of a remembered session: %s", res.body)
 	}
 	if got := w.int(`SELECT COUNT(*) FROM panel_sessions WHERE sid = ? AND remembered = `+w.db.Pick("1", "TRUE"), a.sessionID()); got != 1 {
@@ -423,14 +423,14 @@ func TestLoginRecordsTheClientAndTheWayBack(t *testing.T) {
 		header []string
 		want   string
 	}{
-		"clientFingerprint":            {`{` + base + `,"clientFingerprint":"abcdef0123456789","fingerprint":"zzzzzzzzzz"}`, nil, "abcdef0123456789"},
-		"fingerprint":                  {`{` + base + `,"clientFingerprint":"","fingerprint":" fp-from-body "}`, nil, "fp-from-body"},
+		"client_fingerprint":           {`{` + base + `,"client_fingerprint":"abcdef0123456789","fingerprint":"zzzzzzzzzz"}`, nil, "abcdef0123456789"},
+		"fingerprint":                  {`{` + base + `,"client_fingerprint":"","fingerprint":" fp-from-body "}`, nil, "fp-from-body"},
 		"the header":                   {`{` + base + `}`, []string{"X-Client-Fingerprint", "fp-from-header"}, "fp-from-header"},
 		"the body before the header":   {`{` + base + `,"fingerprint":"fp-from-body"}`, []string{"X-Client-Fingerprint", "fp-from-header"}, "fp-from-body"},
 		"too short":                    {`{` + base + `,"fingerprint":"short"}`, nil, ""},
 		"a bad one hides the header":   {`{` + base + `,"fingerprint":"not a fingerprint!"}`, []string{"X-Client-Fingerprint", "fp-from-header"}, ""},
 		"a number":                     {`{` + base + `,"fingerprint":1234567890}`, nil, "1234567890"},
-		"an empty list hides the rest": {`{` + base + `,"clientFingerprint":[],"fingerprint":"fp-from-body"}`, []string{"X-Client-Fingerprint", "fp-from-header"}, ""},
+		"an empty list hides the rest": {`{` + base + `,"client_fingerprint":[],"fingerprint":"fp-from-body"}`, []string{"X-Client-Fingerprint", "fp-from-header"}, ""},
 	} {
 		if got := fingerprint(c.body, c.header...); got != c.want {
 			t.Errorf("%s: fingerprint %q, want %q", name, got, c.want)
@@ -480,7 +480,7 @@ func TestSecondSignInEndsTheFirst(t *testing.T) {
 		first, second := w.agent(), w.agent()
 		first.signIn("alice")
 		res := second.post("/api/auth/login", login("alice", password))
-		want(t, "second sign-in", res, http.StatusOK, strings.Replace(signedInAlice, `"replacedPriorSessions":0`, `"replacedPriorSessions":1`, 1))
+		want(t, "second sign-in", res, http.StatusOK, strings.Replace(signedInAlice, `"replaced_prior_sessions":0`, `"replaced_prior_sessions":1`, 1))
 		want(t, "the first browser", first.get("/api/auth/verify"), http.StatusUnauthorized, signedOut("session_replaced", replacedElsewhere))
 		if res := second.get("/api/auth/verify"); res.status != http.StatusOK {
 			t.Errorf("the second browser: %d %s", res.status, res.body)
@@ -710,7 +710,7 @@ func TestSignInKeepsTheFormOfTheAccountID(t *testing.T) {
 			t.Errorf("sessions: %d %s", res.status, res.body)
 		}
 		// A second sign-in still finds the first session to end
-		if res := w.agent().signIn("alice"); !strings.Contains(res.body, `"replacedPriorSessions":1`) {
+		if res := w.agent().signIn("alice"); !strings.Contains(res.body, `"replaced_prior_sessions":1`) {
 			t.Errorf("second sign-in: %s", res.body)
 		}
 		// and so does the second factor's pending state

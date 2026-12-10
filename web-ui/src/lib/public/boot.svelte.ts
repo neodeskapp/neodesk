@@ -17,7 +17,7 @@ interface PublicBoot {
 	dir?: 'ltr' | 'rtl';
 	theme_mode?: string;
 	palettes?: { light: Palette; dark: Palette };
-	stringsUrl?: string;
+	strings_url?: string;
 	strings?: Promise<Response>;
 	session?: Promise<Response>;
 }
@@ -36,7 +36,7 @@ async function loadStrings(boot: PublicBoot | undefined, lang: string): Promise<
 	const early = boot?.strings;
 	if (boot) boot.strings = undefined;
 	const res = await (early ??
-		fetch(boot?.stringsUrl ?? `/api/console/strings/${encodeURIComponent(lang)}`, {
+		fetch(boot?.strings_url ?? `/api/console/strings/${encodeURIComponent(lang)}`, {
 			credentials: 'same-origin',
 			headers: { Accept: 'application/json' }
 		}));

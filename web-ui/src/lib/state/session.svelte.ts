@@ -132,10 +132,10 @@ export function applyBootstrap(boot: Bootstrap): void {
 	session.user = boot.user;
 	session.permissions = boot.permissions;
 	session.access = boot.access ?? null;
-	session.isSuperAdmin = boot.isSuperAdmin;
+	session.isSuperAdmin = boot.is_super_admin;
 	session.nav = boot.nav;
 	session.appName = boot.branding.app_name;
-	session.appVersion = boot.appVersion;
+	session.appVersion = boot.app_version;
 	session.serverTimeZone = boot.server_time_zone;
 	setFormatPrefs({
 		formats: boot.user.formats,
@@ -144,10 +144,10 @@ export function applyBootstrap(boot: Bootstrap): void {
 		serverTimeZone: boot.server_time_zone,
 		offered: boot.formats_locales
 	});
-	session.emergencyMode = boot.emergencyMode;
+	session.emergencyMode = boot.emergency_mode;
 	session.impersonation = boot.impersonation ?? null;
 	setViewingAs(!!session.impersonation);
-	setCsrfToken(boot.csrfToken);
+	setCsrfToken(boot.csrf_token);
 	// The account's accessibility settings win over the browser's copy
 	// The API names the settings in snake_case, the kit keeps its own names
 	applyAccountA11y(
@@ -159,7 +159,7 @@ interface BootWindow {
 	__ND_BOOT__?: {
 		lang: string;
 		dir: 'ltr' | 'rtl';
-		stringsUrl: string;
+		strings_url: string;
 		strings?: Promise<Response>;
 		session?: Promise<Response>;
 	};
@@ -196,7 +196,7 @@ export async function startSession(): Promise<void> {
 		boot.session = undefined;
 	}
 	const [strings, sess] = await Promise.all([
-		json(early.strings, boot?.stringsUrl ?? `/api/console/strings/${fallbackLang}`),
+		json(early.strings, boot?.strings_url ?? `/api/console/strings/${fallbackLang}`),
 		json(early.session, '/api/console/bootstrap')
 	]);
 	if (sess.status === 401) {
@@ -231,7 +231,7 @@ function restoreLanguage(b: Bootstrap): void {
 	const saved = savedLanguage();
 	const cookie = document.cookie.split(';').some((c) => c.trim().startsWith('neodesk_lang='));
 	const known = b.lang.available.some((l) => l.code === saved);
-	if (saved && saved !== b.lang.code && known && !cookie && !b.user.preferredLanguage) {
+	if (saved && saved !== b.lang.code && known && !cookie && !b.user.preferred_language) {
 		void switchLanguage(saved, saveLanguage).catch(() => {});
 	} else {
 		writePref(PREF.lang, b.lang.code);

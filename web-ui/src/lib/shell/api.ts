@@ -131,12 +131,12 @@ const OptionalNum = v.optional(v.nullable(NumLike));
 export const SessionInfo = v.looseObject({
 	session: v.optional(
 		v.looseObject({
-			lastActivityAt: TimeMs,
-			idleTimeoutMs: OptionalNum,
-			maxAgeMs: OptionalNum,
-			warnBeforeMs: OptionalNum,
-			absoluteExpiresAt: TimeMs,
-			serverNow: TimeMs
+			last_activity_at: TimeMs,
+			idle_timeout_ms: OptionalNum,
+			max_age_ms: OptionalNum,
+			warn_before_ms: OptionalNum,
+			absolute_expires_at: TimeMs,
+			server_now: TimeMs
 		})
 	)
 });

@@ -18,11 +18,11 @@ const LoginView = (await import('../../../src/lib/public/LoginView.svelte')).def
 function page(): LoginPage {
 	return {
 		success: true,
-		csrfToken: 'tok',
+		csrf_token: 'tok',
 		app_name: 'NeoDesk',
-		appVersion: '3.6.0',
-		desktopMode: false,
-		signedIn: false,
+		app_version: '3.6.0',
+		desktop_mode: false,
+		signed_in: false,
 		branding: {
 			logo_type: 'default',
 			logo_svg: '',
@@ -112,7 +112,7 @@ describe('the WebAuthn glue', () => {
 		const create = creationOptions({
 			publicKey: {
 				challenge: 'AAEC',
-				user: { id: 'AQID', name: 'ada', displayName: 'ada' },
+				user: { id: 'AQID', name: 'ada', display_name: 'ada' },
 				excludeCredentials: [{ id: 'BAUG', type: 'public-key' }]
 			}
 		});
@@ -161,7 +161,7 @@ describe('signing in with a passkey', () => {
 	test('as the second step: an account whose only factor is a passkey gets no code field', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
 		reply('/api/auth/login', {
-			body: { success: true, totpRequired: true, methods: ['passkey', 'recovery'] }
+			body: { success: true, totp_required: true, methods: ['passkey', 'recovery'] }
 		});
 		reply('/api/auth/passkeys/signin/options', { body: OPTIONS });
 		reply('/api/auth/passkeys/signin', { body: { success: true, user: { username: 'ada' }, redirect: '/' } });
@@ -181,7 +181,7 @@ describe('signing in with a passkey', () => {
 
 	test('a server before passkeys names no methods: the code field as before, no passkey button', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
-		reply('/api/auth/login', { body: { success: true, totpRequired: true } });
+		reply('/api/auth/login', { body: { success: true, totp_required: true } });
 		render(LoginView, { page: page(), query: readLoginQuery(''), go: vi.fn() });
 		await userEvent.type(screen.getByLabelText('auth.username'), 'ada');
 		await userEvent.type(screen.getByLabelText('auth.password'), 'secret');
@@ -206,7 +206,7 @@ describe('signing in with a passkey', () => {
 
 	test('a role that must use a passkey adds one before the sign-in ends', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
-		reply('/api/auth/login', { body: { success: true, passkeySetupRequired: true } });
+		reply('/api/auth/login', { body: { success: true, passkey_setup_required: true } });
 		reply('/api/auth/passkeys/register/options', {
 			body: {
 				success: true,
@@ -214,7 +214,7 @@ describe('signing in with a passkey', () => {
 			}
 		});
 		reply('/api/auth/passkeys/register', {
-			body: { success: true, redirect: '/', recoveryCodes: ['AAAA-BBBB'] }
+			body: { success: true, redirect: '/', recovery_codes: ['AAAA-BBBB'] }
 		});
 		(navigator.credentials.create as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
 			...assertion(),

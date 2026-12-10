@@ -2,7 +2,7 @@
  * The "Powered by NeoDesk" badge of the pages outside the console.
  *
  * A server in custom branding mode shows it at the bottom of every page a
- * customer sees. The server decides (`poweredBy` of /console-boot.js); the
+ * customer sees. The server decides (`powered_by` of /console-boot.js); the
  * two group layouts and the app's error page draw it, so a page added
  * later carries it without anyone remembering. The last tests here walk
  * the route files and fail for a page that would not.
@@ -51,7 +51,7 @@ const page = createRawSnippet(() => ({ render: () => '<main data-page>the page</
 beforeEach(() => {
 	route.id = '/(public)/login';
 	themeState.shown = 'light';
-	boot({ poweredBy: true });
+	boot({ powered_by: true });
 });
 afterEach(() => {
 	cleanup();
@@ -104,10 +104,10 @@ describe('the badge', () => {
 	});
 
 	test.each([
-		['the server says no', { poweredBy: false }],
+		['the server says no', { powered_by: false }],
 		['the server says nothing (an older server)', {}],
 		['there is no boot data', undefined],
-		['the value is not the boolean true', { poweredBy: 'true' }]
+		['the value is not the boolean true', { powered_by: 'true' }]
 	])('is not drawn when %s: the browser never decides', (_, value) => {
 		boot(value as Record<string, unknown> | undefined);
 		expect(poweredByShown()).toBe(false);
@@ -140,7 +140,7 @@ describe('the layouts draw it', () => {
 		expect(main.compareDocumentPosition(badge()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
 		cleanup();
-		boot({ poweredBy: false });
+		boot({ powered_by: false });
 		render(Layout, { props: { children: page } });
 		await vi.waitFor(() => expect(document.querySelector('[data-page]')).not.toBeNull());
 		expect(badge()).toBeNull();

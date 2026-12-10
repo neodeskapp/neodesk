@@ -20,7 +20,7 @@ const ROLE = 'guest_issuer';
 async function csrf(page: Page): Promise<string> {
 	return page.evaluate(async () => {
 		const r = await fetch('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
-		return (await r.json()).csrfToken as string;
+		return (await r.json()).csrf_token as string;
 	});
 }
 

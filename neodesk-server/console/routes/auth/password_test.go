@@ -10,7 +10,7 @@ import (
 )
 
 func change(current, next, confirm string) string {
-	return fmt.Sprintf(`{"currentPassword":%q,"newPassword":%q,"confirmPassword":%q}`, current, next, confirm)
+	return fmt.Sprintf(`{"current_password":%q,"new_password":%q,"confirm_password":%q}`, current, next, confirm)
 }
 
 func TestPasswordChange(t *testing.T) {
@@ -58,22 +58,22 @@ func TestPasswordChangeRefusals(t *testing.T) {
 		want       string
 	}{
 		{"empty body", `{}`, 400, required},
-		{"no new password", `{"currentPassword":"x"}`, 400, required},
-		{"no current password", `{"newPassword":"x","confirmPassword":"x"}`, 400, required},
+		{"no new password", `{"current_password":"x"}`, 400, required},
+		{"no current password", `{"new_password":"x","confirm_password":"x"}`, 400, required},
 		{"empty current password", change("", otherPassword, otherPassword), 400, required},
 		{"confirmation differs", change(password, otherPassword, otherPassword+"x"), 400, mismatch},
-		{"no confirmation", fmt.Sprintf(`{"currentPassword":%q,"newPassword":%q}`, password, otherPassword), 400, mismatch},
-		{"confirmation of another type", fmt.Sprintf(`{"currentPassword":%q,"newPassword":"12345678","confirmPassword":12345678}`, password), 400, mismatch},
-		{"two equal lists are not the same", fmt.Sprintf(`{"currentPassword":%q,"newPassword":["a"],"confirmPassword":["a"]}`, password), 400, mismatch},
+		{"no confirmation", fmt.Sprintf(`{"current_password":%q,"new_password":%q}`, password, otherPassword), 400, mismatch},
+		{"confirmation of another type", fmt.Sprintf(`{"current_password":%q,"new_password":"12345678","confirm_password":12345678}`, password), 400, mismatch},
+		{"two equal lists are not the same", fmt.Sprintf(`{"current_password":%q,"new_password":["a"],"confirm_password":["a"]}`, password), 400, mismatch},
 		{"wrong current password", change("not-the-password", otherPassword, otherPassword), 400, wrong},
 		{"wrong current password before a short new one", change("not-the-password", "short", "short"), 400, wrong},
 		{"new password of 7", change(password, "Short-7", "Short-7"), 400, short},
 		// Values that are not text: a current password is a wrong one, a new
 		// one is too short (BUGS.md AR2)
-		{"number as current password", fmt.Sprintf(`{"currentPassword":12345678,"newPassword":%q,"confirmPassword":%q}`, otherPassword, otherPassword), 400, wrong},
-		{"equal numbers as new password", fmt.Sprintf(`{"currentPassword":%q,"newPassword":123456789,"confirmPassword":123456789}`, password), 400, short},
-		{"number as new password, wrong current one", `{"currentPassword":"not-the-password","newPassword":123456789,"confirmPassword":123456789}`, 400, wrong},
-		{"true as new password", fmt.Sprintf(`{"currentPassword":%q,"newPassword":true,"confirmPassword":true}`, password), 400, short},
+		{"number as current password", fmt.Sprintf(`{"current_password":12345678,"new_password":%q,"confirm_password":%q}`, otherPassword, otherPassword), 400, wrong},
+		{"equal numbers as new password", fmt.Sprintf(`{"current_password":%q,"new_password":123456789,"confirm_password":123456789}`, password), 400, short},
+		{"number as new password, wrong current one", `{"current_password":"not-the-password","new_password":123456789,"confirm_password":123456789}`, 400, wrong},
+		{"true as new password", fmt.Sprintf(`{"current_password":%q,"new_password":true,"confirm_password":true}`, password), 400, short},
 	}
 	w := newWorld(t, nil, setup{trustProxy: "loopback"})
 	var accounts []int64
@@ -132,7 +132,7 @@ func TestPasswordChangeForAnAccountThatIsGone(t *testing.T) {
 	w.exec(`DELETE FROM users WHERE id = ?`, alice)
 	const gone = `{"success":false,"error":"User not found"}`
 	want(t, "texts", a.post("/api/auth/password", change(password, otherPassword, otherPassword)), http.StatusBadRequest, gone)
-	want(t, "a number", a.post("/api/auth/password", `{"currentPassword":1,"newPassword":"x","confirmPassword":"x"}`), http.StatusBadRequest, gone)
+	want(t, "a number", a.post("/api/auth/password", `{"current_password":1,"new_password":"x","confirm_password":"x"}`), http.StatusBadRequest, gone)
 }
 
 func TestPasswordChangeWhenTheAuditLogFails(t *testing.T) {

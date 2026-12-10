@@ -59,7 +59,7 @@ afterEach(() => {
 function signIn(role: string, permissions: string[]) {
 	session.isSuperAdmin = false;
 	session.permissions = permissions;
-	session.user = { id: 1, username: 'demo', role, preferredLanguage: null, avatarVersion: null };
+	session.user = { id: 1, username: 'demo', role, preferred_language: null, avatar_version: null };
 }
 
 describe('alerts and automation page', () => {

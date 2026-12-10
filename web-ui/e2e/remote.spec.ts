@@ -23,7 +23,7 @@ async function canConnect(page: Page): Promise<boolean> {
 			headers: { Accept: 'application/json' }
 		});
 		const b = await r.json();
-		return !!b.isSuperAdmin || (b.permissions as string[]).includes('device.connect');
+		return !!b.is_super_admin || (b.permissions as string[]).includes('device.connect');
 	});
 }
 

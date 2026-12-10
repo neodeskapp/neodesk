@@ -9,7 +9,7 @@ export const NavTab = v.object({
 	text: v.string(),
 	keywords: v.string(),
 	external: v.boolean(),
-	countId: v.nullable(v.string())
+	count_id: v.nullable(v.string())
 });
 export type NavTab = v.InferOutput<typeof NavTab>;
 
@@ -17,7 +17,7 @@ export const NavEntry = v.object({
 	id: v.string(),
 	text: v.string(),
 	href: v.string(),
-	countId: v.nullable(v.string()),
+	count_id: v.nullable(v.string()),
 	tabs: v.array(NavTab)
 });
 export type NavEntry = v.InferOutput<typeof NavEntry>;
@@ -61,14 +61,14 @@ export const Bootstrap = v.object({
 		id: v.union([v.number(), v.string()]),
 		username: v.string(),
 		role: v.string(),
-		preferredLanguage: v.nullable(v.string()),
-		avatarVersion: v.nullable(v.union([v.string(), v.number()])),
+		preferred_language: v.nullable(v.string()),
+		avatar_version: v.nullable(v.union([v.string(), v.number()])),
 		/* The account's accessibility settings, null when it never saved any (older servers send none) */
 		accessibility: v.optional(v.nullable(v.looseObject({}))),
 		/** First and last name, else the username (older servers send none) */
-		displayName: v.optional(v.string()),
+		display_name: v.optional(v.string()),
 		/** A custom role's name in the console (older servers and built-in roles send none) */
-		roleLabel: v.optional(v.string()),
+		role_label: v.optional(v.string()),
 		/** How the person reads dates and numbers: IANA zone ('' for the browser's), Formats, Clock */
 		time_zone: v.optional(v.string()),
 		formats: v.optional(v.string()),
@@ -77,13 +77,13 @@ export const Bootstrap = v.object({
 	permissions: v.array(v.string()),
 	/* Older servers send none */
 	access: v.optional(v.nullable(PanelAccess), null),
-	isSuperAdmin: v.boolean(),
-	emergencyMode: v.boolean(),
+	is_super_admin: v.boolean(),
+	emergency_mode: v.boolean(),
 	nav: v.array(NavArea),
 	lang: v.object({
 		code: v.string(),
 		dir: v.picklist(['ltr', 'rtl']),
-		stringsUrl: v.string(),
+		strings_url: v.string(),
 		available: v.array(Language)
 	}),
 	branding: v.object({
@@ -107,9 +107,9 @@ export const Bootstrap = v.object({
 		revision: v.union([v.string(), v.number()])
 	}),
 	palettes: v.object({ light: Palette, dark: Palette }),
-	sessionPolicy: v.nullable(v.looseObject({})),
-	csrfToken: v.string(),
-	appVersion: v.string(),
+	session_policy: v.nullable(v.looseObject({})),
+	csrf_token: v.string(),
+	app_version: v.string(),
 	/** The server's time zone (SERVER_TIMEZONE): schedules, backups and reports count their days in it */
 	server_time_zone: v.string(),
 	/** The Formats locales Your account › Preferences offers (humanize/locales.json) */
@@ -118,14 +118,14 @@ export const Bootstrap = v.object({
 	impersonation: v.optional(
 		v.nullable(
 			v.object({
-				adminUsername: v.string(),
+				admin_username: v.string(),
 				reason: v.string(),
-				startedAt: TimeMsOr0,
-				expiresAt: TimeMsOr0,
-				canExtend: v.boolean(),
-				serverNow: TimeMsOr0,
+				started_at: TimeMsOr0,
+				expires_at: TimeMsOr0,
+				can_extend: v.boolean(),
+				server_now: TimeMsOr0,
 				/** The admin's first and last name, else the username (older servers send none) */
-				adminDisplayName: v.optional(v.string())
+				admin_display_name: v.optional(v.string())
 			})
 		),
 		null

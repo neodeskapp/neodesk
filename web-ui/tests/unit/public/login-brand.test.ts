@@ -38,11 +38,11 @@ function branding(over: Partial<Branding> = {}): Branding {
 function page(over: Partial<Branding> = {}): LoginPage {
 	return {
 		success: true,
-		csrfToken: 'tok',
+		csrf_token: 'tok',
 		app_name: 'Acme Remote',
-		appVersion: '3.6.3',
-		desktopMode: false,
-		signedIn: false,
+		app_version: '3.6.3',
+		desktop_mode: false,
+		signed_in: false,
 		branding: branding(over),
 		languages: [{ code: 'en', name: 'English', native: 'English', flag: '', rtl: false }],
 		attestation: null

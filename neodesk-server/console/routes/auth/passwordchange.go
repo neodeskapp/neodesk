@@ -35,7 +35,7 @@ const changeWindow = 15 * time.Minute
 
 type changeDue struct {
 	Success                bool `json:"success"`
-	PasswordChangeRequired bool `json:"passwordChangeRequired"`
+	PasswordChangeRequired bool `json:"password_change_required"`
 }
 
 // beginPasswordChange puts the account into a new session that waits for
@@ -93,7 +93,7 @@ func (h *handlers) passwordChangeDue(r *http.Request, userID int64) (bool, error
 }
 
 // requiredPassword answers POST /api/auth/password/required with the body
-// {newPassword, confirmPassword, return?}: the account the session waits
+// {new_password, confirm_password, return?}: the account the session waits
 // for gets the new password, which must keep the password rule and differ
 // from the one it signed in with. Then the sign-in goes on: with the
 // set-up of two-factor sign-in when it is required and the account has
@@ -124,7 +124,10 @@ func (h *handlers) requiredPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body := kit.Body(r)
-	next, confirm := body.Get("newPassword"), body.Get("confirmPassword")
+	if refuseOldNames(w, r, body) {
+		return
+	}
+	next, confirm := body.Get("new_password"), body.Get("confirm_password")
 	text, isText := next.Str()
 	if !isText || text == "" {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "auth.password_required", nil))

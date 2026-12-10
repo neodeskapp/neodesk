@@ -477,7 +477,7 @@ type BootstrapNavTab struct {
 	Text     string  `json:"text"`
 	Keywords string  `json:"keywords"`
 	External bool    `json:"external"`
-	CountID  *string `json:"countId"`
+	CountID  *string `json:"count_id"`
 }
 
 // BootstrapNavEntry is one flat entry of an area as the bootstrap sends it.
@@ -485,7 +485,7 @@ type BootstrapNavEntry struct {
 	ID      string            `json:"id"`
 	Text    string            `json:"text"`
 	Href    string            `json:"href"`
-	CountID *string           `json:"countId"`
+	CountID *string           `json:"count_id"`
 	Tabs    []BootstrapNavTab `json:"tabs"`
 }
 

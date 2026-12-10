@@ -172,7 +172,7 @@ func (s *Session) fetchToken() error {
 		if status != http.StatusOK {
 			continue
 		}
-		if token, _ := raw["csrfToken"].(string); token != "" {
+		if token, _ := raw["csrf_token"].(string); token != "" {
 			s.csrf = token
 			s.csrfCookie = s.cookie(csrfCookies)
 			return nil

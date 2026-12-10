@@ -88,7 +88,7 @@ afterEach(() => {
 });
 
 function as(role: string, permissions: string[], id = 9) {
-	session.user = { id, username: 'me', role, preferredLanguage: null, avatarVersion: null };
+	session.user = { id, username: 'me', role, preferred_language: null, avatar_version: null };
 	session.permissions = permissions;
 	session.isSuperAdmin = role === 'super_admin';
 }

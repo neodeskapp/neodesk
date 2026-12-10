@@ -88,7 +88,7 @@
 		error = '';
 		try {
 			const out = await signIn(name, password);
-			if (out.success && out.totpRequired) {
+			if (out.success && out.totp_required) {
 				step = 'totp';
 				code = '';
 				totpError = '';

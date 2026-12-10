@@ -54,10 +54,10 @@ func (f *fakeConsole) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			reply(401, `{"error":"Unauthorized"}`)
 			return
 		}
-		reply(200, `{"csrfToken":"tok-2"}`)
+		reply(200, `{"csrf_token":"tok-2"}`)
 	case "GET /api/auth/login-page":
 		http.SetCookie(w, &http.Cookie{Name: "__csrf_h", Value: "h1", Path: "/"})
-		reply(200, `{"csrfToken":"tok-1"}`)
+		reply(200, `{"csrf_token":"tok-1"}`)
 	case "POST /api/auth/login":
 		if r.Header.Get("X-Csrf-Token") != "tok-1" || !strings.Contains(r.Header.Get("Cookie"), "__csrf_h=h1") {
 			reply(403, `{"error":"csrf"}`)

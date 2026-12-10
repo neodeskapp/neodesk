@@ -23,7 +23,7 @@ beforeEach(() => {
 				url === '/api/auth/totp/status'
 					? { success: true, enabled: true }
 					: url === '/api/auth/totp/recovery-codes'
-						? { success: true, recoveryCodes: ['AAAA-BBBB', 'CCCC-DDDD'] }
+						? { success: true, recovery_codes: ['AAAA-BBBB', 'CCCC-DDDD'] }
 						: { success: true };
 			return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
 		})

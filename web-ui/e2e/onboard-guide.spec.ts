@@ -23,7 +23,7 @@ async function csrf(page: Page): Promise<string> {
 			credentials: 'same-origin',
 			headers: { Accept: 'application/json' }
 		});
-		return (await r.json()).csrfToken as string;
+		return (await r.json()).csrf_token as string;
 	});
 }
 
