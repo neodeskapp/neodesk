@@ -1024,7 +1024,7 @@
 		min-width: 0;
 	}
 	.part-mark {
-		color: var(--ok);
+		color: var(--success);
 	}
 	.part.is-out > span:first-child {
 		color: var(--text-muted);

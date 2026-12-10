@@ -628,7 +628,7 @@
 		margin: 0;
 	}
 	.short-code .code {
-		font-family: var(--font-mono, monospace);
+		font-family: var(--mono);
 		font-size: 2rem;
 		font-weight: 600;
 		letter-spacing: 0.12em;

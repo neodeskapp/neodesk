@@ -345,9 +345,9 @@
 	}
 	.error {
 		margin: 0;
-		color: var(--danger-text, var(--text-danger));
+		color: var(--danger);
 	}
 	.mono {
-		font-family: var(--font-mono);
+		font-family: var(--mono);
 	}
 </style>

@@ -151,7 +151,7 @@
 	}
 	.code {
 		margin: 0;
-		font-family: var(--font-mono, monospace);
+		font-family: var(--mono);
 		font-size: 1.75rem;
 		font-weight: 600;
 		letter-spacing: 0.12em;
