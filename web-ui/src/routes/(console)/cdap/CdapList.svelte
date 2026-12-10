@@ -253,7 +253,7 @@
 	</div>
 	<ReadOnlyHint writes={['server.config']} />
 
-	<div class={['page-cols', off && 'is-off']}>
+	<div class={['page-cols', 'wide-main', off && 'is-off']}>
 		<div class="page-main">
 			{#if off}
 				<div class="cdap-disabled">

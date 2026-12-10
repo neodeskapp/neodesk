@@ -302,7 +302,7 @@
 		{#if !loaded || !modeSettled}
 			<States kind="loading" message={t('tokens.loading')} />
 		{:else}
-			<div class="page-cols">
+			<div class="page-cols wide-main">
 				<div class="page-main">
 					<section class="section" aria-labelledby="tokens-list-title">
 						<div class="section-head"><h2 id="tokens-list-title">{t('tokens.list_title')}</h2></div>
