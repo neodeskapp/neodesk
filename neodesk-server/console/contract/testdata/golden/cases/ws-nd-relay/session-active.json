@@ -37,11 +37,11 @@
    },
    "volatile": [
     {
-     "path": "session.createdAt",
+     "path": "session.created_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "session.sessionId",
+     "path": "session.session_id",
      "pattern": "^[9aA+/_=-]{36}$"
     }
    ],
@@ -49,11 +49,11 @@
     "kind": "json",
     "json": {
      "session": {
-      "createdAt": "<volatile>",
-      "initiatorId": "900100002",
-      "sessionId": "<volatile>",
+      "created_at": "<volatile>",
+      "initiator_id": "900100002",
+      "session_id": "<volatile>",
       "status": "active",
-      "targetId": "900100001"
+      "target_id": "900100001"
      },
      "success": true
     }

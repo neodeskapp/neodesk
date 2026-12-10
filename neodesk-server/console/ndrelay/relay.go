@@ -127,11 +127,11 @@ type session struct {
 
 // SessionInfo is a session without its tokens, as the device API shows it.
 type SessionInfo struct {
-	SessionID   string          `json:"sessionId"`
-	InitiatorID string          `json:"initiatorId"`
-	TargetID    string          `json:"targetId"`
+	SessionID   string          `json:"session_id"`
+	InitiatorID string          `json:"initiator_id"`
+	TargetID    string          `json:"target_id"`
 	Status      string          `json:"status"`
-	CreatedAt   httpx.MilliTime `json:"createdAt"`
+	CreatedAt   httpx.MilliTime `json:"created_at"`
 }
 
 // Pending is a session waiting for a device, as the heartbeat lists it.
