@@ -25,7 +25,7 @@ COPY web-ui/ .
 RUN npm run build
 
 # ---- Build stage ----
-FROM golang:1.26.11-alpine AS builder
+FROM golang:1.26.12-alpine AS builder
 ARG TARGETARCH
 
 RUN apk add --no-cache git || { sleep 2 && apk add --no-cache git; }

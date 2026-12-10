@@ -39,7 +39,7 @@ COPY web-ui/ .
 RUN npm run build
 
 # ============= Go server with the web app built in =============
-FROM golang:1.26.11-alpine AS go-builder
+FROM golang:1.26.12-alpine AS go-builder
 ARG TARGETARCH
 
 # Retry apk in case of transient DNS failures (common on AlmaLinux/CentOS Docker)
