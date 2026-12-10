@@ -1014,6 +1014,7 @@ jobs:
           WAZUH_VERSIONS: ${{ matrix.part.wazuh }}
           WAZUH_AGENT_REQUIRED: ${{ matrix.part.agent }}
           OTHERS: ${{ matrix.part.others }}
+          WZ_DASH_SCREENSHOTS: ${{ runner.temp }}/wazuh-dashboards
         run: |
           set -euo pipefail
           if [ "$CHECKS" = all ]; then
@@ -1043,6 +1044,16 @@ jobs:
             [ -f "contrib/$dir/check.sh" ] || { echo "contrib/$dir/check.sh is missing"; exit 1; }
           done
           echo "$ran checks ran"
+
+      # Each dashboard as the browser check saw it, light and dark, from
+      # sample data
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: wazuh-dashboards-${{ matrix.part.wazuh }}
+          path: ${{ runner.temp }}/wazuh-dashboards
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The CDAP SDKs (sdks/) and the reference bridges (bridges/) against the
   # gateway: neodesk-server/cdap/sdk_examples_test.go runs each SDK's
