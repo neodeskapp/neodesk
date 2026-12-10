@@ -2,7 +2,7 @@
  "id": "cdap-studio/list-of-another-query",
  "request": {
   "method": "GET",
-  "path": "/api/cdap-studio/flows?createdBy=e2e_global_admin"
+  "path": "/api/cdap-studio/flows?created_by=e2e_global_admin"
  },
  "recordings": 2,
  "answers": [

@@ -12,6 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 type handlers struct {
@@ -40,9 +41,9 @@ func Register(d *kit.Deps) {
 	// An account with a device scope sees and changes only the tasks,
 	// workflows and compliance rows of its devices (scope.go)
 	r.Get("/api/panel/fleet/tasks", h.scoped("tasks", h.keepTask, "/fleet/tasks",
-		filter{param: "orgId", key: "org_id", id: true},
+		filter{param: "org_id", key: "org_id", id: true},
 		filter{param: "status", key: "status"},
-		filter{param: "deviceId", key: "device_id", id: true},
+		filter{param: "device_id", key: "device_id", id: true},
 	), manage...)
 	r.Get("/api/panel/fleet/tasks/{taskId}", h.ownTask(h.pass("GET", "/fleet/tasks/{taskId}")), manage...)
 	r.Post("/api/panel/fleet/tasks", h.bodyTargets(h.createTask(d)), manage...)
@@ -63,7 +64,7 @@ func Register(d *kit.Deps) {
 	r.Get("/api/panel/fleet/workflows/{workflowId}/history", h.ownWorkflow(h.pass("GET", "/fleet/workflows/{workflowId}/history")), manage...)
 
 	// Compliance
-	r.Get("/api/panel/fleet/compliance", h.scoped("devices", keepDevice, "/fleet/compliance", filter{param: "orgId", key: "org_id", id: true}), manage...)
+	r.Get("/api/panel/fleet/compliance", h.scoped("devices", keepDevice, "/fleet/compliance", filter{param: "org_id", key: "org_id", id: true}), manage...)
 	r.Get("/api/panel/fleet/compliance/{deviceId}", h.ownDevice(h.pass("GET", "/fleet/compliance/{deviceId}")), manage...)
 	r.Post("/api/panel/fleet/compliance/{deviceId}/scan", h.ownDevice(h.pass("POST", "/fleet/compliance/{deviceId}/scan")), manage...)
 	r.Post("/api/panel/fleet/compliance/{deviceId}/remediate", h.ownDevice(h.passBody("POST", "/fleet/compliance/{deviceId}/remediate")), manage...)
@@ -175,10 +176,17 @@ func (h *handlers) list(path string, filters ...filter) http.HandlerFunc {
 
 // listTarget is the API path of a list route with the filters of its
 // query. A filter that is missing or empty is left out. A filter that is
-// no single text (orgId[]=a, orgId=a&orgId=b, orgId[x]=a), or no id where
-// an id is needed, is answered with 400 "Invalid <param>", and ok is
-// false.
+// no single text (org_id[]=a, org_id=a&org_id=b, org_id[x]=a), or no id
+// where an id is needed, is answered with 400 "Invalid <param>", and ok is
+// false. A filter sent under its name from before 4.0.0 (orgId) is
+// refused with 400 and the new name.
 func listTarget(w http.ResponseWriter, r *http.Request, path string, filters ...filter) (target string, ok bool) {
+	if refused := renamed.Refusal(renamed.FleetList, func(name string) bool {
+		return filterNamed(filters, renamedTo(name)) && goapipath.Query(r, name).Truthy()
+	}); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return "", false
+	}
 	var pairs []string
 	for _, f := range filters {
 		value := goapipath.Query(r, f.param)
@@ -206,4 +214,24 @@ func listTarget(w http.ResponseWriter, r *http.Request, path string, filters ...
 		target += "?" + query
 	}
 	return target, true
+}
+
+// filterNamed says one of filters takes param.
+func filterNamed(filters []filter, param string) bool {
+	for _, f := range filters {
+		if f.param == param {
+			return true
+		}
+	}
+	return false
+}
+
+// renamedTo is the new name of a fleet list filter's old name.
+func renamedTo(old string) string {
+	for _, f := range renamed.Fields {
+		if f.Place == renamed.FleetList && f.Old == old {
+			return f.New
+		}
+	}
+	return ""
 }

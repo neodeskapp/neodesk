@@ -2,7 +2,7 @@
  "id": "settings-updates/preflight-refused",
  "request": {
   "method": "GET",
-  "path": "/api/settings/updates/preflight?serverUpdate=1&sha=abc1234"
+  "path": "/api/settings/updates/preflight?sha=abc1234"
  },
  "recordings": 2,
  "answers": [

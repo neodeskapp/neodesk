@@ -2,7 +2,7 @@
  "id": "fleet/compliance-of-org",
  "request": {
   "method": "GET",
-  "path": "/api/panel/fleet/compliance?orgId=acme"
+  "path": "/api/panel/fleet/compliance?org_id=acme"
  },
  "recordings": 2,
  "answers": [

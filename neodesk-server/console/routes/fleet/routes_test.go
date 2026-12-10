@@ -47,6 +47,10 @@ var fixes = slices.Concat(proxytest.Fixes("FL4",
 	410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426,
 	427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443,
 	444, 445, 446, 447, 448, 449, 450, 451,
+), proxytest.Fixes("4.0.0",
+	// The lists' filters are org_id and device_id, which Node ignored;
+	// orgId, also written [orgId], is refused with 400 and the new name.
+	1320, 1321, 1360, 1361,
 ))
 
 // TestVectors replays what routes/fleet.routes.js of the Node console
@@ -55,7 +59,9 @@ func TestVectors(t *testing.T) {
 	// Node's role table (internal/noderoles): the operator and viewer here
 	// have the rights they had before the technician role was narrowed
 	noderoles.Use(t)
-	proxytest.Replay(t, filepath.Join("testdata", "vectors.json"), register, fixes...)
+	// The recording sends the lists' filters under their names before 4.0.0
+	proxytest.ReplayRenamed(t, filepath.Join("testdata", "vectors.json"), register,
+		map[string]string{"orgId": "org_id", "deviceId": "device_id"}, fixes...)
 }
 
 func TestRegisteredRoutes(t *testing.T) {
@@ -119,18 +125,18 @@ func TestListFiltersThatAreNoText(t *testing.T) {
 	operator.User.Username, operator.User.Role = "e2e_operator", "operator"
 	empty := &proxytest.Answer{Status: 200, Type: "application/json", Body: `{"ok":true,"items":[]}`}
 	for target, want := range map[string]string{
-		"/api/panel/fleet/tasks?orgId[toString]=x":             "Invalid orgId",
-		"/api/panel/fleet/tasks?orgId[]=acme":                  "Invalid orgId",
-		"/api/panel/fleet/tasks?orgId=a&orgId=b":               "Invalid orgId",
-		"/api/panel/fleet/tasks?status[toString]=x":            "Invalid status",
-		"/api/panel/fleet/tasks?status[]=a&status[]=b":         "Invalid status",
-		"/api/panel/fleet/tasks?deviceId[toString]=x":          "Invalid deviceId",
-		"/api/panel/fleet/tasks?deviceId[x]=d1":                "Invalid deviceId",
-		"/api/panel/fleet/tasks?orgId=acme&status[x]=1":        "Invalid status",
-		"/api/panel/fleet/compliance?orgId[toString]=x":        "Invalid orgId",
-		"/api/panel/fleet/compliance?orgId[]=acme":             "Invalid orgId",
-		"/api/nd/api/panel/fleet/compliance?orgId[][]=acme":    "Invalid orgId",
-		"/api/nd/api/panel/fleet/tasks?status=x&orgId[x]=acme": "Invalid orgId",
+		"/api/panel/fleet/tasks?org_id[toString]=x":             "Invalid org_id",
+		"/api/panel/fleet/tasks?org_id[]=acme":                  "Invalid org_id",
+		"/api/panel/fleet/tasks?org_id=a&org_id=b":              "Invalid org_id",
+		"/api/panel/fleet/tasks?status[toString]=x":             "Invalid status",
+		"/api/panel/fleet/tasks?status[]=a&status[]=b":          "Invalid status",
+		"/api/panel/fleet/tasks?device_id[toString]=x":          "Invalid device_id",
+		"/api/panel/fleet/tasks?device_id[x]=d1":                "Invalid device_id",
+		"/api/panel/fleet/tasks?org_id=acme&status[x]=1":        "Invalid status",
+		"/api/panel/fleet/compliance?org_id[toString]=x":        "Invalid org_id",
+		"/api/panel/fleet/compliance?org_id[]=acme":             "Invalid org_id",
+		"/api/nd/api/panel/fleet/compliance?org_id[][]=acme":    "Invalid org_id",
+		"/api/nd/api/panel/fleet/tasks?status=x&org_id[x]=acme": "Invalid org_id",
 	} {
 		rec, calls := w.Do(proxytest.Request{Path: target, Session: operator}, empty)
 		if rec.Code != 400 || rec.Body.String() != `{"error":"`+want+`"}` || len(calls) != 0 {
@@ -138,13 +144,34 @@ func TestListFiltersThatAreNoText(t *testing.T) {
 		}
 	}
 	for target, sent := range map[string]string{
-		"/api/panel/fleet/tasks?orgId=acme&status=done&deviceId=d1": "/api/fleet/tasks?org_id=acme&status=done&device_id=d1",
-		"/api/panel/fleet/tasks?orgId=&status=":                     "/api/fleet/tasks",
-		"/api/panel/fleet/compliance?orgId=acme&status[]=x":         "/api/fleet/compliance?org_id=acme",
+		"/api/panel/fleet/tasks?org_id=acme&status=done&device_id=d1": "/api/fleet/tasks?org_id=acme&status=done&device_id=d1",
+		"/api/panel/fleet/tasks?org_id=&status=":                      "/api/fleet/tasks",
+		"/api/panel/fleet/compliance?org_id=acme&status[]=x":          "/api/fleet/compliance?org_id=acme",
 	} {
 		rec, calls := w.Do(proxytest.Request{Path: target, Session: operator}, empty)
 		if rec.Code != 200 || len(calls) != 1 || calls[0].URL != sent {
 			t.Errorf("GET %s: %d after %+v, want a call to %s", target, rec.Code, calls, sent)
+		}
+	}
+}
+
+// TestListFiltersRefuseTheNamesFromBefore400: orgId and deviceId, the
+// lists' filters before 4.0.0, are refused with 400 and their new name
+// before any call.
+func TestListFiltersRefuseTheNamesFromBefore400(t *testing.T) {
+	rolegrant.Grant(t, "operator", "org.manage_devices")
+	w := proxytest.NewWorld(t, register)
+	operator := &proxytest.Account{UserID: 5}
+	operator.User.Username, operator.User.Role = "e2e_operator", "operator"
+	empty := &proxytest.Answer{Status: 200, Type: "application/json", Body: `{"ok":true,"items":[]}`}
+	for target, want := range map[string]string{
+		"/api/panel/fleet/tasks?orgId=acme":              "orgId is now named org_id; send org_id",
+		"/api/panel/fleet/tasks?status=done&deviceId=d1": "deviceId is now named device_id; send device_id",
+		"/api/panel/fleet/compliance?orgId=acme":         "orgId is now named org_id; send org_id",
+	} {
+		rec, calls := w.Do(proxytest.Request{Path: target, Session: operator}, empty)
+		if rec.Code != 400 || rec.Body.String() != `{"success":false,"error":"`+want+`"}` || len(calls) != 0 {
+			t.Errorf("GET %s: %d %s after %+v, want 400 %s", target, rec.Code, rec.Body, calls, want)
 		}
 	}
 }

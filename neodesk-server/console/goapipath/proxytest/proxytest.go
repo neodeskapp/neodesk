@@ -310,7 +310,19 @@ func requestText(r Request) string {
 // change may differ from Node's answer.
 func Replay(t *testing.T, file string, register func(d *kit.Deps), fixes ...Fix) {
 	t.Helper()
+	ReplayRenamed(t, file, register, nil, fixes...)
+}
+
+// ReplayRenamed is Replay for a recording whose requests send query
+// parameters under their names before 4.0.0: query maps each old name to
+// its new one. The requests go out with the new names, and an answer that
+// names an old one ("Invalid orgId") is expected with the new one.
+func ReplayRenamed(t *testing.T, file string, register func(d *kit.Deps), query map[string]string, fixes ...Fix) {
+	t.Helper()
 	vectors := Load(t, file)
+	for i := range vectors {
+		renameQuery(&vectors[i], query)
+	}
 	recording := os.Getenv("PROXYTEST_RECORD_FIXED") == "1"
 	fixed := loadFixed(t, file, vectors, fixes, recording)
 	var written []fixedVector
@@ -521,3 +533,27 @@ var consoleLanguages = sync.OnceValue(func() *i18n.Bundle {
 	b.Load()
 	return b
 })
+
+// renameQuery gives the query parameters of v's request their new names,
+// also in their bracket forms (orgId[]), and the old names in its answer
+// the new ones.
+func renameQuery(v *Vector, query map[string]string) {
+	path, raw, found := strings.Cut(v.Request.Path, "?")
+	if !found || len(query) == 0 {
+		return
+	}
+	parts := strings.Split(raw, "&")
+	changed := false
+	for i, part := range parts {
+		for old, name := range query {
+			if part == old || strings.HasPrefix(part, old+"=") || strings.HasPrefix(part, old+"[") || strings.HasPrefix(part, old+"%5B") {
+				parts[i] = name + part[len(old):]
+				changed = true
+				v.Body = strings.ReplaceAll(v.Body, "Invalid "+old, "Invalid "+name)
+			}
+		}
+	}
+	if changed {
+		v.Request.Path = path + "?" + strings.Join(parts, "&")
+	}
+}

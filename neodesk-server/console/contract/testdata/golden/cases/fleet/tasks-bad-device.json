@@ -2,7 +2,7 @@
  "id": "fleet/tasks-bad-device",
  "request": {
   "method": "GET",
-  "path": "/api/panel/fleet/tasks?deviceId=a%2Fb&orgId=acme"
+  "path": "/api/panel/fleet/tasks?device_id=a%2Fb&org_id=acme"
  },
  "recordings": 2,
  "answers": [
@@ -110,7 +110,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Invalid deviceId"
+     "error": "Invalid device_id"
     }
    }
   }

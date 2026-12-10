@@ -16,8 +16,10 @@ import (
 
 // The places that take a renamed field: a group of routes or a message.
 const (
-	ScalingRelay      = "scaling relay"
-	FleetTask         = "fleet task"
+	ScalingRelay = "scaling relay"
+	FleetTask    = "fleet task"
+	// The filters of the fleet lists (tasks, compliance)
+	FleetList         = "fleet list"
 	AlertRule         = "alert rule"
 	MaintenanceWindow = "maintenance window"
 	FileTransfer      = "file transfer"
@@ -73,6 +75,8 @@ var Fields = []Field{
 	{ScalingRelay, "max_bandwidth_mbps", "max_bandwidth_bps", "bits per second, not megabits"},
 	{FleetTask, "timeout", "timeout_seconds", ""},
 	{FleetTask, "hold_grace_min", "hold_grace_minutes", ""},
+	{FleetList, "orgId", "org_id", ""},
+	{FleetList, "deviceId", "device_id", ""},
 	{AlertRule, "cooldown_secs", "cooldown_seconds", ""},
 	{MaintenanceWindow, "duration_min", "duration_minutes", ""},
 	{MaintenanceWindow, "grace_min", "grace_minutes", ""},

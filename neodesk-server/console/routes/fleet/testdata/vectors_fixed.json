@@ -1181,91 +1181,109 @@
  {
   "vector": 1306,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId[]=acme",
+  "request": "GET /api/panel/fleet/tasks?org_id[]=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1307,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?orgId[]=acme",
+  "request": "GET /api/panel/fleet/compliance?org_id[]=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1310,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId[0]=acme",
+  "request": "GET /api/panel/fleet/tasks?org_id[0]=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1311,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?orgId[0]=acme",
+  "request": "GET /api/panel/fleet/compliance?org_id[0]=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1312,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId[][]=acme",
+  "request": "GET /api/panel/fleet/tasks?org_id[][]=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1313,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?orgId[][]=acme",
+  "request": "GET /api/panel/fleet/compliance?org_id[][]=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1316,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId[toString]=acme",
+  "request": "GET /api/panel/fleet/tasks?org_id[toString]=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1317,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?orgId[toString]=acme",
+  "request": "GET /api/panel/fleet/compliance?org_id[toString]=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1318,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId%5B%5D=acme",
+  "request": "GET /api/panel/fleet/tasks?org_id%5B%5D=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1319,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?orgId%5B%5D=acme",
+  "request": "GET /api/panel/fleet/compliance?org_id%5B%5D=acme",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
+  "calls": []
+ },
+ {
+  "vector": 1320,
+  "bug": "4.0.0",
+  "request": "GET /api/panel/fleet/tasks?[orgId]=acme",
+  "status": 400,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"success\":false,\"error\":\"orgId is now named org_id; send org_id\"}",
+  "calls": []
+ },
+ {
+  "vector": 1321,
+  "bug": "4.0.0",
+  "request": "GET /api/panel/fleet/compliance?[orgId]=acme",
+  "status": 400,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"success\":false,\"error\":\"orgId is now named org_id; send org_id\"}",
   "calls": []
  },
  {
@@ -1307,43 +1325,75 @@
  {
   "vector": 1342,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?deviceId[toString]=x",
+  "request": "GET /api/panel/fleet/tasks?device_id[toString]=x",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid deviceId\"}",
+  "body": "{\"error\":\"Invalid device_id\"}",
   "calls": []
  },
  {
   "vector": 1344,
   "bug": "FL4",
-  "request": "GET /api/panel/fleet/tasks?deviceId=a..b",
+  "request": "GET /api/panel/fleet/tasks?device_id=a..b",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid deviceId\"}",
+  "body": "{\"error\":\"Invalid device_id\"}",
   "calls": []
+ },
+ {
+  "vector": 1360,
+  "bug": "4.0.0",
+  "request": "GET /api/panel/fleet/tasks?org_id=acme",
+  "status": 200,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"ok\":true,\"items\":[]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/fleet/tasks?org_id=acme",
+    "type": "application/json",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "vector": 1361,
+  "bug": "4.0.0",
+  "request": "GET /api/panel/fleet/compliance?org_id=acme",
+  "status": 200,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"ok\":true,\"items\":[]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/fleet/compliance?org_id=acme",
+    "type": "application/json",
+    "body": ""
+   }
+  ]
  },
  {
   "vector": 1368,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?status=x&orgId[toString]=1",
+  "request": "GET /api/panel/fleet/tasks?status=x&org_id[toString]=1",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1369,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?status=x&orgId[toString]=1",
+  "request": "GET /api/panel/fleet/compliance?status=x&org_id[toString]=1",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1370,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId=acme&status[toString]=1&deviceId=bad+id",
+  "request": "GET /api/panel/fleet/tasks?org_id=acme&status[toString]=1&device_id=bad+id",
   "status": 400,
   "type": "application/json; charset=utf-8",
   "body": "{\"error\":\"Invalid status\"}",
@@ -1361,19 +1411,19 @@
  {
   "vector": 1570,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId[toString]",
+  "request": "GET /api/panel/fleet/tasks?org_id[toString]",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1571,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?orgId[toString]",
+  "request": "GET /api/panel/fleet/compliance?org_id[toString]",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
@@ -1388,28 +1438,28 @@
  {
   "vector": 1722,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId[toString]acme[x]%20",
+  "request": "GET /api/panel/fleet/tasks?org_id[toString]acme[x]%20",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1723,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?orgId[toString]acme[x]%20",
+  "request": "GET /api/panel/fleet/compliance?org_id[toString]acme[x]%20",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 1774,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?deviceId[toString]&[toString]1orgIdx",
+  "request": "GET /api/panel/fleet/tasks?device_id[toString]&[toString]1orgIdx",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid deviceId\"}",
+  "body": "{\"error\":\"Invalid device_id\"}",
   "calls": []
  },
  {
@@ -1442,28 +1492,28 @@
  {
   "vector": 2316,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?deviceId[toString]bad+id&%5B1&&[0]",
+  "request": "GET /api/panel/fleet/tasks?device_id[toString]bad+id&%5B1&&[0]",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid deviceId\"}",
+  "body": "{\"error\":\"Invalid device_id\"}",
   "calls": []
  },
  {
   "vector": 2370,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/tasks?orgId[0]x%5D,status[toString].",
+  "request": "GET /api/panel/fleet/tasks?org_id[0]x%5D,status[toString].",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
   "vector": 2371,
   "bug": "FL2",
-  "request": "GET /api/panel/fleet/compliance?orgId[0]x%5D,status[toString].",
+  "request": "GET /api/panel/fleet/compliance?org_id[0]x%5D,status[toString].",
   "status": 400,
   "type": "application/json; charset=utf-8",
-  "body": "{\"error\":\"Invalid orgId\"}",
+  "body": "{\"error\":\"Invalid org_id\"}",
   "calls": []
  },
  {
