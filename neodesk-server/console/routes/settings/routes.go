@@ -35,7 +35,7 @@ func Register(d *kit.Deps) {
 	r.Post("/api/settings/restart/cancel", g.restartCancel, d.RequireAuth, server)
 	r.Post("/api/settings/restart/confirm", g.restartConfirm, d.RequireAuth, server)
 	r.Post("/api/settings/restart/complete", g.restartComplete, d.RequireAuth, server)
-	// The server information of Settings › General and the server status
+	// The server information of Settings › Server › General and the server status
 	// page: server.config or an admin role, as the menu shows General
 	general := d.RequireAnyPermissionOrAdmin("server.config")
 	r.Get("/api/settings/info", g.info, d.RequireAuth, general)
@@ -54,7 +54,7 @@ func Register(d *kit.Deps) {
 	// audit section is enough for it
 	r.SectionLevel("security-audit", access.LevelRead).Post("/api/settings/audit/verify", g.verifyAudit, d.RequireAuth, d.RequirePermission("audit.view"), d.RequirePermission("audit.verify"))
 	edit := d.RequirePermission("branding.edit")
-	// What Settings › Appearance and Branding read: server.config or
+	// What Settings › Look and brand › Appearance and Branding read: server.config or
 	// branding.edit, as the menu shows the two tabs. The look every page
 	// takes comes from /css/branding.css, /css/theme.css, the favicon and
 	// the bootstrap, which stay open

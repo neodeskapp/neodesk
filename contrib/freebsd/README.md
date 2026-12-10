@@ -80,5 +80,5 @@ Open at least: TCP `21114`–`21119` and `3375` (web console); UDP `21116`. Adju
 ## Limits
 
 - No maintainer CI on FreeBSD, so breakages are best-effort.
-- Do not rely on the in-panel updater for FreeBSD binaries.
+- Do not rely on the console's updater for FreeBSD binaries.
 - Pull requests improving these scripts are welcome.
