@@ -16,7 +16,15 @@ queue of a file. Each sequence gets agent ids of its own, so sequences
 can't see each other's sessions, and a step's agent "b" is another agent
 than its "a". After each step the script waits for that agent's next
 alert in alerts.json and checks it: the pack's rule by id, level, groups
-and MITRE ids, or Wazuh's own rule by its id.
+and MITRE ids, or Wazuh's own rule by its id. It reads alerts.json across
+the day change (alerts.py).
+
+Before the first sequence, and after each restart or reload, a canary
+event goes into the queue the way the steps do, and the sequences start
+only once its alert is in alerts.json. When a step gets no alert, the
+script prints, once, what the manager shows: its clock, alerts.json and
+the day's files, analysisd's state and process, the event socket and the
+end of ossec.log.
 
 A sequence that names lists (the unknown-server rules) runs with exactly
 those lists: the script writes them, has analysisd load them (a reload
@@ -32,6 +40,8 @@ Exit status 0 when every check passed, 1 otherwise.
 """
 
 import argparse
+import glob
+import itertools
 import json
 import os
 import re
@@ -40,30 +50,93 @@ import subprocess
 import sys
 import time
 
-ALERTS = "/var/ossec/logs/alerts/alerts.json"
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from alerts import Reader  # noqa: E402
+
 QUEUE = "/var/ossec/queue/sockets/queue"
 LISTS = "/var/ossec/etc/lists"
-HERE = os.path.dirname(os.path.abspath(__file__))
+STATE = "/var/ossec/var/run/wazuh-analysisd.state"
+OSSEC_LOG = "/var/ossec/logs/ossec.log"
+# Wazuh's own sshd rules (5710 and the rules on it) answer this line on
+# every 4.x manager; the canary agents' ids are below the sequences' ones.
+CANARY = "Dec 10 00:00:00 neodesk-canary sshd[4711]: Invalid user neodesk-canary from 192.0.2.10 port 4711"
+CANARY_TIMEOUT = 300
 
 
-def load_lists():
+def load_lists(reader, canaries):
     """Have analysisd read the lists again: a reload from 4.13, else a
-    restart; then wait until its event socket takes messages."""
+    restart; then wait until it raises alerts again."""
     reload = subprocess.run([sys.executable, os.path.join(HERE, "neodesk_pack.py"), "reload"],
                             capture_output=True, text=True, timeout=300)
     if reload.returncode != 0:
         subprocess.run(["/var/ossec/bin/wazuh-control", "restart"], capture_output=True, timeout=600)
-    end = time.monotonic() + 300
+    wait_ready(reader, canaries, "after loading the lists")
+
+
+def wait_ready(reader, canaries, when):
+    """Send a canary event into analysisd's queue, as the steps go, until
+    its alert is in alerts.json; exit when none comes."""
+    agent = "%03d" % (100 + next(canaries))
+    message = ("1:[%s] (neodesk-canary-%s) any->/var/log/auth.log:%s" % (agent, agent, CANARY)).encode()
+    end = time.monotonic() + CANARY_TIMEOUT
     while time.monotonic() < end:
         try:
             s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
             s.connect(QUEUE)
+            s.send(message)
             s.close()
-            time.sleep(5)
-            return
         except OSError:
             time.sleep(2)
-    raise SystemExit("endpoint: analysisd didn't come back after loading the lists")
+            continue
+        a = wait_for(reader, agent, 10)
+        if a is not None:
+            return
+    evidence(reader, "the canary %s" % when)
+    raise SystemExit("endpoint: the manager never came back %s: analysisd raised no alert for a canary "
+                     "event sent to its queue in %ds" % (when, CANARY_TIMEOUT))
+
+
+def run(cmd):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        return (r.stdout + r.stderr).strip() or "(no output, exit %d)" % r.returncode
+    except (OSError, subprocess.SubprocessError) as e:
+        return "(%s)" % e
+
+
+def evidence(reader, what):
+    """What the manager shows when an alert didn't come."""
+    out = ["endpoint: evidence for %s" % what,
+           "  manager clock: %s" % time.strftime("%Y-%m-%d %H:%M:%S %Z"),
+           "  alerts.json: %s, read up to %s" % (run(["stat", "-c", "inode %i, %s bytes, changed %y", reader.path]),
+                                                 reader.mark())]
+    days = sorted(glob.glob(reader.daily), key=os.path.getmtime)[-2:]
+    out.append("  latest daily files: %s" % ", ".join(
+        "%s (inode %d, %d bytes)" % (p, os.stat(p).st_ino, os.path.getsize(p)) for p in days))
+    for line in reader.tail(3):
+        out.append("  alerts.json: %s" % line[:300])
+    out.append("  analysisd: %s" % run(["pgrep", "-a", "wazuh-analysisd"]).replace("\n", "; "))
+    try:
+        state = [line for line in open(STATE) if line.strip() and not line.startswith("#")]
+        out += ["  state: %s" % line.strip() for line in state]
+    except OSError as e:
+        out.append("  state: %s" % e)
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        s.connect(QUEUE)
+        s.close()
+        out.append("  event socket %s takes messages" % QUEUE)
+    except OSError as e:
+        out.append("  event socket %s: %s" % (QUEUE, e))
+    try:
+        with open(OSSEC_LOG, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 16384))
+            out += ["  ossec.log: %s" % line.decode("utf-8", "replace") for line in f.read().splitlines()[-30:]]
+    except OSError as e:
+        out.append("  ossec.log: %s" % e)
+    print("\n".join(out), flush=True)
 
 
 def write_lists(lists):
@@ -77,37 +150,16 @@ def write_lists(lists):
             pass
 
 
-def new_alerts(pos):
-    """Alerts written to alerts.json from byte pos on: (alerts, new pos)."""
-    with open(ALERTS, "rb") as f:
-        f.seek(pos)
-        data = f.read()
-    end = data.rfind(b"\n") + 1
-    out = []
-    for line in data[:end].splitlines():
-        try:
-            out.append(json.loads(line))
-        except ValueError:
-            pass
-    return out, pos + end
-
-
-def alerts_end():
-    with open(ALERTS, "rb") as f:
-        f.seek(0, 2)
-        return f.tell()
-
-
-def wait_for(agent, pos, timeout):
-    """The first alert of an agent after pos, or None after timeout."""
+def wait_for(reader, agent, timeout):
+    """The first alert of an agent the reader gets, or None after timeout.
+    The alerts read past it are dropped: each step has agents of its own."""
     end = time.monotonic() + timeout
     while True:
-        alerts, pos = new_alerts(pos)
-        for a in alerts:
+        for a in reader.read():
             if a.get("agent", {}).get("id") == agent:
-                return a, pos
+                return a
         if time.monotonic() > end:
-            return None, pos
+            return None
         time.sleep(0.2)
 
 
@@ -181,7 +233,10 @@ def main():
     current = None
     sock = None
     failed, began = 0, time.monotonic()
-    pos = alerts_end()
+    reader = Reader()
+    canaries = itertools.count()
+    wait_ready(reader, canaries, "before the first sequence")
+    reported = False
     for n, seq in enumerate(seqs):
         want = seq.get("lists")
         if want is not None and want != current:
@@ -189,10 +244,9 @@ def main():
                 if name not in originals:
                     originals[name] = open(os.path.join(LISTS, name)).read()
             write_lists(want)
-            load_lists()
+            load_lists(reader, canaries)
             current = want
             sock = None
-            pos = alerts_end()
         if sock is None:
             sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
             sock.connect(QUEUE)
@@ -202,7 +256,7 @@ def main():
             agent = agents[step["agent"]]
             location = "[%s] (vector-agent-%s) any->%s" % (agent, agent, step["location"])
             sock.send(("%s:%s:%s" % (step["queue_type"], location, step["event"])).encode("utf-8"))
-            a, pos = wait_for(agent, pos, args.quiet_timeout if seq["rule"] in absent else args.timeout)
+            a = wait_for(reader, agent, args.quiet_timeout if seq["rule"] in absent else args.timeout)
             if seq["rule"] in absent:
                 # the rule's Wazuh parent is left out: nothing of the
                 # endpoint rule may answer, whatever the step expects
@@ -213,6 +267,9 @@ def main():
             problem = check(step, a, args.base, absent)
             if problem:
                 problem = "step %d: %s" % (i + 1, problem)
+                if a is None and not reported:
+                    evidence(reader, "%s, step %d" % (seq["name"], i + 1))
+                    reported = True
                 break
         if problem:
             failed += 1
@@ -221,7 +278,7 @@ def main():
             print("ok   %s" % seq["name"])
     if originals:
         write_lists({name: text.splitlines() for name, text in originals.items()})
-        load_lists()
+        load_lists(reader, canaries)
     print("endpoint: %d of %d sequences passed through the manager's queue in %.1fs"
           % (len(seqs) - failed, len(seqs), time.monotonic() - began), flush=True)
     return 1 if failed else 0

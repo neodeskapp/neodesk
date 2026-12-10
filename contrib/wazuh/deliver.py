@@ -41,7 +41,8 @@ import socket
 import sys
 import time
 
-ALERTS = "/var/ossec/logs/alerts/alerts.json"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from alerts import Reader  # noqa: E402
 COMPLIANCE = ("pci_dss", "gdpr", "hipaa", "nist_800_53", "tsc")
 
 
@@ -55,22 +56,6 @@ def flatten(obj, prefix=""):
         out[prefix.rstrip(".")] = obj
     return out
 FRAME = "<134>Dec  5 10:15:00 desk-01 neodesk: "
-
-
-def read_alerts(pos, rest):
-    """New alerts of alerts.json from pos: (alerts, pos, rest)."""
-    with open(ALERTS, "rb") as f:
-        f.seek(pos)
-        chunk = f.read()
-    lines = (rest + chunk).split(b"\n")
-    rest = lines.pop()
-    out = []
-    for line in lines:
-        try:
-            out.append(json.loads(line))
-        except ValueError:
-            pass
-    return out, pos + len(chunk), rest
 
 
 def deliver_sequences(args):
@@ -107,10 +92,10 @@ def deliver_sequences(args):
     # one burst can reach the rules in another order (seen on 4.14.11).
     # Step n of every delivery goes out together, and step n+1 only after
     # their alerts are there.
-    start = os.path.getsize(ALERTS) if os.path.exists(ALERTS) else 0
+    reader = Reader()
     began = time.monotonic()
     host, port = args.syslog.rsplit(":", 1)
-    got, pos, rest = {}, start, b""
+    got = {}
     by_step = {}
     for p in plan:
         by_step.setdefault(int(p[2].split()[-1]), []).append(p)
@@ -126,15 +111,13 @@ def deliver_sequences(args):
             deadline = time.monotonic() + args.timeout
             while want - got.keys() and time.monotonic() < deadline:
                 time.sleep(0.2)
-                alerts, pos, rest = read_alerts(pos, rest)
-                for a in alerts:
+                for a in reader.read():
                     event_id = a.get("data", {}).get("neodesk", {}).get("event", {}).get("id")
                     if event_id is not None:
                         got.setdefault(event_id, []).append(a)
     # A last look for alerts written twice
     time.sleep(1)
-    alerts, pos, rest = read_alerts(pos, rest)
-    for a in alerts:
+    for a in reader.read():
         event_id = a.get("data", {}).get("neodesk", {}).get("event", {}).get("id")
         if event_id is not None:
             got.setdefault(event_id, []).append(a)
@@ -184,7 +167,7 @@ def main():
             return 2
         by_id[event_id] = v
 
-    start = os.path.getsize(ALERTS) if os.path.exists(ALERTS) else 0
+    reader = Reader()
     began = time.monotonic()
     # A line of the device audit file comes only from that file
     def file_of(v):
@@ -206,22 +189,10 @@ def main():
 
     want = {(way, i) for i, v in by_id.items() for way in ways(v)}
     got = {}
-    pos = start
-    rest = b""
     deadline = time.monotonic() + args.timeout
     while want - got.keys() and time.monotonic() < deadline:
         time.sleep(1)
-        with open(ALERTS, "rb") as f:
-            f.seek(pos)
-            chunk = f.read()
-            pos += len(chunk)
-        lines = (rest + chunk).split(b"\n")
-        rest = lines.pop()
-        for line in lines:
-            try:
-                a = json.loads(line)
-            except ValueError:
-                continue
+        for a in reader.read():
             event_id = a.get("data", {}).get("neodesk", {}).get("event", {}).get("id")
             if event_id not in by_id:
                 continue

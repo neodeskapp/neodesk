@@ -186,12 +186,24 @@ def wait_for_indexed_samples(indexer, rows):
 def wait_for_samples(manager, indexer, pack, heartbeat):
     def manager_alerts(expected):
         # Wait for each wave at analysisd before sending the next one.
-        # Filebeat can publish a whole batch together later.
-        output = subprocess.check_output(["docker", "exec", manager, "tail", "-n", "2000",
-                                          "/var/ossec/logs/alerts/alerts.json"])
-        # The manager can be halfway through writing the last JSON line.
-        return [alert for line in output.split(b"\n")[:-1]
-                if value(alert := json.loads(line), EVENT_ID) in expected]
+        # Filebeat can publish a whole batch together later. A wave can
+        # span the day change, when analysisd moves alerts.json to the new
+        # day's file and monitord compresses the old one: the two newest
+        # daily files hold it.
+        output = subprocess.check_output(["docker", "exec", manager, "sh", "-c", """
+            for f in $(ls -tr /var/ossec/logs/alerts/*/*/ossec-alerts-*.json* | tail -n 2); do
+                case "$f" in *.gz) zcat "$f" | tail -n 2000 ;; *) tail -n 2000 "$f" ;; esac
+                echo
+            done"""])
+        alerts = []
+        for line in output.split(b"\n"):
+            try:
+                alert = json.loads(line)
+            except ValueError:
+                continue  # the manager can be halfway through writing the last line
+            if value(alert, EVENT_ID) in expected:
+                alerts.append(alert)
+        return alerts
 
     rows = []
     for i, (regular, waves) in enumerate(batches(pack)):
