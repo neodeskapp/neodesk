@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -412,5 +413,39 @@ func TestShardFlagsRefuseRunAndSkip(t *testing.T) {
 	r = runCommand(testShards, t.TempDir(), "run", "--set", "x", "--shards", "2", "--shard", "3")
 	if r.code != 2 || !strings.Contains(r.stderr, "--shard must be between 1 and 2") {
 		t.Errorf("got %d %q", r.code, r.stderr)
+	}
+}
+
+// --postgres keeps the packages whose tests run on PostgreSQL too: a test
+// file that uses storetest.Each or storetest.Postgres, or reads
+// NEODESK_TEST_POSTGRES_DSN, in the package or its external test package.
+func TestPostgresPackagesAreTheOnesWhoseTestsUsePostgres(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string]string{
+		"go.mod":                 "module example.com/m\n\ngo 1.22\n",
+		"each/each_test.go":      "package each\n\nimport \"testing\"\n\nfunc TestA(t *testing.T) { storetest.Each(t, nil) }\n",
+		"env/env_test.go":        "package env_test\n\nimport (\n\t\"os\"\n\t\"testing\"\n)\n\nfunc TestB(t *testing.T) { _ = os.Getenv(\"NEODESK_TEST_POSTGRES_DSN\") }\n",
+		"only/only_test.go":      "package only\n\nimport \"testing\"\n\nfunc TestC(t *testing.T) { _ = storetest.SQLite(t) }\n",
+		"plain/plain.go":         "package plain\n",
+		"plain/plain_test.go":    "package plain\n\nimport \"testing\"\n\nfunc TestD(t *testing.T) {}\n",
+		"postgres/pg_test.go":    "package postgres\n\nimport \"testing\"\n\nfunc TestE(t *testing.T) { _ = storetest.Postgres(t) }\n",
+		"postgres/other_test.go": "package postgres\n",
+		"origin/origin_test.go":  "package origin\n\nimport \"testing\"\n\nfunc TestF(t *testing.T) { storetest.EachMigrated(t, nil) }\n",
+	}
+	for name, text := range files {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := postgresPackages(dir, []string{"./each", "./env", "./only", "./origin", "./plain", "./postgres"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"./each", "./env", "./origin", "./postgres"}; !slices.Equal(got, want) {
+		t.Errorf("postgresPackages = %v, want %v", got, want)
 	}
 }
