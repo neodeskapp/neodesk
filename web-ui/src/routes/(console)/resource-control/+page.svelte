@@ -250,7 +250,7 @@
 
 <style>
 	.strong {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	/* A host name stays on one line on wide screens */
 	@media (min-width: 641px) {

@@ -632,7 +632,7 @@
 		color: var(--text-muted);
 	}
 	.row-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.row-name.is-missing {

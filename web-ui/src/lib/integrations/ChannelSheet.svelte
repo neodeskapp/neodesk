@@ -352,7 +352,7 @@
 		cursor: pointer;
 	}
 	.service-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.service-blurb {
 		color: var(--text-muted);
@@ -360,7 +360,7 @@
 	}
 	.service-fixed {
 		margin: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.picks {
 		display: flex;

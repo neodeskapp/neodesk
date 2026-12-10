@@ -267,7 +267,7 @@
 		color: var(--danger);
 	}
 	.rule-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.rule-name.is-off {
 		color: var(--text-muted);

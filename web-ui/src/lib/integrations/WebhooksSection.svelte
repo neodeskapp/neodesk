@@ -288,7 +288,7 @@
 		min-width: 0;
 	}
 	.hook-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.cell-sub {
 		color: var(--text-muted);

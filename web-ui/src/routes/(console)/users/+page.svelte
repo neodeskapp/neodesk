@@ -1174,7 +1174,7 @@
 		gap: var(--space-2);
 	}
 	.users-table :global(.user-name) {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	/* Lines under a name start where the name does, after the avatar */
 	.users-table :global(.cell-sub) {
@@ -1246,7 +1246,7 @@
 		margin: 0;
 	}
 	.roles dt {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.roles dd {
 		margin: 0;

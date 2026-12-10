@@ -70,7 +70,7 @@
 	.powered-by-badge a {
 		display: block;
 		line-height: 0;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius);
 	}
 	.powered-by-badge img {
 		display: block;

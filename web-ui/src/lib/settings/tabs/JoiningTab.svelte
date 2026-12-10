@@ -662,7 +662,7 @@
 	}
 	.data-table th {
 		color: var(--text-muted);
-		font-weight: 600;
+		font-weight: var(--strong);
 		font-size: var(--text-sm);
 	}
 	.data-table .is-num {

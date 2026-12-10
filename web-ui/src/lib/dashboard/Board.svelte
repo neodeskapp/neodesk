@@ -346,7 +346,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.is-editing .item-body {
 		padding: var(--space-3);

@@ -689,7 +689,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		min-height: var(--row-h);
-		font-weight: 600;
+		font-weight: var(--strong);
 		cursor: pointer;
 		list-style: none;
 	}
@@ -737,7 +737,7 @@
 		margin-top: var(--space-1);
 	}
 	.field-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.form-input {
 		box-sizing: border-box;
@@ -798,7 +798,7 @@
 		color: var(--text-muted);
 	}
 	.billing-pane-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.billing-pane-error {
 		margin: 0;

@@ -496,7 +496,7 @@
 		overflow-wrap: anywhere;
 	}
 	.row-title {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.row-sub {
 		color: var(--text-muted);

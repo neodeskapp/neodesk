@@ -495,7 +495,7 @@
 		gap: var(--space-1);
 	}
 	.form-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.inline-controls {
 		display: flex;

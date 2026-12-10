@@ -111,7 +111,7 @@
 	}
 	.form-label {
 		margin: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 		color: var(--text);
 	}
 	.form-hint,

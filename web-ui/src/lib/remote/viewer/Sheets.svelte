@@ -318,7 +318,7 @@
 	@media (max-width: 899px) {
 		.rd-sheet {
 			max-width: 100vw;
-			box-shadow: var(--shadow-float);
+			border-inline-start-color: var(--float-line);
 		}
 	}
 </style>

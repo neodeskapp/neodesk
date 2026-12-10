@@ -207,7 +207,7 @@
 		margin-bottom: var(--space-4);
 	}
 	.label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.intro {
 		margin-bottom: var(--space-4);

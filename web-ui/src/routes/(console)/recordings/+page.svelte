@@ -495,7 +495,7 @@
 		width: 100%;
 		max-height: 70vh;
 		background: #000;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius);
 	}
 	.facts {
 		display: grid;

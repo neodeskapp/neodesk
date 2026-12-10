@@ -166,7 +166,7 @@
 	.person-name {
 		overflow-wrap: anywhere;
 		font-size: var(--text-md);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.person-role {
 		color: var(--text-muted);

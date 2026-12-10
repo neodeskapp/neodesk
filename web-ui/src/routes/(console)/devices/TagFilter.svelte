@@ -166,10 +166,9 @@
 		z-index: var(--layer-menu);
 		min-width: 220px;
 		padding: var(--space-1) 0;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
+		border: 1px solid var(--float-line);
+		border-radius: var(--float-radius);
 		background: var(--bg-float);
-		box-shadow: var(--shadow-float);
 		color: var(--text);
 	}
 	.menu[hidden] {

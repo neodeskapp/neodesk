@@ -265,7 +265,7 @@
 		margin: var(--space-4) 0 0;
 		padding: 0 var(--row-pad-x) var(--space-1);
 		font-size: var(--text-sm);
-		font-weight: 600;
+		font-weight: var(--strong);
 		color: var(--text-muted);
 	}
 	.cb-revision {

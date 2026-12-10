@@ -719,7 +719,7 @@
 	}
 	.internal-label {
 		color: var(--warning);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.state {
 		margin: 0;
@@ -744,7 +744,7 @@
 		background: var(--bg-float);
 	}
 	.composer-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.mail-address {
 		overflow-wrap: anywhere;

@@ -463,7 +463,7 @@
 		border-top: 1px solid var(--rule);
 		color: var(--text-muted);
 		font-size: var(--text-sm);
-		font-weight: 600;
+		font-weight: var(--strong);
 		white-space: nowrap;
 	}
 	.matrix-table td {
@@ -504,7 +504,7 @@
 	.legend dt {
 		display: inline;
 		color: var(--text);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.legend dt::after {
 		content: ': ';

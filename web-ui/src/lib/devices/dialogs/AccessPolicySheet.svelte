@@ -223,7 +223,7 @@
 		gap: var(--space-1);
 	}
 	.label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.day-row {
 		display: flex;

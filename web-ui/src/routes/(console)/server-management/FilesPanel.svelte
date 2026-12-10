@@ -264,7 +264,7 @@
 		gap: var(--space-1);
 	}
 	.label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.pathrow {
 		display: flex;
@@ -288,7 +288,7 @@
 		color: var(--text-muted);
 	}
 	.files-table :global(.dir-name) {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.files-table :global(.file-name),
 	.files-table :global(.dir-name) {

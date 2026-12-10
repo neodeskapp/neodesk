@@ -260,7 +260,7 @@
 		min-width: 0;
 	}
 	.channel-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.cell-sub {
 		color: var(--text-muted);

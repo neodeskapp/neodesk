@@ -168,7 +168,7 @@
 		<div class="filter-head">
 			<h2 id="{uid}-folders">{t('folders.title')}</h2>
 			{#if canManage}
-				<Button size="sm" variant="ghost" icon={ICONS.add} class="filter-add" onclick={onnewfolder}
+				<Button size="sm" icon={ICONS.add} class="filter-add" onclick={onnewfolder}
 					>{t('folders.create')}</Button
 				>
 			{/if}
@@ -226,7 +226,7 @@
 		<div class="filter-head">
 			<h2 id="{uid}-groups">{t('device_detail.device_groups')}</h2>
 			{#if canManage}
-				<Button size="sm" variant="ghost" icon={ICONS.add} class="filter-add" onclick={onnewgroup}
+				<Button size="sm" icon={ICONS.add} class="filter-add" onclick={onnewgroup}
 					>{t('devices.create_group')}</Button
 				>
 			{/if}
@@ -305,7 +305,7 @@
 		margin: 0;
 		color: var(--text-muted);
 		font-size: var(--text-sm);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.filter-list {
 		margin: 0;
@@ -340,33 +340,39 @@
 		gap: var(--space-2);
 		min-width: 0;
 		min-height: var(--control-h);
-		padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--row-pad-x) - 2px);
+		padding: var(--space-1) var(--space-2) var(--space-1) var(--row-pad-x);
 		border: 0;
-		border-inline-start: 2px solid transparent;
-		border-start-end-radius: var(--radius);
-		border-end-end-radius: var(--radius);
+		border-radius: var(--nav-radius);
 		background: transparent;
-		color: var(--text);
+		color: var(--nav-ink);
 		font: inherit;
 		text-align: start;
 		cursor: pointer;
 	}
-	.filter-option:hover {
-		background: var(--hover);
+	.filter-option:not(.active):hover {
+		background: var(--nav-hover-bg);
+		color: var(--nav-current-ink);
 	}
 	.filter-option:focus-visible {
 		outline: var(--focus-ring);
 		outline-offset: -2px;
 	}
+	/* The chosen entry is filled like the open entry of the menu */
 	.filter-option.active {
-		border-inline-start-color: var(--accent);
-		background: var(--bg-subtle);
-		font-weight: 600;
+		background: var(--nav-current-bg);
+		color: var(--nav-current-ink);
+		font-weight: var(--nav-current-weight);
+	}
+	@media (forced-colors: active) {
+		.filter-option.active {
+			outline: 2px solid Highlight;
+			outline-offset: -2px;
+		}
 	}
 	/* A device row is dragged over an entry that takes it */
 	.filter-option.drag-over {
-		border-inline-start-color: var(--accent);
 		background: var(--accent-tint);
+		box-shadow: inset 0 0 0 1px var(--accent);
 	}
 	.chip-label {
 		min-width: 0;
@@ -462,18 +468,20 @@
 		}
 		.filter-option {
 			flex: none;
-			border-inline-start: 0;
-			border-bottom: 2px solid transparent;
+			border-bottom: var(--tab-mark-h) solid transparent;
 			border-radius: 0;
 			white-space: nowrap;
 		}
+		/* The chosen folder or group is underlined like the chosen filter */
 		.filter-option.active {
-			border-bottom-color: var(--accent);
+			border-bottom-color: var(--tab-mark);
 			background: transparent;
+			outline: 0;
 		}
 		.filter-option.drag-over {
 			border-bottom-color: var(--accent);
 			background: var(--accent-tint);
+			box-shadow: none;
 		}
 		.filter-item > :global(.chip-menu) {
 			display: none;

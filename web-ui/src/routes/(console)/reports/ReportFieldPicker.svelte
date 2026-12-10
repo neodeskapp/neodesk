@@ -82,7 +82,7 @@
 	}
 	.group-label {
 		margin: 0 0 var(--space-1);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.sub-label {
 		margin: 0 0 var(--space-1);

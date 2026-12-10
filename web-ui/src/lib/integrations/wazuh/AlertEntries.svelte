@@ -218,7 +218,7 @@
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 		background: var(--bg-subtle);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius);
 		font-family: var(--mono);
 		font-size: var(--text-sm);
 	}

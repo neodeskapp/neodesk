@@ -437,7 +437,7 @@
 		padding-bottom: 0;
 		border-bottom: 0;
 		color: var(--text);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.tier-guide > dd {
 		flex-direction: column;
@@ -461,7 +461,7 @@
 	}
 	.label {
 		margin: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	/* The same three lines the sign-in page shows, plain and legible */
 	.badge {

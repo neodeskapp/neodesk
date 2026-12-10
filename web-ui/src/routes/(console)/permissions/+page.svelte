@@ -823,7 +823,7 @@
 		gap: var(--space-1) var(--space-2);
 	}
 	.perm-compare-pick label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.perm-compare-pick :global(select) {
 		width: auto;

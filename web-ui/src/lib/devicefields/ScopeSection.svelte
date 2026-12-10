@@ -278,7 +278,7 @@
 		min-width: 0;
 	}
 	.field-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.field-sub {

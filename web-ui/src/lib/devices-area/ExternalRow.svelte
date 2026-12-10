@@ -46,7 +46,7 @@
 		min-width: 0;
 	}
 	.row-title {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.row-sub {
 		display: block;

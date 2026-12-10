@@ -965,7 +965,7 @@
 	.totp-qr {
 		align-self: center;
 		background: #fff;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius);
 	}
 	.totp-secret {
 		display: flex;

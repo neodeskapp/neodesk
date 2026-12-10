@@ -259,7 +259,7 @@
 	}
 	.org-name {
 		color: var(--text);
-		font-weight: 600;
+		font-weight: var(--strong);
 		text-decoration: none;
 	}
 	.org-name:hover {

@@ -187,7 +187,7 @@
 	}
 	legend {
 		padding: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.hint {
 		margin: var(--space-1) 0 0;

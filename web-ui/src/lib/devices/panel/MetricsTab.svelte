@@ -413,7 +413,7 @@
 	}
 	.dp-day-label {
 		min-width: 0;
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.dp-muted {
 		margin: 0;

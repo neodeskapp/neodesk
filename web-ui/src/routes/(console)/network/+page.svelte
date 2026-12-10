@@ -540,7 +540,7 @@
 		min-height: 1.5em;
 	}
 	.target-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.cell-sub {

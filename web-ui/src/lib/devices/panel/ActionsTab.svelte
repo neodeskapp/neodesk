@@ -346,7 +346,7 @@
 	}
 	.dp-action-title {
 		color: var(--accent);
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.dp-action:hover .dp-action-title {
 		text-decoration: underline;

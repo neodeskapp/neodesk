@@ -661,7 +661,7 @@
 		flex: 1;
 		min-width: 0;
 		overflow: hidden;
-		font-weight: 600;
+		font-weight: var(--strong);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -726,7 +726,7 @@
 		overflow-wrap: anywhere;
 	}
 	.row-found mark {
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius);
 		background: var(--accent-tint);
 		color: var(--text);
 		font-weight: 600;

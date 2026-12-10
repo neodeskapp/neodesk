@@ -273,7 +273,7 @@
 		padding: var(--space-2) var(--space-3) var(--space-1);
 		color: var(--text-muted);
 		font-size: var(--text-xs);
-		font-weight: 600;
+		font-weight: var(--strong);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 	}

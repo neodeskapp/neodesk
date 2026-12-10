@@ -351,7 +351,7 @@
 		gap: var(--space-1) var(--space-3);
 	}
 	.key-label {
-		font-weight: 600;
+		font-weight: var(--strong);
 	}
 	.key-value {
 		font-family: var(--mono);

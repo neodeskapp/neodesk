@@ -221,7 +221,7 @@
 		color: #e3e6e6;
 		min-height: 320px;
 		overflow: auto;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius);
 		padding: var(--space-2);
 	}
 	.cast-controls {

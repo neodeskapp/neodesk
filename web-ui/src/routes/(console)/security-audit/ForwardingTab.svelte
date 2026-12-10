@@ -480,7 +480,7 @@
 		margin: 0;
 	}
 	.target-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.cell-sub {

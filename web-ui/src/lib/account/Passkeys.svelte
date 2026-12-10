@@ -284,7 +284,7 @@
 		gap: var(--space-2) var(--space-4);
 		padding: var(--space-3);
 		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius);
 	}
 	.passkey-main {
 		display: grid;
@@ -292,7 +292,7 @@
 		min-width: 0;
 	}
 	.passkey-name {
-		font-weight: 600;
+		font-weight: var(--strong);
 		overflow-wrap: anywhere;
 	}
 	.passkey-tags {
