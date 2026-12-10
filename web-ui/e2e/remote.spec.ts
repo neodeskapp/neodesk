@@ -41,7 +41,7 @@ async function devicesPage(page: Page): Promise<void> {
 async function mockOn(page: Page): Promise<boolean> {
 	const r = await page.request.get(`/api/remote/viewer/${MOCK_DEVICE}?mock=1`);
 	if (!r.ok()) return false;
-	return !!(await r.json()).mockRemote;
+	return !!(await r.json()).mock_remote;
 }
 
 for (const role of ROLES) {
@@ -156,7 +156,7 @@ for (const role of ROLES) {
 			await page.goto(`${UI}/remote/${MOCK_DEVICE}`);
 			await expect(page.locator('.session-panel.streaming')).toBeVisible({ timeout: 60_000 });
 			const data = await page.request.get(`/api/remote/viewer/${MOCK_DEVICE}?mock=0`);
-			expect((await data.json()).mockRemote).toBeNull();
+			expect((await data.json()).mock_remote).toBeNull();
 		});
 
 		test('viewer: password prompt of the mock device', async ({ page }) => {

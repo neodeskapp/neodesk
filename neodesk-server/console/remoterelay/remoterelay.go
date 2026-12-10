@@ -211,8 +211,8 @@ func (s *Service) consumeToken(deviceID, token string) bool {
 // SessionState is a remote session as the admin API shows it
 // (getSessionState).
 type SessionState struct {
-	AgentConnected bool `json:"agentConnected"`
-	ViewerCount    int  `json:"viewerCount"`
+	AgentConnected bool `json:"agent_connected"`
+	ViewerCount    int  `json:"viewer_count"`
 	Streaming      bool `json:"streaming"`
 }
 

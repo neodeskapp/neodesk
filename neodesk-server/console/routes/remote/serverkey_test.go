@@ -25,8 +25,8 @@ func TestViewerRefusesARustDeskSessionWithoutTheServerKey(t *testing.T) {
 		}{
 			{"/api/remote/viewer/dev-1", 503, refused},
 			{"/api/remote/viewer/dev-1?transport=rd", 503, refused},
-			{"/api/remote/viewer/dev-1?transport=mesh", 200, `"serverPubKey":""`},
-			{"/api/remote/viewer/rt_inside01", 200, `"serverPubKey":""`},
+			{"/api/remote/viewer/dev-1?transport=mesh", 200, `"server_pub_key":""`},
+			{"/api/remote/viewer/rt_inside01", 200, `"server_pub_key":""`},
 		} {
 			rec := w.do(&vector{Request: request{Method: "GET", Path: c.path, Session: operator}, World: world})
 			body := strings.TrimSpace(rec.Body.String())
@@ -37,7 +37,7 @@ func TestViewerRefusesARustDeskSessionWithoutTheServerKey(t *testing.T) {
 	}
 	// With the key the RustDesk session gets it
 	rec := w.do(&vector{Request: request{Method: "GET", Path: "/api/remote/viewer/dev-1", Session: operator}, World: sc})
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"serverPubKey":"server-key-base64="`) {
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"server_pub_key":"server-key-base64="`) {
 		t.Errorf("with the key: %d %s", rec.Code, rec.Body.String())
 	}
 }

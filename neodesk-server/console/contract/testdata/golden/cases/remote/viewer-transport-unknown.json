@@ -105,11 +105,11 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     },
     {
-     "path": "serverPubKey",
+     "path": "server_pub_key",
      "pattern": "^[9aA+/_=-]{44}$"
     }
    ],
@@ -142,21 +142,21 @@
       "relay_servers": "",
       "same_nat_relay": true
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "device": {
       "name": "demo-reception-01",
       "platform": "Windows 11 Pro"
      },
-     "deviceId": "900100001",
-     "guestToken": "",
-     "mockRemote": null,
-     "serverPubKey": "<volatile>",
+     "device_id": "900100001",
+     "guest_token": "",
+     "mock_remote": null,
+     "server_pub_key": "<volatile>",
      "success": true,
      "user": {
       "id": 9,
       "name": "Ada Lovelace"
      },
-     "workReports": true
+     "work_reports": true
     }
    }
   },
@@ -192,11 +192,11 @@
    },
    "volatile": [
     {
-     "path": "csrfToken",
+     "path": "csrf_token",
      "pattern": "^[9aA+/_=-]{128}$"
     },
     {
-     "path": "serverPubKey",
+     "path": "server_pub_key",
      "pattern": "^[9aA+/_=-]{44}$"
     }
    ],
@@ -229,21 +229,21 @@
       "relay_servers": "",
       "same_nat_relay": true
      },
-     "csrfToken": "<volatile>",
+     "csrf_token": "<volatile>",
      "device": {
       "name": "demo-reception-01",
       "platform": "Windows 11 Pro"
      },
-     "deviceId": "900100001",
-     "guestToken": "",
-     "mockRemote": null,
-     "serverPubKey": "<volatile>",
+     "device_id": "900100001",
+     "guest_token": "",
+     "mock_remote": null,
+     "server_pub_key": "<volatile>",
      "success": true,
      "user": {
       "id": 5,
       "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü�"
      },
-     "workReports": true
+     "work_reports": true
     }
    }
   }

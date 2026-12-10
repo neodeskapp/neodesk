@@ -95,15 +95,15 @@ type ViewerData = ConstructorParameters<typeof Viewer>[0]['data'];
 function data(extra: Partial<ViewerData> = {}): ViewerData {
 	return {
 		success: true,
-		deviceId: '900100012',
+		device_id: '900100012',
 		device: { name: 'demo-build-server', platform: 'Ubuntu 24.04' },
 		capabilities: { transport: 'rd' },
-		serverPubKey: 'KEY',
+		server_pub_key: 'KEY',
 		connection: null,
-		guestToken: '',
-		mockRemote: null,
+		guest_token: '',
+		mock_remote: null,
 		user: { id: 1, name: 'demo_ui_admin' },
-		csrfToken: '',
+		csrf_token: '',
 		...extra
 	} as ViewerData;
 }
@@ -111,7 +111,7 @@ function data(extra: Partial<ViewerData> = {}): ViewerData {
 function setup(d = data()) {
 	const leave = vi.fn();
 	const v = new Viewer({ data: d, onleave: leave });
-	v.open(d.deviceId, d.device.name, d.device.platform);
+	v.open(d.device_id, d.device.name, d.device.platform);
 	const s = v.sessions[0]!;
 	v.attach(s, document.createElement('canvas'));
 	return { v, s, c: FakeClient.made.at(-1)!, leave };
@@ -208,7 +208,7 @@ describe('remote viewer sessions', () => {
 		vi.mocked(onboardApi.takeDevicePassword).mockClear();
 		remembered.clear();
 		remembered.set('900100012', 'old-pw');
-		const { s, c } = setup(data({ user: null, guestToken: 'guest-token' }));
+		const { s, c } = setup(data({ user: null, guest_token: 'guest-token' }));
 		c.emit('password_required');
 		await vi.waitFor(() => expect(s.password).toBe('old-pw'));
 		expect(onboardApi.takeDevicePassword).not.toHaveBeenCalled();
@@ -406,7 +406,7 @@ describe('remote target or device', () => {
 	test('a device whose id starts with rt_ is a device when the server says so', async () => {
 		vi.mocked(devicesApi.getDevice).mockClear();
 		const v = new Viewer({
-			data: data({ deviceId: 'rt_device1', capabilities: { transport: 'rd' } }),
+			data: data({ device_id: 'rt_device1', capabilities: { transport: 'rd' } }),
 			onleave: vi.fn()
 		});
 		v.open('rt_device1');
@@ -417,7 +417,7 @@ describe('remote target or device', () => {
 	test('a remote target the server names has no device details to load', async () => {
 		vi.mocked(devicesApi.getDevice).mockClear();
 		const v = new Viewer({
-			data: data({ deviceId: 'target9', capabilities: { transport: 'rdp', remote_target: true } }),
+			data: data({ device_id: 'target9', capabilities: { transport: 'rdp', remote_target: true } }),
 			onleave: vi.fn()
 		});
 		v.open('target9');

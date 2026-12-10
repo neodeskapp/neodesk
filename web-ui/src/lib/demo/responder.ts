@@ -437,7 +437,7 @@ export class DemoResponder {
 			const a = this.read(path, req.search);
 			if (a.status !== 200 || !isObj(a.body)) return a;
 			const body = clone(a.body);
-			body.mockRemote = { scenario: 'ok' };
+			body.mock_remote = { scenario: 'ok' };
 			return { ...a, body };
 		}
 		return null;

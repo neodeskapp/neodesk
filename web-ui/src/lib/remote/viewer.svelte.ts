@@ -540,7 +540,7 @@ export class Viewer {
 	} {
 		return {
 			deviceId: s.deviceId,
-			serverPubKey: this.data.serverPubKey,
+			serverPubKey: this.data.server_pub_key,
 			connection: this.data.connection,
 			myName: this.data.user?.name || 'NeoDesk Web'
 		};
@@ -555,7 +555,7 @@ export class Viewer {
 			const { TerminalFiles } = await import('./terminal/files.ts');
 			s.terminalFiles ??= new TerminalFiles({
 				deviceId: s.deviceId,
-				serverPubKey: this.data.serverPubKey,
+				serverPubKey: this.data.server_pub_key,
 				connection: this.data.connection,
 				myName: this.data.user?.name || 'NeoDesk Web',
 				password: () => s.terminalPassword
@@ -594,7 +594,7 @@ export class Viewer {
 		platform = '',
 		opts: { filesOnConnect?: boolean; kind?: 'screen' | 'terminal' } = {}
 	): void {
-		if (!peerAllowed(this.data.capabilities, this.data.deviceId, deviceId)) {
+		if (!peerAllowed(this.data.capabilities, this.data.device_id, deviceId)) {
 			console.warn('Guest access: refused session outside allowlist', deviceId);
 			return;
 		}
@@ -653,7 +653,7 @@ export class Viewer {
 	 * guest link has no console session to ask with and connects as before.
 	 */
 	private async whenRecordable(s: ViewerSession): Promise<boolean> {
-		if (this.data.mockRemote) {
+		if (this.data.mock_remote) {
 			// The dev mock records nothing, but shows the watermark its rule asks for
 			if (!this.guest) {
 				try {
@@ -943,7 +943,7 @@ export class Viewer {
 		const p = s.prefs;
 		return {
 			deviceId: s.deviceId,
-			serverPubKey: this.data.serverPubKey,
+			serverPubKey: this.data.server_pub_key,
 			connection: this.data.connection,
 			myName: this.data.user?.name || 'NeoDesk Web',
 			scaleMode: p.scale,
@@ -1068,7 +1068,7 @@ export class Viewer {
 			const none: DeviceSupport = { password: '', session: null };
 			const handed = c.mockServer
 				? c.mockServer.support()
-				: this.data.mockRemote || !this.data.user
+				: this.data.mock_remote || !this.data.user
 					? Promise.resolve(none)
 					: takeDevicePassword(s.deviceId);
 			void Promise.all([local, handed]).then(async ([mine, support]) => {
@@ -1586,7 +1586,7 @@ export class Viewer {
 				s,
 				endOutcome(s.endedBy, end.reason, end.meta, { name: s.label, everStreamed: s.everStreamed })
 			);
-		if (s.everStreamed && this.data.workReports) void this.promptWorkReport(s);
+		if (s.everStreamed && this.data.work_reports) void this.promptWorkReport(s);
 	}
 
 	private showResult(s: ViewerSession, info: Outcome): void {
@@ -1637,7 +1637,7 @@ export class Viewer {
 	 * answer went out (login_success or login_error follows).
 	 */
 	private async signInWithOrgPassword(s: ViewerSession, c: RemoteClient): Promise<boolean> {
-		if (s.orgAnswerTried || this.data.mockRemote || this.guest || this.transport !== 'rd') return false;
+		if (s.orgAnswerTried || this.data.mock_remote || this.guest || this.transport !== 'rd') return false;
 		if (typeof c.authenticateWith !== 'function' || s.client !== c || s.closed) return false;
 		s.orgAnswerTried = true;
 		const sent = await c.authenticateWith((salt, challenge) =>
@@ -1659,7 +1659,13 @@ export class Viewer {
 	 * sign-in; with the switch on and nobody signed in, it signs in by itself.
 	 */
 	private async refreshSignin(s: ViewerSession, opts: { atStart?: boolean } = {}): Promise<void> {
-		if (this.transport !== 'rd' || this.guest || this.remoteTarget || this.data.mockRemote || !this.data.user)
+		if (
+			this.transport !== 'rd' ||
+			this.guest ||
+			this.remoteTarget ||
+			this.data.mock_remote ||
+			!this.data.user
+		)
 			return;
 		const c = s.client;
 		// Only over a session encrypted end to end with the device: the relay never sees what is typed
@@ -2700,7 +2706,7 @@ export class Viewer {
 	private async sendClipboardEntry(entry: ClipEntry): Promise<void> {
 		const c = this.active?.client;
 		if (!c?.sendClipboard) throw new Error('no clipboard on this transport');
-		const rich = this.transport === 'rd' || !!this.data.mockRemote;
+		const rich = this.transport === 'rd' || !!this.data.mock_remote;
 		if (!rich && !entry.text) {
 			this.clipboardNotice({ kind: 'image_unsupported' });
 			return;

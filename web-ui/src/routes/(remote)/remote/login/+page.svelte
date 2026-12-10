@@ -51,11 +51,11 @@
 		try {
 			const out = await getLoginInfo(path);
 			info = out;
-			setCsrfToken(out.csrfToken);
+			setCsrfToken(out.csrf_token);
 			setLanguages(out.languages);
-			const next = safeRemoteReturn(out.returnUrl) ?? '/remote';
+			const next = safeRemoteReturn(out.return_url) ?? '/remote';
 			target = underBase ? base + next : link(next);
-			if (out.signedIn) return go();
+			if (out.signed_in) return go();
 		} catch {
 			loadFailed = true;
 			return;
@@ -272,7 +272,7 @@
 			{#if i18n.available.length > 1}
 				<span class="lang-row"><LangFlag code={i18n.lang} /><LanguageSelect /></span>
 			{/if}
-			{#if info}<p class="version">{info.app_name} {info.appVersion}</p>{/if}
+			{#if info}<p class="version">{info.app_name} {info.app_version}</p>{/if}
 		</div>
 	</div>
 </main>

@@ -133,18 +133,18 @@ type ViewerData = ConstructorParameters<typeof Viewer>[0]['data'];
 function setup() {
 	const d = {
 		success: true,
-		deviceId: '828416401',
+		device_id: '828416401',
 		device: { name: 'desktop-3mu2dcg', platform: 'Windows' },
 		capabilities: { transport: 'rd' },
-		serverPubKey: 'KEY',
+		server_pub_key: 'KEY',
 		connection: null,
-		guestToken: '',
-		mockRemote: null,
+		guest_token: '',
+		mock_remote: null,
 		user: { id: 1, name: 'admin' },
-		csrfToken: ''
+		csrf_token: ''
 	} as unknown as ViewerData;
 	const v = new Viewer({ data: d, onleave: vi.fn() });
-	v.open(d.deviceId, d.device.name, d.device.platform);
+	v.open(d.device_id, d.device.name, d.device.platform);
 	const s = v.sessions[0]!;
 	v.attach(s, document.createElement('canvas'));
 	return { v, s, c: FakeClient.made.at(-1)! };

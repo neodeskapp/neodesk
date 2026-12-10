@@ -89,7 +89,7 @@
 	const CLIPBOARD_HTTP_SEEN = 'nd_viewer_clipboard_http_seen';
 
 	const active = $derived(viewer.active);
-	const guestToken = $derived(guestTokenFromSearch(location.search) || data.guestToken);
+	const guestToken = $derived(guestTokenFromSearch(location.search) || data.guest_token);
 	const backLabel = $derived(
 		viewer.guest
 			? tf('guest_access.back_to_list', 'Back to guest devices')
@@ -258,13 +258,13 @@
 		if (started) return;
 		started = true;
 		const q = new URLSearchParams(location.search);
-		viewer.open(data.deviceId, data.device.name, data.device.platform, {
+		viewer.open(data.device_id, data.device.name, data.device.platform, {
 			filesOnConnect: q.get('panel') === 'files',
 			kind: q.get('session') === 'terminal' ? 'terminal' : 'screen'
 		});
 		if (!viewer.guest) {
 			const extra = addFromHash(location.hash);
-			if (extra && extra !== data.deviceId) viewer.open(extra);
+			if (extra && extra !== data.device_id) viewer.open(extra);
 		}
 	}
 
@@ -448,9 +448,9 @@
 					)}
 				</p>
 			{/if}
-			<p class="phone-id mono">{data.deviceId}</p>
+			<p class="phone-id mono">{data.device_id}</p>
 			<div class="phone-actions">
-				<LinkButton variant="primary" href={appLink(data.deviceId, 'rustdesk')}
+				<LinkButton variant="primary" href={appLink(data.device_id, 'rustdesk')}
 					>{tf('remote_viewer.open_in_app', 'Open in RustDesk app')}</LinkButton
 				>
 				<LinkButton href={link(embedded ? '/devices' : '/remote')}

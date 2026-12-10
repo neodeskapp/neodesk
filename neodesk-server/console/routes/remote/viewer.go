@@ -23,16 +23,16 @@ var deviceIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{3,64}$`)
 // keys in the order the web app has always received them.
 type viewerAnswer struct {
 	Success      bool          `json:"success"`
-	DeviceID     string        `json:"deviceId"`
+	DeviceID     string        `json:"device_id"`
 	Device       viewerDevice  `json:"device"`
 	Capabilities capabilities  `json:"capabilities"`
-	ServerPubKey string        `json:"serverPubKey"`
+	ServerPubKey string        `json:"server_pub_key"`
 	Connection   *goapi.Object `json:"connection"`
-	GuestToken   string        `json:"guestToken"`
-	MockRemote   any           `json:"mockRemote"`
+	GuestToken   string        `json:"guest_token"`
+	MockRemote   any           `json:"mock_remote"`
 	User         *viewerUser   `json:"user"`
-	WorkReports  bool          `json:"workReports"`
-	CSRFToken    string        `json:"csrfToken"`
+	WorkReports  bool          `json:"work_reports"`
+	CSRFToken    string        `json:"csrf_token"`
 }
 
 type viewerDevice struct {

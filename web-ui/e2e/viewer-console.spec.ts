@@ -23,7 +23,7 @@ const B = '900100013';
 
 async function mockOn(page: Page): Promise<boolean> {
 	const r = await page.request.get(`/api/remote/viewer/${A}?mock=1`);
-	return r.ok() && !!(await r.json()).mockRemote;
+	return r.ok() && !!(await r.json()).mock_remote;
 }
 
 /** A second session from New connection: the console stays loaded, the first one connected */

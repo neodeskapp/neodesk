@@ -25,6 +25,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws/wstest"
+	"github.com/neodeskapp/neodesk/neodesk-server/storedjson"
 )
 
 // fakeClock is the clock of the Node oracle: time moves only when a test
@@ -702,7 +703,7 @@ func TestNodeScenarios(t *testing.T) {
 				if f, ok := fixFor(sc.Name, i); ok {
 					stepResult, events = f.apply(t, stepResult, events)
 				}
-				if st.Call != "" && canonical(result) != canonical(string(stepResult)) {
+				if st.Call != "" && canonical(result) != canonical(withNewNames(t, string(stepResult))) {
 					t.Errorf("step %d %s: result\n node: %s\n   go: %s", i, st.Call, stepResult, result)
 				}
 				want := map[string][]string{}
@@ -737,4 +738,20 @@ func TestNodeScenarios(t *testing.T) {
 			check()
 		})
 	}
+}
+
+// withNewNames is a result of the Node recording with the names of 4.0.0:
+// the session state's agent_connected and viewer_count.
+func withNewNames(t *testing.T, result string) string {
+	t.Helper()
+	if result == "" {
+		return result
+	}
+	renamed, _, err := storedjson.Rename(result, map[string]storedjson.Change{
+		"agentConnected": {Name: "agent_connected"}, "viewerCount": {Name: "viewer_count"},
+	})
+	if err != nil {
+		return result
+	}
+	return renamed
 }

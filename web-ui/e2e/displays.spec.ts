@@ -25,7 +25,7 @@ interface MockDevice {
 async function mockOn(page: Page): Promise<boolean> {
 	const r = await page.request.get(`/api/remote/viewer/${MOCK_DEVICE}?mock=1`);
 	if (!r.ok()) return false;
-	return !!(await r.json()).mockRemote;
+	return !!(await r.json()).mock_remote;
 }
 
 /** What the mock device last received */

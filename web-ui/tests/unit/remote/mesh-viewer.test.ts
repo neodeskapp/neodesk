@@ -194,15 +194,15 @@ describe('remote viewer with a mesh session', () => {
 		);
 		const d = {
 			success: true,
-			deviceId: 'mesh01',
+			device_id: 'mesh01',
 			device: { name: 'office-pc', platform: 'Windows 11' },
 			capabilities: { transport: 'mesh' },
-			serverPubKey: '',
+			server_pub_key: '',
 			connection: null,
-			guestToken: '',
-			mockRemote: null,
+			guest_token: '',
+			mock_remote: null,
 			user: { id: 1, name: 'demo_ui_admin' },
-			csrfToken: 't'
+			csrf_token: 't'
 		} as ViewerData;
 		const v = new Viewer({ data: d, onleave: () => {} });
 		const open = (id: string) => {

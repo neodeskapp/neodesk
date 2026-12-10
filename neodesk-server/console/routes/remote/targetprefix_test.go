@@ -36,11 +36,11 @@ func TestAnIDWithTheTargetPrefixIsADeviceWhenNoTargetHasIt(t *testing.T) {
 		contains []string
 	}{
 		{"a device", operator, "/api/remote/viewer/rt_device1", sc, 200,
-			[]string{`"deviceId":"rt_device1"`, `"name":"Lab PC"`, `"transport":"rd"`, `"remote_target":false`}},
+			[]string{`"device_id":"rt_device1"`, `"name":"Lab PC"`, `"transport":"rd"`, `"remote_target":false`}},
 		{"a device without device.connect", as(3, "e2e_viewer", "viewer"), "/api/remote/viewer/rt_device1", sc, 403,
 			[]string{"Permission denied: device.connect"}},
 		{"a device by a guest link", nil, "/api/remote/viewer/rt_device1?guest=tok", link("rt_device1"), 200,
-			[]string{`"deviceId":"rt_device1"`, `"guest_access":true`, `"remote_target":false`}},
+			[]string{`"device_id":"rt_device1"`, `"guest_access":true`, `"remote_target":false`}},
 		{"a target", operator, "/api/remote/viewer/rt_inside01", sc, 200,
 			[]string{`"remote_target":true`, `"name":"Inside"`}},
 		{"a target by a guest link", nil, "/api/remote/viewer/rt_inside01?guest=tok", link("rt_inside01"), 401,

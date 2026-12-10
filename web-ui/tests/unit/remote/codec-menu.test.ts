@@ -28,15 +28,15 @@ type ViewerData = ConstructorParameters<typeof Viewer>[0]['data'];
 function viewer(capabilities: Record<string, unknown> = {}) {
 	const data = {
 		success: true,
-		deviceId: '900100012',
+		device_id: '900100012',
 		device: { name: 'ndlab-linux', platform: 'Linux' },
 		capabilities,
-		serverPubKey: 'KEY',
+		server_pub_key: 'KEY',
 		connection: null,
-		guestToken: '',
-		mockRemote: null,
+		guest_token: '',
+		mock_remote: null,
 		user: { id: 1, name: 'admin' },
-		csrfToken: ''
+		csrf_token: ''
 	} as unknown as ViewerData;
 	return new Viewer({ data, onleave: () => {} });
 }

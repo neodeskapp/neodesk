@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/remoterelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -45,7 +44,7 @@ func scopedWorld(t *testing.T) (*world, scene) {
 		},
 		Relay: &relayScene{
 			Sessions: []string{"dev-1", "dev-2"},
-			States: map[string]*remoterelay.SessionState{
+			States: map[string]*recordedState{
 				"dev-1": {AgentConnected: true, ViewerCount: 1, Streaming: true},
 				"dev-2": {AgentConnected: true, ViewerCount: 2, Streaming: true},
 			},
@@ -82,9 +81,9 @@ func TestSessionsFollowPermissionAndScope(t *testing.T) {
 		{as(1, "e2e_admin", "admin"), "/api/remote/sessions", 200, `{"sessions":["dev-1","dev-2"]}`},
 		{as(5, "e2e_operator", "operator"), "/api/remote/sessions", 200, `{"sessions":["dev-1","dev-2"]}`},
 		{as(21, "scoped", "operator"), "/api/remote/sessions", 200, `{"sessions":["dev-1"]}`},
-		{as(21, "scoped", "operator"), "/api/remote/session/dev-1", 200, `{"agentConnected":true,"viewerCount":1,"streaming":true}`},
+		{as(21, "scoped", "operator"), "/api/remote/session/dev-1", 200, `{"agent_connected":true,"viewer_count":1,"streaming":true}`},
 		{as(21, "scoped", "operator"), "/api/remote/session/dev-2", 404, `{"error":"Session not found"}`},
-		{as(1, "e2e_admin", "admin"), "/api/remote/session/dev-2", 200, `{"agentConnected":true,"viewerCount":2,"streaming":true}`},
+		{as(1, "e2e_admin", "admin"), "/api/remote/session/dev-2", 200, `{"agent_connected":true,"viewer_count":2,"streaming":true}`},
 	} {
 		rec := w.do(&vector{Request: request{Method: "GET", Path: c.path, Session: c.who}, World: sc})
 		if rec.Code != c.status || strings.TrimSpace(rec.Body.String()) != c.body {

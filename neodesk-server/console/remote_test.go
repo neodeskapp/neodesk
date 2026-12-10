@@ -137,7 +137,7 @@ func TestRemoteRoutesSeeTheSocketsSessions(t *testing.T) {
 	}
 	state := admin.get("/api/remote/session/dev-remote-1", "Accept", "application/json")
 	var s map[string]any
-	if err := json.Unmarshal([]byte(state.body), &s); err != nil || s["agentConnected"] != true {
+	if err := json.Unmarshal([]byte(state.body), &s); err != nil || s["agent_connected"] != true {
 		t.Errorf("session state: %d %s", state.status, state.body)
 	}
 }

@@ -30,7 +30,7 @@ test('the rail, the entry list and the tabs under the title are at least 24 px t
 
 test('a session tab says that Delete closes it', async ({ page }) => {
 	const mock = await page.request.get('/api/remote/viewer/900100012?mock=1');
-	test.skip(!(mock.ok() && (await mock.json()).mockRemote), 'the console runs without ND_DEV_MOCK_REMOTE=1');
+	test.skip(!(mock.ok() && (await mock.json()).mock_remote), 'the console runs without ND_DEV_MOCK_REMOTE=1');
 	await page.goto(`${UI}/remote/900100012?mock=1`);
 	const tab = page.getByRole('tab', { selected: true });
 	await expect(tab).toBeVisible({ timeout: 60_000 });

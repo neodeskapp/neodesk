@@ -55,18 +55,18 @@ type ViewerData = ConstructorParameters<typeof Viewer>[0]['data'];
 function infoSheet(transport: string, encrypted: boolean | undefined) {
 	const d = {
 		success: true,
-		deviceId: '900100012',
+		device_id: '900100012',
 		device: { name: 'demo-build-server', platform: 'Ubuntu 24.04' },
 		capabilities: { transport },
-		serverPubKey: 'KEY',
+		server_pub_key: 'KEY',
 		connection: null,
-		guestToken: '',
-		mockRemote: null,
+		guest_token: '',
+		mock_remote: null,
 		user: { id: 1, name: 'demo_ui_admin' },
-		csrfToken: ''
+		csrf_token: ''
 	} as ViewerData;
 	const v = new Viewer({ data: d, onleave: () => {} });
-	v.open(d.deviceId, d.device.name, d.device.platform);
+	v.open(d.device_id, d.device.name, d.device.platform);
 	const s = v.sessions[0]!;
 	v.attach(s, document.createElement('canvas'));
 	const c = s.client as unknown as FakeClient;

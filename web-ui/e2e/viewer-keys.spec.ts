@@ -18,7 +18,7 @@ function keys(page: Page): Promise<string[]> {
 
 test('on a Mac, Cmd+S goes over as Ctrl+S; Cmd+L stays; the menu turns it off', async ({ page }) => {
 	const r = await page.request.get(`/api/remote/viewer/${MOCK_DEVICE}?mock=1`);
-	test.skip(!r.ok() || !(await r.json()).mockRemote, 'the console runs without ND_DEV_MOCK_REMOTE=1');
+	test.skip(!r.ok() || !(await r.json()).mock_remote, 'the console runs without ND_DEV_MOCK_REMOTE=1');
 	await page.addInitScript(() => {
 		Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' });
 		Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => undefined });
