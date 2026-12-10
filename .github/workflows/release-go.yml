@@ -8,7 +8,8 @@
 # which the development channel installs. Each release holds the binary for
 # linux amd64, arm64 and armv7 and windows amd64, the installers and
 # compose files of install/ (which neode.sk/install.sh and the like lead
-# to, and which the scripts update themselves from), manifest.json,
+# to, and which the scripts update themselves from), the source archive
+# with the shared UI kit for packagers (scripts/source-archive.sh), manifest.json,
 # SHA256SUMS of all of them (bare file names, for "sha256sum -c"),
 # SHA256SUMS.sig, and manifest.sig, signed with the
 # secret RELEASE_SIGNING_KEY (the ed25519 private key as PKCS#8 PEM). The
@@ -106,6 +107,26 @@ jobs:
           path: web-ui/build
           retention-days: 3
 
+  # The source with the shared UI kit at its pinned commit, which GitHub's
+  # own archives of a tag leave out, and a build of the console and the
+  # server from it in containers without git, as a packager builds
+  source:
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
+      - name: The source archive
+        run: bash scripts/source-archive.sh "${{ needs.plan.outputs.version }}" dist
+      - name: Build from the archive without git
+        run: bash scripts/check-source-archive.sh "dist/neodesk-${{ needs.plan.outputs.version }}-source.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: neodesk-source
+          path: dist/neodesk-${{ needs.plan.outputs.version }}-source.tar.gz
+          retention-days: 3
+
   build:
     needs: [plan, web-ui]
     runs-on: ubuntu-latest
@@ -161,7 +182,7 @@ jobs:
           retention-days: 3
 
   publish:
-    needs: [plan, build]
+    needs: [plan, build, source]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -179,6 +200,10 @@ jobs:
           pattern: neodesk-server-*
           path: dist
           merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: neodesk-source
+          path: dist
       - name: The installers and compose files
         run: cp install/install.sh install/neodesk.sh install/neodesk.ps1 install/neodesk-docker.sh install/docker-compose*.yml dist/
       - name: Manifest, signature and checksums
@@ -211,7 +236,7 @@ jobs:
           PRERELEASE: ${{ needs.plan.outputs.prerelease }}
         run: |
           set -euo pipefail
-          files=(dist/neodesk-server-* dist/manifest.json dist/SHA256SUMS
+          files=(dist/neodesk-server-* dist/manifest.json dist/SHA256SUMS "dist/neodesk-${VERSION}-source.tar.gz"
                  dist/install.sh dist/neodesk.sh dist/neodesk.ps1 dist/neodesk-docker.sh dist/docker-compose*.yml)
           [ -f dist/manifest.sig ] && files+=(dist/manifest.sig)
           [ -f dist/SHA256SUMS.sig ] && files+=(dist/SHA256SUMS.sig)

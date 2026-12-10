@@ -18,8 +18,10 @@
 // folder (installerFiles) are release files too: SHA256SUMS lists them
 // with the binaries and the manifest, and SHA256SUMS.sig is the release
 // key's signature of that list (updater.SumsPayload), which the scripts
-// check before they update themselves from a release. The manifest names
-// the binaries only, as installed updaters read it.
+// check before they update themselves from a release. So is the source
+// archive with the shared UI kit (scripts/source-archive.sh), for
+// packagers. The manifest names the binaries only, as installed updaters
+// read it.
 //
 // With -check the command writes nothing: it checks an existing release
 // folder (the manifest's form, every binary's SHA-256 and size, the
@@ -50,6 +52,9 @@ import (
 )
 
 var reBinary = regexp.MustCompile(`^neodesk-server-([a-z0-9]+)-([a-z0-9]+)(\.exe)?$`)
+
+// reSource is the source archive of scripts/source-archive.sh.
+var reSource = regexp.MustCompile(`^neodesk-[0-9][0-9A-Za-z.+-]*-source\.tar\.gz$`)
 
 func main() {
 	if err := run(os.Args[1:], os.Getenv, os.Stdout); err != nil {
@@ -158,16 +163,35 @@ var installerFiles = []string{
 	"docker-compose.single.yml", "docker-compose.quick.single.yml", "docker-compose.quick.single.macvlan.yml",
 }
 
-// writeFileList writes SHA256SUMS for names and the installer files in
-// dir, and SHA256SUMS.sig, the signature of the list with key, unless key
-// is nil.
-func writeFileList(dir string, names []string, key ed25519.PrivateKey) error {
-	names = append([]string{}, names...)
+// releaseFiles are the installer files and source archives in dir.
+func releaseFiles(dir string) ([]string, error) {
+	var names []string
 	for _, name := range installerFiles {
 		if st, err := os.Stat(filepath.Join(dir, name)); err == nil && st.Mode().IsRegular() {
 			names = append(names, name)
 		}
 	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range entries {
+		if reSource.MatchString(e.Name()) && e.Type().IsRegular() {
+			names = append(names, e.Name())
+		}
+	}
+	return names, nil
+}
+
+// writeFileList writes SHA256SUMS for names and the release files in dir
+// (releaseFiles), and SHA256SUMS.sig, the signature of the list with key,
+// unless key is nil.
+func writeFileList(dir string, names []string, key ed25519.PrivateKey) error {
+	files, err := releaseFiles(dir)
+	if err != nil {
+		return err
+	}
+	names = append(append([]string{}, names...), files...)
 	sort.Strings(names)
 	var sums strings.Builder
 	for _, name := range names {
@@ -192,17 +216,19 @@ func writeFileList(dir string, names []string, key ed25519.PrivateKey) error {
 }
 
 // checkFileList checks the folder's SHA256SUMS: it lists every installer
-// file in dir with the file's SHA-256, and SHA256SUMS.sig verifies against
-// one of the keys (with no keys, the signature is not checked).
+// file and source archive in dir with the file's SHA-256, and
+// SHA256SUMS.sig verifies against one of the keys (with no keys, the
+// signature is not checked).
 func checkFileList(dir string, keys updater.Keys) error {
 	sums, err := os.ReadFile(filepath.Join(dir, "SHA256SUMS"))
 	if err != nil {
 		return err
 	}
-	for _, name := range installerFiles {
-		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
-			continue
-		}
+	files, err := releaseFiles(dir)
+	if err != nil {
+		return err
+	}
+	for _, name := range files {
 		want := updater.SumOf(sums, name)
 		if want == "" {
 			return fmt.Errorf("SHA256SUMS does not list %s", name)

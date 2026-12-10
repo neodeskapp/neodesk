@@ -122,3 +122,48 @@ func TestTheInstallersAreReleaseFiles(t *testing.T) {
 		t.Errorf("a list signed by another key: %v", err)
 	}
 }
+
+// The source archive with the shared UI kit is a release file for
+// packagers: SHA256SUMS lists it and the signature covers it, the check
+// refuses a changed one, and the manifest, which installs read, doesn't
+// name it.
+func TestTheSourceArchiveIsAReleaseFile(t *testing.T) {
+	public, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := releaseDir(t)
+	const archive = "neodesk-4.0.0-source.tar.gz"
+	for _, name := range []string{archive, "neodesk-4.0.0-source.tar.gz.part", "source.tar.gz"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("the file "+name), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if reBinary.MatchString(archive) {
+		t.Errorf("the manifest, which takes the files reBinary matches, would name %s", archive)
+	}
+	if err := writeFileList(dir, []string{"neodesk-server-linux-amd64"}, private); err != nil {
+		t.Fatal(err)
+	}
+	sums, err := os.ReadFile(filepath.Join(dir, "SHA256SUMS"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updater.SumOf(sums, archive) == "" {
+		t.Errorf("SHA256SUMS does not list %s:\n%s", archive, sums)
+	}
+	for _, name := range []string{"neodesk-4.0.0-source.tar.gz.part", "source.tar.gz"} {
+		if updater.SumOf(sums, name) != "" {
+			t.Errorf("SHA256SUMS lists %s, which is no release file", name)
+		}
+	}
+	if err := checkFileList(dir, updater.Keys{public}); err != nil {
+		t.Errorf("the check refuses the release: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, archive), []byte("changed"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkFileList(dir, updater.Keys{public}); err == nil || !strings.Contains(err.Error(), archive) {
+		t.Errorf("a changed source archive: %v", err)
+	}
+}
