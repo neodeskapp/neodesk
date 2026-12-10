@@ -53530,16 +53530,16 @@
              "path": {
               "type": "string"
              },
-             "isDirectory": {
+             "is_directory": {
               "type": "boolean"
              },
-             "isFile": {
+             "is_file": {
               "type": "boolean"
              },
-             "isSymlink": {
+             "is_symlink": {
               "type": "boolean"
              },
-             "sizeBytes": {
+             "size_bytes": {
               "type": "integer"
              },
              "mtime": {
@@ -53584,16 +53584,16 @@
              "path": {
               "type": "string"
              },
-             "isDirectory": {
+             "is_directory": {
               "type": "boolean"
              },
-             "isFile": {
+             "is_file": {
               "type": "boolean"
              },
-             "isSymlink": {
+             "is_symlink": {
               "type": "boolean"
              },
-             "sizeBytes": {
+             "size_bytes": {
               "type": "integer"
              },
              "mtime": {
@@ -53691,7 +53691,7 @@
           "path": {
            "type": "string"
           },
-          "sizeBytes": {
+          "size_bytes": {
            "type": "integer"
           },
           "mtime": {
@@ -53701,7 +53701,7 @@
           "mode": {
            "type": "integer"
           },
-          "isBinary": {
+          "is_binary": {
            "type": "boolean"
           },
           "truncated": {
@@ -53715,10 +53715,10 @@
          "required": [
           "success",
           "path",
-          "sizeBytes",
+          "size_bytes",
           "mtime",
           "mode",
-          "isBinary",
+          "is_binary",
           "truncated",
           "content"
          ]
@@ -53779,14 +53779,14 @@
           "arch": {
            "type": "string"
           },
-          "nodeVersion": {
+          "node_version": {
            "type": "string",
            "description": "The Go version the console runs on"
           },
           "pid": {
            "type": "integer"
           },
-          "fileRoots": {
+          "file_roots": {
            "type": "array",
            "items": {
             "type": "string"
@@ -53800,7 +53800,7 @@
             "running": {
              "type": "boolean"
             },
-            "uptimeSeconds": {
+            "uptime_seconds": {
              "type": [
               "integer",
               "null"
@@ -53815,7 +53815,7 @@
            },
            "required": [
             "running",
-            "uptimeSeconds",
+            "uptime_seconds",
             "version"
            ]
           },
@@ -53827,9 +53827,9 @@
           "success",
           "platform",
           "arch",
-          "nodeVersion",
+          "node_version",
           "pid",
-          "fileRoots",
+          "file_roots",
           "server",
           "beta"
          ]
@@ -53874,7 +53874,7 @@
              "type": "string",
              "format": "date-time"
             },
-            "cpuPercent": {
+            "cpu_percent": {
              "type": "number",
              "description": "CPU use in percent"
             },
@@ -53882,16 +53882,16 @@
              "type": "object",
              "description": "Memory in bytes",
              "properties": {
-              "totalBytes": {
+              "total_bytes": {
                "type": "integer"
               },
-              "freeBytes": {
+              "free_bytes": {
                "type": "integer"
               },
-              "usedBytes": {
+              "used_bytes": {
                "type": "integer"
               },
-              "usedPercent": {
+              "used_percent": {
                "type": "number"
               }
              }
@@ -53900,13 +53900,13 @@
              "type": "object",
              "description": "Swap in bytes, zero outside Linux",
              "properties": {
-              "totalBytes": {
+              "total_bytes": {
                "type": "integer"
               },
-              "usedBytes": {
+              "used_bytes": {
                "type": "integer"
               },
-              "freeBytes": {
+              "free_bytes": {
                "type": "integer"
               }
              }
@@ -53918,18 +53918,18 @@
              },
              "description": "The load averages over 1, 5 and 15 minutes"
             },
-            "uptimeSeconds": {
+            "uptime_seconds": {
              "type": "number",
              "description": "Seconds since the machine started"
             },
-            "nodeUptimeSeconds": {
+            "node_uptime_seconds": {
              "type": "number",
              "description": "Seconds since the console started"
             },
-            "cpuCount": {
+            "cpu_count": {
              "type": "integer"
             },
-            "cpuModel": {
+            "cpu_model": {
              "type": "string"
             },
             "platform": {
@@ -53944,7 +53944,7 @@
             "release": {
              "type": "string"
             },
-            "nodeVersion": {
+            "node_version": {
              "type": "string",
              "description": "The Go version the console runs on"
             },
@@ -53959,13 +53959,13 @@
                "fstype": {
                 "type": "string"
                },
-               "sizeBytes": {
+               "size_bytes": {
                 "type": "integer"
                },
-               "usedBytes": {
+               "used_bytes": {
                 "type": "integer"
                },
-               "availBytes": {
+               "avail_bytes": {
                 "type": "integer"
                }
               }
@@ -54004,10 +54004,10 @@
                 "type": "string",
                 "format": "date-time"
                },
-               "cpuPercent": {
+               "cpu_percent": {
                 "type": "number"
                },
-               "memPercent": {
+               "mem_percent": {
                 "type": "number"
                }
               }
@@ -54172,7 +54172,7 @@
           "action": {
            "type": "string"
           },
-          "exitCode": {
+          "exit_code": {
            "type": "integer"
           },
           "stdout": {
@@ -54186,7 +54186,7 @@
           "success",
           "name",
           "action",
-          "exitCode",
+          "exit_code",
           "stdout",
           "stderr"
          ]
@@ -68416,29 +68416,29 @@
             "pid": {
              "type": "integer"
             },
-            "uptimeSeconds": {
+            "uptime_seconds": {
              "type": "integer",
              "description": "Seconds"
             },
-            "heapUsedBytes": {
+            "heap_used_bytes": {
              "type": "integer",
              "description": "Bytes"
             },
-            "heapTotalBytes": {
+            "heap_total_bytes": {
              "type": "integer",
              "description": "Bytes"
             },
-            "rssBytes": {
+            "rss_bytes": {
              "type": "integer",
              "description": "Bytes"
             }
            },
            "required": [
             "pid",
-            "uptimeSeconds",
-            "heapUsedBytes",
-            "heapTotalBytes",
-            "rssBytes"
+            "uptime_seconds",
+            "heap_used_bytes",
+            "heap_total_bytes",
+            "rss_bytes"
            ]
           }
          },

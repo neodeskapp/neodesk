@@ -54,10 +54,10 @@ func (s *Service) within(p string, roots []string) (string, error) {
 type Entry struct {
 	Name        string  `json:"name"`
 	Path        string  `json:"path"`
-	IsDirectory bool    `json:"isDirectory"`
-	IsFile      bool    `json:"isFile"`
-	IsSymlink   bool    `json:"isSymlink"`
-	Size        int64   `json:"sizeBytes"`
+	IsDirectory bool    `json:"is_directory"`
+	IsFile      bool    `json:"is_file"`
+	IsSymlink   bool    `json:"is_symlink"`
+	Size        int64   `json:"size_bytes"`
 	Mtime       *string `json:"mtime"`
 	Mode        *uint32 `json:"mode"`
 	UID         *int64  `json:"uid"`
@@ -129,10 +129,10 @@ func (s *Service) ListDirectory(p string) (*Listing, error) {
 // Preview is the start of a file (readFilePreview).
 type Preview struct {
 	Path      string `json:"path"`
-	Size      int64  `json:"sizeBytes"`
+	Size      int64  `json:"size_bytes"`
 	Mtime     string `json:"mtime"`
 	Mode      uint32 `json:"mode"`
-	IsBinary  bool   `json:"isBinary"`
+	IsBinary  bool   `json:"is_binary"`
 	Truncated bool   `json:"truncated"`
 	Content   string `json:"content"`
 }

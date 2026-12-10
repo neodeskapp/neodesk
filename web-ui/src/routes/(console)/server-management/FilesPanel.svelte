@@ -93,8 +93,8 @@
 				let start = '/';
 				try {
 					const info = await getServerInfo();
-					roots = info.fileRoots;
-					if (info.fileRoots[0]) start = info.fileRoots[0];
+					roots = info.file_roots;
+					if (info.file_roots[0]) start = info.file_roots[0];
 				} catch {
 					rootsError = true;
 					roots = [];
@@ -165,7 +165,7 @@
 {/snippet}
 
 {#snippet sizeCell(e: FileEntry)}
-	{#if entryType(e) !== 'dir'}{formatBytes(e.sizeBytes ?? 0) || '0 B'}{/if}
+	{#if entryType(e) !== 'dir'}{formatBytes(e.size_bytes ?? 0) || '0 B'}{/if}
 {/snippet}
 
 {#snippet timeCell(e: FileEntry)}<Time value={e.mtime} />{/snippet}

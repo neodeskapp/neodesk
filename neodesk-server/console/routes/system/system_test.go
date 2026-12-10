@@ -184,7 +184,7 @@ func TestInfoOnLinux(t *testing.T) {
 		`"disks":[{"mount":"/","total_bytes":107374182400,"used_bytes":53687091200,"free_bytes":53687091200},` +
 		`{"mount":"/data/big","total_bytes":2000000000000,"used_bytes":1500000000000,"free_bytes":500000000000},` +
 		`{"mount":"/mnt/odd","total_bytes":0,"used_bytes":1048576,"free_bytes":-1048576}],` +
-		`"node":{"pid":4711,"uptimeSeconds":90,"heapUsedBytes":12,"heapTotalBytes":20,"rssBytes":64}}`
+		`"node":{"pid":4711,"uptime_seconds":90,"heap_used_bytes":12,"heap_total_bytes":20,"rss_bytes":64}}`
 	// The mount with a space in its name shifts its fields: the old code
 	// read them that way, and so the entry is dropped for its size of 0
 	want = strings.Replace(want, `,{"mount":"/mnt/odd","total_bytes":0,"used_bytes":1048576,"free_bytes":-1048576}`, "", 1)
@@ -203,7 +203,7 @@ func TestInfoWithoutTheCommands(t *testing.T) {
 	sh := &shell{}
 	s := linuxSite(t, sh, nil)
 	rec := s.call(s.signIn("server_admin"), "GET", "/api/system/info", "")
-	if want := `{"processes":[],"disks":[],"node":{"pid":4711,"uptimeSeconds":90,"heapUsedBytes":12,"heapTotalBytes":20,"rssBytes":64}}`; rec.Code != 200 || rec.Body.String() != want {
+	if want := `{"processes":[],"disks":[],"node":{"pid":4711,"uptime_seconds":90,"heap_used_bytes":12,"heap_total_bytes":20,"rss_bytes":64}}`; rec.Code != 200 || rec.Body.String() != want {
 		t.Errorf("got %d %s", rec.Code, rec.Body.String())
 	}
 }
@@ -217,7 +217,7 @@ func TestInfoOnWindowsAndElsewhere(t *testing.T) {
 	rec := s.call(s.signIn("server_admin"), "GET", "/api/system/info", "")
 	want := `{"processes":[{"name":"chrome","cpu_percent":null,"memory_bytes":536870912},{"name":"System","cpu_percent":null,"memory_bytes":102400}],` +
 		`"disks":[{"mount":"C:","name":"C:","total_bytes":5000,"used_bytes":4000,"free_bytes":1000}],` +
-		`"node":{"pid":4711,"uptimeSeconds":90,"heapUsedBytes":12,"heapTotalBytes":20,"rssBytes":64}}`
+		`"node":{"pid":4711,"uptime_seconds":90,"heap_used_bytes":12,"heap_total_bytes":20,"rss_bytes":64}}`
 	if rec.Code != 200 || rec.Body.String() != want {
 		t.Errorf("windows:\n got  %d %s\n want 200 %s", rec.Code, rec.Body.String(), want)
 	}

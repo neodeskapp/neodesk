@@ -82,9 +82,9 @@
 		}
 		try {
 			const r = await controlService(name, action);
-			if (r.exitCode === 0 || r.exitCode === undefined || r.exitCode === null)
+			if (r.exit_code === 0 || r.exit_code === undefined || r.exit_code === null)
 				toast.success(t('server_mgmt.svc_done', { action: label(action), name }));
-			else toast.error(t('server_mgmt.svc_done_exit', { action: label(action), name, code: r.exitCode }));
+			else toast.error(t('server_mgmt.svc_done_exit', { action: label(action), name, code: r.exit_code }));
 		} catch (err) {
 			toast.error(
 				t('server_mgmt.svc_action_failed_reason', { error: err instanceof Error ? err.message : String(err) })

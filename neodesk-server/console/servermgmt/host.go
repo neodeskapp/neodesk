@@ -77,17 +77,17 @@ func (n Num) MarshalJSON() ([]byte, error) {
 // Memory is the machine's memory in bytes and the share in use in percent
 // with one decimal.
 type Memory struct {
-	Total   Num `json:"totalBytes"`
-	Free    Num `json:"freeBytes"`
-	Used    Num `json:"usedBytes"`
-	Percent Num `json:"usedPercent"`
+	Total   Num `json:"total_bytes"`
+	Free    Num `json:"free_bytes"`
+	Used    Num `json:"used_bytes"`
+	Percent Num `json:"used_percent"`
 }
 
 // Swap is the swap space in bytes (Linux only; zero elsewhere).
 type Swap struct {
-	Total Num `json:"totalBytes"`
-	Used  Num `json:"usedBytes"`
-	Free  Num `json:"freeBytes"`
+	Total Num `json:"total_bytes"`
+	Used  Num `json:"used_bytes"`
+	Free  Num `json:"free_bytes"`
 }
 
 // Disk is a mounted file system: where, its type, its size, the bytes in
@@ -95,9 +95,9 @@ type Swap struct {
 type Disk struct {
 	Mount  string `json:"mount"`
 	FSType string `json:"fstype"`
-	Size   Num    `json:"sizeBytes"`
-	Used   Num    `json:"usedBytes"`
-	Avail  Num    `json:"availBytes"`
+	Size   Num    `json:"size_bytes"`
+	Used   Num    `json:"used_bytes"`
+	Avail  Num    `json:"avail_bytes"`
 }
 
 // NetAddress is an address of a network interface that is not a loopback
@@ -114,27 +114,27 @@ type NetAddress struct {
 // in percent.
 type Sample struct {
 	TS  httpx.MilliTime `json:"at"`
-	CPU Num             `json:"cpuPercent"`
-	Mem Num             `json:"memPercent"`
+	CPU Num             `json:"cpu_percent"`
+	Mem Num             `json:"mem_percent"`
 }
 
 // Snapshot is what GET /api/server-management/resources answers, in the
 // order of its keys.
 type Snapshot struct {
 	TS          httpx.MilliTime `json:"at"`
-	CPU         Num             `json:"cpuPercent"`
+	CPU         Num             `json:"cpu_percent"`
 	Mem         Memory          `json:"mem"`
 	Swap        Swap            `json:"swap"`
 	Load        []Num           `json:"load"`
-	Uptime      Num             `json:"uptimeSeconds"`
-	NodeUptime  Num             `json:"nodeUptimeSeconds"`
-	CPUCount    int             `json:"cpuCount"`
-	CPUModel    string          `json:"cpuModel"`
+	Uptime      Num             `json:"uptime_seconds"`
+	NodeUptime  Num             `json:"node_uptime_seconds"`
+	CPUCount    int             `json:"cpu_count"`
+	CPUModel    string          `json:"cpu_model"`
 	Platform    string          `json:"platform"`
 	Arch        string          `json:"arch"`
 	Hostname    string          `json:"hostname"`
 	Release     string          `json:"release"`
-	NodeVersion string          `json:"nodeVersion"`
+	NodeVersion string          `json:"node_version"`
 	Disks       []Disk          `json:"disks"`
 	Network     []NetAddress    `json:"network"`
 	History     []Sample        `json:"history"`
