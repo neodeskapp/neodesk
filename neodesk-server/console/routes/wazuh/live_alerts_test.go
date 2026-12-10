@@ -276,6 +276,32 @@ func TestLiveAlerts(t *testing.T) {
 	}
 	got := tagged()
 	if len(got) != 1 {
+		// Which side it was (#1086): what the manager wrote for this
+		// address (the day's files too, across midnight), and what
+		// NeoDesk imported for it under any rule
+		var imported []string
+		for _, al := range list("") {
+			if strings.Contains(string(al.Data), `"`+tag+`"`) {
+				imported = append(imported, fmt.Sprintf("rule %s level %d at %v", al.RuleID, al.Level, al.OccurredAt))
+			}
+		}
+		raised, err := liveDocker(t.Context(), nil, "exec", prefix+"-manager", "/var/ossec/framework/python/bin/python3", "-c", `
+import glob, json, os, sys
+tag, seen = sys.argv[1], set()
+for path in ["/var/ossec/logs/alerts/alerts.json"] + sorted(glob.glob("/var/ossec/logs/alerts/*/*/ossec-alerts-*.json")):
+    if os.stat(path).st_ino in seen:
+        continue  # alerts.json is a link to the day's file
+    seen.add(os.stat(path).st_ino)
+    for line in open(path, errors="replace"):
+        if tag in line:
+            try:
+                a = json.loads(line)
+            except ValueError:
+                continue
+            print("rule", a.get("rule", {}).get("id"), "level", a.get("rule", {}).get("level"), "at", a.get("timestamp"), "in", path)
+`, tag)
+		t.Logf("Wazuh's alerts for %s on the manager (%v):\n%s", tag, err, raised)
+		t.Logf("NeoDesk imported for %s: %v", tag, imported)
 		t.Fatalf("%d imported alerts of rule 5763 from %s", len(got), tag)
 	}
 	brute := got[0]
