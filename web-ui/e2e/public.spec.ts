@@ -115,7 +115,7 @@ test.describe('sign-in page', () => {
 		await page.route('**/api/auth/login-page*', async (r) => {
 			const res = await r.fetch();
 			const body = await res.json();
-			body.branding = { ...body.branding, loginPromoMode: 'single' };
+			body.branding = { ...body.branding, login_promo_mode: 'single' };
 			await r.fulfill({ response: res, json: body });
 		});
 		await page.setViewportSize({ width: 1440, height: 900 });

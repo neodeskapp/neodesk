@@ -106,21 +106,21 @@ func TestBrandingAndAppearance(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := world(t, db)
 		admin := w.As("admin")
-		if got := keyOrder(t, admin.Do("GET", "/api/settings/branding", "").Body); got != "success,data,appearance,readability,revision,mode,canHidePoweredBy" {
+		if got := keyOrder(t, admin.Do("GET", "/api/settings/branding", "").Body); got != "success,data,appearance,readability,revision,mode,can_hide_powered_by" {
 			t.Errorf("branding keys = %s", got)
 		}
-		if got := keyOrder(t, admin.Do("GET", "/api/settings/appearance", "").Body); got != "success,data,flat,readability,revision,mode,canHidePoweredBy" {
+		if got := keyOrder(t, admin.Do("GET", "/api/settings/appearance", "").Body); got != "success,data,flat,readability,revision,mode,can_hide_powered_by" {
 			t.Errorf("appearance keys = %s", got)
 		}
-		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('appName', 'Stored', '2026-01-02 03:04:05')")
+		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('app_name', 'Stored', '2026-01-02 03:04:05')")
 		w.Server.Deps().Branding.LoadBranding(context.Background())
 		var got struct {
 			Data struct {
-				AppName string `json:"appName"`
+				AppName string `json:"app_name"`
 			} `json:"data"`
 			Appearance struct {
 				Identity struct {
-					AppName string `json:"appName"`
+					AppName string `json:"app_name"`
 				} `json:"identity"`
 			} `json:"appearance"`
 			Revision string `json:"revision"`
@@ -234,7 +234,7 @@ func TestFaviconIsSandboxed(t *testing.T) {
 				t.Errorf("%d favicon policy %q, want %q", res.Status, got, page+";sandbox")
 			}
 		}
-		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('faviconSvg', ?, '2026-01-02 03:04:05')",
+		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('favicon_svg', ?, '2026-01-02 03:04:05')",
 			`<svg xmlns="http://www.w3.org/2000/svg"><a href="java&#115;cript:alert(1)"><circle r="9"/></a></svg>`)
 		w.Server.Deps().Branding.LoadBranding(context.Background())
 		if res := visitor.Do("GET", "/branding/favicon.svg", ""); res.Body != `<svg xmlns="http://www.w3.org/2000/svg"><a><circle r="9"/></a></svg>` {
@@ -261,7 +261,7 @@ func TestStylesheetsAndFavicon(t *testing.T) {
 		// The browser asks again at every page load (no-cache), so a saved
 		// change shows at the next reload, not up to a minute later (BUGS
 		// L373); an unchanged stylesheet costs a 304
-		if res := w.As("admin").Do("POST", "/api/settings/branding", `{"customCss":".l373 { color: red }"}`); res.Status != http.StatusOK {
+		if res := w.As("admin").Do("POST", "/api/settings/branding", `{"custom_css":".l373 { color: red }"}`); res.Status != http.StatusOK {
 			t.Fatalf("save: %d %s", res.Status, res.Body)
 		}
 		if changed := visitor.Do("GET", "/css/branding.css", "", "If-None-Match", css.Header.Get("ETag")); changed.Status != http.StatusOK || !strings.Contains(changed.Body, ".l373") {
@@ -279,7 +279,7 @@ func TestStylesheetsAndFavicon(t *testing.T) {
 
 		// A heading font whose name has no ASCII letter is no installed
 		// font; the stylesheet names it and keeps everything else (BUGS BR2)
-		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('fontHeading', ?, '2026-01-02 03:04:05')", "你好")
+		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('font_heading', ?, '2026-01-02 03:04:05')", "你好")
 		w.Server.Deps().Branding.LoadBranding(context.Background())
 		withFont := visitor.Do("GET", "/css/branding.css", "")
 		if withFont.Status != http.StatusOK || !strings.Contains(withFont.Body, "--font-heading: '你好', sans-serif;") || !strings.Contains(withFont.Body, "--bg-primary:") ||

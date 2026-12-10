@@ -11,7 +11,7 @@ const upload = vi.hoisted(() => ({ finish: (_: unknown) => {} }));
 vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
-		data: { appName: 'Desk', bgType: 'none', bgImageUrl: '' },
+		data: { app_name: 'Desk', bg_type: 'none', bg_image_url: '' },
 		readability: null,
 		mode: 'custom'
 	})),
@@ -62,8 +62,8 @@ describe('appearance', () => {
 		upload.finish({ url: '/uploads/new.png' });
 		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
-			bgType: 'image',
-			bgImageUrl: '/uploads/new.png'
+			bg_type: 'image',
+			bg_image_url: '/uploads/new.png'
 		});
 	}, 20_000);
 });

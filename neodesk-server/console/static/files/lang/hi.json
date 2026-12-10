@@ -1451,6 +1451,7 @@
       "readability_type_image": "एक चित्र",
       "readability_type_gradient": "एक ग्रेडिएंट",
       "refused_theme_file": "यह कंसोल की रूप-रंग फ़ाइल नहीं है।",
+      "refused_old_theme_file": "यह रूप फ़ाइल 4.0.0 से पहले के NeoDesk संस्करण की है और इसे आयात नहीं किया जा सकता।",
       "refused_font_file": "यह फ़ॉन्ट फ़ाइल नहीं है। .woff2 या .ttf फ़ाइल अपलोड करें।",
       "refused_image_file": "यह चित्र नहीं है। PNG, JPG, GIF या WebP फ़ाइल अपलोड करें।",
       "refused_picture_missing": "यह तस्वीर अब सर्वर पर नहीं है।",

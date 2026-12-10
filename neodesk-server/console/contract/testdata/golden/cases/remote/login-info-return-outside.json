@@ -42,15 +42,15 @@
    "body": {
     "kind": "json",
     "json": {
-     "appName": "NeoDesk",
      "appVersion": "<version>",
+     "app_name": "NeoDesk",
      "branding": {
-      "logoIcon": "dns",
-      "logoSvg": "",
-      "logoText": "",
-      "logoTextAccent": "",
-      "logoType": "default",
-      "logoUrl": ""
+      "logo_icon": "dns",
+      "logo_svg": "",
+      "logo_text": "",
+      "logo_text_accent": "",
+      "logo_type": "default",
+      "logo_url": ""
      },
      "csrfToken": "<volatile>",
      "languages": [
@@ -282,15 +282,15 @@
    "body": {
     "kind": "json",
     "json": {
-     "appName": "NeoDesk",
      "appVersion": "<version>",
+     "app_name": "NeoDesk",
      "branding": {
-      "logoIcon": "dns",
-      "logoSvg": "",
-      "logoText": "",
-      "logoTextAccent": "",
-      "logoType": "default",
-      "logoUrl": ""
+      "logo_icon": "dns",
+      "logo_svg": "",
+      "logo_text": "",
+      "logo_text_accent": "",
+      "logo_type": "default",
+      "logo_url": ""
      },
      "csrfToken": "<volatile>",
      "languages": [
@@ -523,15 +523,15 @@
    "body": {
     "kind": "json",
     "json": {
-     "appName": "NeoDesk",
      "appVersion": "<version>",
+     "app_name": "NeoDesk",
      "branding": {
-      "logoIcon": "dns",
-      "logoSvg": "",
-      "logoText": "",
-      "logoTextAccent": "",
-      "logoType": "default",
-      "logoUrl": ""
+      "logo_icon": "dns",
+      "logo_svg": "",
+      "logo_text": "",
+      "logo_text_accent": "",
+      "logo_type": "default",
+      "logo_url": ""
      },
      "csrfToken": "<volatile>",
      "languages": [

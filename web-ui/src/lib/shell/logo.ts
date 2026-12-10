@@ -1,7 +1,7 @@
 /**
  * The picture of a logo of the branding, shared by the sidebar, the
  * sign-in page and the remote pages: an address the console may load, and
- * the logo for dark backgrounds (logoDarkUrl) in place of the picture logo
+ * the logo for dark backgrounds (logo_dark_url) in place of the picture logo
  * while the page shows dark. Tested in tests/unit/shell/logo.test.ts.
  */
 

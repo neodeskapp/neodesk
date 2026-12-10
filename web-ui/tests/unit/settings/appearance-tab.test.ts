@@ -20,7 +20,7 @@ vi.mock('#lib/ui/dialogs.svelte.ts', async (orig) => ({
 vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
-		data: { appName: 'Desk', themeMode: 'system', bgType: 'none', bgImageUrl: '', customCss: '' },
+		data: { app_name: 'Desk', theme_mode: 'system', bg_type: 'none', bg_image_url: '', custom_css: '' },
 		readability: null,
 		mode: 'custom'
 	})),
@@ -73,8 +73,8 @@ describe('Settings › Look and brand › Appearance', () => {
 		await user.click(screen.getByRole('button', { name: 'Save changes' }));
 		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
-			themeMode: 'dark',
-			appName: 'Desk'
+			theme_mode: 'dark',
+			app_name: 'Desk'
 		});
 		await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull());
 	}, 20_000);
@@ -97,8 +97,8 @@ describe('Settings › Look and brand › Appearance', () => {
 		await user.click(screen.getByRole('button', { name: 'Save changes' }));
 		await vi.waitFor(() =>
 			expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]?.[0]).toMatchObject({
-				bgType: 'image',
-				bgImageUrl: '/uploads/new.png'
+				bg_type: 'image',
+				bg_image_url: '/uploads/new.png'
 			})
 		);
 	}, 20_000);

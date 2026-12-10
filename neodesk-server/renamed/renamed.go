@@ -1,5 +1,6 @@
 // Package renamed lists the request fields the formats standard renamed
-// (their names now carry the unit). A request that still sends a field
+// (their names now carry the unit) and the members NeoDesk 4.0.0 named in
+// snake_case. A request that still sends a field
 // under its old name is refused with a message that names the new one, so
 // a caller's value is never dropped for a default without an error. It is
 // a refusal, not a compatibility shim: the old name is never read.
@@ -40,6 +41,9 @@ const (
 	AdvancedRestart = "advanced settings restart"
 	ManagedConfig   = "managed configuration"
 	SMTPSettings    = "SMTP settings"
+	// The settings of the console's branding, its profiles and their
+	// reset (snake_case since 4.0.0), at any depth of the body
+	Branding = "branding settings"
 )
 
 // Field is a request field under its old name and its name now.
@@ -50,7 +54,8 @@ type Field struct {
 	Unit string
 }
 
-// Fields are all the request fields the formats standard renamed.
+// Fields are all the request fields the formats standard renamed, and the
+// members NeoDesk 4.0.0 named in snake_case.
 var Fields = []Field{
 	{ScalingRelay, "max_bandwidth_mbps", "max_bandwidth_bps", "bits per second, not megabits"},
 	{FleetTask, "timeout", "timeout_seconds", ""},
@@ -114,6 +119,101 @@ var Fields = []Field{
 	{AdvancedRestart, "fileId", "file_id", ""},
 	{ManagedConfig, "dryRun", "dry_run", ""},
 	{SMTPSettings, "tlsVerify", "tls_verify", ""},
+	{Branding, "accentBlue", "accent_blue", ""},
+	{Branding, "accentBlueHover", "accent_blue_hover", ""},
+	{Branding, "accentBlueMuted", "accent_blue_muted", ""},
+	{Branding, "accentGreen", "accent_green", ""},
+	{Branding, "accentGreenHover", "accent_green_hover", ""},
+	{Branding, "accentGreenMuted", "accent_green_muted", ""},
+	{Branding, "accentPurple", "accent_purple", ""},
+	{Branding, "accentPurpleHover", "accent_purple_hover", ""},
+	{Branding, "accentPurpleMuted", "accent_purple_muted", ""},
+	{Branding, "accentRed", "accent_red", ""},
+	{Branding, "accentRedHover", "accent_red_hover", ""},
+	{Branding, "accentRedMuted", "accent_red_muted", ""},
+	{Branding, "accentYellow", "accent_yellow", ""},
+	{Branding, "accentYellowHover", "accent_yellow_hover", ""},
+	{Branding, "accentYellowMuted", "accent_yellow_muted", ""},
+	{Branding, "agentBgColor", "agent_bg_color", ""},
+	{Branding, "agentBgGradient", "agent_bg_gradient", ""},
+	{Branding, "agentBgImageUrl", "agent_bg_image_url", ""},
+	{Branding, "agentBgOverlay", "agent_bg_overlay", ""},
+	{Branding, "agentBgSize", "agent_bg_size", ""},
+	{Branding, "agentBgType", "agent_bg_type", ""},
+	{Branding, "agentShowPoweredBy", "agent_show_powered_by", ""},
+	{Branding, "appDescription", "app_description", ""},
+	{Branding, "appName", "app_name", ""},
+	{Branding, "appearanceSchemaVersion", "appearance_schema_version", ""},
+	{Branding, "bgBlur", "bg_blur", ""},
+	{Branding, "bgColor", "bg_color", ""},
+	{Branding, "bgElevated", "bg_elevated", ""},
+	{Branding, "bgGradient", "bg_gradient", ""},
+	{Branding, "bgImageUrl", "bg_image_url", ""},
+	{Branding, "bgOverlay", "bg_overlay", ""},
+	{Branding, "bgPrimary", "bg_primary", ""},
+	{Branding, "bgSecondary", "bg_secondary", ""},
+	{Branding, "bgSize", "bg_size", ""},
+	{Branding, "bgTertiary", "bg_tertiary", ""},
+	{Branding, "bgType", "bg_type", ""},
+	{Branding, "borderPrimary", "border_primary", ""},
+	{Branding, "borderSecondary", "border_secondary", ""},
+	{Branding, "brandingMode", "branding_mode", ""},
+	{Branding, "customCss", "custom_css", ""},
+	{Branding, "customCssEnabled", "custom_css_enabled", ""},
+	{Branding, "dangerHover", "danger_hover", ""},
+	{Branding, "dangerMuted", "danger_muted", ""},
+	{Branding, "faviconSvg", "favicon_svg", ""},
+	{Branding, "fontBody", "font_body", ""},
+	{Branding, "fontHeading", "font_heading", ""},
+	{Branding, "footerText", "footer_text", ""},
+	{Branding, "glassBlur", "glass_blur", ""},
+	{Branding, "glassColor", "glass_color", ""},
+	{Branding, "glassEnabled", "glass_enabled", ""},
+	{Branding, "glassOpacity", "glass_opacity", ""},
+	{Branding, "iconUrl", "icon_url", ""},
+	{Branding, "imageUrl", "image_url", ""},
+	{Branding, "infoHover", "info_hover", ""},
+	{Branding, "infoMuted", "info_muted", ""},
+	{Branding, "loginBgColor", "login_bg_color", ""},
+	{Branding, "loginBgGradient", "login_bg_gradient", ""},
+	{Branding, "loginBgImageUrl", "login_bg_image_url", ""},
+	{Branding, "loginBgOverlay", "login_bg_overlay", ""},
+	{Branding, "loginBgSize", "login_bg_size", ""},
+	{Branding, "loginBgType", "login_bg_type", ""},
+	{Branding, "loginPromoMode", "login_promo_mode", ""},
+	{Branding, "loginSlides", "login_slides", ""},
+	{Branding, "loginSubtitle", "login_subtitle", ""},
+	{Branding, "loginTitle", "login_title", ""},
+	{Branding, "logoDarkUrl", "logo_dark_url", ""},
+	{Branding, "logoIcon", "logo_icon", ""},
+	{Branding, "logoSvg", "logo_svg", ""},
+	{Branding, "logoText", "logo_text", ""},
+	{Branding, "logoTextAccent", "logo_text_accent", ""},
+	{Branding, "logoType", "logo_type", ""},
+	{Branding, "logoUrl", "logo_url", ""},
+	{Branding, "mailLogoUrl", "mail_logo_url", ""},
+	{Branding, "primaryHover", "primary_hover", ""},
+	{Branding, "primaryMuted", "primary_muted", ""},
+	{Branding, "promoMode", "promo_mode", ""},
+	{Branding, "rdclientBgColor", "rdclient_bg_color", ""},
+	{Branding, "rdclientBgGradient", "rdclient_bg_gradient", ""},
+	{Branding, "rdclientBgImageUrl", "rdclient_bg_image_url", ""},
+	{Branding, "rdclientBgOverlay", "rdclient_bg_overlay", ""},
+	{Branding, "rdclientBgSize", "rdclient_bg_size", ""},
+	{Branding, "rdclientBgType", "rdclient_bg_type", ""},
+	{Branding, "removePictures", "remove_pictures", ""},
+	{Branding, "showPoweredBy", "show_powered_by", ""},
+	{Branding, "slideKey", "slide_key", ""},
+	{Branding, "successHover", "success_hover", ""},
+	{Branding, "successMuted", "success_muted", ""},
+	{Branding, "surfaceElevated", "surface_elevated", ""},
+	{Branding, "surfaceRaised", "surface_raised", ""},
+	{Branding, "textMuted", "text_muted", ""},
+	{Branding, "textPrimary", "text_primary", ""},
+	{Branding, "textSecondary", "text_secondary", ""},
+	{Branding, "themeMode", "theme_mode", ""},
+	{Branding, "warningHover", "warning_hover", ""},
+	{Branding, "warningMuted", "warning_muted", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

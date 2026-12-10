@@ -1451,6 +1451,7 @@
       "readability_type_image": "sebuah gambar",
       "readability_type_gradient": "sebuah gradien",
       "refused_theme_file": "Ini bukan file tampilan konsol.",
+      "refused_old_theme_file": "File tampilan ini berasal dari versi NeoDesk sebelum 4.0.0 dan tidak dapat diimpor.",
       "refused_font_file": "Ini bukan file font. Unggah file .woff2 atau .ttf.",
       "refused_image_file": "Ini bukan gambar. Unggah file PNG, JPG, GIF, atau WebP.",
       "refused_picture_missing": "Gambar ini sudah tidak ada di server.",

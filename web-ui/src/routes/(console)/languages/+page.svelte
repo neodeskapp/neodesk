@@ -62,7 +62,7 @@
 		try {
 			const data = await listLanguages();
 			languages = data.languages;
-			refKeyCount = data.refKeyCount ?? 0;
+			refKeyCount = data.ref_key_count ?? 0;
 			listState = 'ready';
 		} catch {
 			listState = 'error';

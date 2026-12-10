@@ -80,7 +80,7 @@
 			try {
 				const page = await getLoginPage();
 				setCsrfToken(page.csrfToken);
-				appName = page.appName;
+				appName = page.app_name;
 			} catch {
 				phase = 'failed';
 				return;

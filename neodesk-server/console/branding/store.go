@@ -256,3 +256,29 @@ func uniqueNameError(err error) error {
 	}
 	return err
 }
+
+type profileDataRow struct {
+	id   int64
+	data string
+}
+
+// listBrandingProfileRows reads the id and the stored settings of every
+// profile.
+func listBrandingProfileRows(ctx context.Context, q store.Querier) ([]profileDataRow, error) {
+	rows, err := q.Query(ctx, "SELECT id, data FROM branding_profiles")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []profileDataRow
+	for rows.Next() {
+		var p profileDataRow
+		var data []byte
+		if err := rows.Scan(&p.id, &data); err != nil {
+			return nil, err
+		}
+		p.data = decodeUTF8(data)
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}

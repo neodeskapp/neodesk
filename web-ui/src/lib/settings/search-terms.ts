@@ -87,7 +87,7 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'theme-mode-selector': 'dark light mode dunkel hell modus system',
 	'branding-theme-select': 'theme preset vorlage',
 	'branding-custom-colors': 'colors colours palette farben',
-	'color-accentBlue': 'primary brand colour color hauptfarbe markenfarbe',
+	'color-accent_blue': 'primary brand colour color hauptfarbe markenfarbe',
 	'branding-identity': 'company firm name logo firma name',
 	'brand-name': 'company title product name firmenname titel',
 	'branding-mode-choice': 'white label own custom neodesk eigenes branding modus',

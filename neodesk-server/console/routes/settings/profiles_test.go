@@ -16,7 +16,7 @@ func TestProfileChain(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := world(t, db)
 		admin := w.As("admin")
-		admin.Do("POST", "/api/settings/branding", `{"appName":"Current"}`)
+		admin.Do("POST", "/api/settings/branding", `{"app_name":"Current"}`)
 		res := admin.Do("POST", "/api/settings/branding/profiles", `{"name":"  First  ","description":"  about  "}`)
 		if res.Status != http.StatusOK || !strings.HasPrefix(res.Body, `{"success":true,"data":{"id":`) {
 			t.Fatalf("create: %d %s", res.Status, res.Body)
@@ -29,16 +29,16 @@ func TestProfileChain(t *testing.T) {
 		if err := db.QueryRow(t.Context(), "SELECT name, description, data FROM branding_profiles WHERE id = ?", first).Scan(&name, &description, &data); err != nil {
 			t.Fatal(err)
 		}
-		if name != "First" || description != "about" || !strings.Contains(data, `"appName":"Current"`) || !strings.Contains(data, `"version":"2.0"`) {
+		if name != "First" || description != "about" || !strings.Contains(data, `"app_name":"Current"`) || !strings.Contains(data, `"version":"2.0"`) {
 			t.Errorf("stored: %q %q %.120s", name, description, data)
 		}
 		// with settings in the body, a list counts as settings too
-		res = admin.Do("POST", "/api/settings/branding/profiles", `{"name":"Second","branding":{"appName":"From the body"}}`)
+		res = admin.Do("POST", "/api/settings/branding/profiles", `{"name":"Second","branding":{"app_name":"From the body"}}`)
 		second := strconv.Itoa(int(decode(t, res.Body)["data"].(map[string]any)["id"].(float64)))
 		if err := db.QueryRow(t.Context(), "SELECT data FROM branding_profiles WHERE id = ?", second).Scan(&data); err != nil {
 			t.Fatal(err)
 		}
-		if data != `{"version":"1.0","type":"neodesk-theme","branding":{"appName":"From the body"}}` {
+		if data != `{"version":"1.0","type":"neodesk-theme","branding":{"app_name":"From the body"}}` {
 			t.Errorf("stored with settings: %s", data)
 		}
 		for body, want := range map[string]string{
@@ -96,7 +96,7 @@ func TestProfileChain(t *testing.T) {
 		}
 
 		res = admin.Do("POST", "/api/settings/branding/profiles/"+second+"/apply", "{}")
-		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,data,revision" || !strings.Contains(res.Body, `"appName":"From the body"`) {
+		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,data,revision" || !strings.Contains(res.Body, `"app_name":"From the body"`) {
 			t.Errorf("apply: %d %.200s", res.Status, res.Body)
 		}
 		if got := lastAudit(t, w); got != "branding_profile_apply|Applied profile #"+second+"|127.0.0.1|1" {

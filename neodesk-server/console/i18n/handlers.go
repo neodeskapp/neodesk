@@ -89,8 +89,9 @@ type Handlers struct {
 	// it. Only the tests set it, to replay the recorded answers.
 	nodeDirection bool
 	// nodeCoverageName names a language's coverage in the translations
-	// page's list "coverage", as the Node console did, instead of
-	// "coverage_percent". Only the tests set it, to replay the recorded
+	// page's list "coverage" and the number of reference keys
+	// "refKeyCount", as the Node console did, instead of
+	// "coverage_percent" and "ref_key_count". Only the tests set it, to replay the recorded
 	// answers.
 	nodeCoverageName bool
 

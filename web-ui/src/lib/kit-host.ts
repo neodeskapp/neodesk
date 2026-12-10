@@ -50,7 +50,7 @@ export function setupNeoDeskKit(): void {
 		// A text logo (Settings › Appearance) names the install over the entry list, both its lines
 		serverName: () => {
 			const b = session.raw?.branding;
-			return b?.logoType === 'text' ? [b.logoText, b.logoTextAccent].filter(Boolean).join(' ') : '';
+			return b?.logo_type === 'text' ? [b.logo_text, b.logo_text_accent].filter(Boolean).join(' ') : '';
 		},
 		appVersion: () => session.appVersion,
 		// The frame draws NeoDesk's logo itself (shell/RailLogo.svelte)

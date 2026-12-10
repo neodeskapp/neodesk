@@ -18,10 +18,10 @@ import (
 func TestPictureSettingsTakeTheirTypes(t *testing.T) {
 	all := []string{"image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"}
 	want := map[string][]string{
-		"logoUrl":     all,
-		"logoDarkUrl": all,
-		"iconUrl":     {"image/png", "image/svg+xml"},
-		"mailLogoUrl": {"image/png", "image/jpeg", "image/gif"},
+		"logo_url":      all,
+		"logo_dark_url": all,
+		"icon_url":      {"image/png", "image/svg+xml"},
+		"mail_logo_url": {"image/png", "image/jpeg", "image/gif"},
 	}
 	for target, taken := range want {
 		if !PictureSetting(target) || !isSetting[target] || !urlSettings[target] {
@@ -37,7 +37,7 @@ func TestPictureSettingsTakeTheirTypes(t *testing.T) {
 			}
 		}
 	}
-	for _, other := range []string{"bgImageUrl", "faviconSvg", "constructor", ""} {
+	for _, other := range []string{"bg_image_url", "favicon_svg", "constructor", ""} {
 		if PictureSetting(other) || AcceptPicture(other, "image/png") {
 			t.Errorf("%q is a picture setting", other)
 		}
@@ -72,17 +72,17 @@ func TestMailLogoPrefersTheLogoForMails(t *testing.T) {
 				t.Errorf("%s: %q %q %v, want %q %q", what, data, contentType, ok, wantData, wantType)
 			}
 		}
-		setRows(t, s, [2]string{"logoType", "image"}, [2]string{"logoUrl", logo})
+		setRows(t, s, [2]string{"logo_type", "image"}, [2]string{"logo_url", logo})
 		check("the logo alone", "logo", "image/png")
-		setRows(t, s, [2]string{"logoType", "image"}, [2]string{"logoUrl", logo}, [2]string{"mailLogoUrl", mail})
+		setRows(t, s, [2]string{"logo_type", "image"}, [2]string{"logo_url", logo}, [2]string{"mail_logo_url", mail})
 		check("with a logo for mails", "mail", "image/gif")
-		setRows(t, s, [2]string{"logoType", "text"}, [2]string{"logoText", "Nordlicht"}, [2]string{"mailLogoUrl", mail})
+		setRows(t, s, [2]string{"logo_type", "text"}, [2]string{"logo_text", "Nordlicht"}, [2]string{"mail_logo_url", mail})
 		check("a logo for mails with a text logo", "mail", "image/gif")
 		for _, unfit := range []string{svg, webp, big, "/img/neodesk_icon.png", "https://example.com/logo-0000000000000001.png"} {
-			setRows(t, s, [2]string{"logoType", "image"}, [2]string{"logoUrl", logo}, [2]string{"mailLogoUrl", unfit})
+			setRows(t, s, [2]string{"logo_type", "image"}, [2]string{"logo_url", logo}, [2]string{"mail_logo_url", unfit})
 			check("an unfit logo for mails "+unfit, "logo", "image/png")
 		}
-		setRows(t, s, [2]string{"logoType", "image"}, [2]string{"logoUrl", logo}, [2]string{"mailLogoUrl", mail})
+		setRows(t, s, [2]string{"logo_type", "image"}, [2]string{"logo_url", logo}, [2]string{"mail_logo_url", mail})
 		s.pinned = brandmode.NeoDesk
 		s.LoadBranding(t.Context())
 		check("NeoDesk mode", "", "")
@@ -104,7 +104,7 @@ func TestIconIsAnUploadedPNGOrSVG(t *testing.T) {
 			{"/uploads/../logo-00000000000000a1.png", "", ""},
 			{"", "", ""},
 		} {
-			setRows(t, s, [2]string{"iconUrl", c.url})
+			setRows(t, s, [2]string{"icon_url", c.url})
 			data, contentType, ok := s.Icon()
 			if string(data) != c.data || contentType != c.contentType || ok != (c.data != "") {
 				t.Errorf("icon %q: %q %q %v", c.url, data, contentType, ok)

@@ -7,8 +7,8 @@ const PromoPanel = (await import('../../../src/lib/public/PromoPanel.svelte')).d
 
 const slide = (id: string, extra: Partial<Slide> = {}): Slide => ({
 	id,
-	slideKey: '',
-	imageUrl: '/img/login-slides/' + id + '.jpg',
+	slide_key: '',
+	image_url: '/img/login-slides/' + id + '.jpg',
 	title: 'Title ' + id,
 	body: '',
 	overlay: 45,
@@ -43,7 +43,10 @@ describe('promo slides', () => {
 		setStrings('en', 'ltr', {
 			login_promo: { slides: { free: { title: 'Free and open', body: 'Yours.' } } }
 		});
-		render(PromoPanel, { mode: 'slides', slides: [slide('a', { title: '', slideKey: 'free' }), slide('b')] });
+		render(PromoPanel, {
+			mode: 'slides',
+			slides: [slide('a', { title: '', slide_key: 'free' }), slide('b')]
+		});
 		expect(visible()).toEqual(['Free and open Yours.']);
 	});
 

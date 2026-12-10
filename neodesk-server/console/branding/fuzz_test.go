@@ -287,12 +287,12 @@ func ownError(err error, names ...string) bool {
 // JSON, and a stylesheet that keeps the invariant of cssStructure.
 func FuzzBrandingSettings(f *testing.F) {
 	for _, seed := range []string{
-		`{}`, `[]`, `null`, `"x"`, `{"appName":"A","themeMode":"custom","colors":{"bgPrimary":"red;}body{x:y}"}}`,
-		`{"bgType":"image","bgImageUrl":"/x\")}body{x:y}"}`, `{"bgType":"image","bgImageUrl":"/a\n}\nbody{display:none}"}`,
-		`{"customCss":"</style><script>alert(1)</script>@im@import;port url(x);"}`, `{"fontHeading":"A');}\nbody{}","fontBody":"微软"}`,
-		`{"appearance":{"palette":{"semantic":{"primary":"#fff","constructor":1}},"login":{"loginSlides":[{"imageUrl":{"toString":1}}]}}}`,
-		`{"glassEnabled":"true","glassColor":"#ABCDEF","glassOpacity":12.5,"glassBlur":[7]}`, `{"loginPromoMode":"single","loginBgType":"gradient","loginBgGradient":"linear-gradient(red, blue)","loginBgOverlay":"1e2"}`,
-		`{"rdclientBgType":"image","rdclientBgImageUrl":"https://exämple.com/a b?c#d","rdclientBgSize":"repeat"}`,
+		`{}`, `[]`, `null`, `"x"`, `{"app_name":"A","theme_mode":"custom","colors":{"bg_primary":"red;}body{x:y}"}}`,
+		`{"bg_type":"image","bg_image_url":"/x\")}body{x:y}"}`, `{"bg_type":"image","bg_image_url":"/a\n}\nbody{display:none}"}`,
+		`{"custom_css":"</style><script>alert(1)</script>@im@import;port url(x);"}`, `{"font_heading":"A');}\nbody{}","font_body":"微软"}`,
+		`{"appearance":{"palette":{"semantic":{"primary":"#fff","constructor":1}},"login":{"login_slides":[{"image_url":{"toString":1}}]}}}`,
+		`{"glass_enabled":"true","glass_color":"#ABCDEF","glass_opacity":12.5,"glass_blur":[7]}`, `{"login_promo_mode":"single","login_bg_type":"gradient","login_bg_gradient":"linear-gradient(red, blue)","login_bg_overlay":"1e2"}`,
+		`{"rdclient_bg_type":"image","rdclient_bg_image_url":"https://exämple.com/a b?c#d","rdclient_bg_size":"repeat"}`,
 	} {
 		f.Add([]byte(seed))
 	}
@@ -366,9 +366,9 @@ func FuzzBrandingSettings(f *testing.F) {
 						t.Fatalf("colour %s is %T", name, colour)
 					}
 				})
-			case "loginSlides":
+			case "login_slides":
 				if slides, ok := value.([]any); !ok || len(slides) == 0 || len(slides) > MaxLoginSlides {
-					t.Fatalf("loginSlides = %s", Stringify(value))
+					t.Fatalf("login_slides = %s", Stringify(value))
 				}
 			default:
 				if _, ok := value.(string); !ok {
@@ -376,13 +376,13 @@ func FuzzBrandingSettings(f *testing.F) {
 				}
 			}
 		}
-		for _, key := range []string{"logoUrl", "bgImageUrl", "loginBgImageUrl", "agentBgImageUrl", "rdclientBgImageUrl"} {
+		for _, key := range []string{"logo_url", "bg_image_url", "login_bg_image_url", "agent_bg_image_url", "rdclient_bg_image_url"} {
 			stored := branding.Text(key)
 			if again, ok := validateBrandingURL(stored); !ok || again != stored {
 				t.Fatalf("stored %s %q does not pass its own check again (%q, %v)", key, stored, again, ok)
 			}
 		}
-		for _, key := range []string{"logoSvg", "faviconSvg"} {
+		for _, key := range []string{"logo_svg", "favicon_svg"} {
 			if problems := svgProblems(branding.Text(key)); len(problems) > 0 {
 				t.Fatalf("stored %s %q: %s", key, branding.Text(key), strings.Join(problems, "; "))
 			}
@@ -392,7 +392,7 @@ func FuzzBrandingSettings(f *testing.F) {
 		if err != nil {
 			t.Fatalf("GenerateThemeCSS: %v", err)
 		}
-		custom, err := SanitizeCustomCSS(branding.Text("customCss"))
+		custom, err := SanitizeCustomCSS(branding.Text("custom_css"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -694,7 +694,7 @@ func cssStructureOfFontFace(css string) error {
 // and JSON as such.
 func FuzzConfigFiles(f *testing.F) {
 	for _, seed := range []string{``, `{`, `null`, `[]`, `[{"family":"Zeta","category":"serif"},null,{"family":5}]`,
-		`{"type":"neodesk-theme","branding":{"appName":"T","colors":"red"}}`, `{"type":"neodesk-theme","displayName":0,"branding":{"colors":{"bgPrimary":{"toString":1}}}}`,
+		`{"type":"neodesk-theme","branding":{"app_name":"T","colors":"red"}}`, `{"type":"neodesk-theme","displayName":0,"branding":{"colors":{"bg_primary":{"toString":1}}}}`,
 		`{"family":["x"],"category":{}}`, "\uFEFF[]", strings.Repeat("[", 6000)} {
 		f.Add([]byte(seed))
 	}

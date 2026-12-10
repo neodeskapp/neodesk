@@ -38811,14 +38811,14 @@
             ]
            }
           },
-          "refKeyCount": {
+          "ref_key_count": {
            "type": "integer",
            "description": "The number of reference keys"
           }
          },
          "required": [
           "languages",
-          "refKeyCount"
+          "ref_key_count"
          ]
         }
        }
@@ -56633,7 +56633,7 @@
    "post": {
     "operationId": "brandingSet",
     "summary": "Change branding settings: give the fields to change",
-    "description": "Give the settings to change, flat by their names or nested as {\"appearance\": {...}}. Nothing is stored when a value is refused. A body of only themeMode, colors and glassColor is written to the audit log as a theme switch.",
+    "description": "Give the settings to change, flat by their names or nested as {\"appearance\": {...}}. Nothing is stored when a value is refused. A body of only theme_mode, colors and glass_color is written to the audit log as a theme switch.",
     "tags": [
      "branding"
     ],
@@ -56648,131 +56648,131 @@
          "appearance": {
           "$ref": "#/components/schemas/ConsoleAppearance"
          },
-         "appName": {
+         "app_name": {
           "type": "string"
          },
-         "appDescription": {
+         "app_description": {
           "type": "string"
          },
-         "logoType": {
+         "logo_type": {
           "type": "string"
          },
-         "logoIcon": {
+         "logo_icon": {
           "type": "string"
          },
-         "logoSvg": {
+         "logo_svg": {
           "type": "string"
          },
-         "logoUrl": {
+         "logo_url": {
           "type": "string"
          },
-         "logoText": {
+         "logo_text": {
           "type": "string"
          },
-         "logoTextAccent": {
+         "logo_text_accent": {
           "type": "string"
          },
-         "fontHeading": {
+         "font_heading": {
           "type": "string"
          },
-         "fontBody": {
+         "font_body": {
           "type": "string"
          },
-         "faviconSvg": {
+         "favicon_svg": {
           "type": "string"
          },
-         "bgType": {
+         "bg_type": {
           "type": "string"
          },
-         "bgColor": {
+         "bg_color": {
           "type": "string"
          },
-         "bgGradient": {
+         "bg_gradient": {
           "type": "string"
          },
-         "bgImageUrl": {
+         "bg_image_url": {
           "type": "string"
          },
-         "bgBlur": {
+         "bg_blur": {
           "type": "string"
          },
-         "bgOverlay": {
+         "bg_overlay": {
           "type": "string"
          },
-         "bgSize": {
+         "bg_size": {
           "type": "string"
          },
-         "glassEnabled": {
+         "glass_enabled": {
           "type": "string"
          },
-         "glassColor": {
+         "glass_color": {
           "type": "string"
          },
-         "glassBlur": {
+         "glass_blur": {
           "type": "string"
          },
-         "glassOpacity": {
+         "glass_opacity": {
           "type": "string"
          },
-         "loginBgType": {
+         "login_bg_type": {
           "type": "string"
          },
-         "loginBgColor": {
+         "login_bg_color": {
           "type": "string"
          },
-         "loginBgGradient": {
+         "login_bg_gradient": {
           "type": "string"
          },
-         "loginBgImageUrl": {
+         "login_bg_image_url": {
           "type": "string"
          },
-         "loginBgOverlay": {
+         "login_bg_overlay": {
           "type": "string"
          },
-         "loginTitle": {
+         "login_title": {
           "type": "string"
          },
-         "loginSubtitle": {
+         "login_subtitle": {
           "type": "string"
          },
-         "loginPromoMode": {
+         "login_promo_mode": {
           "type": "string"
          },
-         "loginSlides": {
+         "login_slides": {
           "type": "array",
           "items": {
            "type": "object"
           },
           "description": "The slides of the sign-in page"
          },
-         "footerText": {
+         "footer_text": {
           "type": "string"
          },
-         "showPoweredBy": {
+         "show_powered_by": {
           "type": "string"
          },
-         "agentBgType": {
+         "agent_bg_type": {
           "type": "string"
          },
-         "agentBgColor": {
+         "agent_bg_color": {
           "type": "string"
          },
-         "agentBgGradient": {
+         "agent_bg_gradient": {
           "type": "string"
          },
-         "agentBgImageUrl": {
+         "agent_bg_image_url": {
           "type": "string"
          },
-         "agentShowPoweredBy": {
+         "agent_show_powered_by": {
           "type": "string"
          },
-         "customCss": {
+         "custom_css": {
           "type": "string"
          },
-         "appearanceSchemaVersion": {
+         "appearance_schema_version": {
           "type": "string"
          },
-         "themeMode": {
+         "theme_mode": {
           "type": "string"
          },
          "colors": {
@@ -56780,24 +56780,24 @@
           "additionalProperties": {
            "type": "string"
           },
-          "description": "Color names such as bgPrimary or accentBlue and their values"
+          "description": "Color names such as bg_primary or accent_blue and their values"
          },
-         "rdclientBgType": {
+         "rdclient_bg_type": {
           "type": "string"
          },
-         "rdclientBgColor": {
+         "rdclient_bg_color": {
           "type": "string"
          },
-         "rdclientBgGradient": {
+         "rdclient_bg_gradient": {
           "type": "string"
          },
-         "rdclientBgImageUrl": {
+         "rdclient_bg_image_url": {
           "type": "string"
          },
-         "rdclientBgOverlay": {
+         "rdclient_bg_overlay": {
           "type": "string"
          },
-         "rdclientBgSize": {
+         "rdclient_bg_size": {
           "type": "string"
          }
         }
@@ -56921,11 +56921,11 @@
               "type": "integer",
               "description": "In bytes"
              },
-             "updatedAt": {
+             "updated_at": {
               "type": "string",
               "format": "date-time"
              },
-             "inUse": {
+             "in_use": {
               "type": "boolean",
               "description": "Whether the stored settings or a saved profile use the picture. Such a picture cannot be deleted"
              }
@@ -56934,8 +56934,8 @@
              "name",
              "url",
              "size_bytes",
-             "updatedAt",
-             "inUse"
+             "updated_at",
+             "in_use"
             ]
            }
           }
@@ -56960,7 +56960,7 @@
    "delete": {
     "operationId": "brandingBackgroundDelete",
     "summary": "Delete an uploaded background picture",
-    "description": "Deletes a background picture that neither the stored settings nor a saved profile use (inUse false in the list).",
+    "description": "Deletes a background picture that neither the stored settings nor a saved profile use (in_use false in the list).",
     "tags": [
      "branding"
     ],
@@ -57602,7 +57602,7 @@
    "post": {
     "operationId": "brandingReset",
     "summary": "Go back to the built-in branding",
-    "description": "Deletes every stored setting, so the defaults apply. With removePictures true, the uploaded logos and background pictures that no saved profile uses are deleted too.",
+    "description": "Deletes every stored setting, so the defaults apply. With remove_pictures true, the uploaded logos and background pictures that no saved profile uses are deleted too.",
     "tags": [
      "branding"
     ],
@@ -57659,7 +57659,7 @@
        "schema": {
         "type": "object",
         "properties": {
-         "removePictures": {
+         "remove_pictures": {
           "type": "boolean",
           "description": "Also delete the uploaded pictures no saved profile uses"
          }
@@ -120759,7 +120759,7 @@
      "advanced": {
       "type": "object",
       "properties": {
-       "customCssEnabled": {
+       "custom_css_enabled": {
         "type": "boolean"
        }
       }
@@ -120776,7 +120776,7 @@
          "gradient": {
           "type": "string"
          },
-         "imageUrl": {
+         "image_url": {
           "type": "string"
          },
          "overlay": {
@@ -120802,7 +120802,7 @@
          "gradient": {
           "type": "string"
          },
-         "imageUrl": {
+         "image_url": {
           "type": "string"
          },
          "overlay": {
@@ -120825,7 +120825,7 @@
          "gradient": {
           "type": "string"
          },
-         "imageUrl": {
+         "image_url": {
           "type": "string"
          },
          "overlay": {
@@ -120848,7 +120848,7 @@
          "gradient": {
           "type": "string"
          },
-         "imageUrl": {
+         "image_url": {
           "type": "string"
          },
          "overlay": {
@@ -120867,10 +120867,10 @@
      "footer": {
       "type": "object",
       "properties": {
-       "agentShowPoweredBy": {
+       "agent_show_powered_by": {
         "type": "boolean"
        },
-       "showPoweredBy": {
+       "show_powered_by": {
         "type": "boolean"
        },
        "text": {
@@ -120881,31 +120881,31 @@
      "identity": {
       "type": "object",
       "properties": {
-       "appDescription": {
+       "app_description": {
         "type": "string"
        },
-       "appName": {
+       "app_name": {
         "type": "string"
        },
-       "faviconSvg": {
+       "favicon_svg": {
         "type": "string"
        },
-       "logoIcon": {
+       "logo_icon": {
         "type": "string"
        },
-       "logoSvg": {
+       "logo_svg": {
         "type": "string"
        },
-       "logoText": {
+       "logo_text": {
         "type": "string"
        },
-       "logoTextAccent": {
+       "logo_text_accent": {
         "type": "string"
        },
-       "logoType": {
+       "logo_type": {
         "type": "string"
        },
-       "logoUrl": {
+       "logo_url": {
         "type": "string"
        }
       }
@@ -120913,7 +120913,7 @@
      "login": {
       "type": "object",
       "properties": {
-       "promoMode": {
+       "promo_mode": {
         "type": "string"
        },
        "slides": {
@@ -120927,7 +120927,7 @@
           "id": {
            "type": "string"
           },
-          "imageUrl": {
+          "image_url": {
            "type": "string"
           },
           "order": {
@@ -120936,7 +120936,7 @@
           "overlay": {
            "type": "string"
           },
-          "slideKey": {
+          "slide_key": {
            "type": "string"
           },
           "title": {
@@ -120959,73 +120959,73 @@
        "colors": {
         "type": "object",
         "properties": {
-         "accentBlue": {
+         "accent_blue": {
           "type": "string"
          },
-         "accentBlueHover": {
+         "accent_blue_hover": {
           "type": "string"
          },
-         "accentBlueMuted": {
+         "accent_blue_muted": {
           "type": "string"
          },
-         "accentGreen": {
+         "accent_green": {
           "type": "string"
          },
-         "accentGreenHover": {
+         "accent_green_hover": {
           "type": "string"
          },
-         "accentGreenMuted": {
+         "accent_green_muted": {
           "type": "string"
          },
-         "accentPurple": {
+         "accent_purple": {
           "type": "string"
          },
-         "accentPurpleHover": {
+         "accent_purple_hover": {
           "type": "string"
          },
-         "accentPurpleMuted": {
+         "accent_purple_muted": {
           "type": "string"
          },
-         "accentRed": {
+         "accent_red": {
           "type": "string"
          },
-         "accentRedHover": {
+         "accent_red_hover": {
           "type": "string"
          },
-         "accentRedMuted": {
+         "accent_red_muted": {
           "type": "string"
          },
-         "accentYellow": {
+         "accent_yellow": {
           "type": "string"
          },
-         "accentYellowHover": {
+         "accent_yellow_hover": {
           "type": "string"
          },
-         "accentYellowMuted": {
+         "accent_yellow_muted": {
           "type": "string"
          },
-         "bgElevated": {
+         "bg_elevated": {
           "type": "string"
          },
-         "bgPrimary": {
+         "bg_primary": {
           "type": "string"
          },
-         "bgSecondary": {
+         "bg_secondary": {
           "type": "string"
          },
-         "bgTertiary": {
+         "bg_tertiary": {
           "type": "string"
          },
-         "borderPrimary": {
+         "border_primary": {
           "type": "string"
          },
-         "borderSecondary": {
+         "border_secondary": {
           "type": "string"
          },
-         "textPrimary": {
+         "text_primary": {
           "type": "string"
          },
-         "textSecondary": {
+         "text_secondary": {
           "type": "string"
          }
         }
@@ -121042,61 +121042,61 @@
          "danger": {
           "type": "string"
          },
-         "dangerHover": {
+         "danger_hover": {
           "type": "string"
          },
-         "dangerMuted": {
+         "danger_muted": {
           "type": "string"
          },
          "info": {
           "type": "string"
          },
-         "infoHover": {
+         "info_hover": {
           "type": "string"
          },
-         "infoMuted": {
+         "info_muted": {
           "type": "string"
          },
          "primary": {
           "type": "string"
          },
-         "primaryHover": {
+         "primary_hover": {
           "type": "string"
          },
-         "primaryMuted": {
+         "primary_muted": {
           "type": "string"
          },
          "success": {
           "type": "string"
          },
-         "successHover": {
+         "success_hover": {
           "type": "string"
          },
-         "successMuted": {
+         "success_muted": {
           "type": "string"
          },
          "surface": {
           "type": "string"
          },
-         "surfaceElevated": {
+         "surface_elevated": {
           "type": "string"
          },
-         "surfaceRaised": {
+         "surface_raised": {
           "type": "string"
          },
-         "textMuted": {
+         "text_muted": {
           "type": "string"
          },
-         "textPrimary": {
+         "text_primary": {
           "type": "string"
          },
          "warning": {
           "type": "string"
          },
-         "warningHover": {
+         "warning_hover": {
           "type": "string"
          },
-         "warningMuted": {
+         "warning_muted": {
           "type": "string"
          }
         }
@@ -121109,16 +121109,16 @@
      "surfaces": {
       "type": "object",
       "properties": {
-       "glassBlur": {
+       "glass_blur": {
         "type": "string"
        },
-       "glassColor": {
+       "glass_color": {
         "type": "string"
        },
-       "glassEnabled": {
+       "glass_enabled": {
         "type": "boolean"
        },
-       "glassOpacity": {
+       "glass_opacity": {
         "type": "string"
        }
       }
@@ -121129,10 +121129,10 @@
      "typography": {
       "type": "object",
       "properties": {
-       "fontBody": {
+       "font_body": {
         "type": "string"
        },
-       "fontHeading": {
+       "font_heading": {
         "type": "string"
        }
       }
@@ -121184,7 +121184,7 @@
       ],
       "description": "The branding mode of the server"
      },
-     "canHidePoweredBy": {
+     "can_hide_powered_by": {
       "type": "boolean",
       "description": "Whether this server may hide the \"Powered by NeoDesk\" badge, which decides whether the settings page shows its two switches"
      }
@@ -121211,10 +121211,10 @@
         "message": {
          "type": "string"
         },
-        "messageKey": {
+        "message_key": {
          "type": "string"
         },
-        "messageParams": {
+        "message_params": {
          "type": "object",
          "properties": {
           "item": {
@@ -121239,133 +121239,133 @@
    },
    "ConsoleBrandingSettings": {
     "type": "object",
-    "description": "The console's branding settings by their stored names, every one but colors and loginSlides as text (flags as \"true\" or \"false\").",
+    "description": "The console's branding settings by their stored names, every one but colors and login_slides as text (flags as \"true\" or \"false\").",
     "properties": {
-     "appName": {
+     "app_name": {
       "type": "string"
      },
-     "appDescription": {
+     "app_description": {
       "type": "string"
      },
-     "logoType": {
+     "logo_type": {
       "type": "string"
      },
-     "logoIcon": {
+     "logo_icon": {
       "type": "string"
      },
-     "logoSvg": {
+     "logo_svg": {
       "type": "string"
      },
-     "logoUrl": {
+     "logo_url": {
       "type": "string"
      },
-     "logoText": {
+     "logo_text": {
       "type": "string"
      },
-     "logoTextAccent": {
+     "logo_text_accent": {
       "type": "string"
      },
-     "fontHeading": {
+     "font_heading": {
       "type": "string"
      },
-     "fontBody": {
+     "font_body": {
       "type": "string"
      },
-     "faviconSvg": {
+     "favicon_svg": {
       "type": "string"
      },
-     "bgType": {
+     "bg_type": {
       "type": "string"
      },
-     "bgColor": {
+     "bg_color": {
       "type": "string"
      },
-     "bgGradient": {
+     "bg_gradient": {
       "type": "string"
      },
-     "bgImageUrl": {
+     "bg_image_url": {
       "type": "string"
      },
-     "bgBlur": {
+     "bg_blur": {
       "type": "string"
      },
-     "bgOverlay": {
+     "bg_overlay": {
       "type": "string"
      },
-     "bgSize": {
+     "bg_size": {
       "type": "string"
      },
-     "glassEnabled": {
+     "glass_enabled": {
       "type": "string"
      },
-     "glassColor": {
+     "glass_color": {
       "type": "string"
      },
-     "glassBlur": {
+     "glass_blur": {
       "type": "string"
      },
-     "glassOpacity": {
+     "glass_opacity": {
       "type": "string"
      },
-     "loginBgType": {
+     "login_bg_type": {
       "type": "string"
      },
-     "loginBgColor": {
+     "login_bg_color": {
       "type": "string"
      },
-     "loginBgGradient": {
+     "login_bg_gradient": {
       "type": "string"
      },
-     "loginBgImageUrl": {
+     "login_bg_image_url": {
       "type": "string"
      },
-     "loginBgOverlay": {
+     "login_bg_overlay": {
       "type": "string"
      },
-     "loginTitle": {
+     "login_title": {
       "type": "string"
      },
-     "loginSubtitle": {
+     "login_subtitle": {
       "type": "string"
      },
-     "loginPromoMode": {
+     "login_promo_mode": {
       "type": "string"
      },
-     "loginSlides": {
+     "login_slides": {
       "type": "array",
       "items": {
        "type": "object"
       },
       "description": "The slides of the sign-in page"
      },
-     "footerText": {
+     "footer_text": {
       "type": "string"
      },
-     "showPoweredBy": {
+     "show_powered_by": {
       "type": "string"
      },
-     "agentBgType": {
+     "agent_bg_type": {
       "type": "string"
      },
-     "agentBgColor": {
+     "agent_bg_color": {
       "type": "string"
      },
-     "agentBgGradient": {
+     "agent_bg_gradient": {
       "type": "string"
      },
-     "agentBgImageUrl": {
+     "agent_bg_image_url": {
       "type": "string"
      },
-     "agentShowPoweredBy": {
+     "agent_show_powered_by": {
       "type": "string"
      },
-     "customCss": {
+     "custom_css": {
       "type": "string"
      },
-     "appearanceSchemaVersion": {
+     "appearance_schema_version": {
       "type": "string"
      },
-     "themeMode": {
+     "theme_mode": {
       "type": "string"
      },
      "colors": {
@@ -121373,35 +121373,35 @@
       "additionalProperties": {
        "type": "string"
       },
-      "description": "Color names such as bgPrimary or accentBlue and their values"
+      "description": "Color names such as bg_primary or accent_blue and their values"
      },
-     "rdclientBgType": {
+     "rdclient_bg_type": {
       "type": "string"
      },
-     "rdclientBgColor": {
+     "rdclient_bg_color": {
       "type": "string"
      },
-     "rdclientBgGradient": {
+     "rdclient_bg_gradient": {
       "type": "string"
      },
-     "rdclientBgImageUrl": {
+     "rdclient_bg_image_url": {
       "type": "string"
      },
-     "rdclientBgOverlay": {
+     "rdclient_bg_overlay": {
       "type": "string"
      },
-     "rdclientBgSize": {
+     "rdclient_bg_size": {
       "type": "string"
      },
-     "logoDarkUrl": {
+     "logo_dark_url": {
       "type": "string",
       "description": "The logo for dark backgrounds, an uploaded picture; \"\" for none"
      },
-     "iconUrl": {
+     "icon_url": {
       "type": "string",
       "description": "The square icon (favicon), an uploaded PNG or SVG; \"\" for none"
      },
-     "mailLogoUrl": {
+     "mail_logo_url": {
       "type": "string",
       "description": "The logo for mails, an uploaded PNG, JPEG or GIF; \"\" for none"
      }

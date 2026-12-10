@@ -387,7 +387,7 @@ func fixedCSS(branding *Object, got string, recorded any) bool {
 	if want != noFontFolder || err != nil || !isText {
 		return false
 	}
-	for _, key := range []string{"fontHeading", "fontBody"} {
+	for _, key := range []string{"font_heading", "font_body"} {
 		if font := trim(branding.Text(key)); font != "" {
 			asciiName := strings.ContainsFunc(font, func(r rune) bool { return r < 0x80 && (r == '-' || isASCIIAlpha(byte(r)) || isASCIIDigit(byte(r))) })
 			if !asciiName && strings.Contains(css, "'"+escapeCSSString(font)+"'") {
@@ -618,20 +618,20 @@ func oddRows(rows any) bool {
 		if _, inherited := objectPrototype[key]; inherited && key != "__proto__" && !DefaultBranding().Has(key) {
 			return true
 		}
-		if key == "loginSlides" && try(func() { sanitizeLoginSlides(pair[1]) }) != nil {
+		if key == "login_slides" && try(func() { sanitizeLoginSlides(pair[1]) }) != nil {
 			return true
 		}
 	}
 	return false
 }
 
-// svgSettingValue reports whether test holds for a value of logoSvg or
-// faviconSvg anywhere in v: under that key in an object (also one handed
+// svgSettingValue reports whether test holds for a value of logo_svg or
+// favicon_svg anywhere in v: under that key in an object (also one handed
 // over as JSON text), or as the value of a stored row [key, value].
 func svgSettingValue(v any, test func(any) bool) bool {
 	switch x := v.(type) {
 	case []any:
-		if len(x) == 2 && (x[0] == "logoSvg" || x[0] == "faviconSvg") && test(x[1]) {
+		if len(x) == 2 && (x[0] == "logo_svg" || x[0] == "favicon_svg") && test(x[1]) {
 			return true
 		}
 		for _, item := range x {
@@ -642,7 +642,7 @@ func svgSettingValue(v any, test func(any) bool) bool {
 	case *Object:
 		found := false
 		entries(x, func(key string, value any) {
-			found = found || (key == "logoSvg" || key == "faviconSvg") && test(value) || svgSettingValue(value, test)
+			found = found || (key == "logo_svg" || key == "favicon_svg") && test(value) || svgSettingValue(value, test)
 		})
 		return found
 	case string:
@@ -791,15 +791,15 @@ func TestBackgroundAddressWithALineBreakStaysInItsDeclaration(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
 		ctx := context.Background()
-		if err := s.SaveBranding(ctx, object("bgType", "image", "bgImageUrl", "/uploads/bg.jpg", "loginBgType", "image", "rdclientBgType", "image")); err != nil {
+		if err := s.SaveBranding(ctx, object("bg_type", "image", "bg_image_url", "/uploads/bg.jpg", "login_bg_type", "image", "rdclient_bg_type", "image")); err != nil {
 			t.Fatal(err)
 		}
-		if err := s.SaveBranding(ctx, object("bgImageUrl", attack, "loginBgImageUrl", attack, "rdclientBgImageUrl", "/x\fy")); err != nil {
+		if err := s.SaveBranding(ctx, object("bg_image_url", attack, "login_bg_image_url", attack, "rdclient_bg_image_url", "/x\fy")); err != nil {
 			t.Fatal(err)
 		}
 		branding := s.GetBranding()
-		if branding.Text("bgImageUrl") != "/uploads/bg.jpg" || branding.Text("loginBgImageUrl") != "" || branding.Text("rdclientBgImageUrl") != "" {
-			t.Errorf("stored addresses: %q, %q, %q", branding.Text("bgImageUrl"), branding.Text("loginBgImageUrl"), branding.Text("rdclientBgImageUrl"))
+		if branding.Text("bg_image_url") != "/uploads/bg.jpg" || branding.Text("login_bg_image_url") != "" || branding.Text("rdclient_bg_image_url") != "" {
+			t.Errorf("stored addresses: %q, %q, %q", branding.Text("bg_image_url"), branding.Text("login_bg_image_url"), branding.Text("rdclient_bg_image_url"))
 		}
 		css := mustCSS(t, s)
 		if strings.Contains(css, "display:none") || !strings.Contains(css, `url("/uploads/bg.jpg")`) {
@@ -807,7 +807,7 @@ func TestBackgroundAddressWithALineBreakStaysInItsDeclaration(t *testing.T) {
 		}
 		checkCSSStructure(t, css, "")
 		// a row an older version stored
-		setRows(t, s, [2]string{"bgType", "image"}, [2]string{"bgImageUrl", attack})
+		setRows(t, s, [2]string{"bg_type", "image"}, [2]string{"bg_image_url", attack})
 		if css := mustCSS(t, s); strings.Contains(css, "display:none") || strings.Contains(css, "url(") {
 			t.Errorf("the stylesheet of a stored row:\n%s", css)
 		}
@@ -831,36 +831,36 @@ func TestStoredSVGIsCleanedOnRead(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
 		ctx := context.Background()
-		setRows(t, s, [2]string{"logoType", "svg"}, [2]string{"logoSvg", stored}, [2]string{"faviconSvg", stored})
+		setRows(t, s, [2]string{"logo_type", "svg"}, [2]string{"logo_svg", stored}, [2]string{"favicon_svg", stored})
 		b := s.GetBranding()
-		if b.Text("logoSvg") != cleaned || b.Text("faviconSvg") != cleaned || s.GenerateFavicon() != cleaned {
-			t.Errorf("read: logo %q, favicon setting %q, favicon %q", b.Text("logoSvg"), b.Text("faviconSvg"), s.GenerateFavicon())
+		if b.Text("logo_svg") != cleaned || b.Text("favicon_svg") != cleaned || s.GenerateFavicon() != cleaned {
+			t.Errorf("read: logo %q, favicon setting %q, favicon %q", b.Text("logo_svg"), b.Text("favicon_svg"), s.GenerateFavicon())
 		}
-		if got := Stringify(s.BootstrapBranding("x")); !strings.Contains(got, `"logoSvg":"`+strings.ReplaceAll(cleaned, `"`, `\"`)+`"`) {
+		if got := Stringify(s.BootstrapBranding("x")); !strings.Contains(got, `"logo_svg":"`+strings.ReplaceAll(cleaned, `"`, `\"`)+`"`) {
 			t.Errorf("bootstrap: %s", got)
 		}
-		if value, _ := storedValue(t, s, "logoSvg"); value != stored {
+		if value, _ := storedValue(t, s, "logo_svg"); value != stored {
 			t.Errorf("the stored row was changed: %q", value)
 		}
 		// a clean one is read as it is, one with nothing left gives the
 		// default favicon and logo
-		setRows(t, s, [2]string{"logoType", "svg"}, [2]string{"logoSvg", clean}, [2]string{"faviconSvg", clean})
-		if b := s.GetBranding(); b.Text("logoSvg") != clean || s.GenerateFavicon() != clean || b.Text("logoType") != "svg" {
-			t.Errorf("a clean logo: %q, favicon %q, type %q", b.Text("logoSvg"), s.GenerateFavicon(), b.Text("logoType"))
+		setRows(t, s, [2]string{"logo_type", "svg"}, [2]string{"logo_svg", clean}, [2]string{"favicon_svg", clean})
+		if b := s.GetBranding(); b.Text("logo_svg") != clean || s.GenerateFavicon() != clean || b.Text("logo_type") != "svg" {
+			t.Errorf("a clean logo: %q, favicon %q, type %q", b.Text("logo_svg"), s.GenerateFavicon(), b.Text("logo_type"))
 		}
 		defaultIcon, err := os.ReadFile(filepath.Join("testdata", "console", "public", "favicon.svg"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		setRows(t, s, [2]string{"logoType", "svg"}, [2]string{"logoSvg", "<svg><script>x</svg>"}, [2]string{"faviconSvg", `<svg onload="x()"`})
-		if b := s.GetBranding(); b.Text("logoSvg") != "" || b.Text("logoType") != "default" || s.GenerateFavicon() != string(defaultIcon) {
-			t.Errorf("markup that is no SVG document: logo %q, type %q, favicon %q", b.Text("logoSvg"), b.Text("logoType"), s.GenerateFavicon())
+		setRows(t, s, [2]string{"logo_type", "svg"}, [2]string{"logo_svg", "<svg><script>x</svg>"}, [2]string{"favicon_svg", `<svg onload="x()"`})
+		if b := s.GetBranding(); b.Text("logo_svg") != "" || b.Text("logo_type") != "default" || s.GenerateFavicon() != string(defaultIcon) {
+			t.Errorf("markup that is no SVG document: logo %q, type %q, favicon %q", b.Text("logo_svg"), b.Text("logo_type"), s.GenerateFavicon())
 		}
 		// a save stores what it reads
-		if err := s.SaveBranding(ctx, object("logoSvg", stored)); err != nil {
+		if err := s.SaveBranding(ctx, object("logo_svg", stored)); err != nil {
 			t.Fatal(err)
 		}
-		if value, _ := storedValue(t, s, "logoSvg"); value != cleaned {
+		if value, _ := storedValue(t, s, "logo_svg"); value != cleaned {
 			t.Errorf("saved: %q", value)
 		}
 	})

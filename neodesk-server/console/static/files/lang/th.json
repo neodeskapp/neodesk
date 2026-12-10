@@ -1451,6 +1451,7 @@
       "readability_type_image": "รูปภาพ",
       "readability_type_gradient": "การไล่สี",
       "refused_theme_file": "นี่ไม่ใช่ไฟล์รูปลักษณ์ของคอนโซล",
+      "refused_old_theme_file": "ไฟล์รูปลักษณ์นี้มาจาก NeoDesk เวอร์ชันก่อน 4.0.0 และนำเข้าไม่ได้",
       "refused_font_file": "นี่ไม่ใช่ไฟล์ฟอนต์ อัปโหลดไฟล์ .woff2 หรือ .ttf",
       "refused_image_file": "นี่ไม่ใช่รูปภาพ อัปโหลดไฟล์ PNG, JPG, GIF หรือ WebP",
       "refused_picture_missing": "รูปภาพนี้ไม่อยู่บนเซิร์ฟเวอร์แล้ว",

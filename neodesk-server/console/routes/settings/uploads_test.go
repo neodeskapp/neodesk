@@ -117,10 +117,10 @@ func TestUploadLogo(t *testing.T) {
 		}
 		// the settings are not changed by the upload; once they point to
 		// the logo, the next upload removes it
-		if got := w.Server.Deps().Branding.GetBranding().Text("logoUrl"); got != "" {
-			t.Errorf("logoUrl after the upload: %q", got)
+		if got := w.Server.Deps().Branding.GetBranding().Text("logo_url"); got != "" {
+			t.Errorf("logo_url after the upload: %q", got)
 		}
-		admin.Do("POST", "/api/settings/branding", `{"logoUrl":"/uploads/`+first+`"}`)
+		admin.Do("POST", "/api/settings/branding", `{"logo_url":"/uploads/`+first+`"}`)
 		res = upload(t, admin, "/api/settings/branding/upload-logo", part{field: "logo", name: "second.gif", contentType: "image/gif", content: pictures["image/gif"]})
 		if res.Status != http.StatusOK || !strings.HasSuffix(decode(t, res.Body)["url"].(string), ".gif") {
 			t.Fatalf("second upload: %d %s", res.Status, res.Body)
@@ -213,7 +213,7 @@ func TestUploadBackground(t *testing.T) {
 		w := world(t, db)
 		admin := w.As("admin")
 		res := upload(t, admin, "/api/settings/branding/upload-background",
-			part{field: "background", name: "wall.JPEG", contentType: "image/jpeg", content: pictures["image/jpeg"]}, part{field: "target", content: []byte(" loginBgImageUrl ")})
+			part{field: "background", name: "wall.JPEG", contentType: "image/jpeg", content: pictures["image/jpeg"]}, part{field: "target", content: []byte(" login_bg_image_url ")})
 		answer := decode(t, res.Body)
 		url, _ := answer["url"].(string)
 		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,url,applied,data,revision" || answer["applied"] != true ||
@@ -221,11 +221,11 @@ func TestUploadBackground(t *testing.T) {
 			t.Fatalf("applied: %d %s", res.Status, res.Body)
 		}
 		data := answer["data"].(map[string]any)
-		if data["loginBgImageUrl"] != url || data["loginBgType"] != "image" || answer["revision"] != w.Server.Deps().Branding.Revision() {
-			t.Errorf("settings after the upload: %v %v", data["loginBgImageUrl"], data["loginBgType"])
+		if data["login_bg_image_url"] != url || data["login_bg_type"] != "image" || answer["revision"] != w.Server.Deps().Branding.Revision() {
+			t.Errorf("settings after the upload: %v %v", data["login_bg_image_url"], data["login_bg_type"])
 		}
 		name := strings.TrimPrefix(url, "/uploads/")
-		if got := lastAudit(t, w); got != "branding_bg_upload|Uploaded and applied background: "+name+" (loginBgImageUrl)|127.0.0.1|1" {
+		if got := lastAudit(t, w); got != "branding_bg_upload|Uploaded and applied background: "+name+" (login_bg_image_url)|127.0.0.1|1" {
 			t.Errorf("audit: %s", got)
 		}
 		// without a target the picture is only stored, for a Save after it
@@ -249,7 +249,7 @@ func TestUploadBackground(t *testing.T) {
 		uploads := filepath.Join(w.DataDir, "uploads")
 		before := files(t, uploads)
 		auditBefore := len(w.AuditRows())
-		for _, target := range []string{"logoUrl", "bgType", "nope", "constructor", "__proto__", "toString", "hasOwnProperty"} {
+		for _, target := range []string{"logo_url", "bg_type", "nope", "constructor", "__proto__", "toString", "hasOwnProperty"} {
 			res = upload(t, admin, "/api/settings/branding/upload-background",
 				part{field: "target", content: []byte(target)}, part{field: "background", name: "w.png", contentType: "image/png", content: pngBytes})
 			if res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"Invalid upload target"}` {
@@ -288,7 +288,7 @@ func TestUploadBackgroundTargetWithoutText(t *testing.T) {
 		}
 		// a list is its items joined by commas, which is no target
 		res = upload(t, admin, "/api/settings/branding/upload-background",
-			part{field: "target", content: []byte("bgImageUrl")}, part{field: "target", content: []byte("x")}, part{field: "background", name: "w.png", contentType: "image/png", content: pngBytes})
+			part{field: "target", content: []byte("bg_image_url")}, part{field: "target", content: []byte("x")}, part{field: "background", name: "w.png", contentType: "image/png", content: pngBytes})
 		if res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"Invalid upload target"}` {
 			t.Errorf("a list: %d %s", res.Status, res.Body)
 		}
@@ -581,8 +581,8 @@ func TestUploadsLikeNode(t *testing.T) {
 			if got, want := strings.Join(treeWith(t, uploads, standIns), "\n"), decimalListing(strings.Join(without(lines(branding.Field(entry, "uploads")), phantoms), "\n")); got != want {
 				t.Errorf("%s: uploads folder\n got  %s\n want %s", what, clipText(got), clipText(want))
 			}
-			if got, want := maskUploadNames(w.Server.Deps().Branding.GetBranding().Text("logoUrl")), branding.Field(entry, "logoUrl"); got != want {
-				t.Errorf("%s: logoUrl %q, want %v", what, got, want)
+			if got, want := maskUploadNames(w.Server.Deps().Branding.GetBranding().Text("logo_url")), branding.Field(entry, "logo_url"); got != want {
+				t.Errorf("%s: logo_url %q, want %v", what, got, want)
 			}
 			// the font folder the upload wrote, when the recording's font
 			// steps had not made one of that name before
@@ -673,7 +673,7 @@ var (
 )
 
 // ownTargets are the settings a background upload may name as its target.
-var ownTargets = map[string]bool{"bgImageUrl": true, "loginBgImageUrl": true, "agentBgImageUrl": true, "rdclientBgImageUrl": true}
+var ownTargets = map[string]bool{"bg_image_url": true, "login_bg_image_url": true, "agent_bg_image_url": true, "rdclient_bg_image_url": true}
 
 // fixedUploadAnswer is the answer and the audit entries Node recorded for
 // an upload step, as JSON texts, with the fixes applied. fixed says that a
@@ -835,11 +835,41 @@ func loadFiles(t *testing.T) any {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := branding.ParseJSON(raw)
+	data, err := branding.ParseJSON([]byte(withNewNames(string(raw))))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return data
+}
+
+// withNewNames is a text the Node console recorded with the names the
+// settings have since 4.0.0 (branding.RenamedKeys) in place of the old
+// ones, word by word.
+func withNewNames(text string) string {
+	names := branding.RenamedKeys()
+	word := func(c byte) bool {
+		return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '$'
+	}
+	var out strings.Builder
+	last := 0
+	for i := 0; i < len(text); {
+		if !word(text[i]) {
+			i++
+			continue
+		}
+		j := i
+		for j < len(text) && word(text[j]) {
+			j++
+		}
+		if to, ok := names[text[i:j]]; ok {
+			out.WriteString(text[last:i])
+			out.WriteString(to)
+			last = j
+		}
+		i = j
+	}
+	out.WriteString(text[last:])
+	return out.String()
 }
 
 // lines is a recorded list of texts.
@@ -946,11 +976,11 @@ func backgroundList(t *testing.T, body string) string {
 	}
 	var items []item
 	for _, v := range list {
-		o := withoutKey(v.(*branding.Object), "inUse")
+		o := withoutKey(v.(*branding.Object), "in_use")
 		name := maskUploadNames(o.Text("name"))
 		o.Set("name", name)
 		o.Set("url", maskUploadNames(o.Text("url")))
-		items = append(items, item{o, name, o.Text("updatedAt")})
+		items = append(items, item{o, name, o.Text("updated_at")})
 	}
 	sort.SliceStable(items, func(i, j int) bool {
 		if items[i].time != items[j].time {
@@ -961,14 +991,14 @@ func backgroundList(t *testing.T, body string) string {
 	out := make([]any, len(items))
 	for i, it := range items {
 		if strings.Contains(it.name, "<HEX>") {
-			it.o.Set("updatedAt", "<T>")
+			it.o.Set("updated_at", "<T>")
 		}
 		out[i] = it.o
 	}
 	return branding.Stringify(out)
 }
 
-// withoutKey is o without key: the list of backgrounds without inUse,
+// withoutKey is o without key: the list of backgrounds without in_use,
 // which Node did not answer.
 func withoutKey(o *branding.Object, key string) *branding.Object {
 	parsed, _ := branding.ParseJSON([]byte(branding.Stringify(o)))
@@ -987,7 +1017,7 @@ func withoutKey(o *branding.Object, key string) *branding.Object {
 // newerSettings are the settings the Node console never had (the logo for
 // dark backgrounds, the square icon and the logo for mails). The recorded
 // answers cannot hold them, so the replay compares only the recorded keys.
-var newerSettings = map[string]bool{"logoDarkUrl": true, "iconUrl": true, "mailLogoUrl": true}
+var newerSettings = map[string]bool{"logo_dark_url": true, "icon_url": true, "mail_logo_url": true}
 
 // recordedOnly is a JSON answer without the newer settings. An answer that
 // names none of them is returned as it is.

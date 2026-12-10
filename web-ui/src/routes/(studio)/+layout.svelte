@@ -37,7 +37,7 @@
 		try {
 			await startSession();
 			const boot = session.raw;
-			if (boot) initTheme(boot.branding.themeMode, boot.palettes);
+			if (boot) initTheme(boot.branding.theme_mode, boot.palettes);
 			initPresence();
 			startGuard(boot?.sessionPolicy);
 		} catch (err) {

@@ -57,13 +57,13 @@ func TestModeOfAnUpgradedServer(t *testing.T) {
 		want   string
 	}{
 		{name: "untouched", want: brandmode.NeoDesk},
-		{name: "own name", rows: [][2]string{{"appName", "Nordlicht IT"}}, want: brandmode.Custom},
-		{name: "own logo", rows: [][2]string{{"logoType", "image"}, {"logoUrl", "/uploads/logo-0123456789abcdef.png"}}, want: brandmode.Custom},
-		{name: "own colours", rows: [][2]string{{"colors", `{"accentBlue":"#c2410c"}`}}, want: brandmode.Custom},
-		{name: "own footer", rows: [][2]string{{"footerText", "Nordlicht IT GmbH"}}, want: brandmode.Custom},
-		{name: "badge switched off", rows: [][2]string{{"showPoweredBy", "false"}}, want: brandmode.Custom},
-		{name: "rows that hold the defaults", rows: [][2]string{{"appName", "NeoDesk"}, {"appearanceSchemaVersion", "2"}, {"colors", "{}"}}, want: brandmode.NeoDesk},
-		{name: "only the theme", rows: [][2]string{{"themeMode", "dark"}}, want: brandmode.NeoDesk},
+		{name: "own name", rows: [][2]string{{"app_name", "Nordlicht IT"}}, want: brandmode.Custom},
+		{name: "own logo", rows: [][2]string{{"logo_type", "image"}, {"logo_url", "/uploads/logo-0123456789abcdef.png"}}, want: brandmode.Custom},
+		{name: "own colours", rows: [][2]string{{"colors", `{"accent_blue":"#c2410c"}`}}, want: brandmode.Custom},
+		{name: "own footer", rows: [][2]string{{"footer_text", "Nordlicht IT GmbH"}}, want: brandmode.Custom},
+		{name: "badge switched off", rows: [][2]string{{"show_powered_by", "false"}}, want: brandmode.Custom},
+		{name: "rows that hold the defaults", rows: [][2]string{{"app_name", "NeoDesk"}, {"appearance_schema_version", "2"}, {"colors", "{}"}}, want: brandmode.NeoDesk},
+		{name: "only the theme", rows: [][2]string{{"theme_mode", "dark"}}, want: brandmode.NeoDesk},
 		{name: "client company name", config: [][2]string{{"branding_company_name", "Nordlicht IT"}}, want: brandmode.Custom},
 		{name: "client logo", config: [][2]string{{"branding_logo", `{"mime":"image/png","data_base64":"iVBORw0KGgo="}`}}, want: brandmode.Custom},
 		{name: "client phone", config: [][2]string{{"branding_phone", "+49 40 1234"}}, want: brandmode.Custom},
@@ -104,12 +104,12 @@ func configValue(config [][2]string, key string) string {
 // A stored mode is kept: the load never guesses again.
 func TestStoredModeWins(t *testing.T) {
 	db := storetest.Migrated(t)
-	insertRows(t, db, [2]string{"appName", "Nordlicht IT"})
+	insertRows(t, db, [2]string{"app_name", "Nordlicht IT"})
 	setConfig(t, db, brandmode.Key, brandmode.NeoDesk)
 	s := newModeService(t, db)
 	s.LoadBranding(context.Background())
-	if s.Mode() != brandmode.NeoDesk || s.GetBranding().Text("appName") != "NeoDesk" {
-		t.Errorf("mode %q, appName %q: a server in NeoDesk mode with a stored name shows NeoDesk", s.Mode(), s.GetBranding().Text("appName"))
+	if s.Mode() != brandmode.NeoDesk || s.GetBranding().Text("app_name") != "NeoDesk" {
+		t.Errorf("mode %q, app_name %q: a server in NeoDesk mode with a stored name shows NeoDesk", s.Mode(), s.GetBranding().Text("app_name"))
 	}
 }
 
@@ -119,14 +119,14 @@ func TestNeoDeskModeShowsTheDefaults(t *testing.T) {
 	ctx := context.Background()
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		insertRows(t, db,
-			[2]string{"appName", "Nordlicht IT"},
-			[2]string{"appDescription", "Remote support"},
-			[2]string{"logoType", "text"},
-			[2]string{"logoText", "Nordlicht"},
-			[2]string{"footerText", "Nordlicht IT GmbH"},
-			[2]string{"colors", `{"accentBlue":"#c2410c"}`},
-			[2]string{"customCss", "body{outline:1px solid red}"},
-			[2]string{"themeMode", "dark"},
+			[2]string{"app_name", "Nordlicht IT"},
+			[2]string{"app_description", "Remote support"},
+			[2]string{"logo_type", "text"},
+			[2]string{"logo_text", "Nordlicht"},
+			[2]string{"footer_text", "Nordlicht IT GmbH"},
+			[2]string{"colors", `{"accent_blue":"#c2410c"}`},
+			[2]string{"custom_css", "body{outline:1px solid red}"},
+			[2]string{"theme_mode", "dark"},
 		)
 		s := newModeService(t, db)
 		s.LoadBranding(ctx)
@@ -143,7 +143,7 @@ func TestNeoDeskModeShowsTheDefaults(t *testing.T) {
 		defaults := DefaultBranding()
 		for _, key := range defaults.Keys() {
 			want := Stringify(property(defaults, key))
-			if key == "themeMode" {
+			if key == "theme_mode" {
 				want = `"dark"` // no part of a brand: it applies in both modes
 			}
 			if got := Stringify(property(b, key)); got != want {
@@ -153,10 +153,10 @@ func TestNeoDeskModeShowsTheDefaults(t *testing.T) {
 		if got := s.AppName("Configured"); got != "NeoDesk" {
 			t.Errorf("AppName in NeoDesk mode: %q", got)
 		}
-		if got := s.BootstrapBranding("Configured"); got.Text("appName") != "NeoDesk" || got.Text("footerText") != "" || got.Text("logoText") != "" || got.Text("mode") != brandmode.NeoDesk {
+		if got := s.BootstrapBranding("Configured"); got.Text("app_name") != "NeoDesk" || got.Text("footer_text") != "" || got.Text("logo_text") != "" || got.Text("mode") != brandmode.NeoDesk {
 			t.Errorf("bootstrap in NeoDesk mode: %s", Stringify(got))
 		}
-		if got := s.SignInBranding(); got.Text("footerText") != "" || got.Text("logoType") != "default" {
+		if got := s.SignInBranding(); got.Text("footer_text") != "" || got.Text("logo_type") != "default" {
 			t.Errorf("sign-in page in NeoDesk mode: %s", Stringify(got))
 		}
 		if css := mustCSS(t, s); css == customCSS || containsText(css, "outline:1px solid red") || containsText(css, "#c2410c") {
@@ -166,19 +166,19 @@ func TestNeoDeskModeShowsTheDefaults(t *testing.T) {
 			t.Errorf("the revision stayed %q over a switch of the mode", customRevision)
 		}
 		// What is stored stays, and is what the settings page edits
-		if got := s.StoredBranding(); got.Text("appName") != "Nordlicht IT" || got.Text("footerText") != "Nordlicht IT GmbH" {
-			t.Errorf("stored settings in NeoDesk mode: appName %q, footerText %q", got.Text("appName"), got.Text("footerText"))
+		if got := s.StoredBranding(); got.Text("app_name") != "Nordlicht IT" || got.Text("footer_text") != "Nordlicht IT GmbH" {
+			t.Errorf("stored settings in NeoDesk mode: app_name %q, footer_text %q", got.Text("app_name"), got.Text("footer_text"))
 		}
-		if preset, err := s.ExportPreset(); err != nil || Stringify(Field(Field(preset, "branding"), "appName")) != `"Nordlicht IT"` {
-			t.Errorf("export in NeoDesk mode: %v, %v", Field(Field(preset, "branding"), "appName"), err)
+		if preset, err := s.ExportPreset(); err != nil || Stringify(Field(Field(preset, "branding"), "app_name")) != `"Nordlicht IT"` {
+			t.Errorf("export in NeoDesk mode: %v, %v", Field(Field(preset, "branding"), "app_name"), err)
 		}
 
 		if err := s.SetMode(ctx, brandmode.Custom); err != nil {
 			t.Fatal(err)
 		}
 		b = s.GetBranding()
-		if b.Text("appName") != "Nordlicht IT" || b.Text("logoText") != "Nordlicht" || b.Text("footerText") != "Nordlicht IT GmbH" {
-			t.Errorf("back in custom mode: appName %q, logoText %q, footerText %q", b.Text("appName"), b.Text("logoText"), b.Text("footerText"))
+		if b.Text("app_name") != "Nordlicht IT" || b.Text("logo_text") != "Nordlicht" || b.Text("footer_text") != "Nordlicht IT GmbH" {
+			t.Errorf("back in custom mode: app_name %q, logo_text %q, footer_text %q", b.Text("app_name"), b.Text("logo_text"), b.Text("footer_text"))
 		}
 		if mustCSS(t, s) != customCSS || s.Revision() != customRevision {
 			t.Errorf("back in custom mode the stylesheet or the revision differ from before")
@@ -243,33 +243,33 @@ func TestWritesLeaveTheMode(t *testing.T) {
 	if s.Custom() {
 		t.Fatal("a new server starts in custom mode")
 	}
-	if err := s.SaveBranding(ctx, object("themeMode", "light")); err != nil {
+	if err := s.SaveBranding(ctx, object("theme_mode", "light")); err != nil {
 		t.Fatal(err)
 	}
-	if s.Custom() || s.GetBranding().Text("themeMode") != "light" {
-		t.Errorf("after saving the theme: mode %q, themeMode %q", s.Mode(), s.GetBranding().Text("themeMode"))
+	if s.Custom() || s.GetBranding().Text("theme_mode") != "light" {
+		t.Errorf("after saving the theme: mode %q, theme_mode %q", s.Mode(), s.GetBranding().Text("theme_mode"))
 	}
 	// A name of its own is stored, and not in effect until the mode is custom
-	if err := s.SaveBranding(ctx, object("appName", "Nordlicht IT")); err != nil {
+	if err := s.SaveBranding(ctx, object("app_name", "Nordlicht IT")); err != nil {
 		t.Fatal(err)
 	}
-	if s.Custom() || s.GetBranding().Text("appName") != "NeoDesk" || s.StoredBranding().Text("appName") != "Nordlicht IT" || s.PoweredBy() {
-		t.Errorf("after saving a name in NeoDesk mode: mode %q, appName %q, stored %q, badge %v",
-			s.Mode(), s.GetBranding().Text("appName"), s.StoredBranding().Text("appName"), s.PoweredBy())
+	if s.Custom() || s.GetBranding().Text("app_name") != "NeoDesk" || s.StoredBranding().Text("app_name") != "Nordlicht IT" || s.PoweredBy() {
+		t.Errorf("after saving a name in NeoDesk mode: mode %q, app_name %q, stored %q, badge %v",
+			s.Mode(), s.GetBranding().Text("app_name"), s.StoredBranding().Text("app_name"), s.PoweredBy())
 	}
 	if err := s.SetMode(ctx, brandmode.Custom); err != nil {
 		t.Fatal(err)
 	}
-	if !s.Custom() || s.GetBranding().Text("appName") != "Nordlicht IT" || !s.PoweredBy() {
-		t.Errorf("in custom mode: mode %q, appName %q, badge %v", s.Mode(), s.GetBranding().Text("appName"), s.PoweredBy())
+	if !s.Custom() || s.GetBranding().Text("app_name") != "Nordlicht IT" || !s.PoweredBy() {
+		t.Errorf("in custom mode: mode %q, app_name %q, badge %v", s.Mode(), s.GetBranding().Text("app_name"), s.PoweredBy())
 	}
 	// The reset deletes the settings and leaves the mode: custom mode with
 	// nothing of the hoster's own, which still carries the badge
 	if err := s.ResetBranding(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if !s.Custom() || s.GetBranding().Text("appName") != "NeoDesk" || !s.PoweredBy() {
-		t.Errorf("after the reset: mode %q, appName %q, badge %v", s.Mode(), s.GetBranding().Text("appName"), s.PoweredBy())
+	if !s.Custom() || s.GetBranding().Text("app_name") != "NeoDesk" || !s.PoweredBy() {
+		t.Errorf("after the reset: mode %q, app_name %q, badge %v", s.Mode(), s.GetBranding().Text("app_name"), s.PoweredBy())
 	}
 	// The next load keeps the stored mode, as a restart does
 	other := newModeService(t, db)
@@ -287,7 +287,7 @@ func TestPoweredByAndTheGate(t *testing.T) {
 	ctx := context.Background()
 	db := storetest.Migrated(t)
 	// a server that had both switches off before the upgrade
-	insertRows(t, db, [2]string{"appName", "Nordlicht IT"}, [2]string{"showPoweredBy", "false"}, [2]string{"agentShowPoweredBy", "false"})
+	insertRows(t, db, [2]string{"app_name", "Nordlicht IT"}, [2]string{"show_powered_by", "false"}, [2]string{"agent_show_powered_by", "false"})
 	s := newModeService(t, db)
 	s.LoadBranding(ctx)
 
@@ -296,40 +296,40 @@ func TestPoweredByAndTheGate(t *testing.T) {
 	shown := func() [5]bool {
 		return [5]bool{
 			s.PoweredBy(), s.DownloadPoweredBy(),
-			Truthy(Field(s.SignInBranding(), "showPoweredBy")), Truthy(Field(s.BootstrapBranding(""), "showPoweredBy")),
-			s.GetBranding().Text("agentShowPoweredBy") != "false",
+			Truthy(Field(s.SignInBranding(), "show_powered_by")), Truthy(Field(s.BootstrapBranding(""), "show_powered_by")),
+			s.GetBranding().Text("agent_show_powered_by") != "false",
 		}
 	}
 	all, neodesk := [5]bool{true, true, true, true, true}, [5]bool{false, false, true, true, true}
 	if got := shown(); got != all {
 		t.Errorf("custom mode, both switches stored off, gate closed: badge %v, want everywhere", got)
 	}
-	if Truthy(Field(s.BootstrapBranding(""), "canHidePoweredBy")) {
+	if Truthy(Field(s.BootstrapBranding(""), "can_hide_powered_by")) {
 		t.Error("the bootstrap says the server may hide the badge")
 	}
 	// The stored values and their rows stay
-	if v, _ := storedValue(t, s, "showPoweredBy"); v != "false" {
-		t.Errorf("stored showPoweredBy: %q", v)
+	if v, _ := storedValue(t, s, "show_powered_by"); v != "false" {
+		t.Errorf("stored show_powered_by: %q", v)
 	}
 
 	// A save cannot turn a switch off
 	insertOn := func() {
 		t.Helper()
-		if _, err := db.Exec(ctx, "UPDATE branding_config SET value = 'true' WHERE key IN ('showPoweredBy', 'agentShowPoweredBy')"); err != nil {
+		if _, err := db.Exec(ctx, "UPDATE branding_config SET value = 'true' WHERE key IN ('show_powered_by', 'agent_show_powered_by')"); err != nil {
 			t.Fatal(err)
 		}
 		s.LoadBranding(ctx)
 	}
 	insertOn()
 	for _, updates := range []any{
-		object("showPoweredBy", "false", "agentShowPoweredBy", "false"),
-		object("showPoweredBy", false, "agentShowPoweredBy", false),
-		mustParse(t, `{"appearance":{"footer":{"showPoweredBy":false},"agent":{"agentShowPoweredBy":false}}}`),
+		object("show_powered_by", "false", "agent_show_powered_by", "false"),
+		object("show_powered_by", false, "agent_show_powered_by", false),
+		mustParse(t, `{"appearance":{"footer":{"show_powered_by":false},"agent":{"agent_show_powered_by":false}}}`),
 	} {
 		if err := s.SaveBranding(ctx, updates); err != nil {
 			t.Fatal(err)
 		}
-		for _, key := range []string{"showPoweredBy", "agentShowPoweredBy"} {
+		for _, key := range []string{"show_powered_by", "agent_show_powered_by"} {
 			if v, _ := storedValue(t, s, key); v != "true" {
 				t.Errorf("gate closed: a save of %s stored %s = %q", Stringify(updates), key, v)
 			}
@@ -353,23 +353,23 @@ func TestPoweredByAndTheGate(t *testing.T) {
 	// The gate opens: the switches work again, with nothing else changed
 	t.Run("gate open", func(t *testing.T) {
 		gate.OpenHidePoweredBy(t)
-		if !Truthy(Field(s.BootstrapBranding(""), "canHidePoweredBy")) {
+		if !Truthy(Field(s.BootstrapBranding(""), "can_hide_powered_by")) {
 			t.Error("the bootstrap does not say the server may hide the badge")
 		}
 		if got := shown(); got != all {
 			t.Errorf("gate open, switches stored on: badge %v", got)
 		}
-		if err := s.SaveBranding(ctx, object("showPoweredBy", "false")); err != nil {
+		if err := s.SaveBranding(ctx, object("show_powered_by", "false")); err != nil {
 			t.Fatal(err)
 		}
 		if got, want := shown(), [5]bool{false, true, false, false, true}; got != want {
-			t.Errorf("gate open, showPoweredBy off: badge %v, want %v", got, want)
+			t.Errorf("gate open, show_powered_by off: badge %v, want %v", got, want)
 		}
-		if err := s.SaveBranding(ctx, object("agentShowPoweredBy", false, "showPoweredBy", true)); err != nil {
+		if err := s.SaveBranding(ctx, object("agent_show_powered_by", false, "show_powered_by", true)); err != nil {
 			t.Fatal(err)
 		}
 		if got, want := shown(), [5]bool{true, false, true, true, false}; got != want {
-			t.Errorf("gate open, agentShowPoweredBy off: badge %v, want %v", got, want)
+			t.Errorf("gate open, agent_show_powered_by off: badge %v, want %v", got, want)
 		}
 	})
 	// Closed again, the switch that was turned off does nothing
@@ -386,7 +386,7 @@ func TestPoweredByAndTheGate(t *testing.T) {
 func TestNeoDeskModeShowsNoCustomTheme(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
-		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"bgPrimary":"#fff7ed","textPrimary":"#1b1e1f","accentBlue":"#7c3aed"}`})
+		setRows(t, s, [2]string{"theme_mode", "custom"}, [2]string{"colors", `{"bg_primary":"#fff7ed","text_primary":"#1b1e1f","accent_blue":"#7c3aed"}`})
 		s.pinned = brandmode.Custom
 		s.LoadBranding(context.Background())
 		custom := mustCSS(t, s)
@@ -396,14 +396,14 @@ func TestNeoDeskModeShowsNoCustomTheme(t *testing.T) {
 
 		s.pinned = brandmode.NeoDesk
 		s.LoadBranding(context.Background())
-		if got := s.GetBranding().Text("themeMode"); got != "system" {
+		if got := s.GetBranding().Text("theme_mode"); got != "system" {
 			t.Errorf("NeoDesk mode with the custom theme stored: the theme in effect is %q, want system", got)
 		}
 		if got := s.ThemeMode(); got != "system" {
 			t.Errorf("NeoDesk mode: the boot script's theme is %q, want system", got)
 		}
 		css := mustCSS(t, s)
-		light := s.palette("light").Text("bgPrimary")
+		light := s.palette("light").Text("bg_primary")
 		if strings.Contains(css, "#fff7ed") || strings.Contains(css, "#7c3aed") {
 			t.Errorf("NeoDesk mode shows stored colours:\n%s", css)
 		}
@@ -411,20 +411,20 @@ func TestNeoDeskModeShowsNoCustomTheme(t *testing.T) {
 			!strings.Contains(css, "@media (prefers-color-scheme: dark)") {
 			t.Errorf("NeoDesk mode with the custom theme stored is not the system theme (light %s, dark for a dark device):\n%s", light, css)
 		}
-		if got := s.StoredBranding().Text("themeMode"); got != "custom" {
+		if got := s.StoredBranding().Text("theme_mode"); got != "custom" {
 			t.Errorf("the stored theme is %q, want custom still", got)
 		}
 
 		// Light and dark are NeoDesk's own palettes and stay
 		for _, mode := range []string{"light", "dark"} {
-			setRows(t, s, [2]string{"themeMode", mode})
+			setRows(t, s, [2]string{"theme_mode", mode})
 			s.LoadBranding(context.Background())
 			if got := s.ThemeMode(); got != mode {
 				t.Errorf("NeoDesk mode with the %s theme stored shows %q", mode, got)
 			}
 		}
 
-		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"bgPrimary":"#fff7ed","textPrimary":"#1b1e1f","accentBlue":"#7c3aed"}`})
+		setRows(t, s, [2]string{"theme_mode", "custom"}, [2]string{"colors", `{"bg_primary":"#fff7ed","text_primary":"#1b1e1f","accent_blue":"#7c3aed"}`})
 		s.pinned = brandmode.Custom
 		s.LoadBranding(context.Background())
 		if s.ThemeMode() != "custom" || mustCSS(t, s) != custom {

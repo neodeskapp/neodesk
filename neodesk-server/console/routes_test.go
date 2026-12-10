@@ -424,7 +424,7 @@ func TestLanguagesOverview(t *testing.T) {
 		a := w.agent().signIn(role)
 		res := a.get("/api/panel/languages")
 		body := res.json(t)
-		if list, _ := body["languages"].([]any); res.status != 200 || len(list) < 20 || body["refKeyCount"].(float64) < 100 {
+		if list, _ := body["languages"].([]any); res.status != 200 || len(list) < 20 || body["ref_key_count"].(float64) < 100 {
 			t.Errorf("overview as %s: %d %.100s", role, res.status, res.body)
 		}
 		if res.header.Get("RateLimit-Limit") != "120" {

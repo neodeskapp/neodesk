@@ -40,7 +40,7 @@
      "pattern": "^[9aA+/_=-]{19}\\.[9aA+/_=-]{3}$"
     },
     {
-     "path": "data[*].updatedAt",
+     "path": "data[*].updated_at",
      "format": "9999-99-99A99:99:99.999A"
     },
     {
@@ -53,24 +53,24 @@
     "json": {
      "data": [
       {
-       "inUse": false,
+       "in_use": false,
        "name": "<volatile>",
        "size_bytes": 22,
-       "updatedAt": "<volatile>",
+       "updated_at": "<volatile>",
        "url": "<volatile>"
       },
       {
-       "inUse": true,
+       "in_use": true,
        "name": "<volatile>",
        "size_bytes": 22,
-       "updatedAt": "<volatile>",
+       "updated_at": "<volatile>",
        "url": "<volatile>"
       },
       {
-       "inUse": true,
+       "in_use": true,
        "name": "<volatile>",
        "size_bytes": 70,
-       "updatedAt": "<volatile>",
+       "updated_at": "<volatile>",
        "url": "<volatile>"
       }
      ],

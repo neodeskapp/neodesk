@@ -20,8 +20,8 @@ var (
 var reUploadReference = regexp.MustCompile(`/uploads/((?:` + ci("logo-") + `|` + ci("bg-") + `)[0-9a-fA-F]{16}\.[A-Za-z]+)`)
 
 // BackgroundTarget reports whether target is a setting that takes a
-// background picture (ApplyBackground): bgImageUrl, loginBgImageUrl,
-// agentBgImageUrl or rdclientBgImageUrl.
+// background picture (ApplyBackground): bg_image_url, login_bg_image_url,
+// agent_bg_image_url or rdclient_bg_image_url.
 func BackgroundTarget(target string) bool {
 	_, ok := backgroundTargets[target]
 	return ok

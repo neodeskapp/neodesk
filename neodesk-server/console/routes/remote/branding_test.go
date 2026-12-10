@@ -32,9 +32,9 @@ func TestRemotePagesShowTheSavedBranding(t *testing.T) {
 	appName := func(path string) string {
 		rec := w.do(&vector{Request: request{Method: "GET", Path: path}})
 		var page struct {
-			AppName string `json:"appName"`
+			AppName string `json:"app_name"`
 			Page    struct {
-				AppName string `json:"appName"`
+				AppName string `json:"app_name"`
 			} `json:"page"`
 		}
 		if err := json.Unmarshal(rec.Body.Bytes(), &page); err != nil {
@@ -48,7 +48,7 @@ func TestRemotePagesShowTheSavedBranding(t *testing.T) {
 	if got := appName("/api/remote/login-info"); got != "NeoDesk" {
 		t.Fatalf("before the save the sign-in page says %q", got)
 	}
-	update, err := branding.ParseJSON([]byte(`{"appName":"Front Desk Remote","logoDarkUrl":"/uploads/logo-00000000000000aa.png"}`))
+	update, err := branding.ParseJSON([]byte(`{"app_name":"Front Desk Remote","logo_dark_url":"/uploads/logo-00000000000000aa.png"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,10 +71,10 @@ func TestRemotePagesShowTheSavedBranding(t *testing.T) {
 	rec := w.do(&vector{Request: request{Method: "GET", Path: "/api/remote/login-info"}})
 	var page struct {
 		Branding struct {
-			LogoDarkURL string `json:"logoDarkUrl"`
+			LogoDarkURL string `json:"logo_dark_url"`
 		} `json:"branding"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &page); err != nil || page.Branding.LogoDarkURL != "/uploads/logo-00000000000000aa.png" {
-		t.Errorf("the sign-in page's branding has logoDarkUrl %q, want the saved one: %s", page.Branding.LogoDarkURL, rec.Body.String())
+		t.Errorf("the sign-in page's branding has logo_dark_url %q, want the saved one: %s", page.Branding.LogoDarkURL, rec.Body.String())
 	}
 }

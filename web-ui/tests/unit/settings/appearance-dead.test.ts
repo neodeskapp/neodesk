@@ -13,11 +13,11 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
 		data: {
-			appName: 'Desk',
-			appDescription: 'Old text',
-			glassEnabled: 'true',
-			glassColor: '#102030',
-			bgType: 'none'
+			app_name: 'Desk',
+			app_description: 'Old text',
+			glass_enabled: 'true',
+			glass_color: '#102030',
+			bg_type: 'none'
 		},
 		readability: null,
 		mode: 'custom'
@@ -61,9 +61,9 @@ describe('appearance controls without an effect', () => {
 		await user.click(screen.getByRole('button', { name: 'Save changes' }));
 		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
 		const sent = vi.mocked(settingsApi.saveBranding).mock.calls[0]![0] as Record<string, unknown>;
-		expect(sent.appName).toBe('Help desk');
-		expect(sent.appDescription).toBe('Old text');
-		for (const key of ['glassEnabled', 'glassColor', 'glassBlur', 'glassOpacity']) {
+		expect(sent.app_name).toBe('Help desk');
+		expect(sent.app_description).toBe('Old text');
+		for (const key of ['glass_enabled', 'glass_color', 'glass_blur', 'glass_opacity']) {
 			expect(sent).not.toHaveProperty(key);
 		}
 	}, 20_000);

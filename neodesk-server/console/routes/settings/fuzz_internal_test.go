@@ -28,7 +28,7 @@ func FuzzUploadForms(f *testing.F) {
 	field := func(name, value string) string { return part(`Content-Disposition: form-data; name="`+name+`"`, value) }
 	for i, s := range []string{
 		file("logo", "a.png", "image/png", "x") + "--B--\r\n",
-		field("target", " bgImageUrl ") + file("background", "w.JPG", "image/jpeg", "x") + "--B--\r\n",
+		field("target", " bg_image_url ") + file("background", "w.JPG", "image/jpeg", "x") + "--B--\r\n",
 		field("target[toString]", "x") + file("background", "w.jpg", "image/jpeg", "x") + "--B--\r\n",
 		field("family", "  A Font ") + field("family", "B") + file("font", "f.ttf", "font/ttf", "x") + "--B--\r\n",
 		field("family[a][b]", "c") + file("font", "f.woff2", "application/octet-stream", "x") + "--B--\r\n",

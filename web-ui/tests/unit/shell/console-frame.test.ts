@@ -129,7 +129,7 @@ describe("the rail and the entry list show the server's navigation", () => {
 		expect(powered).toHaveAttribute('target', '_blank');
 		expect(view.container.querySelector('.area-nav .powered-version')).toHaveTextContent('4.0.0');
 		cleanup();
-		session.raw = { branding: { showPoweredBy: false, footerText: 'Fernhill IT' } } as typeof session.raw;
+		session.raw = { branding: { show_powered_by: false, footer_text: 'Fernhill IT' } } as typeof session.raw;
 		const off = await open('/devices');
 		expect(screen.queryByRole('link', { name: 'branding.powered_by NeoDesk' })).toBeNull();
 		expect(off.container.querySelector('.area-nav')).toHaveTextContent('Fernhill IT');

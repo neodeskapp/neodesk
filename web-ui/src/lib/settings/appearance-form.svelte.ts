@@ -11,7 +11,7 @@
  * branding (PICTURES: dark logo, icon, mail logo), are kept until Save
  * uploads them (the draft has their names as `logoUpload` and so on).
  *
- * The branding mode is a field of the draft too (`brandingMode`), saved
+ * The branding mode is a field of the draft too (`branding_mode`), saved
  * with the appearance, so the Branding tab's one save bar names it.
  *
  * One set of fields for both stores (console/branding/storage.md): a tab
@@ -72,7 +72,7 @@ export type AppearanceValues = FlatBranding & {
 	logoDarkUpload: string;
 	iconUpload: string;
 	mailLogoUpload: string;
-	brandingMode: BrandingMode;
+	branding_mode: BrandingMode;
 } & Record<string, unknown>;
 
 const NO_UPLOADS = { logoUpload: '', logoDarkUpload: '', iconUpload: '', mailLogoUpload: '' };
@@ -149,24 +149,24 @@ const word = (table: Record<string, string>) => (v: unknown) => {
 /** The names and wording of the appearance's fields in the save bar and the toast */
 export function appearanceSpecs(): Record<string, FieldSpec> {
 	const specs: Record<string, FieldSpec> = {
-		brandingMode: {
+		branding_mode: {
 			label: t('branding.mode_title'),
 			format: (v) => (v === 'custom' ? t('branding.mode_custom') : 'NeoDesk')
 		},
-		themeMode: { label: tf('settings.appearance.theme_default', 'Default theme'), format: word(MODE) },
-		appName: { label: t('branding.app_name') },
-		appDescription: { label: t('branding.description') },
-		logoDarkUrl: { label: t('branding.logo_dark') },
+		theme_mode: { label: tf('settings.appearance.theme_default', 'Default theme'), format: word(MODE) },
+		app_name: { label: t('branding.app_name') },
+		app_description: { label: t('branding.description') },
+		logo_dark_url: { label: t('branding.logo_dark') },
 		logoDarkUpload: { label: t('branding.logo_dark') },
-		iconUrl: { label: t('branding.icon') },
+		icon_url: { label: t('branding.icon') },
 		iconUpload: { label: t('branding.icon') },
-		mailLogoUrl: { label: t('branding.mail_logo') },
+		mail_logo_url: { label: t('branding.mail_logo') },
 		mailLogoUpload: { label: t('branding.mail_logo') },
-		logoType: { label: t('branding.logo_title'), format: word(LOGO_KIND) },
-		logoText: { label: t('branding.logo_text') },
-		logoTextAccent: { label: t('branding.logo_text_accent') },
-		logoIcon: { label: t('branding.logo_icon_name') },
-		logoSvg: {
+		logo_type: { label: t('branding.logo_title'), format: word(LOGO_KIND) },
+		logo_text: { label: t('branding.logo_text') },
+		logo_text_accent: { label: t('branding.logo_text_accent') },
+		logo_icon: { label: t('branding.logo_icon_name') },
+		logo_svg: {
 			label: t('branding.logo_svg_code'),
 			format: (v) =>
 				v
@@ -175,27 +175,27 @@ export function appearanceSpecs(): Record<string, FieldSpec> {
 						})
 					: inWords(v)
 		},
-		logoUrl: { label: t('branding.logo_image_url') },
+		logo_url: { label: t('branding.logo_image_url') },
 		logoUpload: { label: tf('settings.appearance.logo_file', 'Logo file to upload') },
-		fontHeading: {
+		font_heading: {
 			label: t('branding.font_heading'),
 			format: (v) => String(v || t('branding.font_system_default'))
 		},
-		fontBody: {
+		font_body: {
 			label: t('branding.font_body'),
 			format: (v) => String(v || t('branding.font_system_default'))
 		},
-		footerText: { label: t('branding.footer_text') },
-		showPoweredBy: { label: t('branding.show_powered') },
-		loginTitle: { label: t('branding.login_heading') },
-		loginSubtitle: { label: t('branding.login_subheading') },
-		loginPromoMode: { label: t('branding.login_promo_mode'), format: word(PROMO) },
-		loginSlides: {
+		footer_text: { label: t('branding.footer_text') },
+		show_powered_by: { label: t('branding.show_powered') },
+		login_title: { label: t('branding.login_heading') },
+		login_subtitle: { label: t('branding.login_subheading') },
+		login_promo_mode: { label: t('branding.login_promo_mode'), format: word(PROMO) },
+		login_slides: {
 			label: t('branding.login_slides_title'),
 			format: (v) => (Array.isArray(v) ? slideNames(v).join(', ') : inWords(v))
 		},
-		agentShowPoweredBy: { label: t('branding.companion_page_show_powered') },
-		customCss: {
+		agent_show_powered_by: { label: t('branding.companion_page_show_powered') },
+		custom_css: {
 			label: t('branding.custom_css_title'),
 			format: (v) =>
 				v
@@ -210,21 +210,21 @@ export function appearanceSpecs(): Record<string, FieldSpec> {
 			specs[`colors.${key}`] = { label: t(`settings.appearance.${labelKey}`) };
 	const backgrounds: [string, string][] = [
 		['bg', t('settings.appearance.console_background')],
-		['loginBg', t('settings.appearance.login_background')],
-		['agentBg', t('branding.companion_page_title')],
-		['rdclientBg', t('settings.appearance.viewer')]
+		['login_bg', t('settings.appearance.login_background')],
+		['agent_bg', t('branding.companion_page_title')],
+		['rdclient_bg', t('settings.appearance.viewer')]
 	];
 	const px = (v: unknown) => `${String(v)} px`;
 	const pct = (v: unknown) => formatPercent(v);
 	for (const [p, where] of backgrounds) {
 		const of = (what: string) => `${where}: ${what}`;
-		specs[`${p}Type`] = { label: of(t('settings.appearance.background_type')), format: word(BG_KIND) };
-		specs[`${p}Color`] = { label: of(t('branding.bg_color')) };
-		specs[`${p}Gradient`] = { label: of(t('branding.bg_gradient')) };
-		specs[`${p}ImageUrl`] = { label: of(t('branding.bg_image_url')) };
-		specs[`${p}Size`] = { label: of(t('branding.bg_size')), format: word(BG_SIZE) };
-		specs[`${p}Overlay`] = { label: of(t('branding.bg_overlay')), format: pct };
-		specs[`${p}Blur`] = { label: of(t('branding.bg_blur')), format: px };
+		specs[`${p}_type`] = { label: of(t('settings.appearance.background_type')), format: word(BG_KIND) };
+		specs[`${p}_color`] = { label: of(t('branding.bg_color')) };
+		specs[`${p}_gradient`] = { label: of(t('branding.bg_gradient')) };
+		specs[`${p}_image_url`] = { label: of(t('branding.bg_image_url')) };
+		specs[`${p}_size`] = { label: of(t('branding.bg_size')), format: word(BG_SIZE) };
+		specs[`${p}_overlay`] = { label: of(t('branding.bg_overlay')), format: pct };
+		specs[`${p}_blur`] = { label: of(t('branding.bg_blur')), format: px };
 	}
 	return specs;
 }
@@ -256,8 +256,8 @@ export class AppearanceForm {
 	/** Save pressed while uploads run */
 	waiting = $state(false);
 	/**
-	 * Values a save refuses, by field path ("bgColor", "colors.accentBlue",
-	 * "loginSlides.1.imageUrl"): the reason, shown at the row while its value
+	 * Values a save refuses, by field path ("bg_color", "colors.accent_blue",
+	 * "login_slides.1.image_url"): the reason, shown at the row while its value
 	 * is the one refused.
 	 */
 	refused = $state<Record<string, { message: string; value: string }>>({});
@@ -267,7 +267,11 @@ export class AppearanceForm {
 
 	constructor() {
 		this.draft = new SettingsDraft<AppearanceValues>(
-			{ ...flatBranding(brandingFromServer({})), ...NO_UPLOADS, brandingMode: 'neodesk' } as AppearanceValues,
+			{
+				...flatBranding(brandingFromServer({})),
+				...NO_UPLOADS,
+				branding_mode: 'neodesk'
+			} as AppearanceValues,
 			appearanceSpecs()
 		);
 	}
@@ -303,21 +307,21 @@ export class AppearanceForm {
 
 	/** The branding mode as saved: NeoDesk's own, or the hoster's */
 	get mode(): BrandingMode {
-		return this.draft.loaded.brandingMode;
+		return this.draft.loaded.branding_mode;
 	}
 
 	/**
 	 * Fresh appearance from the server: the appearance's fields as loaded,
 	 * waiting pictures dropped; the mode too when the answer has it.
 	 */
-	fill(next: BrandingValues, answer?: Pick<BrandingAnswer, 'mode' | 'canHidePoweredBy'>): void {
+	fill(next: BrandingValues, answer?: Pick<BrandingAnswer, 'mode' | 'can_hide_powered_by'>): void {
 		const extra = this.#extra?.prefix;
-		const mode = answer ? { brandingMode: answer.mode === 'custom' ? 'custom' : 'neodesk' } : {};
+		const mode = answer ? { branding_mode: answer.mode === 'custom' ? 'custom' : 'neodesk' } : {};
 		this.#replace(
 			{ ...flatBranding(next), ...NO_UPLOADS, ...mode },
-			(k) => (!extra || !k.startsWith(extra)) && (!!answer || k !== 'brandingMode')
+			(k) => (!extra || !k.startsWith(extra)) && (!!answer || k !== 'branding_mode')
 		);
-		if (answer) this.canHidePoweredBy = !!answer.canHidePoweredBy;
+		if (answer) this.canHidePoweredBy = !!answer.can_hide_powered_by;
 		this.files = {};
 		this.refused = {};
 	}
@@ -375,12 +379,12 @@ export class AppearanceForm {
 
 	/** Pick a logo file: Save uploads it; the current logo stays until then */
 	pickLogo(file: File | null): void {
-		this.pickPicture('logoUrl', file);
+		this.pickPicture('logo_url', file);
 	}
 
 	/** The logo file still waits for Save (Discard takes the name away) */
 	get pendingLogo(): File | null {
-		return this.pending('logoUrl');
+		return this.pending('logo_url');
 	}
 
 	/** A logo file waits for Save that the client app cannot take: it keeps its own logo */
@@ -391,8 +395,8 @@ export class AppearanceForm {
 
 	/** An icon file waits for Save that the client app cannot take: it keeps its own icon */
 	get iconUnfitForClient(): boolean {
-		const icon = this.pending('iconUrl');
-		return !!icon && !!this.#extra && !fitsClientIcon(icon);
+		const picked = this.pending('icon_url');
+		return !!picked && !!this.#extra && !fitsClientIcon(picked);
 	}
 
 	/**
@@ -420,8 +424,8 @@ export class AppearanceForm {
 	uploadSlide(file: File, index: number): Promise<unknown> {
 		const job = (async () => {
 			const r = await uploadBackground(file, '', session.raw?.csrfToken ?? '');
-			const slide = this.draft.values.loginSlides[index];
-			if (slide) slide.imageUrl = r.url;
+			const slide = this.draft.values.login_slides[index];
+			if (slide) slide.image_url = r.url;
 		})();
 		this.#track(job);
 		return job;
@@ -458,26 +462,26 @@ export class AppearanceForm {
 		if (!this.#extra) return out;
 		const changed = (field: string) => changes.some((c) => c.field === field);
 		const values = this.draft.values;
-		if (changed('appName')) out.company_name = String(values.appName ?? '').trim();
-		if (changed('colors.accentBlue')) out.accent_color = String(values['colors.accentBlue'] ?? '').trim();
+		if (changed('app_name')) out.company_name = String(values.app_name ?? '').trim();
+		if (changed('colors.accent_blue')) out.accent_color = String(values['colors.accent_blue'] ?? '').trim();
 		const logo = this.pendingLogo;
 		// A file picked before the logo became a text, an icon or SVG code is no logo of the brand
-		if (logo && fitsClient(logo) && values.logoType === 'image')
+		if (logo && fitsClient(logo) && values.logo_type === 'image')
 			out.logo = logoFromDataUrl(await readDataUrl(logo), logo.type);
 		// The logo was a picture and is none any more (NeoDesk's own, a text, an
 		// icon or SVG code again): the client app loses its logo too, when it has
 		// one. There is no other place to remove it
 		else if (
-			changed('logoType') &&
-			this.draft.loaded.logoType === 'image' &&
-			values.logoType !== 'image' &&
+			changed('logo_type') &&
+			this.draft.loaded.logo_type === 'image' &&
+			values.logo_type !== 'image' &&
 			values[`${this.#extra.prefix}logo`]
 		)
 			out.clear_logo = true;
-		const icon = this.pending('iconUrl');
-		if (icon && fitsClientIcon(icon)) out.icon = logoFromDataUrl(await readDataUrl(icon), icon.type);
+		const picked = this.pending('icon_url');
+		if (picked && fitsClientIcon(picked)) out.icon = logoFromDataUrl(await readDataUrl(picked), picked.type);
 		// Remove picture and Save: the client app loses the icon too, when it has one
-		else if (!icon && changed('iconUrl') && !values.iconUrl && values[`${this.#extra.prefix}icon`])
+		else if (!picked && changed('icon_url') && !values.icon_url && values[`${this.#extra.prefix}icon`])
 			out.clear_icon = true;
 		return out;
 	}
@@ -515,7 +519,7 @@ export class AppearanceForm {
 				(this.draft.values as Record<string, unknown>)[field] = url;
 			}
 			const payload: Record<string, unknown> = brandingPayload(next);
-			if (this.draft.isChanged('brandingMode')) payload.brandingMode = this.draft.values.brandingMode;
+			if (this.draft.isChanged('branding_mode')) payload.branding_mode = this.draft.values.branding_mode;
 			let resp;
 			try {
 				resp = await saveBranding(payload);
@@ -526,7 +530,7 @@ export class AppearanceForm {
 				throw new Error(t('settings.appearance.refused_summary'), { cause: err });
 			}
 			this.readability = resp.readability;
-			this.canHidePoweredBy = !!resp.canHidePoweredBy;
+			this.canHidePoweredBy = !!resp.can_hide_powered_by;
 			this.files = {};
 			Object.assign(this.draft.values, NO_UPLOADS);
 			applyToConsole(inEffect(payload, resp.mode, this.canHidePoweredBy), resp.revision);
@@ -563,10 +567,10 @@ function inEffect(
 ): Record<string, unknown> {
 	if (mode !== 'custom') {
 		// The custom theme is the hoster's colours: NeoDesk mode shows the system theme for it
-		const themeMode = payload.themeMode === 'custom' ? 'system' : payload.themeMode;
-		return { ...brandingPayload(brandingFromServer({})), themeMode };
+		const theme_mode = payload.theme_mode === 'custom' ? 'system' : payload.theme_mode;
+		return { ...brandingPayload(brandingFromServer({})), theme_mode };
 	}
-	return canHide ? payload : { ...payload, showPoweredBy: 'true', agentShowPoweredBy: 'true' };
+	return canHide ? payload : { ...payload, show_powered_by: 'true', agent_show_powered_by: 'true' };
 }
 
 /** The fields and reasons of a refused save ({fields: [{field, message}]}) */
@@ -595,28 +599,28 @@ export function applyToConsole(
 	const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 	if (icon) icon.setAttribute('href', `${(icon.getAttribute('href') ?? '').split('?')[0]}?v=${rev}`);
 	const raw = session.raw;
-	const name = String(p.appName || 'NeoDesk');
+	const name = String(p.app_name || 'NeoDesk');
 	session.appName = name;
 	if (raw) {
 		session.raw = {
 			...raw,
 			branding: {
 				...raw.branding,
-				appName: name,
-				themeMode: String(p.themeMode ?? 'system'),
-				logoType: String(p.logoType ?? 'default'),
-				logoIcon: String(p.logoIcon ?? ''),
-				logoSvg: String(p.logoSvg ?? ''),
-				logoUrl: String(p.logoUrl ?? ''),
-				logoDarkUrl: String(p.logoDarkUrl ?? ''),
-				logoText: String(p.logoText ?? ''),
-				logoTextAccent: String(p.logoTextAccent ?? ''),
-				footerText: String(p.footerText ?? ''),
-				showPoweredBy: p.showPoweredBy !== 'false',
+				app_name: name,
+				theme_mode: String(p.theme_mode ?? 'system'),
+				logo_type: String(p.logo_type ?? 'default'),
+				logo_icon: String(p.logo_icon ?? ''),
+				logo_svg: String(p.logo_svg ?? ''),
+				logo_url: String(p.logo_url ?? ''),
+				logo_dark_url: String(p.logo_dark_url ?? ''),
+				logo_text: String(p.logo_text ?? ''),
+				logo_text_accent: String(p.logo_text_accent ?? ''),
+				footer_text: String(p.footer_text ?? ''),
+				show_powered_by: p.show_powered_by !== 'false',
 				revision: revision ?? raw.branding.revision
 			}
 		};
 	}
-	theme.consoleMode = String(p.themeMode ?? 'system');
+	theme.consoleMode = String(p.theme_mode ?? 'system');
 	applyTheme();
 }

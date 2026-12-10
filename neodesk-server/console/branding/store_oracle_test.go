@@ -75,7 +75,7 @@ func sameText(got string, recorded any) (want string, same bool) {
 	case string:
 		return r, got == r
 	case *Object:
-		return "sha256 " + r.Text("sha256"), sha256Hex(got) == r.Text("sha256")
+		return "sha256 " + r.Text("sha256"), sha256Hex(withNodeNames(got)) == r.Text("sha256")
 	}
 	return "<nothing recorded>", false
 }
@@ -262,7 +262,7 @@ func TestOracleStore(t *testing.T) {
 			}, "\n")
 			switch recorded := property(state, "derived").(type) {
 			case string:
-				if sha256Hex(derived) != recorded {
+				if sha256Hex(withNodeNames(derived)) != recorded {
 					differ("derived (appearance, readability, public, export, favicon)", derived, "sha256 "+recorded)
 				}
 			case []any:
@@ -368,7 +368,8 @@ func profileRows(t testing.TB, ctx context.Context, db *store.DB, skip map[int64
 		}
 		var storedData any = maskRevision(recordedJSON(data))
 		if len(units(storedData.(string))) > 200 {
-			storedData = object("len", float64(len(units(maskRevision(recordedJSON(data))))), "sha256", sha256Hex(maskRevision(recordedJSON(data))))
+			node := withNodeNames(maskRevision(recordedJSON(data)))
+			storedData = object("len", float64(len(units(node))), "sha256", sha256Hex(node))
 		}
 		out = append(out, object(
 			"id", float64(id), "name", name, "description", description, "is_active", active,

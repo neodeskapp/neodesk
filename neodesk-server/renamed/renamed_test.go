@@ -39,7 +39,10 @@ var answerNames = []string{
 // jsonOnly are old names that code uses for other things too (a
 // translation key, a form's own field), so they are looked for only as
 // members of JSON: openapi.json, the goldens and ndcli's commands.
-var jsonOnly = map[string]bool{"expires_in": true, "timeout_sec": true}
+var jsonOnly = map[string]bool{"expires_in": true, "timeout_sec": true,
+	// the console's components and session state keep these names for
+	// their own props; the API's members are snake_case
+	"appName": true, "logoType": true, "fontHeading": true, "fontBody": true}
 
 // oldTexts are texts of the API that changed with the formats standard:
 // the old text and what it is now.
@@ -62,6 +65,9 @@ var stillUsed = map[string]string{
 	"sdks/python/neodesk_cdap/config.py timeout_sec":       "the refusal of the old key",
 	"sdks/python/tests/test_config.py poll_interval_sec":   "the test of that refusal",
 	"web-ui/src/lib/devices/panel-logic.ts uptime_secs":    "the device's hardware report as it sent it",
+	// the generator takes a profile's name under its legacy names too
+	// (ValidateBranding), which this case sends
+	"neodesk-server/console/contract/testdata/golden/cases/generator appName": "the generator's legacy input",
 }
 
 // skipped are folders of goldens that hold the console's texts, whose

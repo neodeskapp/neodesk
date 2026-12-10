@@ -34,7 +34,7 @@ export type LanguageRow = v.InferOutput<typeof LanguageRow>;
 
 const LanguageList = v.looseObject({
 	languages: v.optional(v.array(LanguageRow), []),
-	refKeyCount: Count
+	ref_key_count: Count
 });
 
 export function listLanguages(signal?: AbortSignal) {

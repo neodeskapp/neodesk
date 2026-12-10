@@ -15,7 +15,7 @@ type Strings = Parameters<typeof setStrings>[2];
 interface PublicBoot {
 	lang?: string;
 	dir?: 'ltr' | 'rtl';
-	themeMode?: string;
+	theme_mode?: string;
 	palettes?: { light: Palette; dark: Palette };
 	stringsUrl?: string;
 	strings?: Promise<Response>;
@@ -51,7 +51,7 @@ export async function startPublic(): Promise<void> {
 	const lang = boot?.lang ?? root.lang ?? 'en';
 	const dir = boot?.dir ?? (root.dir === 'rtl' ? 'rtl' : 'ltr');
 	publicPage.failed = false;
-	if (!themed) initTheme(boot?.themeMode ?? 'system', boot?.palettes ?? { light: null, dark: null });
+	if (!themed) initTheme(boot?.theme_mode ?? 'system', boot?.palettes ?? { light: null, dark: null });
 	themed = true;
 	try {
 		setStrings(lang, dir, await loadStrings(boot, lang));

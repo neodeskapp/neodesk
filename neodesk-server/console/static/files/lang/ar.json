@@ -1458,6 +1458,7 @@
       "readability_type_image": "صورة",
       "readability_type_gradient": "تدرّج لوني",
       "refused_theme_file": "هذا ليس ملف مظهر لوحدة التحكم.",
+      "refused_old_theme_file": "ملف المظهر هذا من إصدار NeoDesk أقدم من 4.0.0 ولا يمكن استيراده.",
       "refused_font_file": "هذا ليس ملف خط. ارفع ملف ‎.woff2 أو ‎.ttf.",
       "refused_image_file": "هذه ليست صورة. ارفع ملف PNG أو JPG أو GIF أو WebP.",
       "refused_picture_missing": "لم تعد هذه الصورة موجودة على الخادم.",

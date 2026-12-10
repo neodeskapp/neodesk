@@ -56,7 +56,7 @@
 		void load();
 		// The console's name for the window title, as the old page had it
 		getLoginPage()
-			.then((p) => (appName = p.appName))
+			.then((p) => (appName = p.app_name))
 			.catch(() => {});
 	});
 </script>

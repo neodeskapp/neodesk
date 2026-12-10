@@ -9440,6 +9440,7 @@
        "refused_logo_image": "Wähle ein Bild oder gib seine Adresse ein, oder wähle ein anderes Logo.",
        "refused_logo_svg": "Füge den SVG-Code ein oder wähle ein anderes Logo.",
        "refused_logo_text": "Gib den Logotext ein oder wähle ein anderes Logo.",
+       "refused_old_theme_file": "Diese Darstellungsdatei stammt aus einer NeoDesk-Version vor 4.0.0 und lässt sich nicht importieren.",
        "refused_outside_address": "Bilder von anderen Websites werden in der Konsole nicht geladen. Lade das Bild stattdessen hier hoch.",
        "refused_picture_in_use": "Eine Einstellung oder ein gespeichertes Erscheinungsbild verwendet dieses Bild, deshalb lässt es sich nicht löschen.",
        "refused_picture_missing": "Dieses Bild ist nicht mehr auf dem Server.",

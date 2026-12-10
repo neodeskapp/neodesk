@@ -4,9 +4,9 @@
   "method": "POST",
   "path": "/api/settings/branding",
   "body": {
-   "appName": 42,
-   "footerText": true,
-   "loginSlides": "not a list"
+   "app_name": 42,
+   "footer_text": true,
+   "login_slides": "not a list"
   }
  },
  "recordings": 2,
@@ -40,10 +40,10 @@
     "kind": "json",
     "json": {
      "error": "The slides must be a list of at most 10 slides.",
-     "field": "loginSlides",
+     "field": "login_slides",
      "fields": [
       {
-       "field": "loginSlides",
+       "field": "login_slides",
        "message": "The slides must be a list of at most 10 slides."
       }
      ],

@@ -10,7 +10,7 @@ import { SEARCH_INDEX } from '../../../src/lib/settings/search-index.ts';
 vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
-		data: { appName: 'Desk', customCss: '.a {}' },
+		data: { app_name: 'Desk', custom_css: '.a {}' },
 		readability: null,
 		mode: 'custom'
 	})),
@@ -51,10 +51,10 @@ test('every Appearance entry of the settings search is on the page', async () =>
 test('every Branding entry of the settings search is on the Branding part', async () => {
 	// on a server that may hide the badge, which shows its two switches too
 	vi.mocked(settingsApi.getBranding).mockResolvedValueOnce({
-		data: { appName: 'Desk', customCss: '.a {}' },
+		data: { app_name: 'Desk', custom_css: '.a {}' },
 		readability: null,
 		mode: 'custom',
-		canHidePoweredBy: true
+		can_hide_powered_by: true
 	});
 	render(BrandingTab);
 	await screen.findByLabelText('branding.app_name');

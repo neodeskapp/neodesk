@@ -10,7 +10,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
-// The console loads the stored branding at start, before it listens. A
+// The console loads the stored branding at start, before it listens, and
+// renames a setting stored before 4.0.0 (here appName) on the way. A
 // palettes file that cannot be read stops the start, as it stopped the
 // Node console.
 func TestBrandingAtStart(t *testing.T) {
@@ -34,14 +35,14 @@ func TestBrandingAtStart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := s.Deps().Branding.GetBranding().Text("appName"); got != "NeoDesk" {
-		t.Errorf("appName before Start = %q", got)
+	if got := s.Deps().Branding.GetBranding().Text("app_name"); got != "NeoDesk" {
+		t.Errorf("app_name before Start = %q", got)
 	}
 	if err := s.Start(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if got, rev := s.Deps().Branding.GetBranding().Text("appName"), s.Deps().Branding.Revision(); got != "Stored" || rev != "8d6cfd59" {
-		t.Errorf("after Start: appName %q, revision %q", got, rev)
+	if got, rev := s.Deps().Branding.GetBranding().Text("app_name"), s.Deps().Branding.Revision(); got != "Stored" || rev != "be1482b7" {
+		t.Errorf("after Start: app_name %q, revision %q", got, rev)
 	}
 	s.Stop()
 

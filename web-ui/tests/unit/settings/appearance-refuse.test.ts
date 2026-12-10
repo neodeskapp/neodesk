@@ -16,14 +16,14 @@ import {
 
 const stored = vi.hoisted(() => ({
 	data: {
-		appName: 'Desk',
-		themeMode: 'custom',
-		bgType: 'color',
-		bgColor: '#102030',
-		loginPromoMode: 'slides',
-		loginSlides: [
-			{ id: 'a', imageUrl: '/img/login-slides/free.jpg', title: 'One' },
-			{ id: 'b', imageUrl: '/img/login-slides/remote.jpg', title: 'Two' }
+		app_name: 'Desk',
+		theme_mode: 'custom',
+		bg_type: 'color',
+		bg_color: '#102030',
+		login_promo_mode: 'slides',
+		login_slides: [
+			{ id: 'a', image_url: '/img/login-slides/free.jpg', title: 'One' },
+			{ id: 'b', image_url: '/img/login-slides/remote.jpg', title: 'Two' }
 		]
 	} as Record<string, unknown>
 }));
@@ -62,83 +62,83 @@ describe('appearanceProblems', () => {
 	test('colours, gradients, addresses, slides and logos', () => {
 		const saved = base();
 		const v = base({
-			bgColor: 'red;}',
-			bgGradient: 'url(javascript:alert(1))',
-			loginPromoMode: 'classic',
-			loginBgType: 'image',
-			loginBgImageUrl: 'https://example.com/a.jpg',
-			agentBgType: 'image',
-			agentBgImageUrl: 'javascript:alert(1)',
-			colors: { ...saved.colors, accentBlue: '#12345g', bgPrimary: '' },
-			logoType: 'icon',
-			logoIcon: 'rocket_launch'
+			bg_color: 'red;}',
+			bg_gradient: 'url(javascript:alert(1))',
+			login_promo_mode: 'classic',
+			login_bg_type: 'image',
+			login_bg_image_url: 'https://example.com/a.jpg',
+			agent_bg_type: 'image',
+			agent_bg_image_url: 'javascript:alert(1)',
+			colors: { ...saved.colors, accent_blue: '#12345g', bg_primary: '' },
+			logo_type: 'icon',
+			logo_icon: 'rocket_launch'
 		});
-		v.loginSlides = [{ ...v.loginSlides[0]!, imageUrl: 'javascript:alert(1)' }];
+		v.login_slides = [{ ...v.login_slides[0]!, image_url: 'javascript:alert(1)' }];
 		expect(appearanceProblems(v, saved, { pendingLogo: false })).toEqual({
-			bgColor: 'settings.appearance.refused_color',
-			loginBgImageUrl: 'settings.appearance.refused_outside_address',
-			agentBgImageUrl: 'settings.appearance.refused_address',
-			'colors.accentBlue': 'settings.appearance.refused_color',
-			logoIcon: 'settings.appearance.refused_icon'
+			bg_color: 'settings.appearance.refused_color',
+			login_bg_image_url: 'settings.appearance.refused_outside_address',
+			agent_bg_image_url: 'settings.appearance.refused_address',
+			'colors.accent_blue': 'settings.appearance.refused_color',
+			logo_icon: 'settings.appearance.refused_icon'
 		});
 		// the slides count only in the slideshow, and the sign-in background only outside it
-		v.loginPromoMode = 'slides';
-		v.loginSlides = [
-			{ ...v.loginSlides[0]!, imageUrl: '/ok.png' },
-			{ ...v.loginSlides[0]!, id: 'b', imageUrl: '//host/a.png' }
+		v.login_promo_mode = 'slides';
+		v.login_slides = [
+			{ ...v.login_slides[0]!, image_url: '/ok.png' },
+			{ ...v.login_slides[0]!, id: 'b', image_url: '//host/a.png' }
 		];
 		expect(appearanceProblems(v, saved, { pendingLogo: false })).toMatchObject({
-			'loginSlides.1.imageUrl': 'settings.appearance.refused_address'
+			'login_slides.1.image_url': 'settings.appearance.refused_address'
 		});
-		expect(appearanceProblems(v, saved, { pendingLogo: false })).not.toHaveProperty('loginBgImageUrl');
+		expect(appearanceProblems(v, saved, { pendingLogo: false })).not.toHaveProperty('login_bg_image_url');
 	});
 
 	test('hidden kinds, the custom colours outside Custom, and stored values pass', () => {
-		const saved = base({ bgGradient: 'javascriptalert(1))' });
+		const saved = base({ bg_gradient: 'javascriptalert(1))' });
 		const v = base({
-			themeMode: 'dark',
-			colors: { ...saved.colors, accentRed: '#12345g' },
-			bgGradient: 'javascriptalert(1))',
-			loginBgColor: 'nope'
+			theme_mode: 'dark',
+			colors: { ...saved.colors, accent_red: '#12345g' },
+			bg_gradient: 'javascriptalert(1))',
+			login_bg_color: 'nope'
 		});
 		expect(appearanceProblems(v, saved, { pendingLogo: false })).toEqual({});
 	});
 
 	test("the accent colour is the brand's and checked in every theme", () => {
 		const saved = base();
-		for (const themeMode of ['system', 'light', 'dark', 'custom'] as const) {
-			const v = base({ themeMode, colors: { ...saved.colors, accentBlue: '#12345g' } });
-			expect(appearanceProblems(v, saved, { pendingLogo: false }), themeMode).toEqual({
-				'colors.accentBlue': 'settings.appearance.refused_color'
+		for (const theme_mode of ['system', 'light', 'dark', 'custom'] as const) {
+			const v = base({ theme_mode, colors: { ...saved.colors, accent_blue: '#12345g' } });
+			expect(appearanceProblems(v, saved, { pendingLogo: false }), theme_mode).toEqual({
+				'colors.accent_blue': 'settings.appearance.refused_color'
 			});
 		}
-		const ok = base({ themeMode: 'light', colors: { ...saved.colors, accentBlue: '#c2410c' } });
+		const ok = base({ theme_mode: 'light', colors: { ...saved.colors, accent_blue: '#c2410c' } });
 		expect(appearanceProblems(ok, saved, { pendingLogo: false })).toEqual({});
 	});
 
 	test('a logo kind without its content', () => {
 		const saved = base();
 		expect(
-			appearanceProblems(base({ logoType: 'text', logoText: ' ' }), saved, { pendingLogo: false })
+			appearanceProblems(base({ logo_type: 'text', logo_text: ' ' }), saved, { pendingLogo: false })
 		).toEqual({
-			logoText: 'settings.appearance.refused_logo_text'
-		});
-		expect(appearanceProblems(base({ logoType: 'svg', logoSvg: '' }), saved, { pendingLogo: false })).toEqual(
-			{
-				logoSvg: 'settings.appearance.refused_logo_svg'
-			}
-		);
-		expect(
-			appearanceProblems(base({ logoType: 'image', logoUrl: '' }), saved, { pendingLogo: false })
-		).toEqual({
-			logoUrl: 'settings.appearance.refused_logo_image'
+			logo_text: 'settings.appearance.refused_logo_text'
 		});
 		expect(
-			appearanceProblems(base({ logoType: 'image', logoUrl: '' }), saved, { pendingLogo: true })
+			appearanceProblems(base({ logo_type: 'svg', logo_svg: '' }), saved, { pendingLogo: false })
+		).toEqual({
+			logo_svg: 'settings.appearance.refused_logo_svg'
+		});
+		expect(
+			appearanceProblems(base({ logo_type: 'image', logo_url: '' }), saved, { pendingLogo: false })
+		).toEqual({
+			logo_url: 'settings.appearance.refused_logo_image'
+		});
+		expect(
+			appearanceProblems(base({ logo_type: 'image', logo_url: '' }), saved, { pendingLogo: true })
 		).toEqual({});
 		expect(LOGO_ICONS).toContain('dns');
 		expect(
-			appearanceProblems(base({ logoType: 'icon', logoIcon: 'cloud' }), saved, { pendingLogo: false })
+			appearanceProblems(base({ logo_type: 'icon', logo_icon: 'cloud' }), saved, { pendingLogo: false })
 		).toEqual({});
 	});
 });
@@ -187,8 +187,8 @@ describe('the Appearance form', () => {
 				data: {
 					success: false,
 					error: 'Nope',
-					field: 'customCss',
-					fields: [{ field: 'customCss', message: 'Nope' }]
+					field: 'custom_css',
+					fields: [{ field: 'custom_css', message: 'Nope' }]
 				}
 			})
 		);

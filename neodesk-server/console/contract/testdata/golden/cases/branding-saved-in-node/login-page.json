@@ -42,48 +42,48 @@
    "body": {
     "kind": "json",
     "json": {
-     "appName": "Contract Console",
      "appVersion": "<version>",
+     "app_name": "Contract Console",
      "attestation": null,
      "branding": {
-      "footerText": "Contract footer",
-      "loginPromoMode": "slides",
-      "loginSlides": [
+      "footer_text": "Contract footer",
+      "login_promo_mode": "slides",
+      "login_slides": [
        {
         "body": "Body one",
         "id": "s1",
-        "imageUrl": "/wallpapers/a.jpg",
+        "image_url": "/wallpapers/a.jpg",
         "overlay": 0.4,
-        "slideKey": "one",
+        "slide_key": "one",
         "title": "First"
        },
        {
         "body": "",
         "id": "s2",
-        "imageUrl": "",
+        "image_url": "",
         "overlay": 0.7,
-        "slideKey": "",
+        "slide_key": "",
         "title": "Second"
        },
        {
         "body": "",
         "id": "slide-3",
-        "imageUrl": "",
+        "image_url": "",
         "overlay": 0,
-        "slideKey": "",
+        "slide_key": "",
         "title": "Third"
        }
       ],
-      "loginSubtitle": "Sign in to the contract console",
-      "loginTitle": "Welcome back",
-      "logoDarkUrl": "",
-      "logoIcon": "hub",
-      "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
-      "logoText": "Contract",
-      "logoTextAccent": "Co",
-      "logoType": "text",
-      "logoUrl": "",
-      "showPoweredBy": true
+      "login_subtitle": "Sign in to the contract console",
+      "login_title": "Welcome back",
+      "logo_dark_url": "",
+      "logo_icon": "hub",
+      "logo_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
+      "logo_text": "Contract",
+      "logo_text_accent": "Co",
+      "logo_type": "text",
+      "logo_url": "",
+      "show_powered_by": true
      },
      "csrfToken": "<volatile>",
      "desktopMode": false,
@@ -318,48 +318,48 @@
    "body": {
     "kind": "json",
     "json": {
-     "appName": "Contract Console",
      "appVersion": "<version>",
+     "app_name": "Contract Console",
      "attestation": null,
      "branding": {
-      "footerText": "Contract footer",
-      "loginPromoMode": "slides",
-      "loginSlides": [
+      "footer_text": "Contract footer",
+      "login_promo_mode": "slides",
+      "login_slides": [
        {
         "body": "Body one",
         "id": "s1",
-        "imageUrl": "/wallpapers/a.jpg",
+        "image_url": "/wallpapers/a.jpg",
         "overlay": 0.4,
-        "slideKey": "one",
+        "slide_key": "one",
         "title": "First"
        },
        {
         "body": "",
         "id": "s2",
-        "imageUrl": "",
+        "image_url": "",
         "overlay": 0.7,
-        "slideKey": "",
+        "slide_key": "",
         "title": "Second"
        },
        {
         "body": "",
         "id": "slide-3",
-        "imageUrl": "",
+        "image_url": "",
         "overlay": 0,
-        "slideKey": "",
+        "slide_key": "",
         "title": "Third"
        }
       ],
-      "loginSubtitle": "Sign in to the contract console",
-      "loginTitle": "Welcome back",
-      "logoDarkUrl": "",
-      "logoIcon": "hub",
-      "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
-      "logoText": "Contract",
-      "logoTextAccent": "Co",
-      "logoType": "text",
-      "logoUrl": "",
-      "showPoweredBy": true
+      "login_subtitle": "Sign in to the contract console",
+      "login_title": "Welcome back",
+      "logo_dark_url": "",
+      "logo_icon": "hub",
+      "logo_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
+      "logo_text": "Contract",
+      "logo_text_accent": "Co",
+      "logo_type": "text",
+      "logo_url": "",
+      "show_powered_by": true
      },
      "csrfToken": "<volatile>",
      "desktopMode": false,

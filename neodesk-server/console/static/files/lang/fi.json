@@ -1451,6 +1451,7 @@
       "readability_type_image": "kuva",
       "readability_type_gradient": "liukuväri",
       "refused_theme_file": "Tämä ei ole konsolin ulkoasutiedosto.",
+      "refused_old_theme_file": "Tämä ulkoasutiedosto on peräisin NeoDeskin 4.0.0:aa vanhemmasta versiosta, eikä sitä voi tuoda.",
       "refused_font_file": "Tämä ei ole fonttitiedosto. Lähetä .woff2- tai .ttf-tiedosto.",
       "refused_image_file": "Tämä ei ole kuva. Lähetä PNG-, JPG-, GIF- tai WebP-tiedosto.",
       "refused_picture_missing": "Tätä kuvaa ei ole enää palvelimella.",

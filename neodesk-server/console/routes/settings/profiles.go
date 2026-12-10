@@ -94,6 +94,10 @@ func (h *handlers) createProfile(w http.ResponseWriter, r *http.Request) {
 		fail(err)
 		return
 	}
+	if refused := oldBrandingName(body); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	name, err := jsText(branding.Field(body, "name"))
 	if err != nil {
 		fail(branding.ErrInvalidProfileName)
@@ -138,6 +142,10 @@ func (h *handlers) updateProfile(w http.ResponseWriter, r *http.Request) {
 	body, err := requestBody(r)
 	if err != nil {
 		fail(err)
+		return
+	}
+	if refused := oldBrandingName(body); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
 		return
 	}
 	update := branding.ProfileUpdate{
@@ -193,6 +201,10 @@ func (h *handlers) duplicateProfile(w http.ResponseWriter, r *http.Request) {
 	body, err := requestBody(r)
 	if err != nil {
 		fail(err)
+		return
+	}
+	if refused := oldBrandingName(body); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
 		return
 	}
 	name := branding.Field(body, "name")

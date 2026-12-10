@@ -1453,6 +1453,7 @@
       "readability_type_image": "o imagine",
       "readability_type_gradient": "un gradient",
       "refused_theme_file": "Acesta nu este un fișier de aspect al consolei.",
+      "refused_old_theme_file": "Acest fișier de aspect provine dintr-o versiune NeoDesk anterioară 4.0.0 și nu poate fi importat.",
       "refused_font_file": "Acesta nu este un fișier de font. Încărcați un fișier .woff2 sau .ttf.",
       "refused_image_file": "Aceasta nu este o imagine. Încărcați un fișier PNG, JPG, GIF sau WebP.",
       "refused_picture_missing": "Această imagine nu mai este pe server.",

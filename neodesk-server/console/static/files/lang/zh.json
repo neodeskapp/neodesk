@@ -1445,6 +1445,7 @@
       "readability_type_image": "图片",
       "readability_type_gradient": "渐变",
       "refused_theme_file": "这不是控制台的外观文件。",
+      "refused_old_theme_file": "此外观文件来自 4.0.0 之前的 NeoDesk 版本，无法导入。",
       "refused_font_file": "这不是字体文件。请上传 .woff2 或 .ttf 文件。",
       "refused_image_file": "这不是图片。请上传 PNG、JPG、GIF 或 WebP 文件。",
       "refused_picture_missing": "这张图片已不在服务器上。",

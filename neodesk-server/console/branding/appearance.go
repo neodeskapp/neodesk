@@ -11,7 +11,7 @@ import (
 // that is stored. The nested shape groups the settings in sections
 // (identity, palette, login ...), optionally under "appearance"; flat keys
 // beside the sections win. The result always carries
-// appearanceSchemaVersion "2", unless the input is no object at all.
+// appearance_schema_version "2", unless the input is no object at all.
 func FlattenAppearanceInput(input any) (out *Object, err error) {
 	defer catch(&err)
 	return flattenAppearanceInput(input), nil
@@ -60,8 +60,8 @@ func flattenAppearanceInput(input any) *Object {
 			flat.Set("colors", spread(merged, named))
 		}
 	}
-	flat.Set("appearanceSchemaVersion", "2")
-	for _, key := range []string{"bgSize", "rdclientBgSize"} {
+	flat.Set("appearance_schema_version", "2")
+	for _, key := range []string{"bg_size", "rdclient_bg_size"} {
 		if size, ok := flat.Get(key); ok && Truthy(size) {
 			flat.Set(key, normalizeBackgroundSize(size))
 		}
@@ -105,7 +105,7 @@ func (s *Service) ResolveThemeColors(branding any) (out *Object, err error) {
 func (s *Service) resolveThemeColors(branding any) *Object {
 	var mode, stored any = Undefined, Undefined
 	if Truthy(branding) {
-		mode = property(branding, "themeMode")
+		mode = property(branding, "theme_mode")
 	}
 	switch normalizeThemeMode(mode) {
 	case "light", "system":
@@ -194,12 +194,12 @@ func contrastRatio(hexA, hexB any) (float64, bool) {
 // the appearance model.
 func backgroundSpec(branding any, prefix, defaultType string) *Object {
 	return object(
-		"type", or(property(branding, prefix+"BgType"), defaultType),
-		"color", or(property(branding, prefix+"BgColor"), ""),
-		"gradient", or(property(branding, prefix+"BgGradient"), ""),
-		"imageUrl", or(property(branding, prefix+"BgImageUrl"), ""),
-		"overlay", or(property(branding, prefix+"BgOverlay"), ""),
-		"size", normalizeBackgroundSize(or(property(branding, prefix+"BgSize"), "cover")),
+		"type", or(property(branding, prefix+"_bg_type"), defaultType),
+		"color", or(property(branding, prefix+"_bg_color"), ""),
+		"gradient", or(property(branding, prefix+"_bg_gradient"), ""),
+		"image_url", or(property(branding, prefix+"_bg_image_url"), ""),
+		"overlay", or(property(branding, prefix+"_bg_overlay"), ""),
+		"size", normalizeBackgroundSize(or(property(branding, prefix+"_bg_size"), "cover")),
 	)
 }
 
@@ -233,71 +233,71 @@ func (s *Service) appearanceModel(input any) *Object {
 		"type", "neodesk-appearance",
 		"revision", s.Revision(),
 		"identity", object(
-			"appName", get("appName"),
-			"appDescription", get("appDescription"),
-			"logoType", get("logoType"),
-			"logoIcon", get("logoIcon"),
-			"logoSvg", get("logoSvg"),
-			"logoUrl", get("logoUrl"),
-			"logoText", get("logoText"),
-			"logoTextAccent", get("logoTextAccent"),
-			"faviconSvg", get("faviconSvg"),
+			"app_name", get("app_name"),
+			"app_description", get("app_description"),
+			"logo_type", get("logo_type"),
+			"logo_icon", get("logo_icon"),
+			"logo_svg", get("logo_svg"),
+			"logo_url", get("logo_url"),
+			"logo_text", get("logo_text"),
+			"logo_text_accent", get("logo_text_accent"),
+			"favicon_svg", get("favicon_svg"),
 		),
 		"typography", object(
-			"fontHeading", get("fontHeading"),
-			"fontBody", get("fontBody"),
+			"font_heading", get("font_heading"),
+			"font_body", get("font_body"),
 		),
 		"palette", object(
-			"mode", or(get("themeMode"), "dark"),
+			"mode", or(get("theme_mode"), "dark"),
 			"colors", spread(NewObject(), or(colors, NewObject())),
 			"semantic", semantic,
 		),
 		"backgrounds", object(
 			"console", object(
-				"type", or(get("bgType"), "none"),
-				"color", or(get("bgColor"), ""),
-				"gradient", or(get("bgGradient"), ""),
-				"imageUrl", or(get("bgImageUrl"), ""),
-				"blur", or(get("bgBlur"), ""),
-				"overlay", or(get("bgOverlay"), ""),
-				"size", normalizeBackgroundSize(or(get("bgSize"), "cover")),
+				"type", or(get("bg_type"), "none"),
+				"color", or(get("bg_color"), ""),
+				"gradient", or(get("bg_gradient"), ""),
+				"image_url", or(get("bg_image_url"), ""),
+				"blur", or(get("bg_blur"), ""),
+				"overlay", or(get("bg_overlay"), ""),
+				"size", normalizeBackgroundSize(or(get("bg_size"), "cover")),
 			),
 			"login", backgroundSpec(branding, "login", "inherit"),
 			"agent", backgroundSpec(branding, "agent", "none"),
 			"rdclient", backgroundSpec(branding, "rdclient", "inherit"),
 		),
 		"surfaces", object(
-			"glassEnabled", notFalse("glassEnabled"),
-			"glassColor", get("glassColor"),
-			"glassBlur", get("glassBlur"),
-			"glassOpacity", get("glassOpacity"),
+			"glass_enabled", notFalse("glass_enabled"),
+			"glass_color", get("glass_color"),
+			"glass_blur", get("glass_blur"),
+			"glass_opacity", get("glass_opacity"),
 		),
 	)
-	promoMode := normalizeLoginPromoMode(get("loginPromoMode"))
-	slides := get("loginSlides")
+	promoMode := normalizeLoginPromoMode(get("login_promo_mode"))
+	slides := get("login_slides")
 	if _, isArray := slides.([]any); !isArray {
 		slides = sanitizeLoginSlides(slides)
 	}
 	out.Set("login", object(
-		"title", get("loginTitle"),
-		"subtitle", get("loginSubtitle"),
-		"promoMode", promoMode,
+		"title", get("login_title"),
+		"subtitle", get("login_subtitle"),
+		"promo_mode", promoMode,
 		"slides", slides,
 	))
 	out.Set("footer", object(
-		"text", get("footerText"),
-		"showPoweredBy", notFalse("showPoweredBy"),
-		"agentShowPoweredBy", notFalse("agentShowPoweredBy"),
+		"text", get("footer_text"),
+		"show_powered_by", notFalse("show_powered_by"),
+		"agent_show_powered_by", notFalse("agent_show_powered_by"),
 	))
 	customCSS := false
-	if css := get("customCss"); Truthy(css) {
+	if css := get("custom_css"); Truthy(css) {
 		text, isString := css.(string)
 		if !isString {
-			throwType("branding.customCss.trim is not a function")
+			throwType("branding.custom_css.trim is not a function")
 		}
 		customCSS = trim(text) != ""
 	}
-	out.Set("advanced", object("customCssEnabled", customCSS))
+	out.Set("advanced", object("custom_css_enabled", customCSS))
 	return out
 }
 
@@ -328,7 +328,7 @@ func (s *Service) SettingsReadability(branding any) (out *Object, err error) {
 	if !Truthy(settings) {
 		settings = s.GetBranding()
 	}
-	if normalizeThemeMode(property(settings, "themeMode")) == "custom" {
+	if normalizeThemeMode(property(settings, "theme_mode")) == "custom" {
 		return out, nil
 	}
 	issues, _ := property(out, "issues").([]any)
@@ -377,23 +377,23 @@ func (s *Service) assessReadability(input any) *Object {
 			"severity", severity,
 			"ratio", rounded,
 			"minimum", minimum,
-			"messageKey", "branding.readability_contrast",
-			"messageParams", object("item", id, "ratio", fixed, "minimum", minimum),
+			"message_key", "branding.readability_contrast",
+			"message_params", object("item", id, "ratio", fixed, "minimum", minimum),
 			"message", id+" contrast ratio "+fixed+" is below "+numberString(minimum)+":1",
 		))
 	}
-	checkPair("page-text", color("textPrimary"), color("bgPrimary"), 4.5)
-	checkPair("card-text", color("textPrimary"), color("bgSecondary"), 4.5)
-	checkPair("muted-text", color("textSecondary"), color("bgSecondary"), 3)
-	checkPair("button-primary", "#ffffff", color("accentBlue"), 3)
+	checkPair("page-text", color("text_primary"), color("bg_primary"), 4.5)
+	checkPair("card-text", color("text_primary"), color("bg_secondary"), 4.5)
+	checkPair("muted-text", color("text_secondary"), color("bg_secondary"), 3)
+	checkPair("button-primary", "#ffffff", color("accent_blue"), 3)
 
 	for _, item := range []struct {
 		id            string
 		kind, overlay any
 	}{
-		{"console-background", get("bgType"), get("bgOverlay")},
-		{"login-background", get("loginBgType"), or(get("loginBgOverlay"), get("bgOverlay"))},
-		{"rdclient-background", get("rdclientBgType"), or(get("rdclientBgOverlay"), get("bgOverlay"))},
+		{"console-background", get("bg_type"), get("bg_overlay")},
+		{"login-background", get("login_bg_type"), or(get("login_bg_overlay"), get("bg_overlay"))},
+		{"rdclient-background", get("rdclient_bg_type"), or(get("rdclient_bg_overlay"), get("bg_overlay"))},
 	} {
 		if item.kind != "image" && item.kind != "gradient" {
 			continue
@@ -403,8 +403,8 @@ func (s *Service) assessReadability(input any) *Object {
 			issues = append(issues, object(
 				"id", item.id,
 				"severity", "warning",
-				"messageKey", "branding.readability_background",
-				"messageParams", object("item", item.id, "type", kind),
+				"message_key", "branding.readability_background",
+				"message_params", object("item", item.id, "type", kind),
 				"message", item.id+" uses "+kind+" with a low overlay; text may be hard to read.",
 			))
 		}
@@ -436,7 +436,7 @@ func (s *Service) publicAppearance() *Object {
 	colors := or(sub(appearance, "palette", "colors"), NewObject())
 	color := func(key, fallback string) any { return or(property(colors, key), fallback) }
 	only := func(logoType, key string) any {
-		if identity("logoType") == logoType {
+		if identity("logo_type") == logoType {
 			return identity(key)
 		}
 		return ""
@@ -452,38 +452,38 @@ func (s *Service) publicAppearance() *Object {
 		"revision", s.Revision(),
 		"product", "neodesk-appearance",
 		"identity", object(
-			"appName", or(identity("appName"), "NeoDesk"),
-			"appDescription", or(identity("appDescription"), ""),
-			"logoType", or(identity("logoType"), "icon"),
-			"logoIcon", or(identity("logoIcon"), "dns"),
-			"logoUrl", only("image", "logoUrl"),
-			"logoText", only("text", "logoText"),
-			"logoTextAccent", only("text", "logoTextAccent"),
+			"app_name", or(identity("app_name"), "NeoDesk"),
+			"app_description", or(identity("app_description"), ""),
+			"logo_type", or(identity("logo_type"), "icon"),
+			"logo_icon", or(identity("logo_icon"), "dns"),
+			"logo_url", only("image", "logo_url"),
+			"logo_text", only("text", "logo_text"),
+			"logo_text_accent", only("text", "logo_text_accent"),
 		),
 		"palette", object(
 			"mode", or(sub(appearance, "palette", "mode"), "dark"),
-			"primary", color("accentBlue", "#58a6ff"),
-			"primaryHover", color("accentBlueHover", "#79c0ff"),
-			"background", color("bgPrimary", "#0d1117"),
-			"surface", color("bgSecondary", "#161b22"),
-			"surfaceRaised", color("bgTertiary", "#21262d"),
-			"text", color("textPrimary", "#e6edf3"),
-			"muted", color("textSecondary", "#8b949e"),
-			"border", color("borderPrimary", "#30363d"),
-			"danger", color("accentRed", "#f85149"),
-			"warning", color("accentYellow", "#d29922"),
-			"success", color("accentGreen", "#2ea44f"),
+			"primary", color("accent_blue", "#58a6ff"),
+			"primary_hover", color("accent_blue_hover", "#79c0ff"),
+			"background", color("bg_primary", "#0d1117"),
+			"surface", color("bg_secondary", "#161b22"),
+			"surface_raised", color("bg_tertiary", "#21262d"),
+			"text", color("text_primary", "#e6edf3"),
+			"muted", color("text_secondary", "#8b949e"),
+			"border", color("border_primary", "#30363d"),
+			"danger", color("accent_red", "#f85149"),
+			"warning", color("accent_yellow", "#d29922"),
+			"success", color("accent_green", "#2ea44f"),
 		),
 		"surfaces", object(
-			"glassEnabled", sub(appearance, "surfaces", "glassEnabled"),
-			"glassBlur", sub(appearance, "surfaces", "glassBlur"),
-			"glassOpacity", sub(appearance, "surfaces", "glassOpacity"),
+			"glass_enabled", sub(appearance, "surfaces", "glass_enabled"),
+			"glass_blur", sub(appearance, "surfaces", "glass_blur"),
+			"glass_opacity", sub(appearance, "surfaces", "glass_opacity"),
 		),
 		"background", object(
 			"type", bg("type", "none"),
 			"color", bg("color", ""),
 			"gradient", bg("gradient", ""),
-			"imageUrl", bg("imageUrl", ""),
+			"image_url", bg("image_url", ""),
 			"overlay", bg("overlay", ""),
 			"size", normalizeBackgroundSize(bg("size", "cover")),
 		),

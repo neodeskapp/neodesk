@@ -28,7 +28,7 @@
 		note = ''
 	}: {
 		form: AppearanceForm;
-		field: Exclude<PictureField, 'logoUrl'>;
+		field: Exclude<PictureField, 'logo_url'>;
 		id: string;
 		label: string;
 		help: string;

@@ -1451,6 +1451,7 @@
       "readability_type_image": "bir resim",
       "readability_type_gradient": "bir renk geçişi",
       "refused_theme_file": "Bu bir konsol görünüm dosyası değil.",
+      "refused_old_theme_file": "Bu görünüm dosyası 4.0.0 öncesi bir NeoDesk sürümünden geliyor ve içe aktarılamaz.",
       "refused_font_file": "Bu bir yazı tipi dosyası değil. Bir .woff2 veya .ttf dosyası yükleyin.",
       "refused_image_file": "Bu bir resim değil. PNG, JPG, GIF veya WebP dosyası yükleyin.",
       "refused_picture_missing": "Bu resim artık sunucuda değil.",

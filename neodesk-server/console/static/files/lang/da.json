@@ -1451,6 +1451,7 @@
       "readability_type_image": "et billede",
       "readability_type_gradient": "en gradient",
       "refused_theme_file": "Dette er ikke en udseendefil fra konsollen.",
+      "refused_old_theme_file": "Denne udseendefil stammer fra en NeoDesk-version før 4.0.0 og kan ikke importeres.",
       "refused_font_file": "Dette er ikke en skrifttypefil. Upload en .woff2- eller .ttf-fil.",
       "refused_image_file": "Dette er ikke et billede. Upload en PNG-, JPG-, GIF- eller WebP-fil.",
       "refused_picture_missing": "Dette billede findes ikke længere på serveren.",

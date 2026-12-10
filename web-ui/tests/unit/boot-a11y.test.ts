@@ -41,7 +41,7 @@ function goString(name: string): string {
 const boot = {
 	lang: 'en',
 	dir: 'ltr',
-	themeMode: 'light',
+	theme_mode: 'light',
 	palettes: { light: null, dark: null },
 	stringsUrl: '/api/console/strings/en',
 	publicPaths: ['/login']

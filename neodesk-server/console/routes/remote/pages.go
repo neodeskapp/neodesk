@@ -16,7 +16,7 @@ import (
 // the console's name and logo, the languages and a CSRF token for the
 // sign-in form. No user data.
 type pageInfo struct {
-	AppName    any              `json:"appName"`
+	AppName    any              `json:"app_name"`
 	AppVersion string           `json:"appVersion"`
 	Branding   *branding.Object `json:"branding"`
 	Languages  []*i18n.Object   `json:"languages"`
@@ -32,17 +32,17 @@ func (h *handlers) pageInfo(r *http.Request) pageInfo {
 		return fallback
 	}
 	logo := branding.NewObject()
-	logo.Set("logoType", or("logoType", nil))
-	for _, key := range []string{"logoIcon", "logoSvg", "logoUrl", "logoText", "logoTextAccent"} {
+	logo.Set("logo_type", or("logo_type", nil))
+	for _, key := range []string{"logo_icon", "logo_svg", "logo_url", "logo_text", "logo_text_accent"} {
 		logo.Set(key, or(key, ""))
 	}
 	// The logo for dark backgrounds, when one is set: newer than the Node
 	// console these pages answered like (testdata/vectors.json)
-	if dark := or("logoDarkUrl", ""); dark != "" {
-		logo.Set("logoDarkUrl", dark)
+	if dark := or("logo_dark_url", ""); dark != "" {
+		logo.Set("logo_dark_url", dark)
 	}
 	return pageInfo{
-		AppName:    or("appName", "NeoDesk"),
+		AppName:    or("app_name", "NeoDesk"),
 		AppVersion: h.src.appVersion,
 		Branding:   logo,
 		Languages:  h.languages(),

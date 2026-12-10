@@ -94,21 +94,21 @@ function ratio(fg: Rgba, bg: Rgba): number {
 
 // The palette variables the server writes (boot.go VARS), by palette key
 const PALETTE_VARS: Record<string, string> = {
-	bgPrimary: '--bg-primary',
-	bgSecondary: '--bg-secondary',
-	bgTertiary: '--bg-tertiary',
-	bgElevated: '--bg-elevated',
-	textPrimary: '--text-primary',
-	textSecondary: '--text-secondary',
-	accentBlue: '--accent-blue',
-	accentBlueHover: '--accent-blue-hover',
-	accentGreen: '--accent-green',
-	accentRed: '--accent-red',
-	accentRedHover: '--accent-red-hover',
-	accentYellow: '--accent-yellow',
-	accentPurple: '--accent-purple',
-	borderPrimary: '--border-primary',
-	borderSecondary: '--border-secondary'
+	bg_primary: '--bg-primary',
+	bg_secondary: '--bg-secondary',
+	bg_tertiary: '--bg-tertiary',
+	bg_elevated: '--bg-elevated',
+	text_primary: '--text-primary',
+	text_secondary: '--text-secondary',
+	accent_blue: '--accent-blue',
+	accent_blue_hover: '--accent-blue-hover',
+	accent_green: '--accent-green',
+	accent_red: '--accent-red',
+	accent_red_hover: '--accent-red-hover',
+	accent_yellow: '--accent-yellow',
+	accent_purple: '--accent-purple',
+	border_primary: '--border-primary',
+	border_secondary: '--border-secondary'
 };
 
 const tokensCss = read('kit/src/lib/styles/tokens.css') + read('src/lib/brand/brand.css');

@@ -29,7 +29,7 @@
 	const safeLogo = $derived(
 		logoType === 'image' && /^(\/(?!\/)|https?:|blob:)/i.test(logoSrc) ? logoSrc : ''
 	);
-	const bgLum = $derived(luminance(palette.bgPrimary ?? ''));
+	const bgLum = $derived(luminance(palette.bg_primary ?? ''));
 	const logoOn = $derived(bgLum !== null && bgLum < 0.2 ? 'dark' : 'light');
 	const MODE: Record<ThemeMode, string> = {
 		system: 'theme.auto',
@@ -38,7 +38,7 @@
 		custom: 'theme.custom'
 	};
 	const caption = $derived(
-		t('settings.side.preview_caption', { theme: t(MODE[mode]), accent: palette.accentBlue || '-' })
+		t('settings.side.preview_caption', { theme: t(MODE[mode]), accent: palette.accent_blue || '-' })
 	);
 </script>
 
@@ -47,14 +47,14 @@
 	id="theme-preview"
 	aria-hidden="true"
 	data-logo-on={logoOn}
-	style:--pv-bg={palette.bgPrimary || null}
-	style:--pv-bar={palette.bgSecondary || null}
-	style:--pv-text={palette.textPrimary || null}
-	style:--pv-muted={palette.textSecondary || null}
-	style:--pv-accent={palette.accentBlue || null}
-	style:--pv-on-accent={textOn(palette.accentBlue ?? '') || null}
-	style:--pv-ok={palette.accentGreen || null}
-	style:--pv-rule={palette.borderSecondary || null}
+	style:--pv-bg={palette.bg_primary || null}
+	style:--pv-bar={palette.bg_secondary || null}
+	style:--pv-text={palette.text_primary || null}
+	style:--pv-muted={palette.text_secondary || null}
+	style:--pv-accent={palette.accent_blue || null}
+	style:--pv-on-accent={textOn(palette.accent_blue ?? '') || null}
+	style:--pv-ok={palette.accent_green || null}
+	style:--pv-rule={palette.border_secondary || null}
 	style:font-family={fontStack(fontBody) || null}
 >
 	<div class="bar">

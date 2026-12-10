@@ -1447,6 +1447,7 @@
       "readability_type_image": "obrázek",
       "readability_type_gradient": "přechod",
       "refused_theme_file": "Toto není soubor vzhledu konzole.",
+      "refused_old_theme_file": "Tento soubor vzhledu pochází z verze NeoDesk starší než 4.0.0 a nelze ho importovat.",
       "refused_font_file": "Toto není soubor písma. Nahrajte soubor .woff2 nebo .ttf.",
       "refused_image_file": "Toto není obrázek. Nahrajte soubor PNG, JPG, GIF nebo WebP.",
       "refused_picture_missing": "Tento obrázek už na serveru není.",

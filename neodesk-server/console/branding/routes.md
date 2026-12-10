@@ -51,7 +51,7 @@ through the Go API, see storage.md.
 # Routes that call `console/branding`
 
 `s` is the `*branding.Service`. `b := s.GetBranding()` is the cached
-settings object; `b.Text("appName")` reads a setting as text. Everything
+settings object; `b.Text("app_name")` reads a setting as text. Everything
 the functions return can go into `httpx.WriteJSON` as it is: the objects
 write their keys in the order Node sent them.
 
@@ -73,13 +73,13 @@ of a full backup). The writes are in `console/routes/settings`
 
 | Route | Node | Go |
 |---|---|---|
-| `GET /api/nd/server-info` | bd-api.routes.js:161 | `b.Text("appName")` (or the configured app name when empty), `s.Revision()` |
-| `GET /api/auth/login-page` | auth.routes.js:91 | `appName`: `s.AppName(config app name)`, and "NeoDesk" when that is empty too. `branding`: `s.SignInBranding()`, the whole object as the route sent it. The capacity badge (`attestationSummary`, auth.routes.js:51) takes `s.GetBranding().Text("appName")` as the brand name |
-| `GET /console-boot.js` | console.routes.js:94 (`publicBoot`), :187 | `themeMode`: `s.ThemeMode()`, `palettes`: `s.BootPalettes()`, `brandingRevision`: `s.Revision()` |
+| `GET /api/nd/server-info` | bd-api.routes.js:161 | `b.Text("app_name")` (or the configured app name when empty), `s.Revision()` |
+| `GET /api/auth/login-page` | auth.routes.js:91 | `app_name`: `s.AppName(config app name)`, and "NeoDesk" when that is empty too. `branding`: `s.SignInBranding()`, the whole object as the route sent it. The capacity badge (`attestationSummary`, auth.routes.js:51) takes `s.GetBranding().Text("app_name")` as the brand name |
+| `GET /console-boot.js` | console.routes.js:94 (`publicBoot`), :187 | `theme_mode`: `s.ThemeMode()`, `palettes`: `s.BootPalettes()`, `brandingRevision`: `s.Revision()` |
 | `GET /api/console/bootstrap` | :245 | `branding`: `s.BootstrapBranding(config app name)`, `palettes`: `s.BootPalettes()` |
-| `GET /api/d/:publicId/page` | generator.routes.js:754 | `b` (appName, logoType, logoUrl, agentShowPoweredBy), `branding.BuildBackgroundValue(agentBgType, agentBgColor, agentBgGradient, agentBgImageUrl)` |
-| `GET /api/remote/login-info`, `guest-info` | remote.routes.js:191, :208 | `b`: appName, logoType, logoIcon, logoSvg, logoUrl, logoText, logoTextAccent |
-| `/api/server-attestation/badge-config` (GET, PUT), `GET /api/public/server-attestation` | server-attestation.routes.js:68, :81, :107 | `b.Text("appName")` as the brand name |
+| `GET /api/d/:publicId/page` | generator.routes.js:754 | `b` (app_name, logo_type, logo_url, agent_show_powered_by), `branding.BuildBackgroundValue(agent_bg_type, agent_bg_color, agent_bg_gradient, agent_bg_image_url)` |
+| `GET /api/remote/login-info`, `guest-info` | remote.routes.js:191, :208 | `b`: app_name, logo_type, logo_icon, logo_svg, logo_url, logo_text, logo_text_accent |
+| `/api/server-attestation/badge-config` (GET, PUT), `GET /api/public/server-attestation` | server-attestation.routes.js:68, :81, :107 | `b.Text("app_name")` as the brand name |
 | `GET /css/branding.css` | settings.routes.js:925 | `s.GenerateThemeCSS()`. `Content-Type: text/css; charset=utf-8`, `Cache-Control: public, max-age=60`, `X-Branding-Revision: s.Revision()`. On error: 200 with the body `/* branding error */`, the content type, and neither of the other two headers |
 | `GET /css/theme.css` | :941 | the same without `X-Branding-Revision`; on error `/* theme error */` |
 | `GET /branding/favicon.svg` | :956 | `s.GenerateFavicon()`, `Content-Type: image/svg+xml`, `Cache-Control: public, max-age=300`, and the console's `Content-Security-Policy` with `;sandbox` added (BUGS BR13) |
@@ -92,8 +92,8 @@ At start, after the database is ready: `s.LoadBranding(ctx)` (server.js:432).
 |---|---|---|
 | `GET /api/settings/branding` | signed in | `{success, data: b, appearance: s.GetAppearanceModel(b), readability: s.AssessAppearanceReadability(b), revision: s.Revision()}` |
 | `GET /api/settings/appearance` | signed in | `{success, data: model, flat: b, readability, revision}` |
-| `POST /api/settings/branding` | branding.edit | Body that is no object or list: 400 "Invalid branding data". `s.SaveBranding(ctx, body)`; any error: 500 server error. Answer as GET. Audit: `theme_toggle` "Theme switched to <themeMode>" when the body has at least one key, every key is one of themeMode, colors, glassColor and themeMode is not empty; otherwise `branding_update` "Updated branding configuration" |
-| `POST .../branding/reset` | branding.edit | `s.ResetBranding(ctx)`, audit `branding_reset`, `{success, message: "Branding reset to defaults"}`. With `removePictures: true` in the body also `s.RemoveUnusedPictures(ctx)` (the uploaded logos and backgrounds no saved profile uses), audit "Reset branding to defaults and deleted <n> uploaded pictures", the answer with `removed`: the deleted names. Node had no `removePictures` |
+| `POST /api/settings/branding` | branding.edit | Body that is no object or list: 400 "Invalid branding data". `s.SaveBranding(ctx, body)`; any error: 500 server error. Answer as GET. Audit: `theme_toggle` "Theme switched to <theme_mode>" when the body has at least one key, every key is one of theme_mode, colors, glass_color and theme_mode is not empty; otherwise `branding_update` "Updated branding configuration" |
+| `POST .../branding/reset` | branding.edit | `s.ResetBranding(ctx)`, audit `branding_reset`, `{success, message: "Branding reset to defaults"}`. With `remove_pictures: true` in the body also `s.RemoveUnusedPictures(ctx)` (the uploaded logos and backgrounds no saved profile uses), audit "Reset branding to defaults and deleted <n> uploaded pictures", the answer with `removed`: the deleted names. Node had no `remove_pictures` |
 | `GET .../branding/export` | branding.edit | `s.ExportPreset()` as the whole body, `Content-Disposition: attachment; filename="neodesk-theme.json"` |
 | `POST .../branding/import` | branding.edit | `s.ImportPreset(ctx, body)`: false is 400 "Invalid theme preset file", an error 500; audit `branding_import` |
 | `GET .../branding/profiles` | signed in | `s.ListProfiles(ctx)` as `data` |
@@ -123,7 +123,7 @@ field". Both are the route's business.
 |---|---|---|
 | `POST .../branding/upload-logo` | `logo` | `branding.AcceptImageUpload(type)` false: 400 "Invalid file type". `branding.PictureMatches(type, bytes)` false (the bytes are no picture of that type): 400 "Invalid file type". `s.StoreLogo(type, body)` (the file gets the extension of the type): `ErrFileTooLarge` is 400 "File too large (max 2 MB)", other errors 400 with the message. Then `s.RemovePreviousLogo(stored)`, audit `branding_logo_upload` "Uploaded logo: <stored>", answer `{success, url: "/uploads/<stored>"}` |
 | `POST .../branding/upload-background` | `background`, text field `target` | As the logo with `s.StoreBackground` and "(max 8 MB)". A trimmed target that is not empty and no background setting (`branding.BackgroundTarget`) is 400 "Invalid upload target" before anything is stored; Node stored the picture and answered `applied: false`. Then `s.ApplyBackground(ctx, trimmed target, url)`. Answer `{success, url, applied, data: settings or null, revision}` with `revision` only when applied. Audit `branding_bg_upload` "Uploaded and applied background: <stored> (<target>)" or "Uploaded background: <stored>" |
-| `GET .../branding/backgrounds` | | `s.ListBackgrounds()` as `data`, each with `inUse` from `s.PicturesInUse(ctx)` (not in Node); an error is 500 |
+| `GET .../branding/backgrounds` | | `s.ListBackgrounds()` as `data`, each with `in_use` from `s.PicturesInUse(ctx)` (not in Node); an error is 500 |
 | `DELETE .../branding/backgrounds/{name}` | branding.edit | Not in Node. `s.DeleteBackground(ctx, name)`: `ErrPictureNotFound` 404 "Picture not found", `ErrPictureInUse` 409 "Picture is in use", another error 500. Audit `branding_bg_delete` "Deleted background: <name>", answer `{success, message: "Background deleted"}` |
 | `POST /api/settings/fonts/upload` | `font`, text field `family` | `branding.AcceptFontUpload(name, type)` false: 400 "Invalid font file type". More than `FontMaxBytes`: 400 "File too large (max 5 MB)". `s.UploadFont(family field or Undefined, name, bytes)`: errors are 400 with the message. Audit `font_upload` "Uploaded font: <family field, or the file name without extension, trimmed>", answer `{success, data}` |
 

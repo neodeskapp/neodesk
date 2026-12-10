@@ -22,7 +22,7 @@ func init() {
 
 	contract.Group("client-branding",
 		contract.Case{Name: "get", Path: path, Roles: roles},
-		contract.Case{Name: "mode-custom", Method: "POST", Path: "/api/settings/branding", Body: map[string]any{"brandingMode": "custom"}, As: "admin", Roles: roles},
+		contract.Case{Name: "mode-custom", Method: "POST", Path: "/api/settings/branding", Body: map[string]any{"branding_mode": "custom"}, As: "admin", Roles: roles},
 		contract.Case{
 			Name: "save", Method: "POST", Path: path, Roles: roles,
 			Body: map[string]any{
@@ -57,7 +57,7 @@ func init() {
 				"colors": map[string]any{}, "clear_logo": true,
 			},
 		},
-		contract.Case{Name: "mode-neodesk", Method: "POST", Path: "/api/settings/branding", Body: map[string]any{"brandingMode": "neodesk"}, As: "admin", Roles: roles},
+		contract.Case{Name: "mode-neodesk", Method: "POST", Path: "/api/settings/branding", Body: map[string]any{"branding_mode": "neodesk"}, As: "admin", Roles: roles},
 		contract.Case{Name: "get-after-restore", Path: path, Roles: admin},
 	)
 }

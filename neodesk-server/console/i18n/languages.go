@@ -160,7 +160,8 @@ func isMetaKey(key string) bool {
 
 // PanelLanguages answers GET /api/panel/languages: every language file
 // with its key counts and coverage against the reference keys
-// (coverage_percent, 0 to 100). A text the
+// (coverage_percent, 0 to 100), and the number of reference keys
+// (ref_key_count). A text the
 // same as English counts as not translated (untranslated_keys), unless the
 // language writes it the same (englishCopy).
 func (h *Handlers) PanelLanguages(w http.ResponseWriter, r *http.Request) {
@@ -169,7 +170,11 @@ func (h *Handlers) PanelLanguages(w http.ResponseWriter, r *http.Request) {
 		send(w, r, http.StatusInternalServerError, obj("error", "Failed to load languages"))
 		return
 	}
-	send(w, r, http.StatusOK, obj("languages", languages, "refKeyCount", float64(total)))
+	totalName := "ref_key_count"
+	if h.nodeCoverageName {
+		totalName = "refKeyCount"
+	}
+	send(w, r, http.StatusOK, obj("languages", languages, totalName, float64(total)))
 }
 
 // panelLanguages lists every language file. A file that cannot be read,

@@ -14,13 +14,13 @@ func orEmpty(b *Object, key string) any {
 // "Powered by NeoDesk" in the console and on the sign-in page (see
 // inEffect).
 func showPoweredBy(b *Object) bool {
-	return b.Text("showPoweredBy") != "false"
+	return b.Text("show_powered_by") != "false"
 }
 
-// AppName returns the name of the console: the appName setting, and
+// AppName returns the name of the console: the app_name setting, and
 // fallback when that is empty.
 func (s *Service) AppName(fallback string) string {
-	if name := s.GetBranding().Text("appName"); name != "" {
+	if name := s.GetBranding().Text("app_name"); name != "" {
 		return name
 	}
 	return fallback
@@ -28,16 +28,16 @@ func (s *Service) AppName(fallback string) string {
 
 // SignInBranding returns the "branding" object of GET
 // /api/auth/login-page: the logo and the logo for dark backgrounds, the
-// sign-in texts, the layout (loginPromoMode: classic, single or slides),
+// sign-in texts, the layout (login_promo_mode: classic, single or slides),
 // the slides when the layout is slides (an empty list otherwise, each
-// slide with its overlay as a number), the footer text and showPoweredBy
+// slide with its overlay as a number), the footer text and show_powered_by
 // as a boolean.
 func (s *Service) SignInBranding() *Object {
 	b := s.GetBranding()
 	// the cache holds one of classic, single and slides
-	mode := b.Text("loginPromoMode")
+	mode := b.Text("login_promo_mode")
 	slides := []any{}
-	if list, ok := property(b, "loginSlides").([]any); ok && mode == "slides" {
+	if list, ok := property(b, "login_slides").([]any); ok && mode == "slides" {
 		for _, slide := range list {
 			text := func(key string) string {
 				value, _ := Field(slide, key).(string)
@@ -50,8 +50,8 @@ func (s *Service) SignInBranding() *Object {
 			}
 			slides = append(slides, object(
 				"id", text("id"),
-				"slideKey", text("slideKey"),
-				"imageUrl", text("imageUrl"),
+				"slide_key", text("slide_key"),
+				"image_url", text("image_url"),
 				"title", text("title"),
 				"body", text("body"),
 				"overlay", overlay,
@@ -59,28 +59,28 @@ func (s *Service) SignInBranding() *Object {
 		}
 	}
 	return object(
-		"logoType", or(property(b, "logoType"), "default"),
+		"logo_type", or(property(b, "logo_type"), "default"),
 		// the icon of the icon logo, which the sign-in page draws too (BUGS L370)
-		"logoIcon", orEmpty(b, "logoIcon"),
-		"logoSvg", orEmpty(b, "logoSvg"),
-		"logoUrl", orEmpty(b, "logoUrl"),
+		"logo_icon", orEmpty(b, "logo_icon"),
+		"logo_svg", orEmpty(b, "logo_svg"),
+		"logo_url", orEmpty(b, "logo_url"),
 		// the logo for dark backgrounds, shown instead while the page is dark
-		"logoDarkUrl", orEmpty(b, "logoDarkUrl"),
-		"logoText", orEmpty(b, "logoText"),
-		"logoTextAccent", orEmpty(b, "logoTextAccent"),
-		"loginTitle", orEmpty(b, "loginTitle"),
-		"loginSubtitle", orEmpty(b, "loginSubtitle"),
-		"loginPromoMode", mode,
-		"loginSlides", slides,
-		"footerText", orEmpty(b, "footerText"),
-		"showPoweredBy", showPoweredBy(b),
+		"logo_dark_url", orEmpty(b, "logo_dark_url"),
+		"logo_text", orEmpty(b, "logo_text"),
+		"logo_text_accent", orEmpty(b, "logo_text_accent"),
+		"login_title", orEmpty(b, "login_title"),
+		"login_subtitle", orEmpty(b, "login_subtitle"),
+		"login_promo_mode", mode,
+		"login_slides", slides,
+		"footer_text", orEmpty(b, "footer_text"),
+		"show_powered_by", showPoweredBy(b),
 	)
 }
 
-// ThemeMode returns the themeMode setting, and "system" when it is empty:
-// what /console-boot.js and the bootstrap send as themeMode.
+// ThemeMode returns the theme_mode setting, and "system" when it is empty:
+// what /console-boot.js and the bootstrap send as theme_mode.
 func (s *Service) ThemeMode() string {
-	if mode := s.GetBranding().Text("themeMode"); mode != "" {
+	if mode := s.GetBranding().Text("theme_mode"); mode != "" {
 		return mode
 	}
 	return "system"
@@ -107,27 +107,27 @@ func (s *Service) BootPalettes() *Object {
 
 // BootstrapBranding returns the "branding" object of GET
 // /api/console/bootstrap. fallbackAppName is the configured name of the
-// console, used when the appName setting is empty. mode is the branding
-// mode and canHidePoweredBy the gate's answer, for the settings page: the
+// console, used when the app_name setting is empty. mode is the branding
+// mode and can_hide_powered_by the gate's answer, for the settings page: the
 // two switches that hide the badge are shown only on a server that may
 // hide it.
 func (s *Service) BootstrapBranding(fallbackAppName string) *Object {
 	b := s.GetBranding()
 	return object(
-		"appName", s.AppName(fallbackAppName),
-		"appDescription", orEmpty(b, "appDescription"),
-		"themeMode", s.ThemeMode(),
-		"logoType", or(property(b, "logoType"), nil),
-		"logoIcon", orEmpty(b, "logoIcon"),
-		"logoSvg", orEmpty(b, "logoSvg"),
-		"logoUrl", orEmpty(b, "logoUrl"),
-		"logoDarkUrl", orEmpty(b, "logoDarkUrl"),
-		"logoText", orEmpty(b, "logoText"),
-		"logoTextAccent", orEmpty(b, "logoTextAccent"),
-		"footerText", orEmpty(b, "footerText"),
-		"showPoweredBy", showPoweredBy(b),
+		"app_name", s.AppName(fallbackAppName),
+		"app_description", orEmpty(b, "app_description"),
+		"theme_mode", s.ThemeMode(),
+		"logo_type", or(property(b, "logo_type"), nil),
+		"logo_icon", orEmpty(b, "logo_icon"),
+		"logo_svg", orEmpty(b, "logo_svg"),
+		"logo_url", orEmpty(b, "logo_url"),
+		"logo_dark_url", orEmpty(b, "logo_dark_url"),
+		"logo_text", orEmpty(b, "logo_text"),
+		"logo_text_accent", orEmpty(b, "logo_text_accent"),
+		"footer_text", orEmpty(b, "footer_text"),
+		"show_powered_by", showPoweredBy(b),
 		"mode", s.Mode(),
-		"canHidePoweredBy", hidePoweredBy(),
+		"can_hide_powered_by", hidePoweredBy(),
 		"revision", s.Revision(),
 	)
 }

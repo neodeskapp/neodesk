@@ -172,9 +172,9 @@
 </script>
 
 <svelte:head
-	>{#if session.raw?.branding.appDescription}<meta
+	>{#if session.raw?.branding.app_description}<meta
 			name="description"
-			content={session.raw.branding.appDescription}
+			content={session.raw.branding.app_description}
 		/>{/if}</svelte:head
 >
 

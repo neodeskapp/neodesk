@@ -53,7 +53,7 @@ describe('what the kit reads', () => {
 
 	test('a text logo names the install over the entry list', () => {
 		expect(host().serverName()).toBe('');
-		session.raw = { branding: { logoType: 'text', logoText: 'Example', logoTextAccent: 'Core Server' } } as typeof session.raw;
+		session.raw = { branding: { logo_type: 'text', logo_text: 'Example', logo_text_accent: 'Core Server' } } as typeof session.raw;
 		expect(host().serverName()).toBe('Example Core Server');
 		session.raw = null;
 	});

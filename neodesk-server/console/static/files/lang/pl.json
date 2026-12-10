@@ -1449,6 +1449,7 @@
       "readability_type_image": "obraz",
       "readability_type_gradient": "gradient",
       "refused_theme_file": "To nie jest plik wyglądu konsoli.",
+      "refused_old_theme_file": "Ten plik wyglądu pochodzi z wersji NeoDesk starszej niż 4.0.0 i nie można go zaimportować.",
       "refused_font_file": "To nie jest plik czcionki. Prześlij plik .woff2 lub .ttf.",
       "refused_image_file": "To nie jest obraz. Prześlij plik PNG, JPG, GIF lub WebP.",
       "refused_picture_missing": "Tego obrazu nie ma już na serwerze.",

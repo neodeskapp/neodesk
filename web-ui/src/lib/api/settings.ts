@@ -585,8 +585,8 @@ export const Readability = v.optional(
 				v.array(
 					v.looseObject({
 						severity: Text,
-						messageKey: Text,
-						messageParams: v.optional(v.nullable(v.record(v.string(), v.union([v.string(), v.number()])))),
+						message_key: Text,
+						message_params: v.optional(v.nullable(v.record(v.string(), v.union([v.string(), v.number()])))),
 						message: Text
 					})
 				),
@@ -604,7 +604,7 @@ const BrandingAnswer = v.looseObject({
 	revision: v.optional(v.nullable(v.union([v.string(), v.number()]))),
 	/** The branding mode, and whether this server may hide the "Powered by NeoDesk" badge */
 	mode: v.optional(v.picklist(['neodesk', 'custom']), 'neodesk'),
-	canHidePoweredBy: v.optional(v.boolean(), false)
+	can_hide_powered_by: v.optional(v.boolean(), false)
 });
 export type BrandingAnswer = v.InferOutput<typeof BrandingAnswer>;
 
@@ -619,14 +619,14 @@ export function saveBranding(body: Branding): Promise<BrandingAnswer> {
 /** Upload a picture of the branding: the logo, or with `target` the dark logo, the icon or the mail logo */
 export async function uploadLogo(
 	file: File,
-	target: 'logoUrl' | 'logoDarkUrl' | 'iconUrl' | 'mailLogoUrl' = 'logoUrl'
+	target: 'logo_url' | 'logo_dark_url' | 'icon_url' | 'mail_logo_url' = 'logo_url'
 ): Promise<string> {
 	const form = new FormData();
 	form.append('logo', file);
 	const out = await api(v.looseObject({ url: v.string() }), '/api/settings/branding/upload-logo', {
 		method: 'POST',
 		body: form,
-		...(target === 'logoUrl' ? {} : { query: { for: target } })
+		...(target === 'logo_url' ? {} : { query: { for: target } })
 	});
 	return out.url;
 }
@@ -635,7 +635,7 @@ export const BackgroundImage = v.looseObject({
 	name: Text,
 	url: Text,
 	/** The stored settings or a saved appearance use it: it can't be deleted */
-	inUse: v.optional(v.boolean(), false)
+	in_use: v.optional(v.boolean(), false)
 });
 export type BackgroundImage = v.InferOutput<typeof BackgroundImage>;
 
@@ -657,7 +657,7 @@ export type UploadedBackground = v.InferOutput<typeof UploadedBackground>;
 
 /**
  * Upload a background picture with progress (0-100). With a target
- * (bgImageUrl, loginBgImageUrl ...) the server saves it as that background
+ * (bg_image_url, login_bg_image_url ...) the server saves it as that background
  * right away and answers the saved appearance.
  */
 export function uploadBackground(
@@ -705,11 +705,11 @@ export function uploadBackground(
 	});
 }
 
-/** Reset the appearance; with removePictures also delete the uploaded pictures no saved appearance uses */
-export function resetBranding(removePictures = false) {
+/** Reset the appearance; with remove_pictures also delete the uploaded pictures no saved appearance uses */
+export function resetBranding(remove_pictures = false) {
 	return api(Ok, '/api/settings/branding/reset', {
 		method: 'POST',
-		...(removePictures ? { body: { removePictures: true } } : {})
+		...(remove_pictures ? { body: { remove_pictures: true } } : {})
 	});
 }
 

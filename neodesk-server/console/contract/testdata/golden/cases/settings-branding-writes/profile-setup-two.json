@@ -5,8 +5,8 @@
   "path": "/api/settings/branding/profiles",
   "body": {
    "branding": {
-    "appName": "From profile",
-    "themeMode": "light"
+    "app_name": "From profile",
+    "theme_mode": "light"
    },
    "name": "Contract two"
   },

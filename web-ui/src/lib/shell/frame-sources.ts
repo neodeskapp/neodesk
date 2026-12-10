@@ -161,7 +161,7 @@ export function searchSources(): SearchSources {
 			can,
 			admin: isAdminRole(session.user?.role),
 			superAdmin: session.isSuperAdmin,
-			canHidePoweredBy: !!session.raw?.branding.canHidePoweredBy,
+			canHidePoweredBy: !!session.raw?.branding.can_hide_powered_by,
 			menuPlace: menuPlaces(session.nav)
 		}),
 		actions: searchActions({

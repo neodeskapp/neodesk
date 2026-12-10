@@ -114,8 +114,8 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 		statusOf[b.Key()] = b.Status
 	}
 	gb := h.currentBranding(r)
-	logo := jsString(or(prop(brand, "logo_data_url"), pick(gb.Text("logoType") == "image", or(gb.Text("logoUrl"), ""), "")))
-	background, _ := branding.BuildBackgroundValue(value(gb, "agentBgType"), value(gb, "agentBgColor"), value(gb, "agentBgGradient"), value(gb, "agentBgImageUrl"))
+	logo := jsString(or(prop(brand, "logo_data_url"), pick(gb.Text("logo_type") == "image", or(gb.Text("logo_url"), ""), "")))
+	background, _ := branding.BuildBackgroundValue(value(gb, "agent_bg_type"), value(gb, "agent_bg_color"), value(gb, "agent_bg_gradient"), value(gb, "agent_bg_image_url"))
 	accent := ""
 	if gen.ReadableOnWhite(prop(brand, "primary_color")) {
 		accent = jsTrim(jsString(prop(brand, "primary_color")))
@@ -134,11 +134,11 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 	}
 	// The line "Powered by NeoDesk": on, unless this server may turn it
 	// off and did (the settings in effect say)
-	poweredBy := gb.Text("agentShowPoweredBy") != "false"
+	poweredBy := gb.Text("agent_show_powered_by") != "false"
 	w.Header().Set("Cache-Control", "no-store")
 	ok(w, r, goapi.NewObject(
 		"public_id", row.PublicID(),
-		"company_name", jsString(or(or(prop(brand, "company_name"), value(gb, "appName")), "NeoDesk")),
+		"company_name", jsString(or(or(prop(brand, "company_name"), value(gb, "app_name")), "NeoDesk")),
 		"short_text", jsString(or(prop(brand, "short_text"), "")),
 		"logo", logo,
 		"contact", goapi.NewObject(

@@ -1445,6 +1445,7 @@
       "readability_type_image": "画像",
       "readability_type_gradient": "グラデーション",
       "refused_theme_file": "コンソールの外観ファイルではありません。",
+      "refused_old_theme_file": "この外観ファイルは 4.0.0 より前の NeoDesk で作成されたため、インポートできません。",
       "refused_font_file": "フォントファイルではありません。.woff2 または .ttf ファイルをアップロードしてください。",
       "refused_image_file": "画像ではありません。PNG、JPG、GIF、WebP のいずれかのファイルをアップロードしてください。",
       "refused_picture_missing": "この画像はもうサーバーにありません。",

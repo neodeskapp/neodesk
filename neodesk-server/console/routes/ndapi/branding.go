@@ -23,7 +23,7 @@ func (h *handlers) serverInfo(w http.ResponseWriter, r *http.Request) {
 	b := h.d.Branding.GetBranding()
 	kit.JSON(w, r, http.StatusOK, serverInfoAnswer{
 		OK: true, Product: "neodesk-panel", Version: h.version,
-		PanelName: orValue(member(b, "appName"), configuredAppName),
+		PanelName: orValue(member(b, "app_name"), configuredAppName),
 	})
 }
 

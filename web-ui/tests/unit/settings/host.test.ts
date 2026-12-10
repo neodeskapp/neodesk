@@ -140,10 +140,10 @@ describe('old links into settings', () => {
 		expect(placeOfId('agent-show-powered')).toBe('brand');
 		expect(placeOfId('rdclient-bg-color')).toBe('brand');
 		expect(placeOfId('brand-accent')).toBe('brand');
-		expect(placeOfId('color-accentBlue')).toBe('branding');
+		expect(placeOfId('color-accent_blue')).toBe('branding');
 		expect(placeOfId('font-body-search')).toBe('branding');
 		expect(placeOfId('branding-css')).toBe('branding');
-		expect(placeOfId('color-accentBlue')).toBe('branding');
+		expect(placeOfId('color-accent_blue')).toBe('branding');
 		expect(placeOfId('nothing-like-this')).toBeNull();
 		// Backup, Updates and Advanced are pages of the Server section now
 		expect(placeOfId('scheduled-backup-enabled')).toBe('server-backups');

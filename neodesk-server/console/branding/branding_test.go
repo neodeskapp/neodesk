@@ -124,7 +124,7 @@ func TestGenerateThemeCSSDefaults(t *testing.T) {
 	light, _ := s.palettes.Get("light")
 	for _, want := range []string{
 		":root {\n",
-		"--bg-primary: " + light.(*Object).Text("bgPrimary") + ";",
+		"--bg-primary: " + light.(*Object).Text("bg_primary") + ";",
 		"--surface-glass-blur: 0px;",
 		"--surface-glass-bg-secondary: var(--bg-secondary);",
 		"--sidebar-glass-bg-rail: var(--sidebar-rail-bg);",
@@ -164,7 +164,7 @@ func TestThemeModesCSS(t *testing.T) {
 			{"nonsense", "dark", "#141616", false},
 			{"custom", "dark", "#112233", false},
 		} {
-			updates := object("themeMode", tc.mode, "colors", object("bgPrimary", "#112233", "accentBlueMuted", "#102030"))
+			updates := object("theme_mode", tc.mode, "colors", object("bg_primary", "#112233", "accent_blue_muted", "#102030"))
 			if err := s.SaveBranding(ctx, updates); err != nil {
 				t.Fatal(err)
 			}
@@ -190,10 +190,10 @@ func TestThemePalettes(t *testing.T) {
 	s := oracleService(t)
 	palettes := s.GetThemePalettes()
 	dark, _ := palettes.Get("dark")
-	dark.(*Object).Set("bgPrimary", "#000000")
+	dark.(*Object).Set("bg_primary", "#000000")
 	again, _ := s.GetThemePalettes().Get("dark")
-	if got := again.(*Object).Text("bgPrimary"); got != "#141616" {
-		t.Errorf("a change to a returned palette reached the built-in one: bgPrimary = %s", got)
+	if got := again.(*Object).Text("bg_primary"); got != "#141616" {
+		t.Errorf("a change to a returned palette reached the built-in one: bg_primary = %s", got)
 	}
 	// muted palette colours are translucent tints of their accent
 	for _, mode := range []string{"dark", "light"} {
@@ -203,21 +203,21 @@ func TestThemePalettes(t *testing.T) {
 				t.Errorf("%s %s = %q is not a translucent tint", mode, key, p.Text(key))
 			}
 		}
-		muted, _, _ := HexToMutedRGBA(p.Text("accentBlue"), 0.15)
-		if muted != p.Text("accentBlueMuted") {
-			t.Errorf("%s: accentBlueMuted %q is not the tint of accentBlue (%q)", mode, p.Text("accentBlueMuted"), muted)
+		muted, _, _ := HexToMutedRGBA(p.Text("accent_blue"), 0.15)
+		if muted != p.Text("accent_blue_muted") {
+			t.Errorf("%s: accent_blue_muted %q is not the tint of accent_blue (%q)", mode, p.Text("accent_blue_muted"), muted)
 		}
 	}
 
 	for _, tc := range []struct{ branding, key, want string }{
-		{`{"themeMode":"light","colors":{"bgPrimary":"#0d1117","textPrimary":"#e6edf3"}}`, "bgPrimary", "#ffffff"},
-		{`{"themeMode":"light","colors":{}}`, "accentBlue", "#1b62cf"},
-		{`{"themeMode":"dark","colors":{"bgPrimary":"#123456"}}`, "bgPrimary", "#141616"},
-		{`{"themeMode":"system","colors":{"bgPrimary":"#112233"}}`, "bgPrimary", "#ffffff"},
-		{`{"themeMode":"custom","colors":{"bgPrimary":" #112233 ","textPrimary":"#abcdef"}}`, "bgPrimary", "#112233"},
-		{`{"themeMode":"custom","colors":{"bgPrimary":"#112233"}}`, "bgSecondary", "#1b1e1e"},
-		{`{"themeMode":"custom","colors":{"bgPrimary":"   "}}`, "bgPrimary", "#141616"},
-		{`{"colors":{"bgPrimary":"#112233"}}`, "bgPrimary", "#141616"},
+		{`{"theme_mode":"light","colors":{"bg_primary":"#0d1117","text_primary":"#e6edf3"}}`, "bg_primary", "#ffffff"},
+		{`{"theme_mode":"light","colors":{}}`, "accent_blue", "#1b62cf"},
+		{`{"theme_mode":"dark","colors":{"bg_primary":"#123456"}}`, "bg_primary", "#141616"},
+		{`{"theme_mode":"system","colors":{"bg_primary":"#112233"}}`, "bg_primary", "#ffffff"},
+		{`{"theme_mode":"custom","colors":{"bg_primary":" #112233 ","text_primary":"#abcdef"}}`, "bg_primary", "#112233"},
+		{`{"theme_mode":"custom","colors":{"bg_primary":"#112233"}}`, "bg_secondary", "#1b1e1e"},
+		{`{"theme_mode":"custom","colors":{"bg_primary":"   "}}`, "bg_primary", "#141616"},
+		{`{"colors":{"bg_primary":"#112233"}}`, "bg_primary", "#141616"},
 	} {
 		colors, err := s.ResolveThemeColors(mustParse(t, tc.branding))
 		if err != nil {
@@ -291,19 +291,19 @@ func TestHexToMutedRGBA(t *testing.T) {
 
 func TestLoginSlides(t *testing.T) {
 	defaults := DefaultLoginSlides()
-	if len(defaults) != 4 || defaults[0].(*Object).Text("slideKey") != "free" {
+	if len(defaults) != 4 || defaults[0].(*Object).Text("slide_key") != "free" {
 		t.Fatalf("default slides: %s", Stringify(defaults))
 	}
 	for _, slide := range defaults {
-		if !strings.HasPrefix(slide.(*Object).Text("imageUrl"), "/img/login-slides/") {
-			t.Errorf("default slide image %q", slide.(*Object).Text("imageUrl"))
+		if !strings.HasPrefix(slide.(*Object).Text("image_url"), "/img/login-slides/") {
+			t.Errorf("default slide image %q", slide.(*Object).Text("image_url"))
 		}
 	}
 
 	many := []any{}
 	for i := 0; i < 15; i++ {
 		n := strconv.Itoa(i)
-		many = append(many, object("id", "s"+n, "imageUrl", "/uploads/bg-"+n+".jpg", "title", "T"+n, "body", "B"+n, "overlay", "40"))
+		many = append(many, object("id", "s"+n, "image_url", "/uploads/bg-"+n+".jpg", "title", "T"+n, "body", "B"+n, "overlay", "40"))
 	}
 	capped, err := SanitizeLoginSlides(many)
 	if err != nil || len(capped) != MaxLoginSlides || capped[0].(*Object).Text("title") != "T0" || capped[9].(*Object).Text("id") != "s9" {
@@ -311,40 +311,40 @@ func TestLoginSlides(t *testing.T) {
 	}
 
 	got, err := SanitizeLoginSlides(mustParse(t, `[
-		{"id":"bad","imageUrl":"javascript:alert(1)","title":"x"},
-		{"id":"proto","imageUrl":"//evil.example/x.png"},
-		{"id":"up","imageUrl":"/a/../b.png"},
-		{"id":"ok","imageUrl":"/uploads/ok.jpg","title":"Safe","body":"Hi","overlay":"99"},
-		{"id":"My Slide!","slideKey":" FREE ","imageUrl":"https://Example.com/a b.jpg","overlay":-5},
-		{"slideKey":"own key","imageUrl":"","overlay":"x"},
+		{"id":"bad","image_url":"javascript:alert(1)","title":"x"},
+		{"id":"proto","image_url":"//evil.example/x.png"},
+		{"id":"up","image_url":"/a/../b.png"},
+		{"id":"ok","image_url":"/uploads/ok.jpg","title":"Safe","body":"Hi","overlay":"99"},
+		{"id":"My Slide!","slide_key":" FREE ","image_url":"https://Example.com/a b.jpg","overlay":-5},
+		{"slide_key":"own key","image_url":"","overlay":"x"},
 		"text", null, 5
 	]`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `[{"id":"ok","slideKey":"","order":0,"imageUrl":"/uploads/ok.jpg","title":"Safe","body":"Hi","overlay":"90"},` +
-		`{"id":"MySlide","slideKey":"free","order":1,"imageUrl":"https://example.com/a%20b.jpg","title":"","body":"","overlay":"0"},` +
-		`{"id":"ownkey","slideKey":"ownkey","order":2,"imageUrl":"","title":"","body":"","overlay":"null"}]`
+	want := `[{"id":"ok","slide_key":"","order":0,"image_url":"/uploads/ok.jpg","title":"Safe","body":"Hi","overlay":"90"},` +
+		`{"id":"MySlide","slide_key":"free","order":1,"image_url":"https://example.com/a%20b.jpg","title":"","body":"","overlay":"0"},` +
+		`{"id":"ownkey","slide_key":"ownkey","order":2,"image_url":"","title":"","body":"","overlay":"null"}]`
 	if Stringify(got) != want {
 		t.Errorf("sanitised slides\n got  %s\n want %s", Stringify(got), want)
 	}
 
-	for _, raw := range []any{nil, Undefined, "", "[", "[]", "{}", []any{}, 5.0, []any{"x"}, mustParse(t, `[{"imageUrl":"data:x"}]`)} {
+	for _, raw := range []any{nil, Undefined, "", "[", "[]", "{}", []any{}, 5.0, []any{"x"}, mustParse(t, `[{"image_url":"data:x"}]`)} {
 		slides, err := SanitizeLoginSlides(raw)
 		if err != nil || Stringify(slides) != Stringify(DefaultLoginSlides()) {
 			t.Errorf("SanitizeLoginSlides(%s) = %s (%v), want the built-in slides", Stringify(raw), clip(Stringify(slides)), err)
 		}
 	}
 	// text that is a JSON list is read as one
-	fromText, _ := SanitizeLoginSlides(`[{"id":"a","imageUrl":"/x.png"}]`)
+	fromText, _ := SanitizeLoginSlides(`[{"id":"a","image_url":"/x.png"}]`)
 	if len(fromText) != 1 || fromText[0].(*Object).Text("id") != "a" {
 		t.Errorf("slides from JSON text: %s", Stringify(fromText))
 	}
 	long := strings.Repeat("x", 500)
-	cut, _ := SanitizeLoginSlides([]any{object("id", long, "slideKey", strings.Repeat("k", 33), "imageUrl", "/x.png", "title", long, "body", long)})
+	cut, _ := SanitizeLoginSlides([]any{object("id", long, "slide_key", strings.Repeat("k", 33), "image_url", "/x.png", "title", long, "body", long)})
 	slide := cut[0].(*Object)
-	if len(slide.Text("id")) != 64 || slide.Text("slideKey") != "" || len(slide.Text("title")) != 120 || len(slide.Text("body")) != 400 {
-		t.Errorf("limits: id %d, key %q, title %d, body %d", len(slide.Text("id")), slide.Text("slideKey"), len(slide.Text("title")), len(slide.Text("body")))
+	if len(slide.Text("id")) != 64 || slide.Text("slide_key") != "" || len(slide.Text("title")) != 120 || len(slide.Text("body")) != 400 {
+		t.Errorf("limits: id %d, key %q, title %d, body %d", len(slide.Text("id")), slide.Text("slide_key"), len(slide.Text("title")), len(slide.Text("body")))
 	}
 }
 
@@ -353,74 +353,74 @@ func TestSaveCleansValues(t *testing.T) {
 		s := newService(t, db)
 		ctx := context.Background()
 		updates := mustParse(t, `{
-			"appName": 42,
-			"faviconSvg": "<svg onload=\"alert(1)\"><script>alert(1)</script><rect width=\"4\" height=\"4\"/></svg>",
-			"logoSvg": "<svg><a href=\"javascript:alert(1)\">x</a><use xlink:href=\"#a\"/><style>*{}</style></svg>",
-			"logoUrl": "javascript:alert(1)",
-			"bgImageUrl": "https://Example.COM:443/a b.png",
-			"loginBgImageUrl": "//evil.example/x.png",
-			"bgColor": "red;}body{display:none}",
-			"bgGradient": "linear-gradient(135deg, #111 0%, #222 100%); background: url(x)",
-			"glassColor": "#ABCDEF<script>",
-			"bgSize": "stretch",
-			"themeMode": "auto",
-			"loginPromoMode": " SLIDES ",
-			"customCss": "@import url(x.css); body { color: red } </style><script>alert(1)</script>",
-			"colors": {"bgPrimary": "#fff;}x{", "nope": "#000", "accentBlue": "expression(alert(1))"},
-			"loginSlides": [{"id": "one", "imageUrl": "/uploads/a.jpg"}],
-			"notASetting": "x"
+			"app_name": 42,
+			"favicon_svg": "<svg onload=\"alert(1)\"><script>alert(1)</script><rect width=\"4\" height=\"4\"/></svg>",
+			"logo_svg": "<svg><a href=\"javascript:alert(1)\">x</a><use xlink:href=\"#a\"/><style>*{}</style></svg>",
+			"logo_url": "javascript:alert(1)",
+			"bg_image_url": "https://Example.COM:443/a b.png",
+			"login_bg_image_url": "//evil.example/x.png",
+			"bg_color": "red;}body{display:none}",
+			"bg_gradient": "linear-gradient(135deg, #111 0%, #222 100%); background: url(x)",
+			"glass_color": "#ABCDEF<script>",
+			"bg_size": "stretch",
+			"theme_mode": "auto",
+			"login_promo_mode": " SLIDES ",
+			"custom_css": "@import url(x.css); body { color: red } </style><script>alert(1)</script>",
+			"colors": {"bg_primary": "#fff;}x{", "nope": "#000", "accent_blue": "expression(alert(1))"},
+			"login_slides": [{"id": "one", "image_url": "/uploads/a.jpg"}],
+			"not_a_setting": "x"
 		}`)
 		if err := s.SaveBranding(ctx, updates); err != nil {
 			t.Fatal(err)
 		}
 		for key, want := range map[string]string{
-			"appName":    "42",
-			"faviconSvg": `<svg><rect width="4" height="4"/></svg>`,
+			"app_name":    "42",
+			"favicon_svg": `<svg><rect width="4" height="4"/></svg>`,
 			// the script link goes, and so does the XLink link, as the
 			// prefix xlink is not declared (BUGS BR13)
-			"logoSvg":                 `<svg><a>x</a><use/><style>*{}</style></svg>`,
-			"bgImageUrl":              "https://example.com/a%20b.png",
-			"bgColor":                 "redbodydisplaynone",
-			"bgGradient":              "linear-gradient(135deg, #111 0%, #222 100%) background x)",
-			"glassColor":              "#ABCDEFscript",
-			"bgSize":                  "cover",
-			"themeMode":               "dark",
-			"loginPromoMode":          "slides",
-			"customCss":               " body { color: red } alert(1)",
-			"colors":                  `{"bgPrimary":"#fffx","accentBlue":"alert(1))"}`,
-			"loginSlides":             `[{"id":"one","slideKey":"","order":0,"imageUrl":"/uploads/a.jpg","title":"","body":"","overlay":"null"}]`,
-			"appearanceSchemaVersion": "2",
+			"logo_svg":                  `<svg><a>x</a><use/><style>*{}</style></svg>`,
+			"bg_image_url":              "https://example.com/a%20b.png",
+			"bg_color":                  "redbodydisplaynone",
+			"bg_gradient":               "linear-gradient(135deg, #111 0%, #222 100%) background x)",
+			"glass_color":               "#ABCDEFscript",
+			"bg_size":                   "cover",
+			"theme_mode":                "dark",
+			"login_promo_mode":          "slides",
+			"custom_css":                " body { color: red } alert(1)",
+			"colors":                    `{"bg_primary":"#fffx","accent_blue":"alert(1))"}`,
+			"login_slides":              `[{"id":"one","slide_key":"","order":0,"image_url":"/uploads/a.jpg","title":"","body":"","overlay":"null"}]`,
+			"appearance_schema_version": "2",
 		} {
 			if got, _ := storedValue(t, s, key); got != want {
 				t.Errorf("stored %s = %q, want %q", key, got, want)
 			}
 		}
-		for _, key := range []string{"logoUrl", "loginBgImageUrl", "notASetting"} {
+		for _, key := range []string{"logo_url", "login_bg_image_url", "not_a_setting"} {
 			if got, ok := storedValue(t, s, key); ok {
 				t.Errorf("%s was stored as %q, it should have been skipped", key, got)
 			}
 		}
 		// what was skipped keeps its old value
-		if err := s.SaveBranding(ctx, object("logoUrl", "/uploads/logo-a.png")); err != nil {
+		if err := s.SaveBranding(ctx, object("logo_url", "/uploads/logo-a.png")); err != nil {
 			t.Fatal(err)
 		}
-		if err := s.SaveBranding(ctx, object("logoUrl", "data:image/png;base64,AAAA", "footerText", "kept")); err != nil {
+		if err := s.SaveBranding(ctx, object("logo_url", "data:image/png;base64,AAAA", "footer_text", "kept")); err != nil {
 			t.Fatal(err)
 		}
-		if got := s.GetBranding().Text("logoUrl"); got != "/uploads/logo-a.png" {
-			t.Errorf("logoUrl after a refused value = %q, want the old one", got)
+		if got := s.GetBranding().Text("logo_url"); got != "/uploads/logo-a.png" {
+			t.Errorf("logo_url after a refused value = %q, want the old one", got)
 		}
-		if got := s.GetBranding().Text("footerText"); got != "kept" {
-			t.Errorf("footerText = %q: the other settings of the refused save were not stored", got)
+		if got := s.GetBranding().Text("footer_text"); got != "kept" {
+			t.Errorf("footer_text = %q: the other settings of the refused save were not stored", got)
 		}
 		// a value that cannot become text fails before anything is written
-		err := s.SaveBranding(ctx, mustParse(t, `{"footerText":"lost","appName":{"toString":1}}`))
+		err := s.SaveBranding(ctx, mustParse(t, `{"footer_text":"lost","app_name":{"toString":1}}`))
 		var own *Error
 		if !errors.As(err, &own) || own.Name != "TypeError" || own.Message != "Cannot convert object to primitive value" {
 			t.Errorf("saving an object as a name: %v", err)
 		}
-		if got := s.GetBranding().Text("footerText"); got != "kept" {
-			t.Errorf("footerText = %q after a failed save", got)
+		if got := s.GetBranding().Text("footer_text"); got != "kept" {
+			t.Errorf("footer_text = %q after a failed save", got)
 		}
 	})
 }
@@ -428,19 +428,19 @@ func TestSaveCleansValues(t *testing.T) {
 func TestNestedAppearanceInput(t *testing.T) {
 	flat, err := FlattenAppearanceInput(mustParse(t, `{
 		"appearance": {
-			"identity": {"appName": "Nested", "unknown": 1},
-			"console": {"bgSize": " contain ", "bgType": "image"},
-			"palette": {"themeMode": "custom", "colors": {"bgPrimary": "#111111"}, "semantic": {"primary": "#222222", "border": "#333333", "nope": "#444444"}}
+			"identity": {"app_name": "Nested", "unknown": 1},
+			"console": {"bg_size": " contain ", "bg_type": "image"},
+			"palette": {"theme_mode": "custom", "colors": {"bg_primary": "#111111"}, "semantic": {"primary": "#222222", "border": "#333333", "nope": "#444444"}}
 		},
-		"appName": "ignored when appearance is given?",
-		"footerText": "flat keys beside the sections count"
+		"app_name": "ignored when appearance is given?",
+		"footer_text": "flat keys beside the sections count"
 	}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	// the keys come in the order of the sections, then the flat ones
-	want := `{"appName":"ignored when appearance is given?","themeMode":"custom",` +
-		`"colors":{"bgPrimary":"#111111","accentBlue":"#222222","borderPrimary":"#333333"},"bgType":"image","bgSize":"contain","footerText":"flat keys beside the sections count","appearanceSchemaVersion":"2"}`
+	want := `{"app_name":"ignored when appearance is given?","theme_mode":"custom",` +
+		`"colors":{"bg_primary":"#111111","accent_blue":"#222222","border_primary":"#333333"},"bg_type":"image","bg_size":"contain","footer_text":"flat keys beside the sections count","appearance_schema_version":"2"}`
 	if Stringify(flat) != want {
 		t.Errorf("flattened\n got  %s\n want %s", Stringify(flat), want)
 	}
@@ -449,7 +449,7 @@ func TestNestedAppearanceInput(t *testing.T) {
 			t.Errorf("FlattenAppearanceInput(%v) = %s, want {}", input, Stringify(flat))
 		}
 	}
-	if flat, _ := FlattenAppearanceInput([]any{}); Stringify(flat) != `{"appearanceSchemaVersion":"2"}` {
+	if flat, _ := FlattenAppearanceInput([]any{}); Stringify(flat) != `{"appearance_schema_version":"2"}` {
 		t.Errorf("a list flattens to %s", Stringify(flat))
 	}
 }
@@ -457,7 +457,7 @@ func TestNestedAppearanceInput(t *testing.T) {
 func TestWallpaperCSS(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
-		setRows(t, s, [2]string{"bgType", "image"}, [2]string{"bgImageUrl", "/uploads/bg-test.jpg"}, [2]string{"bgOverlay", "20"}, [2]string{"bgSize", "cover"}, [2]string{"bgBlur", "12.5"})
+		setRows(t, s, [2]string{"bg_type", "image"}, [2]string{"bg_image_url", "/uploads/bg-test.jpg"}, [2]string{"bg_overlay", "20"}, [2]string{"bg_size", "cover"}, [2]string{"bg_blur", "12.5"})
 		css := mustCSS(t, s)
 		for _, want := range []string{
 			"body.app-page::before {\n    content: '';\n    position: fixed;\n    inset: 0;\n    z-index: 0;\n    pointer-events: none;\n    background: url(\"/uploads/bg-test.jpg\");\n    background-size: cover; background-repeat: no-repeat; background-position: center;\n    filter: blur(12.5px);\n    transform: scale(1.05);\n}\n",
@@ -475,8 +475,8 @@ func TestWallpaperCSS(t *testing.T) {
 			}
 		}
 
-		setRows(t, s, [2]string{"bgType", "color"}, [2]string{"bgColor", "#102030"}, [2]string{"loginBgType", "none"}, [2]string{"rdclientBgType", "gradient"},
-			[2]string{"rdclientBgGradient", "linear-gradient(#000, #fff)"}, [2]string{"rdclientBgOverlay", "150"}, [2]string{"loginPromoMode", "single"}, [2]string{"loginBgOverlay", "33.335"})
+		setRows(t, s, [2]string{"bg_type", "color"}, [2]string{"bg_color", "#102030"}, [2]string{"login_bg_type", "none"}, [2]string{"rdclient_bg_type", "gradient"},
+			[2]string{"rdclient_bg_gradient", "linear-gradient(#000, #fff)"}, [2]string{"rdclient_bg_overlay", "150"}, [2]string{"login_promo_mode", "single"}, [2]string{"login_bg_overlay", "33.335"})
 		css = mustCSS(t, s)
 		for want, present := range map[string]bool{
 			"background: #102030;\n    \n}\n":                    true,
@@ -497,7 +497,7 @@ func TestWallpaperCSS(t *testing.T) {
 func TestGlassCSS(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
-		setRows(t, s, [2]string{"glassEnabled", "true"}, [2]string{"glassColor", "#102030"}, [2]string{"glassBlur", "99"}, [2]string{"glassOpacity", "12.5"}, [2]string{"themeMode", "dark"})
+		setRows(t, s, [2]string{"glass_enabled", "true"}, [2]string{"glass_color", "#102030"}, [2]string{"glass_blur", "99"}, [2]string{"glass_opacity", "12.5"}, [2]string{"theme_mode", "dark"})
 		css := mustCSS(t, s)
 		for _, want := range []string{
 			"--surface-glass-blur: 40px;",
@@ -515,7 +515,7 @@ func TestGlassCSS(t *testing.T) {
 			}
 		}
 		// without a usable glass colour the surface colour of the palette is taken
-		setRows(t, s, [2]string{"glassEnabled", "yes"}, [2]string{"glassColor", "red"}, [2]string{"glassBlur", "x"}, [2]string{"glassOpacity", ""}, [2]string{"themeMode", "light"})
+		setRows(t, s, [2]string{"glass_enabled", "yes"}, [2]string{"glass_color", "red"}, [2]string{"glass_blur", "x"}, [2]string{"glass_opacity", ""}, [2]string{"theme_mode", "light"})
 		css = mustCSS(t, s)
 		for _, want := range []string{"--surface-glass-blur: 16px;", "--surface-glass-bg-secondary: rgba(243, 244, 244, 0.55);"} {
 			if !strings.Contains(css, want) {
@@ -528,7 +528,7 @@ func TestGlassCSS(t *testing.T) {
 func TestCustomCSSAtTheEnd(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
-		if err := s.SaveBranding(context.Background(), object("customCss", ".x { color: red }\n@import 'y';")); err != nil {
+		if err := s.SaveBranding(context.Background(), object("custom_css", ".x { color: red }\n@import 'y';")); err != nil {
 			t.Fatal(err)
 		}
 		css := mustCSS(t, s)
@@ -544,10 +544,10 @@ func TestStoredValuesCannotLeaveTheirDeclaration(t *testing.T) {
 		ctx := context.Background()
 		attack := "red;}</style><script>alert(1)</script>body{x:y"
 		updates := object(
-			"themeMode", "custom", "bgType", "gradient", "bgGradient", attack, "loginBgType", "color", "loginBgColor", attack,
-			"rdclientBgType", "image", "rdclientBgImageUrl", `https://example.com/a")}body{x:y}\`, "glassEnabled", "true", "glassColor", attack,
-			"fontHeading", "A'}\nbody{x:y}\\", "fontBody", `B"</style>`, "bgBlur", attack, "bgOverlay", attack, "glassBlur", attack,
-			"colors", object("bgPrimary", attack, "accentBlueMuted", "#12;}"),
+			"theme_mode", "custom", "bg_type", "gradient", "bg_gradient", attack, "login_bg_type", "color", "login_bg_color", attack,
+			"rdclient_bg_type", "image", "rdclient_bg_image_url", `https://example.com/a")}body{x:y}\`, "glass_enabled", "true", "glass_color", attack,
+			"font_heading", "A'}\nbody{x:y}\\", "font_body", `B"</style>`, "bg_blur", attack, "bg_overlay", attack, "glass_blur", attack,
+			"colors", object("bg_primary", attack, "accent_blue_muted", "#12;}"),
 		)
 		if err := s.SaveBranding(ctx, updates); err != nil {
 			t.Fatal(err)
@@ -684,45 +684,45 @@ func TestFaviconAndLogo(t *testing.T) {
 			t.Fatal(err)
 		}
 		// whatever the palette, the default favicon is the file
-		setRows(t, s, [2]string{"colors", `{"accentBlue":"#123456","bgPrimary":"\"/><script>alert(1)</script>"}`})
+		setRows(t, s, [2]string{"colors", `{"accent_blue":"#123456","bg_primary":"\"/><script>alert(1)</script>"}`})
 		if got := s.GenerateFavicon(); got != string(file) || !strings.Contains(got, `viewBox="9.5 9.5 45 45"`) || strings.Contains(got, "#123456") {
 			t.Errorf("default favicon:\n%s", got)
 		}
 		custom := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#ff0000"/></svg>`
-		setRows(t, s, [2]string{"faviconSvg", custom})
+		setRows(t, s, [2]string{"favicon_svg", custom})
 		if got := s.GenerateFavicon(); got != custom {
 			t.Errorf("own favicon: %s", got)
 		}
-		setRows(t, s, [2]string{"faviconSvg", "  \n"})
+		setRows(t, s, [2]string{"favicon_svg", "  \n"})
 		if got := s.GenerateFavicon(); got != string(file) {
 			t.Errorf("a blank favicon setting does not give the default")
 		}
 
-		if DefaultBranding().Text("logoType") != "default" {
-			t.Errorf("default logoType = %q", DefaultBranding().Text("logoType"))
+		if DefaultBranding().Text("logo_type") != "default" {
+			t.Errorf("default logo_type = %q", DefaultBranding().Text("logo_type"))
 		}
 		if err := s.ResetBranding(ctx); err != nil {
 			t.Fatal(err)
 		}
-		if got := s.GetBranding().Text("logoType"); got != "default" {
-			t.Errorf("logoType after reset = %q", got)
+		if got := s.GetBranding().Text("logo_type"); got != "default" {
+			t.Errorf("logo_type after reset = %q", got)
 		}
 		for _, tc := range []struct {
 			rows [][2]string
 			want string
 		}{
-			{[][2]string{{"logoType", "icon"}, {"logoIcon", "dns"}}, "default"},
-			{[][2]string{{"logoType", "image"}, {"logoUrl", "/img/neodesk_icon.png"}}, "default"},
-			{[][2]string{{"logoType", "image"}, {"logoUrl", ""}}, "default"},
-			{[][2]string{{"logoType", "svg"}, {"logoSvg", ""}, {"logoIcon", " "}}, "default"},
-			{[][2]string{{"logoType", "text"}, {"logoText", "Acme"}}, "text"},
-			{[][2]string{{"logoType", "icon"}, {"logoIcon", "cloud"}}, "icon"},
-			{[][2]string{{"logoType", "image"}, {"logoUrl", "/uploads/logo-abc.png"}}, "image"},
-			{[][2]string{{"logoType", "svg"}, {"logoSvg", `<svg viewBox="0 0 4 4"><rect width="4" height="4"/></svg>`}}, "svg"},
+			{[][2]string{{"logo_type", "icon"}, {"logo_icon", "dns"}}, "default"},
+			{[][2]string{{"logo_type", "image"}, {"logo_url", "/img/neodesk_icon.png"}}, "default"},
+			{[][2]string{{"logo_type", "image"}, {"logo_url", ""}}, "default"},
+			{[][2]string{{"logo_type", "svg"}, {"logo_svg", ""}, {"logo_icon", " "}}, "default"},
+			{[][2]string{{"logo_type", "text"}, {"logo_text", "Acme"}}, "text"},
+			{[][2]string{{"logo_type", "icon"}, {"logo_icon", "cloud"}}, "icon"},
+			{[][2]string{{"logo_type", "image"}, {"logo_url", "/uploads/logo-abc.png"}}, "image"},
+			{[][2]string{{"logo_type", "svg"}, {"logo_svg", `<svg viewBox="0 0 4 4"><rect width="4" height="4"/></svg>`}}, "svg"},
 		} {
 			setRows(t, s, tc.rows...)
-			if got := s.GetBranding().Text("logoType"); got != tc.want {
-				t.Errorf("rows %v: logoType = %q, want %q", tc.rows, got, tc.want)
+			if got := s.GetBranding().Text("logo_type"); got != tc.want {
+				t.Errorf("rows %v: logo_type = %q, want %q", tc.rows, got, tc.want)
 			}
 		}
 	})
@@ -755,10 +755,10 @@ func TestAppearanceAndReadability(t *testing.T) {
 		if model.Text("type") != "neodesk-appearance" || model.Text("version") != "2.0" || model.Text("revision") != s.Revision() {
 			t.Errorf("head of the appearance model: %s", clip(Stringify(model)))
 		}
-		if got := Stringify(property(model, "backgrounds")); got != `{"console":{"type":"none","color":"","gradient":"","imageUrl":"","blur":"","overlay":"","size":"cover"},`+
-			`"login":{"type":"inherit","color":"","gradient":"","imageUrl":"","overlay":"","size":"cover"},`+
-			`"agent":{"type":"none","color":"","gradient":"","imageUrl":"","overlay":"","size":"cover"},`+
-			`"rdclient":{"type":"inherit","color":"","gradient":"","imageUrl":"","overlay":"","size":"cover"}}` {
+		if got := Stringify(property(model, "backgrounds")); got != `{"console":{"type":"none","color":"","gradient":"","image_url":"","blur":"","overlay":"","size":"cover"},`+
+			`"login":{"type":"inherit","color":"","gradient":"","image_url":"","overlay":"","size":"cover"},`+
+			`"agent":{"type":"none","color":"","gradient":"","image_url":"","overlay":"","size":"cover"},`+
+			`"rdclient":{"type":"inherit","color":"","gradient":"","image_url":"","overlay":"","size":"cover"}}` {
 			t.Errorf("default backgrounds: %s", got)
 		}
 
@@ -769,35 +769,35 @@ func TestAppearanceAndReadability(t *testing.T) {
 		if got := keyList(public); got != `["version","revision","product","identity","palette","surfaces","background","readability"]` {
 			t.Errorf("keys of the public appearance: %s", got)
 		}
-		if got := Stringify(property(public, "palette")); got != `{"mode":"system","primary":"#58a6ff","primaryHover":"#79c0ff","background":"#0d1117","surface":"#161b22","surfaceRaised":"#21262d","text":"#e6edf3","muted":"#8b949e","border":"#30363d","danger":"#f85149","warning":"#d29922","success":"#2ea44f"}` {
+		if got := Stringify(property(public, "palette")); got != `{"mode":"system","primary":"#58a6ff","primary_hover":"#79c0ff","background":"#0d1117","surface":"#161b22","surface_raised":"#21262d","text":"#e6edf3","muted":"#8b949e","border":"#30363d","danger":"#f85149","warning":"#d29922","success":"#2ea44f"}` {
 			t.Errorf("default public palette: %s", got)
 		}
-		if strings.Contains(Stringify(public), "customCss") {
+		if strings.Contains(Stringify(public), "custom_css") {
 			t.Errorf("the public appearance mentions the custom CSS")
 		}
 
 		low := DefaultBranding()
 		colors, _ := low.Get("colors")
-		for key, value := range map[string]string{"bgPrimary": "#000000", "bgSecondary": "#000000", "textPrimary": "#111111", "textSecondary": "#767676", "accentBlue": "#ffff00"} {
+		for key, value := range map[string]string{"bg_primary": "#000000", "bg_secondary": "#000000", "text_primary": "#111111", "text_secondary": "#767676", "accent_blue": "#ffff00"} {
 			colors.(*Object).Set(key, value)
 		}
-		low.Set("bgType", "image")
-		low.Set("bgOverlay", "24.9")
-		low.Set("loginBgType", "gradient")
-		low.Set("loginBgOverlay", "25")
+		low.Set("bg_type", "image")
+		low.Set("bg_overlay", "24.9")
+		low.Set("login_bg_type", "gradient")
+		low.Set("login_bg_overlay", "25")
 		readability, err := s.AssessAppearanceReadability(low)
 		if err != nil {
 			t.Fatal(err)
 		}
 		want := `{"ok":false,"issues":[` +
-			`{"id":"page-text","severity":"error","ratio":1.11,"minimum":4.5,"messageKey":"branding.readability_contrast","messageParams":{"item":"page-text","ratio":"1.11","minimum":4.5},"message":"page-text contrast ratio 1.11 is below 4.5:1"},` +
-			`{"id":"card-text","severity":"error","ratio":1.11,"minimum":4.5,"messageKey":"branding.readability_contrast","messageParams":{"item":"card-text","ratio":"1.11","minimum":4.5},"message":"card-text contrast ratio 1.11 is below 4.5:1"},` +
-			`{"id":"button-primary","severity":"error","ratio":1.07,"minimum":3,"messageKey":"branding.readability_contrast","messageParams":{"item":"button-primary","ratio":"1.07","minimum":3},"message":"button-primary contrast ratio 1.07 is below 3:1"},` +
-			`{"id":"console-background","severity":"warning","messageKey":"branding.readability_background","messageParams":{"item":"console-background","type":"image"},"message":"console-background uses image with a low overlay; text may be hard to read."}]}`
+			`{"id":"page-text","severity":"error","ratio":1.11,"minimum":4.5,"message_key":"branding.readability_contrast","message_params":{"item":"page-text","ratio":"1.11","minimum":4.5},"message":"page-text contrast ratio 1.11 is below 4.5:1"},` +
+			`{"id":"card-text","severity":"error","ratio":1.11,"minimum":4.5,"message_key":"branding.readability_contrast","message_params":{"item":"card-text","ratio":"1.11","minimum":4.5},"message":"card-text contrast ratio 1.11 is below 4.5:1"},` +
+			`{"id":"button-primary","severity":"error","ratio":1.07,"minimum":3,"message_key":"branding.readability_contrast","message_params":{"item":"button-primary","ratio":"1.07","minimum":3},"message":"button-primary contrast ratio 1.07 is below 3:1"},` +
+			`{"id":"console-background","severity":"warning","message_key":"branding.readability_background","message_params":{"item":"console-background","type":"image"},"message":"console-background uses image with a low overlay; text may be hard to read."}]}`
 		if Stringify(readability) != want {
 			t.Errorf("readability\n got  %s\n want %s", Stringify(readability), want)
 		}
-		good, _ := s.AssessAppearanceReadability(mustParse(t, `{"colors":{"textPrimary":"#ffffff","bgPrimary":"#000000","bgSecondary":"#767676","textSecondary":"#ffffff","accentBlue":"#0000ff"}}`))
+		good, _ := s.AssessAppearanceReadability(mustParse(t, `{"colors":{"text_primary":"#ffffff","bg_primary":"#000000","bg_secondary":"#767676","text_secondary":"#ffffff","accent_blue":"#0000ff"}}`))
 		if Stringify(good) != `{"ok":true,"issues":[]}` {
 			t.Errorf("readability of a readable palette: %s", Stringify(good))
 		}
@@ -811,7 +811,7 @@ func TestExportAndImport(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
 		ctx := context.Background()
-		if err := s.SaveBranding(ctx, object("appName", "Exported", "themeMode", "custom", "colors", object("bgPrimary", "#010203"), "bgType", "color", "bgColor", "#040506", "customCss", ".a{}")); err != nil {
+		if err := s.SaveBranding(ctx, object("app_name", "Exported", "theme_mode", "custom", "colors", object("bg_primary", "#010203"), "bg_type", "color", "bg_color", "#040506", "custom_css", ".a{}")); err != nil {
 			t.Fatal(err)
 		}
 		preset, err := s.ExportPreset()
@@ -832,15 +832,15 @@ func TestExportAndImport(t *testing.T) {
 		colors, _ := b.Get("colors")
 		// every setting of an export comes back: the flat part is laid over
 		// the appearance part (BUGS BR5)
-		if b.Text("appName") != "Exported" || colors.(*Object).Text("bgPrimary") != "#010203" ||
-			b.Text("themeMode") != "custom" || b.Text("bgType") != "color" || b.Text("bgColor") != "#040506" || b.Text("customCss") != ".a{}" {
+		if b.Text("app_name") != "Exported" || colors.(*Object).Text("bg_primary") != "#010203" ||
+			b.Text("theme_mode") != "custom" || b.Text("bg_type") != "color" || b.Text("bg_color") != "#040506" || b.Text("custom_css") != ".a{}" {
 			t.Errorf("after the import of an export: %s", clip(Stringify(b)))
 		}
 		// so does a profile made of the settings of the moment
 		if err := s.ResetBranding(ctx); err != nil {
 			t.Fatal(err)
 		}
-		if err := s.SaveBranding(ctx, object("loginTitle", "Welcome", "footerText", "Footer", "bgType", "gradient", "bgGradient", "linear-gradient(#000, #fff)")); err != nil {
+		if err := s.SaveBranding(ctx, object("login_title", "Welcome", "footer_text", "Footer", "bg_type", "gradient", "bg_gradient", "linear-gradient(#000, #fff)")); err != nil {
 			t.Fatal(err)
 		}
 		id, err := s.CreateProfile(ctx, "Now", "", nil)
@@ -853,31 +853,31 @@ func TestExportAndImport(t *testing.T) {
 		if applied, err := s.ApplyProfile(ctx, id); !applied || err != nil {
 			t.Fatalf("apply: %v, %v", applied, err)
 		}
-		if b := s.GetBranding(); b.Text("loginTitle") != "Welcome" || b.Text("footerText") != "Footer" || b.Text("bgType") != "gradient" || b.Text("bgGradient") != "linear-gradient(#000, #fff)" {
+		if b := s.GetBranding(); b.Text("login_title") != "Welcome" || b.Text("footer_text") != "Footer" || b.Text("bg_type") != "gradient" || b.Text("bg_gradient") != "linear-gradient(#000, #fff)" {
 			t.Errorf("after applying a profile of the settings: %s", clip(Stringify(b)))
 		}
 		// an appearance part alone still applies what its names say
-		if ok, err := s.ImportPreset(ctx, object("type", "neodesk-theme", "appearance", object("identity", object("appName", "From the appearance")))); !ok || err != nil || s.GetBranding().Text("appName") != "From the appearance" {
-			t.Errorf("import of an appearance part: %v, %v, %q", ok, err, s.GetBranding().Text("appName"))
+		if ok, err := s.ImportPreset(ctx, object("type", "neodesk-theme", "appearance", object("identity", object("app_name", "From the appearance")))); !ok || err != nil || s.GetBranding().Text("app_name") != "From the appearance" {
+			t.Errorf("import of an appearance part: %v, %v, %q", ok, err, s.GetBranding().Text("app_name"))
 		}
 		// with the flat part alone everything comes back
 		if ok, err := s.ImportPreset(ctx, object("type", "neodesk-theme", "branding", property(exported, "branding"))); !ok || err != nil {
 			t.Fatalf("import of the flat part: %v, %v", ok, err)
 		}
-		if b := s.GetBranding(); b.Text("themeMode") != "custom" || b.Text("bgType") != "color" || b.Text("bgColor") != "#040506" || b.Text("customCss") != ".a{}" {
+		if b := s.GetBranding(); b.Text("theme_mode") != "custom" || b.Text("bg_type") != "color" || b.Text("bg_color") != "#040506" || b.Text("custom_css") != ".a{}" {
 			t.Errorf("after the import of the flat part: %s", clip(Stringify(b)))
 		}
 		// the flat part is used when there is no appearance part
 		// an SVG of 50,000 characters stays whole, one longer is cut and so
 		// no longer a document
 		svgOf := func(length int) string { return "<svg><desc>" + strings.Repeat("d", length-24) + "</desc></svg>" }
-		flatOnly := object("type", "neodesk-theme", "branding", object("appName", strings.Repeat("n", 600), "customCss", ".b{}", "logoSvg", svgOf(50000), "faviconSvg", svgOf(50001)))
+		flatOnly := object("type", "neodesk-theme", "branding", object("app_name", strings.Repeat("n", 600), "custom_css", ".b{}", "logo_svg", svgOf(50000), "favicon_svg", svgOf(50001)))
 		if ok, err := s.ImportPreset(ctx, flatOnly); !ok || err != nil {
 			t.Fatal(ok, err)
 		}
 		b = s.GetBranding()
-		if len(b.Text("appName")) != 500 || b.Text("customCss") != ".b{}" || b.Text("logoSvg") != svgOf(50000) || b.Text("faviconSvg") != "" {
-			t.Errorf("length limits of an import: appName %d, customCss %q, logoSvg %d, faviconSvg %d", len(b.Text("appName")), b.Text("customCss"), len(b.Text("logoSvg")), len(b.Text("faviconSvg")))
+		if len(b.Text("app_name")) != 500 || b.Text("custom_css") != ".b{}" || b.Text("logo_svg") != svgOf(50000) || b.Text("favicon_svg") != "" {
+			t.Errorf("length limits of an import: app_name %d, custom_css %q, logo_svg %d, favicon_svg %d", len(b.Text("app_name")), b.Text("custom_css"), len(b.Text("logo_svg")), len(b.Text("favicon_svg")))
 		}
 		for _, bad := range []any{nil, "x", 5.0, object(), object("type", "neodesk-theme"), object("type", "other", "branding", object()), []any{}} {
 			if ok, err := s.ImportPreset(ctx, bad); ok || err != nil {
@@ -885,7 +885,7 @@ func TestExportAndImport(t *testing.T) {
 			}
 		}
 		_, err = s.ImportPreset(ctx, mustParse(t, `{"type":"neodesk-theme","branding":{"colors":"red"}}`))
-		if Message(err) != "Cannot use 'in' operator to search for 'bgPrimary' in red" {
+		if Message(err) != "Cannot use 'in' operator to search for 'bg_primary' in red" {
 			t.Errorf("import with colours that are text: %v", err)
 		}
 	})
@@ -910,7 +910,7 @@ func TestRevision(t *testing.T) {
 		}
 		seen := map[string]string{empty: "nothing"}
 		for _, name := range []string{"A", "B", "C"} {
-			if err := s.SaveBranding(ctx, object("appName", name)); err != nil {
+			if err := s.SaveBranding(ctx, object("app_name", name)); err != nil {
 				t.Fatal(err)
 			}
 			got := s.Revision()
@@ -925,7 +925,7 @@ func TestRevision(t *testing.T) {
 		if again.Revision() != last {
 			t.Errorf("revision of a second service = %q, want %q", again.Revision(), last)
 		}
-		if err := s.SaveBranding(ctx, object("appName", "A")); err != nil {
+		if err := s.SaveBranding(ctx, object("app_name", "A")); err != nil {
 			t.Fatal(err)
 		}
 		if seen[s.Revision()] != "A" {
@@ -944,7 +944,7 @@ func TestLoadFallsBackToDefaults(t *testing.T) {
 	db := storetest.Migrated(t)
 	s := newService(t, db)
 	ctx := context.Background()
-	if err := s.SaveBranding(ctx, object("appName", "Stored")); err != nil {
+	if err := s.SaveBranding(ctx, object("app_name", "Stored")); err != nil {
 		t.Fatal(err)
 	}
 	var logged []string
@@ -953,8 +953,8 @@ func TestLoadFallsBackToDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := s.LoadBranding(ctx)
-	if got.Text("appName") != "NeoDesk" || s.GetBranding().Text("appName") != "NeoDesk" {
-		t.Errorf("settings without the table: appName %q", got.Text("appName"))
+	if got.Text("app_name") != "NeoDesk" || s.GetBranding().Text("app_name") != "NeoDesk" {
+		t.Errorf("settings without the table: app_name %q", got.Text("app_name"))
 	}
 	if s.Revision() != strconv.FormatInt(fixedNow.UnixMilli(), 36) {
 		t.Errorf("revision without the table = %q", s.Revision())
@@ -962,7 +962,7 @@ func TestLoadFallsBackToDefaults(t *testing.T) {
 	if len(logged) != 1 || !strings.HasPrefix(logged[0], "[Branding] Failed to load from DB, using defaults") {
 		t.Errorf("log lines: %q", logged)
 	}
-	if err := s.SaveBranding(ctx, object("appName", "X")); err == nil {
+	if err := s.SaveBranding(ctx, object("app_name", "X")); err == nil {
 		t.Errorf("a save without the table did not fail")
 	}
 }
@@ -973,20 +973,20 @@ func TestLoadFallsBackToDefaults(t *testing.T) {
 func TestTableWithoutUpdatedAt(t *testing.T) {
 	db := storetest.Migrated(t)
 	ctx := context.Background()
-	for _, stmt := range []string{"DROP TABLE branding_config", "CREATE TABLE branding_config (key TEXT PRIMARY KEY, value TEXT NOT NULL)", "INSERT INTO branding_config (key, value) VALUES ('appName', 'Old')"} {
+	for _, stmt := range []string{"DROP TABLE branding_config", "CREATE TABLE branding_config (key TEXT PRIMARY KEY, value TEXT NOT NULL)", "INSERT INTO branding_config (key, value) VALUES ('app_name', 'Old')"} {
 		if _, err := db.Exec(ctx, stmt); err != nil {
 			t.Fatal(err)
 		}
 	}
 	s := newService(t, db)
 	s.LoadBranding(ctx)
-	if got := s.GetBranding().Text("appName"); got != "Old" {
-		t.Errorf("appName = %q, want the stored one", got)
+	if got := s.GetBranding().Text("app_name"); got != "Old" {
+		t.Errorf("app_name = %q, want the stored one", got)
 	}
 	if !regexp.MustCompile(`^[0-9a-f]{8}$`).MatchString(s.Revision()) {
 		t.Errorf("revision = %q, want one of the rows", s.Revision())
 	}
-	if err := s.SaveBranding(ctx, object("appName", "New")); err == nil {
+	if err := s.SaveBranding(ctx, object("app_name", "New")); err == nil {
 		t.Errorf("a save into a table without updated_at did not fail")
 	}
 }
@@ -995,38 +995,38 @@ func TestOddRows(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
 		setRows(t, s,
-			[2]string{"colors", `{"bgPrimary":"#111111","extra":"kept","__proto__":{"x":1},"0":"zero"}`},
+			[2]string{"colors", `{"bg_primary":"#111111","extra":"kept","__proto__":{"x":1},"0":"zero"}`},
 			[2]string{"unknownKey", "ignored"}, [2]string{"constructor", "kept as a key"}, [2]string{"__proto__", "ignored"},
-			[2]string{"loginPromoMode", "SINGLE"}, [2]string{"loginSlides", "not json"}, [2]string{"appName", ""},
+			[2]string{"login_promo_mode", "SINGLE"}, [2]string{"login_slides", "not json"}, [2]string{"app_name", ""},
 		)
 		b := s.GetBranding()
 		colors, _ := b.Get("colors")
 		keys := colors.(*Object).Keys()
-		if keys[0] != "0" || keys[len(keys)-1] != "extra" || colors.(*Object).Has("__proto__") || colors.(*Object).Text("bgPrimary") != "#111111" {
+		if keys[0] != "0" || keys[len(keys)-1] != "extra" || colors.(*Object).Has("__proto__") || colors.(*Object).Text("bg_primary") != "#111111" {
 			t.Errorf("colours: %s", Stringify(colors))
 		}
 		// a key every JavaScript object has is no setting either (BUGS BR12)
 		if all := b.Keys(); b.Has("unknownKey") || b.Has("__proto__") || b.Has("constructor") || len(all) != len(DefaultBranding().Keys()) {
 			t.Errorf("keys of the settings: %s", Stringify(all))
 		}
-		if b.Text("loginPromoMode") != "single" || b.Text("appName") != "" {
-			t.Errorf("mode %q, name %q", b.Text("loginPromoMode"), b.Text("appName"))
+		if b.Text("login_promo_mode") != "single" || b.Text("app_name") != "" {
+			t.Errorf("mode %q, name %q", b.Text("login_promo_mode"), b.Text("app_name"))
 		}
-		if slides, _ := b.Get("loginSlides"); Stringify(slides) != Stringify(DefaultLoginSlides()) {
+		if slides, _ := b.Get("login_slides"); Stringify(slides) != Stringify(DefaultLoginSlides()) {
 			t.Errorf("slides from text that is no JSON: %s", Stringify(slides))
 		}
 		// colours that are no JSON leave the defaults
 		setRows(t, s, [2]string{"colors", "{"})
 		colors, _ = s.GetBranding().Get("colors")
-		if colors.(*Object).Len() != len(colorKeys) || colors.(*Object).Text("bgPrimary") != "" {
+		if colors.(*Object).Len() != len(colorKeys) || colors.(*Object).Text("bg_primary") != "" {
 			t.Errorf("colours from broken JSON: %s", Stringify(colors))
 		}
 		// a slide list that cannot be read keeps the default slides and
 		// takes nothing else with it (BUGS BR12)
-		setRows(t, s, [2]string{"appName", "Kept"}, [2]string{"loginSlides", `[{"imageUrl":{"toString":1}}]`}, [2]string{"footerText", "Also kept"})
+		setRows(t, s, [2]string{"app_name", "Kept"}, [2]string{"login_slides", `[{"image_url":{"toString":1}}]`}, [2]string{"footer_text", "Also kept"})
 		b = s.GetBranding()
-		if slides, _ := b.Get("loginSlides"); b.Text("appName") != "Kept" || b.Text("footerText") != "Also kept" || Stringify(slides) != Stringify(DefaultLoginSlides()) {
-			t.Errorf("settings with a slide list that cannot be read: %s %s %s", b.Text("appName"), b.Text("footerText"), Stringify(slides))
+		if slides, _ := b.Get("login_slides"); b.Text("app_name") != "Kept" || b.Text("footer_text") != "Also kept" || Stringify(slides) != Stringify(DefaultLoginSlides()) {
+			t.Errorf("settings with a slide list that cannot be read: %s %s %s", b.Text("app_name"), b.Text("footer_text"), Stringify(slides))
 		}
 	})
 }
@@ -1044,7 +1044,7 @@ func TestProfiles(t *testing.T) {
 		if err != nil || first != 1 {
 			t.Fatalf("create: %d, %v", first, err)
 		}
-		theme := mustParse(t, `{"version":"1.0","type":"neodesk-theme","branding":{"appName":"From Profile","themeMode":"light"}}`)
+		theme := mustParse(t, `{"version":"1.0","type":"neodesk-theme","branding":{"app_name":"From Profile","theme_mode":"light"}}`)
 		second, err := s.CreateProfile(ctx, "Default", "", theme)
 		if err != nil || second != 2 {
 			t.Fatalf("create: %d, %v", second, err)
@@ -1070,7 +1070,7 @@ func TestProfiles(t *testing.T) {
 
 		// the profile made without a theme holds the settings of that moment
 		row, _, _ := getBrandingProfile(ctx, db, first)
-		if !strings.HasPrefix(row.Data, `{"version":"2.0","type":"neodesk-theme","appearance":{"version":"2.0","type":"neodesk-appearance","revision":"`) || !strings.Contains(row.Data, `"branding":{"appName":"NeoDesk"`) {
+		if !strings.HasPrefix(row.Data, `{"version":"2.0","type":"neodesk-theme","appearance":{"version":"2.0","type":"neodesk-appearance","revision":"`) || !strings.Contains(row.Data, `"branding":{"app_name":"NeoDesk"`) {
 			t.Errorf("stored settings of a profile: %s", clip(row.Data))
 		}
 
@@ -1080,7 +1080,7 @@ func TestProfiles(t *testing.T) {
 		if applied, err := s.ApplyProfile(ctx, second); !applied || err != nil {
 			t.Fatalf("apply: %v, %v", applied, err)
 		}
-		if b := s.GetBranding(); b.Text("appName") != "From Profile" || b.Text("themeMode") != "light" {
+		if b := s.GetBranding(); b.Text("app_name") != "From Profile" || b.Text("theme_mode") != "light" {
 			t.Errorf("settings after applying a profile: %s", clip(Stringify(b)))
 		}
 		list, _ = s.ListProfiles(ctx)
@@ -1104,7 +1104,7 @@ func TestProfiles(t *testing.T) {
 			if !found || copyRow.Name != want || copyRow.IsActive.True() {
 				t.Errorf("duplicate %d is named %q (active %v), want %q", i, copyRow.Name, copyRow.IsActive.True(), want)
 			}
-			if copyRow.Data != `{"version":"1.0","type":"neodesk-theme","branding":{"appName":"From Profile","themeMode":"light"}}` {
+			if copyRow.Data != `{"version":"1.0","type":"neodesk-theme","branding":{"app_name":"From Profile","theme_mode":"light"}}` {
 				t.Errorf("duplicate %d holds %s", i, copyRow.Data)
 			}
 		}
@@ -1130,11 +1130,11 @@ func TestProfiles(t *testing.T) {
 		if row.Name != "Default" || row.Description.String != "now described" || !strings.Contains(row.Data, "From Profile") {
 			t.Errorf("after a description update: %q, %q, %s", row.Name, row.Description.String, row.Data)
 		}
-		if err := s.UpdateProfile(ctx, second, ProfileUpdate{Name: " Renamed ", Branding: object("appName", "Changed")}); err != nil {
+		if err := s.UpdateProfile(ctx, second, ProfileUpdate{Name: " Renamed ", Branding: object("app_name", "Changed")}); err != nil {
 			t.Fatal(err)
 		}
 		row, _, _ = getBrandingProfile(ctx, db, second)
-		if row.Name != "Renamed" || row.Data != `{"version":"1.0","type":"neodesk-theme","branding":{"appName":"Changed"}}` {
+		if row.Name != "Renamed" || row.Data != `{"version":"1.0","type":"neodesk-theme","branding":{"app_name":"Changed"}}` {
 			t.Errorf("after a rename with settings: %q, %s", row.Name, row.Data)
 		}
 		if err := s.UpdateProfile(ctx, 99, ProfileUpdate{}); Message(err) != "Profile not found" {
@@ -1146,7 +1146,7 @@ func TestProfiles(t *testing.T) {
 		if err := s.UpdateProfile(ctx, first, ProfileUpdate{Name: "x"}); err != ErrUnreadableProfile {
 			t.Errorf("update a profile whose settings are no JSON: %v", err)
 		}
-		if err := s.UpdateProfile(ctx, first, ProfileUpdate{Name: "Renamed", Branding: object("appName", "x")}); err != ErrProfileNameTaken {
+		if err := s.UpdateProfile(ctx, first, ProfileUpdate{Name: "Renamed", Branding: object("app_name", "x")}); err != ErrProfileNameTaken {
 			t.Errorf("rename to a taken name: %v", err)
 		}
 		if err := s.UpdateProfile(ctx, first, ProfileUpdate{Description: mustParse(t, `{"toString":1}`)}); err != ErrInvalidProfileDescription {
@@ -1260,12 +1260,12 @@ func TestRemovePreviousLogo(t *testing.T) {
 		{"/img/logo-00000000000000b1.png", "logo-00000000000000b1.png", "logo-new.png", false},
 	} {
 		path := put(tc.file)
-		if err := s.SaveBranding(ctx, object("logoUrl", tc.logoURL)); err != nil {
+		if err := s.SaveBranding(ctx, object("logo_url", tc.logoURL)); err != nil {
 			t.Fatal(err)
 		}
 		s.RemovePreviousLogo(tc.newName)
 		if removed := !exists(path); removed != tc.removed {
-			t.Errorf("logoUrl %q, new logo %q: removed = %v, want %v", tc.logoURL, tc.newName, removed, tc.removed)
+			t.Errorf("logo_url %q, new logo %q: removed = %v, want %v", tc.logoURL, tc.newName, removed, tc.removed)
 		}
 	}
 }
@@ -1292,9 +1292,9 @@ func TestListBackgrounds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `[{"name":"bg-0123456789ABCDEF.JPEG","url":"/uploads/bg-0123456789ABCDEF.JPEG","size_bytes":24,"updatedAt":"2026-01-02T02:04:05.679Z"},` +
-		`{"name":"bg-00000000000000aa.webp","url":"/uploads/bg-00000000000000aa.webp","size_bytes":24,"updatedAt":"2026-01-02T01:04:05.679Z"},` +
-		`{"name":"bg-0123456789abcdef.png","url":"/uploads/bg-0123456789abcdef.png","size_bytes":23,"updatedAt":"2026-01-02T00:04:05.679Z"}]`
+	want := `[{"name":"bg-0123456789ABCDEF.JPEG","url":"/uploads/bg-0123456789ABCDEF.JPEG","size_bytes":24,"updated_at":"2026-01-02T02:04:05.679Z"},` +
+		`{"name":"bg-00000000000000aa.webp","url":"/uploads/bg-00000000000000aa.webp","size_bytes":24,"updated_at":"2026-01-02T01:04:05.679Z"},` +
+		`{"name":"bg-0123456789abcdef.png","url":"/uploads/bg-0123456789abcdef.png","size_bytes":23,"updated_at":"2026-01-02T00:04:05.679Z"}]`
 	if Stringify(list) != want {
 		t.Errorf("backgrounds\n got  %s\n want %s", Stringify(list), want)
 	}
@@ -1310,14 +1310,14 @@ func TestApplyBackground(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
 		ctx := context.Background()
-		for target, typeKey := range map[string]string{"bgImageUrl": "bgType", "loginBgImageUrl": "loginBgType", "agentBgImageUrl": "agentBgType", "rdclientBgImageUrl": "rdclientBgType"} {
+		for target, typeKey := range map[string]string{"bg_image_url": "bg_type", "login_bg_image_url": "login_bg_type", "agent_bg_image_url": "agent_bg_type", "rdclient_bg_image_url": "rdclient_bg_type"} {
 			branding, applied, err := s.ApplyBackground(ctx, target, "/uploads/bg-1.png")
 			if err != nil || !applied || branding.Text(target) != "/uploads/bg-1.png" || branding.Text(typeKey) != "image" {
 				t.Errorf("ApplyBackground(%s): %v, %v, %s=%q %s=%q", target, applied, err, target, branding.Text(target), typeKey, branding.Text(typeKey))
 			}
 		}
 		// also a name every JavaScript object has is no target (BUGS BR10)
-		for _, target := range []string{"", "logoUrl", "bgType", "BGIMAGEURL", " bgImageUrl", "constructor", "__proto__", "toString", "hasOwnProperty"} {
+		for _, target := range []string{"", "logo_url", "bg_type", "BGIMAGEURL", " bg_image_url", "constructor", "__proto__", "toString", "hasOwnProperty"} {
 			if branding, applied, err := s.ApplyBackground(ctx, target, "/uploads/bg-2.png"); applied || err != nil || branding != nil {
 				t.Errorf("ApplyBackground(%q) = %v, %v", target, applied, err)
 			}
@@ -1349,8 +1349,8 @@ func TestThemes(t *testing.T) {
 	}
 	// the built-in themes bring colours and names, no theme mode
 	colors, _ := s.GetBranding().Get("colors")
-	if got := colors.(*Object).Text("bgSecondary"); got != "#f6f8fa" || s.GetBranding().Text("themeMode") != "system" {
-		t.Errorf("after applying the light theme: bgSecondary %q, themeMode %q", got, s.GetBranding().Text("themeMode"))
+	if got := colors.(*Object).Text("bg_secondary"); got != "#f6f8fa" || s.GetBranding().Text("theme_mode") != "system" {
+		t.Errorf("after applying the light theme: bg_secondary %q, theme_mode %q", got, s.GetBranding().Text("theme_mode"))
 	}
 	for id, want := range map[string]ThemeResult{"missing": ThemeNotFound, "../light": ThemeInvalidID, "a b": ThemeInvalidID, "": ThemeInvalidID, "light.json": ThemeInvalidID} {
 		if result, err := s.ApplyTheme(ctx, id); result != want || err != nil {
@@ -1460,7 +1460,7 @@ func TestConcurrentUse(t *testing.T) {
 			go func(w int) {
 				defer wg.Done()
 				for i := 0; i < 15; i++ {
-					updates := object("appName", "writer "+strconv.Itoa(w), "themeMode", "custom", "colors", mustParse(t, `{"0":"index key","bgPrimary":"#010203"}`))
+					updates := object("app_name", "writer "+strconv.Itoa(w), "theme_mode", "custom", "colors", mustParse(t, `{"0":"index key","bg_primary":"#010203"}`))
 					if err := s.SaveBranding(ctx, updates); err != nil {
 						t.Error(err)
 						return
@@ -1471,8 +1471,8 @@ func TestConcurrentUse(t *testing.T) {
 			go func() {
 				defer wg.Done()
 				for i := 0; i < 60; i++ {
-					if name := s.GetBranding().Text("appName"); name != "NeoDesk" && !strings.HasPrefix(name, "writer ") {
-						t.Errorf("appName = %q", name)
+					if name := s.GetBranding().Text("app_name"); name != "NeoDesk" && !strings.HasPrefix(name, "writer ") {
+						t.Errorf("app_name = %q", name)
 					}
 					if _, err := s.GenerateThemeCSS(); err != nil {
 						t.Error(err)
@@ -1538,10 +1538,10 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 			if loaded {
 				s.LoadBranding(ctx)
 			}
-			if got := Stringify(s.SignInBranding()); got != `{"logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoDarkUrl":"","logoText":"","logoTextAccent":"","loginTitle":"","loginSubtitle":"","loginPromoMode":"classic","loginSlides":[],"footerText":"","showPoweredBy":true}` {
+			if got := Stringify(s.SignInBranding()); got != `{"logo_type":"default","logo_icon":"dns","logo_svg":"","logo_url":"","logo_dark_url":"","logo_text":"","logo_text_accent":"","login_title":"","login_subtitle":"","login_promo_mode":"classic","login_slides":[],"footer_text":"","show_powered_by":true}` {
 				t.Errorf("sign-in branding of an untouched console (loaded %v): %s", loaded, got)
 			}
-			want := `{"appName":"NeoDesk","appDescription":"NeoDesk Server Management","themeMode":"system","logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoDarkUrl":"","logoText":"","logoTextAccent":"","footerText":"","showPoweredBy":true,"mode":"neodesk","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
+			want := `{"app_name":"NeoDesk","app_description":"NeoDesk Server Management","theme_mode":"system","logo_type":"default","logo_icon":"dns","logo_svg":"","logo_url":"","logo_dark_url":"","logo_text":"","logo_text_accent":"","footer_text":"","show_powered_by":true,"mode":"neodesk","can_hide_powered_by":false,"revision":"` + s.Revision() + `"}`
 			if got := Stringify(s.BootstrapBranding("Configured")); got != want {
 				t.Errorf("bootstrap branding of an untouched console (loaded %v):\n got  %s\n want %s", loaded, got, want)
 			}
@@ -1552,15 +1552,15 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 		palettes := s.BootPalettes()
 		light, _ := palettes.Get("light")
 		dark, _ := palettes.Get("dark")
-		if keyList(palettes) != `["light","dark"]` || light.(*Object).Text("bgPrimary") != "#ffffff" || dark.(*Object).Text("bgPrimary") != "#141616" || light.(*Object).Len() != len(colorKeys) {
+		if keyList(palettes) != `["light","dark"]` || light.(*Object).Text("bg_primary") != "#ffffff" || dark.(*Object).Text("bg_primary") != "#141616" || light.(*Object).Len() != len(colorKeys) {
 			t.Errorf("boot palettes: %s", clip(Stringify(palettes)))
 		}
 
 		updates := mustParse(t, `{
-			"appName": "Acme Remote", "appDescription": "", "themeMode": "light", "logoType": "text", "logoText": "Acme", "logoTextAccent": "Remote",
-			"logoSvg": "<svg><rect/></svg>", "logoUrl": "/uploads/logo-1.png", "logoDarkUrl": "/uploads/logo-2.png", "logoIcon": "", "loginTitle": "Welcome", "loginSubtitle": "Sign in",
-			"footerText": "(c) Acme", "showPoweredBy": "false", "loginPromoMode": "slides",
-			"loginSlides": [{"id": "one", "slideKey": "free", "imageUrl": "/uploads/bg-1.jpg", "title": "T", "body": "B", "overlay": "12.5"}, {"imageUrl": "https://example.com/a.jpg"}]
+			"app_name": "Acme Remote", "app_description": "", "theme_mode": "light", "logo_type": "text", "logo_text": "Acme", "logo_text_accent": "Remote",
+			"logo_svg": "<svg><rect/></svg>", "logo_url": "/uploads/logo-1.png", "logo_dark_url": "/uploads/logo-2.png", "logo_icon": "", "login_title": "Welcome", "login_subtitle": "Sign in",
+			"footer_text": "(c) Acme", "show_powered_by": "false", "login_promo_mode": "slides",
+			"login_slides": [{"id": "one", "slide_key": "free", "image_url": "/uploads/bg-1.jpg", "title": "T", "body": "B", "overlay": "12.5"}, {"image_url": "https://example.com/a.jpg"}]
 		}`)
 		if err := s.SaveBranding(ctx, updates); err != nil {
 			t.Fatal(err)
@@ -1568,34 +1568,34 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 		if err := s.SetMode(ctx, brandmode.Custom); err != nil {
 			t.Fatal(err)
 		}
-		wantSignIn := `{"logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoDarkUrl":"/uploads/logo-2.png","logoText":"Acme","logoTextAccent":"Remote","loginTitle":"Welcome","loginSubtitle":"Sign in","loginPromoMode":"slides",` +
-			`"loginSlides":[{"id":"one","slideKey":"free","imageUrl":"/uploads/bg-1.jpg","title":"T","body":"B","overlay":12.5},{"id":"slide-2","slideKey":"","imageUrl":"https://example.com/a.jpg","title":"","body":"","overlay":0}],` +
-			`"footerText":"(c) Acme","showPoweredBy":true}` // the line is not this server's to turn off
+		wantSignIn := `{"logo_type":"text","logo_icon":"","logo_svg":"<svg><rect/></svg>","logo_url":"/uploads/logo-1.png","logo_dark_url":"/uploads/logo-2.png","logo_text":"Acme","logo_text_accent":"Remote","login_title":"Welcome","login_subtitle":"Sign in","login_promo_mode":"slides",` +
+			`"login_slides":[{"id":"one","slide_key":"free","image_url":"/uploads/bg-1.jpg","title":"T","body":"B","overlay":12.5},{"id":"slide-2","slide_key":"","image_url":"https://example.com/a.jpg","title":"","body":"","overlay":0}],` +
+			`"footer_text":"(c) Acme","show_powered_by":true}` // the line is not this server's to turn off
 		if got := Stringify(s.SignInBranding()); got != wantSignIn {
 			t.Errorf("sign-in branding:\n got  %s\n want %s", got, wantSignIn)
 		}
-		wantBoot := `{"appName":"Acme Remote","appDescription":"","themeMode":"light","logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoDarkUrl":"/uploads/logo-2.png","logoText":"Acme","logoTextAccent":"Remote","footerText":"(c) Acme","showPoweredBy":true,"mode":"custom","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
+		wantBoot := `{"app_name":"Acme Remote","app_description":"","theme_mode":"light","logo_type":"text","logo_icon":"","logo_svg":"<svg><rect/></svg>","logo_url":"/uploads/logo-1.png","logo_dark_url":"/uploads/logo-2.png","logo_text":"Acme","logo_text_accent":"Remote","footer_text":"(c) Acme","show_powered_by":true,"mode":"custom","can_hide_powered_by":false,"revision":"` + s.Revision() + `"}`
 		if got := Stringify(s.BootstrapBranding("Configured")); got != wantBoot {
 			t.Errorf("bootstrap branding:\n got  %s\n want %s", got, wantBoot)
 		}
 
 		// the slides are only sent in the slides layout; empty settings fall back
-		if err := s.SaveBranding(ctx, object("loginPromoMode", "single", "appName", "", "showPoweredBy", "no")); err != nil {
+		if err := s.SaveBranding(ctx, object("login_promo_mode", "single", "app_name", "", "show_powered_by", "no")); err != nil {
 			t.Fatal(err)
 		}
 		signIn := s.SignInBranding()
-		if slides, _ := signIn.Get("loginSlides"); signIn.Text("loginPromoMode") != "single" || Stringify(slides) != "[]" || Stringify(property(signIn, "showPoweredBy")) != "true" {
+		if slides, _ := signIn.Get("login_slides"); signIn.Text("login_promo_mode") != "single" || Stringify(slides) != "[]" || Stringify(property(signIn, "show_powered_by")) != "true" {
 			t.Errorf("sign-in branding in the single layout: %s", Stringify(signIn))
 		}
-		if s.AppName("Configured") != "Configured" || s.BootstrapBranding("Configured").Text("appName") != "Configured" {
-			t.Errorf("an empty appName does not fall back to the configured name")
+		if s.AppName("Configured") != "Configured" || s.BootstrapBranding("Configured").Text("app_name") != "Configured" {
+			t.Errorf("an empty app_name does not fall back to the configured name")
 		}
 		// rows written by something else: an empty logo type and theme mode
-		setRows(t, s, [2]string{"logoType", ""}, [2]string{"logoIcon", "cloud"}, [2]string{"themeMode", ""}, [2]string{"loginPromoMode", "odd"})
-		if got := Stringify(property(s.BootstrapBranding("C"), "logoType")); got != "null" || s.ThemeMode() != "system" {
-			t.Errorf("an empty logoType in the bootstrap is %s, themeMode %q", got, s.ThemeMode())
+		setRows(t, s, [2]string{"logo_type", ""}, [2]string{"logo_icon", "cloud"}, [2]string{"theme_mode", ""}, [2]string{"login_promo_mode", "odd"})
+		if got := Stringify(property(s.BootstrapBranding("C"), "logo_type")); got != "null" || s.ThemeMode() != "system" {
+			t.Errorf("an empty logo_type in the bootstrap is %s, theme_mode %q", got, s.ThemeMode())
 		}
-		if got := s.SignInBranding(); got.Text("logoType") != "default" || got.Text("loginPromoMode") != "classic" {
+		if got := s.SignInBranding(); got.Text("logo_type") != "default" || got.Text("login_promo_mode") != "classic" {
 			t.Errorf("sign-in branding with an empty logo type: %s", Stringify(got))
 		}
 	})

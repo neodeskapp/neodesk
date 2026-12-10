@@ -173,48 +173,50 @@ describe('Sign-in', () => {
 describe('Appearance', () => {
 	test('what the form starts with when the server has nothing', () => {
 		const v0 = brandingFromServer({});
-		expect(v0.themeMode).toBe('system');
-		expect(v0.logoType).toBe('default');
-		expect(v0.logoIcon).toBe('dns');
-		expect(v0.loginPromoMode).toBe('slides');
-		expect(v0.loginSlides).toEqual(DEFAULT_SLIDES);
-		expect(v0.showPoweredBy).toBe(true);
+		expect(v0.theme_mode).toBe('system');
+		expect(v0.logo_type).toBe('default');
+		expect(v0.logo_icon).toBe('dns');
+		expect(v0.login_promo_mode).toBe('slides');
+		expect(v0.login_slides).toEqual(DEFAULT_SLIDES);
+		expect(v0.show_powered_by).toBe(true);
 		expect(Object.keys(v0.colors).sort()).toEqual([...COLOR_KEYS].sort());
 	});
 
 	test('stored values: auto is dark, "false" switches are off, unknown kinds fall back', () => {
 		const v0 = brandingFromServer({
-			themeMode: 'auto',
-			showPoweredBy: 'false',
-			bgType: 'video',
-			loginBgType: 'none',
-			bgBlur: '12',
-			loginSlides: [{ title: 'Hi', overlay: '30' }]
+			theme_mode: 'auto',
+			show_powered_by: 'false',
+			bg_type: 'video',
+			login_bg_type: 'none',
+			bg_blur: '12',
+			login_slides: [{ title: 'Hi', overlay: '30' }]
 		});
-		expect(v0.themeMode).toBe('dark');
-		expect(v0.showPoweredBy).toBe(false);
-		expect(v0.bgType).toBe('none');
-		expect(v0.loginBgType).toBe('none');
-		expect(v0.bgBlur).toBe(12);
-		expect(v0.loginSlides).toEqual([
-			{ id: 'slide-1', slideKey: '', imageUrl: '', title: 'Hi', body: '', overlay: 30 }
+		expect(v0.theme_mode).toBe('dark');
+		expect(v0.show_powered_by).toBe(false);
+		expect(v0.bg_type).toBe('none');
+		expect(v0.login_bg_type).toBe('none');
+		expect(v0.bg_blur).toBe(12);
+		expect(v0.login_slides).toEqual([
+			{ id: 'slide-1', slide_key: '', image_url: '', title: 'Hi', body: '', overlay: 30 }
 		]);
 	});
 
 	test('sent back as the old page sent it', () => {
-		const v0 = brandingFromServer({ colors: { bgPrimary: '#112233', textPrimary: 'red', accentBlue: '' } });
+		const v0 = brandingFromServer({
+			colors: { bg_primary: '#112233', text_primary: 'red', accent_blue: '' }
+		});
 		const out = brandingPayload({
 			...v0,
-			appName: '',
-			bgBlur: 4,
-			bgColor: '  #000000 '
+			app_name: '',
+			bg_blur: 4,
+			bg_color: '  #000000 '
 		});
-		expect(out.colors).toEqual({ bgPrimary: '#112233' });
-		expect(out.appName).toBe('NeoDesk');
-		expect(out.bgBlur).toBe('4');
-		expect(out.showPoweredBy).toBe('true');
-		expect(out.bgColor).toBe('#000000');
-		expect((out.loginSlides as { order: number; overlay: string }[])[1]).toMatchObject({
+		expect(out.colors).toEqual({ bg_primary: '#112233' });
+		expect(out.app_name).toBe('NeoDesk');
+		expect(out.bg_blur).toBe('4');
+		expect(out.show_powered_by).toBe('true');
+		expect(out.bg_color).toBe('#000000');
+		expect((out.login_slides as { order: number; overlay: string }[])[1]).toMatchObject({
 			order: 1,
 			overlay: '45'
 		});
@@ -222,8 +224,8 @@ describe('Appearance', () => {
 
 	test('at most ten slides are sent', () => {
 		const many = Array.from({ length: 12 }, (_x, i) => ({ ...DEFAULT_SLIDES[0]!, id: `s${i}` }));
-		const out = brandingPayload({ ...brandingFromServer({}), loginSlides: many });
-		expect((out.loginSlides as unknown[]).length).toBe(MAX_SLIDES);
+		const out = brandingPayload({ ...brandingFromServer({}), login_slides: many });
+		expect((out.login_slides as unknown[]).length).toBe(MAX_SLIDES);
 	});
 
 	test('moving slides', () => {
@@ -234,8 +236,8 @@ describe('Appearance', () => {
 	});
 
 	test('palette colours for the custom fields, only the ones it has', () => {
-		expect(paletteColors({ bgPrimary: '#000000', accentBlueHover: '#111111', textPrimary: '' })).toEqual({
-			bgPrimary: '#000000'
+		expect(paletteColors({ bg_primary: '#000000', accent_blue_hover: '#111111', text_primary: '' })).toEqual({
+			bg_primary: '#000000'
 		});
 		expect(paletteColors(null)).toEqual({});
 	});

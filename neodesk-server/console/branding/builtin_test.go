@@ -70,9 +70,9 @@ func TestBuiltinFilesFromFilesAsFromDisk(t *testing.T) {
 // on disk is.
 func TestBuiltinPathWinsOverFiles(t *testing.T) {
 	tree := fstest.MapFS{
-		"config/theme-palettes.json": {Data: []byte(`{"dark":{"bgPrimary":"#010101"},"light":{}}`)},
+		"config/theme-palettes.json": {Data: []byte(`{"dark":{"bg_primary":"#010101"},"light":{}}`)},
 		"public/favicon.svg":         {Data: []byte(`<svg id="files"/>`)},
-		"themes/only.json":           {Data: []byte(`{"type":"neodesk-theme","displayName":"Only in files","branding":{"appName":"x"}}`)},
+		"themes/only.json":           {Data: []byte(`{"type":"neodesk-theme","displayName":"Only in files","branding":{"app_name":"x"}}`)},
 	}
 	opts := fixtureOptions(t.TempDir())
 	opts.Files = tree
@@ -80,7 +80,7 @@ func TestBuiltinPathWinsOverFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if dark, _ := s.GetThemePalettes().Get("dark"); dark.(*Object).Text("bgPrimary") != "#141616" {
+	if dark, _ := s.GetThemePalettes().Get("dark"); dark.(*Object).Text("bg_primary") != "#141616" {
 		t.Errorf("the palettes came from Files beside PalettesFile: %s", Stringify(dark))
 	}
 	if s.GenerateFavicon() == `<svg id="files"/>` {
@@ -96,7 +96,7 @@ func TestBuiltinPathWinsOverFiles(t *testing.T) {
 	if s, err = New(opts); err != nil {
 		t.Fatal(err)
 	}
-	if dark, _ := s.GetThemePalettes().Get("dark"); dark.(*Object).Text("bgPrimary") != "#010101" {
+	if dark, _ := s.GetThemePalettes().Get("dark"); dark.(*Object).Text("bg_primary") != "#010101" {
 		t.Errorf("palettes from Files: %s", Stringify(dark))
 	}
 	if got := s.GenerateFavicon(); got != `<svg id="files"/>` {

@@ -23,7 +23,8 @@ import (
 // the error. The Go code must answer the same, byte for byte.
 
 // loadVectors reads a recorded file with this package's own JSON reader,
-// so text with broken surrogate pairs arrives as Node had it.
+// so text with broken surrogate pairs arrives as Node had it, with the
+// names of 4.0.0 (withNewNames).
 func loadVectors(t testing.TB, name string) any {
 	t.Helper()
 	file, err := os.Open(filepath.Join("testdata", name+".json.gz"))
@@ -39,7 +40,7 @@ func loadVectors(t testing.TB, name string) any {
 	if err != nil {
 		t.Fatalf("read %s: %v", name, err)
 	}
-	data, err := parseJSON(string(body))
+	data, err := parseJSON(withNewNames(string(body)))
 	if err != nil {
 		t.Fatalf("decode %s: %v", name, err)
 	}
@@ -120,7 +121,7 @@ func sha256Hex(text string) string {
 func sameOutcome(got string, vector any) (want string, same bool) {
 	want, hashed := expected(vector)
 	if hashed {
-		return "sha256 " + want, sha256Hex(got) == want
+		return "sha256 " + want, sha256Hex(withNodeNames(got)) == want
 	}
 	return want, got == want
 }

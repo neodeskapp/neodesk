@@ -39,7 +39,7 @@
 			if (info?.signedIn) {
 				try {
 					await startSession();
-					if (session.raw) initTheme(session.raw.branding.themeMode, session.raw.palettes);
+					if (session.raw) initTheme(session.raw.branding.theme_mode, session.raw.palettes);
 					phase = 'console';
 					return;
 				} catch {
@@ -48,7 +48,7 @@
 			}
 			dropEarlySession();
 			if (!publicPage.ready) await startPublic();
-			appName = info?.appName ?? '';
+			appName = info?.app_name ?? '';
 			phase = 'standalone';
 		})();
 	});

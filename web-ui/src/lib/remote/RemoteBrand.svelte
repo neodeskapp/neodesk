@@ -14,13 +14,13 @@
 	let { appName, branding }: { appName: string; branding: Partial<PublicBranding> | null } = $props();
 
 	const OTHER = new Set(['text', 'svg', 'image', 'icon']);
-	const type = $derived(branding?.logoType || 'default');
+	const type = $derived(branding?.logo_type || 'default');
 	const svgSrc = $derived(
-		branding?.logoSvg && /^\s*<svg[\s>]/i.test(branding.logoSvg)
-			? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(branding.logoSvg)}`
+		branding?.logo_svg && /^\s*<svg[\s>]/i.test(branding.logo_svg)
+			? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(branding.logo_svg)}`
 			: ''
 	);
-	const imgSrc = $derived(logoAddress(branding?.logoUrl));
+	const imgSrc = $derived(logoAddress(branding?.logo_url));
 	// The logo for dark backgrounds in place of a picture logo while the page is dark
 	const dark = $derived(theme.shown === 'dark');
 </script>
@@ -28,22 +28,22 @@
 <span class="remote-brand">
 	{#if !OTHER.has(type)}
 		<BrandLogo name={appName} />
-	{:else if type === 'text' && branding?.logoText}
+	{:else if type === 'text' && branding?.logo_text}
 		<span class="logo-text"
-			>{branding.logoText}{#if branding.logoTextAccent}<span class="logo-accent"
-					>{branding.logoTextAccent}</span
+			>{branding.logo_text}{#if branding.logo_text_accent}<span class="logo-accent"
+					>{branding.logo_text_accent}</span
 				>{/if}</span
 		>
 	{:else if type === 'svg' && svgSrc}
-		<img class="logo-img" src={logoPicture(svgSrc, branding?.logoDarkUrl, dark)} alt="" /><span
+		<img class="logo-img" src={logoPicture(svgSrc, branding?.logo_dark_url, dark)} alt="" /><span
 			class="logo-name">{appName}</span
 		>
 	{:else if type === 'image' && imgSrc}
-		<img class="logo-img" src={logoPicture(imgSrc, branding?.logoDarkUrl, dark)} alt="" /><span
+		<img class="logo-img" src={logoPicture(imgSrc, branding?.logo_dark_url, dark)} alt="" /><span
 			class="logo-name">{appName}</span
 		>
 	{:else}
-		<Icon name={branding?.logoIcon || 'dns'} /><span class="logo-name">{appName}</span>
+		<Icon name={branding?.logo_icon || 'dns'} /><span class="logo-name">{appName}</span>
 	{/if}
 </span>
 

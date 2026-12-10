@@ -11,7 +11,7 @@ import (
 )
 
 // configuredAppName is the name the old console's configuration gave
-// itself, the sign-in page's appName when the branding has none.
+// itself, the sign-in page's app_name when the branding has none.
 const configuredAppName = "NeoDesk Console"
 
 // loginPageAnswer is the answer of GET /api/auth/login-page, with the keys
@@ -19,7 +19,7 @@ const configuredAppName = "NeoDesk Console"
 type loginPageAnswer struct {
 	Success    bool   `json:"success"`
 	CSRFToken  string `json:"csrfToken"`
-	AppName    string `json:"appName"`
+	AppName    string `json:"app_name"`
 	AppVersion string `json:"appVersion"`
 	// DesktopMode is set by the old desktop mode's cookie, which still
 	// asks for the compact sign-in.
@@ -42,7 +42,7 @@ type loginPageAnswer struct {
 func (h *handlers) loginPage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	s := h.d.Branding
-	badge := attestation.SignInBadge(ctx, attestation.StoreSettings(h.d.Store), s.GetBranding().Text("appName"), func(key string) string { return kit.T(r, key, nil) })
+	badge := attestation.SignInBadge(ctx, attestation.StoreSettings(h.d.Store), s.GetBranding().Text("app_name"), func(key string) string { return kit.T(r, key, nil) })
 	languages, err := languageList(h.d.I18n.Bundle)
 	if err != nil {
 		h.d.WebUI.ServerError(w, r, err, http.StatusInternalServerError)

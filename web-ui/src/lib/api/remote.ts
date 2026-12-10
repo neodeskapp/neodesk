@@ -62,19 +62,19 @@ export function getViewerData(deviceId: string, search: string, signal?: AbortSi
 /* ── Pages without a session ── */
 
 export const PublicBranding = v.object({
-	logoType: v.nullable(v.string()),
-	logoIcon: v.optional(v.string(), ''),
-	logoSvg: v.optional(v.string(), ''),
-	logoUrl: v.optional(v.string(), ''),
+	logo_type: v.nullable(v.string()),
+	logo_icon: v.optional(v.string(), ''),
+	logo_svg: v.optional(v.string(), ''),
+	logo_url: v.optional(v.string(), ''),
 	/** The logo for dark backgrounds, only when one is set */
-	logoDarkUrl: v.optional(v.string(), ''),
-	logoText: v.optional(v.string(), ''),
-	logoTextAccent: v.optional(v.string(), '')
+	logo_dark_url: v.optional(v.string(), ''),
+	logo_text: v.optional(v.string(), ''),
+	logo_text_accent: v.optional(v.string(), '')
 });
 export type PublicBranding = v.InferOutput<typeof PublicBranding>;
 
 const PageInfo = v.object({
-	appName: v.string(),
+	app_name: v.string(),
 	appVersion: v.string(),
 	branding: PublicBranding,
 	languages: v.array(Language),

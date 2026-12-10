@@ -20,7 +20,7 @@ import (
 // writes are the routes that change the branding, with a body that would
 // pass their checks.
 var writes = []struct{ method, path, body string }{
-	{"POST", "/api/settings/branding", `{"appName":"x"}`},
+	{"POST", "/api/settings/branding", `{"app_name":"x"}`},
 	{"POST", "/api/settings/branding/upload-logo", ""},
 	{"POST", "/api/settings/branding/upload-background", ""},
 	{"POST", "/api/settings/branding/reset", "{}"},
@@ -56,8 +56,8 @@ func TestWritesNeedBrandingEdit(t *testing.T) {
 			}
 		}
 		before := len(w.AuditRows())
-		if before != 0 || w.Server.Deps().Branding.GetBranding().Text("appName") != "NeoDesk" {
-			t.Errorf("refused writes changed something: %v, appName %q", w.AuditRows(), w.Server.Deps().Branding.GetBranding().Text("appName"))
+		if before != 0 || w.Server.Deps().Branding.GetBranding().Text("app_name") != "NeoDesk" {
+			t.Errorf("refused writes changed something: %v, app_name %q", w.AuditRows(), w.Server.Deps().Branding.GetBranding().Text("app_name"))
 		}
 		for _, c := range writes {
 			if res := admin.Do(c.method, c.path, c.body); res.Status == http.StatusUnauthorized || res.Status == http.StatusForbidden {
@@ -68,8 +68,8 @@ func TestWritesNeedBrandingEdit(t *testing.T) {
 		if rows := w.AuditRows(); len(rows) == before {
 			t.Errorf("admin's writes left no audit rows")
 		}
-		if got := w.Server.Deps().Branding.GetBranding().Text("appName"); got != "NeoDesk" {
-			t.Errorf("appName after the writes (the last that changes it is a reset): %q", got)
+		if got := w.Server.Deps().Branding.GetBranding().Text("app_name"); got != "NeoDesk" {
+			t.Errorf("app_name after the writes (the last that changes it is a reset): %q", got)
 		}
 	})
 }
@@ -78,16 +78,16 @@ func TestSaveBranding(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := world(t, db)
 		admin := w.As("admin")
-		res := admin.Do("POST", "/api/settings/branding", `{"themeMode":"light","colors":{"accentBlue":"#123456"}}`)
-		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,data,appearance,readability,revision,mode,canHidePoweredBy" {
+		res := admin.Do("POST", "/api/settings/branding", `{"theme_mode":"light","colors":{"accent_blue":"#123456"}}`)
+		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,data,appearance,readability,revision,mode,can_hide_powered_by" {
 			t.Fatalf("theme save: %d %s", res.Status, res.Body)
 		}
 		if got := lastAudit(t, w); got != "theme_toggle|Theme switched to light|127.0.0.1|1" {
 			t.Errorf("theme save audit: %s", got)
 		}
-		res = admin.Do("POST", "/api/settings/branding", `{"appName":"Saved","logoSvg":"<svg><rect/></svg>","bgImageUrl":"/uploads/bg.png","themeMode":"dark"}`)
+		res = admin.Do("POST", "/api/settings/branding", `{"app_name":"Saved","logo_svg":"<svg><rect/></svg>","bg_image_url":"/uploads/bg.png","theme_mode":"dark"}`)
 		data := decode(t, res.Body)["data"].(map[string]any)
-		if res.Status != http.StatusOK || data["appName"] != "Saved" || data["logoSvg"] != "<svg><rect/></svg>" || data["bgImageUrl"] != "/uploads/bg.png" {
+		if res.Status != http.StatusOK || data["app_name"] != "Saved" || data["logo_svg"] != "<svg><rect/></svg>" || data["bg_image_url"] != "/uploads/bg.png" {
 			t.Errorf("save: %d %v", res.Status, data)
 		}
 		if got := lastAudit(t, w); got != "branding_update|Updated branding configuration|127.0.0.1|1" {
@@ -98,7 +98,7 @@ func TestSaveBranding(t *testing.T) {
 		}
 		// a list names no setting: refused, with no new revision and no
 		// audit entry
-		for _, body := range []string{`["themeMode"]`, `[1,2]`, `[]`} {
+		for _, body := range []string{`["theme_mode"]`, `[1,2]`, `[]`} {
 			before, revision := len(w.AuditRows()), w.Server.Deps().Branding.Revision()
 			if res := admin.Do("POST", "/api/settings/branding", body); res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"Invalid branding data"}` {
 				t.Errorf("%s: %d %s, want 400", body, res.Status, res.Body)
@@ -109,7 +109,7 @@ func TestSaveBranding(t *testing.T) {
 		}
 		// a theme switch with another key and an empty object are both a
 		// branding update
-		for _, body := range []string{`{"themeMode":"light","appName":"Saved"}`, `{}`} {
+		for _, body := range []string{`{"theme_mode":"light","app_name":"Saved"}`, `{}`} {
 			before := len(w.AuditRows())
 			if res := admin.Do("POST", "/api/settings/branding", body); res.Status != http.StatusOK {
 				t.Errorf("%s: %d %s", body, res.Status, res.Body)
@@ -119,12 +119,12 @@ func TestSaveBranding(t *testing.T) {
 			}
 		}
 		// a value that cannot be made text
-		for _, body := range []string{`{"appName":{"toString":1}}`} {
+		for _, body := range []string{`{"app_name":{"toString":1}}`} {
 			if res := admin.Do("POST", "/api/settings/branding", body); res.Status != http.StatusInternalServerError || res.Body != `{"success":false,"error":"Server error"}` {
 				t.Errorf("%s: %d %s", body, res.Status, res.Body)
 			}
 		}
-		if res := admin.Do("POST", "/api/settings/branding", "appName=x", "Content-Type", "application/x-www-form-urlencoded"); res.Status != http.StatusUnsupportedMediaType {
+		if res := admin.Do("POST", "/api/settings/branding", "app_name=x", "Content-Type", "application/x-www-form-urlencoded"); res.Status != http.StatusUnsupportedMediaType {
 			t.Errorf("a form: %d %s", res.Status, res.Body)
 		}
 	})
@@ -134,11 +134,11 @@ func TestExportImportReset(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := world(t, db)
 		admin := w.As("admin")
-		admin.Do("POST", "/api/settings/branding", `{"appName":"Exported"}`)
+		admin.Do("POST", "/api/settings/branding", `{"app_name":"Exported"}`)
 		res := admin.Do("GET", "/api/settings/branding/export", "")
 		if res.Status != http.StatusOK || res.Header.Get("Content-Type") != "application/json" ||
 			res.Header.Get("Content-Disposition") != `attachment; filename="neodesk-theme.json"` ||
-			keyOrder(t, res.Body) != "version,type,appearance,branding" || decode(t, res.Body)["branding"].(map[string]any)["appName"] != "Exported" {
+			keyOrder(t, res.Body) != "version,type,appearance,branding" || decode(t, res.Body)["branding"].(map[string]any)["app_name"] != "Exported" {
 			t.Errorf("export: %d %v %.80s", res.Status, res.Header, res.Body)
 		}
 		exported := res.Body
@@ -148,7 +148,7 @@ func TestExportImportReset(t *testing.T) {
 		if got := lastAudit(t, w); got != "branding_reset|Reset branding to defaults|127.0.0.1|1" {
 			t.Errorf("reset audit: %s", got)
 		}
-		if got := w.Server.Deps().Branding.GetBranding().Text("appName"); got != "NeoDesk" {
+		if got := w.Server.Deps().Branding.GetBranding().Text("app_name"); got != "NeoDesk" {
 			t.Errorf("after the reset: %s", got)
 		}
 		if res := admin.Do("POST", "/api/settings/branding/import", exported); res.Body != `{"success":true,"message":"Theme imported successfully"}` {
@@ -158,12 +158,12 @@ func TestExportImportReset(t *testing.T) {
 			t.Errorf("import audit: %s", got)
 		}
 		// the import brings the exported settings back (BUGS BR5)
-		if got := w.Server.Deps().Branding.GetBranding().Text("appName"); got != "Exported" {
+		if got := w.Server.Deps().Branding.GetBranding().Text("app_name"); got != "Exported" {
 			t.Errorf("after the import: %s", got)
 		}
 		before := len(w.AuditRows())
 		for _, c := range []struct{ body, contentType string }{
-			{`{"type":"other","branding":{"appName":"x"}}`, ""},
+			{`{"type":"other","branding":{"app_name":"x"}}`, ""},
 			{`{"type":"neodesk-theme"}`, ""},
 			{`[]`, ""},
 			{"not json", "text/plain"},
@@ -199,7 +199,7 @@ func TestApplyTheme(t *testing.T) {
 		if got := lastAudit(t, w); got != "theme_apply|Applied theme: example|127.0.0.1|1" {
 			t.Errorf("audit: %s", got)
 		}
-		if got := w.Server.Deps().Branding.GetBranding().Text("appName"); got != "example Core Server" {
+		if got := w.Server.Deps().Branding.GetBranding().Text("app_name"); got != "example Core Server" {
 			t.Errorf("after the theme: %s", got)
 		}
 		before := len(w.AuditRows())
@@ -242,8 +242,8 @@ func TestASaveReachesEveryReader(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		res := admin.Do("POST", "/api/settings/branding", `{"appName":"Reached Everywhere","themeMode":"light","agentBgType":"color","agentBgColor":"#123456",`+
-			`"faviconSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\"><circle r=\"9\"/></svg>","customCss":".reached-everywhere{color:red}","logoType":"text"}`)
+		res := admin.Do("POST", "/api/settings/branding", `{"app_name":"Reached Everywhere","theme_mode":"light","agent_bg_type":"color","agent_bg_color":"#123456",`+
+			`"favicon_svg":"<svg xmlns=\"http://www.w3.org/2000/svg\"><circle r=\"9\"/></svg>","custom_css":".reached-everywhere{color:red}","logo_type":"text"}`)
 		if res.Status != http.StatusOK {
 			t.Fatalf("save: %d %s", res.Status, res.Body)
 		}
@@ -252,11 +252,11 @@ func TestASaveReachesEveryReader(t *testing.T) {
 			who, path string
 			wants     []string
 		}{
-			{"admin", "/api/settings/branding", []string{`"appName":"Reached Everywhere"`, `"revision":"` + revision + `"`}},
-			{"admin", "/api/settings/appearance", []string{`"appName":"Reached Everywhere"`, `"revision":"` + revision + `"`}},
-			{"admin", "/api/console/bootstrap", []string{`"appName":"Reached Everywhere"`}},
-			{"visitor", "/console-boot.js", []string{`"themeMode":"light"`, `"brandingRevision":"` + revision + `"`}},
-			{"visitor", "/api/auth/login-page", []string{`"appName":"Reached Everywhere"`}},
+			{"admin", "/api/settings/branding", []string{`"app_name":"Reached Everywhere"`, `"revision":"` + revision + `"`}},
+			{"admin", "/api/settings/appearance", []string{`"app_name":"Reached Everywhere"`, `"revision":"` + revision + `"`}},
+			{"admin", "/api/console/bootstrap", []string{`"app_name":"Reached Everywhere"`}},
+			{"visitor", "/console-boot.js", []string{`"theme_mode":"light"`, `"brandingRevision":"` + revision + `"`}},
+			{"visitor", "/api/auth/login-page", []string{`"app_name":"Reached Everywhere"`}},
 			{"visitor", "/api/nd/server-info", []string{`"panel_name":"Reached Everywhere"`}},
 			{"visitor", "/css/branding.css", []string{".reached-everywhere{color:red}"}},
 			{"visitor", "/css/theme.css", []string{".reached-everywhere{color:red}"}},
@@ -315,9 +315,9 @@ func TestEveryWriteReachesTheReaders(t *testing.T) {
 			}
 			return m[1]
 		}
-		profile := decode(t, admin.Do("POST", "/api/settings/branding/profiles", `{"name":"P","branding":{"appName":"From profile"}}`).Body)["data"].(map[string]any)["id"].(float64)
+		profile := decode(t, admin.Do("POST", "/api/settings/branding/profiles", `{"name":"P","branding":{"app_name":"From profile"}}`).Body)["data"].(map[string]any)["id"].(float64)
 		steps := []struct{ method, path, body, want string }{
-			{"POST", "/api/settings/branding/import", `{"type":"neodesk-theme","branding":{"appName":"Imported"}}`, "Imported"},
+			{"POST", "/api/settings/branding/import", `{"type":"neodesk-theme","branding":{"app_name":"Imported"}}`, "Imported"},
 			{"POST", "/api/settings/branding/profiles/" + strconv.Itoa(int(profile)) + "/apply", "{}", "From profile"},
 			{"POST", "/api/settings/themes/example/apply", "{}", "example Core Server"},
 			{"POST", "/api/settings/branding/reset", "{}", "NeoDesk"},
@@ -339,25 +339,25 @@ func TestSaveRefusesWhatItWouldClean(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := world(t, db)
 		admin := w.As("admin")
-		if res := admin.Do("POST", "/api/settings/branding", `{"appName":"Before","bgColor":"#102030"}`); res.Status != http.StatusOK {
+		if res := admin.Do("POST", "/api/settings/branding", `{"app_name":"Before","bg_color":"#102030"}`); res.Status != http.StatusOK {
 			t.Fatalf("first save: %d %s", res.Status, res.Body)
 		}
 		before := len(w.AuditRows())
 		for _, c := range []struct{ body, field, reason string }{
-			{`{"bgColor":"red;}"}`, "bgColor", "refused_color"},
-			{`{"colors":{"accentBlue":"#12345g"}}`, "colors.accentBlue", "refused_color"},
-			{`{"rdclientBgGradient":"url(javascript:alert(1))"}`, "rdclientBgGradient", "refused_gradient"},
-			{`{"logoUrl":"javascript:alert(1)"}`, "logoUrl", "refused_address"},
-			{`{"bgImageUrl":"//evil.example/a.png"}`, "bgImageUrl", "refused_address"},
-			{`{"loginBgImageUrl":"https://example.com/a.jpg"}`, "loginBgImageUrl", "refused_outside_address"},
-			{`{"loginSlides":[{"imageUrl":"/img/a.jpg","title":"One"},{"imageUrl":"javascript:alert(1)","title":"Two"}]}`, "loginSlides.1.imageUrl", "refused_address"},
-			{`{"logoSvg":"<svg onload=\"x()\"><script>x()</script><rect/></svg>"}`, "logoSvg", "refused_svg_parts"},
-			{`{"logoSvg":"<svg><a href=\"javascript:x()\"><rect/></a><foreignObject/></svg>"}`, "logoSvg", "refused_svg_parts"},
-			{`{"faviconSvg":"not svg"}`, "faviconSvg", "refused_svg"},
-			{`{"customCss":"@import url(x.css); .a { color: red }"}`, "customCss", "refused_custom_css"},
-			{`{"themeMode":"auto"}`, "themeMode", "refused_choice"},
-			{`{"themeMode":""}`, "themeMode", "refused_choice"},
-			{`{"bgSize":"huge"}`, "bgSize", "refused_choice"},
+			{`{"bg_color":"red;}"}`, "bg_color", "refused_color"},
+			{`{"colors":{"accent_blue":"#12345g"}}`, "colors.accent_blue", "refused_color"},
+			{`{"rdclient_bg_gradient":"url(javascript:alert(1))"}`, "rdclient_bg_gradient", "refused_gradient"},
+			{`{"logo_url":"javascript:alert(1)"}`, "logo_url", "refused_address"},
+			{`{"bg_image_url":"//evil.example/a.png"}`, "bg_image_url", "refused_address"},
+			{`{"login_bg_image_url":"https://example.com/a.jpg"}`, "login_bg_image_url", "refused_outside_address"},
+			{`{"login_slides":[{"image_url":"/img/a.jpg","title":"One"},{"image_url":"javascript:alert(1)","title":"Two"}]}`, "login_slides.1.image_url", "refused_address"},
+			{`{"logo_svg":"<svg onload=\"x()\"><script>x()</script><rect/></svg>"}`, "logo_svg", "refused_svg_parts"},
+			{`{"logo_svg":"<svg><a href=\"javascript:x()\"><rect/></a><foreignObject/></svg>"}`, "logo_svg", "refused_svg_parts"},
+			{`{"favicon_svg":"not svg"}`, "favicon_svg", "refused_svg"},
+			{`{"custom_css":"@import url(x.css); .a { color: red }"}`, "custom_css", "refused_custom_css"},
+			{`{"theme_mode":"auto"}`, "theme_mode", "refused_choice"},
+			{`{"theme_mode":""}`, "theme_mode", "refused_choice"},
+			{`{"bg_size":"huge"}`, "bg_size", "refused_choice"},
 		} {
 			res := admin.Do("POST", "/api/settings/branding", c.body)
 			body := decode(t, res.Body)
@@ -370,18 +370,18 @@ func TestSaveRefusesWhatItWouldClean(t *testing.T) {
 			t.Errorf("refused saves were audited: %v", rows[before:])
 		}
 		b := w.Server.Deps().Branding.GetBranding()
-		if b.Text("appName") != "Before" || b.Text("bgColor") != "#102030" || b.Text("logoSvg") != "" {
-			t.Errorf("a refused save changed the settings: %s", b.Text("bgColor"))
+		if b.Text("app_name") != "Before" || b.Text("bg_color") != "#102030" || b.Text("logo_svg") != "" {
+			t.Errorf("a refused save changed the settings: %s", b.Text("bg_color"))
 		}
 
 		// every problem of one save is listed; an editor's SVG data goes without a word
-		res := admin.Do("POST", "/api/settings/branding", `{"bgColor":"nope","customCss":"`+strings.Repeat("a", 20001)+`"}`)
+		res := admin.Do("POST", "/api/settings/branding", `{"bg_color":"nope","custom_css":"`+strings.Repeat("a", 20001)+`"}`)
 		if fields, _ := decode(t, res.Body)["fields"].([]any); res.Status != http.StatusBadRequest || len(fields) != 2 {
 			t.Errorf("two problems: %d %s", res.Status, res.Body)
 		}
-		ok := `{"bgColor":"rgb(10, 20, 30)","bgGradient":"linear-gradient(135deg, #1e293b 0%, #0f172a 100%)","colors":{"accentBlue":"#123456"},` +
-			`"logoSvg":"<svg xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" inkscape:version=\"1\"><metadata>x</metadata><rect/></svg>",` +
-			`"customCss":".a { color: red }","loginSlides":[{"imageUrl":"/img/login-slides/free.jpg","title":"One"}],"themeMode":"custom","bgSize":"contain"}`
+		ok := `{"bg_color":"rgb(10, 20, 30)","bg_gradient":"linear-gradient(135deg, #1e293b 0%, #0f172a 100%)","colors":{"accent_blue":"#123456"},` +
+			`"logo_svg":"<svg xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" inkscape:version=\"1\"><metadata>x</metadata><rect/></svg>",` +
+			`"custom_css":".a { color: red }","login_slides":[{"image_url":"/img/login-slides/free.jpg","title":"One"}],"theme_mode":"custom","bg_size":"contain"}`
 		if res := admin.Do("POST", "/api/settings/branding", ok); res.Status != http.StatusOK {
 			t.Errorf("clean values: %d %s", res.Status, res.Body)
 		}

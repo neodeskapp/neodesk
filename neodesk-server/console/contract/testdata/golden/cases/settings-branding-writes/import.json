@@ -6,11 +6,11 @@
   "body": {
    "appearance": {
     "identity": {
-     "appName": "Imported"
+     "app_name": "Imported"
     }
    },
    "branding": {
-    "appName": "Flat part, not used"
+    "app_name": "Flat part, not used"
    },
    "type": "neodesk-theme",
    "version": "2.0"

@@ -1457,6 +1457,7 @@
       "readability_type_image": "зображення",
       "readability_type_gradient": "градієнт",
       "refused_theme_file": "Це не файл оформлення консолі.",
+      "refused_old_theme_file": "Цей файл вигляду походить із версії NeoDesk, старішої за 4.0.0, і його не можна імпортувати.",
       "refused_font_file": "Це не файл шрифту. Завантажте файл .woff2 або .ttf.",
       "refused_image_file": "Це не зображення. Завантажте файл PNG, JPG, GIF або WebP.",
       "refused_picture_missing": "Цього зображення вже немає на сервері.",
