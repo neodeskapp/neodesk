@@ -52,7 +52,9 @@ const STRINGS = {
 		version_unknown: 'unknown',
 		versions_empty: 'No Companion has checked in yet.',
 		sync_import: 'Import latest release',
+		sync_importing: 'Downloading and checking the latest release…',
 		sync_imported: 'Imported {{tag}}.',
+		request_failed: 'The request could not be completed.',
 		rollout_title: 'Companion update groups',
 		rollout_pilot: 'Pilot'
 	}
@@ -68,6 +70,9 @@ let calls: Call[] = [];
 let state: State;
 let putFails = false;
 let releases: unknown[] = [];
+/** What POST sync answers, and the states GET auto-import answers after it, one per GET */
+let syncAnswer: () => Response;
+let after: State[] = [];
 
 const json = (status: number, data: unknown) =>
 	new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -93,6 +98,8 @@ beforeEach(() => {
 	putFails = false;
 	releases = [];
 	state = { ...running };
+	after = [];
+	syncAnswer = () => json(202, { success: true, tag: 'companion-v0.0.16', running: true });
 	setStrings('en', 'ltr', STRINGS as unknown as Parameters<typeof setStrings>[2]);
 	session.isSuperAdmin = false;
 	session.permissions = ['enrollment.manage'];
@@ -110,10 +117,14 @@ beforeEach(() => {
 					? { ...state, paused, paused_by: 'demo', paused_at: '2026-12-01T09:00:00.000Z' }
 					: { ...state, paused, paused_by: undefined, paused_at: undefined };
 			}
+			if (method === 'GET' && after.length) state = after.shift()!;
 			return json(200, state);
 		}
-		if (url.pathname === '/api/companion-releases/sync')
-			return json(201, { success: true, tag: 'companion-v0.0.16' });
+		if (url.pathname === '/api/companion-releases/sync') {
+			const answer = syncAnswer();
+			if (answer.status === 202) state = { ...state, importing: true };
+			return answer;
+		}
 		if (url.pathname === '/api/companion-releases') return json(200, { success: true, releases });
 		if (url.pathname === '/api/companion-releases/rollout')
 			return json(200, {
@@ -126,6 +137,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	vi.useRealTimers();
 	cleanup();
 	vi.unstubAllGlobals();
 	setStrings('en', 'ltr', {});
@@ -268,18 +280,95 @@ describe('Automatic updates on the NeoDesk Companion tab', () => {
 		expect(document.querySelector('.companion-auto .form-status.is-error')?.textContent).not.toBe('');
 	});
 
+	/** One look of the page at a running import */
+	const poll = () => vi.advanceTimersByTimeAsync(3100);
+
+	const imported: State = {
+		...running,
+		importing: false,
+		last_result: 'imported',
+		last_import: 'companion-v0.0.16',
+		last_check: '2026-12-11T09:00:00.000Z'
+	};
+
 	test('Import latest release still imports while the automatic import is paused', async () => {
 		state = { ...running, paused: true, paused_by: 'anna', paused_at: '2026-11-30T08:00:00.000Z' };
-		const user = userEvent.setup();
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 		render(Page);
 		await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		after = [
+			{ ...state, importing: true },
+			{ ...imported, paused: true }
+		];
 		await user.click(screen.getByRole('button', { name: 'Import latest release' }));
-		await waitFor(() => expect(screen.getByText('Imported companion-v0.0.16.')).toBeInTheDocument());
 		expect(calls.some((c) => c.method === 'POST' && c.path === '/api/companion-releases/sync')).toBe(true);
-		// The page reads the state again after the import
-		expect(
-			calls.filter((c) => c.method === 'GET' && c.path === '/api/companion-releases/auto-import').length
-		).toBe(2);
+		await poll();
+		await poll();
+		await poll();
+		await waitFor(() => expect(screen.getByText('Imported companion-v0.0.16.')).toBeInTheDocument());
+	});
+
+	// The server answers once the release's tag is checked and downloads its
+	// files after the answer, which takes minutes on a slow line: the page
+	// shows the import running until the state says it ended, then its result
+	test('a slow import shows that it runs until it has ended, then its result', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+		render(Page);
+		await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		after = [{ ...running, importing: true }, { ...running, importing: true }, imported];
+		await user.click(screen.getByRole('button', { name: 'Import latest release' }));
+		expect(await screen.findByText('Downloading and checking the latest release…')).toBeInTheDocument();
+		await poll();
+		expect(screen.getByText('Downloading and checking the latest release…')).toBeInTheDocument();
+		expect(screen.queryByText('Imported companion-v0.0.16.')).toBeNull();
+		await poll();
+		await poll();
+		await poll();
+		await waitFor(() => expect(screen.getByText('Imported companion-v0.0.16.')).toBeInTheDocument());
+	});
+
+	test('Import while another import runs waits for that one and shows what it came to', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+		syncAnswer = () =>
+			json(409, {
+				success: false,
+				error: 'An import of the Companion release is already running. Try again when it has ended.',
+				code: 'import_running'
+			});
+		render(Page);
+		await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		after = [
+			{ ...running, importing: true },
+			{ ...running, importing: false, last_result: 'failed', last_error: 'dial tcp: connection reset' }
+		];
+		await user.click(screen.getByRole('button', { name: 'Import latest release' }));
+		expect(await screen.findByText('Downloading and checking the latest release…')).toBeInTheDocument();
+		await poll();
+		// still waiting for the other import, no error yet
+		expect(screen.getByText('Downloading and checking the latest release…')).toBeInTheDocument();
+		expect(document.querySelector('.form-status.is-error')).toBeNull();
+		await poll();
+		await waitFor(() =>
+			expect(document.querySelector('.form-status.is-error')?.textContent).toContain(
+				'The request could not be completed.'
+			)
+		);
+	});
+
+	test('a page opened while an import runs shows it running and then its result', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		state = { ...running, importing: true };
+		after = [{ ...running, importing: true }, imported];
+		render(Page);
+		expect(await screen.findByText('Downloading and checking the latest release…')).toBeInTheDocument();
+		await poll();
+		await poll();
+		await poll();
+		await waitFor(() => expect(screen.getByText('Imported companion-v0.0.16.')).toBeInTheDocument());
+		expect(calls.some((c) => c.method === 'POST')).toBe(false);
 	});
 
 	test('without enrollment.manage the section is not there and nothing is asked', async () => {

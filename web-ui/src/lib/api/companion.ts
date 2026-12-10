@@ -29,7 +29,12 @@ export async function listReleases(signal?: AbortSignal): Promise<CompanionRelea
 	return out.releases ?? [];
 }
 
-/** Download and check the latest signed release; resolves its tag */
+/**
+ * Start importing the latest signed release: the server checks its tag and
+ * answers at once, then downloads and checks its files; getAutoImport says
+ * importing until the import has ended and what it found. Resolves the
+ * release's tag. A 409 import_running means another import runs.
+ */
 export async function importLatest(): Promise<string> {
 	const out = await api(
 		v.looseObject({ tag: v.optional(v.nullable(v.string())) }),
@@ -72,6 +77,8 @@ export const AutoImport = v.looseObject({
 	last_import_at: v.optional(v.nullable(v.string()), ''),
 	last_error: v.optional(v.nullable(v.string()), ''),
 	interval_hours: v.optional(v.nullable(v.number()), 6),
+	/** An import runs, by hand or the automatic one */
+	importing: v.optional(v.nullable(v.boolean()), false),
 	/** NEODESK_COMPANION_AUTO_IMPORT=off: the import doesn't run on this server */
 	off: v.optional(v.nullable(v.boolean()), false),
 	offered: v.optional(v.nullable(v.string()), null),
