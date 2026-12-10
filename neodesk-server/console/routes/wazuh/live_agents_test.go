@@ -402,9 +402,17 @@ func TestLiveAgents(t *testing.T) {
 			} `json:"affected_items"`
 		} `json:"data"`
 	}
-	_ = json.Unmarshal(wz.api("GET", "/agents?agents_list="+made2.Data.ID+"&select=group", nil), &groups)
+	// The manager can answer the read before the agent's row is there
+	// (4.14.11, #1093): wait for it, a missing row after that is a failure
+	for end := time.Now().Add(30 * time.Second); ; time.Sleep(time.Second) {
+		groups.Data.Items = nil
+		_ = json.Unmarshal(wz.api("GET", "/agents?agents_list="+made2.Data.ID+"&select=group", nil), &groups)
+		if len(groups.Data.Items) != 0 || time.Now().After(end) {
+			break
+		}
+	}
 	if len(groups.Data.Items) != 1 || len(groups.Data.Items[0].Group) != 0 {
-		t.Errorf("the new agent's groups right after POST /agents: %+v", groups.Data.Items)
+		t.Errorf("the new agent's groups after POST /agents (waited up to 30 s for its row): %+v", groups.Data.Items)
 	}
 	readStatus, read := as("GET", "/agents?agents_list="+made2.Data.ID, nil, token)
 	var readBack struct {
