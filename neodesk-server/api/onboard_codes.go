@@ -243,8 +243,10 @@ func (s *Server) liveOnboardRecord(code string) (string, *pairingRecord) {
 // liveOnboardCount counts the open join and support codes.
 func (s *Server) liveOnboardCount() int {
 	n := 0
+	now := time.Now().UTC()
 	for _, entry := range s.pairingRecords() {
-		if validOnboardKind(entry.Record.Kind) {
+		// A record the prune couldn't delete yet is no open code
+		if validOnboardKind(entry.Record.Kind) && !pairingRecordDone(entry.Record, now) {
 			n++
 		}
 	}
@@ -296,11 +298,15 @@ func (s *Server) handleOnboardCreate(w http.ResponseWriter, r *http.Request) {
 			// The caller has gone: nothing more to do for it
 			return
 		case sqliteuri.IsBusy(err):
-			// Nothing was stored, and the console tries once more
+			// No new code was created, and the console tries once more
 			onboardFail(w, http.StatusServiceUnavailable, "database_busy")
 			return
 		}
-		// Old codes stay until the next prune; this one can still be made
+		// Any other failure of the clean-up is a store error, not a full
+		// list of codes
+		log.Printf("[API] Prune of codes before a new one failed: %v", err)
+		onboardFail(w, http.StatusInternalServerError, "store_failed")
+		return
 	}
 	if s.liveOnboardCount() >= onboardMaxLive {
 		onboardFail(w, http.StatusConflict, "too_many_codes")
@@ -347,7 +353,7 @@ func (s *Server) handleOnboardCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if sqliteuri.IsBusy(err) {
-			// Nothing was stored, and the console tries once more
+			// No new code was created, and the console tries once more
 			onboardFail(w, http.StatusServiceUnavailable, "database_busy")
 			return
 		}

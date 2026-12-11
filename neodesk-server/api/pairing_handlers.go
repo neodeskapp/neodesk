@@ -189,6 +189,14 @@ func (s *Server) prunePairingRecords() {
 	_ = s.prunePairingRecordsContext(context.Background())
 }
 
+// pairingRecordDone says a record can't be used any more: expired, used
+// up, or with no readable expiry. The prune deletes it, and nothing counts
+// it as open.
+func pairingRecordDone(record pairingRecord, now time.Time) bool {
+	expires, err := time.Parse(time.RFC3339, record.ExpiresAt)
+	return err != nil || now.After(expires) || record.UsesLeft <= 0
+}
+
 // prunePairingRecordsContext is prunePairingRecords in one statement that
 // stops waiting when ctx ends, and returns its error: a lock that outlasts
 // the wait ends a code's creation at once instead of taking its time, and
@@ -198,8 +206,7 @@ func (s *Server) prunePairingRecordsContext(ctx context.Context) error {
 	var live []pairingEntry
 	var drop []string
 	for _, entry := range s.pairingRecords() {
-		expires, err := time.Parse(time.RFC3339, entry.Record.ExpiresAt)
-		if err != nil || now.After(expires) || entry.Record.UsesLeft <= 0 {
+		if pairingRecordDone(entry.Record, now) {
 			drop = append(drop, pairingCodePrefix+entry.Hash)
 			continue
 		}

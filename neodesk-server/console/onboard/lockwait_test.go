@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/api"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -207,5 +208,66 @@ func TestOldCodesDontTakeTheCreatesWait(t *testing.T) {
 	left, err := gdb.ListConfigByPrefix("pairing_code_")
 	if err != nil || len(left) != 3 {
 		t.Fatalf("old codes after the failed clean-up: %d %v; want all three for the next prune", len(left), err)
+	}
+}
+
+// 40,000 expired codes and no open one: making a code deletes them all in
+// one statement and answers 201. On SQLite one parameter per key went past
+// its limit, the clean-up failed, the old codes counted as open and every
+// new code answered too_many_codes for good.
+func TestManyExpiredCodesAreDeletedAndDontFillTheList(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, sdb *store.DB) {
+		ctx := context.Background()
+		gdb := storetest.GoServer(t, sdb)
+		value := `'{"kind":"support","created_at":"2026-01-01T00:00:00Z","expires_at":"2026-01-01T01:00:00Z","uses_left":1}'`
+		fill := sdb.Pick(
+			`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 40000) INSERT INTO server_config (key, value) SELECT 'pairing_code_old' || i, `+value+` FROM n`,
+			`INSERT INTO server_config (key, value) SELECT 'pairing_code_old' || i, `+value+` FROM generate_series(1, 40000) AS i`)
+		if _, err := sdb.Exec(ctx, fill); err != nil {
+			t.Fatal(err)
+		}
+		apiSrv := api.New(config.DefaultConfig(), gdb, peer.NewMap(), nil, "test")
+		code, _, err := onboard.NewCodes(goapi.New(apiSrv.InternalHandler())).Create(ctx, onboard.NewCode{Kind: onboard.KindSupport, TTLSeconds: 3600, MaxUses: 1})
+		if err != nil || code == "" {
+			t.Fatalf("create with 40,000 expired codes: %q %v; want a code", code, err)
+		}
+		left, err := gdb.ListConfigByPrefix("pairing_code_")
+		if err != nil || len(left) != 1 {
+			t.Fatalf("codes after the create: %d %v; want only the new one", len(left), err)
+		}
+	})
+}
+
+// failingCleanup is the API server's database whose clean-up of codes
+// fails with an error that isn't a lock.
+type failingCleanup struct{ db.Database }
+
+func (failingCleanup) DeleteConfigKeys(context.Context, []string) error {
+	return errors.New("disk I/O error")
+}
+
+// A clean-up that fails for another reason than a lock is the store error
+// it is: the codes it couldn't delete don't count as open, and the answer
+// isn't too_many_codes.
+func TestAFailedCleanupIsNoFullList(t *testing.T) {
+	sdb := storetest.Migrated(t)
+	gdb := storetest.GoServer(t, sdb)
+	ctx := context.Background()
+	if _, err := sdb.Exec(ctx, `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 600) INSERT INTO server_config (key, value) SELECT 'pairing_code_old' || i, '{"kind":"support","created_at":"2026-01-01T00:00:00Z","expires_at":"2026-01-01T01:00:00Z","uses_left":1}' FROM n`); err != nil {
+		t.Fatal(err)
+	}
+	apiSrv := api.New(config.DefaultConfig(), failingCleanup{gdb}, peer.NewMap(), nil, "test")
+	resp, err := goapi.New(apiSrv.InternalHandler()).Request(ctx, http.MethodPost, "/onboard/codes",
+		goapi.Body(onboard.NewCode{Kind: onboard.KindSupport, TTLSeconds: 3600, MaxUses: 1}),
+		goapi.ValidateStatus(func(int) bool { return true }))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out struct {
+		Error string `json:"error"`
+	}
+	_ = resp.Decode(&out)
+	if resp.Status != http.StatusInternalServerError || out.Error != "store_failed" {
+		t.Fatalf("create after a failed clean-up: %d %q; want 500 store_failed, not too_many_codes", resp.Status, out.Error)
 	}
 }

@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"regexp"
@@ -2397,18 +2398,20 @@ func (s *SQLiteDB) SetConfigContext(ctx context.Context, key, value string) erro
 	return err
 }
 
-// DeleteConfigKeys deletes the entries of keys in one statement.
+// DeleteConfigKeys deletes the entries of keys in one statement. The keys
+// go in as one JSON array, so their number isn't bound by SQLite's limit
+// of parameters in a statement.
 func (s *SQLiteDB) DeleteConfigKeys(ctx context.Context, keys []string) error {
 	if len(keys) == 0 {
 		return nil
 	}
-	args := make([]any, len(keys))
-	for i, k := range keys {
-		args[i] = k
+	list, err := json.Marshal(keys)
+	if err != nil {
+		return err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	_, err := s.db.ExecContext(ctx, `DELETE FROM server_config WHERE key IN (`+strings.TrimSuffix(strings.Repeat("?,", len(keys)), ",")+`)`, args...)
+	_, err = s.db.ExecContext(ctx, `DELETE FROM server_config WHERE key IN (SELECT value FROM json_each(?))`, string(list))
 	return err
 }
 
