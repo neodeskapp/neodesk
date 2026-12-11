@@ -515,20 +515,7 @@ func InsertCheck(ctx context.Context, db *store.DB, data NewCheck) error {
 const MaxChecksPerTarget = 10000
 
 // PruneChecks removes the checks of a target before its newest keep ones.
-// It runs after every check and almost never finds more than keep: a read
-// connection counts first, so the console's one write connection on SQLite
-// isn't held for a delete of nothing.
 func PruneChecks(ctx context.Context, db *store.DB, targetID Param, keep int) error {
-	over, err := bindArgs(db, 2, []Param{targetID, Num(Number(keep))})
-	if err != nil {
-		return err
-	}
-	if found, err := db.Exists(ctx, "SELECT id FROM network_checks WHERE target_id = ? ORDER BY id DESC LIMIT 1 OFFSET ?", over...); err != nil || !found {
-		if err != nil {
-			return fmt.Errorf("prune network checks: %w", err)
-		}
-		return nil
-	}
 	args, err := bindArgs(db, 3, []Param{targetID, targetID, Num(Number(keep - 1))})
 	if err != nil {
 		return err
