@@ -468,7 +468,7 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	panelBase := resolvePanelBaseURL(cfg)
 	callbackURL := auth.BuildOIDCSessionURL(panelBase, authCode)
 	if panelBase == "" {
-		log.Printf("[OIDC] Panel URL not configured — session redirect uses relative path (may fail on split-port setups)")
+		log.Printf("[OIDC] Console address (PANEL_PUBLIC_URL) not set — session redirect uses relative path (may fail on split-port setups)")
 	}
 
 	http.Redirect(w, r, callbackURL, http.StatusFound)
@@ -487,9 +487,9 @@ func (s *Server) handleOIDCSessionRedirect(w http.ResponseWriter, r *http.Reques
 	}
 
 	if panelBase == "" {
-		log.Printf("[OIDC] GET /api/auth/oidc/session on Go API but panel URL is not configured")
+		log.Printf("[OIDC] GET /api/auth/oidc/session on Go API but the console address (PANEL_PUBLIC_URL) is not set")
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{
-			"error": "The console address for single sign-on is not set: set Console address in Settings, Single sign-on (/settings?tab=sso)",
+			"error": "The console address for single sign-on is not set: set Console address in Settings, Sign-in, Single sign-on (/settings?tab=sso)",
 		})
 		return
 	}

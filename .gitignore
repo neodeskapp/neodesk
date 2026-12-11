@@ -88,7 +88,7 @@ web-nodejs/
 *.bak
 *.backup
 *backup*/
-# The console's Server › Backups page is source, not a backup
+# The console's Settings › Backup and updates › Backups page is source, not a backup
 !web-ui/src/routes/(console)/server/backups/
 rustdesk-backup*/
 rustdesk-backup-*/

@@ -116,7 +116,7 @@
        "description": "A console session ends after 30 minutes without a request and 1440 minutes after sign-in (SESSION_IDLE_TIMEOUT, SESSION_MAX_AGE).",
        "id": "session_timeout",
        "implemented": true,
-       "name": "Panel Idle and Absolute Session Timeout",
+       "name": "Console Idle and Absolute Session Timeout",
        "severity": "medium"
       },
       {
@@ -124,7 +124,7 @@
        "description": "A new console login ends the least recently active sessions beyond the limit per account (currently 1; Settings, Sign-in, or SESSION_MAX_PER_USER when set) and records IP/User-Agent for audit.",
        "id": "single_session",
        "implemented": true,
-       "name": "Concurrent Panel Session Limit per Account",
+       "name": "Concurrent Console Session Limit per Account",
        "severity": "high"
       }
      ]

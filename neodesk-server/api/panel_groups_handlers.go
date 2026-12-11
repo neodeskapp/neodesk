@@ -42,7 +42,7 @@ import (
 func (s *Server) panelGroupStore() (db.PanelGroupStore, error) {
 	store, ok := s.db.(db.PanelGroupStore)
 	if !ok {
-		return nil, fmt.Errorf("the selected database does not support panel grouping")
+		return nil, fmt.Errorf("the selected database does not support the console's grouping")
 	}
 	return store, nil
 }

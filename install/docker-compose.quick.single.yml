@@ -107,7 +107,7 @@ services:
         required: false
     environment:
       - NODE_ENV=production
-      # Set TRUST_PROXY=1 when the panel is behind one reverse proxy.
+      # Set TRUST_PROXY=1 when the console is behind one reverse proxy.
       - TRUST_PROXY=${TRUST_PROXY:-}
       - CONSOLE_PORT=3375
       - HOST=0.0.0.0
@@ -129,7 +129,7 @@ services:
       - AGENT_BUILD_COOLDOWN_MS=${AGENT_BUILD_COOLDOWN_MS:-1000}
       - DB_PATH=${NEODESK_DATA_PATH:-/opt/neodesk/data}/db_v2.sqlite3
       # Optional public client endpoints (IaC). Non-empty values override
-      # /app/data/public-endpoints.env from Settings UI. Leave unset to use the panel.
+      # /app/data/public-endpoints.env from Settings UI. Leave unset to use the console.
       # Do not set empty PUBLIC_*= keys.
       # - PUBLIC_SERVER_ID=gateway.example.net
       # - PUBLIC_RELAY_SERVER=gateway.example.net
@@ -137,7 +137,7 @@ services:
       - PUB_KEY_PATH=${NEODESK_DATA_PATH:-/opt/neodesk/data}/id_ed25519.pub
       - API_KEY_PATH=${NEODESK_DATA_PATH:-/opt/neodesk/data}/.api_key
       - SESSION_SECRET=${SESSION_SECRET:-}
-      # Panel session policy (empty = built-in defaults)
+      # Console session policy (empty = built-in defaults)
       - SESSION_IDLE_TIMEOUT=${SESSION_IDLE_TIMEOUT:-}
       - SESSION_MAX_AGE=${SESSION_MAX_AGE:-}
       - SESSION_IDLE_WARN_MS=${SESSION_IDLE_WARN_MS:-}

@@ -330,8 +330,8 @@ func (h *handlers) hardening(w http.ResponseWriter, r *http.Request) {
 	}
 	minutes := func(ms int64) string { return strconv.FormatInt(ms/60000, 10) }
 	kit.JSON(w, r, http.StatusOK, hardeningList{Priorities: []priority{
-		{"session_timeout", "Panel Idle and Absolute Session Timeout", "auth", "medium", true, "A console session ends after " + minutes(policy.IdleTimeoutMs) +
+		{"session_timeout", "Console Idle and Absolute Session Timeout", "auth", "medium", true, "A console session ends after " + minutes(policy.IdleTimeoutMs) +
 			" minutes without a request and " + minutes(policy.MaxAgeMs) + " minutes after sign-in (SESSION_IDLE_TIMEOUT, SESSION_MAX_AGE)."},
-		{"single_session", "Concurrent Panel Session Limit per Account", "auth", "high", perUser > 0, "A new console login ends the least recently active sessions beyond the limit per account (currently " + limit + "; Settings, Sign-in, or SESSION_MAX_PER_USER when set) and records IP/User-Agent for audit."},
+		{"single_session", "Concurrent Console Session Limit per Account", "auth", "high", perUser > 0, "A new console login ends the least recently active sessions beyond the limit per account (currently " + limit + "; Settings, Sign-in, or SESSION_MAX_PER_USER when set) and records IP/User-Agent for audit."},
 	}})
 }

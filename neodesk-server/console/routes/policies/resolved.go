@@ -78,7 +78,7 @@ type serverSetting struct {
 	Href     string `json:"href"`
 }
 
-// connectionStrategy is Settings > General, connection strategy (the
+// connectionStrategy is Settings > Server > General, connection strategy (the
 // section connection-mode-section of web-ui/src/lib/settings/search-index.ts).
 var connectionStrategy = serverSetting{LabelKey: "settings.connection_mode_title", Href: "/settings#connection-mode-section"}
 

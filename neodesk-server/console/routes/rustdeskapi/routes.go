@@ -84,7 +84,7 @@ func Register(d *kit.Deps) {
 		if !h.totpBypass {
 			log.Warn("[SECURITY] RUSTDESK_API_DISABLE_TOTP=true but ACK flag is missing. The bypass is IGNORED. Set RUSTDESK_API_DISABLE_TOTP_ACKNOWLEDGED=true to confirm you accept disabling 2FA on the RustDesk client login.")
 		} else {
-			log.Warn("[SECURITY] TOTP is DISABLED on the RustDesk client API. RustDesk desktop clients can log in with username+password only. The web panel still enforces 2FA independently.")
+			log.Warn("[SECURITY] TOTP is DISABLED on the RustDesk client API. RustDesk desktop clients can log in with username+password only. The web console still enforces 2FA independently.")
 		}
 	}
 

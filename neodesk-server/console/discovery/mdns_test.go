@@ -495,7 +495,7 @@ func TestMDNSScheduleAgainstNode(t *testing.T) {
 			h.stop(t, true)
 			if loopback := settings.LoopbackOnly(); loopback || len(addresses(toInterfaces(s.Interfaces))) == 0 {
 				silent++
-				if len(h.sock.sent) != 0 || h.logs.String() != "WARN: [server] mDNS panel discovery disabled: "+ErrNoAddress.Error() {
+				if len(h.sock.sent) != 0 || h.logs.String() != "WARN: [server] mDNS console discovery disabled: "+ErrNoAddress.Error() {
 					t.Errorf("scenario %d %v: %d datagrams, log %q", i, s.Env, len(h.sock.sent), h.logs.String())
 				}
 			}
@@ -528,7 +528,8 @@ func TestMDNSScheduleAgainstNode(t *testing.T) {
 		compareSends(t, label, sent, want)
 		var wantLogs []string
 		for _, line := range append(append([]string{}, s.Logs...), s.LaterLogs...) {
-			wantLogs = append(wantLogs, line)
+			// The log line says console where Node said panel
+			wantLogs = append(wantLogs, strings.Replace(line, "mDNS panel discovery", "mDNS console discovery", 1))
 		}
 		gotLogs := strings.Split(strings.ReplaceAll(h.logs.String(), "WARN: ", ""), "\n")
 		if h.logs.String() == "" {

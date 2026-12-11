@@ -1,4 +1,4 @@
-// Package silentinstall holds the routes of Devices › Add › Silent
+// Package silentinstall holds the routes of Manage › Install › Silent
 // install: what an admin needs to install NeoDesk Companion on a computer
 // without anyone clicking through it, for this server.
 //

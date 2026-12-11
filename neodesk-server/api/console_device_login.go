@@ -64,7 +64,7 @@ const (
 const (
 	consoleLoginDeclinedMsg = "Sign-in was declined in the browser"
 	consoleLoginExpiredMsg  = "This sign-in request has expired. Start the sign-in again."
-	consoleLoginNoConsole   = "The web console's address is not set. Ask an administrator to set PANEL_PUBLIC_URL, or Console address in Settings, Single sign-on."
+	consoleLoginNoConsole   = "The web console's address is not set. Ask an administrator to set PANEL_PUBLIC_URL, or Console address in Settings, Sign-in, Single sign-on."
 	consoleLoginTooMany     = "Too many sign-ins are waiting. Try again in a few minutes."
 	consoleLoginNeedsDevice = "The app sent no device id or uuid"
 )

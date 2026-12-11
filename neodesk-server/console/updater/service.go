@@ -379,7 +379,7 @@ func (s *Service) SetChannel(channel string) (ChannelSwitched, error) {
 		if channel == ChannelDevelopment {
 			tag = "dev"
 		}
-		return ChannelSwitched{}, &ErrDockerChannel{Message: "Docker image deployments cannot switch update channel from the panel. " +
+		return ChannelSwitched{}, &ErrDockerChannel{Message: "Docker image deployments cannot switch update channel from the console. " +
 			"Set NEODESK_IMAGE_TAG=" + tag + " (or a release version) in compose/.env, then run: docker compose pull && docker compose up -d"}
 	}
 	previous := s.Branch()

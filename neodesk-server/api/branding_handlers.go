@@ -1422,7 +1422,7 @@ func (s *Server) clearEnrollmentRejectionState(deviceID string) {
 }
 
 // removeEnrollmentRejectAuditPeer permanently removes a peer that existed only
-// so Reject & Ban could show under Devices → Banned. Leaving the row after
+// so Reject & Ban could show among the banned devices. Leaving the row after
 // clear/unban would make checkEnrollmentPermission treat the device as already
 // enrolled and bypass managed pending approval.
 func (s *Server) removeEnrollmentRejectAuditPeer(deviceID string) error {
@@ -1799,7 +1799,7 @@ func (s *Server) handleRejectDevice(w http.ResponseWriter, r *http.Request) {
 	})
 	s.db.SetConfig(rejectedDevicePrefix+deviceID, string(rejectedPayload))
 
-	// Optionally ban so Devices → Banned shows the device.
+	// Optionally ban so the device shows as banned.
 	// Pending enrollments often have no peers row yet — create one first.
 	if req.Ban {
 		if existing == nil {

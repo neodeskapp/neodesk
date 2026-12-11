@@ -379,7 +379,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --purge          With --uninstall, also remove the data, keys and the commands"
             echo "                   neodesk-setup and neodesk; on a terminal it offers to remove"
             echo "                   the backups too"
-            echo "  --check-permissions  Report panel/update/config/restart capabilities"
+            echo "  --check-permissions  Report console/update/config/restart capabilities"
             echo "  --repair-permissions Repair NeoDesk ownership and service access"
             echo "  --set-config K=V Apply an allowlisted .env setting (repeatable)"
             echo "  --skip-verify    Skip the SHA-256 and signature checks of a downloaded binary or one given with --binary"
@@ -1512,7 +1512,7 @@ _hint_panel_privileged_port_mismatch() {
     fi
 
     if [ "$expected_port" = "443" ] && _tcp_port_is_listening 5443; then
-        print_info "  Panel is listening on :5443 instead of configured :443"
+        print_info "  Console is listening on :5443 instead of configured :443"
         print_info "  → Run Repair → Repair permissions (adds CAP_NET_BIND_SERVICE), then restart neodesk-server"
         print_info "  → Or set HTTPS_PORT=5443 and use a reverse proxy on :443 (https://neode.sk/docs/operations/reverse-proxy-tls)"
         return 0
@@ -2263,7 +2263,7 @@ generate_reverse_proxy_config() {
     local upstream_addr="${6:-}"
 
     if [ -z "$panel_host" ]; then
-        read -p "Public panel hostname (e.g., console.example.com): " panel_host
+        read -p "Public console hostname (e.g., console.example.com): " panel_host
         if [ -z "$panel_host" ]; then
             print_error "Hostname is required for reverse-proxy snippets"
             return 1
@@ -2285,7 +2285,7 @@ generate_reverse_proxy_config() {
                 print_error "LAN IP required when the proxy runs on another host"
                 return 1
             fi
-            print_warning "Panel will listen on 0.0.0.0:$(resolve_panel_http_port) — restrict firewall to your proxy host"
+            print_warning "Console will listen on 0.0.0.0:$(resolve_panel_http_port) — restrict firewall to your proxy host"
         fi
     fi
     [ -z "$upstream_addr" ] && upstream_addr="$panel_bind"
@@ -2313,7 +2313,7 @@ generate_reverse_proxy_config() {
     fi
 
     if [ -z "$server_id" ]; then
-        if confirm "Use a different hostname for RustDesk ID/relay clients than the panel?"; then
+        if confirm "Use a different hostname for RustDesk ID/relay clients than the console?"; then
             read -p "RustDesk ID server hostname (e.g., desk.example.com): " server_id
         fi
     fi
@@ -2474,13 +2474,13 @@ Client API (needed for branding, enrollment, short-code pairing):
   - 21121/tcp              Client API port, for clients set up with http://<host>:21121
 
 Through your reverse proxy (HTTPS :443):
-  - Panel, console WebSockets and the client API under /client-api -> http://${upstream_addr}:$(resolve_panel_http_port)
+  - Console, its WebSockets and the client API under /client-api -> http://${upstream_addr}:$(resolve_panel_http_port)
 $( [ "$route_wss" = "yes" ] && echo "  - RustDesk WSS /ws/id -> ${upstream_addr}:21118, /ws/relay -> ${upstream_addr}:21119" )
-$( [ "$panel_bind" = "0.0.0.0" ] && echo "  - Panel bind: 0.0.0.0:$(resolve_panel_http_port) (remote proxy) — restrict :$(resolve_panel_http_port) to proxy IP in firewall" )
+$( [ "$panel_bind" = "0.0.0.0" ] && echo "  - Console bind: 0.0.0.0:$(resolve_panel_http_port) (remote proxy) — restrict :$(resolve_panel_http_port) to proxy IP in firewall" )
 
 Localhost only (never expose):
-  - $(resolve_panel_http_port)/tcp               Console panel
-  - 5443/tcp               Console panel (native HTTPS mode)
+  - $(resolve_panel_http_port)/tcp               Console
+  - 5443/tcp               Console (native HTTPS mode)
 
 Example (ufw), recommended profile with a reverse proxy:
   sudo ufw allow 443/tcp
@@ -2503,10 +2503,10 @@ if [ -z "$PANEL_HOST" ]; then
     echo "Usage: $0 <public-hostname>"
     exit 1
 fi
-echo "=== Local panel (HTTP) ==="
+echo "=== Local console (HTTP) ==="
 curl -sI "http://127.0.0.1:$(resolve_panel_http_port)/" | head -5 || true
 echo ""
-echo "=== Public panel (HTTPS via proxy) ==="
+echo "=== Public console (HTTPS via proxy) ==="
 curl -sI "https://${PANEL_HOST}/" | head -5 || true
 echo ""
 echo "=== Console WebSocket upgrade ==="
@@ -2545,10 +2545,10 @@ do_configure_reverse_proxy() {
 
     echo ""
     print_step "Configuring NeoDesk for external reverse proxy (TLS at Caddy/Nginx)..."
-    print_info "Your proxy terminates TLS on :443; NeoDesk panel stays plain HTTP"
+    print_info "Your proxy terminates TLS on :443; NeoDesk console stays plain HTTP"
     echo ""
 
-    read -p "Public panel hostname (e.g., console.example.com): " panel_host
+    read -p "Public console hostname (e.g., console.example.com): " panel_host
     if [ -z "$panel_host" ]; then
         print_error "Hostname is required"
         return 1
@@ -2569,12 +2569,12 @@ do_configure_reverse_proxy() {
     print_success "NeoDesk configured for external reverse proxy"
     echo ""
     if [ "$panel_bind" = "0.0.0.0" ]; then
-        print_info "  Panel (bind):   http://0.0.0.0:$(resolve_panel_http_port) (remote proxy host)"
+        print_info "  Console (bind):   http://0.0.0.0:$(resolve_panel_http_port) (remote proxy host)"
         print_info "  Proxy upstream: http://${REVERSE_PROXY_UPSTREAM_ADDR:-<lan-ip>}:$(resolve_panel_http_port)"
     else
-        print_info "  Panel (local):  http://127.0.0.1:$(resolve_panel_http_port)"
+        print_info "  Console (local):  http://127.0.0.1:$(resolve_panel_http_port)"
     fi
-    print_info "  Panel (public): https://${panel_host}/"
+    print_info "  Console (public): https://${panel_host}/"
     print_info "  TRUST_PROXY:    Y (console + Go server)"
     if [ "$panel_bind" = "0.0.0.0" ]; then
         print_info "  TRUSTED_PROXIES: set to your reverse-proxy IP/CIDR in .env (required for Go WSS)"
@@ -2610,7 +2610,7 @@ maybe_offer_standard_https_port() {
     [ "$current_https_port" = "443" ] && return 0
 
     echo ""
-    print_info "Panel HTTPS defaults to port 5443 (avoids conflicts with nginx/certbot on :443)."
+    print_info "Console HTTPS defaults to port 5443 (avoids conflicts with nginx/certbot on :443)."
     if confirm "Use standard HTTPS port 443 (https://your-domain without :5443)?"; then
         _upsert_env_line "$env_file" HTTPS_PORT 443
         set_panel_http_port 80
@@ -6216,7 +6216,7 @@ switch_update_channel() {
             write_update_github_branch_to_env "main"
             ;;
     esac
-    print_info "The next update (Settings > Updates in the panel, or Update here) installs the channel's release."
+    print_info "The next update (Settings > Backup and updates > Updates in the console, or Update here) installs the channel's release."
     press_enter
 }
 
@@ -7975,10 +7975,10 @@ do_configure_ssl() {
         $'Self-signed certificate\tLAN / testing only'
         $'Disable SSL\tRevert the console to plain HTTP'
         $'Enterprise TLS\tPanel + signal + relay TLS (API stays HTTP)'
-        $'External reverse proxy\tTLS at Caddy/Nginx — panel HTTP on localhost'
+        $'External reverse proxy\tTLS at Caddy/Nginx — console HTTP on localhost'
     )
     local _menu_returns=( 1 2 3 4 5 6 )
-    menu_choose "SSL Certificate Configuration" "HTTPS for the panel, or TLS at an external reverse proxy"
+    menu_choose "SSL Certificate Configuration" "HTTPS for the console, or TLS at an external reverse proxy"
     local ssl_choice="$MENU_CHOICE"
 
     case "${ssl_choice:-1}" in
@@ -8032,7 +8032,7 @@ do_configure_ssl() {
             fi
 
             print_success "Let's Encrypt certificate configured for $domain"
-            print_info "Open the panel at https://${domain}:$(resolve_panel_https_port) (IP access will show certificate errors)"
+            print_info "Open the console at https://${domain}:$(resolve_panel_https_port) (IP access will show certificate errors)"
             ;;
         2)
             echo ""
@@ -8165,7 +8165,7 @@ do_configure_ssl() {
             print_info "Private key: $ssl_dir/neodesk.key"
             [ -n "$lan_ip" ] && [ "$lan_ip" != "$server_ip" ] && print_info "LAN IP: $lan_ip"
             echo ""
-            print_info "  Panel HTTPS: :$(resolve_panel_https_port)"
+            print_info "  Console HTTPS: :$(resolve_panel_https_port)"
             print_info "  Signal TLS:  :21116"
             print_info "  Relay TLS:   :21117"
             print_info "  Go API HTTP: :${GO_API_PORT:-21114} (RustDesk client compatibility)"
@@ -8226,7 +8226,7 @@ run_protocol_tests() {
     else
         _test_fail "Go server service is NOT active (journalctl -u neodesk-server)"
         if journalctl -u neodesk-server --no-pager -n 40 2>/dev/null | grep -q "listen tcp :$(resolve_panel_http_port)"; then
-            echo -e "      ${DIM}Hint: Go tried signal on :$(resolve_panel_http_port) — panel PORT in .env leaked; run Repair → Repair HTTPS/TLS${NC}"
+            echo -e "      ${DIM}Hint: Go tried signal on :$(resolve_panel_http_port) — console PORT in .env leaked; run Repair → Repair HTTPS/TLS${NC}"
         fi
     fi
     if systemctl is-active --quiet "$(console_service_name)" 2>/dev/null; then
@@ -8240,7 +8240,7 @@ run_protocol_tests() {
         if verify_service_health "neodesk-server" "21116" 15 >/dev/null 2>&1; then
             _test_ok "Go server listening on signal port :21116"
         elif journalctl -u neodesk-server --no-pager -n 40 2>/dev/null | grep -q "listen tcp :$(resolve_panel_http_port)"; then
-            _test_fail "Go server tried signal on :$(resolve_panel_http_port) (conflicts with panel redirect) — Repair → Repair HTTPS/TLS"
+            _test_fail "Go server tried signal on :$(resolve_panel_http_port) (conflicts with console redirect) — Repair → Repair HTTPS/TLS"
         else
             _test_fail "Go server not listening on :21116 yet (journalctl -u neodesk-server)"
         fi
@@ -8272,9 +8272,9 @@ run_protocol_tests() {
     esac
     if [ "$(echo "$https_enabled" | tr '[:upper:]' '[:lower:]')" != "true" ] && [ "$_trust_on" = "yes" ]; then
         if [ "$host_bind" = "127.0.0.1" ] || [ "$host_bind" = "localhost" ]; then
-            _test_ok "Reverse-proxy mode: panel bound to localhost ($host_bind)"
+            _test_ok "Reverse-proxy mode: console bound to localhost ($host_bind)"
         elif [ "$host_bind" = "0.0.0.0" ]; then
-            _test_ok "Reverse-proxy mode: panel bound to all interfaces (remote proxy host)"
+            _test_ok "Reverse-proxy mode: console bound to all interfaces (remote proxy host)"
         else
             _test_warn "TRUST_PROXY enabled with HOST=$host_bind (use 127.0.0.1 same-host or 0.0.0.0 remote proxy)"
         fi
@@ -8305,7 +8305,7 @@ run_protocol_tests() {
             if runuser -u "$console_user" -- test -r "$ssl_key_path" 2>/dev/null; then
                 _test_ok "TLS private key readable by console user ($console_user)"
             else
-                _test_fail "Console user $console_user cannot read TLS key ($ssl_key_path) — HTTPS panel will fall back to HTTP (journalctl -u neodesk-server)"
+                _test_fail "Console user $console_user cannot read TLS key ($ssl_key_path) — HTTPS console will fall back to HTTP (journalctl -u neodesk-server)"
             fi
         fi
     fi
@@ -8318,19 +8318,19 @@ run_protocol_tests() {
     [ "$panel_scheme" = "https" ] && panel_insecure="yes"
     panel_code=$(_wait_for_http_code "${panel_scheme}://127.0.0.1:${panel_port}/" 15 "$panel_insecure" || true)
     if [[ "$panel_code" =~ ^(200|301|302|304|401|403)$ ]]; then
-        _test_ok "Web panel reachable: ${panel_scheme}://<server>:${panel_port} (HTTP $panel_code)"
+        _test_ok "Web console reachable: ${panel_scheme}://<server>:${panel_port} (HTTP $panel_code)"
     else
         local alt_panel_port=""
         if [ "$panel_scheme" = "https" ] && [ "$panel_port" = "443" ] && _tcp_port_is_listening 5443; then
             alt_panel_port="5443"
             panel_code=$(_wait_for_http_code "https://127.0.0.1:5443/" 5 "$panel_insecure" || true)
             if [[ "$panel_code" =~ ^(200|301|302|304|401|403)$ ]]; then
-                _test_fail "Web panel NOT reachable on https://127.0.0.1:443 (panel bound :5443 instead — run Repair → Repair permissions for CAP_NET_BIND_SERVICE)"
+                _test_fail "Web console NOT reachable on https://127.0.0.1:443 (console bound :5443 instead — run Repair → Repair permissions for CAP_NET_BIND_SERVICE)"
             else
-                _test_fail "Web panel NOT reachable on ${panel_scheme}://127.0.0.1:${panel_port} (got $panel_code)"
+                _test_fail "Web console NOT reachable on ${panel_scheme}://127.0.0.1:${panel_port} (got $panel_code)"
             fi
         else
-            _test_fail "Web panel NOT reachable on ${panel_scheme}://127.0.0.1:${panel_port} (got $panel_code)"
+            _test_fail "Web console NOT reachable on ${panel_scheme}://127.0.0.1:${panel_port} (got $panel_code)"
         fi
         if systemctl is-active --quiet "$(console_service_name)" 2>/dev/null && [ "$panel_scheme" = "https" ]; then
             if journalctl -u neodesk-server --no-pager -n 80 2>/dev/null | grep -qi 'Falling back to HTTP'; then
@@ -8479,7 +8479,7 @@ run_protocol_tests() {
     local go_signal_port relay_port
     go_signal_port=$(grep -m1 '^Environment=SIGNAL_PORT=' "$go_svc_file" 2>/dev/null | cut -d= -f2- || echo "21116")
     relay_port=$(grep -m1 '^Environment=RELAY_PORT=' "$go_svc_file" 2>/dev/null | cut -d= -f2- || echo "21117")
-    echo -e "  ${DIM}Effective config: HTTPS_ENABLED=${https_enabled} panel=${panel_scheme}:${panel_port} redirect=${http_redirect} client_api_tls=${api_tls_mode} go_signal=${go_signal_port} go_relay=${relay_port}${NC}"
+    echo -e "  ${DIM}Effective config: HTTPS_ENABLED=${https_enabled} console=${panel_scheme}:${panel_port} redirect=${http_redirect} client_api_tls=${api_tls_mode} go_signal=${go_signal_port} go_relay=${relay_port}${NC}"
     echo ""
     echo -e "  ${GREEN}${pass} passed${NC}   ${YELLOW}${warn} warnings${NC}   ${RED}${fail} failed${NC}"
     if [ "$fail" -gt 0 ]; then
@@ -8529,7 +8529,7 @@ do_toggle_protocol() {
     local _menu_items=(
         $'Switch to HTTP\tEverything plain — LAN / testing'
         $'Switch to HTTPS\tPanel HTTPS + signal/relay TLS'
-        $'External reverse proxy\tTLS at Caddy/Nginx — panel HTTP on localhost'
+        $'External reverse proxy\tTLS at Caddy/Nginx — console HTTP on localhost'
         $'Back\tReturn to the main menu'
     )
     local _menu_returns=( 1 2 3 0 )
@@ -8547,7 +8547,7 @@ do_toggle_protocol() {
 
             print_success "Switched to HTTP mode"
             echo ""
-            print_info "  Panel:         HTTP :$(resolve_panel_http_port)"
+            print_info "  Console:         HTTP :$(resolve_panel_http_port)"
             print_info "  Signal:        TCP  :21116"
             print_info "  Relay:         TCP  :21117"
             print_info "  Go API:        HTTP :${GO_API_PORT:-21114}"
@@ -8642,7 +8642,7 @@ do_toggle_protocol() {
                             return
                         fi
                         print_success "Let's Encrypt certificate installed for $le_domain"
-                        print_info "Open the panel at https://${le_domain}:$(resolve_panel_https_port) (IP access will show certificate errors)"
+                        print_info "Open the console at https://${le_domain}:$(resolve_panel_https_port) (IP access will show certificate errors)"
                     else
                         print_error "certbot failed — check that DNS points here and port 80 is free."
                         press_enter
@@ -8716,7 +8716,7 @@ do_toggle_protocol() {
 
             print_success "Switched to HTTPS mode"
             echo ""
-            print_info "  Panel:         HTTPS :$(resolve_panel_https_port)"
+            print_info "  Console:         HTTPS :$(resolve_panel_https_port)"
             print_info "  Redirect:      HTTP :$(resolve_panel_http_port) → HTTPS :$(resolve_panel_https_port)"
             print_info "  Signal:        TLS   :21116"
             print_info "  Relay:         TLS   :21117"

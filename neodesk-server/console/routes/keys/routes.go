@@ -24,7 +24,7 @@ type handlers struct {
 func Register(d *kit.Deps) {
 	h := &handlers{info: d.ServerInfo}
 	r := d.Router
-	// Devices › Add computers › Manual setup: the accounts that let
+	// Manage › Install › Manual setup: the accounts that let
 	// computers join, as the menu shows the page. Overview's Client setup
 	// reads its values from GET /api/dashboard/client-config instead
 	join := d.RequireAnyPermission("enrollment.approve", "enrollment.manage")

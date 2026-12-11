@@ -20,7 +20,7 @@
 // Reading needs device.view, setting values device.fields_edit. Defining
 // fields, the server's and every organization's, needs device.fields_edit
 // together with an admin role or server.config, as Settings › Device
-// fields asks; organization owners outside that define none. Restricted
+// options › Device fields asks; organization owners outside that define none. Restricted
 // fields are left
 // out for accounts without device.fields_restricted, and an
 // organization's fields for accounts outside it, everywhere: a filter by
