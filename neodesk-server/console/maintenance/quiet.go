@@ -209,8 +209,12 @@ func (s *Service) sendSummaries(ctx context.Context, now time.Time) {
 	db := s.o.DB
 	// Claims of an instance that stopped before it finished come free
 	stale := fmt.Sprintf("%013d", now.Add(-claimStale).UnixMilli())
-	_, _ = db.Exec(ctx, `UPDATE maintenance_alert_marks SET summary_claim = '' WHERE kind = 'quiet' AND summarized_ms = 0
-		AND summary_claim <> '' AND summary_claim < ?`, stale)
+	// (asked on a read connection first: this runs every minute and almost
+	// never finds one, and the console's write connection is for work)
+	const staleClaims = ` WHERE kind = 'quiet' AND summarized_ms = 0 AND summary_claim <> '' AND summary_claim < ?`
+	if found, err := db.Exists(ctx, `SELECT 1 FROM maintenance_alert_marks`+staleClaims+` LIMIT 1`, stale); err == nil && found {
+		_, _ = db.Exec(ctx, `UPDATE maintenance_alert_marks SET summary_claim = ''`+staleClaims, stale)
+	}
 	rows, err := db.Query(ctx, `SELECT DISTINCT rule_id FROM maintenance_alert_marks WHERE kind = 'quiet' AND summarized_ms = 0 AND summary_claim = ''`)
 	if err != nil {
 		s.logError("Quiet alerts not read:", err)
