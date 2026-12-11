@@ -370,6 +370,12 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 			continue
 		}
 
+		// An alert in its cooldown is found on a read connection first: an
+		// offline device stays over its limit for every sweep, and the step
+		// below takes the console's one write connection on SQLite
+		if peek, ok := e.store.(cooldownPeek); ok && peek.inCooldown(ctx, rule.ID, deviceID, jsbind.Number(cooldown), decision.Hold != nil) {
+			continue
+		}
 		// The check and the insert are one step, so reports that arrive
 		// together raise one alert
 		var (
