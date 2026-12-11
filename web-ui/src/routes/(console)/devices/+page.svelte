@@ -474,6 +474,16 @@
 	let listWidth = $state(0);
 	const tightTable = $derived(listWidth > 736 && listWidth <= 860);
 
+	function observeListWidth(node: HTMLElement) {
+		listWidth = node.clientWidth;
+		if (typeof ResizeObserver !== 'function') return;
+		const observer = new ResizeObserver(([entry]) => {
+			if (entry) listWidth = entry.contentRect.width;
+		});
+		observer.observe(node);
+		return () => observer.disconnect();
+	}
+
 	let hiddenColumns = $state<string[]>(
 		readJsonPref<string[]>(PREF_COLUMNS, []).filter((x) => typeof x === 'string')
 	);
@@ -1113,7 +1123,7 @@
 				/>{/if}
 		</aside>
 
-		<section class="devices-list" aria-label={t('devices.title')} bind:clientWidth={listWidth}>
+		<section class="devices-list" aria-label={t('devices.title')} {@attach observeListWidth}>
 			{#if loaded && !loadError && wazuhPreset && !activeWazuhPreset}
 				<p role="status">{t('wazuh_agents.preset_unavailable')}</p>
 			{/if}
