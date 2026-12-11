@@ -5925,7 +5925,7 @@
     "create_org_device_group": "创建设备分组",
     "org_device_group_created": "设备分组已创建",
     "org_user_groups_title": "用户分组",
-    "org_user_groups_intro": "与此组织关联的用户分组可获得上述设备分组的访问权限（设备 → 分组 → 允许的用户分组）。",
+    "org_user_groups_intro": "与此组织关联的用户分组可获得上述设备分组的访问权限（设备 › 所有设备：分组菜单中的“编辑”、“允许的用户组”）。",
     "no_org_user_groups": "没有与此组织关联的用户分组。",
     "group_name": "名称",
     "group_type": "类型",
@@ -7737,7 +7737,7 @@
     "proxy_timeout_recovering": "网关/代理超时 — 正在检查服务器上更新是否仍在进行…",
     "install_still_running": "更新仍在服务器上运行…",
     "install_recovered": "浏览器连接断开后，服务器上的更新已完成",
-    "install_recovery_timeout": "网关断开后等待更新完成超时。请检查 设置 › 备份和更新 › 更新、data/.last_update_result.json，或运行：node scripts/update-cli.js",
+    "install_recovery_timeout": "网关断开后等待更新完成超时。请重新加载此页面：它会显示正在运行的版本以及上次更新的错误（如有）。要回到之前的版本，请在服务器上运行 neodesk-server rollback 并重启服务。",
     "check_failed": "无法检查更新",
     "restart_timeout": "控制台未在时限内恢复。请在一分钟后重新加载页面，或检查服务日志。",
     "step_waiting": "等待中",
@@ -8071,7 +8071,7 @@
       "desc": "当操作员的文件夹或组中的设备提交求助请求时，通过邮件通知操作员。",
       "smtp_status": "SMTP 状态",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "尚未设置邮件发送（SMTP）。",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "有新的求助请求时发送邮件",
       "notify_assigned_operators": "通知分配到设备文件夹或组的操作员",
@@ -9965,7 +9965,7 @@
       "why_operator": "您收到这封邮件，是因为您负责这台设备所在的文件夹或组。",
       "why_alert": "您收到这封邮件，是因为这是邮件设置中的警报地址。",
       "turn_off": "下面的链接会关闭发往这个地址的帮助请求邮件。",
-      "turn_off_nolink": "管理员可在“计费”、“邮件通知”中更改谁会收到这些邮件。"
+      "turn_off_nolink": "管理员可在“计费”、“计费设置”中更改谁会收到这些邮件。"
     },
     "test": {
       "subject": "来自 {server} 的测试邮件",

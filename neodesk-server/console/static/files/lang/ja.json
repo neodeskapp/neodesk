@@ -5572,7 +5572,7 @@
     "create_org_device_group": "デバイスグループを作成",
     "org_device_group_created": "デバイスグループを作成しました",
     "org_user_groups_title": "ユーザーグループ",
-    "org_user_groups_intro": "組織にリンクされたユーザーグループは、上記のデバイスグループへのアクセスを付与できます（デバイス → グループ → 許可されたユーザーグループ）。",
+    "org_user_groups_intro": "組織にリンクされたユーザーグループは、上記のデバイスグループへのアクセスを付与できます（デバイス › すべてのデバイス：グループのメニューの「編集」、「許可されたユーザーグループ」）。",
     "no_org_user_groups": "この組織にリンクされたユーザーグループはありません。",
     "group_name": "名前",
     "group_type": "種類",
@@ -7384,7 +7384,7 @@
     "proxy_timeout_recovering": "ゲートウェイ/プロキシのタイムアウト — サーバー側で更新が続行中か確認しています…",
     "install_still_running": "サーバー側で更新が続行中です…",
     "install_recovered": "ブラウザ接続切断後、サーバー側で更新が完了しました",
-    "install_recovery_timeout": "ゲートウェイ切断後の更新完了待ちがタイムアウトしました。設定 › バックアップと更新 › アップデート、data/.last_update_result.json、または node scripts/update-cli.js を確認してください",
+    "install_recovery_timeout": "ゲートウェイ切断後の更新完了待ちがタイムアウトしました。このページを再読み込みしてください。実行中のバージョンと前回の更新のエラー（ある場合）が表示されます。前のバージョンに戻すには、サーバーで neodesk-server rollback を実行してサービスを再起動してください。",
     "check_failed": "更新を確認できませんでした",
     "restart_timeout": "コンソールが時間内に復帰しませんでした。1 分後にページを再読み込みするか、サービスのログを確認してください。",
     "step_waiting": "待機中",
@@ -8071,7 +8071,7 @@
       "desc": "オペレーターのフォルダーやグループにあるデバイスからヘルプ依頼が届いたときに、オペレーターにメールで通知します。",
       "smtp_status": "SMTP の状態",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "メール送信（SMTP）はまだ設定されていません。",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "新しいヘルプ依頼をメールで送る",
       "notify_assigned_operators": "デバイスのフォルダーまたはグループに割り当てられたオペレーターに通知する",
@@ -9965,7 +9965,7 @@
       "why_operator": "このデバイスのフォルダーまたはグループを担当しているため、このメールが届いています。",
       "why_alert": "このアドレスがメール設定のアラート用アドレスであるため、このメールが届いています。",
       "turn_off": "下のリンクで、このアドレス宛てのヘルプリクエストのメールを停止できます。",
-      "turn_off_nolink": "管理者は「請求」、「メール通知」で、これらのメールを受け取る人を変更できます。"
+      "turn_off_nolink": "管理者は「請求」、「課金の設定」で、これらのメールを受け取る人を変更できます。"
     },
     "test": {
       "subject": "{server} からのテストメール",

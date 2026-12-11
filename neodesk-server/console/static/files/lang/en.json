@@ -5988,7 +5988,7 @@
         "create_org_device_group": "Create device group",
         "org_device_group_created": "Device group created",
         "org_user_groups_title": "User groups",
-        "org_user_groups_intro": "User groups linked to this organization can be granted access to the device groups above (Devices → Groups → Allowed user groups).",
+        "org_user_groups_intro": "User groups linked to this organization can be granted access to the device groups above (Devices › All devices: a group's menu, Edit, Allowed user groups).",
         "no_org_user_groups": "No user groups linked to this organization.",
         "group_name": "Name",
         "group_type": "Type",
@@ -7803,7 +7803,7 @@
         "proxy_timeout_recovering": "Gateway/proxy timeout — checking whether the update is still running on the server…",
         "install_still_running": "Update is still running on the server…",
         "install_recovered": "Update finished on the server after the browser connection dropped",
-        "install_recovery_timeout": "Timed out waiting for the update to finish after a gateway disconnect. Check Settings › Backup and updates › Updates, data/.last_update_result.json, or run: node scripts/update-cli.js",
+        "install_recovery_timeout": "Timed out waiting for the update to finish after a gateway disconnect. Reload this page: it shows the version that runs and any errors of the last update. To go back to the version before, run neodesk-server rollback on the server and restart the service.",
         "check_failed": "Could not check for updates",
         "restart_timeout": "The console did not come back in time. Reload the page in a minute, or check the service logs.",
         "step_waiting": "Waiting",
@@ -9965,7 +9965,7 @@
             "why_operator": "You get this mail because you look after this device's folder or group.",
             "why_alert": "You get this mail because this is the alert address in the mail settings.",
             "turn_off": "The link below turns off help request mails to this address.",
-            "turn_off_nolink": "An admin can change who gets these mails under Billing, Email notifications."
+            "turn_off_nolink": "An admin can change who gets these mails under Billing, Billing settings."
         },
         "test": {
             "subject": "Test mail from {server}",

@@ -5578,7 +5578,7 @@
     "create_org_device_group": "Cihaz grubu oluştur",
     "org_device_group_created": "Cihaz grubu oluşturuldu",
     "org_user_groups_title": "Kullanıcı grupları",
-    "org_user_groups_intro": "Kuruluşa bağlı kullanıcı gruplarına yukarıdaki cihaz gruplarına erişim verilebilir (Cihazlar → Gruplar → İzin verilen kullanıcı grupları).",
+    "org_user_groups_intro": "Kuruluşa bağlı kullanıcı gruplarına yukarıdaki cihaz gruplarına erişim verilebilir (Cihazlar › Tüm Cihazlar: bir grubun menüsünde Düzenle, İzin verilen kullanıcı grupları).",
     "no_org_user_groups": "Bu kuruluşa bağlı kullanıcı grubu yok.",
     "group_name": "Ad",
     "group_type": "Tür",
@@ -7390,7 +7390,7 @@
     "proxy_timeout_recovering": "Ağ geçidi/proxy zaman aşımı — güncellemenin sunucuda hâlâ çalışıp çalışmadığı kontrol ediliyor…",
     "install_still_running": "Güncelleme sunucuda hâlâ çalışıyor…",
     "install_recovered": "Tarayıcı bağlantısı koptuktan sonra güncelleme sunucuda tamamlandı",
-    "install_recovery_timeout": "Ağ geçidi kopmasından sonra güncelleme bekleme süresi doldu. Ayarlar › Yedekleme ve güncellemeler › Güncellemeler, data/.last_update_result.json veya: node scripts/update-cli.js",
+    "install_recovery_timeout": "Ağ geçidi kopmasından sonra güncelleme bekleme süresi doldu. Bu sayfayı yeniden yükleyin: çalışan sürümü ve varsa son güncellemenin hatalarını gösterir. Önceki sürüme dönmek için sunucuda neodesk-server rollback komutunu çalıştırın ve hizmeti yeniden başlatın.",
     "check_failed": "Güncellemeler denetlenemedi",
     "restart_timeout": "Konsol zamanında geri gelmedi. Sayfayı bir dakika sonra yeniden yükleyin ya da hizmet günlüklerini denetleyin.",
     "step_waiting": "Bekliyor",
@@ -8077,7 +8077,7 @@
       "desc": "Klasörlerindeki veya gruplarındaki cihazlar yardım isteği gönderdiğinde operatörlere e-postayla haber verir.",
       "smtp_status": "SMTP durumu",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "E-posta gönderimi (SMTP) henüz ayarlanmadı.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Yeni yardım istekleri için e-posta gönder",
       "notify_assigned_operators": "Cihazın klasörüne veya grubuna atanmış operatörlere haber ver",
@@ -9971,7 +9971,7 @@
       "why_operator": "Bu e-postayı bu cihazın klasöründen veya grubundan sorumlu olduğunuz için alıyorsunuz.",
       "why_alert": "Bu e-postayı bu adres e-posta ayarlarındaki uyarı adresi olduğu için alıyorsunuz.",
       "turn_off": "Aşağıdaki bağlantı bu adrese giden yardım isteği e-postalarını kapatır.",
-      "turn_off_nolink": "Bir yönetici bu e-postaları kimin alacağını Faturalandırma, E-posta bildirimleri altında değiştirebilir."
+      "turn_off_nolink": "Bir yönetici bu e-postaları kimin alacağını Faturalandırma, Faturalandırma ayarları altında değiştirebilir."
     },
     "test": {
       "subject": "{server} test e-postası",

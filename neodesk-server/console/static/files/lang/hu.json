@@ -5578,7 +5578,7 @@
     "create_org_device_group": "Eszközcsoport létrehozása",
     "org_device_group_created": "Eszközcsoport létrehozva",
     "org_user_groups_title": "Felhasználói csoportok",
-    "org_user_groups_intro": "A szervezethez kapcsolt felhasználói csoportok hozzáférést kaphatnak a fenti eszközcsoportokhoz (Eszközök → Csoportok → Engedélyezett felhasználói csoportok).",
+    "org_user_groups_intro": "A szervezethez kapcsolt felhasználói csoportok hozzáférést kaphatnak a fenti eszközcsoportokhoz (Eszközök › Minden eszköz: egy csoport menüjében Szerkesztés, Engedélyezett felhasználói csoportok).",
     "no_org_user_groups": "Nincs felhasználói csoport kapcsolva ehhez a szervezethez.",
     "group_name": "Név",
     "group_type": "Típus",
@@ -7390,7 +7390,7 @@
     "proxy_timeout_recovering": "Átjáró/proxy időtúllépés — ellenőrzöm, hogy a frissítés még fut-e a szerveren…",
     "install_still_running": "A frissítés még fut a szerveren…",
     "install_recovered": "A frissítés a szerveren befejeződött a böngészőkapcsolat megszakadása után",
-    "install_recovery_timeout": "Időtúllépés a frissítésre várakozáskor az átjáró bontása után. Ellenőrizze: Beállítások › Biztonsági mentés és frissítések › Frissítések, data/.last_update_result.json vagy: node scripts/update-cli.js",
+    "install_recovery_timeout": "Időtúllépés a frissítésre várakozáskor az átjáró bontása után. Töltse újra ezt az oldalt: megmutatja a futó verziót és az utolsó frissítés esetleges hibáit. Az előző verzióhoz való visszatéréshez futtassa a szerveren a neodesk-server rollback parancsot, és indítsa újra a szolgáltatást.",
     "check_failed": "Nem sikerült frissítéseket keresni",
     "restart_timeout": "A konzol nem indult el időben. Töltse újra az oldalt egy perc múlva, vagy nézze meg a szolgáltatásnaplókat.",
     "step_waiting": "Várakozik",
@@ -8077,7 +8077,7 @@
       "desc": "E-mailben értesíti az operátorokat, ha a mappáikban vagy csoportjaikban lévő eszközök segítségkérést küldenek.",
       "smtp_status": "SMTP-állapot",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "Az e-mail-küldés (SMTP) még nincs beállítva.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "E-mail küldése új segítségkérésekről",
       "notify_assigned_operators": "Az eszköz mappájához vagy csoportjához rendelt operátorok értesítése",
@@ -9971,7 +9971,7 @@
       "why_operator": "Azért kapja ezt a levelet, mert Ön felel ennek az eszköznek a mappájáért vagy csoportjáért.",
       "why_alert": "Azért kapja ezt a levelet, mert ez a riasztási cím a levelezési beállításokban.",
       "turn_off": "Az alábbi link kikapcsolja a segítségkérésekről szóló leveleket erre a címre.",
-      "turn_off_nolink": "Egy rendszergazda a Számlázás, E-mail-értesítések alatt módosíthatja, ki kapja ezeket a leveleket."
+      "turn_off_nolink": "Egy rendszergazda a Számlázás, Számlázási beállítások alatt módosíthatja, ki kapja ezeket a leveleket."
     },
     "test": {
       "subject": "Tesztlevél innen: {server}",

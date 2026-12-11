@@ -5572,7 +5572,7 @@
     "create_org_device_group": "Apparaatgroep maken",
     "org_device_group_created": "Apparaatgroep aangemaakt",
     "org_user_groups_title": "Gebruikersgroepen",
-    "org_user_groups_intro": "Gebruikersgroepen gekoppeld aan de organisatie kunnen toegang krijgen tot de apparaatgroepen hierboven (Apparaten → Groepen → Toegestane gebruikersgroepen).",
+    "org_user_groups_intro": "Gebruikersgroepen gekoppeld aan de organisatie kunnen toegang krijgen tot de apparaatgroepen hierboven (Apparaten › Alle apparaten: in het menu van een groep Bewerken, Toegestane gebruikersgroepen).",
     "no_org_user_groups": "Geen gebruikersgroepen gekoppeld aan deze organisatie.",
     "group_name": "Naam",
     "group_type": "Type",
@@ -7384,7 +7384,7 @@
     "proxy_timeout_recovering": "Gateway-/proxytime-out — controleren of de update nog op de server draait…",
     "install_still_running": "Update draait nog op de server…",
     "install_recovered": "Update op de server voltooid na verbroken browserverbinding",
-    "install_recovery_timeout": "Time-out bij wachten op update na gateway-onderbreking. Controleer Instellingen › Back-up en updates › Updates, data/.last_update_result.json of: node scripts/update-cli.js",
+    "install_recovery_timeout": "Time-out bij wachten op update na gateway-onderbreking. Laad deze pagina opnieuw: ze toont de versie die draait en eventuele fouten van de laatste update. Ga terug naar de vorige versie door neodesk-server rollback op de server uit te voeren en de dienst opnieuw te starten.",
     "check_failed": "Kon niet controleren op updates",
     "restart_timeout": "De console kwam niet op tijd terug. Laad de pagina over een minuut opnieuw, of bekijk de logboeken van de diensten.",
     "step_waiting": "Wacht",
@@ -8071,7 +8071,7 @@
       "desc": "Stuurt operators een e-mail wanneer apparaten in hun mappen of groepen een hulpverzoek indienen.",
       "smtp_status": "SMTP status",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "E-mail verzenden (SMTP) is nog niet ingesteld.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "E-mail sturen bij nieuwe hulpverzoeken",
       "notify_assigned_operators": "Operators melden die aan de map of groep van het apparaat zijn toegewezen",
@@ -9965,7 +9965,7 @@
       "why_operator": "U krijgt deze mail omdat u verantwoordelijk bent voor de map of groep van dit apparaat.",
       "why_alert": "U krijgt deze mail omdat dit het waarschuwingsadres in de mailinstellingen is.",
       "turn_off": "Met de link hieronder zet u de mails over hulpverzoeken aan dit adres uit.",
-      "turn_off_nolink": "Een beheerder kan onder Facturering, E-mailmeldingen wijzigen wie deze mails krijgt."
+      "turn_off_nolink": "Een beheerder kan onder Facturering, Factuurinstellingen wijzigen wie deze mails krijgt."
     },
     "test": {
       "subject": "Testmail van {server}",

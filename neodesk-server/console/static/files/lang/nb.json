@@ -5578,7 +5578,7 @@
     "create_org_device_group": "Opprett enhetsgruppe",
     "org_device_group_created": "Enhetsgruppe opprettet",
     "org_user_groups_title": "Brukergrupper",
-    "org_user_groups_intro": "Brukergrupper knyttet til organisasjonen kan få tilgang til enhetsgruppene over (Enheter → Grupper → Tillatte brukergrupper).",
+    "org_user_groups_intro": "Brukergrupper knyttet til organisasjonen kan få tilgang til enhetsgruppene over (Enheter › Alle enheter: i en gruppes meny Rediger, Tillatte brukergrupper).",
     "no_org_user_groups": "Ingen brukergrupper knyttet til denne organisasjonen.",
     "group_name": "Navn",
     "group_type": "Type",
@@ -7390,7 +7390,7 @@
     "proxy_timeout_recovering": "Gateway-/proxy-tidsavbrudd — sjekker om oppdateringen fortsatt kjører på serveren…",
     "install_still_running": "Oppdateringen kjører fortsatt på serveren…",
     "install_recovered": "Oppdateringen fullført på serveren etter at nettlesertilkoblingen ble brutt",
-    "install_recovery_timeout": "Tidsavbrudd under venting på oppdatering etter gateway-brudd. Sjekk Innstillinger › Sikkerhetskopier og oppdateringer › Oppdateringer, data/.last_update_result.json eller: node scripts/update-cli.js",
+    "install_recovery_timeout": "Tidsavbrudd under venting på oppdatering etter gateway-brudd. Last inn denne siden på nytt: den viser versjonen som kjører og eventuelle feil fra siste oppdatering. For å gå tilbake til versjonen før, kjør neodesk-server rollback på serveren og start tjenesten på nytt.",
     "check_failed": "Kunne ikke se etter oppdateringer",
     "restart_timeout": "Konsollen kom ikke tilbake i tide. Last inn siden på nytt om et minutt, eller sjekk tjenesteloggene.",
     "step_waiting": "Venter",
@@ -8077,7 +8077,7 @@
       "desc": "Varsle operatører på e-post når enheter i mappene eller gruppene deres sender hjelpeforespørsler.",
       "smtp_status": "SMTP status",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "E-postsending (SMTP) er ikke satt opp ennå.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Send e-post ved nye hjelpeforespørsler",
       "notify_assigned_operators": "Varsle operatører som er tildelt enhetens mappe eller gruppe",
@@ -9971,7 +9971,7 @@
       "why_operator": "Du får denne e-posten fordi du har ansvaret for denne enhetens mappe eller gruppe.",
       "why_alert": "Du får denne e-posten fordi dette er varseladressen i e-postinnstillingene.",
       "turn_off": "Lenken nedenfor slår av e-post om hjelpeforespørsler til denne adressen.",
-      "turn_off_nolink": "En administrator kan endre hvem som får disse e-postene under Fakturering, E-postvarsler."
+      "turn_off_nolink": "En administrator kan endre hvem som får disse e-postene under Fakturering, Faktureringsinnstillinger."
     },
     "test": {
       "subject": "Test-e-post fra {server}",

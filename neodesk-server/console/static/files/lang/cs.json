@@ -5614,7 +5614,7 @@
     "create_org_device_group": "Vytvořit skupinu zařízení",
     "org_device_group_created": "Skupina zařízení vytvořena",
     "org_user_groups_title": "Skupiny uživatelů",
-    "org_user_groups_intro": "Skupinám uživatelů propojeným s organizací lze udělit přístup ke skupinám zařízení výše (Zařízení → Skupiny → Povolené skupiny uživatelů).",
+    "org_user_groups_intro": "Skupinám uživatelů propojeným s organizací lze udělit přístup ke skupinám zařízení výše (Zařízení › Všechna zařízení: v nabídce skupiny Upravit, Povolené skupiny uživatelů).",
     "no_org_user_groups": "S touto organizací nejsou propojeny žádné skupiny uživatelů.",
     "group_name": "Název",
     "group_type": "Typ",
@@ -7432,7 +7432,7 @@
     "proxy_timeout_recovering": "Timeout brány/proxy — kontroluji, zda aktualizace na serveru stále běží…",
     "install_still_running": "Aktualizace na serveru stále běží…",
     "install_recovered": "Aktualizace na serveru dokončena po přerušení připojení prohlížeče",
-    "install_recovery_timeout": "Vypršel čas čekání na dokončení aktualizace po odpojení brány. Zkontrolujte Nastavení › Zálohy a aktualizace › Aktualizace, data/.last_update_result.json nebo: node scripts/update-cli.js",
+    "install_recovery_timeout": "Vypršel čas čekání na dokončení aktualizace po odpojení brány. Načtěte tuto stránku znovu: ukáže běžící verzi a případné chyby poslední aktualizace. Pro návrat k předchozí verzi spusťte na serveru neodesk-server rollback a restartujte službu.",
     "check_failed": "Aktualizace se nepodařilo zkontrolovat",
     "restart_timeout": "Konzole se včas nevrátila. Načtěte stránku znovu za minutu, nebo zkontrolujte protokoly služeb.",
     "step_waiting": "Čeká",
@@ -8119,7 +8119,7 @@
       "desc": "Upozorní operátory e-mailem, když zařízení v jejich složkách nebo skupinách pošlou žádost o pomoc.",
       "smtp_status": "Stav SMTP",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "Odesílání e-mailů (SMTP) zatím není nastaveno.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Posílat e-mail při nových žádostech o pomoc",
       "notify_assigned_operators": "Upozornit operátory přiřazené ke složce nebo skupině zařízení",
@@ -10016,7 +10016,7 @@
       "why_operator": "Tento e-mail dostáváte, protože máte na starosti složku nebo skupinu tohoto zařízení.",
       "why_alert": "Tento e-mail dostáváte, protože je to adresa pro upozornění v nastavení e-mailu.",
       "turn_off": "Odkaz níže vypne e-maily o žádostech o pomoc na tuto adresu.",
-      "turn_off_nolink": "Správce může v části Fakturace, E-mailová oznámení změnit, kdo tyto e-maily dostává."
+      "turn_off_nolink": "Správce může v části Fakturace, Nastavení fakturace změnit, kdo tyto e-maily dostává."
     },
     "test": {
       "subject": "Testovací e-mail od {server}",

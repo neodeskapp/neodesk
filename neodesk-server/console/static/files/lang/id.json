@@ -5578,7 +5578,7 @@
     "create_org_device_group": "Buat grup perangkat",
     "org_device_group_created": "Grup perangkat dibuat",
     "org_user_groups_title": "Grup pengguna",
-    "org_user_groups_intro": "Grup pengguna yang ditautkan ke organisasi dapat diberi akses ke grup perangkat di atas (Perangkat → Grup → Grup pengguna yang diizinkan).",
+    "org_user_groups_intro": "Grup pengguna yang ditautkan ke organisasi dapat diberi akses ke grup perangkat di atas (Perangkat › Semua Perangkat: di menu grup, Sunting, Grup pengguna yang diizinkan).",
     "no_org_user_groups": "Tidak ada grup pengguna yang ditautkan ke organisasi ini.",
     "group_name": "Nama",
     "group_type": "Jenis",
@@ -7390,7 +7390,7 @@
     "proxy_timeout_recovering": "Timeout gateway/proxy — memeriksa apakah pembaruan masih berjalan di server…",
     "install_still_running": "Pembaruan masih berjalan di server…",
     "install_recovered": "Pembaruan selesai di server setelah koneksi browser terputus",
-    "install_recovery_timeout": "Waktu tunggu pembaruan habis setelah putus gateway. Periksa Pengaturan › Cadangan dan pembaruan › Pembaruan, data/.last_update_result.json, atau: node scripts/update-cli.js",
+    "install_recovery_timeout": "Waktu tunggu pembaruan habis setelah putus gateway. Muat ulang halaman ini: halaman menampilkan versi yang berjalan dan galat pembaruan terakhir, jika ada. Untuk kembali ke versi sebelumnya, jalankan neodesk-server rollback di server lalu mulai ulang layanan.",
     "check_failed": "Tidak dapat memeriksa pembaruan",
     "restart_timeout": "Konsol tidak kembali tepat waktu. Muat ulang halaman dalam satu menit, atau periksa log layanan.",
     "step_waiting": "Menunggu",
@@ -8077,7 +8077,7 @@
       "desc": "Beri tahu operator melalui email saat perangkat di folder atau grup mereka mengirim permintaan bantuan.",
       "smtp_status": "SMTP status",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "Pengiriman email (SMTP) belum disiapkan.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "Kirim email untuk permintaan bantuan baru",
       "notify_assigned_operators": "Beri tahu operator yang ditetapkan ke folder atau grup perangkat",
@@ -9971,7 +9971,7 @@
       "why_operator": "Anda menerima email ini karena Anda menangani folder atau grup perangkat ini.",
       "why_alert": "Anda menerima email ini karena ini adalah alamat peringatan di pengaturan email.",
       "turn_off": "Tautan di bawah mematikan email permintaan bantuan ke alamat ini.",
-      "turn_off_nolink": "Administrator dapat mengubah siapa yang menerima email ini di Penagihan, Notifikasi email."
+      "turn_off_nolink": "Administrator dapat mengubah siapa yang menerima email ini di Penagihan, Pengaturan penagihan."
     },
     "test": {
       "subject": "Email uji dari {server}",

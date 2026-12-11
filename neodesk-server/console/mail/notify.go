@@ -87,7 +87,7 @@ var englishMailWords = map[string]string{
 	"mail.help.why_operator":                   "You get this mail because you look after this device's folder or group.",
 	"mail.help.why_alert":                      "You get this mail because this is the alert address in the mail settings.",
 	"mail.help.turn_off":                       "The link below turns off help request mails to this address.",
-	"mail.help.turn_off_nolink":                "An admin can change who gets these mails under Billing, Email notifications.",
+	"mail.help.turn_off_nolink":                "An admin can change who gets these mails under Billing, Billing settings.",
 	"mail.alert.turn_off_nolink":               "An admin can take your address off the alert rule.",
 	"mail.test.subject":                        "Test mail from {server}",
 	"mail.test.preheader":                      "The SMTP settings in the console work.",

@@ -5572,7 +5572,7 @@
     "create_org_device_group": "Crear grupo de dispositivos",
     "org_device_group_created": "Grupo de dispositivos creado",
     "org_user_groups_title": "Grupos de usuarios",
-    "org_user_groups_intro": "Los grupos de usuarios vinculados a la organización pueden obtener acceso a los grupos de dispositivos anteriores (Dispositivos → Grupos → Grupos de usuarios permitidos).",
+    "org_user_groups_intro": "Los grupos de usuarios vinculados a la organización pueden obtener acceso a los grupos de dispositivos anteriores (Dispositivos › Todos los dispositivos: en el menú de un grupo, Editar, Grupos de usuarios permitidos).",
     "no_org_user_groups": "No hay grupos de usuarios vinculados a esta organización.",
     "group_name": "Nombre",
     "group_type": "Tipo",
@@ -7384,7 +7384,7 @@
     "proxy_timeout_recovering": "Tiempo de espera de puerta de enlace/proxy — comprobando si la actualización sigue en el servidor…",
     "install_still_running": "La actualización sigue en curso en el servidor…",
     "install_recovered": "La actualización terminó en el servidor tras perder la conexión del navegador",
-    "install_recovery_timeout": "Tiempo de espera agotado tras desconexión de la puerta de enlace. Revise Configuración › Copias de seguridad y actualizaciones › Actualizaciones, data/.last_update_result.json o: node scripts/update-cli.js",
+    "install_recovery_timeout": "Tiempo de espera agotado tras desconexión de la puerta de enlace. Recargue esta página: muestra la versión en ejecución y los errores de la última actualización, si los hay. Para volver a la versión anterior, ejecute neodesk-server rollback en el servidor y reinicie el servicio.",
     "check_failed": "No se pudieron buscar actualizaciones",
     "restart_timeout": "La consola no volvió a tiempo. Recargue la página dentro de un minuto o revise los registros de los servicios.",
     "step_waiting": "En espera",
@@ -8071,7 +8071,7 @@
       "desc": "Notifique a los operadores por correo cuando dispositivos de sus carpetas o grupos soliciten ayuda.",
       "smtp_status": "Estado SMTP",
       "smtp_configured": "SMTP configurado",
-      "smtp_missing": "SMTP no configurado — configúrelo en Ajustes → Correo",
+      "smtp_missing": "El envío de correo (SMTP) aún no está configurado.",
       "smtp_link": "Abrir ajustes SMTP",
       "help_requests_enabled": "Enviar correo para nuevas solicitudes de ayuda",
       "notify_assigned_operators": "Notificar a operadores asignados a la carpeta o grupo del dispositivo",
@@ -9965,7 +9965,7 @@
       "why_operator": "Recibe este correo porque se encarga de la carpeta o del grupo de este dispositivo.",
       "why_alert": "Recibe este correo porque esta es la dirección de alertas en los ajustes de correo.",
       "turn_off": "El enlace de abajo desactiva los correos de solicitudes de ayuda a esta dirección.",
-      "turn_off_nolink": "Un administrador puede cambiar quién recibe estos correos en Facturación, Notificaciones por correo."
+      "turn_off_nolink": "Un administrador puede cambiar quién recibe estos correos en Facturación, Ajustes de facturación."
     },
     "test": {
       "subject": "Correo de prueba de {server}",

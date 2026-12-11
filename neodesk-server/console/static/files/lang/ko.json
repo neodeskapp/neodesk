@@ -5572,7 +5572,7 @@
     "create_org_device_group": "장치 그룹 만들기",
     "org_device_group_created": "장치 그룹이 생성되었습니다",
     "org_user_groups_title": "사용자 그룹",
-    "org_user_groups_intro": "조직에 연결된 사용자 그룹은 위 장치 그룹에 대한 접근 권한을 부여받을 수 있습니다(장치 → 그룹 → 허용된 사용자 그룹).",
+    "org_user_groups_intro": "조직에 연결된 사용자 그룹은 위 장치 그룹에 대한 접근 권한을 부여받을 수 있습니다(장치 › 모든 장치: 그룹 메뉴의 편집, 허용된 사용자 그룹).",
     "no_org_user_groups": "이 조직에 연결된 사용자 그룹이 없습니다.",
     "group_name": "이름",
     "group_type": "유형",
@@ -7384,7 +7384,7 @@
     "proxy_timeout_recovering": "게이트웨이/프록시 시간 초과 — 서버에서 업데이트가 계속 진행 중인지 확인하는 중…",
     "install_still_running": "서버에서 업데이트가 계속 진행 중입니다…",
     "install_recovered": "브라우저 연결이 끊긴 후 서버에서 업데이트가 완료됨",
-    "install_recovery_timeout": "게이트웨이 연결 끊김 후 업데이트 완료 대기 시간이 초과되었습니다. 설정 › 백업 및 업데이트 › 업데이트, data/.last_update_result.json 또는 node scripts/update-cli.js를 확인하세요",
+    "install_recovery_timeout": "게이트웨이 연결 끊김 후 업데이트 완료 대기 시간이 초과되었습니다. 이 페이지를 새로고침하세요. 실행 중인 버전과 마지막 업데이트의 오류(있는 경우)가 표시됩니다. 이전 버전으로 돌아가려면 서버에서 neodesk-server rollback을 실행하고 서비스를 다시 시작하세요.",
     "check_failed": "업데이트를 확인하지 못했습니다",
     "restart_timeout": "콘솔이 제시간에 다시 실행되지 않았습니다. 1분 뒤 페이지를 다시 불러오거나 서비스 로그를 확인하세요.",
     "step_waiting": "대기 중",
@@ -8071,7 +8071,7 @@
       "desc": "운영자의 폴더나 그룹에 있는 장치가 도움 요청을 보내면 운영자에게 이메일로 알립니다.",
       "smtp_status": "SMTP 상태",
       "smtp_configured": "SMTP is configured",
-      "smtp_missing": "SMTP is not configured — set it up in Settings → Email",
+      "smtp_missing": "이메일 전송(SMTP)이 아직 설정되지 않았습니다.",
       "smtp_link": "Open SMTP settings",
       "help_requests_enabled": "새 도움 요청이 있으면 이메일 보내기",
       "notify_assigned_operators": "장치의 폴더나 그룹에 할당된 운영자에게 알림",
@@ -9965,7 +9965,7 @@
       "why_operator": "이 기기의 폴더나 그룹을 담당하고 있어 이 메일을 받았습니다.",
       "why_alert": "이 주소가 메일 설정의 알림 주소여서 이 메일을 받았습니다.",
       "turn_off": "아래 링크를 누르면 이 주소로 오는 도움 요청 메일이 꺼집니다.",
-      "turn_off_nolink": "관리자는 청구, 이메일 알림에서 이 메일을 받을 사람을 바꿀 수 있습니다."
+      "turn_off_nolink": "관리자는 청구, 청구 설정에서 이 메일을 받을 사람을 바꿀 수 있습니다."
     },
     "test": {
       "subject": "{server}의 테스트 메일",

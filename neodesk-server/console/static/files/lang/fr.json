@@ -5946,7 +5946,7 @@
     "create_org_device_group": "Créer un groupe d'appareils",
     "org_device_group_created": "Groupe d'appareils créé",
     "org_user_groups_title": "Groupes d'utilisateurs",
-    "org_user_groups_intro": "Les groupes d'utilisateurs liés à cette organisation peuvent recevoir l'accès aux groupes d'appareils ci-dessus (Appareils → Groupes → Groupes d'utilisateurs autorisés).",
+    "org_user_groups_intro": "Les groupes d'utilisateurs liés à cette organisation peuvent recevoir l'accès aux groupes d'appareils ci-dessus (Appareils › Tous les appareils : dans le menu d'un groupe, Modifier, Groupes d'utilisateurs autorisés).",
     "no_org_user_groups": "Aucun groupe d'utilisateurs lié à cette organisation.",
     "group_name": "Nom",
     "group_type": "Type",
@@ -7758,7 +7758,7 @@
     "proxy_timeout_recovering": "Délai passerelle/proxy — vérification si la mise à jour tourne encore sur le serveur…",
     "install_still_running": "La mise à jour est toujours en cours sur le serveur…",
     "install_recovered": "Mise à jour terminée sur le serveur après la perte de connexion du navigateur",
-    "install_recovery_timeout": "Délai d'attente dépassé après déconnexion de la passerelle. Vérifiez Paramètres › Sauvegardes et mises à jour › Mises à jour, data/.last_update_result.json ou : node scripts/update-cli.js",
+    "install_recovery_timeout": "Délai d'attente dépassé après déconnexion de la passerelle. Rechargez cette page : elle affiche la version en cours et les éventuelles erreurs de la dernière mise à jour. Pour revenir à la version précédente, lancez neodesk-server rollback sur le serveur et redémarrez le service.",
     "check_failed": "Impossible de rechercher des mises à jour",
     "restart_timeout": "La console n'est pas revenue à temps. Rechargez la page dans une minute, ou consultez les journaux des services.",
     "step_waiting": "En attente",
@@ -8075,7 +8075,7 @@
       "desc": "Notifier les opérateurs par e-mail lorsque des appareils de leurs dossiers ou groupes demandent de l'aide.",
       "smtp_status": "État SMTP",
       "smtp_configured": "SMTP est configuré",
-      "smtp_missing": "SMTP n'est pas configuré — configurez-le dans Paramètres → E-mail",
+      "smtp_missing": "L'envoi d'e-mails (SMTP) n'est pas encore configuré.",
       "smtp_link": "Ouvrir les paramètres SMTP",
       "help_requests_enabled": "Envoyer un e-mail pour les nouvelles demandes d'aide",
       "notify_assigned_operators": "Notifier les opérateurs assignés au dossier ou groupe de l'appareil",
@@ -9969,7 +9969,7 @@
       "why_operator": "Vous recevez cet e-mail parce que vous vous occupez du dossier ou du groupe de cet appareil.",
       "why_alert": "Vous recevez cet e-mail parce que c'est l'adresse d'alerte dans les paramètres e-mail.",
       "turn_off": "Le lien ci-dessous désactive les e-mails de demande d'aide vers cette adresse.",
-      "turn_off_nolink": "Un administrateur peut changer qui reçoit ces e-mails dans Facturation, Notifications e-mail."
+      "turn_off_nolink": "Un administrateur peut changer qui reçoit ces e-mails dans Facturation, Paramètres de facturation."
     },
     "test": {
       "subject": "E-mail de test de {server}",
