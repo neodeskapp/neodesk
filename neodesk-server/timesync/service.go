@@ -227,15 +227,39 @@ func (s *Service) setStatus(st Status) {
 	s.mu.Unlock()
 }
 
+// persistStatus keeps the status in server_config when its state differs
+// from the stored one. A check every minute only moves the time and the
+// offset, and the error text names a new local port each time; writing
+// those would take the database's write lock every minute, and on SQLite
+// every API request waits behind a write that waits for the file.
 func (s *Service) persistStatus(st Status) {
 	if s.db == nil {
 		return
+	}
+	if stored, err := s.db.GetConfig(lastStatusKey); err == nil && stored != "" {
+		var prev Status
+		if json.Unmarshal([]byte(stored), &prev) == nil && sameState(prev, st) {
+			return
+		}
 	}
 	b, err := json.Marshal(st)
 	if err != nil {
 		return
 	}
-	_ = s.db.SetConfig("timesync_last_status", string(b))
+	_ = s.db.SetConfig(lastStatusKey, string(b))
+}
+
+// lastStatusKey is the server_config key of the last status.
+const lastStatusKey = "timesync_last_status"
+
+// sameState reports whether two statuses say the same apart from the time
+// of the check, the offset and the wording of an error.
+func sameState(a, b Status) bool {
+	osSame := (a.OSClockSynced == nil) == (b.OSClockSynced == nil) &&
+		(a.OSClockSynced == nil || *a.OSClockSynced == *b.OSClockSynced)
+	return a.Synced == b.Synced && a.NTPServer == b.NTPServer && a.Stratum == b.Stratum &&
+		a.MaxSkewMS == b.MaxSkewMS && a.RequireSync == b.RequireSync &&
+		(a.LastError == "") == (b.LastError == "") && osSame
 }
 
 // GetStatus returns the cached synchronization state.
