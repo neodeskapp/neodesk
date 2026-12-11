@@ -159,7 +159,13 @@ func (d *DB) QueryRow(ctx context.Context, query string, args ...any) *sql.Row {
 // another connection holds the file, and every other write of the console
 // waits behind it, so a job with nothing to change shouldn't take it.
 func (d *DB) Exists(ctx context.Context, query string, args ...any) (bool, error) {
-	rows, err := d.Query(ctx, query, args...)
+	return Exists(ctx, d, query, args...)
+}
+
+// Exists is DB.Exists for a Querier: on a DB it reads on a read
+// connection, in a transaction in the transaction.
+func Exists(ctx context.Context, q Querier, query string, args ...any) (bool, error) {
+	rows, err := q.Query(ctx, query, args...)
 	if err != nil {
 		return false, err
 	}
