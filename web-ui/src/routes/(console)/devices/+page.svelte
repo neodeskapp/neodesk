@@ -471,6 +471,19 @@
 
 	/* ── Columns ── */
 
+	let listWidth = $state(0);
+	const tightTable = $derived(listWidth > 736 && listWidth <= 860);
+
+	function observeListWidth(node: HTMLElement) {
+		listWidth = node.clientWidth;
+		if (typeof ResizeObserver !== 'function') return;
+		const observer = new ResizeObserver(([entry]) => {
+			if (entry) listWidth = entry.contentRect.width;
+		});
+		observer.observe(node);
+		return () => observer.disconnect();
+	}
+
 	let hiddenColumns = $state<string[]>(
 		readJsonPref<string[]>(PREF_COLUMNS, []).filter((x) => typeof x === 'string')
 	);
@@ -492,12 +505,13 @@
 			if (!visible && sort?.column === id) sort = { column: 'last_online', dir: 'desc' };
 			return;
 		}
-		if (OPT_IN.includes(id)) {
+		const optIn = OPT_IN.includes(id);
+		if (optIn || id === 'device_type') {
 			shownColumns = visible
 				? [...shownColumns.filter((c) => c !== id), id]
 				: shownColumns.filter((c) => c !== id);
 			writeJsonPref(PREF_SHOWN_COLUMNS, shownColumns);
-			return;
+			if (optIn) return;
 		}
 		hiddenColumns = visible
 			? hiddenColumns.filter((c) => c !== id)
@@ -505,8 +519,11 @@
 		writeJsonPref(PREF_COLUMNS, hiddenColumns);
 	}
 
-	const shown = (id: string) =>
-		OPT_IN.includes(id) ? shownColumns.includes(id) : !hiddenColumns.includes(id);
+	const shown = (id: string) => {
+		if (OPT_IN.includes(id)) return shownColumns.includes(id);
+		if (id === 'device_type' && tightTable) return shownColumns.includes(id);
+		return !hiddenColumns.includes(id);
+	};
 	/** The server has sites: the device answers carry one (null for none) */
 	const hasSites = $derived(devices.some((d) => d.site !== undefined));
 
@@ -1106,7 +1123,7 @@
 				/>{/if}
 		</aside>
 
-		<section class="devices-list" aria-label={t('devices.title')}>
+		<section class="devices-list" aria-label={t('devices.title')} {@attach observeListWidth}>
 			{#if loaded && !loadError && wazuhPreset && !activeWazuhPreset}
 				<p role="status">{t('wazuh_agents.preset_unavailable')}</p>
 			{/if}
@@ -1213,7 +1230,7 @@
 					onretry={() => void quiet(loadDevices())}
 					emptyText={devices.length ? t('devices.empty_text') : t('devices.empty_none')}
 					emptyActions={devices.length || !can('enrollment.approve') ? undefined : firstSteps}
-					virtualThreshold={LONG}
+					virtualThreshold={tightTable && osDetails ? Infinity : LONG}
 					height={long ? 'max(24rem, calc(100dvh - var(--topbar-h, 56px) - 12rem))' : undefined}
 				/>
 			</div>
@@ -1407,7 +1424,7 @@
 
 	/* Wide: every column fits its content; tags take what is left, so the
 	   row menu ends at the table's edge. Without tags the name takes the rest. */
-	@container devlist (min-width: 601px) {
+	@container devlist (width > 736px) {
 		.devices-table :global(:is(th, td).col-id),
 		.devices-table :global(:is(th, td).col-type),
 		.devices-table :global(:is(th, td).col-seen),
@@ -1513,7 +1530,7 @@
 	.devices-table.is-long > :global(.table-scroll) {
 		background: var(--bg);
 	}
-	@container devlist (min-width: 601px) {
+	@container devlist (width > 736px) {
 		.devices-table.is-long :global(table) {
 			table-layout: fixed;
 		}
@@ -1574,22 +1591,48 @@
 		flex: none;
 	}
 
-	/* ── The table adapts to the width of the list, not the window ──
-	   (beside the rail, the entry list and the folders: 1366 px windows
-	   leave the list about 775 px) */
-
-	@container devlist (max-width: 860px) {
-		.devices-table :global(.col-type) {
-			display: none;
+	@container devlist (736px < width <= 860px) {
+		.devices-table {
+			--row-pad-x: 0.375rem;
+		}
+		.devices-table:not(.is-long) :global(tbody th.col-name .device-name) {
+			max-width: 15cqi;
+		}
+		.devices-table :global(:is(th, td).col-platform) {
+			width: 7.5rem;
+		}
+		.devices-table:not(.is-long) :global(td.col-platform) {
+			min-width: 7.5rem;
+			max-width: 0;
+		}
+		.devices-table :global(td.col-platform .platform),
+		.devices-table :global(td.col-platform .platform-name) {
+			overflow: visible;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+		.devices-table.is-long :global(td.col-platform) {
+			overflow: visible;
+		}
+		.devices-table :global(td.col-tags) {
+			min-width: 4.25rem;
+		}
+		.devices-table:not(.is-long) :global(td.col-status) {
+			white-space: normal;
+		}
+		.devices-table:not(.is-long) :global(tr:not(:has(.col-type)) > td.col-status) {
+			min-width: 7.75rem;
+		}
+		.devices-table:not(.is-long) :global(td.col-status .row-note) {
+			display: block;
+			margin-inline-start: 0;
+		}
+		.devices-table:not(.is-long) :global(td.col-status .status) {
+			white-space: normal;
 		}
 	}
-	/* A long list has fixed column widths: below this width they leave the
-	   name too little room, so Type goes (its filter stays), ID and Platform
-	   narrow (cut with "…") and Tags keeps a column for one tag and its count */
-	@container devlist (min-width: 701px) and (max-width: 1120px) {
-		.devices-table.is-long :global(.col-type) {
-			display: none;
-		}
+	/* Keep room for the name and a tag with its count in a long list. */
+	@container devlist (736px < width <= 1120px) {
 		.devices-table.is-long :global(th.col-id) {
 			width: 8.5rem;
 		}
@@ -1600,14 +1643,18 @@
 			width: 7rem;
 		}
 	}
-	/* Beside the rail and the entry list a 1366 px window leaves about 775 px:
-	   the fixed columns narrow further so the name keeps its room */
-	@container devlist (min-width: 701px) and (max-width: 860px) {
+	@container devlist (736px < width <= 860px) {
+		.devices-table.is-long :global(th.select-col) {
+			width: 2rem;
+		}
 		.devices-table.is-long :global(th.col-id) {
-			width: 6.75rem;
+			width: 6rem;
+		}
+		.devices-table.is-long :global(th.col-type) {
+			width: 4.75rem;
 		}
 		.devices-table.is-long :global(th.col-platform) {
-			width: 7rem;
+			width: 8.5rem;
 		}
 		.devices-table.is-long :global(th.col-seen) {
 			width: 6.75rem;
@@ -1616,28 +1663,14 @@
 			width: 6rem;
 		}
 		.devices-table.is-long :global(th.col-tags) {
-			width: 6.5rem;
+			width: 5.5rem;
 		}
-	}
-	/* Narrower still, Tags goes before the name is squeezed */
-	@container devlist (max-width: 750px) {
-		.devices-table.is-long :global(.col-tags) {
-			display: none;
-		}
-	}
-	@container devlist (max-width: 700px) {
-		.devices-table :global(.col-tags) {
-			display: none;
-		}
-		.devices-table :global(:is(th, td).col-platform) {
-			width: auto;
-		}
-		.devices-table.is-long :global(th.col-name) {
-			width: auto;
+		.devices-table.is-long :global(th.col-actions) {
+			width: 3.25rem;
 		}
 	}
 	/* Narrow: each device is a short block instead of a wide row */
-	@container devlist (max-width: 600px) {
+	@container devlist (width <= 736px) {
 		.devices-table :global(thead) {
 			position: absolute;
 			width: 1px;
@@ -1672,7 +1705,7 @@
 		}
 		.devices-table :global(tbody tr:not(.spacer, .state-row)) {
 			display: grid;
-			grid-template-columns: auto minmax(0, 1fr) auto;
+			grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) auto;
 			gap: 2px var(--space-3);
 			padding: var(--space-3) var(--row-pad-x);
 			border-bottom: 1px solid var(--rule);
@@ -1701,6 +1734,9 @@
 			grid-row: 1;
 			text-align: end;
 		}
+		.devices-table :global(td.col-status .status) {
+			white-space: normal;
+		}
 		.devices-table :global(tbody tr > .col-id) {
 			grid-column: 2;
 			grid-row: 2;
@@ -1715,19 +1751,22 @@
 			grid-row: 3;
 			color: var(--text-muted);
 		}
-		.devices-table :global(tbody tr > .col-actions) {
+		.devices-table :global(tbody tr > .col-type) {
 			grid-column: 3;
 			grid-row: 3;
-			align-self: end;
+			text-align: end;
 		}
-		/* Tags on a fourth line when there are any; the type stays in the panel and the search */
+		.devices-table :global(tbody tr > .col-actions) {
+			grid-column: 4;
+			grid-row: 1 / span 3;
+			align-self: center;
+		}
+		/* Keep a fourth line in a long list so tagged and untagged rows have the same slots. */
 		.devices-table :global(tbody tr:not(.spacer, .state-row) > .col-tags) {
 			grid-column: 2 / span 2;
 			grid-row: 4;
 		}
-		.devices-table :global(tbody tr:not(.spacer, .state-row) > .col-type),
-		.devices-table :global(tbody tr.no-tags > .col-tags),
-		.devices-table.is-long :global(tbody tr:not(.spacer, .state-row) > .col-tags) {
+		.devices-table:not(.is-long) :global(tbody tr.no-tags > .col-tags) {
 			display: none;
 		}
 		.devices-table :global(tbody tr:not(.spacer, .state-row):hover > :is(td, th)) {
@@ -1780,6 +1819,19 @@
 	}
 
 	/* ── Narrow screens ── */
+
+	@container page (width <= 1040px) {
+		.devices-layout {
+			grid-template-columns: minmax(9.5rem, 17%) minmax(0, 1fr);
+			grid-template-areas:
+				'toolbar toolbar'
+				'filters list';
+			column-gap: var(--space-4);
+		}
+		.devices-filters :global(.filter-add) {
+			--control-pad-x-sm: var(--space-1);
+		}
+	}
 
 	@media (max-width: 899px) {
 		.devices-layout {
