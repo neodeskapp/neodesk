@@ -471,7 +471,7 @@ func (s *Service) Sweep(ctx context.Context) {
 	cutoff := now.Add(-keep).UnixMilli()
 	// looked for on a read connection first: the delete would hold the
 	// console's one write connection on SQLite while it scans
-	if found, err := s.opts.DB.Exists(ctx, `SELECT 1`+old+` LIMIT 1`, cutoff); err != nil || !found {
+	if found, err := s.opts.DB.WorthWriting(ctx, `SELECT 1`+old+` LIMIT 1`, cutoff); err != nil || !found {
 		if err != nil {
 			s.log.Warn("Removing old security alert items failed:", err.Error())
 		}

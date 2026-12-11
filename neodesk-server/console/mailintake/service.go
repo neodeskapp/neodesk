@@ -917,7 +917,7 @@ func (s *Service) Run(ctx context.Context) {
 func (s *Service) Prune(ctx context.Context) {
 	const old = ` FROM mailintake_messages WHERE ticket_id = 0 AND created_ms < ?`
 	cut := s.o.Now().Add(-ignoredKept).UnixMilli()
-	if found, err := s.o.DB.Exists(ctx, `SELECT 1`+old+` LIMIT 1`, cut); err != nil || !found {
+	if found, err := s.o.DB.WorthWriting(ctx, `SELECT 1`+old+` LIMIT 1`, cut); err != nil || !found {
 		return
 	}
 	_, _ = s.o.DB.Exec(ctx, `DELETE`+old, cut)

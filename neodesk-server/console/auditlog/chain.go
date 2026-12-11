@@ -580,7 +580,7 @@ func Prune(ctx context.Context, db *store.DB, days int) (int64, error) {
 	// or a transaction takes the console's one write connection on SQLite:
 	// what may go is asked on a read connection first.
 	if !isChained(ctx, db) {
-		if found, err := db.Exists(ctx, `SELECT 1 FROM audit_log WHERE `+older+` LIMIT 1`); err != nil || !found {
+		if found, err := db.WorthWriting(ctx, `SELECT 1 FROM audit_log WHERE `+older+` LIMIT 1`); err != nil || !found {
 			return 0, err
 		}
 		res, err := db.Exec(ctx, `DELETE FROM audit_log WHERE `+older)

@@ -428,7 +428,7 @@ func cleanupExpiredTokens(ctx context.Context, q store.Querier) error {
 	from := q.Pick(
 		` FROM access_tokens WHERE expires_at < datetime('now') OR revoked = 1`,
 		` FROM access_tokens WHERE expires_at < NOW() OR revoked`)
-	if found, err := store.Exists(ctx, q, `SELECT 1`+from+` LIMIT 1`); err != nil || !found {
+	if found, err := store.WorthWriting(ctx, q, `SELECT 1`+from+` LIMIT 1`); err != nil || !found {
 		if err != nil {
 			return fmt.Errorf("look for old access tokens: %w", err)
 		}
@@ -506,7 +506,7 @@ func cleanupOldLoginAttempts(ctx context.Context, q store.Querier) error {
 	from := q.Pick(
 		` FROM login_attempts WHERE created_at < datetime('now', '-24 hours')`,
 		` FROM login_attempts WHERE created_at < NOW() - INTERVAL '24 hours'`)
-	if found, err := store.Exists(ctx, q, `SELECT 1`+from+` LIMIT 1`); err != nil || !found {
+	if found, err := store.WorthWriting(ctx, q, `SELECT 1`+from+` LIMIT 1`); err != nil || !found {
 		if err != nil {
 			return fmt.Errorf("look for old sign-in attempts: %w", err)
 		}

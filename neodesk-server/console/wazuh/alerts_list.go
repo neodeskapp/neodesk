@@ -502,7 +502,7 @@ func deleteBatched(ctx context.Context, db *store.DB, table, key, where string, 
 		// a read connection looks first: the hourly run usually finds
 		// nothing, and a delete takes the console's one write connection on
 		// SQLite while it scans
-		if found, err := db.Exists(ctx, `SELECT 1 FROM `+table+` WHERE `+where+` LIMIT 1`, args...); err != nil || !found {
+		if found, err := db.WorthWriting(ctx, `SELECT 1 FROM `+table+` WHERE `+where+` LIMIT 1`, args...); err != nil || !found {
 			return total, err
 		}
 		res, err := db.Exec(ctx, `DELETE FROM `+table+` WHERE `+key+` IN (SELECT `+key+` FROM `+table+` WHERE `+where+` LIMIT ?)`,
@@ -627,7 +627,7 @@ func (s *Service) pruneKeys(ctx context.Context, connID, where string, args ...a
 			append(all, pruneBatch)...).Scan(&bound)
 		if isNoRows(err) {
 			// fewer than a batch: none at all, most hours
-			found, err := s.o.DB.Exists(ctx, `SELECT 1 FROM wazuh_alert_keys WHERE `+cond+` LIMIT 1`, all...)
+			found, err := s.o.DB.WorthWriting(ctx, `SELECT 1 FROM wazuh_alert_keys WHERE `+cond+` LIMIT 1`, all...)
 			if err != nil || !found {
 				return err
 			}

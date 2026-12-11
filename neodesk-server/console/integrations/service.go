@@ -811,7 +811,7 @@ func (s *Service) Prune(ctx context.Context) {
 // finds one: most runs find none, and a delete takes the console's one
 // write connection on SQLite while it scans.
 func (s *Service) deleteSome(ctx context.Context, tableWhere string, args ...any) error {
-	found, err := s.o.DB.Exists(ctx, `SELECT 1 FROM `+tableWhere+` LIMIT 1`, args...)
+	found, err := s.o.DB.WorthWriting(ctx, `SELECT 1 FROM `+tableWhere+` LIMIT 1`, args...)
 	if err != nil || !found {
 		return err
 	}

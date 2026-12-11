@@ -174,6 +174,24 @@ func Exists(ctx context.Context, q Querier, query string, args ...any) (bool, er
 	return found, rows.Err()
 }
 
+// WorthWriting says whether a periodic clean-up should run its write. On
+// SQLite it asks a read connection whether query finds a row (Exists), so
+// that an idle run leaves the file's one writer alone. On PostgreSQL there
+// is no file lock to spare, and the tables of several clean-ups have no
+// index that would make the read cheap: it says yes, and the write runs as
+// it always did.
+func (d *DB) WorthWriting(ctx context.Context, query string, args ...any) (bool, error) {
+	return WorthWriting(ctx, d, query, args...)
+}
+
+// WorthWriting is DB.WorthWriting for a Querier.
+func WorthWriting(ctx context.Context, q Querier, query string, args ...any) (bool, error) {
+	if q.Dialect() != SQLite {
+		return true, nil
+	}
+	return Exists(ctx, q, query, args...)
+}
+
 // Insert runs an INSERT into a table with an integer id column and returns
 // the new id.
 func (d *DB) Insert(ctx context.Context, query string, args ...any) (int64, error) {

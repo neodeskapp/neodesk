@@ -518,7 +518,7 @@ func (t *table) cleanup(ctx context.Context) error {
 	// Each statement looks on a read connection first: most runs find
 	// nothing to change, and a write takes the console's one write
 	// connection on SQLite while it scans the table.
-	if found, err := t.db.Exists(ctx, `SELECT 1 FROM panel_sessions WHERE `+stale+` LIMIT 1`, staleArgs...); err != nil {
+	if found, err := t.db.WorthWriting(ctx, `SELECT 1 FROM panel_sessions WHERE `+stale+` LIMIT 1`, staleArgs...); err != nil {
 		return fmt.Errorf("end stale sessions: %w", err)
 	} else if found {
 		args := append([]any{now, now, long.MaxAgeMs, t.policy.MaxAgeMs, ReasonMaxAge, ReasonIdle}, staleArgs...)
@@ -548,7 +548,7 @@ func (t *table) cleanup(ctx context.Context) error {
 // deleteSome deletes the rows of panel_sessions that match where, when a
 // read connection finds one.
 func (t *table) deleteSome(ctx context.Context, where string, args ...any) error {
-	found, err := t.db.Exists(ctx, `SELECT 1 FROM panel_sessions WHERE `+where+` LIMIT 1`, args...)
+	found, err := t.db.WorthWriting(ctx, `SELECT 1 FROM panel_sessions WHERE `+where+` LIMIT 1`, args...)
 	if err != nil || !found {
 		return err
 	}

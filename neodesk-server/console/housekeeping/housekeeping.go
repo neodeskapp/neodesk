@@ -109,7 +109,7 @@ func Integration(ctx context.Context, db *store.DB) error {
 		// Most hours a table has no row to delete, and a delete takes the
 		// console's one write connection on SQLite while it scans: a read
 		// connection looks first.
-		old, err := db.Exists(ctx, "SELECT 1 FROM "+strings.TrimPrefix(query, "DELETE FROM ")+" LIMIT 1")
+		old, err := db.WorthWriting(ctx, "SELECT 1 FROM "+strings.TrimPrefix(query, "DELETE FROM ")+" LIMIT 1")
 		if err != nil {
 			return fmt.Errorf("integration housekeeping: %w", err)
 		}
