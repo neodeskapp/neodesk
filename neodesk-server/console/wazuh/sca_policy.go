@@ -64,9 +64,12 @@ import (
 //     password login (its unattended access is NeoDesk's own rule, held
 //     in memory), and Headless has nobody to ask.
 //   - The client's version is not below the connection's minimum, only
-//     when one is set, on Linux only: on Windows the exe installer keeps
-//     the version under the app's name and the MSI under its product
-//     code, so no one key holds it (Headless has neither); on Linux the package's version as the device's own package
+//     when one is set. On Windows, NeoDesk Desktop and Headless keep it in
+//     HKLM\SOFTWARE\NeoDesk\<app name>, value Version, for the exe
+//     installer, the MSI and an update alike (#1018); clients from before
+//     that have no such value and fail the check. The Companion's version
+//     counts on its own (1.0 and up), so it gets no version check. On
+//     Linux the package's version as the device's own package
 //     manager prints it (dpkg-query or rpm, by the system's name; packages
 //     neodesk and neodesk-headless): the only commands in the policy, with
 //     no text of the device or the job in them. A Linux system whose name
@@ -191,14 +194,19 @@ type productFiles struct {
 	// install is the install-time file that fixes the ID server and the
 	// key, "" when the options file holds them
 	install string
-	// uninstall is the uninstall entry's registry key (Windows), packages
-	// the package names (Linux); neither: no version check
-	uninstall string
-	packages  []string
+	// versionKey is the registry key with the installed version in its
+	// value Version (Windows), packages the package names (Linux);
+	// neither: no version check
+	versionKey string
+	packages   []string
 	// unattended: the password options decide unattended access
 	unattended bool
 	label      string
 }
+
+// winVersionKey is where the Windows client keeps its installed version
+// (the client's install_commands.rs version_subkey).
+func winVersionKey(app string) string { return `HKEY_LOCAL_MACHINE\SOFTWARE\NeoDesk\` + app }
 
 func filesFor(t PolicyTarget) (productFiles, error) {
 	winConfig := func(app string) (string, string) {
@@ -208,13 +216,11 @@ func filesFor(t PolicyTarget) (productFiles, error) {
 	const linuxDir = "/root/.config/neodeskdesktop/"
 	switch t.OS + "/" + t.Product {
 	case "windows/" + ProductDesktop:
-		// No version check: the MSI keeps the version under its product
-		// code, only the exe installer under the app's name
 		o, s := winConfig("NeoDesk Desktop")
-		return productFiles{options: o, secrets: s, unattended: true, label: "NeoDesk Desktop"}, nil
+		return productFiles{options: o, secrets: s, versionKey: winVersionKey("NeoDesk Desktop"), unattended: true, label: "NeoDesk Desktop"}, nil
 	case "windows/" + ProductCompanion:
-		// Only the MSI's Companion has the install-time file, and the MSI
-		// keeps the version under its product code: no version check
+		// Only the MSI's Companion has the install-time file. Its version
+		// counts on its own, so no version check
 		if !t.InstallFile {
 			return productFiles{}, ErrNoPolicyFor
 		}
@@ -222,7 +228,8 @@ func filesFor(t PolicyTarget) (productFiles, error) {
 		return productFiles{options: o, secrets: s, install: `C:\Program Files\NeoDesk Companion\neodesk-install.txt`, label: "NeoDesk Companion"}, nil
 	case "windows/" + ProductHeadless:
 		o, s := winConfig("NeoDesk Headless")
-		return productFiles{options: o, secrets: s, install: `C:\ProgramData\NeoDesk Headless\neodesk-install.txt`, label: "NeoDesk Headless"}, nil
+		return productFiles{options: o, secrets: s, install: `C:\ProgramData\NeoDesk Headless\neodesk-install.txt`,
+			versionKey: winVersionKey("NeoDesk Headless"), label: "NeoDesk Headless"}, nil
 	case "linux/" + ProductDesktop:
 		return productFiles{options: linuxDir + "NeoDesk Desktop2.toml", secrets: linuxDir + "NeoDesk Desktop.toml",
 			packages: []string{"neodesk"}, unattended: true, label: "NeoDesk Desktop"}, nil
@@ -377,11 +384,11 @@ func GeneratePolicy(servers ClientServers, minVersion string, t PolicyTarget) (*
 	if t.OS == "linux" && t.Format != "deb" && t.Format != "rpm" {
 		f.packages = nil
 	}
-	if m := policyVersion.FindStringSubmatch(strings.TrimSpace(minVersion)); m != nil && (f.uninstall != "" || len(f.packages) > 0) {
+	if m := policyVersion.FindStringSubmatch(strings.TrimSpace(minVersion)); m != nil && (f.versionKey != "" || len(f.packages) > 0) {
 		major, minor, patch := trimZeros(m[1]), trimZeros(m[2]), trimZeros(m[3])
 		var sources []string
-		if f.uninstall != "" {
-			sources = append(sources, "r:"+f.uninstall+" -> DisplayVersion -> ")
+		if f.versionKey != "" {
+			sources = append(sources, "r:"+f.versionKey+" -> Version -> ")
 		}
 		var rules []string
 		for _, src := range sources {

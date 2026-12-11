@@ -273,11 +273,11 @@ func checkIDs(p parsedPolicy) []int {
 // Windows Headless).
 func TestThePolicyOfEachSystemAndProduct(t *testing.T) {
 	want := map[string][]int{
-		"windows-desktop":                {checkIDServer, checkRelay, checkKey},
-		"windows-desktop-unattended-off": {checkIDServer, checkRelay, checkKey, checkUnattended},
-		"windows-desktop-unattended-on":  {checkIDServer, checkRelay, checkKey},
+		"windows-desktop":                {checkIDServer, checkRelay, checkKey, checkVersion},
+		"windows-desktop-unattended-off": {checkIDServer, checkRelay, checkKey, checkUnattended, checkVersion},
+		"windows-desktop-unattended-on":  {checkIDServer, checkRelay, checkKey, checkVersion},
 		"windows-companion":              {checkIDServer, checkRelay, checkKey},
-		"windows-headless":               {checkIDServer, checkRelay, checkKey},
+		"windows-headless":               {checkIDServer, checkRelay, checkKey, checkVersion},
 		"linux-desktop":                  {checkIDServer, checkRelay, checkKey, checkVersion},
 		"linux-desktop-unattended-off":   {checkIDServer, checkRelay, checkKey, checkUnattended, checkVersion},
 		"linux-headless":                 {checkIDServer, checkRelay, checkKey, checkVersion},
@@ -410,14 +410,21 @@ func TestThePolicysChecksMatchTheClientsLines(t *testing.T) {
 		!strings.HasPrefix(u[2], "not ") || !matches(u[2], `password = '00abc'`) || matches(u[2], `password = ''`) {
 		t.Errorf("unattended rules %q", u)
 	}
-	// The version, as dpkg-query and rpm print it, against a minimum
-	// whose patch isn't 0: the minimum and anything newer passes one of
-	// the rules, anything older passes none
-	for format, line := range map[string]func(v string) string{
-		"deb": func(v string) string { return "neodesk-headless\t" + v },
-		"rpm": func(v string) string { return "neodesk-headless-" + v + "-1.x86_64" },
+	// The version, as dpkg-query and rpm print it and as the Windows
+	// client keeps it in the registry (#1018), against a minimum whose
+	// patch isn't 0: the minimum and anything newer passes one of the
+	// rules, anything older passes none
+	for format, kind := range map[string]struct {
+		target PolicyTarget
+		line   func(v string) string
+	}{
+		"deb":              {PolicyTarget{OS: "linux", Product: ProductHeadless, Format: "deb"}, func(v string) string { return "neodesk-headless\t" + v }},
+		"rpm":              {PolicyTarget{OS: "linux", Product: ProductHeadless, Format: "rpm"}, func(v string) string { return "neodesk-headless-" + v + "-1.x86_64" }},
+		"windows desktop":  {PolicyTarget{OS: "windows", Product: ProductDesktop}, func(v string) string { return v }},
+		"windows headless": {PolicyTarget{OS: "windows", Product: ProductHeadless}, func(v string) string { return v + "-rc.1" }},
 	} {
-		p, err := GeneratePolicy(testServers, "1.6.5", PolicyTarget{OS: "linux", Product: ProductHeadless, Format: format})
+		line := kind.line
+		p, err := GeneratePolicy(testServers, "1.6.5", kind.target)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -425,6 +432,13 @@ func TestThePolicysChecksMatchTheClientsLines(t *testing.T) {
 		for _, c := range readPolicy(t, p.Content).checks {
 			if c.fields["id"] == strconv.Itoa(checkVersion) {
 				rules = c.rules
+			}
+		}
+		if kind.target.OS == "windows" {
+			for _, rule := range rules {
+				if want := `r:HKEY_LOCAL_MACHINE\SOFTWARE\NeoDesk\NeoDesk ` + map[string]string{ProductDesktop: "Desktop", ProductHeadless: "Headless"}[kind.target.Product] + ` -> Version -> n:`; !strings.HasPrefix(rule, want) {
+					t.Errorf("%s: rule %q doesn't read %s", format, rule, want)
+				}
 			}
 		}
 		version := func(v string) bool {
