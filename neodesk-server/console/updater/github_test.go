@@ -124,14 +124,21 @@ func TestVersions(t *testing.T) {
 		{"3.6.0-rc.1", "3.5.272", 1}, {"3.5.272", "3.6.0-rc.1", -1}, {"3.6.0-rc.10", "3.6.0-rc.9", 1},
 		{"3.6.0-rc.9", "3.6.0-rc.10", -1}, {"3.6.0-beta.2", "3.6.0-rc.1", -1}, {"3.6.0-rc.1", "3.6.0-rc", 1},
 		{"3.6.1", "3.6.0-rc.1", 1},
+		// Development builds are pre-releases of the next patch (#1108): every
+		// 4.0.1-dev build comes after 4.0.0 and before the release 4.0.1, and
+		// 4.0.2-dev.1 after it
+		{"4.0.1-dev.1", "4.0.0", 1}, {"4.0.1-dev.7", "4.0.1", -1}, {"4.0.1", "4.0.1-dev.7", 1},
+		{"4.0.1-dev.10", "4.0.1-dev.9", 1}, {"4.0.2-dev.1", "4.0.1", 1}, {"4.0.1", "4.0.2-dev.1", -1},
+		{"4.0.1-dev.3", "4.0.0-rc.3", 1},
 	} {
 		if got := CompareVersions(tc.a, tc.b); got != tc.want {
 			t.Errorf("CompareVersions(%s, %s) = %d", tc.a, tc.b, got)
 		}
 	}
 	for out, want := range map[string][2]string{
-		"neodesk-server 3.6.0 (built 2026-11-18, commit " + newCommit + ")\n": {"3.6.0", newCommit},
-		"neodesk-server 3.5.224 (built unknown)":                              {"3.5.224", ""},
+		"neodesk-server 3.6.0 (built 2026-11-18, commit " + newCommit + ")\n":               {"3.6.0", newCommit},
+		"neodesk-server 3.5.224 (built unknown)":                                            {"3.5.224", ""},
+		"neodesk-server 4.0.1-dev.7 (built 2026-12-12T00:00:00Z, commit " + newCommit + ")": {"4.0.1-dev.7", newCommit},
 	} {
 		v, c, ok := ParseVersionOutput(out)
 		if !ok || v != want[0] || c != want[1] {

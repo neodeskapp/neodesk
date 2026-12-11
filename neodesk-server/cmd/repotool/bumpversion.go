@@ -22,9 +22,15 @@ import (
 // the development build's bump after every push to main: it leaves the
 // changelog alone, so entries stay under Unreleased until a release. A
 // version may carry a pre-release suffix (3.6.0-rc.1, for a release
-// candidate tagged v3.6.0-rc.1); --patch and --minor bump its numbers
-// and drop the suffix. --list-paths prints the files a bump can write,
-// for "git add" in the bump workflows.
+// candidate tagged v3.6.0-rc.1).
+//
+// Development builds are pre-releases of the next patch release,
+// X.Y.Z-dev.N, so the in-app updater orders them before it (#1108):
+// --patch makes 4.0.0 (or 4.0.0-rc.3) 4.0.1-dev.1 and 4.0.1-dev.7
+// 4.0.1-dev.8, and the release 4.0.1 is newer than every 4.0.1-dev build
+// and older than 4.0.2-dev.1. --set X.Y.Z-dev.N sets a development number
+// without a changelog section; --minor drops a suffix. --list-paths prints
+// the files a bump can write, for "git add" in the bump workflows.
 func bumpVersion(root string, args []string, stdout, stderr io.Writer) int {
 	b := versionBump{root: root, stdout: stdout, stderr: stderr, now: time.Now, getenv: os.Getenv}
 	code, err := b.run(args)
@@ -37,14 +43,29 @@ func bumpVersion(root string, args []string, stdout, stderr io.Writer) int {
 
 const bumpUsage = `Usage: go run ./cmd/repotool bump-version [--patch | --minor | --set X.Y.Z[-suffix]] [--dry-run] [--verify] [--list-paths]
 
-  --patch       Bump patch (+0.0.1; 3.6.0-rc.1 becomes 3.6.1), CHANGELOG.md stays as it is
+  --patch       Next development build: 4.0.0 or 4.0.0-rc.3 becomes 4.0.1-dev.1, 4.0.1-dev.7 becomes 4.0.1-dev.8; CHANGELOG.md stays as it is
   --minor       Bump minor (+0.1.0, reset patch) and open the version's CHANGELOG.md section
-  --set X.Y.Z   Set explicit version, or X.Y.Z-suffix for a pre-release (3.6.0-rc.1), and open its CHANGELOG.md section
+  --set X.Y.Z   Set explicit version, or X.Y.Z-suffix for a pre-release (3.6.0-rc.1), and open its CHANGELOG.md section;
+                a development number (X.Y.Z-dev.N) opens none
   --verify      Exit 1 if Tier 1/2 files disagree with VERSION
   --sync        Align drifted Tier 1/2 files to canonical VERSION (no bump)
   --list-paths  Print managed file paths (one per line) for CI git add
   --dry-run     Print planned version without writing files
 `
+
+// reDevelopment is a development build's version, X.Y.Z-dev.N.
+var reDevelopment = regexp.MustCompile(`^\d+\.\d+\.\d+-dev\.(\d+)$`)
+
+// nextDevelopment is the development build after major.minor.patch with
+// suffix (empty, "-dev.N" or another pre-release such as "-rc.3"): the
+// next dev number of the same patch, or the first of the next patch.
+func nextDevelopment(major, minor, patch int, suffix string) string {
+	if m := regexp.MustCompile(`^-dev\.(\d+)$`).FindStringSubmatch(suffix); m != nil {
+		n, _ := strconv.Atoi(m[1])
+		return fmt.Sprintf("%d.%d.%d-dev.%d", major, minor, patch, n+1)
+	}
+	return fmt.Sprintf("%d.%d.%d-dev.1", major, minor, patch+1)
+}
 
 // reSemver is a version: X.Y.Z, with a pre-release suffix of semver's
 // dot-separated identifiers (3.6.0-rc.1) or without.
@@ -200,11 +221,10 @@ func (b versionBump) run(args []string) (int, error) {
 		minor, _ := strconv.Atoi(m[2])
 		patch, _ := strconv.Atoi(m[3])
 		if slices.Contains(args, "--patch") {
-			patch++
+			next = nextDevelopment(major, minor, patch, m[4])
 		} else {
-			minor, patch = minor+1, 0
+			next = fmt.Sprintf("%d.%d.%d", major, minor+1, 0)
 		}
-		next = fmt.Sprintf("%d.%d.%d", major, minor, patch)
 	default:
 		if i := slices.Index(args, "--set"); i >= 0 && i+1 < len(args) && args[i+1] != "" {
 			next = jsTrim(args[i+1])
@@ -212,6 +232,8 @@ func (b versionBump) run(args []string) (int, error) {
 				fmt.Fprintln(b.stderr, "Invalid --set version (expected X.Y.Z or X.Y.Z-suffix):", next)
 				return 1, nil
 			}
+			// A development number is no release
+			release = !reDevelopment.MatchString(next)
 		}
 	}
 	if next == "" {

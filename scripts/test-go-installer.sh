@@ -1878,6 +1878,10 @@ echo "RELEASE INSTALLER $* HANDED=$NEODESK_HANDED_OVER HINT=$NEODESK_BINARY_RELE
     version_newer 4.1.0 4.0.0-rc.1 && version_newer 4.0.0 4.0.0-rc.2 && version_newer 4.0.0-rc.10 4.0.0-rc.9 \
         && version_newer v4.0.10 4.0.9 && ! version_newer 4.0.0-rc.2 4.0.0 && ! version_newer 4.0.5 4.0.5 \
         && ! version_newer 3.6.0 4.0.0-rc.1 || fail "version_newer compares wrongly"
+    # Development builds are pre-releases of the next patch (#1108)
+    version_newer 4.0.1-dev.1 4.0.0 && version_newer 4.0.1 4.0.1-dev.7 && ! version_newer 4.0.1-dev.7 4.0.1 \
+        && version_newer 4.0.1-dev.10 4.0.1-dev.9 && version_newer 4.0.2-dev.1 4.0.1 && ! version_newer 4.0.1 4.0.2-dev.1 \
+        || fail "version_newer orders development builds wrongly"
     # Another key signed the list, or neodesk.sh is not the listed file:
     # nothing changes
     sign v4.1.0 "$TEST_DIR/other.pem"

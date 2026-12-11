@@ -2217,7 +2217,7 @@ exit 7
     $r = & $run @{ Update = [switch]$true }
     if ($null -ne $r.Code) { Fail "the update was handed to the older newest release: $($r.Lines -join ' | ')" }
     $script:VERSION = '4.0.0-rc.1'
-    foreach ($pair in @(@('4.1.0', '4.0.0-rc.1', $true), @('4.0.0', '4.0.0-rc.2', $true), @('4.0.0-rc.10', '4.0.0-rc.9', $true), @('v4.0.10', '4.0.9', $true), @('4.0.0-rc.2', '4.0.0', $false), @('4.0.5', '4.0.5', $false), @('3.6.0', '4.0.0-rc.1', $false))) {
+    foreach ($pair in @(@('4.1.0', '4.0.0-rc.1', $true), @('4.0.0', '4.0.0-rc.2', $true), @('4.0.0-rc.10', '4.0.0-rc.9', $true), @('v4.0.10', '4.0.9', $true), @('4.0.0-rc.2', '4.0.0', $false), @('4.0.5', '4.0.5', $false), @('3.6.0', '4.0.0-rc.1', $false), @('4.0.1-dev.1', '4.0.0', $true), @('4.0.1', '4.0.1-dev.7', $true), @('4.0.1-dev.7', '4.0.1', $false), @('4.0.1-dev.10', '4.0.1-dev.9', $true), @('4.0.2-dev.1', '4.0.1', $true), @('4.0.1', '4.0.2-dev.1', $false))) {
         if ((Test-VersionNewer -A $pair[0] -B $pair[1]) -ne $pair[2]) { Fail "Test-VersionNewer $($pair[0]) $($pair[1]) is not $($pair[2])" }
     }
     $script:BINARY_FILE = Join-Path $dir 'own.exe'
