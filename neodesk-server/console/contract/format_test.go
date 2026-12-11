@@ -378,3 +378,22 @@ func TestInstantMarks(t *testing.T) {
 		t.Errorf("marks %+v, want %+v", got, want)
 	}
 }
+
+// A development build's number, 4.0.1-dev.2 (#1108), is masked like a
+// release candidate's: the Normalizer writes it as <version>, not inside
+// 4.0.1-dev.21 or as 4.0.1, and the cache version made from it has the
+// format of a release.
+func TestADevelopmentNumberIsTheProductVersion(t *testing.T) {
+	saved := productVersion
+	productVersion = func() string { return "4.0.1-dev.2" }
+	defer func() { productVersion = saved }()
+	n := NewNormalizer("http://bdgo-c1:5000", "")
+	if got := n.Text(`{"v":"4.0.1-dev.2","line":"neodesk-server 4.0.1-dev.2 (built x)","other":"4.0.1-dev.21","release":"4.0.1"}`); got != `{"v":"<version>","line":"neodesk-server <version> (built x)","other":"4.0.1-dev.21","release":"4.0.1"}` {
+		t.Errorf("got %s", got)
+	}
+	want := newGoldenAnswer(jsonAnswer(200, `{"data": {"cacheVersion": "<volatile>"}}`),
+		[]VolatileMark{{Path: "data.cacheVersion", Format: "9.9.9.9999999999999"}}, nil)
+	if diffs := CompareAnswers(want, jsonAnswer(200, `{"data": {"cacheVersion": "4.0.1-dev.2.1795409105554"}}`)); len(diffs) > 0 {
+		t.Errorf("the cache version of a development build: %q", diffStrings(diffs))
+	}
+}
