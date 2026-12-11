@@ -593,11 +593,16 @@ func Prune(ctx context.Context, db *store.DB, days int) (int64, error) {
 	if _, err := Seal(ctx, db); err != nil {
 		return 0, err
 	}
-	if _, ok, err := pruneEnd(ctx, db, older); err != nil || !ok {
-		if err != nil {
-			return 0, fmt.Errorf("prune the audit log: %w", err)
+	// On SQLite a read connection looks first, so an idle run leaves the
+	// file's one writer alone; on PostgreSQL the transaction's own look is
+	// the only one, as before
+	if !db.IsPostgres() {
+		if _, ok, err := pruneEnd(ctx, db, older); err != nil || !ok {
+			if err != nil {
+				return 0, fmt.Errorf("prune the audit log: %w", err)
+			}
+			return 0, nil
 		}
-		return 0, nil
 	}
 	var deleted int64
 	err := db.InTx(ctx, func(tx *store.Tx) error {
