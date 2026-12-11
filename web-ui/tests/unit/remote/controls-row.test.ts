@@ -4,7 +4,7 @@
  * to what a signed-in operator gets, and settings that show up in the bar
  * while they are on and switch off from there.
  */
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 
 type Listener = (...args: unknown[]) => void;
@@ -231,5 +231,50 @@ describe('remote viewer controls', () => {
 		await fireEvent.click(button('More')!);
 		expect(await screen.findByRole('menuitem', { name: 'Session info' })).toBeInTheDocument();
 		expect(screen.queryAllByRole('menuitemcheckbox')).toHaveLength(0);
+	});
+
+	test('a narrow bar gives way step by step: the package, the words, Chat and Files, then Full screen go into More, Disconnect stays whole', async () => {
+		const v = streamingViewer({ transport: 'rd' });
+		// After the viewer's own check (none in these tests) has come back
+		await new Promise((r) => setTimeout(r, 0));
+		v.billingCheck = { allowed: true, contract_id: 7, package_name: 'Business Care', remaining_minutes: 940 };
+		const pkg = /^Business Care, 15/;
+		const { container, rerender } = render(ControlsRow, {
+			viewer: v,
+			id: 'ctl',
+			compact: 0,
+			ontogglefullscreen: () => {}
+		});
+		const more = async () => {
+			await fireEvent.click(button('More')!);
+			return screen.findByRole('menu');
+		};
+		expect(screen.getByText(pkg)).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /Full screen/ })).toBeInTheDocument();
+
+		await rerender({ compact: 1 });
+		const menu1 = await more();
+		// The package heads the session's items in More, and is gone from the bar
+		expect(within(menu1).getByRole('group', { name: pkg })).toContainElement(
+			within(menu1).getByRole('menuitem', { name: 'Session info' })
+		);
+		expect(container.querySelector('.package-badge')).toBeNull();
+		await fireEvent.keyDown(menu1, { key: 'Escape' });
+
+		await rerender({ compact: 2 });
+		expect(container.querySelector('.controls')).toHaveClass('icons-only');
+		expect(button('Chat')).toBeInTheDocument();
+
+		await rerender({ compact: 3 });
+		expect(button('Chat')).toBeNull();
+		expect(button('Files')).toBeNull();
+
+		await rerender({ compact: 4 });
+		expect(screen.queryByRole('button', { name: /Full screen/ })).toBeNull();
+		const menu4 = await more();
+		for (const name of ['Chat', 'File transfer', 'Full screen'])
+			expect(within(menu4).getByRole('menuitem', { name })).toBeInTheDocument();
+		// Disconnect keeps its word at every step
+		expect(button('Disconnect')).toHaveClass('keeps-word');
 	});
 });

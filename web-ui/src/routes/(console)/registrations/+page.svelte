@@ -507,7 +507,7 @@
 		</div>
 		<ReadOnlyHint writes={['enrollment.approve']} />
 
-		<div class="page-cols">
+		<div class="page-cols wide-main">
 			<div class="page-main">
 				<section class="section" aria-label={t('nav.registrations')}>
 					<Toolbar>

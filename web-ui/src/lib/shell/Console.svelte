@@ -299,6 +299,19 @@
 		font-weight: 600;
 	}
 
+	/* Pages size their columns from the width they have, not the window's:
+	   the rail and the entry list beside them take their share of it */
+	:global(main.main-content) {
+		container: page / inline-size;
+	}
+	/* A table in the main column needs about 720 px: on a narrower page the
+	   side column follows the table instead of squeezing it */
+	@container page (max-width: 1099px) {
+		:global(.page-cols.wide-main) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
 	/* The entry's title and tab row above the page */
 	.shell-entry-head {
 		margin-bottom: 20px;

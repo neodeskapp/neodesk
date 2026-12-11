@@ -1,8 +1,10 @@
 <!--
   One dashboard: its widgets on a 12-column grid in reading order, each a
-  third, half, two thirds or the whole row wide (fewer columns on narrow
-  screens, one on phones). Each widget's rows follow its height, so a tall
-  widget beside short ones leaves no hole under them.
+  third, half, two thirds or the whole row wide. The columns follow the
+  width the board has, not the window's (the menu beside it takes its
+  share): three from 840 px, two from 600 px, where every widget but a
+  full-width one is half wide, and one below. Each widget's rows follow its
+  height, so a tall widget beside short ones leaves no hole under them.
 
   While editing, every widget gets a bar with its name and controls: move
   earlier or later (also by dragging the bar), width, settings, remove.
@@ -293,20 +295,20 @@
 		padding-bottom: var(--space-6);
 	}
 
-	@container (min-width: 640px) {
+	/* Two columns: two thirds would leave a third beside it that nothing
+	   fills, so it is half wide like the rest */
+	@container (min-width: 600px) {
 		.board-grid {
 			grid-template-columns: repeat(12, minmax(0, 1fr));
 			column-gap: var(--space-6);
 		}
 		.size-s,
-		.size-m {
+		.size-m,
+		.size-l {
 			grid-column: span 6;
 		}
 	}
-	@container (min-width: 1000px) {
-		.board-grid {
-			column-gap: var(--space-7);
-		}
+	@container (min-width: 840px) {
 		.size-s {
 			grid-column: span 4;
 		}
@@ -315,6 +317,11 @@
 		}
 		.size-l {
 			grid-column: span 8;
+		}
+	}
+	@container (min-width: 1000px) {
+		.board-grid {
+			column-gap: var(--space-7);
 		}
 	}
 

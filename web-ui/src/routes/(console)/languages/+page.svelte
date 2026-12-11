@@ -540,6 +540,16 @@
 		width: 220px;
 		min-width: 160px;
 	}
+	/* A narrower page (a laptop beside the menu): the native name leaves the
+	   row and the bar gives up some room, so Show texts stays in view */
+	@container page (max-width: 799px) {
+		.languages-page :global(.languages-table .col-native) {
+			display: none;
+		}
+		.languages-page :global(.languages-table .col-coverage) {
+			width: 160px;
+		}
+	}
 	.languages-page :global(.texts-table td) {
 		vertical-align: top;
 		overflow-wrap: anywhere;

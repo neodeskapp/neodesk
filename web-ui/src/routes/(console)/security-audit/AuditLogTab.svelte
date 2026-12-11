@@ -222,7 +222,8 @@
 {#snippet detailsCell(e: AuditEntry)}{@const rec = canWatch
 		? recordingInAudit(e.action, e.raw)
 		: ''}<DetailsText text={e.details} />{#if rec}
-		<a href={link(`/recordings?id=${encodeURIComponent(rec)}`)}>{tf('recordings.watch', 'Watch recording')}</a
+		<a class="rec-link" href={link(`/recordings?id=${encodeURIComponent(rec)}`)}
+			>{tf('recordings.watch', 'Watch recording')}</a
 		>{/if}{/snippet}
 {#snippet ipCell(e: AuditEntry)}<ValueCopy value={e.ip} />{/snippet}
 
@@ -339,5 +340,10 @@
 	.log-table :global(td.col-details) {
 		min-width: 16rem;
 		max-width: 36rem;
+	}
+	/* The link to the recording on a line of its own, under the details */
+	.rec-link {
+		display: block;
+		width: fit-content;
 	}
 </style>

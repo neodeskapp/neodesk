@@ -221,7 +221,7 @@
 			<p class="page-description">{t('activity.page_description')}</p>
 		</div>
 
-		<div class="page-cols">
+		<div class="page-cols wide-main">
 			<section class="section page-main" aria-labelledby="{uid}-list">
 				<h2 id="{uid}-list" class="sr-only">{t('activity.title')}</h2>
 				<Toolbar>

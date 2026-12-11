@@ -177,7 +177,7 @@
 		</div>
 		<ReadOnlyHint writes={['server.config']} />
 
-		<div class="page-cols">
+		<div class="page-cols wide-main">
 			<section class="page-main section" aria-labelledby="rc-list-title">
 				<h2 id="rc-list-title" class="sr-only">{t('resource_control.devices_title')}</h2>
 				<Toolbar>
