@@ -182,7 +182,14 @@ func (s *Server) handleAuditConnPost(w http.ResponseWriter, r *http.Request) {
 		AuditRef:    truncStr(coerceStr(body["conn_audit_ref"]), 64),
 		PrimaryAuth: intOf(body["primary_auth"]),
 	}
+	// A retry of a report this server took already (clientaudit.Nonces)
+	nonce := coerceStr(body["nonce"])
+	if !s.auditNonces.Claim("conn", hostID, nonce) {
+		writeJSON(w, http.StatusOK, map[string]any{})
+		return
+	}
 	if err := s.db.InsertAuditConnection(rec); err != nil {
+		s.auditNonces.Release("conn", hostID, nonce)
 		writeInternalError(w, err, "InsertAuditConnection")
 		return
 	}
@@ -254,7 +261,13 @@ func (s *Server) handleAuditFilePost(w http.ResponseWriter, r *http.Request) {
 		IP:        ip,
 		PeerName:  f.PeerName,
 	}
+	nonce := coerceStr(body["nonce"])
+	if !s.auditNonces.Claim("file", f.HostID, nonce) {
+		writeJSON(w, http.StatusOK, map[string]any{})
+		return
+	}
 	if err := s.db.InsertAuditFile(rec); err != nil {
+		s.auditNonces.Release("file", f.HostID, nonce)
 		writeInternalError(w, err, "InsertAuditFile")
 		return
 	}
@@ -316,7 +329,13 @@ func (s *Server) handleAuditAlarmPost(w http.ResponseWriter, r *http.Request) {
 		IP:        ip,
 		Details:   truncStr(a.Details, clientaudit.MaxDetailsLen),
 	}
+	nonce := coerceStr(body["nonce"])
+	if !s.auditNonces.Claim("alarm", a.HostID, nonce) {
+		writeJSON(w, http.StatusOK, map[string]any{})
+		return
+	}
 	if err := s.db.InsertAuditAlarm(rec); err != nil {
+		s.auditNonces.Release("alarm", a.HostID, nonce)
 		writeInternalError(w, err, "InsertAuditAlarm")
 		return
 	}

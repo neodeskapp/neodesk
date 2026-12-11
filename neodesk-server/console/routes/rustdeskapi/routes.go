@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
+	"github.com/neodeskapp/neodesk/neodesk-server/clientaudit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 )
 
@@ -39,6 +40,9 @@ type handlers struct {
 	// which holds them when the console has no client API port of its own
 	// (API_ENABLED=false).
 	auditFromGo bool
+	// nonces are those of the device reports taken, so a client's retry
+	// of one isn't stored twice
+	nonces *clientaudit.Nonces
 
 	sysinfoLog                               *logThrottle
 	metrics                                  *metricLimit
@@ -73,6 +77,7 @@ func Register(d *kit.Deps) {
 		totpBypass:  isTrue("RUSTDESK_API_DISABLE_TOTP") && isTrue("RUSTDESK_API_DISABLE_TOTP_ACKNOWLEDGED"),
 		auditFromGo: d.Config == nil || !d.Config.APIEnabled,
 		sysinfoLog:  &logThrottle{},
+		nonces:      clientaudit.NewNonces(),
 		metrics:     &metricLimit{},
 		log:         log,
 		ab:          d.Log.Child("API:AB"),

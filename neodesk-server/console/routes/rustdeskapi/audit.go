@@ -146,6 +146,12 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 	host := sanitize(hostID, maxIDLen)
 	action := sanitize(or(member(body, "action"), "connect"), 32)
 	sessionID := sessionIDText(member(body, "session_id"))
+	// A retry of a report this server took already (clientaudit.Nonces)
+	nonce := reportNonce(r)
+	if !h.nonces.Claim("conn", host, nonce) {
+		kit.JSON(w, r, http.StatusOK, struct{}{})
+		return
+	}
 	err = h.store.exec(r.Context(), `
                 INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -160,6 +166,7 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		jsbind.String(reportedIP(r, member(body, "ip"))),
 	)
 	if err != nil {
+		h.nonces.Release("conn", host, nonce)
 		serverError(err)
 		return
 	}
@@ -189,6 +196,14 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		h.log.Warn("[API:AUDIT/CONN] Changing the connection session failed:", err)
 	}
 	kit.JSON(w, r, http.StatusOK, struct{}{})
+}
+
+// reportNonce is the nonce a NeoDesk client gives each report, "" for none.
+func reportNonce(r *http.Request) string {
+	if nonce, ok := member(kit.Body(r), "nonce").(string); ok {
+		return nonce
+	}
+	return ""
 }
 
 // reportBody is a report's body as plain values, for the parser both
@@ -234,6 +249,11 @@ func (h *handlers) reportFile(w http.ResponseWriter, r *http.Request) {
 	if ip == "" {
 		ip = sanitize(kit.ClientIP(r), 64)
 	}
+	nonce := reportNonce(r)
+	if !h.nonces.Claim("file", f.HostID, nonce) {
+		kit.JSON(w, r, http.StatusOK, struct{}{})
+		return
+	}
 	err := h.store.exec(r.Context(), `
                 INSERT INTO audit_files (host_id, host_uuid, peer_id, direction, path, is_file, num_files, files_json, ip, peer_name)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -250,6 +270,7 @@ func (h *handlers) reportFile(w http.ResponseWriter, r *http.Request) {
 		jsbind.String(f.PeerName),
 	)
 	if err != nil {
+		h.nonces.Release("file", f.HostID, nonce)
 		h.log.Error("[API:AUDIT/FILE] Error:", jsbind.Message(err))
 		fail(w, r, http.StatusInternalServerError, msgServerError)
 		return
@@ -281,6 +302,11 @@ func (h *handlers) reportAlarm(w http.ResponseWriter, r *http.Request) {
 	if ip == "" {
 		ip = sanitize(kit.ClientIP(r), 64)
 	}
+	nonce := reportNonce(r)
+	if !h.nonces.Claim("alarm", a.HostID, nonce) {
+		kit.JSON(w, r, http.StatusOK, struct{}{})
+		return
+	}
 	err := h.store.exec(r.Context(), `
                 INSERT INTO audit_alarms (alarm_type, alarm_name, host_id, peer_id, ip, details)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -293,6 +319,7 @@ func (h *handlers) reportAlarm(w http.ResponseWriter, r *http.Request) {
 		jsbind.String(details),
 	)
 	if err != nil {
+		h.nonces.Release("alarm", a.HostID, nonce)
 		h.log.Error("[API:AUDIT/ALARM] Error:", jsbind.Message(err))
 		fail(w, r, http.StatusInternalServerError, msgServerError)
 		return
