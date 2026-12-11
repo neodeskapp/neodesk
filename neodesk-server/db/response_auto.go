@@ -273,7 +273,17 @@ func anyTime(v any) (time.Time, bool) {
 	return time.Time{}, false
 }
 
+// PruneAddressHistory runs on every fleet tick and almost never finds an
+// address to forget. It reads first: on SQLite a delete waits for the
+// file's write lock, and every API request waits behind it on the one
+// connection, while a read in WAL mode doesn't wait.
 func (r *responseStore) PruneAddressHistory(before time.Time) error {
-	_, err := r.b.exec(`DELETE FROM device_response_addresses WHERE last_seen < ?`, before.UTC().Format(time.RFC3339))
+	cut := before.UTC().Format(time.RFC3339)
+	old := false
+	if err := r.b.each(`SELECT 1 FROM device_response_addresses WHERE last_seen < ? LIMIT 1`, []any{cut},
+		func(func(dest ...any) error) error { old = true; return nil }); err != nil || !old {
+		return err
+	}
+	_, err := r.b.exec(`DELETE FROM device_response_addresses WHERE last_seen < ?`, cut)
 	return err
 }
