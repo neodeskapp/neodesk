@@ -471,6 +471,9 @@
 
 	/* ── Columns ── */
 
+	let listWidth = $state(0);
+	const tightTable = $derived(listWidth > 736 && listWidth <= 860);
+
 	let hiddenColumns = $state<string[]>(
 		readJsonPref<string[]>(PREF_COLUMNS, []).filter((x) => typeof x === 'string')
 	);
@@ -492,12 +495,13 @@
 			if (!visible && sort?.column === id) sort = { column: 'last_online', dir: 'desc' };
 			return;
 		}
-		if (OPT_IN.includes(id)) {
+		const optIn = OPT_IN.includes(id);
+		if (optIn || id === 'device_type') {
 			shownColumns = visible
 				? [...shownColumns.filter((c) => c !== id), id]
 				: shownColumns.filter((c) => c !== id);
 			writeJsonPref(PREF_SHOWN_COLUMNS, shownColumns);
-			return;
+			if (optIn) return;
 		}
 		hiddenColumns = visible
 			? hiddenColumns.filter((c) => c !== id)
@@ -505,8 +509,11 @@
 		writeJsonPref(PREF_COLUMNS, hiddenColumns);
 	}
 
-	const shown = (id: string) =>
-		OPT_IN.includes(id) ? shownColumns.includes(id) : !hiddenColumns.includes(id);
+	const shown = (id: string) => {
+		if (OPT_IN.includes(id)) return shownColumns.includes(id);
+		if (id === 'device_type' && tightTable) return shownColumns.includes(id);
+		return !hiddenColumns.includes(id);
+	};
 	/** The server has sites: the device answers carry one (null for none) */
 	const hasSites = $derived(devices.some((d) => d.site !== undefined));
 
@@ -1106,7 +1113,7 @@
 				/>{/if}
 		</aside>
 
-		<section class="devices-list" aria-label={t('devices.title')}>
+		<section class="devices-list" aria-label={t('devices.title')} bind:clientWidth={listWidth}>
 			{#if loaded && !loadError && wazuhPreset && !activeWazuhPreset}
 				<p role="status">{t('wazuh_agents.preset_unavailable')}</p>
 			{/if}
@@ -1191,12 +1198,7 @@
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
 				bind:this={listEl}
-				class={[
-					'devices-table',
-					long && 'is-long',
-					shown('tags') && 'has-tags',
-					osDetails && 'has-os-details'
-				]}
+				class={['devices-table', long && 'is-long', shown('tags') && 'has-tags']}
 				onpointerover={onPointerOver}
 				ondragstart={onDragStart}
 				ondragend={endDrag}
@@ -1218,7 +1220,7 @@
 					onretry={() => void quiet(loadDevices())}
 					emptyText={devices.length ? t('devices.empty_text') : t('devices.empty_none')}
 					emptyActions={devices.length || !can('enrollment.approve') ? undefined : firstSteps}
-					virtualThreshold={LONG}
+					virtualThreshold={tightTable && osDetails ? Infinity : LONG}
 					height={long ? 'max(24rem, calc(100dvh - var(--topbar-h, 56px) - 12rem))' : undefined}
 				/>
 			</div>
@@ -1587,20 +1589,29 @@
 			max-width: 15cqi;
 		}
 		.devices-table :global(:is(th, td).col-platform) {
-			width: 6.75rem;
+			width: 7.5rem;
 		}
 		.devices-table:not(.is-long) :global(td.col-platform) {
-			min-width: 6.75rem;
+			min-width: 7.5rem;
 			max-width: 0;
 		}
-		.devices-table:not(.has-os-details) :global(td.col-platform .platform) {
-			white-space: nowrap;
+		.devices-table :global(td.col-platform .platform),
+		.devices-table :global(td.col-platform .platform-name) {
+			overflow: visible;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+		.devices-table.is-long :global(td.col-platform) {
+			overflow: visible;
 		}
 		.devices-table :global(td.col-tags) {
 			min-width: 4.25rem;
 		}
 		.devices-table:not(.is-long) :global(td.col-status) {
 			white-space: normal;
+		}
+		.devices-table:not(.is-long) :global(tr:not(:has(.col-type)) > td.col-status) {
+			min-width: 7.75rem;
 		}
 		.devices-table:not(.is-long) :global(td.col-status .row-note) {
 			display: block;
@@ -1633,7 +1644,7 @@
 			width: 4.75rem;
 		}
 		.devices-table.is-long :global(th.col-platform) {
-			width: 7rem;
+			width: 8.5rem;
 		}
 		.devices-table.is-long :global(th.col-seen) {
 			width: 6.75rem;

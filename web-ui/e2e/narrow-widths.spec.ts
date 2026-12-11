@@ -13,6 +13,7 @@ import { test, expect } from './fixtures.ts';
 import { UI } from './roles.ts';
 
 const MOCK_DEVICE = '900100012';
+const MESH_DEVICE = '900100001';
 /** The package line: the name and the time left (written in the browser's locale) */
 const PACKAGE = /^Business Care, 15 hrs? 40 min/;
 
@@ -31,11 +32,13 @@ test.describe('Devices', () => {
 			await page.route(/\/api\/devices(\?|$)/, async (route) => {
 				const response = await route.fetch();
 				const body = await response.json();
-				const devices = (body.data.devices as { id: string }[]).map((device) =>
-					device.id === MOCK_DEVICE
-						? { ...device, response_blocked: true, tags: ['office'], platform: 'Windows 11 Pro' }
-						: device
-				);
+				const devices = (body.data.devices as { id: string }[]).map((device) => {
+					if (device.id === MOCK_DEVICE) {
+						return { ...device, response_blocked: true, tags: ['office'], platform: 'Windows 11 Pro' };
+					}
+					if (width === 1280 && device.id === MESH_DEVICE) return { ...device, device_type: 'mesh_agent' };
+					return device;
+				});
 				await route.fulfill({ response, json: { ...body, data: { ...body.data, devices } } });
 			});
 			await page.goto(`${UI}/devices`);
@@ -43,6 +46,22 @@ test.describe('Devices', () => {
 			const row = table.locator(`tr[data-key="${MOCK_DEVICE}"]`);
 			await expect(row.locator('.col-status')).toContainText('New sessions blocked');
 			await page.evaluate(() => document.fonts.ready);
+			const platform = row.locator('.col-platform .platform-name');
+			if (width === 1280) {
+				await expect(platform).toHaveText('Windows 11');
+				await expect(platform).toBeVisible();
+				expect
+					.soft(await platform.evaluate((el) => el.scrollWidth - el.clientWidth), 'Windows 11 fits')
+					.toBe(0);
+				await expect(row.locator('.col-type')).toHaveCount(0);
+				const warning = row.locator('.col-status .status').filter({ hasText: 'New sessions blocked' });
+				expect(
+					await warning.evaluate((el) =>
+						Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))
+					),
+					'the warning takes at most two lines'
+				).toBeLessThanOrEqual(2);
+			}
 
 			const toolbar = page.locator('.devices-toolbar');
 			const lines = await toolbar
@@ -58,7 +77,9 @@ test.describe('Devices', () => {
 			expect
 				.soft(await table.evaluate((el) => el.scrollWidth - el.clientWidth), 'no sideways scroll')
 				.toBe(0);
-			for (const column of ['id', 'name', 'type', 'platform', 'seen', 'status', 'tags', 'actions']) {
+			const columns = ['id', 'name', 'platform', 'seen', 'status', 'tags', 'actions'];
+			if (width === 1024) columns.push('type');
+			for (const column of columns) {
 				const cell = row.locator(`.col-${column}`);
 				await expect.soft(cell, `${column} is present`).toBeVisible();
 				expect.soft(await cell.evaluate((el) => el.scrollWidth - el.clientWidth), `${column} fits`).toBe(0);
@@ -72,6 +93,36 @@ test.describe('Devices', () => {
 			await menu.click();
 			await expect(page.getByRole('menu')).toBeVisible();
 			expect(await table.evaluate((el) => el.scrollLeft)).toBe(0);
+
+			if (width === 1280) {
+				await page.keyboard.press('Escape');
+				const chooser = page.getByRole('button', { name: 'Columns', exact: true });
+				await chooser.click();
+				const type = page.getByRole('checkbox', { name: 'Type', exact: true });
+				await expect(type).not.toBeChecked();
+				await page.getByRole('checkbox', { name: 'Full OS details' }).check();
+				await expect(platform).toHaveText('Windows 11 Pro');
+				await expect(platform).toBeVisible();
+				expect(await platform.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+				expect(await table.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+
+				await type.check();
+				await expect(row.locator('.col-type')).toHaveText('RustDesk');
+				await page.reload();
+				await expect(row.locator('.col-type')).toHaveText('RustDesk');
+				await chooser.click();
+				await type.uncheck();
+				await expect(row.locator('.col-type')).toHaveCount(0);
+				await page.keyboard.press('Escape');
+
+				await row.locator('.col-name .row-open').click();
+				const panel = page.getByRole('dialog');
+				await expect(panel.getByText('RustDesk', { exact: true })).toBeVisible();
+				await page.keyboard.press('Escape');
+				await page.getByRole('button', { name: 'Mesh agents', exact: true }).click();
+				await expect(row).toHaveCount(0);
+				await expect(table.locator(`tr[data-key="${MESH_DEVICE}"]`)).toBeVisible();
+			}
 		});
 	}
 });

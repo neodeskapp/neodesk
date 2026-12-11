@@ -27,6 +27,7 @@
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import Version from '#lib/ui/Version.svelte';
 	import { approveNewKey } from '../actions.svelte.ts';
+	import { typeLabel } from '../model.ts';
 	import {
 		banLine,
 		connectionModeOf,
@@ -129,6 +130,7 @@
 		{ label: t('devices.username'), value: userValue },
 		...(uuid ? [{ label: UUID, value: uuidValue }] : []),
 		{ label: t('devices.platform'), value: platformValue },
+		{ label: t('devices.device_type'), value: typeLabel(device.device_type, t) },
 		...(sysVersion ? [{ label: t('device_detail.version'), value: versionValue }] : []),
 		...(identity.product_sku ? [{ label: 'SKU', value: text(identity.product_sku) }] : []),
 		...(identity.conn_mode
