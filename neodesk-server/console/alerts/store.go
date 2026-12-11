@@ -242,6 +242,28 @@ func (s dbStore) enabledRules(ctx context.Context, conditionType string) ([]Rule
 	return GetAlertRules(ctx, s.db, RuleFilter{Enabled: &on, ConditionType: conditionType})
 }
 
+// cooldownPeek is a store that can tell outside a cooldown step that an
+// alert is in its cooldown. A yes skips the step; a no or a failed check
+// leaves the decision to the step, which checks again.
+type cooldownPeek interface {
+	inCooldown(ctx context.Context, ruleID, deviceID, cooldown jsbind.Value, held bool) bool
+}
+
+// inCooldown asks a read connection, so an alert in its cooldown leaves
+// the console's write connection alone. held also counts the alerts a
+// maintenance window held, as the step does while a window holds the
+// device.
+func (s dbStore) inCooldown(ctx context.Context, ruleID, deviceID, cooldown jsbind.Value, held bool) bool {
+	if recent, err := GetRecentAlert(ctx, s.db, ruleID, deviceID, cooldown); err == nil && recent {
+		return true
+	}
+	if !held {
+		return false
+	}
+	recent, err := GetRecentHeldAlert(ctx, s.db, ruleID, deviceID, cooldown)
+	return err == nil && recent
+}
+
 // cooldownStep is a transaction. On SQLite the console's transactions
 // take the write lock when they begin, so they run one after the other.
 // On PostgreSQL the transaction takes an advisory lock for the rule and

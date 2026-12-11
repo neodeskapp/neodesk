@@ -2147,6 +2147,28 @@ func (pg *PostgresDB) DeleteConfig(key string) error {
 	return err
 }
 
+// SetConfigContext is SetConfig that stops when ctx ends.
+func (pg *PostgresDB) SetConfigContext(ctx context.Context, key, value string) error {
+	_, err := pg.pool.Exec(ctx,
+		`INSERT INTO server_config (key, value) VALUES ($1, $2)
+		 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, key, value)
+	if err == nil && (key == ConfigAvailabilityHistoryEnabled || key == ConfigAvailabilityHistoryRetentionDays) {
+		if pg.gate != nil {
+			pg.gate.invalidate()
+		}
+	}
+	return err
+}
+
+// DeleteConfigKeys deletes the entries of keys in one statement.
+func (pg *PostgresDB) DeleteConfigKeys(ctx context.Context, keys []string) error {
+	if len(keys) == 0 {
+		return nil
+	}
+	_, err := pg.pool.Exec(ctx, `DELETE FROM server_config WHERE key = ANY($1)`, keys)
+	return err
+}
+
 // ListConfigByPrefix returns all configuration entries whose key starts with the given prefix.
 func (pg *PostgresDB) ListConfigByPrefix(prefix string) ([]ServerConfig, error) {
 	rows, err := pg.pool.Query(pg.ctx,

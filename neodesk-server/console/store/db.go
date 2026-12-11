@@ -60,7 +60,7 @@ const sqliteReaders = 4
 // waits up to five seconds. Commits are synced to disk (synchronous FULL,
 // SQLite's default), as the console's writes always were.
 func OpenSQLite(path string) (*DB, error) {
-	base := sqliteuri.File(path, "_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(ON)")
+	base := sqliteuri.File(path, "_pragma=journal_mode(WAL)&_pragma=busy_timeout("+sqliteuri.BusyTimeout+")&_pragma=foreign_keys(ON)")
 	write, err := openSQLiteHandle(base+"&_txlock=immediate", 1)
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite %q: %w", path, err)
@@ -151,6 +151,45 @@ func (d *DB) Query(ctx context.Context, query string, args ...any) (*sql.Rows, e
 // QueryRow reads at most one row.
 func (d *DB) QueryRow(ctx context.Context, query string, args ...any) *sql.Row {
 	return d.read.QueryRowContext(ctx, d.rebind(query), args...)
+}
+
+// Exists runs query, a SELECT, on a read connection and reports whether it
+// returned a row. Periodic jobs ask it before they write: on SQLite a
+// statement on the one write connection waits up to five seconds while
+// another connection holds the file, and every other write of the console
+// waits behind it, so a job with nothing to change shouldn't take it.
+func (d *DB) Exists(ctx context.Context, query string, args ...any) (bool, error) {
+	return Exists(ctx, d, query, args...)
+}
+
+// Exists is DB.Exists for a Querier: on a DB it reads on a read
+// connection, in a transaction in the transaction.
+func Exists(ctx context.Context, q Querier, query string, args ...any) (bool, error) {
+	rows, err := q.Query(ctx, query, args...)
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	found := rows.Next()
+	return found, rows.Err()
+}
+
+// WorthWriting says whether a periodic clean-up should run its write. On
+// SQLite it asks a read connection whether query finds a row (Exists), so
+// that an idle run leaves the file's one writer alone. On PostgreSQL there
+// is no file lock to spare, and the tables of several clean-ups have no
+// index that would make the read cheap: it says yes, and the write runs as
+// it always did.
+func (d *DB) WorthWriting(ctx context.Context, query string, args ...any) (bool, error) {
+	return WorthWriting(ctx, d, query, args...)
+}
+
+// WorthWriting is DB.WorthWriting for a Querier.
+func WorthWriting(ctx context.Context, q Querier, query string, args ...any) (bool, error) {
+	if q.Dialect() != SQLite {
+		return true, nil
+	}
+	return Exists(ctx, q, query, args...)
 }
 
 // Insert runs an INSERT into a table with an integer id column and returns

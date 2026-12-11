@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"regexp"
@@ -31,7 +32,7 @@ type SQLiteDB struct {
 
 // OpenSQLite opens or creates a SQLite database at the given path.
 func OpenSQLite(path string) (*SQLiteDB, error) {
-	dsn := sqliteuri.File(path, "_journal_mode=WAL&_busy_timeout=5000&_foreign_keys=ON&_txlock=immediate")
+	dsn := sqliteuri.File(path, "_journal_mode=WAL&_busy_timeout="+sqliteuri.BusyTimeout+"&_foreign_keys=ON&_txlock=immediate")
 	sqlDB, err := openSQLiteDB(dsn)
 	if err != nil {
 		return nil, fmt.Errorf("db: failed to open SQLite %q: %w", path, err)
@@ -1671,10 +1672,29 @@ func (s *SQLiteDB) GetPeerAvailabilityEvents(peerID string, from, to time.Time) 
 }
 
 func (s *SQLiteDB) CleanupOldAvailabilityEvents(maxAge time.Duration) (int64, error) {
+	cutoff := time.Now().UTC().Add(-maxAge).Format("2006-01-02 15:04:05")
+	return s.deleteSome(`peer_availability_events WHERE created_at < ?`, cutoff)
+}
+
+// deleteSome deletes the rows of "table WHERE ..." when a read finds one,
+// and returns how many went. The hourly clean-ups usually find none, and
+// a delete waits for the file's write lock while another connection (the
+// console's) holds it, with every request of this server behind it on
+// the one connection; a read in WAL mode doesn't wait.
+func (s *SQLiteDB) deleteSome(tableWhere string, args ...any) (int64, error) {
+	s.mu.RLock()
+	var one int
+	err := s.db.QueryRow(`SELECT 1 FROM `+tableWhere+` LIMIT 1`, args...).Scan(&one)
+	s.mu.RUnlock()
+	if err == sql.ErrNoRows {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cutoff := time.Now().UTC().Add(-maxAge).Format("2006-01-02 15:04:05")
-	res, err := s.db.Exec(`DELETE FROM peer_availability_events WHERE created_at < ?`, cutoff)
+	res, err := s.db.Exec(`DELETE FROM `+tableWhere, args...)
 	if err != nil {
 		return 0, err
 	}
@@ -1922,15 +1942,9 @@ func (s *SQLiteDB) ListPeerConnectionSessions(hostID string, limit int) ([]*Peer
 }
 
 func (s *SQLiteDB) CleanupOldPeerConnectionSessions(maxAge time.Duration) (int64, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	cutoff := time.Now().UTC().Add(-maxAge).Format("2006-01-02 15:04:05")
-	res, err := s.db.Exec(`DELETE FROM peer_connection_sessions WHERE started_at < ? AND ended_at IS NOT NULL AND reported >= ?`,
+	return s.deleteSome(`peer_connection_sessions WHERE started_at < ? AND ended_at IS NOT NULL AND reported >= ?`,
 		cutoff, SessionReportedAll)
-	if err != nil {
-		return 0, err
-	}
-	return res.RowsAffected()
 }
 
 // UpdatePeerSysinfo updates hostname, os, and version for a peer.
@@ -2365,6 +2379,39 @@ func (s *SQLiteDB) DeleteConfig(key string) error {
 	defer s.mu.Unlock()
 
 	_, err := s.db.Exec(`DELETE FROM server_config WHERE key = ?`, key)
+	return err
+}
+
+// SetConfigContext is SetConfig that stops waiting for the file when ctx
+// ends.
+func (s *SQLiteDB) SetConfigContext(ctx context.Context, key, value string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, err := s.db.ExecContext(ctx,
+		`INSERT INTO server_config (key, value) VALUES (?, ?)
+		 ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, value)
+	if err == nil && (key == ConfigAvailabilityHistoryEnabled || key == ConfigAvailabilityHistoryRetentionDays) {
+		if s.gate != nil {
+			s.gate.invalidate()
+		}
+	}
+	return err
+}
+
+// DeleteConfigKeys deletes the entries of keys in one statement. The keys
+// go in as one JSON array, so their number isn't bound by SQLite's limit
+// of parameters in a statement.
+func (s *SQLiteDB) DeleteConfigKeys(ctx context.Context, keys []string) error {
+	if len(keys) == 0 {
+		return nil
+	}
+	list, err := json.Marshal(keys)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, err = s.db.ExecContext(ctx, `DELETE FROM server_config WHERE key IN (SELECT value FROM json_each(?))`, string(list))
 	return err
 }
 

@@ -8924,6 +8924,7 @@
       "not_found": "Acel link sau acea sesiune nu mai există.",
       "no_password": "Aplicația nu și-a transmis încă parola.",
       "server_error": "Ceva nu a funcționat pe server. Încercați din nou.",
+      "database_busy": "Serverul salvează acum alte modificări. Încearcă din nou peste câteva momente.",
       "rate_limited": "Prea multe încercări. Așteptați un minut și încercați din nou.",
       "invalid_or_expired": "Acest link a expirat sau a fost deja folosit."
     },

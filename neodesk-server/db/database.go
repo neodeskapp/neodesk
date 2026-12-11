@@ -3,6 +3,7 @@
 package db
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"time"
@@ -727,6 +728,11 @@ type Database interface {
 	CompareAndSwapConfig(key, expected, replacement string) (bool, error)
 	DeleteConfig(key string) error
 	ListConfigByPrefix(prefix string) ([]ServerConfig, error)
+	// SetConfigContext is SetConfig that stops waiting when ctx ends.
+	SetConfigContext(ctx context.Context, key, value string) error
+	// DeleteConfigKeys deletes the entries of keys in one statement and
+	// stops waiting when ctx ends.
+	DeleteConfigKeys(ctx context.Context, keys []string) error
 
 	// Users
 	CreateUser(u *User) error

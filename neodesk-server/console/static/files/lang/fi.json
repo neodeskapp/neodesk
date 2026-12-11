@@ -8876,6 +8876,7 @@
       "not_found": "Linkkiä tai istuntoa ei ole enää.",
       "no_password": "Sovellus ei ole vielä antanut salasanaansa.",
       "server_error": "Palvelimella tapahtui virhe. Yritä uudelleen.",
+      "database_busy": "Palvelin tallentaa juuri muita muutoksia. Yritä hetken päästä uudelleen.",
       "rate_limited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
       "invalid_or_expired": "Tämä linkki on vanhentunut tai jo käytetty."
     },

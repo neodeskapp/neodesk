@@ -8876,6 +8876,7 @@
       "not_found": "Det link eller den session findes ikke længere.",
       "no_password": "Appen har endnu ikke afleveret sin adgangskode.",
       "server_error": "Noget gik galt på serveren. Prøv igen.",
+      "database_busy": "Serveren har travlt med at gemme andre ændringer. Prøv igen om et øjeblik.",
       "rate_limited": "For mange forsøg. Vent et minut, og prøv igen.",
       "invalid_or_expired": "Dette link er udløbet eller allerede brugt."
     },

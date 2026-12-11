@@ -8876,6 +8876,7 @@
       "not_found": "Länken eller sessionen finns inte längre.",
       "no_password": "Appen har inte lämnat över sitt lösenord än.",
       "server_error": "Något gick fel på servern. Försök igen.",
+      "database_busy": "Servern är upptagen med att spara andra ändringar. Försök igen om en stund.",
       "rate_limited": "För många försök. Vänta en minut och försök igen.",
       "invalid_or_expired": "Länken har gått ut eller redan använts."
     },

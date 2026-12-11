@@ -37,7 +37,8 @@ const (
 	// limits that count per address use it.
 	DefaultRemoteAddr = "127.0.0.1:0"
 
-	// DefaultTimeout is how long a call may take (NEODESK_API_TIMEOUT).
+	// DefaultTimeout is how long a call may take. Calls that make
+	// something the API server stores may set a longer one (Timeout).
 	DefaultTimeout = 5 * time.Second
 
 	apiPrefix    = "/api"
@@ -105,7 +106,7 @@ func WithTimeout(d time.Duration) Option {
 // it. The call carries it as its deadline, and the API server stops
 // waiting for the directory before it, so that it makes an account only
 // for a sign-in answered in time. The client's timeout for other calls
-// (NEODESK_API_TIMEOUT) does not apply: a directory may take longer.
+// does not apply: a directory may take longer.
 func WithSignInWait(d time.Duration) Option {
 	return func(c *Client) { c.signInWait = d }
 }

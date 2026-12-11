@@ -477,6 +477,12 @@ func (g *general) passwordSignInNoticeLoop(ctx context.Context) {
 }
 
 func (g *general) passwordSignInNotice(ctx context.Context) {
+	// Every 30 seconds on every instance, and the note is almost never
+	// there: ask a read connection first and leave the write connection to
+	// work (store.DB.Exists).
+	if note, err := g.d.Store.Exists(ctx, `SELECT 1 FROM server_config WHERE key = ?`, "password_signin_notice"); err != nil || !note {
+		return
+	}
 	res, err := g.d.Store.Exec(ctx, `DELETE FROM server_config WHERE key = ?`, "password_signin_notice")
 	if err != nil {
 		return

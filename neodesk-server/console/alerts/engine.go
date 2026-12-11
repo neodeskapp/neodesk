@@ -321,7 +321,11 @@ func (e *Engine) loadRules(ctx context.Context, metricType string) []Rule {
 // device stays over its limit for as long as it is offline, so its alert
 // counts for that whole time instead of being raised again every few
 // minutes.
-func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsbind.Value, metricType string, metric, minCooldownSecs float64) error {
+// peek, for the periodic offline sweep only, first asks a read connection
+// whether an alert is in its cooldown and then leaves it. A report is
+// evaluated as before, in the cooldown step alone, so a reading just
+// before the cooldown ends waits for the writer and counts after it.
+func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsbind.Value, metricType string, metric, minCooldownSecs float64, peek bool) error {
 	for _, rule := range rules {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -370,6 +374,12 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 			continue
 		}
 
+		// An alert in its cooldown is found on a read connection first: an
+		// offline device stays over its limit for every sweep, and the step
+		// below takes the console's one write connection on SQLite
+		if look, ok := e.store.(cooldownPeek); peek && ok && look.inCooldown(ctx, rule.ID, deviceID, jsbind.Number(cooldown), decision.Hold != nil) {
+			continue
+		}
 		// The check and the insert are one step, so reports that arrive
 		// together raise one alert
 		var (
@@ -559,7 +569,7 @@ func (e *Engine) EvaluateRules(ctx context.Context, deviceID jsbind.Value, metri
 	if len(rules) == 0 {
 		return nil
 	}
-	return e.evaluateAgainst(ctx, rules, deviceID, metricType, value, opts.MinCooldownSecs)
+	return e.evaluateAgainst(ctx, rules, deviceID, metricType, value, opts.MinCooldownSecs, false)
 }
 
 // Telemetry is the part of a device's telemetry report the rules look at,
@@ -683,7 +693,7 @@ func (e *Engine) PeriodicCheckAt(ctx context.Context, at time.Time) error {
 			e.log.Error("Device list failed: a device id that is no text")
 			continue
 		}
-		if err := e.evaluateAgainst(ctx, rules, id, "offline_duration", secs, secs); err != nil {
+		if err := e.evaluateAgainst(ctx, rules, id, "offline_duration", secs, secs, true); err != nil {
 			return err
 		}
 	}

@@ -35,6 +35,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
 )
 
@@ -242,8 +243,10 @@ func (s *Server) liveOnboardRecord(code string) (string, *pairingRecord) {
 // liveOnboardCount counts the open join and support codes.
 func (s *Server) liveOnboardCount() int {
 	n := 0
+	now := time.Now().UTC()
 	for _, entry := range s.pairingRecords() {
-		if validOnboardKind(entry.Record.Kind) {
+		// A record the prune couldn't delete yet is no open code
+		if validOnboardKind(entry.Record.Kind) && !pairingRecordDone(entry.Record, now) {
 			n++
 		}
 	}
@@ -288,7 +291,23 @@ func (s *Server) handleOnboardCreate(w http.ResponseWriter, r *http.Request) {
 
 	s.onboardMu.Lock()
 	defer s.onboardMu.Unlock()
-	s.prunePairingRecords()
+	ctx := r.Context()
+	if err := s.prunePairingRecordsContext(ctx); err != nil {
+		switch {
+		case ctx.Err() != nil:
+			// The caller has gone: nothing more to do for it
+			return
+		case sqliteuri.IsBusy(err):
+			// No new code was created, and the console tries once more
+			onboardFail(w, http.StatusServiceUnavailable, "database_busy")
+			return
+		}
+		// Any other failure of the clean-up is a store error, not a full
+		// list of codes
+		log.Printf("[API] Prune of codes before a new one failed: %v", err)
+		onboardFail(w, http.StatusInternalServerError, "store_failed")
+		return
+	}
 	if s.liveOnboardCount() >= onboardMaxLive {
 		onboardFail(w, http.StatusConflict, "too_many_codes")
 		return
@@ -325,7 +344,19 @@ func (s *Server) handleOnboardCreate(w http.ResponseWriter, r *http.Request) {
 
 		CreatedByToken: tokenOf(r),
 	}
-	if err := s.storePairingRecord(hash, record); err != nil {
+	if ctx.Err() != nil {
+		// The caller has gone and would never see the code
+		return
+	}
+	if err := s.storePairingRecordContext(ctx, hash, record); err != nil {
+		if ctx.Err() != nil {
+			return
+		}
+		if sqliteuri.IsBusy(err) {
+			// No new code was created, and the console tries once more
+			onboardFail(w, http.StatusServiceUnavailable, "database_busy")
+			return
+		}
 		onboardFail(w, http.StatusInternalServerError, "store_failed")
 		return
 	}

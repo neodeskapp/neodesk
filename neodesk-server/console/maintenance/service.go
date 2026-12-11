@@ -2,6 +2,8 @@ package maintenance
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"strconv"
 	"sync"
@@ -309,13 +311,36 @@ func (s *Service) Sweep(ctx context.Context) {
 func (s *Service) announce(ctx context.Context, w *Window, r Run, now time.Time) {
 	db := s.o.DB
 	startMS, endMS := r.Start.UnixMilli(), r.End.UnixMilli()
-	res, err := db.Exec(ctx, `INSERT INTO maintenance_occurrences (window_id, start_ms, end_ms, started_ms)
-		VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`, w.ID, startMS, endMS, now.UnixMilli())
-	if err != nil {
-		s.logError("Maintenance window run not recorded:", err)
+	// Every minute, for every run of the last two days: the recorded run is
+	// read first, and only what changed is written, so the console's one
+	// write connection is left alone when nothing did.
+	var seenEndMS, endedMS int64
+	err := db.QueryRow(ctx, `SELECT end_ms, ended_ms FROM maintenance_occurrences WHERE window_id = ? AND start_ms = ?`,
+		w.ID, startMS).Scan(&seenEndMS, &endedMS)
+	seen := err == nil
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		s.logError("Maintenance window run not read:", err)
 		return
 	}
-	if n, _ := res.RowsAffected(); n == 1 && r.End.After(now) {
+	if seen && endedMS != 0 {
+		return // announced to the end
+	}
+	recorded := false
+	if !seen {
+		res, err := db.Exec(ctx, `INSERT INTO maintenance_occurrences (window_id, start_ms, end_ms, started_ms)
+			VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`, w.ID, startMS, endMS, now.UnixMilli())
+		if err != nil {
+			s.logError("Maintenance window run not recorded:", err)
+			return
+		}
+		n, _ := res.RowsAffected()
+		recorded = n == 1
+		seenEndMS = -1 // another instance recorded it just now: its end may differ
+		if recorded {
+			seenEndMS = endMS
+		}
+	}
+	if recorded && r.End.After(now) {
 		until := "until " + r.End.UTC().Format(time.RFC3339)
 		if w.open() {
 			until = "until its fleet task is done"
@@ -325,11 +350,13 @@ func (s *Service) announce(ctx context.Context, w *Window, r Run, now time.Time)
 	}
 	if r.End.After(now) {
 		// the end may have moved (ended early, extended)
-		_, _ = db.Exec(ctx, `UPDATE maintenance_occurrences SET end_ms = ? WHERE window_id = ? AND start_ms = ? AND ended_ms = 0`,
-			endMS, w.ID, startMS)
+		if seenEndMS != endMS {
+			_, _ = db.Exec(ctx, `UPDATE maintenance_occurrences SET end_ms = ? WHERE window_id = ? AND start_ms = ? AND ended_ms = 0`,
+				endMS, w.ID, startMS)
+		}
 		return
 	}
-	res, err = db.Exec(ctx, `UPDATE maintenance_occurrences SET ended_ms = ?, end_ms = ? WHERE window_id = ? AND start_ms = ? AND ended_ms = 0`,
+	res, err := db.Exec(ctx, `UPDATE maintenance_occurrences SET ended_ms = ?, end_ms = ? WHERE window_id = ? AND start_ms = ? AND ended_ms = 0`,
 		now.UnixMilli(), endMS, w.ID, startMS)
 	if err != nil {
 		s.logError("Maintenance window end not recorded:", err)

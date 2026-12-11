@@ -561,9 +561,22 @@ func (s *Service) claimDue(ctx context.Context, n int) ([]*Delivery, error) {
 			skipArgs = append(skipArgs, k.Name())
 		}
 	}
+	// On SQLite the console has one write connection, and a statement on it
+	// waits up to five seconds while another connection holds the file. An
+	// idle server has nothing due every time, so it asks on a read
+	// connection first and takes the write connection only for work.
+	var first string
+	err := s.o.DB.QueryRow(ctx, `SELECT id FROM integration_deliveries WHERE status = 'pending' AND next_ms <= ? AND locked_until_ms < ?`+skip+`
+		LIMIT 1`, append([]any{now, now}, skipArgs...)...).Scan(&first)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
 	args := append([]any{until, lock, now, now}, skipArgs...)
 	args = append(args, n, now)
-	_, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
+	_, err = s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
 		WHERE id IN (SELECT id FROM integration_deliveries WHERE status = 'pending' AND next_ms <= ? AND locked_until_ms < ?`+skip+`
 			ORDER BY next_ms, id LIMIT ?)
 		AND status = 'pending' AND locked_until_ms < ?`, args...)
@@ -784,14 +797,26 @@ func (s *Service) Delivery(ctx context.Context, id string) (*Delivery, Event, er
 // nothing waits for any more.
 func (s *Service) Prune(ctx context.Context) {
 	cut := ms(s.o.Now().Add(-keepDeliveries))
-	if _, err := s.o.DB.Exec(ctx, `DELETE FROM integration_deliveries WHERE status <> 'pending' AND updated_ms < ?`, cut); err != nil {
+	if err := s.deleteSome(ctx, `integration_deliveries WHERE status <> 'pending' AND updated_ms < ?`, cut); err != nil {
 		s.logError("Pruning deliveries:", err)
 		return
 	}
-	if _, err := s.o.DB.Exec(ctx, `DELETE FROM integration_events WHERE state = 2 AND created_ms < ?
+	if err := s.deleteSome(ctx, `integration_events WHERE state = 2 AND created_ms < ?
 		AND NOT EXISTS (SELECT 1 FROM integration_deliveries d WHERE d.event_id = integration_events.id)`, cut); err != nil {
 		s.logError("Pruning events:", err)
 	}
+}
+
+// deleteSome deletes the rows of "table WHERE ..." when a read connection
+// finds one: most runs find none, and a delete takes the console's one
+// write connection on SQLite while it scans.
+func (s *Service) deleteSome(ctx context.Context, tableWhere string, args ...any) error {
+	found, err := s.o.DB.WorthWriting(ctx, `SELECT 1 FROM `+tableWhere+` LIMIT 1`, args...)
+	if err != nil || !found {
+		return err
+	}
+	_, err = s.o.DB.Exec(ctx, `DELETE FROM `+tableWhere, args...)
+	return err
 }
 
 // ExcerptBytes is how much of an answer the delivery log keeps.

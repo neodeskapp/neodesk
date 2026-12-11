@@ -576,7 +576,13 @@ func Prune(ctx context.Context, db *store.DB, days int) (int64, error) {
 	}
 	older := db.Pick("created_at < datetime('now', '-"+strconv.Itoa(days)+" days')",
 		"created_at < NOW() - INTERVAL '"+strconv.Itoa(days)+" days'")
+	// The hourly run almost always finds nothing to delete, and a delete
+	// or a transaction takes the console's one write connection on SQLite:
+	// what may go is asked on a read connection first.
 	if !isChained(ctx, db) {
+		if found, err := db.WorthWriting(ctx, `SELECT 1 FROM audit_log WHERE `+older+` LIMIT 1`); err != nil || !found {
+			return 0, err
+		}
 		res, err := db.Exec(ctx, `DELETE FROM audit_log WHERE `+older)
 		if err != nil {
 			return 0, err
@@ -587,54 +593,75 @@ func Prune(ctx context.Context, db *store.DB, days int) (int64, error) {
 	if _, err := Seal(ctx, db); err != nil {
 		return 0, err
 	}
+	// On SQLite a read connection looks first, so an idle run leaves the
+	// file's one writer alone; on PostgreSQL the transaction's own look is
+	// the only one, as before
+	if !db.IsPostgres() {
+		if _, ok, err := pruneEnd(ctx, db, older); err != nil || !ok {
+			if err != nil {
+				return 0, fmt.Errorf("prune the audit log: %w", err)
+			}
+			return 0, nil
+		}
+	}
 	var deleted int64
 	err := db.InTx(ctx, func(tx *store.Tx) error {
 		if err := lockChain(ctx, tx); err != nil {
 			return err
 		}
-		a, err := anchor(ctx, tx)
-		if err != nil {
+		last, ok, err := pruneEnd(ctx, tx, older)
+		if err != nil || !ok {
 			return err
-		}
-		// the last entry to go: the one before the first that stays
-		var keep sql.NullInt64
-		if err := tx.QueryRow(ctx, `SELECT MIN(chain_seq) FROM audit_log WHERE chain_seq IS NOT NULL AND NOT (`+older+`)`).Scan(&keep); err != nil {
-			return err
-		}
-		var last sql.NullInt64
-		q := `SELECT MAX(chain_seq) FROM audit_log WHERE chain_seq IS NOT NULL`
-		args := []any{}
-		if keep.Valid {
-			q += ` AND chain_seq < ?`
-			args = append(args, keep.Int64)
-		}
-		if err := tx.QueryRow(ctx, q, args...).Scan(&last); err != nil {
-			return err
-		}
-		if !last.Valid || last.Int64 <= a.Seq {
-			return nil
 		}
 		var hash string
-		if err := tx.QueryRow(ctx, `SELECT entry_hash FROM audit_log WHERE chain_seq = ?`, last.Int64).Scan(&hash); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT entry_hash FROM audit_log WHERE chain_seq = ?`, last).Scan(&hash); err != nil {
 			return err
 		}
-		res, err := tx.Exec(ctx, `DELETE FROM audit_log WHERE chain_seq IS NOT NULL AND chain_seq <= ?`, last.Int64)
+		res, err := tx.Exec(ctx, `DELETE FROM audit_log WHERE chain_seq IS NOT NULL AND chain_seq <= ?`, last)
 		if err != nil {
 			return err
 		}
 		deleted, _ = res.RowsAffected()
-		if _, err := tx.Exec(ctx, `DELETE FROM audit_refs WHERE seq <= ?`, last.Int64); err != nil {
+		if _, err := tx.Exec(ctx, `DELETE FROM audit_refs WHERE seq <= ?`, last); err != nil {
 			return err
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO audit_chain (id, anchor_seq, anchor_hash, updated_ms) VALUES (1, ?, ?, ?)
 			ON CONFLICT (id) DO UPDATE SET anchor_seq = excluded.anchor_seq, anchor_hash = excluded.anchor_hash, updated_ms = excluded.updated_ms`,
-			last.Int64, hash, time.Now().UnixMilli())
+			last, hash, time.Now().UnixMilli())
 		return err
 	})
 	if err != nil {
 		return 0, fmt.Errorf("prune the audit log: %w", err)
 	}
 	return deleted, nil
+}
+
+// pruneEnd is the last entry of the chain a prune deletes, the one before
+// the first entry that stays; ok is false when it is not past the anchor
+// and there is nothing to delete.
+func pruneEnd(ctx context.Context, q store.Querier, older string) (last int64, ok bool, err error) {
+	a, err := anchor(ctx, q)
+	if err != nil {
+		return 0, false, err
+	}
+	var keep sql.NullInt64
+	if err := q.QueryRow(ctx, `SELECT MIN(chain_seq) FROM audit_log WHERE chain_seq IS NOT NULL AND NOT (`+older+`)`).Scan(&keep); err != nil {
+		return 0, false, err
+	}
+	var end sql.NullInt64
+	query := `SELECT MAX(chain_seq) FROM audit_log WHERE chain_seq IS NOT NULL`
+	args := []any{}
+	if keep.Valid {
+		query += ` AND chain_seq < ?`
+		args = append(args, keep.Int64)
+	}
+	if err := q.QueryRow(ctx, query, args...).Scan(&end); err != nil {
+		return 0, false, err
+	}
+	if !end.Valid || end.Int64 <= a.Seq {
+		return 0, false, nil
+	}
+	return end.Int64, true, nil
 }
 
 // Entries reads the sealed entries after seq in the chain's order, at

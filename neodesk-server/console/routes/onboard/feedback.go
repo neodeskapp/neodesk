@@ -397,7 +397,9 @@ func (h *handlers) saveCompanionOffer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := onboard.SaveCompanionOffer(r.Context(), h.d.Store, *body.Enabled); err != nil {
-		h.serverError(w, r, "Store the quick support Companion offer:", err)
+		// One transaction: a lock that outlasted its wait changed nothing.
+		// Only a lock is answered as busy
+		h.busyOrServerError(w, r, "Store the quick support Companion offer:", err)
 		return
 	}
 	state := "off"

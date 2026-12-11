@@ -8870,6 +8870,7 @@
       "not_found": "Die link of sessie bestaat niet meer.",
       "no_password": "De app heeft zijn wachtwoord nog niet doorgegeven.",
       "server_error": "Er ging iets mis op de server. Probeer het opnieuw.",
+      "database_busy": "De server is bezig andere wijzigingen op te slaan. Probeer het zo opnieuw.",
       "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
       "invalid_or_expired": "Deze link is verlopen of al gebruikt."
     },

@@ -8876,6 +8876,7 @@
       "not_found": "Ez a link vagy munkamenet már nem létezik.",
       "no_password": "Az alkalmazás még nem adta át a jelszavát.",
       "server_error": "Hiba történt a szerveren. Próbálja újra.",
+      "database_busy": "A szerver éppen más módosításokat ment. Próbálja újra egy pillanat múlva.",
       "rate_limited": "Túl sok próbálkozás. Várjon egy percet, és próbálja újra.",
       "invalid_or_expired": "Ez a link lejárt, vagy már felhasználták."
     },

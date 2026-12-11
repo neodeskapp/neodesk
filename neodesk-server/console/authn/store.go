@@ -420,11 +420,21 @@ func revokeAllUserTokens(ctx context.Context, q store.Querier, userID int64) err
 	return nil
 }
 
+// The clean-ups below look on a read connection first: most runs find
+// nothing to delete, and a delete takes the console's one write connection
+// on SQLite while it scans the table.
+
 func cleanupExpiredTokens(ctx context.Context, q store.Querier) error {
-	query := q.Pick(
-		`DELETE FROM access_tokens WHERE expires_at < datetime('now') OR revoked = 1`,
-		`DELETE FROM access_tokens WHERE expires_at < NOW() OR revoked`)
-	if _, err := q.Exec(ctx, query); err != nil {
+	from := q.Pick(
+		` FROM access_tokens WHERE expires_at < datetime('now') OR revoked = 1`,
+		` FROM access_tokens WHERE expires_at < NOW() OR revoked`)
+	if found, err := store.WorthWriting(ctx, q, `SELECT 1`+from+` LIMIT 1`); err != nil || !found {
+		if err != nil {
+			return fmt.Errorf("look for old access tokens: %w", err)
+		}
+		return nil
+	}
+	if _, err := q.Exec(ctx, `DELETE`+from); err != nil {
 		return fmt.Errorf("delete old access tokens: %w", err)
 	}
 	return nil
@@ -493,10 +503,16 @@ func recentFailures(ctx context.Context, q store.Querier, username any, ip strin
 }
 
 func cleanupOldLoginAttempts(ctx context.Context, q store.Querier) error {
-	query := q.Pick(
-		`DELETE FROM login_attempts WHERE created_at < datetime('now', '-24 hours')`,
-		`DELETE FROM login_attempts WHERE created_at < NOW() - INTERVAL '24 hours'`)
-	if _, err := q.Exec(ctx, query); err != nil {
+	from := q.Pick(
+		` FROM login_attempts WHERE created_at < datetime('now', '-24 hours')`,
+		` FROM login_attempts WHERE created_at < NOW() - INTERVAL '24 hours'`)
+	if found, err := store.WorthWriting(ctx, q, `SELECT 1`+from+` LIMIT 1`); err != nil || !found {
+		if err != nil {
+			return fmt.Errorf("look for old sign-in attempts: %w", err)
+		}
+		return nil
+	}
+	if _, err := q.Exec(ctx, `DELETE`+from); err != nil {
 		return fmt.Errorf("delete old sign-in attempts: %w", err)
 	}
 	return nil

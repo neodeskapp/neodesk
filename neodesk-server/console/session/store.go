@@ -505,42 +505,55 @@ func (t *table) cleanup(ctx context.Context) error {
 	long := t.policy.For(true)
 	maxAge := `(CASE WHEN ` + t.sqlIsRemembered() + ` THEN CAST(? AS BIGINT) ELSE CAST(? AS BIGINT) END)`
 	idle := maxAge
-	args := []any{now, now, long.MaxAgeMs, t.policy.MaxAgeMs, ReasonMaxAge, ReasonIdle}
+	stale := `is_active = ` + t.sqlTrue() + ` AND (
+		     ` + expired + `
+		     OR (created_at IS NOT NULL AND ? - created_at > ` + maxAge + `)
+		     OR (last_activity_at IS NOT NULL AND ? - last_activity_at > ` + idle + `)
+		 )`
+	var staleArgs []any
 	if !t.db.IsPostgres() {
-		args = append(args, now)
+		staleArgs = append(staleArgs, now)
 	}
-	args = append(args, now, long.MaxAgeMs, t.policy.MaxAgeMs, now, long.IdleTimeoutMs, t.policy.IdleTimeoutMs)
-	_, err := t.db.Exec(ctx,
-		`UPDATE panel_sessions
-		 SET is_active = `+t.sqlFalse()+`, ended_at = COALESCE(ended_at, ?),
-		     end_reason = COALESCE(end_reason, CASE WHEN created_at IS NOT NULL AND ? - created_at > `+maxAge+` THEN ? ELSE ? END),
-		     updated_at = `+t.sqlNow()+`
-		 WHERE is_active = `+t.sqlTrue()+` AND (
-		     `+expired+`
-		     OR (created_at IS NOT NULL AND ? - created_at > `+maxAge+`)
-		     OR (last_activity_at IS NOT NULL AND ? - last_activity_at > `+idle+`)
-		 )`,
-		args...)
-	if err != nil {
+	staleArgs = append(staleArgs, now, long.MaxAgeMs, t.policy.MaxAgeMs, now, long.IdleTimeoutMs, t.policy.IdleTimeoutMs)
+	// Each statement looks on a read connection first: most runs find
+	// nothing to change, and a write takes the console's one write
+	// connection on SQLite while it scans the table.
+	if found, err := t.db.WorthWriting(ctx, `SELECT 1 FROM panel_sessions WHERE `+stale+` LIMIT 1`, staleArgs...); err != nil {
 		return fmt.Errorf("end stale sessions: %w", err)
+	} else if found {
+		args := append([]any{now, now, long.MaxAgeMs, t.policy.MaxAgeMs, ReasonMaxAge, ReasonIdle}, staleArgs...)
+		if _, err := t.db.Exec(ctx,
+			`UPDATE panel_sessions
+			 SET is_active = `+t.sqlFalse()+`, ended_at = COALESCE(ended_at, ?),
+			     end_reason = COALESCE(end_reason, CASE WHEN created_at IS NOT NULL AND ? - created_at > `+maxAge+` THEN ? ELSE ? END),
+			     updated_at = `+t.sqlNow()+`
+			 WHERE `+stale, args...); err != nil {
+			return fmt.Errorf("end stale sessions: %w", err)
+		}
 	}
+	anonymous, anonymousArgs := `user_id IS NULL AND expires_at <= ?`, []any{now - 24*60*60*1000}
 	if t.db.IsPostgres() {
-		_, err = t.db.Exec(ctx,
-			`DELETE FROM panel_sessions WHERE user_id IS NULL AND expires_at <= NOW() - INTERVAL '1 day'`)
-	} else {
-		_, err = t.db.Exec(ctx,
-			`DELETE FROM panel_sessions WHERE user_id IS NULL AND expires_at <= ?`, now-24*60*60*1000)
+		anonymous, anonymousArgs = `user_id IS NULL AND expires_at <= NOW() - INTERVAL '1 day'`, nil
 	}
-	if err != nil {
+	if err := t.deleteSome(ctx, anonymous, anonymousArgs...); err != nil {
 		return fmt.Errorf("delete old anonymous sessions: %w", err)
 	}
-	_, err = t.db.Exec(ctx,
-		`DELETE FROM panel_sessions WHERE user_id IS NOT NULL AND is_active = `+t.sqlFalse()+` AND ended_at <= ?`,
-		now-endedRowsKeptFor.Milliseconds())
-	if err != nil {
+	if err := t.deleteSome(ctx, `user_id IS NOT NULL AND is_active = `+t.sqlFalse()+` AND ended_at <= ?`,
+		now-endedRowsKeptFor.Milliseconds()); err != nil {
 		return fmt.Errorf("delete old ended sessions: %w", err)
 	}
 	return nil
+}
+
+// deleteSome deletes the rows of panel_sessions that match where, when a
+// read connection finds one.
+func (t *table) deleteSome(ctx context.Context, where string, args ...any) error {
+	found, err := t.db.WorthWriting(ctx, `SELECT 1 FROM panel_sessions WHERE `+where+` LIMIT 1`, args...)
+	if err != nil || !found {
+		return err
+	}
+	_, err = t.db.Exec(ctx, `DELETE FROM panel_sessions WHERE `+where, args...)
+	return err
 }
 
 // list returns an account's sessions, the most recently active first.

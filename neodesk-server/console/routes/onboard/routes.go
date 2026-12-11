@@ -33,6 +33,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/limits"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
 
@@ -233,6 +234,18 @@ func unusable(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) serverError(w http.ResponseWriter, r *http.Request, what string, err error) {
 	h.log.Error(what, err)
 	fail(w, r, http.StatusInternalServerError, "server_error")
+}
+
+// busyOrServerError is serverError that answers 503 database_busy when the
+// database stayed locked. Only for a failed write that left nothing
+// behind (one statement or one transaction), so that "try again" is true.
+func (h *handlers) busyOrServerError(w http.ResponseWriter, r *http.Request, what string, err error) {
+	if sqliteuri.IsBusy(err) {
+		h.log.Warn(what, err)
+		fail(w, r, http.StatusServiceUnavailable, "database_busy")
+		return
+	}
+	h.serverError(w, r, what, err)
 }
 
 // consoleOf is the console's address for the links of a request: the

@@ -8870,6 +8870,7 @@
       "not_found": "Ese enlace o sesión ya no existe.",
       "no_password": "La app aún no ha entregado su contraseña.",
       "server_error": "Algo falló en el servidor. Inténtelo de nuevo.",
+      "database_busy": "El servidor está ocupado guardando otros cambios. Inténtalo de nuevo en un momento.",
       "rate_limited": "Demasiados intentos. Espere un minuto e inténtelo de nuevo.",
       "invalid_or_expired": "Este enlace caducó o ya se usó."
     },

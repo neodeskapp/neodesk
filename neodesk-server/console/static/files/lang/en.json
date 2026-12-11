@@ -8870,6 +8870,7 @@
             "not_found": "That link or session does not exist any more.",
             "no_password": "The app has not handed over its password yet.",
             "server_error": "Something went wrong on the server. Try again.",
+            "database_busy": "The server is busy saving other changes. Try again in a moment.",
             "rate_limited": "Too many tries. Wait a minute and try again.",
             "invalid_or_expired": "This link has expired or was already used."
         },

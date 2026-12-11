@@ -499,6 +499,12 @@ var WazuhNamePattern = wazuhName
 func deleteBatched(ctx context.Context, db *store.DB, table, key, where string, args ...any) (int64, error) {
 	var total int64
 	for {
+		// a read connection looks first: the hourly run usually finds
+		// nothing, and a delete takes the console's one write connection on
+		// SQLite while it scans
+		if found, err := db.WorthWriting(ctx, `SELECT 1 FROM `+table+` WHERE `+where+` LIMIT 1`, args...); err != nil || !found {
+			return total, err
+		}
 		res, err := db.Exec(ctx, `DELETE FROM `+table+` WHERE `+key+` IN (SELECT `+key+` FROM `+table+` WHERE `+where+` LIMIT ?)`,
 			append(args, pruneBatch)...)
 		if err != nil {
@@ -620,6 +626,11 @@ func (s *Service) pruneKeys(ctx context.Context, connID, where string, args ...a
 		err := s.o.DB.QueryRow(ctx, `SELECT time_ms FROM wazuh_alert_keys WHERE `+cond+` ORDER BY time_ms LIMIT 1 OFFSET ?`,
 			append(all, pruneBatch)...).Scan(&bound)
 		if isNoRows(err) {
+			// fewer than a batch: none at all, most hours
+			found, err := s.o.DB.WorthWriting(ctx, `SELECT 1 FROM wazuh_alert_keys WHERE `+cond+` LIMIT 1`, all...)
+			if err != nil || !found {
+				return err
+			}
 			_, err = s.o.DB.Exec(ctx, `DELETE FROM wazuh_alert_keys WHERE `+cond, all...)
 			return err
 		}
