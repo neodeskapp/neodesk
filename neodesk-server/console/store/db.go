@@ -153,6 +153,21 @@ func (d *DB) QueryRow(ctx context.Context, query string, args ...any) *sql.Row {
 	return d.read.QueryRowContext(ctx, d.rebind(query), args...)
 }
 
+// Exists runs query, a SELECT, on a read connection and reports whether it
+// returned a row. Periodic jobs ask it before they write: on SQLite a
+// statement on the one write connection waits up to five seconds while
+// another connection holds the file, and every other write of the console
+// waits behind it, so a job with nothing to change shouldn't take it.
+func (d *DB) Exists(ctx context.Context, query string, args ...any) (bool, error) {
+	rows, err := d.Query(ctx, query, args...)
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	found := rows.Next()
+	return found, rows.Err()
+}
+
 // Insert runs an INSERT into a table with an integer id column and returns
 // the new id.
 func (d *DB) Insert(ctx context.Context, query string, args ...any) (int64, error) {

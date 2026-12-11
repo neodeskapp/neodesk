@@ -298,17 +298,25 @@ func (s *Service) CascadePeerIDChange(ctx context.Context, oldID, newID string) 
 // alone), digits alone as Unix seconds. Text that datetime() cannot read
 // is compared as text.
 func (s *Service) CleanupStaleOnlinePeers(ctx context.Context, thresholdSeconds float64) (int64, error) {
-	query := s.db.Pick(`
-                UPDATE peer SET status_online = 0
+	where := s.db.Pick(`
                 WHERE status_online = 1
                   AND last_online IS NOT NULL
                   AND COALESCE(CASE WHEN last_online NOT GLOB '*[^0-9]*' THEN datetime(last_online, 'unixepoch') ELSE datetime(last_online) END, last_online)
                       < datetime('now', '-' || ? || ' seconds')`, `
-                UPDATE peer SET status_online = FALSE
                 WHERE status_online = TRUE
                   AND last_online IS NOT NULL
                   AND last_online < NOW() - INTERVAL '1 second' * ?`)
-	res, err := s.db.Exec(ctx, query, thresholdSeconds)
+	// It runs every 15 seconds and rarely finds a device: it asks a read
+	// connection first, so the console's one write connection isn't parked
+	// on a file another connection holds (store.DB.Exists).
+	stale, err := s.db.Exists(ctx, `SELECT 1 FROM peer `+where+` LIMIT 1`, thresholdSeconds)
+	if err != nil {
+		return 0, fmt.Errorf("look for stale devices: %w", err)
+	}
+	if !stale {
+		return 0, nil
+	}
+	res, err := s.db.Exec(ctx, `UPDATE peer SET status_online = `+s.db.Pick("0", "FALSE")+where, thresholdSeconds)
 	if err != nil {
 		return 0, fmt.Errorf("set stale devices offline: %w", err)
 	}
