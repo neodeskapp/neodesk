@@ -53,3 +53,43 @@ func TestQuickSupportSaysTheServerIsBusy(t *testing.T) {
 		t.Fatalf("quick support once the file is free: %d %s", again.status, again.body)
 	}
 }
+
+// Saving the Companion offer while the file stays locked says the server
+// is busy, changes nothing and writes no audit entry; once the file is
+// free the next save works.
+func TestTheCompanionOfferSaysTheServerIsBusy(t *testing.T) {
+	sdb := storetest.Migrated(t)
+	w := newWorld(t, sdb)
+	admin := w.browser("admin")
+	ctx := context.Background()
+	other, err := sql.Open("sqlite", sqliteuri.File(storetest.DSN(t, sdb), "_pragma=busy_timeout(5000)"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = other.Close() })
+	hold, err := other.Conn(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hold.ExecContext(ctx, `BEGIN IMMEDIATE`); err != nil {
+		t.Fatal(err)
+	}
+	res := admin.do(http.MethodPut, "/api/support/companion-offer", `{"enabled":false}`)
+	if _, err := hold.ExecContext(ctx, `ROLLBACK`); err != nil {
+		t.Fatal(err)
+	}
+	_ = hold.Close()
+	if got := res.json(t); res.status != http.StatusServiceUnavailable || got["code"] != "database_busy" {
+		t.Fatalf("save under a held file: %d %s; want 503 database_busy", res.status, res.body)
+	}
+	var audited int
+	if err := sdb.QueryRow(ctx, `SELECT COUNT(*) FROM audit_log WHERE action = 'quick_support_receiver_offer'`).Scan(&audited); err != nil || audited != 0 {
+		t.Fatalf("audit entries after the failed save: %d %v; want none", audited, err)
+	}
+	if res := admin.do(http.MethodGet, "/api/support/companion-offer", ""); res.body != `{"success":true,"enabled":true}` {
+		t.Fatalf("offer after the failed save: %s; want it still on", res.body)
+	}
+	if res := admin.do(http.MethodPut, "/api/support/companion-offer", `{"enabled":false}`); res.status != http.StatusOK {
+		t.Fatalf("save once the file is free: %d %s", res.status, res.body)
+	}
+}

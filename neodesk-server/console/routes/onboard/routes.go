@@ -230,16 +230,22 @@ func unusable(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusNotFound, refusal{Error: onboard.ErrUnusable.Error()})
 }
 
-// serverError logs and answers 500, or 503 when the database stayed
-// locked: trying again works then.
+// serverError logs and answers 500.
 func (h *handlers) serverError(w http.ResponseWriter, r *http.Request, what string, err error) {
+	h.log.Error(what, err)
+	fail(w, r, http.StatusInternalServerError, "server_error")
+}
+
+// busyOrServerError is serverError that answers 503 database_busy when the
+// database stayed locked. Only for a failed write that left nothing
+// behind (one statement or one transaction), so that "try again" is true.
+func (h *handlers) busyOrServerError(w http.ResponseWriter, r *http.Request, what string, err error) {
 	if sqliteuri.IsBusy(err) {
 		h.log.Warn(what, err)
 		fail(w, r, http.StatusServiceUnavailable, "database_busy")
 		return
 	}
-	h.log.Error(what, err)
-	fail(w, r, http.StatusInternalServerError, "server_error")
+	h.serverError(w, r, what, err)
 }
 
 // consoleOf is the console's address for the links of a request: the
