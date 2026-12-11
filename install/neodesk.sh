@@ -451,9 +451,9 @@ fi
 GO_SERVER_SOURCE="$REPO_DIR/neodesk-server"
 
 # Minimum Go version required for compilation (must match neodesk-server/go.mod).
-GO_MIN_VERSION="1.26.11"
+GO_MIN_VERSION="1.26.12"
 # Point release downloaded when system Go is missing/outdated (must exist on go.dev/dl).
-GO_DOWNLOAD_VERSION="1.26.11"
+GO_DOWNLOAD_VERSION="1.26.12"
 # Maximum time allowed for the first module download on a native install.
 GO_MODULE_DOWNLOAD_TIMEOUT="${GO_MODULE_DOWNLOAD_TIMEOUT:-600}"
 # Maximum time allowed to validate the downloaded module graph.

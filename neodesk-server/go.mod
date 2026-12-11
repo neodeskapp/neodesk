@@ -2,9 +2,9 @@ module github.com/neodeskapp/neodesk/neodesk-server
 
 go 1.26.0
 
-// SECURITY (audit M14, 2026-11-13): go1.26.10 ships GO-2026-6859
-// (net/http MaxBytesReader header race). Fixed in go1.26.11.
-toolchain go1.26.11
+// SECURITY: go1.26.11 ships GO-2026-7037, GO-2026-7049, GO-2026-7051
+// and GO-2026-7052 (net/http). Fixed in go1.26.12.
+toolchain go1.26.12
 
 require (
 	github.com/beevik/etree v1.8.1
