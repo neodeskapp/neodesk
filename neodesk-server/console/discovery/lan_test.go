@@ -12,6 +12,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -534,7 +535,9 @@ func TestResponderIgnoresForeignSenders(t *testing.T) {
 }
 
 // TestResponderOnABusyPort logs Node's warning and returns when another
-// socket holds the port without sharing it.
+// socket holds the port without sharing it. Windows refuses the
+// responder's bind (it asks to share the address) with 10013 then, not
+// with "address in use", so there the warning is the one for a held port.
 func TestResponderOnABusyPort(t *testing.T) {
 	holder, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4zero})
 	if err != nil {
@@ -552,7 +555,11 @@ func TestResponderOnABusyPort(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatal("Run kept going on a busy port")
 	}
-	if want := fmt.Sprintf("WARN: LAN Discovery: port %d already in use, service disabled", port); log.String() != want {
+	want := fmt.Sprintf("WARN: LAN Discovery: port %d already in use, service disabled", port)
+	if runtime.GOOS == "windows" {
+		want = fmt.Sprintf("WARN: LAN Discovery: port %d is held by another program or reserved by Windows, service disabled", port)
+	}
+	if log.String() != want {
 		t.Errorf("log %q, want %q", log.String(), want)
 	}
 }
