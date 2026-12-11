@@ -910,7 +910,15 @@ func (s *Service) Run(ctx context.Context) {
 // Prune deletes the log's rows of mails that reached no ticket once they
 // are older than 30 days. Mails of tickets stay: replies are matched
 // against them.
+//
+// It runs every hour, also without a mailbox, and usually finds nothing:
+// a read connection looks first, so the console's one write connection on
+// SQLite isn't taken for a delete of nothing.
 func (s *Service) Prune(ctx context.Context) {
-	_, _ = s.o.DB.Exec(ctx, `DELETE FROM mailintake_messages WHERE ticket_id = 0 AND created_ms < ?`,
-		s.o.Now().Add(-ignoredKept).UnixMilli())
+	const old = ` FROM mailintake_messages WHERE ticket_id = 0 AND created_ms < ?`
+	cut := s.o.Now().Add(-ignoredKept).UnixMilli()
+	if found, err := s.o.DB.Exists(ctx, `SELECT 1`+old+` LIMIT 1`, cut); err != nil || !found {
+		return
+	}
+	_, _ = s.o.DB.Exec(ctx, `DELETE`+old, cut)
 }
