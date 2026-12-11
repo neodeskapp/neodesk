@@ -114,21 +114,23 @@
 
 		<dl class="facts values">
 			<dt>{t('dashboard.config_server_id')}</dt>
-			<dd>
+			<dd class="address-value">
 				<ValueField
 					label={t('dashboard.config_server_id')}
 					value={data.configFailed ? fallbackHost : data.config?.server_id}
 				/>
 			</dd>
 			<dt>{t('dashboard.config_relay_server')}</dt>
-			<dd>
+			<dd class="address-value">
 				<ValueField
 					label={t('dashboard.config_relay_server')}
 					value={data.configFailed ? fallbackHost : data.config?.relay_server}
 				/>
 			</dd>
 			<dt>{t('dashboard.config_api_server')}</dt>
-			<dd><ValueField label={t('dashboard.config_api_server')} value={data.config?.api_url} /></dd>
+			<dd class="address-value">
+				<ValueField label={t('dashboard.config_api_server')} value={data.config?.api_url} />
+			</dd>
 			<dt>{t('dashboard.config_key')}</dt>
 			<dd>
 				{#if data.configFailed}
@@ -225,5 +227,9 @@
 	}
 	.values > dd {
 		padding-top: var(--space-1);
+	}
+	.address-value :global(.value-field > code) {
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 </style>
