@@ -219,22 +219,39 @@ func (s *Server) startClientAPI(ctx context.Context) error {
 	return s.net.clientAPI.Start(ctx, s.cfg.ClientAPIHost, s.cfg.APIPort, s.net.apiCert)
 }
 
+// bindFailureLines are the log lines for a console port that cannot be
+// bound: why, and what to do about it. Other errors have none; the
+// start's own error names them.
+func bindFailureLines(label string, port int, err error) []string {
+	switch {
+	case listen.Denied(err):
+		return []string{
+			fmt.Sprintf("ERROR: Cannot bind %s port %d — permission denied", label, port),
+			"ERROR:   → Ports below 1024 require root or CAP_NET_BIND_SERVICE in the systemd unit",
+			"ERROR:   → Or set HTTPS_PORT=5443 / CONSOLE_PORT=3375 and use a reverse proxy on :443",
+		}
+	case listen.Held(err):
+		return []string{
+			fmt.Sprintf("ERROR: %s port %d is held by another program or reserved by Windows", label, port),
+			fmt.Sprintf("ERROR:   → Who holds it: Get-NetTCPConnection -LocalPort %d; reserved ranges: netsh interface ipv4 show excludedportrange protocol=tcp", port),
+			"ERROR:   → Or set CONSOLE_PORT / HTTPS_PORT to a free port",
+		}
+	case listen.InUse(err):
+		return []string{fmt.Sprintf("ERROR: %s port %d is already in use", label, port)}
+	}
+	return nil
+}
+
 // serve listens on the console's host and the port and serves h, with
 // TLS when cert is set, and returns the address it listens on. A port that
 // is taken or may not be bound is an error that ends the start.
 func (s *Server) serve(ctx context.Context, port int, label string, h http.Handler, cert *tls.Certificate) (string, error) {
 	addr := net.JoinHostPort(s.cfg.Host, strconv.Itoa(port))
 	ln, err := net.Listen("tcp", addr)
-	switch {
-	case err != nil && listen.Denied(err):
-		logging.Logf("console", "ERROR: Cannot bind %s port %d — permission denied", label, port)
-		logging.Logf("console", "ERROR:   → Ports below 1024 require root or CAP_NET_BIND_SERVICE in the systemd unit")
-		logging.Logf("console", "ERROR:   → Or set HTTPS_PORT=5443 / CONSOLE_PORT=3375 and use a reverse proxy on :443")
-		return "", fmt.Errorf("console %s listen on %s: %w", label, addr, err)
-	case err != nil && listen.InUse(err):
-		logging.Logf("console", "ERROR: %s port %d is already in use", label, port)
-		return "", fmt.Errorf("console %s listen on %s: %w", label, addr, err)
-	case err != nil:
+	if err != nil {
+		for _, line := range bindFailureLines(label, port, err) {
+			logging.Logf("console", "%s", line)
+		}
 		return "", fmt.Errorf("console %s listen on %s: %w", label, addr, err)
 	}
 	bound := ln.Addr().String()

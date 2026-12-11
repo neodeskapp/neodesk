@@ -1163,7 +1163,7 @@ func (s *Server) Start(ctx context.Context) error {
 	if err != nil {
 		s.closeListeners()
 		s.net.addr = ""
-		if s.cfg.PortUnset && listen.InUse(err) {
+		if s.cfg.PortUnset && listen.Taken(err) {
 			return fmt.Errorf("%w: %w", ErrDefaultPortTaken, err)
 		}
 		return err

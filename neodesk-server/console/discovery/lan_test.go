@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -553,6 +554,36 @@ func TestResponderOnABusyPort(t *testing.T) {
 	}
 	if want := fmt.Sprintf("WARN: LAN Discovery: port %d already in use, service disabled", port); log.String() != want {
 		t.Errorf("log %q, want %q", log.String(), want)
+	}
+}
+
+// TestResponderOnAPortWindowsRefuses: Windows answers a bind to a port
+// another program holds with 10048, or with 10013 ("access denied") when
+// that program holds it for itself alone, as a NeoDesk client on the
+// same machine does with UDP 21119. Both are a warning that names the
+// port, not an error that reads like a rights problem. A port the
+// process may not bind on Unix stays an error.
+func TestResponderOnAPortWindowsRefuses(t *testing.T) {
+	cases := []struct {
+		errno syscall.Errno
+		want  string
+	}{
+		{10048, "WARN: LAN Discovery: port 21119 already in use, service disabled"},
+		{10013, "WARN: LAN Discovery: port 21119 is held by another program or reserved by Windows, service disabled"},
+		{syscall.EACCES, "ERROR: LAN Discovery error: listen udp4 0.0.0.0:21119: bind: permission denied"},
+	}
+	for _, c := range cases {
+		log := &lines{}
+		lan := NewLAN(Settings{DiscoveryPort: 21119})
+		lan.logf = log.logf
+		lan.listen = func(_ context.Context, address string) (net.PacketConn, error) {
+			addr, _ := net.ResolveUDPAddr("udp4", address)
+			return nil, &net.OpError{Op: "listen", Net: "udp4", Addr: addr, Err: os.NewSyscallError("bind", c.errno)}
+		}
+		lan.Run(context.Background())
+		if log.String() != c.want {
+			t.Errorf("errno %d: log %q, want %q", c.errno, log.String(), c.want)
+		}
 	}
 }
 
