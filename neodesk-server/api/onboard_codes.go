@@ -35,6 +35,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
 )
 
@@ -326,6 +327,11 @@ func (s *Server) handleOnboardCreate(w http.ResponseWriter, r *http.Request) {
 		CreatedByToken: tokenOf(r),
 	}
 	if err := s.storePairingRecord(hash, record); err != nil {
+		if sqliteuri.IsBusy(err) {
+			// Nothing was stored, and the console tries once more
+			onboardFail(w, http.StatusServiceUnavailable, "database_busy")
+			return
+		}
 		onboardFail(w, http.StatusInternalServerError, "store_failed")
 		return
 	}

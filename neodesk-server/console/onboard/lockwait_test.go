@@ -75,12 +75,12 @@ func TestACodeIsMadeWhileTheFileIsHeldPastTheAPIServersWait(t *testing.T) {
 	}
 }
 
-// A code call waits for an API server that answers later than the client's
-// default five seconds: one lock wait of its own after another write's
-// still ends in an answer, not in "timeout of 5000ms exceeded" (#1123).
+// A code call waits for an API server that answers later than one lock
+// wait: waiting out another write before its own still ends in an answer,
+// not in "timeout of 5000ms exceeded" (#1123).
 func TestACodeCallWaitsForASlowAnswer(t *testing.T) {
 	slow := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		time.Sleep(goapi.DefaultTimeout + 700*time.Millisecond)
+		time.Sleep(sqliteuri.LockWait + 700*time.Millisecond)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		_, _ = w.Write([]byte(`{"success":true,"code":"ABCD2345","record":{"id":"c1","kind":"support"}}`))

@@ -8874,6 +8874,7 @@
       "not_found": "該連結或工作階段已不存在。",
       "no_password": "App 尚未交出其密碼。",
       "server_error": "伺服器發生錯誤。請再試一次。",
+      "database_busy": "伺服器正在儲存其他變更。請稍後再試一次。",
       "rate_limited": "嘗試次數過多。請等一分鐘後再試一次。",
       "invalid_or_expired": "此連結已過期或已被使用。"
     },

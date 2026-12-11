@@ -8874,6 +8874,7 @@
       "not_found": "Ce lien ou cette session n'existe plus.",
       "no_password": "L'application n'a pas encore transmis son mot de passe.",
       "server_error": "Une erreur s'est produite sur le serveur. Réessayez.",
+      "database_busy": "Le serveur est occupé à enregistrer d'autres modifications. Réessayez dans un instant.",
       "rate_limited": "Trop de tentatives. Attendez une minute et réessayez.",
       "invalid_or_expired": "Ce lien a expiré ou a déjà été utilisé."
     },

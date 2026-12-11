@@ -60,7 +60,7 @@ const sqliteReaders = 4
 // waits up to five seconds. Commits are synced to disk (synchronous FULL,
 // SQLite's default), as the console's writes always were.
 func OpenSQLite(path string) (*DB, error) {
-	base := sqliteuri.File(path, "_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(ON)")
+	base := sqliteuri.File(path, "_pragma=journal_mode(WAL)&_pragma=busy_timeout("+sqliteuri.BusyTimeout+")&_pragma=foreign_keys(ON)")
 	write, err := openSQLiteHandle(base+"&_txlock=immediate", 1)
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite %q: %w", path, err)

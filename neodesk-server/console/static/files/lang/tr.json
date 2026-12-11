@@ -8876,6 +8876,7 @@
       "not_found": "Bu bağlantı veya oturum artık yok.",
       "no_password": "Uygulama şifresini henüz iletmedi.",
       "server_error": "Sunucuda bir sorun oluştu. Yeniden deneyin.",
+      "database_busy": "Sunucu şu anda başka değişiklikleri kaydediyor. Birazdan yeniden deneyin.",
       "rate_limited": "Çok fazla deneme. Bir dakika bekleyip yeniden deneyin.",
       "invalid_or_expired": "Bu bağlantının süresi doldu veya zaten kullanıldı."
     },

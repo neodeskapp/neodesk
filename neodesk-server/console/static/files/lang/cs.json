@@ -8918,6 +8918,7 @@
       "not_found": "Tento odkaz nebo relace už neexistuje.",
       "no_password": "Aplikace zatím nepředala své heslo.",
       "server_error": "Na serveru se něco pokazilo. Zkuste to znovu.",
+      "database_busy": "Server právě ukládá jiné změny. Zkuste to znovu za chvíli.",
       "rate_limited": "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.",
       "invalid_or_expired": "Tento odkaz vypršel nebo už byl použit."
     },

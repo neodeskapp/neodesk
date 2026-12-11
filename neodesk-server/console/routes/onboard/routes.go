@@ -33,6 +33,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/limits"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
 
@@ -229,8 +230,14 @@ func unusable(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusNotFound, refusal{Error: onboard.ErrUnusable.Error()})
 }
 
-// serverError logs and answers 500.
+// serverError logs and answers 500, or 503 when the database stayed
+// locked: trying again works then.
 func (h *handlers) serverError(w http.ResponseWriter, r *http.Request, what string, err error) {
+	if sqliteuri.IsBusy(err) {
+		h.log.Warn(what, err)
+		fail(w, r, http.StatusServiceUnavailable, "database_busy")
+		return
+	}
 	h.log.Error(what, err)
 	fail(w, r, http.StatusInternalServerError, "server_error")
 }

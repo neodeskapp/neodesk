@@ -8870,6 +8870,7 @@
       "not_found": "该链接或会话已不存在。",
       "no_password": "应用尚未交出其密码。",
       "server_error": "服务器出错了。请重试。",
+      "database_busy": "服务器正在保存其他更改。请稍后再试。",
       "rate_limited": "尝试次数过多。请等一分钟后重试。",
       "invalid_or_expired": "此链接已过期或已被使用。"
     },

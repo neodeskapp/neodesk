@@ -8870,6 +8870,7 @@
       "not_found": "Essa ligação ou sessão já não existe.",
       "no_password": "A app ainda não entregou a sua palavra-passe.",
       "server_error": "Algo correu mal no servidor. Tente de novo.",
+      "database_busy": "O servidor está ocupado a guardar outras alterações. Tente novamente daqui a pouco.",
       "rate_limited": "Demasiadas tentativas. Aguarde um minuto e tente de novo.",
       "invalid_or_expired": "Esta ligação expirou ou já foi usada."
     },

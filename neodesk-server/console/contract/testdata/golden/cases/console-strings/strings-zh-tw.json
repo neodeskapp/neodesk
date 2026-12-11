@@ -6529,6 +6529,7 @@
      },
      "onboard": {
       "errors": {
+       "database_busy": "伺服器正在儲存其他變更。請稍後再試一次。",
        "folder_forbidden": "您不能向該資料夾新增電腦。",
        "invalid_body": "無法讀取請求。",
        "invalid_email": "請輸入一個電子郵件地址。",

@@ -8876,6 +8876,7 @@
       "not_found": "Liên kết hoặc phiên đó không còn tồn tại.",
       "no_password": "Ứng dụng chưa giao mật khẩu.",
       "server_error": "Đã xảy ra lỗi trên máy chủ. Hãy thử lại.",
+      "database_busy": "Máy chủ đang bận lưu các thay đổi khác. Hãy thử lại sau giây lát.",
       "rate_limited": "Thử quá nhiều lần. Hãy đợi một phút rồi thử lại.",
       "invalid_or_expired": "Liên kết này đã hết hạn hoặc đã được dùng."
     },

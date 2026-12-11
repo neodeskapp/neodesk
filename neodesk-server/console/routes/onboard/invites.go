@@ -270,6 +270,10 @@ func (h *handlers) createCodeFor(w http.ResponseWriter, r *http.Request, kind st
 	case errors.Is(err, onboard.ErrTooManyCodes):
 		fail(w, r, http.StatusConflict, "too_many_codes")
 		return "", onboard.Code{}, false
+	case errors.Is(err, onboard.ErrBusy):
+		h.log.Warn("Create code:", err)
+		fail(w, r, http.StatusServiceUnavailable, "database_busy")
+		return "", onboard.Code{}, false
 	case err != nil:
 		h.log.Error("Create code:", err)
 		fail(w, r, http.StatusBadGateway, "server_error")

@@ -8876,6 +8876,7 @@
       "not_found": "Tautan atau sesi itu sudah tidak ada.",
       "no_password": "Aplikasi belum menyerahkan kata sandinya.",
       "server_error": "Terjadi kesalahan di server. Coba lagi.",
+      "database_busy": "Server sedang sibuk menyimpan perubahan lain. Coba lagi sebentar lagi.",
       "rate_limited": "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi.",
       "invalid_or_expired": "Tautan ini sudah kedaluwarsa atau sudah dipakai."
     },

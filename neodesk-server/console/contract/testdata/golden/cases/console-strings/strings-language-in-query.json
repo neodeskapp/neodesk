@@ -6531,6 +6531,7 @@
      },
      "onboard": {
       "errors": {
+       "database_busy": "Der Server speichert gerade andere Änderungen. Versuche es gleich noch einmal.",
        "folder_forbidden": "Du darfst diesem Ordner keine Computer hinzufügen.",
        "invalid_body": "Die Anfrage konnte nicht gelesen werden.",
        "invalid_email": "Gib eine E-Mail-Adresse ein.",

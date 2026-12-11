@@ -19,6 +19,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/api"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
 
@@ -37,8 +38,13 @@ const (
 	// limits that count per address use it.
 	DefaultRemoteAddr = "127.0.0.1:0"
 
-	// DefaultTimeout is how long a call may take (NEODESK_API_TIMEOUT).
-	DefaultTimeout = 5 * time.Second
+	// DefaultTimeout is how long a call may take. The API server has one
+	// connection on the SQLite file: a call can wait out another write
+	// queued before it and then its own, each up to the lock wait. The
+	// console waits longer than both, so it hears the API server's answer
+	// (a result, or that the file stayed locked) instead of giving up while
+	// the server only waits for a commit on a slow disk (#1123).
+	DefaultTimeout = 3 * sqliteuri.LockWait
 
 	apiPrefix    = "/api"
 	maxRedirects = 21
@@ -105,7 +111,7 @@ func WithTimeout(d time.Duration) Option {
 // it. The call carries it as its deadline, and the API server stops
 // waiting for the directory before it, so that it makes an account only
 // for a sign-in answered in time. The client's timeout for other calls
-// (NEODESK_API_TIMEOUT) does not apply: a directory may take longer.
+// does not apply: a directory may take longer.
 func WithSignInWait(d time.Duration) Option {
 	return func(c *Client) { c.signInWait = d }
 }

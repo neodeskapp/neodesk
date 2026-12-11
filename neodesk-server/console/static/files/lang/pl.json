@@ -8966,6 +8966,7 @@
       "not_found": "Ten link lub sesja już nie istnieje.",
       "no_password": "Aplikacja nie przekazała jeszcze hasła.",
       "server_error": "Coś poszło nie tak na serwerze. Spróbuj ponownie.",
+      "database_busy": "Serwer zapisuje teraz inne zmiany. Spróbuj ponownie za chwilę.",
       "rate_limited": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
       "invalid_or_expired": "Ten link wygasł lub został już użyty."
     },

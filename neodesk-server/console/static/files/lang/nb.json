@@ -8876,6 +8876,7 @@
       "not_found": "Den lenken eller økten finnes ikke lenger.",
       "no_password": "Appen har ikke levert passordet sitt ennå.",
       "server_error": "Noe gikk galt på serveren. Prøv igjen.",
+      "database_busy": "Serveren er opptatt med å lagre andre endringer. Prøv igjen om et øyeblikk.",
       "rate_limited": "For mange forsøk. Vent et minutt og prøv igjen.",
       "invalid_or_expired": "Denne lenken er utløpt eller allerede brukt."
     },
