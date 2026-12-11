@@ -83,11 +83,11 @@ func TestBumpVersionVerify(t *testing.T) {
 func TestBumpVersionPatch(t *testing.T) {
 	root := t.TempDir()
 	writeTree(t, root, versionTree("3.5.270"))
-	runBump(root, nil, "--patch").want(t, 0, "Version 3.5.270 → 3.5.271\nUpdated files:\n"+
+	runBump(root, nil, "--patch").want(t, 0, "Version 3.5.270 → 3.5.271-dev.1\nUpdated files:\n"+
 		"  - VERSION\n  - install/neodesk.sh\n  - install/neodesk.ps1\n  - install/neodesk-docker.sh\n  - docker/Dockerfile\n  - docker/Dockerfile.server\n"+
 		"  - install/install.sh\n  - docker/entrypoint.sh\n  - neodesk-server/VERSION\n  - neodesk-server/internal/productversion/VERSION\n", "")
 	got := readTree(t, root)
-	want := versionTree("3.5.271")
+	want := versionTree("3.5.271-dev.1")
 	// The development build's bump opens no section in the changelog: what
 	// is under Unreleased stays there until a release
 	want["CHANGELOG.md"] = versionTree("3.5.270")["CHANGELOG.md"]
@@ -96,7 +96,7 @@ func TestBumpVersionPatch(t *testing.T) {
 			t.Errorf("%s:\n%q\nwant:\n%q", name, got[name], text)
 		}
 	}
-	runBump(root, nil, "--verify").want(t, 0, "All Tier 1/2 version files match VERSION (3.5.271).\n", "")
+	runBump(root, nil, "--verify").want(t, 0, "All Tier 1/2 version files match VERSION (3.5.271-dev.1).\n", "")
 
 	// Entries written under Unreleased survive any number of these bumps
 	entries := "## [Unreleased]\n\n### Fixed\n- a\n\n---\n\n## [3.5.270] — 2026-11-21\n\n- x\n"
@@ -106,7 +106,7 @@ func TestBumpVersionPatch(t *testing.T) {
 			t.Fatalf("got %+v", r)
 		}
 	}
-	if got := readTree(t, root); got["VERSION"] != "3.5.274\n" || got["CHANGELOG.md"] != entries {
+	if got := readTree(t, root); got["VERSION"] != "3.5.271-dev.4\n" || got["CHANGELOG.md"] != entries {
 		t.Errorf("after three bumps: VERSION %q, changelog:\n%q", got["VERSION"], got["CHANGELOG.md"])
 	}
 }
@@ -195,7 +195,7 @@ func TestBumpVersionArguments(t *testing.T) {
 	runBump(root, nil).want(t, 1, bumpUsage, "")
 	runBump(root, nil, "--fast").want(t, 1, bumpUsage, "")
 	// --patch goes before --minor and --set
-	if r := runBump(root, nil, "--dry-run", "--set", "9.9.9", "--minor", "--patch"); !strings.HasPrefix(r.stdout, "[dry-run] Version 3.5.270 → 3.5.271\n") {
+	if r := runBump(root, nil, "--dry-run", "--set", "9.9.9", "--minor", "--patch"); !strings.HasPrefix(r.stdout, "[dry-run] Version 3.5.270 → 3.5.271-dev.1\n") {
 		t.Errorf("got %+v", r)
 	}
 	runBump(root, nil, "--set", " 3.5.270 ").want(t, 0, "Version already 3.5.270; nothing to bump.\nVersion 3.5.270 → 3.5.270\nNo file changes required.\n", "")
@@ -206,7 +206,8 @@ func TestBumpVersionArguments(t *testing.T) {
 
 // A release candidate: --set takes 3.6.0-rc.1 and writes it into every
 // version file, --verify passes on it (Version Verify), and the next
-// --patch (Version Bump) makes 3.6.1 without the suffix (L235).
+// --patch (Version Bump) makes the first development build of the next
+// patch, 3.6.1-dev.1 (#1108; L235 made it 3.6.1).
 func TestBumpVersionReleaseCandidate(t *testing.T) {
 	root := t.TempDir()
 	writeTree(t, root, versionTree("3.5.272"))
@@ -225,10 +226,10 @@ func TestBumpVersionReleaseCandidate(t *testing.T) {
 	}
 	runBump(root, nil, "--verify").want(t, 0, "All Tier 1/2 version files match VERSION (3.6.0-rc.1).\n", "")
 	runBump(root, nil, "--sync").want(t, 0, "All Tier 1/2 files already match VERSION (3.6.0-rc.1).\n", "")
-	if r := runBump(root, nil, "--patch"); r.code != 0 || !strings.HasPrefix(r.stdout, "Version 3.6.0-rc.1 → 3.6.1\n") {
+	if r := runBump(root, nil, "--patch"); r.code != 0 || !strings.HasPrefix(r.stdout, "Version 3.6.0-rc.1 → 3.6.1-dev.1\n") {
 		t.Fatalf("--patch after the candidate: %+v", r)
 	}
-	runBump(root, nil, "--verify").want(t, 0, "All Tier 1/2 version files match VERSION (3.6.1).\n", "")
+	runBump(root, nil, "--verify").want(t, 0, "All Tier 1/2 version files match VERSION (3.6.1-dev.1).\n", "")
 	writeTree(t, root, map[string]string{"VERSION": "3.7.0-beta.2\n"})
 	if r := runBump(root, nil, "--dry-run", "--minor"); r.code != 0 || !strings.HasPrefix(r.stdout, "[dry-run] Version 3.7.0-beta.2 → 3.8.0\n") {
 		t.Errorf("--minor after a pre-release: %+v", r)
@@ -271,7 +272,7 @@ func TestBumpVersionChangelog(t *testing.T) {
 	tree := versionTree("3.5.270")
 	delete(tree, "CHANGELOG.md")
 	writeTree(t, root, tree)
-	if r := runBump(root, nil, "--patch"); r.code != 0 || strings.Contains(r.stdout, "CHANGELOG") || readTree(t, root)["VERSION"] != "3.5.271\n" {
+	if r := runBump(root, nil, "--patch"); r.code != 0 || strings.Contains(r.stdout, "CHANGELOG") || readTree(t, root)["VERSION"] != "3.5.271-dev.1\n" {
 		t.Errorf("got %+v", r)
 	}
 }
@@ -296,5 +297,42 @@ func TestBumpVersionOnTheRepository(t *testing.T) {
 	r := runCommand(bumpVersion, repoRoot(t), "--verify")
 	if r.code != 0 || !strings.HasPrefix(r.stdout, "All Tier 1/2 version files match VERSION (") {
 		t.Errorf("got %+v", r)
+	}
+}
+
+// Development builds are pre-releases of the next patch (#1108): after a
+// release --patch counts 4.0.1-dev.1, 4.0.1-dev.2; --set of a development
+// number opens no changelog section; the release 4.0.1 opens its section
+// and the next --patch starts 4.0.2-dev.1.
+func TestBumpVersionDevelopmentBuilds(t *testing.T) {
+	root := t.TempDir()
+	writeTree(t, root, versionTree("4.0.0"))
+	unreleased := versionTree("4.0.0")["CHANGELOG.md"]
+	for _, step := range []struct {
+		args     []string
+		from, to string
+	}{
+		{[]string{"--patch"}, "4.0.0", "4.0.1-dev.1"},
+		{[]string{"--patch"}, "4.0.1-dev.1", "4.0.1-dev.2"},
+		{[]string{"--set", "4.0.1-dev.9"}, "4.0.1-dev.2", "4.0.1-dev.9"},
+		{[]string{"--patch"}, "4.0.1-dev.9", "4.0.1-dev.10"},
+	} {
+		r := runBump(root, nil, step.args...)
+		if r.code != 0 || !strings.HasPrefix(r.stdout, "Version "+step.from+" → "+step.to+"\n") || strings.Contains(r.stdout, "CHANGELOG") {
+			t.Fatalf("%v: %+v", step.args, r)
+		}
+		if got := readTree(t, root); got["VERSION"] != step.to+"\n" || got["CHANGELOG.md"] != unreleased {
+			t.Fatalf("%v: VERSION %q, the changelog changed: %v", step.args, got["VERSION"], got["CHANGELOG.md"] != unreleased)
+		}
+	}
+	runBump(root, nil, "--verify").want(t, 0, "All Tier 1/2 version files match VERSION (4.0.1-dev.10).\n", "")
+	if r := runBump(root, nil, "--set", "4.0.1"); r.code != 0 || !strings.HasPrefix(r.stdout, "Version 4.0.1-dev.10 → 4.0.1\n") {
+		t.Fatalf("--set 4.0.1: %+v", r)
+	}
+	if got := readTree(t, root)["CHANGELOG.md"]; !strings.Contains(got, "## [4.0.1] — ") {
+		t.Errorf("the release opened no section:\n%s", got)
+	}
+	if r := runBump(root, nil, "--patch"); r.code != 0 || !strings.HasPrefix(r.stdout, "Version 4.0.1 → 4.0.2-dev.1\n") {
+		t.Fatalf("--patch after 4.0.1: %+v", r)
 	}
 }
