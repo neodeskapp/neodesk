@@ -67194,6 +67194,16 @@
      },
      "403": {
       "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "503": {
+      "description": "database_busy: the database stayed locked, for example by a commit on a slow disk; nothing was saved and trying again works",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
      }
     },
     "security": [
