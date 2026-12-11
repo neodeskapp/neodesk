@@ -1671,10 +1671,29 @@ func (s *SQLiteDB) GetPeerAvailabilityEvents(peerID string, from, to time.Time) 
 }
 
 func (s *SQLiteDB) CleanupOldAvailabilityEvents(maxAge time.Duration) (int64, error) {
+	cutoff := time.Now().UTC().Add(-maxAge).Format("2006-01-02 15:04:05")
+	return s.deleteSome(`peer_availability_events WHERE created_at < ?`, cutoff)
+}
+
+// deleteSome deletes the rows of "table WHERE ..." when a read finds one,
+// and returns how many went. The hourly clean-ups usually find none, and
+// a delete waits for the file's write lock while another connection (the
+// console's) holds it, with every request of this server behind it on
+// the one connection; a read in WAL mode doesn't wait.
+func (s *SQLiteDB) deleteSome(tableWhere string, args ...any) (int64, error) {
+	s.mu.RLock()
+	var one int
+	err := s.db.QueryRow(`SELECT 1 FROM `+tableWhere+` LIMIT 1`, args...).Scan(&one)
+	s.mu.RUnlock()
+	if err == sql.ErrNoRows {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cutoff := time.Now().UTC().Add(-maxAge).Format("2006-01-02 15:04:05")
-	res, err := s.db.Exec(`DELETE FROM peer_availability_events WHERE created_at < ?`, cutoff)
+	res, err := s.db.Exec(`DELETE FROM `+tableWhere, args...)
 	if err != nil {
 		return 0, err
 	}
@@ -1922,15 +1941,9 @@ func (s *SQLiteDB) ListPeerConnectionSessions(hostID string, limit int) ([]*Peer
 }
 
 func (s *SQLiteDB) CleanupOldPeerConnectionSessions(maxAge time.Duration) (int64, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	cutoff := time.Now().UTC().Add(-maxAge).Format("2006-01-02 15:04:05")
-	res, err := s.db.Exec(`DELETE FROM peer_connection_sessions WHERE started_at < ? AND ended_at IS NOT NULL AND reported >= ?`,
+	return s.deleteSome(`peer_connection_sessions WHERE started_at < ? AND ended_at IS NOT NULL AND reported >= ?`,
 		cutoff, SessionReportedAll)
-	if err != nil {
-		return 0, err
-	}
-	return res.RowsAffected()
 }
 
 // UpdatePeerSysinfo updates hostname, os, and version for a peer.
