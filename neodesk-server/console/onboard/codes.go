@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 )
@@ -123,6 +124,23 @@ type Codes struct {
 // NewCodes returns the codes of the API server behind api.
 func NewCodes(api *goapi.Client) *Codes { return &Codes{api: api} }
 
+// apiLockWait is how long a statement of the API server waits when another
+// connection holds the SQLite file (its busy timeout) before it fails.
+const apiLockWait = 5 * time.Second
+
+// codeCallTimeout bounds a call about codes. Each of these writes on the
+// API server, which has one connection: a call can wait out another write
+// queued before it and then its own, about two lock waits. The console
+// waits longer than that, so it hears the API server's answer (the code,
+// or store_failed) instead of giving up with a generic error while the
+// server only waits for the file. The client's default (five seconds, the
+// same as one lock wait) ended Quick support when a commit took that long
+// on a slow disk (#1123).
+const codeCallTimeout = 3 * apiLockWait
+
+// errStoreFailed is the API server's answer when writing the code failed.
+const errStoreFailed = "store_failed"
+
 // answer is the API server's answer to a code route.
 type answer struct {
 	Success bool   `json:"success"`
@@ -190,7 +208,7 @@ func (c *Codes) Invite(ctx context.Context, id string) (InviteState, error) {
 
 // call sends one request and reads the answer whatever its status.
 func (c *Codes) call(ctx context.Context, method, path string, body any) (int, answer, error) {
-	opts := []goapi.CallOption{goapi.ValidateStatus(func(int) bool { return true })}
+	opts := []goapi.CallOption{goapi.ValidateStatus(func(int) bool { return true }), goapi.Timeout(codeCallTimeout)}
 	if body != nil {
 		opts = append(opts, goapi.Body(body))
 	}
@@ -223,6 +241,13 @@ func failure(what string, status int, out answer) error {
 // Create makes a code and returns its text, which nothing keeps.
 func (c *Codes) Create(ctx context.Context, n NewCode) (string, Code, error) {
 	status, out, err := c.call(ctx, http.MethodPost, "/onboard/codes", n)
+	if err == nil && status == http.StatusInternalServerError && out.Error == errStoreFailed {
+		// The API server stored nothing: the code is one statement, and it
+		// failed, mostly on a lock of the SQLite file that outlasted its
+		// wait. A second try makes a new code, so it can't leave two.
+		// Nothing is retried after a timeout, where the code may exist.
+		status, out, err = c.call(ctx, http.MethodPost, "/onboard/codes", n)
+	}
 	if err != nil {
 		return "", Code{}, err
 	}

@@ -561,9 +561,22 @@ func (s *Service) claimDue(ctx context.Context, n int) ([]*Delivery, error) {
 			skipArgs = append(skipArgs, k.Name())
 		}
 	}
+	// On SQLite the console has one write connection, and a statement on it
+	// waits up to five seconds while another connection holds the file. An
+	// idle server has nothing due every time, so it asks on a read
+	// connection first and takes the write connection only for work.
+	var first string
+	err := s.o.DB.QueryRow(ctx, `SELECT id FROM integration_deliveries WHERE status = 'pending' AND next_ms <= ? AND locked_until_ms < ?`+skip+`
+		LIMIT 1`, append([]any{now, now}, skipArgs...)...).Scan(&first)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
 	args := append([]any{until, lock, now, now}, skipArgs...)
 	args = append(args, n, now)
-	_, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
+	_, err = s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
 		WHERE id IN (SELECT id FROM integration_deliveries WHERE status = 'pending' AND next_ms <= ? AND locked_until_ms < ?`+skip+`
 			ORDER BY next_ms, id LIMIT ?)
 		AND status = 'pending' AND locked_until_ms < ?`, args...)
