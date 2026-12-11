@@ -45,7 +45,10 @@ func LoadCompanionOffer(ctx context.Context, q store.Querier) (bool, error) {
 }
 
 // SaveCompanionOffer stores the switch under the new name and drops the
-// row of the old one, in one transaction: a failure leaves the old value.
+// row of the old one in one transaction, so both changes commit together
+// or neither does. A failed statement leaves the old value. When
+// PostgreSQL loses the acknowledgement of the commit the result is
+// unknown, and the route answers it as a server error, not as busy.
 func SaveCompanionOffer(ctx context.Context, db *store.DB, on bool) error {
 	value := "0"
 	if on {
