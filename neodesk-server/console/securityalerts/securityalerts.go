@@ -35,6 +35,7 @@ package securityalerts
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"strconv"
@@ -573,15 +574,23 @@ type digest struct {
 // transaction holds a lock for the kind, so two instances never send the
 // same items.
 func (s *Service) flush(ctx context.Context, kind string, now time.Time) (*digest, error) {
-	var waiting int64
-	if err := s.opts.DB.QueryRow(ctx, `SELECT COUNT(*) FROM security_alert_items WHERE kind = ? AND sent_ms IS NULL`, kind).Scan(&waiting); err != nil {
-		return nil, fmt.Errorf("read the security alert items: %w", err)
-	}
-	if waiting == 0 {
+	// Whether a digest is due is asked on a read connection first: items
+	// wait for minutes to hours, the flush runs every minute for every
+	// kind, and the transaction takes the console's one write connection on
+	// SQLite. The transaction asks again.
+	var firstMS int64
+	err := s.opts.DB.QueryRow(ctx, `SELECT created_ms FROM security_alert_items WHERE kind = ? AND sent_ms IS NULL ORDER BY id LIMIT 1`, kind).Scan(&firstMS)
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
+	if err != nil {
+		return nil, fmt.Errorf("read the security alert items: %w", err)
+	}
+	if due, err := dueAt(ctx, s.opts.DB, kind, firstMS, now); err != nil || now.Before(due) {
+		return nil, err
+	}
 	var out *digest
-	err := s.opts.DB.InTx(ctx, func(tx *store.Tx) error {
+	err = s.opts.DB.InTx(ctx, func(tx *store.Tx) error {
 		if tx.Dialect() == store.Postgres {
 			if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(?)", lockKey(kind)); err != nil {
 				return fmt.Errorf("lock the security alerts: %w", err)
@@ -614,20 +623,8 @@ func (s *Service) flush(ctx context.Context, kind string, now time.Time) (*diges
 			return nil
 		}
 
-		var sent int64
-		var last sql.NullInt64
-		if err := tx.QueryRow(ctx, `SELECT COUNT(DISTINCT sent_ms), MAX(sent_ms) FROM security_alert_items
-			WHERE kind = ? AND sent_ms > ?`, kind, now.Add(-24*time.Hour).UnixMilli()).Scan(&sent, &last); err != nil {
-			return fmt.Errorf("read the last security alerts: %w", err)
-		}
-		due := time.UnixMilli(firstMS).Add(FirstDelay)
-		if last.Valid {
-			if next := time.UnixMilli(last.Int64).Add(gapAfter(sent)); next.After(due) {
-				due = next
-			}
-		}
-		if now.Before(due) {
-			return nil
+		if due, err := dueAt(ctx, tx, kind, firstMS, now); err != nil || now.Before(due) {
+			return err
 		}
 
 		if _, err := tx.Exec(ctx, `UPDATE security_alert_items SET sent_ms = ? WHERE kind = ? AND sent_ms IS NULL AND id <= ?`,
@@ -641,6 +638,25 @@ func (s *Service) flush(ctx context.Context, kind string, now time.Time) (*diges
 		return nil
 	})
 	return out, err
+}
+
+// dueAt is when the digest of a kind is due whose first waiting item came
+// at firstMS: FirstDelay after it, and no sooner than the gap after the
+// digests of the last 24 hours.
+func dueAt(ctx context.Context, q store.Querier, kind string, firstMS int64, now time.Time) (time.Time, error) {
+	var sent int64
+	var last sql.NullInt64
+	if err := q.QueryRow(ctx, `SELECT COUNT(DISTINCT sent_ms), MAX(sent_ms) FROM security_alert_items
+		WHERE kind = ? AND sent_ms > ?`, kind, now.Add(-24*time.Hour).UnixMilli()).Scan(&sent, &last); err != nil {
+		return time.Time{}, fmt.Errorf("read the last security alerts: %w", err)
+	}
+	due := time.UnixMilli(firstMS).Add(FirstDelay)
+	if last.Valid {
+		if next := time.UnixMilli(last.Int64).Add(gapAfter(sent)); next.After(due) {
+			due = next
+		}
+	}
+	return due, nil
 }
 
 // lockKey is the advisory lock of a kind's digests.
