@@ -3,9 +3,11 @@ package alerts
 import (
 	"context"
 	"sync"
+	"time"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
@@ -44,5 +46,36 @@ func TestSweepInTheCooldownLeavesTheWriterAlone(t *testing.T) {
 	engine.Wait()
 	if got := alertsIn(t, db); len(got) != 2 || got[1].deviceID != "off-1h" {
 		t.Fatalf("alerts %+v, want one more for off-1h", got)
+	}
+}
+
+// A device's report is evaluated as before: its cooldown is checked in the
+// cooldown step only, which waits for the writer. A reading just before
+// the cooldown ends then counts after it instead of being dropped on an
+// earlier read; only the periodic offline sweep looks first.
+func TestAReportInTheCooldownWaitsForTheWriter(t *testing.T) {
+	db := storetest.Migrated(t)
+	ctx := context.Background()
+	addRule(t, db, "cpu_usage", "gt", 80, map[string]any{"cooldown_secs": 600})
+	engine := New(Options{DB: db, Logger: &logLines{}})
+	if err := engine.EvaluateRules(ctx, jsbind.String("dev-1"), "cpu_usage", jsbind.Number(95), EvalOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if got := alertsIn(t, db); len(got) != 1 {
+		t.Fatalf("alerts of the first report %+v, want one", got)
+	}
+
+	release := storetest.HoldFile(t, db)
+	const held = 1500 * time.Millisecond
+	go func() { time.Sleep(held); release() }()
+	start := time.Now()
+	if err := engine.EvaluateRules(ctx, jsbind.String("dev-1"), "cpu_usage", jsbind.Number(95), EvalOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took < held-200*time.Millisecond {
+		t.Fatalf("a report in the cooldown was done after %s under a held file; want it to wait for the writer as before", took)
+	}
+	if got := alertsIn(t, db); len(got) != 1 {
+		t.Fatalf("alerts %+v, want still one: the report is in the cooldown", got)
 	}
 }
