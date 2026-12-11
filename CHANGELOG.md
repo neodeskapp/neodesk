@@ -1,6 +1,13 @@
 ## [Unreleased]
 
 ### Changed
+- _(none yet)_
+
+---
+
+## [4.0.0] — 2026-12-11
+
+### Changed
 - The built-in Remote operator role (technician) gets the support pages
   only: Overview, All devices, Address books, Sites, Remote sessions,
   Help requests, Tickets, Feedback, Chat and Network tools. By default it
@@ -1024,3 +1031,4 @@ Second release candidate, and the first as NeoDesk.
 [4.0.0-rc.1]: https://github.com/neodeskapp/neodesk/compare/v3.7.0-rc.1...v4.0.0-rc.1
 [4.0.0-rc.2]: https://github.com/neodeskapp/neodesk/compare/v4.0.0-rc.1...v4.0.0-rc.2
 [4.0.0-rc.3]: https://github.com/neodeskapp/neodesk/compare/v4.0.0-rc.2...v4.0.0-rc.3
+[4.0.0]: https://github.com/neodeskapp/neodesk/compare/v4.0.0-rc.3...v4.0.0
