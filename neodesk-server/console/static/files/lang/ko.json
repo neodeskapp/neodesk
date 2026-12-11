@@ -11840,6 +11840,7 @@
     "scope_id_names_organization_group_device": "scope_id는 조직, 그룹 또는 장치를 지정합니다",
     "body_must_settings_json": "본문은 JSON 형식의 설정이어야 합니다",
     "benchmark_already_running": "벤치마크가 이미 실행 중입니다",
+    "companion_import_running": "Companion 릴리스 가져오기가 이미 진행 중입니다. 끝난 뒤 다시 시도하세요.",
     "invalid_badge_configuration": "잘못된 배지 구성",
     "service_command_could_not_started": "서비스 명령을 시작할 수 없습니다",
     "enter_days_whole_number_from_0": "일 수를 0에서 3650 사이의 정수로 입력하세요(0은 모두 보관).",

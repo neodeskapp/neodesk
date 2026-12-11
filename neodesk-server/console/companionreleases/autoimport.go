@@ -108,14 +108,6 @@ func (s *Service) SetPaused(paused bool, by string) (AutoImportState, error) {
 	})
 }
 
-// RecordImport notes a release imported by hand, so the state shows the
-// newest import whoever made it.
-func (s *Service) RecordImport(tag string) {
-	_, _ = s.updateState(func(state *AutoImportState) {
-		state.LastImport, state.LastImportAt = tag, s.stamp()
-	})
-}
-
 // ImportIfDue runs one look of the automatic import: nothing while it is
 // paused, else ImportLatest. A release that is in the cache already, or
 // not newer than the cache's newest, is up to date. It returns the release
@@ -125,6 +117,22 @@ func (s *Service) ImportIfDue(ctx context.Context) (*Imported, AutoImportState, 
 		return nil, state, nil
 	}
 	imported, err := s.ImportLatest(ctx)
+	// An import by hand runs: it records its own result, and the next look
+	// comes in AutoImportInterval
+	if errors.Is(err, ErrImportRunning) {
+		return nil, s.AutoImport(), nil
+	}
+	return s.recordLook(imported, err)
+}
+
+// RecordLook notes what an import by hand found, as a look of the
+// automatic import does, so the page shows its result and the newest
+// import whoever made it.
+func (s *Service) RecordLook(imported Imported, err error) {
+	_, _, _ = s.recordLook(imported, err)
+}
+
+func (s *Service) recordLook(imported Imported, err error) (*Imported, AutoImportState, error) {
 	state, stateErr := s.updateState(func(state *AutoImportState) {
 		state.LastCheck = s.stamp()
 		switch {

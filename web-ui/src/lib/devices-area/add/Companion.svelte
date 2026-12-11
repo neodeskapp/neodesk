@@ -24,7 +24,7 @@
 		type CompanionRelease
 	} from '#lib/api/companion.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
-	import { fill, isAdminRole, releaseError } from '#lib/clients/companion.ts';
+	import { importResult, isAdminRole, releaseError } from '#lib/clients/companion.ts';
 	import { externalLinks } from '#lib/clients/links.ts';
 	import { around, pieces } from '#lib/clients/text.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
@@ -93,18 +93,61 @@
 		tone: 'neutral'
 	});
 
+	/** How often the page asks whether a running import has ended */
+	const IMPORT_POLL_MS = 3000;
+	let gone = false;
+	$effect(() => () => {
+		gone = true;
+	});
+
+	/**
+	 * Import the latest release. The server answers once it checked the
+	 * release's tag and downloads its files after the answer, which takes
+	 * minutes on a slow line: the page waits for the import's end in the
+	 * automatic import's state. An import that runs already (by hand
+	 * elsewhere, or the automatic one) is waited for the same way.
+	 */
 	async function runImport() {
 		if (importing) return;
 		importing = true;
 		status = { message: t('companion.sync_importing'), tone: 'neutral' };
 		try {
-			const tag = await importLatest();
-			status = { message: fill(t('companion.sync_imported'), { tag }), tone: 'ok' };
-			await load();
+			await importLatest();
 		} catch (err) {
-			status = { message: why(err), tone: 'error' };
-		} finally {
-			importing = false;
+			if (!(err instanceof ApiError && err.code === 'import_running')) {
+				status = { message: why(err), tone: 'error' };
+				importing = false;
+				return;
+			}
+		}
+		await waitForImport();
+	}
+
+	/** Shows the running import's progress until it ends, then its result */
+	async function waitForImport() {
+		importing = true;
+		status = { message: t('companion.sync_importing'), tone: 'neutral' };
+		while (!gone) {
+			await new Promise((resolve) => setTimeout(resolve, IMPORT_POLL_MS));
+			let state: AutoImport;
+			try {
+				state = await getAutoImport();
+			} catch {
+				continue;
+			}
+			showAuto(state);
+			const result = importResult(
+				state,
+				t('companion.sync_imported'),
+				(k) => (has(k) ? t(k) : undefined),
+				t('companion.request_failed')
+			);
+			if (result) {
+				status = result;
+				importing = false;
+				await load();
+				return;
+			}
 		}
 	}
 
@@ -128,7 +171,10 @@
 
 	async function loadAuto(): Promise<void> {
 		try {
-			showAuto(await getAutoImport());
+			const state = await getAutoImport();
+			showAuto(state);
+			// An import that runs as the page opens: show it and wait for it
+			if (state.importing && canImport && !importing) void waitForImport();
 		} catch (err) {
 			autoError = why(err);
 		}

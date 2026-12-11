@@ -779,6 +779,68 @@ func TestACommandFollowsWorkItStarted(t *testing.T) {
 	}
 }
 
+// The Companion release import answers 202 once the release's tag is
+// checked and downloads after the answer, one import at a time and with
+// no id: companion releases-sync waits until the state no longer says
+// importing and ends with what the import came to. A failed import ends it
+// with a failure; a refusal (409) and an older server's 201 end it at once.
+func TestACommandFollowsWorkThatRunsOneAtATime(t *testing.T) {
+	followEvery = time.Millisecond
+	t.Cleanup(func() { followEvery = 2 * time.Second })
+	f := newFake(t)
+	var post func() (int, string)
+	var states []string
+	polls := 0
+	f.answer = func(r *http.Request) (int, string) {
+		if r.Method == http.MethodPost {
+			return post()
+		}
+		state := states[min(polls, len(states)-1)]
+		polls++
+		return 200, state
+	}
+	env := map[string]string{"NEODESK_URL": f.srv.URL, "NEODESK_TOKEN": testToken}
+	started := func() (int, string) { return 202, `{"success":true,"tag":"companion-v1.0.0","running":true}` }
+	importing := `{"success":true,"importing":true,"last_result":"up_to_date","last_import":"companion-v0.0.18"}`
+	ended := func(result string) string {
+		return `{"success":true,"importing":false,"last_result":"` + result + `","last_import":"companion-v1.0.0","last_error":"x"}`
+	}
+	post, states, polls = started, []string{importing, importing, ended("imported")}, 0
+	code, stdout, stderr := runCLI(t, env, "", "companion", "releases-sync", "--json")
+	if code != ExitOK || polls != 3 || !strings.Contains(stdout, `"companion-v1.0.0"`) || !strings.Contains(stdout, `"imported"`) {
+		t.Fatalf("exit %d after %d polls: %s %s", code, polls, stdout, stderr)
+	}
+	if last := f.reqs[len(f.reqs)-1]; last.Method != http.MethodGet || last.URL.Path != "/api/companion-releases/auto-import" {
+		t.Errorf("polled %s %s", last.Method, last.URL.Path)
+	}
+	post, states, polls = started, []string{importing, ended("failed")}, 0
+	if code, _, stderr := runCLI(t, env, "", "companion", "releases-sync"); code != ExitFailed || !strings.Contains(stderr, "ended failed") {
+		t.Errorf("a failed import: exit %d: %s", code, stderr)
+	}
+	for _, answer := range []struct {
+		status int
+		body   string
+		code   int
+	}{
+		{409, `{"success":false,"error":"An import of the Companion release is already running. Try again when it has ended.","code":"import_running"}`, ExitRejected},
+		{201, `{"success":true,"tag":"companion-v1.0.0","manifest":{}}`, ExitOK},
+	} {
+		post, states, polls = func() (int, string) { return answer.status, answer.body }, []string{importing}, 0
+		if code, _, stderr := runCLI(t, env, "", "companion", "releases-sync"); code != answer.code || polls != 0 {
+			t.Errorf("%d: exit %d after %d polls: %s", answer.status, code, polls, stderr)
+		}
+	}
+	// An import that doesn't end within the wait
+	cmd := mustFind(t, "companion", "releases-sync")
+	seconds := cmd.Follow.Seconds
+	cmd.Follow.Seconds = 0
+	t.Cleanup(func() { cmd.Follow.Seconds = seconds })
+	post, states, polls = started, []string{importing}, 0
+	if code, _, stderr := runCLI(t, env, "", "companion", "releases-sync"); code != ExitFailed || !strings.Contains(stderr, "neodesk companion auto-import") {
+		t.Errorf("a wait that runs out: exit %d: %s", code, stderr)
+	}
+}
+
 func mustFind(t *testing.T, group, action string) *Command {
 	t.Helper()
 	tbl, err := Load()

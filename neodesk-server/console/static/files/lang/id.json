@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "scope_id menunjuk organisasi, grup, atau perangkat",
     "body_must_settings_json": "isi permintaan harus berupa pengaturan dalam JSON",
     "benchmark_already_running": "Benchmark sudah berjalan",
+    "companion_import_running": "Impor rilis Companion sudah berjalan. Coba lagi setelah selesai.",
     "invalid_badge_configuration": "Konfigurasi lencana tidak valid",
     "service_command_could_not_started": "Perintah layanan tidak dapat dimulai",
     "enter_days_whole_number_from_0": "Masukkan jumlah hari sebagai bilangan bulat dari 0 hingga 3650 (0 menyimpan semuanya).",

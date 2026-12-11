@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "A scope_id a szervezetet, csoportot vagy eszközt nevezi meg",
     "body_must_settings_json": "a törzsnek a beállításokat kell tartalmaznia JSON formátumban",
     "benchmark_already_running": "A teljesítményteszt már fut",
+    "companion_import_running": "A Companion kiadás importálása már folyamatban van. Próbálja újra, ha befejeződött.",
     "invalid_badge_configuration": "Érvénytelen jelvénybeállítás",
     "service_command_could_not_started": "A szolgáltatásparancsot nem sikerült elindítani",
     "enter_days_whole_number_from_0": "A napokat 0 és 3650 közötti egész számként add meg (0 esetén minden megmarad).",

@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "scope_id angiver organisationen, gruppen eller enheden",
     "body_must_settings_json": "indholdet skal være indstillingerne som JSON",
     "benchmark_already_running": "Benchmark kører allerede",
+    "companion_import_running": "En import af Companion-udgivelsen kører allerede. Prøv igen, når den er færdig.",
     "invalid_badge_configuration": "Ugyldig badgekonfiguration",
     "service_command_could_not_started": "Tjenestekommandoen kunne ikke startes",
     "enter_days_whole_number_from_0": "Angiv antal dage som et helt tal fra 0 til 3650 (0 beholder alt).",

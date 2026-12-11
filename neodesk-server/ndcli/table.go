@@ -96,11 +96,18 @@ type Command struct {
 // it ended) and its result; Interrupted is where the state says the work
 // stopped half way ("data.interrupted"). Failures are the results that
 // end the command with a failure.
+//
+// Work the server runs one at a time and names no id follows Busy
+// instead: where the state is true while the work runs ("importing"),
+// with Result where it says what the work came to once it ended
+// ("last_result").
 type Follow struct {
 	Route       string   `json:"route"`
-	ID          string   `json:"id"`
-	Run         string   `json:"run"`
-	Interrupted string   `json:"interrupted"`
+	ID          string   `json:"id,omitempty"`
+	Run         string   `json:"run,omitempty"`
+	Interrupted string   `json:"interrupted,omitempty"`
+	Busy        string   `json:"busy,omitempty"`
+	Result      string   `json:"result,omitempty"`
 	Failures    []string `json:"failures"`
 	Seconds     int      `json:"seconds"`
 }

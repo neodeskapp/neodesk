@@ -43,6 +43,7 @@
    "body": {
     "kind": "json",
     "json": {
+     "importing": false,
      "interval_hours": 6,
      "off": true,
      "offered": null,
@@ -88,6 +89,7 @@
    "body": {
     "kind": "json",
     "json": {
+     "importing": false,
      "interval_hours": 6,
      "off": true,
      "offered": null,

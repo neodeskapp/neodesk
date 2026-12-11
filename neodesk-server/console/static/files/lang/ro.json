@@ -11911,6 +11911,7 @@
     "scope_id_names_organization_group_device": "scope_id indică organizația, grupul sau dispozitivul",
     "body_must_settings_json": "conținutul trebuie să fie setările în format JSON",
     "benchmark_already_running": "Testul de performanță rulează deja",
+    "companion_import_running": "Un import al versiunii Companion rulează deja. Încearcă din nou după ce se termină.",
     "invalid_badge_configuration": "Configurație de insignă nevalidă",
     "service_command_could_not_started": "Comanda serviciului nu a putut fi pornită",
     "enter_days_whole_number_from_0": "Introdu zilele ca număr întreg de la 0 la 3650 (0 păstrează tot).",

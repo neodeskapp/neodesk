@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -161,12 +162,17 @@ func TestImportIfDue(t *testing.T) {
 	}
 }
 
-// An import by hand shows as the last import.
-func TestRecordImport(t *testing.T) {
+// An import by hand shows as the last import, and a failed one as the
+// last look's error.
+func TestRecordLook(t *testing.T) {
 	s := New(Options{DataDir: t.TempDir()})
-	s.RecordImport("companion-v0.0.15")
-	if got := s.AutoImport(); got.LastImport != "companion-v0.0.15" || got.LastImportAt == "" || got.Paused {
+	s.RecordLook(Imported{Tag: "companion-v0.0.15"}, nil)
+	if got := s.AutoImport(); got.LastImport != "companion-v0.0.15" || got.LastImportAt == "" || got.LastResult != ResultImported || got.Paused {
 		t.Errorf("state: %+v", got)
+	}
+	s.RecordLook(Imported{}, errors.New("generic_agent_release_checksum_mismatch:a.zip"))
+	if got := s.AutoImport(); got.LastResult != ResultFailed || got.LastError != "generic_agent_release_checksum_mismatch:a.zip" || got.LastImport != "companion-v0.0.15" {
+		t.Errorf("after a failed import: %+v", got)
 	}
 }
 

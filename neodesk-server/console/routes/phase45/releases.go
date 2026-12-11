@@ -50,9 +50,11 @@ func (h *handlers) signingStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 type syncAnswer struct {
-	Success  bool   `json:"success"`
-	Tag      string `json:"tag"`
-	Manifest any    `json:"manifest"`
+	Success bool   `json:"success"`
+	Tag     string `json:"tag"`
+	// Running is true: the import downloads the release's files after the
+	// answer; GET auto-import says when it ended and what came of it.
+	Running bool `json:"running"`
 }
 
 // importTimeout is how long a release import may take. It runs on its own
@@ -60,35 +62,62 @@ type syncAnswer struct {
 // the request does not stop it.
 const importTimeout = 30 * time.Minute
 
-// syncRelease answers POST /api/companion-releases/sync: it imports the newest
-// release from GitHub. A release the cache holds already, or one whose
-// tag is not newer than the cache's, is 409 with the error's code and
-// tag; every other failure is 502 with the reason.
+// syncRelease answers POST /api/companion-releases/sync: it imports the
+// newest release from GitHub. What is quick happens before the answer:
+// asking GitHub for the newest release and checking its tag. A release the
+// cache holds already, or one whose tag is not newer than the cache's, is
+// 409 with the error's code and tag; another import that runs (by hand or
+// the automatic one) is 409 import_running; an unreachable GitHub is 502.
+// Otherwise the answer is 202 with the tag, and the download of the
+// release's files, which takes minutes on a slow line, goes on after it:
+// a request held open that long is cut off by the server's write deadline
+// or a proxy. GET auto-import says importing while it runs and its result
+// after (last_result, last_import, last_error).
 func (h *handlers) syncRelease(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), importTimeout)
-	defer cancel()
-	// A server with a release key of its own also takes the newest
-	// official release, which generic Companions update to
+	// The audit entries and the rebuild come after the answer
+	logged := r.WithContext(context.WithoutCancel(r.Context()))
+	pending, err := h.releases.BeginLatest(ctx)
+	if err != nil {
+		go func() {
+			defer cancel()
+			h.importOfficial(ctx, logged)
+		}()
+		switch {
+		case errors.Is(err, companionreleases.ErrImportRunning):
+			kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.companion_import_running", nil), "import_running")
+		case errors.Is(err, companionreleases.ErrAlreadyImported) || errors.Is(err, companionreleases.ErrNotNewer):
+			fail(w, r, http.StatusConflict, err.Error())
+		default:
+			fail(w, r, http.StatusBadGateway, err.Error())
+		}
+		return
+	}
+	go func() {
+		defer cancel()
+		imported, err := pending.Finish(ctx)
+		h.releases.RecordLook(imported, err)
+		if err == nil {
+			_ = h.d.LogAction(logged, "generic_agent_release_imported", "Imported NeoDesk Companion release "+imported.Tag)
+		}
+		// The page reads importing until the result and its entry are in
+		pending.Done()
+		if err == nil && h.d.CompanionUpdates != nil {
+			// Embedded profiles get their builds at the new tag, as after an
+			// automatic import
+			h.d.CompanionUpdates.Rebuild(ctx, imported.Tag)
+		}
+		h.importOfficial(ctx, logged)
+	}()
+	kit.JSON(w, r, http.StatusAccepted, syncAnswer{Success: true, Tag: pending.Tag(), Running: true})
+}
+
+// importOfficial takes the newest official release too on a server with a
+// release key of its own, which generic Companions update to.
+func (h *handlers) importOfficial(ctx context.Context, r *http.Request) {
 	if official, err := h.releases.ImportOfficial(ctx, false); err == nil && official != nil {
 		_ = h.d.LogAction(r, "generic_agent_release_imported", "Imported official NeoDesk Companion release "+official.Tag+", for the updates of generic Companions")
 	}
-	imported, err := h.releases.ImportLatest(ctx)
-	if err != nil {
-		status := http.StatusBadGateway
-		if errors.Is(err, companionreleases.ErrAlreadyImported) || errors.Is(err, companionreleases.ErrNotNewer) {
-			status = http.StatusConflict
-		}
-		fail(w, r, status, err.Error())
-		return
-	}
-	_ = h.d.LogAction(r, "generic_agent_release_imported", "Imported NeoDesk Companion release "+imported.Tag)
-	h.releases.RecordImport(imported.Tag)
-	if h.d.CompanionUpdates != nil {
-		// Embedded profiles get their builds at the new tag, as after an
-		// automatic import
-		go h.d.CompanionUpdates.Rebuild(context.WithoutCancel(r.Context()), imported.Tag)
-	}
-	kit.JSON(w, r, http.StatusCreated, syncAnswer{Success: true, Tag: imported.Tag, Manifest: imported.Manifest})
 }
 
 type autoImportAnswer struct {
@@ -99,6 +128,9 @@ type autoImportAnswer struct {
 	// Off is true when NEODESK_COMPANION_AUTO_IMPORT=off keeps the
 	// automatic import from running on this server, paused or not.
 	Off bool `json:"off"`
+	// Importing is true while an import runs, by hand or the automatic
+	// one; the last_* members say what the last one found once it ended.
+	Importing bool `json:"importing"`
 	// Offered is the release installed generic Companions update to: the
 	// newest one imported with its signed manifest, an official one on a
 	// server with a release key of its own; null for none.
@@ -111,7 +143,7 @@ type autoImportAnswer struct {
 func (h *handlers) autoImportAnswer(state companionreleases.AutoImportState) autoImportAnswer {
 	answer := autoImportAnswer{Success: true, AutoImportState: state,
 		IntervalHours: int(companionreleases.AutoImportInterval.Hours()), Versions: []companionupdates.VersionCount{},
-		Off: h.autoImportOff()}
+		Off: h.autoImportOff(), Importing: h.releases.Importing()}
 	if signed, ok := h.releases.Updates().LatestSigned(); ok {
 		answer.Offered = signed.Tag
 	}

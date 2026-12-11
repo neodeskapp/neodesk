@@ -11840,6 +11840,7 @@
     "scope_id_names_organization_group_device": "scope_id 用于指定组织、群组或设备",
     "body_must_settings_json": "请求内容必须是 JSON 格式的设置",
     "benchmark_already_running": "基准测试已在运行",
+    "companion_import_running": "Companion 版本的导入已在运行。请在其结束后重试。",
     "invalid_badge_configuration": "无效的徽章配置",
     "service_command_could_not_started": "无法启动服务命令",
     "enter_days_whole_number_from_0": "请输入 0 到 3650 之间的整数天数（0 表示全部保留）。",

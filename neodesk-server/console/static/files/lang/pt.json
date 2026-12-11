@@ -11840,6 +11840,7 @@
     "scope_id_names_organization_group_device": "scope_id indica a organização, o grupo ou o dispositivo",
     "body_must_settings_json": "o corpo deve conter as configurações em JSON",
     "benchmark_already_running": "O benchmark já está em execução",
+    "companion_import_running": "Já está em curso uma importação da versão do Companion. Tente novamente quando terminar.",
     "invalid_badge_configuration": "Configuração de selo inválida",
     "service_command_could_not_started": "Não foi possível iniciar o comando do serviço",
     "enter_days_whole_number_from_0": "Informe os dias como um número inteiro de 0 a 3650 (0 mantém tudo).",

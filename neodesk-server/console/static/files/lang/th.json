@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "scope_id ระบุองค์กร กลุ่ม หรืออุปกรณ์",
     "body_must_settings_json": "เนื้อหาต้องเป็นการตั้งค่าในรูปแบบ JSON",
     "benchmark_already_running": "การวัดประสิทธิภาพกำลังทำงานอยู่แล้ว",
+    "companion_import_running": "กำลังนำเข้ารุ่น Companion อยู่แล้ว ลองอีกครั้งเมื่อเสร็จสิ้น",
     "invalid_badge_configuration": "การกำหนดค่าป้ายไม่ถูกต้อง",
     "service_command_could_not_started": "เริ่มคำสั่งบริการไม่ได้",
     "enter_days_whole_number_from_0": "ป้อนจำนวนวันเป็นจำนวนเต็มตั้งแต่ 0 ถึง 3650 (0 คือเก็บทั้งหมด)",

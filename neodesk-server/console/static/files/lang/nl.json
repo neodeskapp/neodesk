@@ -11840,6 +11840,7 @@
     "scope_id_names_organization_group_device": "scope_id geeft de organisatie, groep of het apparaat aan",
     "body_must_settings_json": "de body moet de instellingen als JSON bevatten",
     "benchmark_already_running": "Benchmark loopt al",
+    "companion_import_running": "Er loopt al een import van de Companion-release. Probeer het opnieuw als die klaar is.",
     "invalid_badge_configuration": "Ongeldige badgeconfiguratie",
     "service_command_could_not_started": "Serviceopdracht kon niet worden gestart",
     "enter_days_whole_number_from_0": "Voer het aantal dagen in als geheel getal van 0 tot 3650 (0 bewaart alles).",

@@ -27,6 +27,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/text/collate"
@@ -112,6 +113,9 @@ type Service struct {
 
 	officialOnce sync.Once
 	official     *Service
+	// importing is held by the one import of this cache that runs
+	// (BeginLatest to Pending.Finish)
+	importing atomic.Bool
 }
 
 // New returns a Service.

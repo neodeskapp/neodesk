@@ -7693,6 +7693,10 @@
            "type": "integer",
            "description": "How often the automatic import looks for a new release"
           },
+          "importing": {
+           "type": "boolean",
+           "description": "An import runs, by hand or the automatic one; the last_* members say what the last one found once it ended"
+          },
           "offered": {
            "type": [
             "string",
@@ -7826,6 +7830,10 @@
           "interval_hours": {
            "type": "integer",
            "description": "How often the automatic import looks for a new release"
+          },
+          "importing": {
+           "type": "boolean",
+           "description": "An import runs, by hand or the automatic one; the last_* members say what the last one found once it ended"
           },
           "offered": {
            "type": [
@@ -8029,13 +8037,13 @@
    "post": {
     "operationId": "companionReleasesSync",
     "summary": "Fetch the newest NeoDesk Companion release from GitHub",
-    "description": "Imports the newest release from GitHub after checking the manifest's signature and the size and SHA-256 of every file. It can take minutes and runs on even when the caller stops waiting.",
+    "description": "Asks GitHub for the newest release and checks its tag, then answers 202 and downloads the release's files after the answer, checking the manifest's signature and the size and SHA-256 of every file. GET /api/companion-releases/auto-import says importing while it runs and its result after (last_result, last_import, last_error). One import runs at a time, by hand or the automatic one.",
     "tags": [
      "companion"
     ],
     "responses": {
-     "201": {
-      "description": "Imported",
+     "202": {
+      "description": "The import runs",
       "content": {
        "application/json": {
         "schema": {
@@ -8047,14 +8055,14 @@
           "tag": {
            "type": "string"
           },
-          "manifest": {
-           "type": "object",
-           "properties": {}
+          "running": {
+           "const": true
           }
          },
          "required": [
           "success",
-          "tag"
+          "tag",
+          "running"
          ]
         }
        }
@@ -8067,7 +8075,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "409": {
-      "description": "The newest release is imported already, or not newer than the cache's",
+      "description": "The newest release is imported already, or not newer than the cache's, or another import runs (code import_running)",
       "content": {
        "application/json": {
         "schema": {

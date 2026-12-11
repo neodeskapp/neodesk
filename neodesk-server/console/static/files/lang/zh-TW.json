@@ -11844,6 +11844,7 @@
     "scope_id_names_organization_group_device": "scope_id 用於指定組織、群組或裝置",
     "body_must_settings_json": "請求內容必須是 JSON 格式的設定",
     "benchmark_already_running": "效能測試已在執行",
+    "companion_import_running": "Companion 版本的匯入已在執行。請在其結束後再試一次。",
     "invalid_badge_configuration": "無效的徽章設定",
     "service_command_could_not_started": "無法啟動服務指令",
     "enter_days_whole_number_from_0": "請輸入 0 到 3650 之間的整數天數（0 表示全部保留）。",

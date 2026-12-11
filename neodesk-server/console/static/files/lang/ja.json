@@ -11840,6 +11840,7 @@
     "scope_id_names_organization_group_device": "scope_id は組織、グループ、デバイスを指定します",
     "body_must_settings_json": "本文は JSON 形式の設定である必要があります",
     "benchmark_already_running": "ベンチマークは既に実行中です",
+    "companion_import_running": "Companion リリースのインポートはすでに実行中です。終了してからもう一度お試しください。",
     "invalid_badge_configuration": "無効なバッジ設定",
     "service_command_could_not_started": "サービスコマンドを開始できませんでした",
     "enter_days_whole_number_from_0": "日数は 0 から 3650 の整数で入力してください (0 はすべて保持)。",

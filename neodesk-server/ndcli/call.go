@@ -253,6 +253,9 @@ var followEvery = 2 * time.Second
 // failure; the last says how to look again.
 func follow(env *Env, cmd *Command, o *options, c *conn, started *response) int {
 	f := cmd.Follow
+	if f.Busy != "" {
+		return followBusy(env, cmd, o, c, started)
+	}
 	var first any
 	_ = json.Unmarshal(started.body, &first)
 	id, _ := valueAt(first, f.ID).(string)
@@ -305,6 +308,47 @@ func follow(env *Env, cmd *Command, o *options, c *conn, started *response) int 
 			show(env, cmd, o, last)
 			fmt.Fprintf(env.Stderr, "neodesk: %s is still working after %d s; it goes on in the server, follow it with: neodesk %s\n",
 				cmd.Name, f.Seconds, strings.Join(append([]string{followCommand(cmd)}, o.positional...), " "))
+			return ExitFailed
+		}
+	}
+}
+
+// followBusy reads the state of work the server runs one at a time
+// (Follow.Busy) until it no longer runs or the wait is over, and shows
+// that last answer. A result among the failures and a wait that ran out
+// end the command with a failure; the last says how to look again.
+func followBusy(env *Env, cmd *Command, o *options, c *conn, started *response) int {
+	f := cmd.Follow
+	_, path, _ := strings.Cut(f.Route, " ")
+	deadline := time.Now().Add(time.Duration(f.Seconds) * time.Second)
+	last := started
+	for {
+		time.Sleep(followEvery)
+		res, err := c.do(context.Background(), request{method: "GET", path: path, query: url.Values{}})
+		if err != nil {
+			return reportConnError(env, err)
+		}
+		if !res.ok() {
+			return show(env, cmd, o, res)
+		}
+		last = res
+		var answer any
+		if json.Unmarshal(res.body, &answer) != nil {
+			return show(env, cmd, o, res)
+		}
+		if busy, _ := valueAt(answer, f.Busy).(bool); !busy {
+			result, _ := valueAt(answer, f.Result).(string)
+			if slices.Contains(f.Failures, result) {
+				show(env, cmd, o, res)
+				fmt.Fprintf(env.Stderr, "neodesk: %s ended %s\n", cmd.Name, result)
+				return ExitFailed
+			}
+			return show(env, cmd, o, res)
+		}
+		if time.Now().After(deadline) {
+			show(env, cmd, o, last)
+			fmt.Fprintf(env.Stderr, "neodesk: %s is still working after %d s; it goes on in the server, follow it with: neodesk %s\n",
+				cmd.Name, f.Seconds, followCommand(cmd))
 			return ExitFailed
 		}
 	}

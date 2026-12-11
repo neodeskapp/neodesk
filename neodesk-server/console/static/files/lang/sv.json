@@ -11846,6 +11846,7 @@
     "scope_id_names_organization_group_device": "scope_id anger organisationen, gruppen eller enheten",
     "body_must_settings_json": "innehållet måste vara inställningarna som JSON",
     "benchmark_already_running": "Prestandatestet körs redan",
+    "companion_import_running": "En import av Companion-utgåvan pågår redan. Försök igen när den är klar.",
     "invalid_badge_configuration": "Ogiltig märkeskonfiguration",
     "service_command_could_not_started": "Tjänstkommandot kunde inte startas",
     "enter_days_whole_number_from_0": "Ange dagarna som ett heltal från 0 till 3650 (0 behåller allt).",
