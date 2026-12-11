@@ -250,37 +250,30 @@ func (s *Service) Sweep(ctx context.Context) ([]*Ending, error) {
 		}
 	}
 
-	// Credentials that name a token that is gone
+	// Credentials that name a token that is gone. They are looked for on a
+	// read connection first: the sweep runs at least once a minute and
+	// almost never finds one, and the transaction takes the console's one
+	// write connection on SQLite. The transaction looks again.
 	var gone []*Ending
-	err = s.db.InTx(ctx, func(tx *store.Tx) error {
-		gone = nil
-		named, err := s.openMade(ctx, tx, nil, now)
-		if err != nil {
-			return err
-		}
-		missing := map[string]bool{}
-		for id := range named {
-			var n int
-			if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM admin_tokens WHERE public_id = ?`, id).Scan(&n); err != nil {
+	missing, err := s.madeByMissing(ctx, s.db, now)
+	if err == nil && len(missing) > 0 {
+		err = s.db.InTx(ctx, func(tx *store.Tx) error {
+			gone = nil
+			missing, err := s.madeByMissing(ctx, tx, now)
+			if err != nil || len(missing) == 0 {
 				return err
 			}
-			if n == 0 {
-				missing[id] = true
+			found, err := s.endMade(ctx, tx, missing, now)
+			if err != nil {
+				return err
 			}
-		}
-		if len(missing) == 0 {
+			for _, id := range sortedKeys(found) {
+				found[id].Why = EndDeleted
+				gone = append(gone, found[id])
+			}
 			return nil
-		}
-		found, err := s.endMade(ctx, tx, missing, now)
-		if err != nil {
-			return err
-		}
-		for _, id := range sortedKeys(found) {
-			found[id].Why = EndDeleted
-			gone = append(gone, found[id])
-		}
-		return nil
-	})
+		})
+	}
 	if err != nil {
 		errs = append(errs, fmt.Errorf("end what deleted tokens made: %w", err))
 	}
@@ -289,6 +282,26 @@ func (s *Service) Sweep(ctx context.Context) ([]*Ending, error) {
 		out = append(out, e)
 	}
 	return out, errors.Join(errs...)
+}
+
+// madeByMissing returns the tokens that made a credential still open but
+// are no longer in admin_tokens, without changing anything.
+func (s *Service) madeByMissing(ctx context.Context, q store.Querier, now time.Time) (map[string]bool, error) {
+	named, err := s.openMade(ctx, q, nil, now)
+	if err != nil {
+		return nil, err
+	}
+	missing := map[string]bool{}
+	for id := range named {
+		var n int
+		if err := q.QueryRow(ctx, `SELECT COUNT(*) FROM admin_tokens WHERE public_id = ?`, id).Scan(&n); err != nil {
+			return nil, err
+		}
+		if n == 0 {
+			missing[id] = true
+		}
+	}
+	return missing, nil
 }
 
 // sweepEvery is the longest Run waits between two sweeps.
