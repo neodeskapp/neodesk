@@ -35,6 +35,8 @@ on:
       - 'neodesk-server/cli/**'
       - 'neodesk-server/console/safepath/**'
       - 'neodesk-server/console/updater/**'
+      - 'neodesk-server/console/discovery/**'
+      - 'neodesk-server/internal/binderr/**'
       - '.dockerignore'
       - 'docker/**'
       - '.github/workflows/installer-ci.yml'
@@ -72,6 +74,8 @@ on:
       - 'neodesk-server/cli/**'
       - 'neodesk-server/console/safepath/**'
       - 'neodesk-server/console/updater/**'
+      - 'neodesk-server/console/discovery/**'
+      - 'neodesk-server/internal/binderr/**'
       - '.dockerignore'
       - 'docker/**'
       - '.github/workflows/installer-ci.yml'
@@ -216,6 +220,13 @@ jobs:
       - name: Install, stop, restart, update and uninstall the service
         shell: powershell
         run: .\scripts\test-windows-service.ps1 -Binary "$env:RUNNER_TEMP\neodesk-server.exe"
+      # A port another program holds for itself alone, as a client on the
+      # same machine does with UDP 21119: Windows calls that access denied
+      # (10013), and the server says the port is held
+      - name: Test the bind errors Windows gives
+        working-directory: neodesk-server
+        shell: pwsh
+        run: go test -count=1 -run 'TestReasons|TestResponderOn' ./internal/binderr ./console/discovery
       - name: The server's log
         if: always()
         shell: pwsh

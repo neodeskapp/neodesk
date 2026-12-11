@@ -1,14 +1,13 @@
 package listen
 
 import (
-	"errors"
 	"os"
 	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/binderr"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 )
 
@@ -78,20 +77,16 @@ func capabilityBit(status string) bool {
 }
 
 // InUse reports a listen error because the address is taken.
-func InUse(err error) bool {
-	var errno syscall.Errno
-	return errors.As(err, &errno) && (errno == syscall.EADDRINUSE || errno == wsaEADDRINUSE)
-}
+func InUse(err error) bool { return binderr.InUse(err) }
 
 // Denied reports a listen error because the process may not bind the
-// port.
-func Denied(err error) bool {
-	var errno syscall.Errno
-	return errors.As(err, &errno) && (errno == syscall.EACCES || errno == wsaEACCES)
-}
+// port (a port below 1024 on Unix).
+func Denied(err error) bool { return binderr.Denied(err) }
 
-// The Windows socket errors for the two, which syscall does not name.
-const (
-	wsaEACCES     syscall.Errno = 10013
-	wsaEADDRINUSE syscall.Errno = 10048
-)
+// Held reports the listen error of Windows for a port another program
+// holds for itself alone or Windows has reserved.
+func Held(err error) bool { return binderr.Held(err) }
+
+// Taken reports a listen error because the port is not free: InUse or
+// Held.
+func Taken(err error) bool { return binderr.Taken(err) }
