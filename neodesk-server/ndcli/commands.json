@@ -393,10 +393,19 @@
   },
   {
    "name": "companion releases-sync",
-   "summary": "Fetch the newest NeoDesk Companion release from GitHub.",
+   "summary": "Import the newest NeoDesk Companion release from GitHub; the command line waits until it is imported (at most 30 minutes; it goes on in the server).",
    "route": "POST /api/companion-releases/sync",
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
-   "permission": "enrollment.manage"
+   "description": "The server checks the newest release's tag at once: a release it has already, or one that isn't newer, is refused right away, and so is an import while another one runs. Then it downloads and checks the release's files after its answer, which takes minutes on a slow line; the command waits for the end in companion auto-import and exits with a failure when the import failed. Through MCP the tool answers at once with running: true; companion auto-import shows importing while it runs and last_result, last_import and last_error after.",
+   "permission": "enrollment.manage",
+   "follow": {
+    "route": "GET /api/companion-releases/auto-import",
+    "busy": "importing",
+    "result": "last_result",
+    "failures": [
+     "failed"
+    ],
+    "seconds": 1800
+   }
   },
   {
    "name": "companion template-create",
