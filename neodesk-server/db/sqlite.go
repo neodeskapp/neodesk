@@ -2381,6 +2381,37 @@ func (s *SQLiteDB) DeleteConfig(key string) error {
 	return err
 }
 
+// SetConfigContext is SetConfig that stops waiting for the file when ctx
+// ends.
+func (s *SQLiteDB) SetConfigContext(ctx context.Context, key, value string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, err := s.db.ExecContext(ctx,
+		`INSERT INTO server_config (key, value) VALUES (?, ?)
+		 ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, value)
+	if err == nil && (key == ConfigAvailabilityHistoryEnabled || key == ConfigAvailabilityHistoryRetentionDays) {
+		if s.gate != nil {
+			s.gate.invalidate()
+		}
+	}
+	return err
+}
+
+// DeleteConfigKeys deletes the entries of keys in one statement.
+func (s *SQLiteDB) DeleteConfigKeys(ctx context.Context, keys []string) error {
+	if len(keys) == 0 {
+		return nil
+	}
+	args := make([]any, len(keys))
+	for i, k := range keys {
+		args[i] = k
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, err := s.db.ExecContext(ctx, `DELETE FROM server_config WHERE key IN (`+strings.TrimSuffix(strings.Repeat("?,", len(keys)), ",")+`)`, args...)
+	return err
+}
+
 // ListConfigByPrefix returns all configuration entries whose key starts with the given prefix.
 func (s *SQLiteDB) ListConfigByPrefix(prefix string) ([]ServerConfig, error) {
 	s.mu.RLock()

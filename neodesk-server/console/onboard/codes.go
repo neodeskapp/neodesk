@@ -17,6 +17,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 )
 
 // The kinds of code.
@@ -123,18 +124,24 @@ type Codes struct {
 // NewCodes returns the codes of the API server behind api.
 func NewCodes(api *goapi.Client) *Codes { return &Codes{api: api} }
 
-// ErrBusy is a code the API server couldn't store because the database
-// stayed locked (on SQLite, a commit that took seconds on a slow disk), or
-// a call it didn't answer within the client's time. Trying again later
-// works.
+// ErrBusy is a code the API server said it didn't store because the
+// database stayed locked (on SQLite, a commit that took seconds on a slow
+// disk). Nothing was made, and trying again later works. Any other
+// failure, an unanswered call included, may have left a code and is no
+// ErrBusy.
 var ErrBusy = errors.New("database_busy")
 
-// The API server's answers when it couldn't write the code: database_busy
-// when the file stayed locked, store_failed from an older server.
-const (
-	errDatabaseBusy = "database_busy"
-	errStoreFailed  = "store_failed"
-)
+// errDatabaseBusy is the API server's answer when it stored nothing
+// because the database stayed locked.
+const errDatabaseBusy = "database_busy"
+
+// CreateTimeout bounds the call that makes a code. The API server has one
+// connection on the SQLite file: making a code can wait out another write
+// queued before it and then its own, each up to the lock wait. The console
+// waits longer than both, so it hears the API server's answer instead of
+// giving up while the server only waits for a commit on a slow disk
+// (#1123). Other calls keep the client's default.
+const CreateTimeout = 3 * sqliteuri.LockWait
 
 // answer is the API server's answer to a code route.
 type answer struct {
@@ -202,8 +209,8 @@ func (c *Codes) Invite(ctx context.Context, id string) (InviteState, error) {
 }
 
 // call sends one request and reads the answer whatever its status.
-func (c *Codes) call(ctx context.Context, method, path string, body any) (int, answer, error) {
-	opts := []goapi.CallOption{goapi.ValidateStatus(func(int) bool { return true })}
+func (c *Codes) call(ctx context.Context, method, path string, body any, more ...goapi.CallOption) (int, answer, error) {
+	opts := append([]goapi.CallOption{goapi.ValidateStatus(func(int) bool { return true })}, more...)
 	if body != nil {
 		opts = append(opts, goapi.Body(body))
 	}
@@ -235,17 +242,14 @@ func failure(what string, status int, out answer) error {
 
 // Create makes a code and returns its text, which nothing keeps.
 func (c *Codes) Create(ctx context.Context, n NewCode) (string, Code, error) {
-	status, out, err := c.call(ctx, http.MethodPost, "/onboard/codes", n)
+	status, out, err := c.call(ctx, http.MethodPost, "/onboard/codes", n, goapi.Timeout(CreateTimeout))
 	if err == nil && notStored(status, out) {
-		// The API server stored nothing: the code is one statement, and it
-		// failed, mostly on a lock of the SQLite file that outlasted its
-		// wait. A second try makes a new code, so it can't leave two.
-		// Nothing is retried after a timeout, where the code may exist.
-		status, out, err = c.call(ctx, http.MethodPost, "/onboard/codes", n)
-	}
-	var callErr *goapi.Error
-	if errors.As(err, &callErr) && callErr.Code == "ECONNABORTED" {
-		return "", Code{}, fmt.Errorf("%w: %w", ErrBusy, err)
+		// The API server said it stored nothing: the database stayed
+		// locked. A second try makes a new code, so it can't leave two.
+		// Nothing else is retried: after a timeout or another failure the
+		// code may exist (on PostgreSQL a connection can drop after the
+		// upsert committed).
+		status, out, err = c.call(ctx, http.MethodPost, "/onboard/codes", n, goapi.Timeout(CreateTimeout))
 	}
 	if err != nil {
 		return "", Code{}, err
@@ -259,10 +263,10 @@ func (c *Codes) Create(ctx context.Context, n NewCode) (string, Code, error) {
 	return out.Code, out.Record, nil
 }
 
-// notStored says the API server answered that it couldn't write the code.
+// notStored says the API server answered that it stored nothing because
+// the database stayed locked.
 func notStored(status int, out answer) bool {
-	return (status == http.StatusServiceUnavailable && out.Error == errDatabaseBusy) ||
-		(status == http.StatusInternalServerError && out.Error == errStoreFailed)
+	return status == http.StatusServiceUnavailable && out.Error == errDatabaseBusy
 }
 
 // List returns the open codes of a kind, newest first.

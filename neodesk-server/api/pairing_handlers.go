@@ -17,6 +17,7 @@ package api
 //     tell whether a code ever existed.
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
@@ -143,11 +144,17 @@ func (s *Server) loadPairingRecord(hash string) *pairingRecord {
 }
 
 func (s *Server) storePairingRecord(hash string, record *pairingRecord) error {
+	return s.storePairingRecordContext(context.Background(), hash, record)
+}
+
+// storePairingRecordContext stores a record and stops waiting for the
+// database when ctx ends.
+func (s *Server) storePairingRecordContext(ctx context.Context, hash string, record *pairingRecord) error {
 	data, err := json.Marshal(record)
 	if err != nil {
 		return err
 	}
-	return s.db.SetConfig(pairingCodePrefix+hash, string(data))
+	return s.db.SetConfigContext(ctx, pairingCodePrefix+hash, string(data))
 }
 
 func (s *Server) deletePairingRecord(hash string) {
@@ -179,12 +186,21 @@ func (s *Server) pairingRecords() []pairingEntry {
 // live pairing codes, so an operator cannot fill server_config and old codes stop being
 // redeemable. Join and support codes have their own cap (onboardMaxLive).
 func (s *Server) prunePairingRecords() {
+	_ = s.prunePairingRecordsContext(context.Background())
+}
+
+// prunePairingRecordsContext is prunePairingRecords in one statement that
+// stops waiting when ctx ends, and returns its error: a lock that outlasts
+// the wait ends a code's creation at once instead of taking its time, and
+// the next call prunes again.
+func (s *Server) prunePairingRecordsContext(ctx context.Context) error {
 	now := time.Now().UTC()
 	var live []pairingEntry
+	var drop []string
 	for _, entry := range s.pairingRecords() {
 		expires, err := time.Parse(time.RFC3339, entry.Record.ExpiresAt)
 		if err != nil || now.After(expires) || entry.Record.UsesLeft <= 0 {
-			s.deletePairingRecord(entry.Hash)
+			drop = append(drop, pairingCodePrefix+entry.Hash)
 			continue
 		}
 		if entry.Record.Kind != "" {
@@ -192,16 +208,15 @@ func (s *Server) prunePairingRecords() {
 		}
 		live = append(live, entry)
 	}
-	excess := len(live) - (pairingCodeMaxLive - 1)
-	if excess <= 0 {
-		return
+	if excess := len(live) - (pairingCodeMaxLive - 1); excess > 0 {
+		sort.Slice(live, func(i, j int) bool {
+			return live[i].Record.CreatedAt < live[j].Record.CreatedAt
+		})
+		for i := 0; i < excess && i < len(live); i++ {
+			drop = append(drop, pairingCodePrefix+live[i].Hash)
+		}
 	}
-	sort.Slice(live, func(i, j int) bool {
-		return live[i].Record.CreatedAt < live[j].Record.CreatedAt
-	})
-	for i := 0; i < excess && i < len(live); i++ {
-		s.deletePairingRecord(live[i].Hash)
-	}
+	return s.db.DeleteConfigKeys(ctx, drop)
 }
 
 // connectionEndpoints builds the connection bundle a paired client needs. Derived from the

@@ -3,8 +3,10 @@ package onboard_test
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"net/http"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -88,5 +90,122 @@ func TestACodeCallWaitsForASlowAnswer(t *testing.T) {
 	code, record, err := onboard.NewCodes(goapi.New(slow)).Create(context.Background(), onboard.NewCode{Kind: onboard.KindSupport, TTLSeconds: 3600, MaxUses: 1})
 	if err != nil || code != "ABCD2345" || record.ID != "c1" {
 		t.Fatalf("Create against a slow answer: %q %+v %v; want the code", code, record, err)
+	}
+}
+
+// A create whose answer is lost after the API server stored the code (a
+// failure it reports as store_failed, as when a PostgreSQL connection drops
+// after the upsert committed, or no answer before the deadline) is tried
+// once and isn't reported as busy: the code may exist, so "try again"
+// would make a second one.
+func TestALostAnswerIsNotRetriedNorBusy(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		answer func(w http.ResponseWriter)
+		within time.Duration
+	}{
+		{"store_failed", func(w http.ResponseWriter) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte(`{"success":false,"error":"store_failed"}`))
+		}, time.Minute},
+		{"no answer in time", func(w http.ResponseWriter) {
+			time.Sleep(time.Second)
+			w.WriteHeader(http.StatusCreated)
+		}, 300 * time.Millisecond},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var mu sync.Mutex
+			stored := 0
+			api := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				mu.Lock()
+				stored++ // the upsert committed; the answer is what fails
+				mu.Unlock()
+				tc.answer(w)
+			})
+			ctx, cancel := context.WithTimeout(context.Background(), tc.within)
+			defer cancel()
+			_, _, err := onboard.NewCodes(goapi.New(api)).Create(ctx, onboard.NewCode{Kind: onboard.KindSupport, TTLSeconds: 3600, MaxUses: 1})
+			time.Sleep(1200 * time.Millisecond) // a late handler ends
+			mu.Lock()
+			defer mu.Unlock()
+			if err == nil || errors.Is(err, onboard.ErrBusy) || stored != 1 {
+				t.Fatalf("Create with a lost answer: %v, %d codes stored; want a failure that isn't ErrBusy and one code", err, stored)
+			}
+		})
+	}
+}
+
+// An explicit database_busy is tried once more, and a second one is ErrBusy.
+func TestDatabaseBusyIsTriedOnceMore(t *testing.T) {
+	calls := 0
+	api := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte(`{"success":false,"error":"database_busy"}`))
+	})
+	_, _, err := onboard.NewCodes(goapi.New(api)).Create(context.Background(), onboard.NewCode{Kind: onboard.KindSupport, TTLSeconds: 3600, MaxUses: 1})
+	if !errors.Is(err, onboard.ErrBusy) || calls != 2 {
+		t.Fatalf("Create against database_busy: %v after %d calls; want ErrBusy after 2", err, calls)
+	}
+}
+
+// Old codes the creation of a code cleans up first don't take its time
+// while another connection holds the SQLite file: the clean-up is one
+// statement whose lock failure ends the creation with database_busy after
+// one lock wait, instead of one wait per old code and then the code's own.
+func TestOldCodesDontTakeTheCreatesWait(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	path := filepath.Join(t.TempDir(), "server.sqlite3")
+	sdb, err := store.OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = sdb.Close() })
+	gdb := storetest.GoServer(t, sdb)
+	for _, id := range []string{"old1", "old2", "old3"} {
+		if err := gdb.SetConfig("pairing_code_"+id, `{"id":"`+id+`","kind":"support","created_at":"2026-01-01T00:00:00Z","expires_at":"2026-01-01T01:00:00Z","uses_left":1}`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	apiSrv := api.New(config.DefaultConfig(), gdb, peer.NewMap(), nil, "test")
+	client := goapi.New(apiSrv.InternalHandler())
+
+	other, err := sql.Open("sqlite", sqliteuri.File(path, "_pragma=busy_timeout(5000)"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = other.Close() })
+	hold, err := other.Conn(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hold.ExecContext(ctx, `BEGIN IMMEDIATE`); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	resp, err := client.Request(ctx, http.MethodPost, "/onboard/codes",
+		goapi.Body(onboard.NewCode{Kind: onboard.KindSupport, TTLSeconds: 3600, MaxUses: 1}),
+		goapi.ValidateStatus(func(int) bool { return true }), goapi.Timeout(time.Minute))
+	took := time.Since(start)
+	if _, err := hold.ExecContext(ctx, `ROLLBACK`); err != nil {
+		t.Fatal(err)
+	}
+	_ = hold.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out struct {
+		Error string `json:"error"`
+	}
+	_ = resp.Decode(&out)
+	if resp.Status != http.StatusServiceUnavailable || out.Error != "database_busy" || took > sqliteuri.LockWait+2*time.Second {
+		t.Fatalf("create under a held file with old codes: %d %q after %s; want 503 database_busy after one lock wait", resp.Status, out.Error, took.Round(time.Millisecond))
+	}
+	left, err := gdb.ListConfigByPrefix("pairing_code_")
+	if err != nil || len(left) != 3 {
+		t.Fatalf("old codes after the failed clean-up: %d %v; want all three for the next prune", len(left), err)
 	}
 }
