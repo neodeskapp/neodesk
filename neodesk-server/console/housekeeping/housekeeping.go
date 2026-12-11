@@ -106,8 +106,17 @@ var integrationStatements = func() map[store.Dialect][]string {
 // after it are left for the next run.
 func Integration(ctx context.Context, db *store.DB) error {
 	for i, query := range integrationStatements[db.Dialect()] {
-		if _, err := db.Exec(ctx, query); err != nil {
+		// Most hours a table has no row to delete, and a delete takes the
+		// console's one write connection on SQLite while it scans: a read
+		// connection looks first.
+		old, err := db.Exists(ctx, "SELECT 1 FROM "+strings.TrimPrefix(query, "DELETE FROM ")+" LIMIT 1")
+		if err != nil {
 			return fmt.Errorf("integration housekeeping: %w", err)
+		}
+		if old {
+			if _, err := db.Exec(ctx, query); err != nil {
+				return fmt.Errorf("integration housekeeping: %w", err)
+			}
 		}
 		// the audit log after the client audit tables, by its own
 		// retention and keeping its hash chain checkable
