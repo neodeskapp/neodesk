@@ -64,14 +64,19 @@ import (
 //     password login (its unattended access is NeoDesk's own rule, held
 //     in memory), and Headless has nobody to ask.
 //   - The client's version is not below the connection's minimum, only
-//     when one is set, on Linux only: on Windows the exe installer keeps
-//     the version under the app's name and the MSI under its product
-//     code, so no one key holds it (Headless has neither); on Linux the package's version as the device's own package
+//     when one is set. On Windows, NeoDesk Desktop and Headless keep it in
+//     HKLM\SOFTWARE\NeoDesk\<app name>, value Version, for the exe
+//     installer, the MSI and an update alike (#1018); clients from before
+//     that have no such value and fail the check. The Companion's version
+//     counts on its own (1.0 and up), so it gets no version check. On
+//     Linux the package's version as the device's own package
 //     manager prints it (dpkg-query or rpm, by the system's name; packages
 //     neodesk and neodesk-headless): the only commands in the policy, with
 //     no text of the device or the job in them. A Linux system whose name
 //     doesn't say its package format gets no version check, and Headless
-//     from the tar.gz has no package and fails it.
+//     from the tar.gz has no package and fails it. A pre-release of the
+//     minimum itself is older than it (1.6.0-rc.4, 1.6.0~rc.4 in a package,
+//     fails a minimum of 1.6.0); one of a later version passes.
 //
 // A check that can't apply to a kind of install is left out of that
 // kind's text, never shown as "not applicable" or failed (W93).
@@ -191,14 +196,19 @@ type productFiles struct {
 	// install is the install-time file that fixes the ID server and the
 	// key, "" when the options file holds them
 	install string
-	// uninstall is the uninstall entry's registry key (Windows), packages
-	// the package names (Linux); neither: no version check
-	uninstall string
-	packages  []string
+	// versionKey is the registry key with the installed version in its
+	// value Version (Windows), packages the package names (Linux);
+	// neither: no version check
+	versionKey string
+	packages   []string
 	// unattended: the password options decide unattended access
 	unattended bool
 	label      string
 }
+
+// winVersionKey is where the Windows client keeps its installed version
+// (the client's install_commands.rs version_subkey).
+func winVersionKey(app string) string { return `HKEY_LOCAL_MACHINE\SOFTWARE\NeoDesk\` + app }
 
 func filesFor(t PolicyTarget) (productFiles, error) {
 	winConfig := func(app string) (string, string) {
@@ -208,13 +218,11 @@ func filesFor(t PolicyTarget) (productFiles, error) {
 	const linuxDir = "/root/.config/neodeskdesktop/"
 	switch t.OS + "/" + t.Product {
 	case "windows/" + ProductDesktop:
-		// No version check: the MSI keeps the version under its product
-		// code, only the exe installer under the app's name
 		o, s := winConfig("NeoDesk Desktop")
-		return productFiles{options: o, secrets: s, unattended: true, label: "NeoDesk Desktop"}, nil
+		return productFiles{options: o, secrets: s, versionKey: winVersionKey("NeoDesk Desktop"), unattended: true, label: "NeoDesk Desktop"}, nil
 	case "windows/" + ProductCompanion:
-		// Only the MSI's Companion has the install-time file, and the MSI
-		// keeps the version under its product code: no version check
+		// Only the MSI's Companion has the install-time file. Its version
+		// counts on its own, so no version check
 		if !t.InstallFile {
 			return productFiles{}, ErrNoPolicyFor
 		}
@@ -222,7 +230,8 @@ func filesFor(t PolicyTarget) (productFiles, error) {
 		return productFiles{options: o, secrets: s, install: `C:\Program Files\NeoDesk Companion\neodesk-install.txt`, label: "NeoDesk Companion"}, nil
 	case "windows/" + ProductHeadless:
 		o, s := winConfig("NeoDesk Headless")
-		return productFiles{options: o, secrets: s, install: `C:\ProgramData\NeoDesk Headless\neodesk-install.txt`, label: "NeoDesk Headless"}, nil
+		return productFiles{options: o, secrets: s, install: `C:\ProgramData\NeoDesk Headless\neodesk-install.txt`,
+			versionKey: winVersionKey("NeoDesk Headless"), label: "NeoDesk Headless"}, nil
 	case "linux/" + ProductDesktop:
 		return productFiles{options: linuxDir + "NeoDesk Desktop2.toml", secrets: linuxDir + "NeoDesk Desktop.toml",
 			packages: []string{"neodesk"}, unattended: true, label: "NeoDesk Desktop"}, nil
@@ -377,34 +386,46 @@ func GeneratePolicy(servers ClientServers, minVersion string, t PolicyTarget) (*
 	if t.OS == "linux" && t.Format != "deb" && t.Format != "rpm" {
 		f.packages = nil
 	}
-	if m := policyVersion.FindStringSubmatch(strings.TrimSpace(minVersion)); m != nil && (f.uninstall != "" || len(f.packages) > 0) {
+	if m := policyVersion.FindStringSubmatch(strings.TrimSpace(minVersion)); m != nil && (f.versionKey != "" || len(f.packages) > 0) {
 		major, minor, patch := trimZeros(m[1]), trimZeros(m[2]), trimZeros(m[3])
-		var sources []string
-		if f.uninstall != "" {
-			sources = append(sources, "r:"+f.uninstall+" -> DisplayVersion -> ")
-		}
-		var rules []string
-		for _, src := range sources {
-			rules = append(rules, src+`n:^(\d+)\. compare > `+major, src+`n:^`+major+`\.(\d+)\. compare > `+minor,
-				src+`n:^`+major+`\.`+minor+`\.(\d+) compare >= `+patch)
-		}
-		for _, p := range f.packages {
+		// One source of the version: its existence first, so a device
+		// without it fails the check (Wazuh reads a missing key or package
+		// in a comparison as "not applicable"), then nothing older than the
+		// minimum, and no pre-release of the minimum itself (1.6.0-rc.4
+		// before 1.6.0; 1.6.1-rc.1 is newer than 1.6.0). The registry keeps
+		// the app's version ("1.6.1-rc.2"), deb and rpm put "~" before the
+		// pre-release ("1.6.1~rc.2", client build.py package_version).
+		var exists, src, head, pre string
+		if f.versionKey != "" {
+			exists, src, head, pre = "r:"+f.versionKey, "r:"+f.versionKey+" -> Version -> ", "^", "-"
+		} else {
 			// The package manager's own line: "<name>\t<version>" from
 			// dpkg-query, "<name>-<version>-<release>.<arch>" from rpm
+			p := f.packages[0]
 			cmd, sep := "c:dpkg-query -W "+p, `\s+`
 			if t.Format == "rpm" {
 				cmd, sep = "c:rpm -q "+p, `-`
 			}
-			rules = append(rules, cmd+` -> n:^`+q(p)+sep+`(\d+)\. compare > `+major,
-				cmd+` -> n:^`+q(p)+sep+major+`\.(\d+)\. compare > `+minor,
-				cmd+` -> n:^`+q(p)+sep+major+`\.`+minor+`\.(\d+) compare >= `+patch)
+			exists, src, head, pre = cmd+` -> r:^`+q(p)+sep+`\d+\.\d+\.\d+`, cmd+" -> ", `^`+q(p)+sep, "~"
 		}
+		rules := []string{exists}
+		if f.versionKey != "" {
+			// The value's existence on its own: a key without it (the MSI
+			// writes the key before the service writes Version) then
+			// fails; a data rule on a missing value is "not applicable"
+			rules = append(rules, "r:"+f.versionKey+" -> Version", src+`r:^\d+\.\d+\.\d+`)
+		}
+		rules = append(rules,
+			"not "+src+`n:`+head+`(\d+)\. compare < `+major,
+			"not "+src+`n:`+head+major+`\.(\d+)\. compare < `+minor,
+			"not "+src+`n:`+head+major+`\.`+minor+`\.(\d+) compare < `+patch,
+			"not "+src+`r:`+head+major+`\.`+minor+`\.`+patch+pre)
 		v := major + "." + minor + "." + patch
 		checks = append(checks, policyCheck{id: checkVersion, title: f.label + " is version " + v + " or newer",
 			description: "The installed client is not older than the minimum version set on the Wazuh connection in NeoDesk.",
 			rationale:   "Older clients lack fixes the installation asks for.",
 			remediation: "Update the client to version " + v + " or newer.",
-			condition:   "any", rules: rules})
+			condition:   "all", rules: rules})
 	}
 	if len(checks) == 0 {
 		return nil, ErrNoPolicyFor

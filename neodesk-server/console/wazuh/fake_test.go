@@ -43,6 +43,8 @@ type fake struct {
 	calls  []string
 	bodies map[string][]string
 	handle func(w http.ResponseWriter, r *http.Request, body []byte) bool
+	// answers replaces a recorded answer of that name for this test
+	answers map[string]recorded
 }
 
 // recordedRoutes are the answers of a server where the setup ran.
@@ -78,6 +80,7 @@ func (f *fake) serve(w http.ResponseWriter, r *http.Request) {
 	f.bodies[key] = append(f.bodies[key], string(body))
 	handle := f.handle
 	name := f.routes[key]
+	answer, replaced := f.answers[name]
 	f.mu.Unlock()
 	if handle != nil && handle(w, r, body) {
 		return
@@ -85,6 +88,10 @@ func (f *fake) serve(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = io.WriteString(w, `{"title":"Not Found","detail":"no recorded answer for `+key+`"}`)
+		return
+	}
+	if replaced {
+		f.reply(w, answer)
 		return
 	}
 	f.reply(w, load(f.t, name))
