@@ -139,6 +139,22 @@ func clientConnFields(body map[string]any) map[string]any {
 	return body
 }
 
+// claimReport takes the report's nonce (clientaudit.Nonces). False means
+// the answer is written: stored before (200 {}) or still being written by
+// another request with the same nonce (503, which the client retries).
+func (s *Server) claimReport(w http.ResponseWriter, r *http.Request, path, hostID, nonce string) (clientaudit.Claim, bool) {
+	claim, outcome := s.auditNonces.Claim(r.Context(), path, hostID, nonce)
+	switch outcome {
+	case clientaudit.Stored:
+		writeJSON(w, http.StatusOK, map[string]any{})
+		return claim, false
+	case clientaudit.Busy:
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "this report is still being stored; send it again"})
+		return claim, false
+	}
+	return claim, true
+}
+
 // handleAuditConnPost records a connection event reported by a RustDesk client.
 // Public endpoint (no auth) — matches the Node.js behaviour.
 func (s *Server) handleAuditConnPost(w http.ResponseWriter, r *http.Request) {
@@ -182,10 +198,18 @@ func (s *Server) handleAuditConnPost(w http.ResponseWriter, r *http.Request) {
 		AuditRef:    truncStr(coerceStr(body["conn_audit_ref"]), 64),
 		PrimaryAuth: intOf(body["primary_auth"]),
 	}
+	// A retry of a report this server took already (clientaudit.Nonces)
+	nonce := coerceStr(body["nonce"])
+	claim, ok := s.claimReport(w, r, "conn", hostID, nonce)
+	if !ok {
+		return
+	}
+	defer claim.Release()
 	if err := s.db.InsertAuditConnection(rec); err != nil {
 		writeInternalError(w, err, "InsertAuditConnection")
 		return
 	}
+	claim.Commit()
 	writeJSON(w, http.StatusOK, map[string]any{})
 }
 
@@ -254,10 +278,17 @@ func (s *Server) handleAuditFilePost(w http.ResponseWriter, r *http.Request) {
 		IP:        ip,
 		PeerName:  f.PeerName,
 	}
+	nonce := coerceStr(body["nonce"])
+	claim, ok := s.claimReport(w, r, "file", f.HostID, nonce)
+	if !ok {
+		return
+	}
+	defer claim.Release()
 	if err := s.db.InsertAuditFile(rec); err != nil {
 		writeInternalError(w, err, "InsertAuditFile")
 		return
 	}
+	claim.Commit()
 	if s.eventBus != nil {
 		s.eventBus.Publish(f.Event())
 	}
@@ -316,10 +347,17 @@ func (s *Server) handleAuditAlarmPost(w http.ResponseWriter, r *http.Request) {
 		IP:        ip,
 		Details:   truncStr(a.Details, clientaudit.MaxDetailsLen),
 	}
+	nonce := coerceStr(body["nonce"])
+	claim, ok := s.claimReport(w, r, "alarm", a.HostID, nonce)
+	if !ok {
+		return
+	}
+	defer claim.Release()
 	if err := s.db.InsertAuditAlarm(rec); err != nil {
 		writeInternalError(w, err, "InsertAuditAlarm")
 		return
 	}
+	claim.Commit()
 	if s.eventBus != nil {
 		s.eventBus.Publish(a.Event())
 	}

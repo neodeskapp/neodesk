@@ -182,3 +182,79 @@ func TestTheConnectionReportsFindTheirSessionByItsReference(t *testing.T) {
 }
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
+
+// A client posts a report again with the same nonce when the answer to the
+// first post got lost; the console's listener stores it once and answers
+// the retry as stored (neodeskapp/neodesk#914).
+func TestReportRetriesAreStoredOnce(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		w := routetest.New(t, routetest.Options{DB: db, Env: map[string]string{"RATE_LIMIT_MAX": "1000"}})
+		machine := "4c4c4544-0042-3510-8048-b4c04f4d4c35"
+		mustExec(t, db, `INSERT INTO peers (id, uuid, hostname) VALUES ('900300014', ?, 'desk')`, hex.EncodeToString([]byte(machine)))
+		device := `"id":"900300014","uuid":"` + base64.StdEncoding.EncodeToString([]byte(machine)) + `"`
+		conn := `{"action":"new","conn_id":7,"session_id":1,` + device + `,"nonce":"c1"}`
+		file := `{"peer_id":"900200002","type":0,"path":"C:\\x","is_file":true,"info":"{\"files\":[[\"x\",1]],\"num\":1}",` + device + `,"nonce":"f1"}`
+		alarm := `{"typ":2,"info":"{\"ip\":\"198.51.100.7\"}",` + device + `,"nonce":"l1"}`
+		agent := w.SignedOut()
+		for _, report := range []struct{ path, body string }{
+			{"/api/audit/conn", conn}, {"/api/audit/conn", conn},
+			{"/api/audit/file", file}, {"/api/audit/file", file},
+			{"/api/audit/alarm", alarm}, {"/api/audit/alarm", alarm},
+			{"/api/audit/conn", `{"action":"close","conn_id":7,"session_id":1,` + device + `,"nonce":"c2"}`},
+		} {
+			if got := agent.Do("POST", report.path, report.body); got.Status != 200 || got.Body != "{}" {
+				t.Fatalf("POST %s %s: %d %s", report.path, report.body, got.Status, got.Body)
+			}
+		}
+		ctx := context.Background()
+		for table, want := range map[string]int{"audit_connections": 2, "audit_files": 1, "audit_alarms": 1} {
+			var n int
+			if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM `+table+` WHERE host_id = '900300014'`).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			if n != want {
+				t.Errorf("%s: %d rows, want %d", table, n, want)
+			}
+		}
+	})
+}
+
+// A connection report whose session update fails leaves no row behind
+// and keeps its nonce free, so the retry stores the record and the
+// session change together, once (#914).
+func TestAConnectionReportIsStoredWholeOrNotAtAll(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		w := routetest.New(t, routetest.Options{DB: db, Env: map[string]string{"RATE_LIMIT_MAX": "1000"}})
+		machine := "4c4c4544-0042-3510-8048-b4c04f4d4c36"
+		mustExec(t, db, `INSERT INTO peers (id, uuid, hostname) VALUES ('900300015', ?, 'desk')`, hex.EncodeToString([]byte(machine)))
+		device := `"id":"900300015","uuid":"` + base64.StdEncoding.EncodeToString([]byte(machine)) + `"`
+		report := `{"action":"close","conn_id":7,"session_id":12,` + device + `,"nonce":"h1"}`
+		rows := func() int {
+			t.Helper()
+			var n int
+			if err := db.QueryRow(context.Background(), `SELECT COUNT(*) FROM audit_connections WHERE host_id = '900300015'`).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			return n
+		}
+		agent := w.SignedOut()
+		mustExec(t, db, `ALTER TABLE peer_connection_sessions RENAME TO peer_connection_sessions_away`)
+		if got := agent.Do("POST", "/api/audit/conn", report); got.Status != 500 {
+			t.Fatalf("with the session update failing: %d %s, want 500", got.Status, got.Body)
+		}
+		if n := rows(); n != 0 {
+			t.Fatalf("the failed report left %d rows", n)
+		}
+		mustExec(t, db, `ALTER TABLE peer_connection_sessions_away RENAME TO peer_connection_sessions`)
+		for range 2 {
+			if got := agent.Do("POST", "/api/audit/conn", report); got.Status != 200 || got.Body != "{}" {
+				t.Fatalf("the retry: %d %s", got.Status, got.Body)
+			}
+		}
+		if n := rows(); n != 1 {
+			t.Fatalf("%d rows after the retries, want 1", n)
+		}
+	})
+}

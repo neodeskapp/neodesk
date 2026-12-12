@@ -1,0 +1,165 @@
+package clientaudit
+
+import (
+	"context"
+	"testing"
+	"time"
+)
+
+func testNonces(now *time.Time) *Nonces {
+	n := NewNonces()
+	n.now = func() time.Time { return *now }
+	n.wait = 2 * time.Second
+	return n
+}
+
+// A client's retry of a report this listener stored is answered without
+// being stored again (neodeskapp/neodesk#914); a failed store lets the
+// retry through, and a report without a nonce is always taken.
+func TestARetriedReportIsTakenOnce(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	n := testNonces(&now)
+	ctx := context.Background()
+	c, got := n.Claim(ctx, "conn", "900100001", "a1")
+	if got != Take {
+		t.Fatal("the first report")
+	}
+	c.Commit()
+	c.Release() // a deferred Release after Commit keeps the nonce
+	if _, got := n.Claim(ctx, "conn", "900100001", "a1"); got != Stored {
+		t.Fatalf("its retry: %v", got)
+	}
+	for _, other := range [][2]string{{"conn", "900100002"}, {"file", "900100001"}} {
+		if _, got := n.Claim(ctx, other[0], other[1], "a1"); got != Take {
+			t.Fatalf("%v with the same nonce: %v", other, got)
+		}
+	}
+	for range 2 {
+		if c, got := n.Claim(ctx, "conn", "900100001", ""); got != Take || c.n != nil {
+			t.Fatal("a report without a nonce (stock RustDesk)")
+		}
+	}
+	c, _ = n.Claim(ctx, "alarm", "900100001", "b2")
+	c.Release()
+	if _, got := n.Claim(ctx, "alarm", "900100001", "b2"); got != Take {
+		t.Fatal("the retry of a report whose store failed")
+	}
+	// The window counts from the commit
+	now = now.Add(NonceWindow - time.Second)
+	if _, got := n.Claim(ctx, "conn", "900100001", "a1"); got != Stored {
+		t.Fatal("a nonce just inside the window")
+	}
+	now = now.Add(time.Second)
+	if _, got := n.Claim(ctx, "conn", "900100001", "a1"); got != Take {
+		t.Fatal("a nonce after the window")
+	}
+	var none *Nonces
+	if c, got := none.Claim(ctx, "conn", "x", "y"); got != Take {
+		t.Fatal("no memory takes every report")
+	} else {
+		c.Commit()
+		c.Release()
+	}
+}
+
+// Two requests with one nonce at once: the second never hears "stored"
+// before the first stored it. It waits for the first's outcome: stored
+// when the first commits, its own write when the first fails, a retryable
+// answer when the first takes too long.
+func TestOverlappingRequestsWaitForTheFirstOutcome(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name  string
+		first func(Claim)
+		want  Outcome
+	}{
+		{"the first stores it", Claim.Commit, Stored},
+		{"the first fails", Claim.Release, Take},
+		{"the first takes too long", func(Claim) {}, Busy},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			n := testNonces(&now)
+			n.wait = 300 * time.Millisecond
+			first, _ := n.Claim(ctx, "conn", "900100001", "c1")
+			answer := make(chan Outcome, 1)
+			go func() {
+				_, got := n.Claim(ctx, "conn", "900100001", "c1")
+				answer <- got
+			}()
+			select {
+			case got := <-answer:
+				t.Fatalf("the retry answered %v while the first was still writing", got)
+			case <-time.After(100 * time.Millisecond):
+			}
+			tc.first(first)
+			if got := <-answer; got != tc.want {
+				t.Fatalf("the retry: %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// A late Release of an old claim never removes a newer claim of the same
+// nonce.
+func TestAReleaseRemovesOnlyItsOwnClaim(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	n := testNonces(&now)
+	ctx := context.Background()
+	old, _ := n.Claim(ctx, "file", "900100001", "f1")
+	old.Release()
+	newer, got := n.Claim(ctx, "file", "900100001", "f1")
+	if got != Take {
+		t.Fatal("the newer claim")
+	}
+	old.Release()
+	old.Commit()
+	n.wait = 50 * time.Millisecond
+	if _, got := n.Claim(ctx, "file", "900100001", "f1"); got != Busy {
+		t.Fatalf("the newer claim is still pending: %v", got)
+	}
+	newer.Commit()
+	if _, got := n.Claim(ctx, "file", "900100001", "f1"); got != Stored {
+		t.Fatalf("committed by its own claim: %v", got)
+	}
+}
+
+// At the limit a report is taken without a claim; expired nonces free
+// their places through the queue, each claim visiting only those.
+func TestAFullMemoryTakesReportsAndFreesExpiredNonces(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	n := testNonces(&now)
+	n.max = 3
+	ctx := context.Background()
+	for _, nonce := range []string{"n1", "n2", "n3"} {
+		c, got := n.Claim(ctx, "conn", "900100001", nonce)
+		if got != Take {
+			t.Fatal(nonce)
+		}
+		c.Commit()
+		now = now.Add(time.Minute)
+	}
+	c, got := n.Claim(ctx, "conn", "900100001", "n4")
+	if got != Take || c.n != nil {
+		t.Fatalf("at the limit: %v, claim %v", got, c.n != nil)
+	}
+	c.Commit()
+	if len(n.seen) != 3 {
+		t.Fatalf("at the limit the memory holds %d", len(n.seen))
+	}
+	if _, got := n.Claim(ctx, "conn", "900100001", "n4"); got != Take {
+		t.Fatal("a report taken at the limit isn't remembered")
+	}
+	// n1 was committed at 12:00; at 12:05 it expires and frees a place
+	now = time.Date(2026, 12, 11, 12, 5, 0, 0, time.UTC)
+	c, got = n.Claim(ctx, "conn", "900100001", "n5")
+	if got != Take || c.n == nil {
+		t.Fatal("an expired nonce frees its place")
+	}
+	if _, ok := n.seen[nonceKey("conn", "900100001", "n1")]; ok || len(n.queue) != 2 {
+		t.Fatalf("n1 expired: queue %d", len(n.queue))
+	}
+	if _, got := n.Claim(ctx, "conn", "900100001", "n2"); got != Stored {
+		t.Fatal("n2 is still inside its window")
+	}
+}
