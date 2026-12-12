@@ -502,16 +502,7 @@ func TestThePolicysChecksMatchTheClientsLines(t *testing.T) {
 		// The check's result with condition all: the first false rule
 		// fails it, a first invalid one makes it not applicable
 		result := func(d device) string {
-			for _, rule := range check.rules {
-				ok, invalid := holds(rule, d)
-				if invalid {
-					return "not applicable"
-				}
-				if !ok {
-					return "failed"
-				}
-			}
-			return "passed"
+			return wazuhAll(check.rules, func(rule string) (bool, bool) { return holds(rule, d) })
 		}
 		passes := func(line string) bool { return result(device{key: true, line: line}) == "passed" }
 		for v, want := range map[string]bool{"1.6.5": true, "1.6.10": true, "1.7.0": true, "1.10.0": true, "2.0.0": true, "10.0.0": true,
@@ -527,6 +518,63 @@ func TestThePolicysChecksMatchTheClientsLines(t *testing.T) {
 			if got := result(d); got != "failed" {
 				t.Errorf("%s, %s: %s, want failed", format, name, got)
 			}
+		}
+	}
+}
+
+// wazuhAll is the result of a check with condition all as Wazuh 4.10.5
+// and 4.14.11 aggregate it (wm_sca.c): a false rule fails it at once; an
+// invalid rule is remembered and evaluation goes on, so a later false rule
+// still fails it; otherwise an invalid rule makes it not applicable.
+func wazuhAll(rules []string, eval func(rule string) (ok, invalid bool)) string {
+	sawInvalid := false
+	for _, rule := range rules {
+		ok, invalid := eval(rule)
+		if invalid {
+			sawInvalid = true
+			continue
+		}
+		if !ok {
+			return "failed"
+		}
+	}
+	if sawInvalid {
+		return "not applicable"
+	}
+	return "passed"
+}
+
+// The evaluator of the version check's test reads condition all as Wazuh
+// does: an invalid rule before a false one still fails the check.
+func TestTheCheckEvaluatorReadsConditionAllAsWazuh(t *testing.T) {
+	const (
+		yes = iota
+		no
+		invalid
+	)
+	run := func(results ...int) string {
+		rules := make([]string, len(results))
+		for i := range results {
+			rules[i] = strconv.Itoa(i)
+		}
+		return wazuhAll(rules, func(rule string) (bool, bool) {
+			i, _ := strconv.Atoi(rule)
+			return results[i] == yes, results[i] == invalid
+		})
+	}
+	for _, c := range []struct {
+		results []int
+		want    string
+	}{
+		{[]int{yes, yes}, "passed"},
+		{[]int{yes, no, yes}, "failed"},
+		{[]int{invalid, no}, "failed"},
+		{[]int{invalid, yes}, "not applicable"},
+		{[]int{yes, invalid, yes}, "not applicable"},
+		{[]int{no, invalid}, "failed"},
+	} {
+		if got := run(c.results...); got != c.want {
+			t.Errorf("%v: %s, want %s", c.results, got, c.want)
 		}
 	}
 }
