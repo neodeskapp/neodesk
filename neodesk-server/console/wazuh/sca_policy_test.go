@@ -188,8 +188,12 @@ func checkRule(t *testing.T, rule string, existence bool) {
 	}
 	content := parts[1:]
 	if kind == "r" {
-		if len(content) != 2 || !regexp.MustCompile(`^[A-Za-z]+$`).MatchString(content[0]) {
+		if len(content) > 2 || !regexp.MustCompile(`^[A-Za-z]+$`).MatchString(content[0]) {
 			t.Fatalf("rule %q: registry value", rule)
+		}
+		// A registry value may be checked for its existence alone
+		if len(content) == 1 {
+			return
 		}
 		content = content[1:]
 	}
@@ -449,47 +453,67 @@ func TestThePolicysChecksMatchTheClientsLines(t *testing.T) {
 			if check.rules[0] != key {
 				t.Errorf("%s: the first rule %q is not the key's existence %s", format, check.rules[0], key)
 			}
-			for _, rule := range check.rules[1:] {
+			if len(check.rules) < 2 || check.rules[1] != key+" -> Version" {
+				t.Errorf("%s: the second rule %q is not the value's existence", format, check.rules[1])
+			}
+			for _, rule := range check.rules[2:] {
 				if !strings.HasPrefix(strings.TrimPrefix(rule, "not "), key+" -> Version -> ") {
 					t.Errorf("%s: rule %q doesn't read the value Version", format, rule)
 				}
 			}
 		}
-		// One rule on the device's line: "" for no key, value or package
-		holds := func(rule, line string) bool {
+		// The device as the check sees it: whether the key (Windows) is
+		// there, and the line or value, "" for none
+		type device struct {
+			key  bool
+			line string
+		}
+		// One rule as Wazuh reads it: true, false, or invalid (a data
+		// rule on a missing registry value: "not applicable")
+		holds := func(rule string, d device) (ok, invalid bool) {
 			neg := strings.HasPrefix(rule, "not ")
 			rule = strings.TrimPrefix(rule, "not ")
 			parts := strings.Split(rule, " -> ")
-			if len(parts) == 1 { // the key's existence
-				return (line != "") != neg
-			}
-			if line == "" {
-				return neg
+			windows := strings.HasPrefix(parts[0], "r:")
+			switch {
+			case len(parts) == 1: // the key's existence
+				return d.key != neg, false
+			case windows && len(parts) == 2: // the value's existence
+				return (d.key && d.line != "") != neg, false
+			case windows && d.line == "":
+				return false, true
 			}
 			op := parts[len(parts)-1]
-			var ok bool
+			var match bool
 			if n := regexp.MustCompile(`^n:(\S+) compare (<|<=|==|>=|>) (\d+)$`).FindStringSubmatch(op); n != nil {
-				m := regexp.MustCompile(n[1]).FindStringSubmatch(line)
+				m := regexp.MustCompile(n[1]).FindStringSubmatch(d.line)
 				if m != nil {
 					got, _ := strconv.Atoi(m[1])
 					limit, _ := strconv.Atoi(n[3])
-					ok = map[string]bool{"<": got < limit, "<=": got <= limit, "==": got == limit, ">=": got >= limit, ">": got > limit}[n[2]]
+					match = map[string]bool{"<": got < limit, "<=": got <= limit, "==": got == limit, ">=": got >= limit, ">": got > limit}[n[2]]
 				}
 			} else if strings.HasPrefix(op, "r:") {
-				ok = regexp.MustCompile(op[2:]).MatchString(line)
+				match = regexp.MustCompile(op[2:]).MatchString(d.line)
 			} else {
 				t.Fatalf("%s: rule %q has no comparison", format, rule)
 			}
-			return ok != neg
+			return match != neg, false
 		}
-		passes := func(line string) bool {
+		// The check's result with condition all: the first false rule
+		// fails it, a first invalid one makes it not applicable
+		result := func(d device) string {
 			for _, rule := range check.rules {
-				if !holds(rule, line) {
-					return false
+				ok, invalid := holds(rule, d)
+				if invalid {
+					return "not applicable"
+				}
+				if !ok {
+					return "failed"
 				}
 			}
-			return true
+			return "passed"
 		}
+		passes := func(line string) bool { return result(device{key: true, line: line}) == "passed" }
 		for v, want := range map[string]bool{"1.6.5": true, "1.6.10": true, "1.7.0": true, "1.10.0": true, "2.0.0": true, "10.0.0": true,
 			"1.6.6-rc.1": true, "1.7.0-rc.2": true,
 			"1.6.5-rc.4": false, "1.6.4": false, "1.6.0": false, "1.5.9": false, "0.9.9": false, "1.6.4-rc.1": false} {
@@ -497,8 +521,12 @@ func TestThePolicysChecksMatchTheClientsLines(t *testing.T) {
 				t.Errorf("%s, version %s (%q): %v, want %v", format, v, kind.line(v), got, want)
 			}
 		}
-		if passes("") {
-			t.Errorf("%s: a device without the version passes", format)
+		// No version at all fails, never "not applicable": no package, no
+		// key, or the key without Version (only MsiProductCode yet)
+		for name, d := range map[string]device{"nothing": {}, "the key without Version": {key: true}} {
+			if got := result(d); got != "failed" {
+				t.Errorf("%s, %s: %s, want failed", format, name, got)
+			}
 		}
 	}
 }

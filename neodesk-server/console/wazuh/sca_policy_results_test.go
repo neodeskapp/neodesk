@@ -34,6 +34,34 @@ func livePolicy(t *testing.T, minVersion string) *ClientPolicy {
 // step's policy, one per version the CI job runs.
 var recordedListings = []string{"state_sca_policy_4.14.11", "state_sca_policy_4.10.5"}
 
+// placedListing is the recorded listing as Wazuh lists today's text of the
+// live policy: the recordings were made with an earlier text, so NeoDesk's
+// row gets the file hash of `placed`; everything else stays as recorded.
+func placedListing(t *testing.T, name string, placed *ClientPolicy) recorded {
+	t.Helper()
+	rec := load(t, name)
+	var body map[string]any
+	if err := json.Unmarshal(rec.Body, &body); err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, raw := range body["data"].(map[string]any)["affected_items"].([]any) {
+		if p := raw.(map[string]any); p["policy_id"] == SCAPolicyID {
+			p["hash_file"] = placed.SHA256
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("%s lists no %s", name, SCAPolicyID)
+	}
+	b, err := json.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec.Body = b
+	return rec
+}
+
 // reportPlaced stores the device's report of the agent, naming the
 // policy file NeoDesk placed ("" none).
 func (fl *fleet) reportPlaced(deviceID, agentID, policy string) {
@@ -87,7 +115,7 @@ func TestThePlacedPolicysResultsAreToldApartByTheFileHash(t *testing.T) {
 				ctx := t.Context()
 				fl.s.notePolicyFile(ctx, placed)
 				fl.s.notePolicyFile(ctx, earlier)
-				rec := load(t, listing)
+				rec := placedListing(t, listing, placed)
 				// The recorded listing with every check of NeoDesk's policy
 				// failed, as an earlier text's results may be: its score is
 				// the lowest, so the score shows whether it counts
@@ -99,9 +127,6 @@ func TestThePlacedPolicysResultsAreToldApartByTheFileHash(t *testing.T) {
 				for _, raw := range body["data"].(map[string]any)["affected_items"].([]any) {
 					p := raw.(map[string]any)
 					if p["policy_id"] == SCAPolicyID {
-						if p["hash_file"] != placed.SHA256 {
-							t.Fatalf("the recorded listing names the file hash %v, the live policy's is %s", p["hash_file"], placed.SHA256)
-						}
 						p["fail"], p["pass"], p["score"] = p["total_checks"], 0, 0
 						continue
 					}
@@ -180,6 +205,7 @@ func TestPolicyResultsNotListedYetAreReadAgainSooner(t *testing.T) {
 	placed, earlier := livePolicy(t, "1.6.0"), livePolicy(t, "1.6.1")
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		fl, c, w := scaFixture(t, db)
+		w.answers = map[string]recorded{recordedListings[0]: placedListing(t, recordedListings[0], placed)}
 		ctx := t.Context()
 		fl.s.notePolicyFile(ctx, placed)
 		fl.s.notePolicyFile(ctx, earlier)
@@ -311,6 +337,7 @@ func TestPolicyResultsNotListedAreReadOnTheBackoffSchedule(t *testing.T) {
 	placed := livePolicy(t, "1.6.0")
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		fl, c, w := scaFixture(t, db)
+		w.answers = map[string]recorded{recordedListings[0]: placedListing(t, recordedListings[0], placed)}
 		ctx := t.Context()
 		fl.s.notePolicyFile(ctx, placed)
 		fl.reportPlaced("100000001", "001", placed.Name)

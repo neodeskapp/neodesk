@@ -410,7 +410,10 @@ func GeneratePolicy(servers ClientServers, minVersion string, t PolicyTarget) (*
 		}
 		rules := []string{exists}
 		if f.versionKey != "" {
-			rules = append(rules, src+`r:^\d+\.\d+\.\d+`)
+			// The value's existence on its own: a key without it (the MSI
+			// writes the key before the service writes Version) then
+			// fails; a data rule on a missing value is "not applicable"
+			rules = append(rules, "r:"+f.versionKey+" -> Version", src+`r:^\d+\.\d+\.\d+`)
 		}
 		rules = append(rules,
 			"not "+src+`n:`+head+`(\d+)\. compare < `+major,
