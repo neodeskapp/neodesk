@@ -16,21 +16,30 @@ func itoa(i int) string { return strconv.Itoa(i) }
 
 // InsertAuditConnection records a remote-control session event.
 func (pg *PostgresDB) InsertAuditConnection(a *AuditConnection) error {
-	_, err := pg.pool.Exec(pg.ctx,
-		`INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-		a.HostID, a.HostUUID, a.PeerID, a.PeerName, a.Action, a.ConnType, a.SessionID, a.IP)
+	// The record and what it changes in the connection sessions go in
+	// together or not at all, so a retry finds nothing half stored (#914)
+	tx, err := pg.pool.Begin(pg.ctx)
 	if err != nil {
 		return err
 	}
-	return ApplyConnectionReport(func(q string, args ...any) (int64, error) {
-		tag, err := pg.pool.Exec(pg.ctx, postgresPlaceholders(q), args...)
+	defer tx.Rollback(pg.ctx)
+	if _, err := tx.Exec(pg.ctx,
+		`INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+		a.HostID, a.HostUUID, a.PeerID, a.PeerName, a.Action, a.ConnType, a.SessionID, a.IP); err != nil {
+		return err
+	}
+	if err := ApplyConnectionReport(func(q string, args ...any) (int64, error) {
+		tag, err := tx.Exec(pg.ctx, postgresPlaceholders(q), args...)
 		return tag.RowsAffected(), err
 	}, func(q string, args ...any) (int64, error) {
 		var n int64
-		err := pg.pool.QueryRow(pg.ctx, postgresPlaceholders(q), args...).Scan(&n)
+		err := tx.QueryRow(pg.ctx, postgresPlaceholders(q), args...).Scan(&n)
 		return n, err
-	}, true, a.report(), time.Now())
+	}, true, a.report(), time.Now()); err != nil {
+		return err
+	}
+	return tx.Commit(pg.ctx)
 }
 
 // postgresPlaceholders numbers the "?" placeholders of a statement for

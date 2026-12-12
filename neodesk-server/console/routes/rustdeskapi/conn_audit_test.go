@@ -219,3 +219,42 @@ func TestReportRetriesAreStoredOnce(t *testing.T) {
 		}
 	})
 }
+
+// A connection report whose session update fails leaves no row behind
+// and keeps its nonce free, so the retry stores the record and the
+// session change together, once (#914).
+func TestAConnectionReportIsStoredWholeOrNotAtAll(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		w := routetest.New(t, routetest.Options{DB: db, Env: map[string]string{"RATE_LIMIT_MAX": "1000"}})
+		machine := "4c4c4544-0042-3510-8048-b4c04f4d4c36"
+		mustExec(t, db, `INSERT INTO peers (id, uuid, hostname) VALUES ('900300015', ?, 'desk')`, hex.EncodeToString([]byte(machine)))
+		device := `"id":"900300015","uuid":"` + base64.StdEncoding.EncodeToString([]byte(machine)) + `"`
+		report := `{"action":"close","conn_id":7,"session_id":12,` + device + `,"nonce":"h1"}`
+		rows := func() int {
+			t.Helper()
+			var n int
+			if err := db.QueryRow(context.Background(), `SELECT COUNT(*) FROM audit_connections WHERE host_id = '900300015'`).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			return n
+		}
+		agent := w.SignedOut()
+		mustExec(t, db, `ALTER TABLE peer_connection_sessions RENAME TO peer_connection_sessions_away`)
+		if got := agent.Do("POST", "/api/audit/conn", report); got.Status != 500 {
+			t.Fatalf("with the session update failing: %d %s, want 500", got.Status, got.Body)
+		}
+		if n := rows(); n != 0 {
+			t.Fatalf("the failed report left %d rows", n)
+		}
+		mustExec(t, db, `ALTER TABLE peer_connection_sessions_away RENAME TO peer_connection_sessions`)
+		for range 2 {
+			if got := agent.Do("POST", "/api/audit/conn", report); got.Status != 200 || got.Body != "{}" {
+				t.Fatalf("the retry: %d %s", got.Status, got.Body)
+			}
+		}
+		if n := rows(); n != 1 {
+			t.Fatalf("%d rows after the retries, want 1", n)
+		}
+	})
+}

@@ -14,24 +14,33 @@ import (
 func (s *SQLiteDB) InsertAuditConnection(a *AuditConnection) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	_, err := s.db.Exec(
-		`INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		a.HostID, a.HostUUID, a.PeerID, a.PeerName, a.Action, a.ConnType, a.SessionID, a.IP)
+	// The record and what it changes in the connection sessions go in
+	// together or not at all, so a retry finds nothing half stored (#914)
+	tx, err := s.db.Begin()
 	if err != nil {
 		return err
 	}
-	return ApplyConnectionReport(func(q string, args ...any) (int64, error) {
-		res, err := s.db.Exec(q, args...)
+	defer tx.Rollback()
+	if _, err := tx.Exec(
+		`INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		a.HostID, a.HostUUID, a.PeerID, a.PeerName, a.Action, a.ConnType, a.SessionID, a.IP); err != nil {
+		return err
+	}
+	if err := ApplyConnectionReport(func(q string, args ...any) (int64, error) {
+		res, err := tx.Exec(q, args...)
 		if err != nil {
 			return 0, err
 		}
 		return res.RowsAffected()
 	}, func(q string, args ...any) (int64, error) {
 		var n int64
-		err := s.db.QueryRow(q, args...).Scan(&n)
+		err := tx.QueryRow(q, args...).Scan(&n)
 		return n, err
-	}, false, a.report(), time.Now())
+	}, false, a.report(), time.Now()); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // report is what an audit record says about its connection session.
