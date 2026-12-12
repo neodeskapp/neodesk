@@ -163,3 +163,71 @@ func TestAFullMemoryTakesReportsAndFreesExpiredNonces(t *testing.T) {
 		t.Fatal("n2 is still inside its window")
 	}
 }
+
+// Past the budget of waiters a duplicate gets the retryable answer at
+// once instead of holding a request for up to NonceWait.
+func TestDuplicatesPastTheWaiterBudgetAreAnsweredAtOnce(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	n := testNonces(&now)
+	n.maxWaiters = 1
+	n.wait = 2 * time.Second
+	ctx := context.Background()
+	first, _ := n.Claim(ctx, "conn", "900100001", "w1")
+	waiter := make(chan Outcome, 1)
+	go func() {
+		_, got := n.Claim(ctx, "conn", "900100001", "w1")
+		waiter <- got
+	}()
+	for start := time.Now(); ; {
+		n.mu.Lock()
+		w := n.waiting
+		n.mu.Unlock()
+		if w == 1 {
+			break
+		}
+		if time.Since(start) > time.Second {
+			t.Fatal("the first duplicate never waited")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	start := time.Now()
+	if _, got := n.Claim(ctx, "conn", "900100001", "w1"); got != Busy {
+		t.Fatalf("past the budget: %v, want Busy", got)
+	}
+	if waited := time.Since(start); waited > 200*time.Millisecond {
+		t.Fatalf("past the budget the answer took %v", waited)
+	}
+	first.Commit()
+	if got := <-waiter; got != Stored {
+		t.Fatalf("the waiter within the budget: %v, want Stored", got)
+	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.waiting != 0 {
+		t.Fatalf("%d waiters left counted", n.waiting)
+	}
+}
+
+// Expired queue slots are cleared before the queue moves past them, so the
+// backing array keeps no expired key.
+func TestExpiredQueueSlotsKeepNoKey(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	n := testNonces(&now)
+	ctx := context.Background()
+	for _, nonce := range []string{"q1", "q2", "q3"} {
+		c, _ := n.Claim(ctx, "conn", "900100001", nonce)
+		c.Commit()
+		now = now.Add(time.Minute)
+	}
+	backing := n.queue[:cap(n.queue)]
+	now = time.Date(2026, 12, 11, 12, 6, 30, 0, time.UTC) // q1 and q2 expired
+	n.Claim(ctx, "conn", "900100001", "q4")
+	if len(n.queue) != 1 || n.queue[0].key != nonceKey("conn", "900100001", "q3") {
+		t.Fatalf("queue %v", n.queue)
+	}
+	for i := range 2 {
+		if backing[i].key != "" {
+			t.Errorf("slot %d still holds %q", i, backing[i].key)
+		}
+	}
+}
