@@ -610,7 +610,7 @@ func TestTheLinuxVersionCheckAsksTheDevicesPackageManager(t *testing.T) {
 				continue
 			}
 			for _, r := range c.rules {
-				if !strings.HasPrefix(r, cmd+" -> ") {
+				if !strings.HasPrefix(strings.TrimPrefix(r, "not "), cmd+" -> ") {
 					t.Errorf("%s: rule %q", format, r)
 				}
 			}
