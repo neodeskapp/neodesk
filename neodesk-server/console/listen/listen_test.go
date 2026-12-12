@@ -309,6 +309,41 @@ func TestBindErrors(t *testing.T) {
 	if InUse(errors.New("other")) || Denied(nil) {
 		t.Error("other errors are neither")
 	}
+	// Windows: 10013 is a port another program holds for itself alone
+	// (or a reserved one), not a missing right.
+	held := &net.OpError{Op: "listen", Err: os.NewSyscallError("bind", syscall.Errno(10013))}
+	if !Held(held) || !Taken(held) || Denied(held) || InUse(held) {
+		t.Errorf("WSAEACCES: held %v, taken %v, denied %v, in use %v", Held(held), Taken(held), Denied(held), InUse(held))
+	}
+	if Held(denied) || Taken(denied) || !Taken(err) {
+		t.Errorf("EACCES taken %v, taken port taken %v", Taken(denied), Taken(err))
+	}
+}
+
+// TestClientAPIBindFailureLines: a taken port and a port that may not be
+// bound are logged and the console runs on; on Windows a port another
+// program holds is named as that, without the advice about ports below
+// 1024. Any other error has no lines: Start returns it.
+func TestClientAPIBindFailureLines(t *testing.T) {
+	bind := func(errno syscall.Errno) error {
+		return &net.OpError{Op: "listen", Err: os.NewSyscallError("bind", errno)}
+	}
+	held := strings.Join(apiBindFailureLines(21121, bind(10013)), "\n")
+	if !strings.Contains(held, "port 21121: another program holds it or Windows has reserved it") ||
+		!strings.Contains(held, "Get-NetTCPConnection -LocalPort 21121") ||
+		!strings.Contains(held, "The console keeps running") ||
+		strings.Contains(held, "1024") || strings.Contains(held, "permission denied") {
+		t.Errorf("WSAEACCES: %q", held)
+	}
+	if got := strings.Join(apiBindFailureLines(21121, bind(10048)), "\n"); !strings.Contains(got, "API Port: 21121 FAILED (port in use)") {
+		t.Errorf("WSAEADDRINUSE: %q", got)
+	}
+	if got := strings.Join(apiBindFailureLines(80, bind(syscall.EACCES)), "\n"); !strings.Contains(got, "could not bind port 80 (permission denied)") || !strings.Contains(got, "1024") {
+		t.Errorf("EACCES: %q", got)
+	}
+	if got := apiBindFailureLines(21121, bind(syscall.EINVAL)); got != nil {
+		t.Errorf("another error: %q, want no lines", got)
+	}
 }
 
 func TestPlainHTTPOnTLSIsClosedWithoutAnAnswer(t *testing.T) {
