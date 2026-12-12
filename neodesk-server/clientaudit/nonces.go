@@ -37,6 +37,11 @@ const NonceWait = 5 * time.Second
 // NonceWindow.
 const maxNonces = 100_000
 
+// maxNonceWaiters bounds the requests that wait for another request's
+// claim at once; past it a duplicate gets the retryable answer at once
+// instead of holding a request and a timer for up to NonceWait.
+const maxNonceWaiters = 64
+
 // Outcome is what a claim found.
 type Outcome int
 
@@ -72,11 +77,15 @@ type Nonces struct {
 	now   func() time.Time
 	wait  time.Duration
 	max   int
+	// waiting counts the requests waiting for another one's claim, at
+	// most maxWaiters
+	waiting    int
+	maxWaiters int
 }
 
 // NewNonces returns an empty memory.
 func NewNonces() *Nonces {
-	return &Nonces{seen: map[string]*nonceEntry{}, now: time.Now, wait: NonceWait, max: maxNonces}
+	return &Nonces{seen: map[string]*nonceEntry{}, now: time.Now, wait: NonceWait, max: maxNonces, maxWaiters: maxNonceWaiters}
 }
 
 // Claim is one request's hold on a nonce. The zero Claim holds nothing:
@@ -102,8 +111,10 @@ func (n *Nonces) expire(now time.Time) {
 			delete(n.seen, q.key)
 		}
 	}
-	// The expired head is dropped without copying the rest; append moves
-	// the queue to a new array (and frees the old head) as it grows
+	// The expired head is dropped without copying the rest; its slots are
+	// cleared first, so the backing array holds no expired key until
+	// append moves the queue to a new one
+	clear(n.queue[:i])
 	n.queue = n.queue[i:]
 }
 
@@ -140,18 +151,32 @@ func (n *Nonces) Claim(ctx context.Context, path, hostID, nonce string) (Claim, 
 			n.mu.Unlock()
 			return Claim{}, Stored
 		}
+		if n.waiting >= n.maxWaiters {
+			n.mu.Unlock()
+			return Claim{}, Busy
+		}
+		n.waiting++
 		done := e.done
 		n.mu.Unlock()
 		if timer == nil {
 			timer = time.After(n.wait)
 		}
+		var outcome Outcome
+		waited := true
 		select {
 		case <-done:
 			// committed or released: look again
+			waited = false
 		case <-timer:
-			return Claim{}, Busy
+			outcome = Busy
 		case <-ctx.Done():
-			return Claim{}, Busy
+			outcome = Busy
+		}
+		n.mu.Lock()
+		n.waiting--
+		n.mu.Unlock()
+		if waited {
+			return Claim{}, outcome
 		}
 	}
 }
