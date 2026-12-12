@@ -227,6 +227,33 @@ func notFound(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotFound)
 }
 
+// apiBindFailureLines are the log lines for a client API port that is
+// taken or may not be bound; nil for any other listen error.
+func apiBindFailureLines(port int, err error) []string {
+	switch {
+	case InUse(err):
+		return []string{
+			fmt.Sprintf("ERROR: API Port: %d FAILED (port in use)", port),
+			"ERROR: Hint: Check if hbbs uses the same port, or set API_PORT env var (default: 21121)",
+			fmt.Sprintf("ERROR: WARNING: RustDesk Client API could not start on port %d", port),
+			"ERROR: Likely cause: hbbs API is on the same port. Client API default is 21121.",
+			"ERROR: The console keeps running",
+		}
+	case Held(err):
+		return []string{
+			fmt.Sprintf("ERROR: WARNING: RustDesk Client API could not start on port %d: another program holds it or Windows has reserved it", port),
+			fmt.Sprintf("ERROR: Hint: Get-NetTCPConnection -LocalPort %d shows who holds it, netsh interface ipv4 show excludedportrange protocol=tcp the reserved ranges; or set API_PORT to a free port", port),
+			"ERROR: The console keeps running",
+		}
+	case Denied(err):
+		return []string{
+			fmt.Sprintf("ERROR: WARNING: RustDesk Client API could not bind port %d (permission denied)", port),
+			"ERROR: Ports below 1024 require root or CAP_NET_BIND_SERVICE — set API_PORT to a high port.",
+		}
+	}
+	return nil
+}
+
 // Start listens on host:port, with TLS when cert is not nil, and serves
 // until ctx ends or Stop is called. A port that is taken or may not be
 // bound is logged and left alone, and the console runs on without it;
@@ -234,20 +261,15 @@ func notFound(w http.ResponseWriter, r *http.Request) {
 func (c *ClientAPI) Start(ctx context.Context, host string, port int, cert *tls.Certificate) error {
 	addr := net.JoinHostPort(host, strconv.Itoa(port))
 	ln, err := net.Listen("tcp", addr)
-	switch {
-	case err != nil && InUse(err):
-		logging.Logf("client-api", "ERROR: API Port: %d FAILED (port in use)", port)
-		logging.Logf("client-api", "ERROR: Hint: Check if hbbs uses the same port, or set API_PORT env var (default: 21121)")
-		logging.Logf("client-api", "ERROR: WARNING: RustDesk Client API could not start on port %d", port)
-		logging.Logf("client-api", "ERROR: Likely cause: hbbs API is on the same port. Client API default is 21121.")
-		logging.Logf("client-api", "ERROR: The console keeps running")
+	if err != nil {
+		lines := apiBindFailureLines(port, err)
+		if lines == nil {
+			return fmt.Errorf("client API listen on %s: %w", addr, err)
+		}
+		for _, line := range lines {
+			logging.Logf("client-api", "%s", line)
+		}
 		return nil
-	case err != nil && Denied(err):
-		logging.Logf("client-api", "ERROR: WARNING: RustDesk Client API could not bind port %d (permission denied)", port)
-		logging.Logf("client-api", "ERROR: Ports below 1024 require root or CAP_NET_BIND_SERVICE — set API_PORT to a high port.")
-		return nil
-	case err != nil:
-		return fmt.Errorf("client API listen on %s: %w", addr, err)
 	}
 	if cert != nil {
 		ln = ClientAPITLSListener(ln, ServerTLS(cert))

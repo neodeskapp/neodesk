@@ -15,9 +15,9 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/binderr"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
 
@@ -283,9 +283,12 @@ func (l *LAN) Run(ctx context.Context) {
 	}
 	conn, err := l.listen(ctx, net.JoinHostPort("0.0.0.0", strconv.Itoa(int(port))))
 	if err != nil {
-		if errors.Is(err, syscall.EADDRINUSE) {
+		switch {
+		case binderr.InUse(err):
 			l.logf("WARN: LAN Discovery: port %s already in use, service disabled", numberString(port))
-		} else {
+		case binderr.Held(err):
+			l.logf("WARN: LAN Discovery: port %s is held by another program or reserved by Windows, service disabled", numberString(port))
+		default:
 			l.logf("ERROR: LAN Discovery error: %v", err)
 		}
 		return
