@@ -435,7 +435,9 @@ kind's text rather than reading "not applicable" or failed:
   value `Version`, which NeoDesk Desktop and NeoDesk Headless write at
   install, at an update and at each start of their service, for the exe
   installer and the MSI alike. Clients released up to 1.6.0 don't write
-  it and fail the check until they are updated.
+  it and fail the check until they are updated: the check's first rule
+  asks for the key, so a missing value reads as failed in Wazuh, not as
+  "not applicable".
 - The Companion gets a policy only when its identity says `companion`
   (the MSI's install-time file with `companion=Y`); its ID server and
   key checks read that file. It has no version check: its version
@@ -446,6 +448,9 @@ kind's text rather than reading "not applicable" or failed:
   whether it uses dpkg or rpm. NeoDesk Headless from the tar.gz has no
   package to ask and fails the version check: set no minimum version for
   such a fleet.
+- On every system a pre-release of the minimum itself counts as older:
+  with a minimum of 1.6.0, 1.6.0-rc.4 (1.6.0~rc.4 in a package) fails and
+  1.6.1-rc.1 passes.
 - The unattended check (Desktop) follows what the server decides for the
   device: the organization's connection mode first (`ask_always`: off,
   `unattended`: on), then the device's access policy; it is there only
