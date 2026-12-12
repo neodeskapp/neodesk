@@ -146,10 +146,17 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 	host := sanitize(hostID, maxIDLen)
 	action := sanitize(or(member(body, "action"), "connect"), 32)
 	sessionID := sessionIDText(member(body, "session_id"))
-	err = h.store.exec(r.Context(), `
-                INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            `, 8,
+	// The report binds the connection session to the device's connection,
+	// says how it was let in, or ends it: also a direct one without a relay
+	// whose close would end it
+	primaryAuth := 0
+	if f, ok := number(member(body, "primary_auth")); ok && f == math.Trunc(f) && math.Abs(f) < 1<<31 {
+		primaryAuth = int(f)
+	}
+	report := db.ConnectionReport{HostID: host, Action: action, SessionID: sessionID,
+		ConnID: sessionIDText(member(body, "conn_id")), AuditRef: sanitize(or(member(body, "conn_audit_ref"), ""), 64),
+		PrimaryAuth: primaryAuth}
+	args, err := h.store.args(8,
 		jsbind.String(host),
 		jsbind.String(sanitize(hostUUID, maxIDLen)),
 		jsbind.String(sanitize(peerID, maxIDLen)),
@@ -163,32 +170,65 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		serverError(err)
 		return
 	}
-	// The report binds the connection session to the device's connection,
-	// says how it was let in, or ends it: also a direct one without a relay
-	// whose close would end it
-	primaryAuth := 0
-	if f, ok := number(member(body, "primary_auth")); ok && f == math.Trunc(f) && math.Abs(f) < 1<<31 {
-		primaryAuth = int(f)
+	// A retry of a report this server took already (clientaudit.Nonces)
+	claim, ok := h.claimReport(w, r, "conn", host)
+	if !ok {
+		return
 	}
-	report := db.ConnectionReport{HostID: host, Action: action, SessionID: sessionID,
-		ConnID: sessionIDText(member(body, "conn_id")), AuditRef: sanitize(or(member(body, "conn_audit_ref"), ""), 64),
-		PrimaryAuth: primaryAuth}
-	exec := func(q string, args ...any) (int64, error) {
-		res, err := h.d.Store.Exec(r.Context(), q, args...)
-		if err != nil {
-			return 0, err
+	defer claim.Release()
+	// The record and what it changes in the connection sessions go in
+	// together or not at all, so a retry finds nothing half stored (#914)
+	err = h.d.Store.InTx(r.Context(), func(tx *store.Tx) error {
+		if _, err := tx.Exec(r.Context(), `
+                INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `, args...); err != nil {
+			return err
 		}
-		return res.RowsAffected()
+		exec := func(q string, args ...any) (int64, error) {
+			res, err := tx.Exec(r.Context(), q, args...)
+			if err != nil {
+				return 0, err
+			}
+			return res.RowsAffected()
+		}
+		query := func(q string, args ...any) (int64, error) {
+			var n int64
+			err := tx.QueryRow(r.Context(), q, args...).Scan(&n)
+			return n, err
+		}
+		return db.ApplyConnectionReport(exec, query, h.d.Store.IsPostgres(), report, time.Now())
+	})
+	if err != nil {
+		serverError(err)
+		return
 	}
-	query := func(q string, args ...any) (int64, error) {
-		var n int64
-		err := h.d.Store.QueryRow(r.Context(), q, args...).Scan(&n)
-		return n, err
-	}
-	if err := db.ApplyConnectionReport(exec, query, h.d.Store.IsPostgres(), report, time.Now()); err != nil {
-		h.log.Warn("[API:AUDIT/CONN] Changing the connection session failed:", err)
-	}
+	claim.Commit()
 	kit.JSON(w, r, http.StatusOK, struct{}{})
+}
+
+// claimReport takes the report's nonce (clientaudit.Nonces). False means
+// the answer is written: stored before (200 {}) or still being written by
+// another request with the same nonce (503, which the client retries).
+func (h *handlers) claimReport(w http.ResponseWriter, r *http.Request, path, hostID string) (clientaudit.Claim, bool) {
+	claim, outcome := h.nonces.Claim(r.Context(), path, hostID, reportNonce(r))
+	switch outcome {
+	case clientaudit.Stored:
+		kit.JSON(w, r, http.StatusOK, struct{}{})
+		return claim, false
+	case clientaudit.Busy:
+		fail(w, r, http.StatusServiceUnavailable, "This report is still being stored; send it again.")
+		return claim, false
+	}
+	return claim, true
+}
+
+// reportNonce is the nonce a NeoDesk client gives each report, "" for none.
+func reportNonce(r *http.Request) string {
+	if nonce, ok := member(kit.Body(r), "nonce").(string); ok {
+		return nonce
+	}
+	return ""
 }
 
 // reportBody is a report's body as plain values, for the parser both
@@ -234,6 +274,11 @@ func (h *handlers) reportFile(w http.ResponseWriter, r *http.Request) {
 	if ip == "" {
 		ip = sanitize(kit.ClientIP(r), 64)
 	}
+	claim, ok := h.claimReport(w, r, "file", f.HostID)
+	if !ok {
+		return
+	}
+	defer claim.Release()
 	err := h.store.exec(r.Context(), `
                 INSERT INTO audit_files (host_id, host_uuid, peer_id, direction, path, is_file, num_files, files_json, ip, peer_name)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -254,6 +299,7 @@ func (h *handlers) reportFile(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusInternalServerError, msgServerError)
 		return
 	}
+	claim.Commit()
 	h.d.Integrations.FromBus(r.Context(), f.Event())
 	kit.JSON(w, r, http.StatusOK, struct{}{})
 }
@@ -281,6 +327,11 @@ func (h *handlers) reportAlarm(w http.ResponseWriter, r *http.Request) {
 	if ip == "" {
 		ip = sanitize(kit.ClientIP(r), 64)
 	}
+	claim, ok := h.claimReport(w, r, "alarm", a.HostID)
+	if !ok {
+		return
+	}
+	defer claim.Release()
 	err := h.store.exec(r.Context(), `
                 INSERT INTO audit_alarms (alarm_type, alarm_name, host_id, peer_id, ip, details)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -297,6 +348,7 @@ func (h *handlers) reportAlarm(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusInternalServerError, msgServerError)
 		return
 	}
+	claim.Commit()
 	h.d.Integrations.FromBus(r.Context(), a.Event())
 	kit.JSON(w, r, http.StatusOK, struct{}{})
 }

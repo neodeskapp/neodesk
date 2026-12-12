@@ -19,6 +19,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/clientaudit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
@@ -150,6 +151,9 @@ type Server struct {
 	// they need their own budget or an unauthenticated caller can flood the
 	// audit tables. 60/min per IP is far above what a real client fleet sends.
 	auditWriteLimiter *ratelimit.IPLimiter
+	// auditNonces are those of the device reports taken, so a client's
+	// retry of one isn't stored twice
+	auditNonces *clientaudit.Nonces
 	// Short-code pairing: redeem is public and guessable, so it gets its own budget
 	// separate from enrollment (a paired device must not consume the enrollment budget).
 	pairingLimiter *ratelimit.IPLimiter
@@ -277,6 +281,7 @@ func New(cfg *config.Config, database db.Database, peerMap *peer.Map, relaySrv *
 		enrollmentLimiter:      ratelimit.NewIPLimiter(20, 1*time.Minute, 5*time.Minute), // M-07: 20/min per IP, 5-min block
 		brandingLimiter:        ratelimit.NewIPLimiter(60, 1*time.Minute, 5*time.Minute), // M-07: 60/min per IP
 		auditWriteLimiter:      ratelimit.NewIPLimiter(60, 1*time.Minute, 5*time.Minute), // M6: public audit writes
+		auditNonces:            clientaudit.NewNonces(),
 		// 10/min per IP: a person redeems once; a script brute-forcing 30 bits would
 		// need ~10^7 minutes at this rate.
 		pairingLimiter: ratelimit.NewIPLimiter(10, 1*time.Minute, 5*time.Minute),

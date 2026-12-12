@@ -117,7 +117,7 @@ func TestAuditConnTakesTheClientsFields(t *testing.T) {
 		record["uuid"] = "aG9zdC11dWlk"
 		record["conn_id"] = 7
 		record["session_id"] = 12345
-		record["nonce"] = "a1b2"
+		record["nonce"] = fmt.Sprintf("a1b2-%v", record["action"])
 		body, _ := json.Marshal(record)
 		resp, err := http.Post(base+"/api/audit/conn", "application/json", bytes.NewReader(body))
 		if err != nil {
@@ -159,6 +159,62 @@ func TestAuditConnTakesTheClientsFields(t *testing.T) {
 }
 
 // A body that is JSON null is a record without a host, not a crash.
+// A client posts a report again with the same nonce when the answer to
+// the first post got lost; the listener stores it once and answers the
+// retry as stored (neodeskapp/neodesk#914).
+func TestAuditRetriesAreStoredOnce(t *testing.T) {
+	cfg, cleanup := startTestServer(t, 19908, func(database db.Database) {
+		if err := database.UpsertPeer(&db.Peer{ID: "900100003", UUID: "686f73742d75756964"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	defer cleanup()
+	base := fmt.Sprintf("http://127.0.0.1:%d", cfg.APIPort)
+	post := func(path, body string) {
+		t.Helper()
+		resp, err := http.Post(base+path, "application/json", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var answer bytes.Buffer
+		answer.ReadFrom(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != 200 || strings.TrimSpace(answer.String()) != "{}" {
+			t.Fatalf("POST %s %s: %d %s", path, body, resp.StatusCode, answer.String())
+		}
+	}
+	device := `"id":"900100003","uuid":"aG9zdC11dWlk"`
+	conn := `{"action":"new","conn_id":7,"session_id":1,` + device + `,"nonce":"c1"}`
+	file := `{"peer_id":"900200002","type":0,"path":"C:\\x","is_file":true,"info":"{\"files\":[[\"x\",1]],\"num\":1}",` + device + `,"nonce":"f1"}`
+	alarm := `{"typ":2,"info":"{\"ip\":\"198.51.100.7\"}",` + device + `,"nonce":"l1"}`
+	for _, report := range []struct{ path, body string }{
+		{"/api/audit/conn", conn}, {"/api/audit/conn", conn},
+		{"/api/audit/file", file}, {"/api/audit/file", file},
+		{"/api/audit/alarm", alarm}, {"/api/audit/alarm", alarm},
+		// a new report of the same kind is stored
+		{"/api/audit/conn", strings.Replace(conn, `"c1"`, `"c2"`, 1)},
+	} {
+		post(report.path, report.body)
+	}
+	for path, want := range map[string]int{"/api/audit/conn": 2, "/api/audit/file": 1, "/api/audit/alarm": 1} {
+		resp, err := testAuthGet(base + path + "?host_id=900100003")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out struct {
+			Total int `json:"total"`
+		}
+		err = json.NewDecoder(resp.Body).Decode(&out)
+		resp.Body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out.Total != want {
+			t.Errorf("%s: %d records, want %d", path, out.Total, want)
+		}
+	}
+}
+
 func TestAuditConnNullBody(t *testing.T) {
 	cfg, cleanup := startTestServer(t, 19907)
 	defer cleanup()
