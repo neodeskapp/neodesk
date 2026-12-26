@@ -93,7 +93,7 @@ func slowRelease(t *testing.T) (companionreleases.Options, *trickle) {
 		return ok(io.NopCloser(bytes.NewReader(files[name]))), nil
 	})
 	return companionreleases.Options{DataDir: t.TempDir(), PublicKey: base64.StdEncoding.EncodeToString(pub), HTTP: transport,
-		ListTar: func(context.Context, []byte) (string, error) { return "agent/\nagent/neodesk\n", nil }}, slow
+		ListTar: func(context.Context, string) (string, error) { return "agent/\nagent/neodesk\n", nil }}, slow
 }
 
 // An import that takes minutes answers at once that it runs: no request is

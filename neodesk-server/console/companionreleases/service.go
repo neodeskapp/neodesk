@@ -51,6 +51,9 @@ const (
 	// practice, so a mirror can't make the console read a huge body by
 	// serving a giant one in their place.
 	maxMetaBytes = 1 * 1024 * 1024
+	// maxListBytes caps GitHub's answers about releases, which name every
+	// file of up to 30 of them.
+	maxListBytes = 32 * 1024 * 1024
 	// idleTimeout ends a request to GitHub that has been silent this long.
 	idleTimeout = 30 * time.Second
 	userAgent   = "NeoDesk-Console-Companion-Releases"
@@ -99,9 +102,9 @@ type Options struct {
 	// HTTP sends the requests to GitHub. Nil means a direct HTTPS
 	// connection without a proxy and without transparent compression.
 	HTTP http.RoundTripper
-	// ListTar lists the entries of a .tar.gz file, one per line, as
-	// "tar -tzf -" does. Nil runs tar.
-	ListTar func(ctx context.Context, data []byte) (string, error)
+	// ListTar lists the entries of the .tar.gz file at a path, one per
+	// line, as "tar -tzf" does. Nil runs tar.
+	ListTar func(ctx context.Context, file string) (string, error)
 	// Now is the clock. time.Now when nil.
 	Now func() time.Time
 	// PID names the folder an import is staged in. os.Getpid when 0.
@@ -218,10 +221,16 @@ func OptionsFrom(dataDir string, getenv func(string) string) Options {
 		FolderDir: getenv(EnvReleaseDir)}
 }
 
-// listTar runs tar -tzf - on data.
-func listTar(ctx context.Context, data []byte) (string, error) {
+// listTar runs tar -tzf - with the file as its standard input: a path with
+// a colon, as on Windows, would name another machine to GNU tar.
+func listTar(ctx context.Context, file string) (string, error) {
+	f, err := os.Open(file)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
 	cmd := exec.CommandContext(ctx, "tar", "-tzf", "-")
-	cmd.Stdin = strings.NewReader(string(data))
+	cmd.Stdin = f
 	out, err := cmd.Output()
 	return string(out), err
 }
@@ -352,10 +361,14 @@ func (s *Service) ListCached() []Release {
 	return releases
 }
 
-// CacheExists reports whether the cache folder exists.
+// CacheExists reports whether the cache folder exists and holds more than
+// the first import that still runs.
 func (s *Service) CacheExists() bool {
-	_, err := os.Stat(s.root)
-	return err == nil
+	if _, err := os.Stat(s.root); err != nil {
+		return false
+	}
+	entries, _ := os.ReadDir(s.root)
+	return len(entries) == 0 || len(entries) > len(s.stagingFolders())
 }
 
 // ResolveAsset returns the path of a file of a cached release, or "" when

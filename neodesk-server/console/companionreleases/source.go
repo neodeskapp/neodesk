@@ -1,6 +1,7 @@
 package companionreleases
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -119,7 +120,10 @@ type source interface {
 // releaseFiles reads the named files of one release. A missing file is
 // errFileMissing.
 type releaseFiles interface {
+	// file reads one of the small files that describe the release.
 	file(ctx context.Context, name string) ([]byte, error)
+	// copy writes a package into dst as it comes in.
+	copy(ctx context.Context, name string, dst io.Writer) error
 }
 
 // errFileMissing says a release file is not there: for a manifest file it
@@ -220,14 +224,14 @@ type githubSource struct{ s *Service }
 func (g *githubSource) requiresVersion() bool { return false }
 
 func (g *githubSource) list(ctx context.Context) ([]Available, error) {
-	res, err := g.s.get(ctx, "https://api.github.com/repos/"+g.s.repo()+"/releases?per_page=30", "", 0)
+	res, body, err := g.s.getSmall(ctx, "https://api.github.com/repos/"+g.s.repo()+"/releases?per_page=30", "", maxListBytes)
 	if err != nil {
 		return nil, err
 	}
 	if res.status != http.StatusOK || res.tooLarge {
 		return nil, listFailed(res.status)
 	}
-	releases, err := parseJSON(res.body)
+	releases, err := parseJSON(body)
 	if err != nil {
 		return nil, err
 	}
@@ -258,14 +262,14 @@ func (g *githubSource) list(ctx context.Context) ([]Available, error) {
 func (g *githubSource) open(ctx context.Context, tag string) (releaseFiles, error) {
 	// The tag passed checkReleaseTag, so it is a plain file name and needs
 	// no URL escaping.
-	res, err := g.s.get(ctx, "https://api.github.com/repos/"+g.s.repo()+"/releases/tags/"+tag, "", 0)
+	res, body, err := g.s.getSmall(ctx, "https://api.github.com/repos/"+g.s.repo()+"/releases/tags/"+tag, "", maxListBytes)
 	if err != nil {
 		return nil, err
 	}
 	if res.status != http.StatusOK || res.tooLarge {
 		return nil, listFailed(res.status)
 	}
-	release, err := parseJSON(res.body)
+	release, err := parseJSON(body)
 	if err != nil {
 		return nil, err
 	}
@@ -290,21 +294,31 @@ type githubFiles struct {
 }
 
 func (f *githubFiles) file(ctx context.Context, name string) ([]byte, error) {
+	var body bytes.Buffer
+	err := f.download(ctx, name, &body, maxMetaBytes)
+	return body.Bytes(), err
+}
+
+func (f *githubFiles) copy(ctx context.Context, name string, dst io.Writer) error {
+	return f.download(ctx, name, dst, maxReleaseBytes)
+}
+
+func (f *githubFiles) download(ctx context.Context, name string, dst io.Writer, limit int64) error {
 	address, ok := f.urls[name]
 	if !ok {
-		return nil, errFileMissing
+		return errFileMissing
 	}
 	if safeName(name) == "" || !reDownloadURL.MatchString(address) {
-		return nil, errors.New("generic_agent_release_asset_invalid")
+		return errors.New("generic_agent_release_asset_invalid")
 	}
-	res, err := f.s.get(ctx, address, "application/octet-stream", 0)
+	res, err := f.s.get(ctx, address, "application/octet-stream", 0, dst, limit)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if res.status != http.StatusOK || res.tooLarge {
-		return nil, errors.New("generic_agent_release_asset_download_failed:" + name)
+		return errors.New("generic_agent_release_asset_download_failed:" + name)
 	}
-	return res.body, nil
+	return nil
 }
 
 // --- Folder ---
@@ -398,33 +412,58 @@ func folderReleaseTag(dir, subName string) (tag, version string, ok bool) {
 type folderFiles struct{ dir string }
 
 func (f *folderFiles) file(ctx context.Context, name string) ([]byte, error) {
+	path, err := f.path(name, maxMetaBytes)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadFile(path)
+}
+
+func (f *folderFiles) copy(ctx context.Context, name string, dst io.Writer) error {
+	path, err := f.path(name, maxReleaseBytes)
+	if err != nil {
+		return err
+	}
+	src, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	_, err = io.Copy(dst, src)
+	return err
+}
+
+// path is the file of the release with that name, at most limit bytes
+// large, after links; one that leads out of the release's folder is
+// missing.
+func (f *folderFiles) path(name string, limit int64) (string, error) {
 	if safeName(name) == "" {
-		return nil, errFileMissing
+		return "", errFileMissing
 	}
 	full := filepath.Join(f.dir, name)
 	resolved, err := filepath.EvalSymlinks(full)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return nil, errFileMissing
+			return "", errFileMissing
 		}
-		return nil, err
+		return "", err
 	}
 	base, err := filepath.EvalSymlinks(f.dir)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	rel, err := filepath.Rel(base, resolved)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
-		return nil, errFileMissing
+		return "", errFileMissing
 	}
 	info, err := os.Stat(resolved)
 	if err != nil || !info.Mode().IsRegular() {
-		return nil, errFileMissing
+		return "", errFileMissing
 	}
-	if info.Size() > maxReleaseBytes {
-		return nil, errors.New("generic_agent_release_asset_invalid")
+	if info.Size() > limit {
+		return "", errors.New("generic_agent_release_asset_invalid")
 	}
-	return os.ReadFile(resolved)
+	return resolved, nil
 }
 
 // --- HTTPS mirror ---
@@ -545,41 +584,40 @@ func (h *httpsSource) open(ctx context.Context, tag string) (releaseFiles, error
 	return nil, errors.New("generic_agent_release_not_found")
 }
 
-// fetch GETs one mirror file, reading at most limit bytes. A 404 is
-// errFileMissing; every other failure is errMirrorUnreachable, never the
-// upstream body.
+// fetch reads one small mirror file of at most limit bytes.
 func (h *httpsSource) fetch(ctx context.Context, address string, limit int64) ([]byte, error) {
+	var body bytes.Buffer
+	if err := h.download(ctx, address, &body, limit); err != nil {
+		return nil, err
+	}
+	return body.Bytes(), nil
+}
+
+// download GETs one mirror file into dst and refuses one larger than limit
+// bytes. A 404 is errFileMissing; every other failure is
+// errMirrorUnreachable, never the upstream body.
+func (h *httpsSource) download(ctx context.Context, address string, dst io.Writer, limit int64) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
-		return nil, errMirrorUnreachable
+		return errMirrorUnreachable
 	}
 	req.Header.Set("User-Agent", userAgent)
 	res, err := h.client().Do(req)
 	if err != nil {
-		return nil, errMirrorUnreachable
+		return errMirrorUnreachable
 	}
 	defer res.Body.Close()
 	if res.StatusCode == http.StatusNotFound {
-		return nil, errFileMissing
+		return errFileMissing
 	}
 	if res.StatusCode != http.StatusOK {
-		return nil, errMirrorUnreachable
+		return errMirrorUnreachable
 	}
-	body, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
-	if err != nil || int64(len(body)) > limit {
-		return nil, errMirrorUnreachable
+	n, err := io.Copy(dst, io.LimitReader(res.Body, limit+1))
+	if err != nil || n > limit {
+		return errMirrorUnreachable
 	}
-	return body, nil
-}
-
-// metaLimit is the read cap for a named mirror file: small for the index,
-// manifest, checksums and signature, the package cap for everything else.
-func metaLimit(name string) int64 {
-	switch name {
-	case ManifestFile, SignatureFile, sumsFileName:
-		return maxMetaBytes
-	}
-	return maxReleaseBytes
+	return nil
 }
 
 type httpsFiles struct {
@@ -591,7 +629,14 @@ func (f *httpsFiles) file(ctx context.Context, name string) ([]byte, error) {
 	if safeName(name) == "" {
 		return nil, errFileMissing
 	}
-	return f.h.fetch(ctx, f.base+"/"+name, metaLimit(name))
+	return f.h.fetch(ctx, f.base+"/"+name, maxMetaBytes)
+}
+
+func (f *httpsFiles) copy(ctx context.Context, name string, dst io.Writer) error {
+	if safeName(name) == "" {
+		return errFileMissing
+	}
+	return f.h.download(ctx, f.base+"/"+name, dst, maxReleaseBytes)
 }
 
 func listFailed(status int) error {

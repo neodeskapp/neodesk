@@ -38,7 +38,7 @@ func folderService(t *testing.T, data, base, publicKey, tar string) *Service {
 	return New(Options{
 		DataDir: data, PublicKey: publicKey, PID: 4242, FolderDir: base,
 		Now:              sourceNow,
-		ListTar:          func(context.Context, []byte) (string, error) { return tar, nil },
+		ListTar:          func(context.Context, string) (string, error) { return tar, nil },
 		ImportSourceFunc: func(context.Context) (ImportSource, error) { return ImportSource{Source: SourceFolder}, nil },
 	})
 }
@@ -163,7 +163,7 @@ func mirrorService(t *testing.T, data, url, publicKey, tar string, client *http.
 		Now:              sourceNow,
 		Guard:            &integrations.Guard{AllowLoopback: true},
 		MirrorClient:     client,
-		ListTar:          func(context.Context, []byte) (string, error) { return tar, nil },
+		ListTar:          func(context.Context, string) (string, error) { return tar, nil },
 		ImportSourceFunc: func(context.Context) (ImportSource, error) { return ImportSource{Source: SourceHTTPS, URL: url}, nil },
 	})
 }

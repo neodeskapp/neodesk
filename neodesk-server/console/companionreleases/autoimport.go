@@ -21,6 +21,10 @@ const (
 	AutoImportInterval = 6 * time.Hour
 	// AutoImportFirst is how long after the start the first look waits.
 	AutoImportFirst = time.Minute
+	// AutoImportRetry is how long it waits instead when the import before
+	// the start ended in the middle. An import that ends the server (out of
+	// memory, say) would end it again a minute after every start.
+	AutoImportRetry = time.Hour
 )
 
 // AutoImportState is what the automatic import did last.
