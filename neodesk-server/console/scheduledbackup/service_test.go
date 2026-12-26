@@ -370,6 +370,8 @@ func TestRunFlagClearsWhenTheStateFails(t *testing.T) {
 
 func TestRunIfDue(t *testing.T) {
 	s, fb, clk, _ := newTestService(t)
+	// A real clock has moved on by the next look
+	s.o.Now = func() time.Time { clk.add(time.Nanosecond); return clk.now() }
 	ctx := context.Background()
 	if skip, _, _ := s.RunIfDue(ctx); skip == nil || skip.Reason != "disabled" {
 		t.Errorf("disabled: %+v", skip)

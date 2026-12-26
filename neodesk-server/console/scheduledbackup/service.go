@@ -720,7 +720,10 @@ func (s *Service) RunIfDue(ctx context.Context) (*Skip, *Result, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	if s.o.Now().Before(s.nextRun(schedule, status)) {
+	// The time is taken after nextRun, which answers with it when there was
+	// no attempt yet: the other way round that run would never be due
+	next := s.nextRun(schedule, status)
+	if s.o.Now().Before(next) {
 		return &Skip{"not_due"}, nil, nil
 	}
 	res, err := s.CreateScheduledBackup(ctx)
