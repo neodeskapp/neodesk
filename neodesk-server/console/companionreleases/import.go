@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"net"
 	"net/http"
@@ -49,8 +50,9 @@ func (s *Service) ImportLatest(ctx context.Context) (Imported, error) {
 // (checkReleaseTag). It checks the manifest's signature with the signing
 // key, the manifest itself, and the size and SHA-256 of every file against
 // the manifest and SHA256SUMS, and refuses archives that carry a custom.txt.
-// The files go into a staging folder that is renamed to the tag's folder at
-// the end, and removed when anything before fails. The errors carry the
+// The packages are downloaded into a staging folder, which is renamed to the
+// tag's folder at the end and removed when anything before fails; only the
+// manifest and its small files are kept in memory. The errors carry the
 // codes the console's answer shows (generic_agent_release_...).
 func (s *Service) Import(ctx context.Context, tag string) (Imported, error) {
 	pending, err := s.Begin(ctx, tag)
@@ -95,6 +97,7 @@ func (s *Service) Begin(ctx context.Context, tag string) (*Pending, error) {
 	if !s.importing.CompareAndSwap(false, true) {
 		return nil, ErrImportRunning
 	}
+	s.removeStaleStaging()
 	src, err := s.chooseSource(ctx)
 	if err == nil {
 		tag, err = s.resolveTag(ctx, src, tag)
@@ -222,7 +225,27 @@ func (s *Service) storeFrom(ctx context.Context, files releaseFiles, tag string,
 			checksums[m[2]] = m[1]
 		}
 	}
-	var fetched []downloaded
+
+	destination := filepath.Join(s.root, tag)
+	staging := destination + ".tmp-" + strconv.Itoa(s.opts.PID) + "-" + strconv.FormatInt(s.opts.Now().UnixMilli(), 10)
+	_, rootErr := os.Lstat(s.root)
+	renamed := false
+	defer func() {
+		if !renamed {
+			_ = os.RemoveAll(staging)
+			if rootErr != nil {
+				// The cache's folder says that a release was imported
+				// (CacheExists): one this import made goes when it is empty
+				_ = os.Remove(s.root)
+			}
+		}
+	}()
+	if err := os.RemoveAll(staging); err != nil {
+		return Imported{}, fsError(err, "rm", staging, "")
+	}
+	if err := os.MkdirAll(staging, 0o750); err != nil {
+		return Imported{}, fsError(err, "mkdir", staging, "")
+	}
 	for _, asset := range manifestAssets {
 		if asset == nil {
 			return Imported{}, errors.New("Cannot read properties of null (reading 'name')")
@@ -232,41 +255,16 @@ func (s *Service) storeFrom(ctx context.Context, files releaseFiles, tag string,
 		if name == "" || !reSHA256.MatchString(sha) || reservedNames[name] {
 			return Imported{}, errors.New("generic_agent_release_asset_invalid")
 		}
-		body, err := files.file(ctx, name)
+		target := filepath.Join(staging, name)
+		digest, size, err := fetchPackage(ctx, files, name, target)
 		if err != nil {
-			return Imported{}, assetError(err)
-		}
-		sum := sha256.Sum256(body)
-		digest := hex.EncodeToString(sum[:])
-		if digest != strings.ToLower(sha) || checksums[name] != digest || goapi.Dig(asset, "size") != float64(len(body)) {
-			return Imported{}, errors.New("generic_agent_release_checksum_mismatch:" + name)
-		}
-		if err := s.assertNoExternalConfig(ctx, name, body); err != nil {
 			return Imported{}, err
 		}
-		fetched = append(fetched, downloaded{name: name, body: body})
-	}
-
-	destination := filepath.Join(s.root, tag)
-	now := s.opts.Now()
-	s.removeStaleStaging()
-	staging := destination + ".tmp-" + strconv.Itoa(s.opts.PID) + "-" + strconv.FormatInt(now.UnixMilli(), 10)
-	renamed := false
-	defer func() {
-		if !renamed {
-			_ = os.RemoveAll(staging)
+		if digest != strings.ToLower(sha) || checksums[name] != digest || goapi.Dig(asset, "size") != float64(size) {
+			return Imported{}, errors.New("generic_agent_release_checksum_mismatch:" + name)
 		}
-	}()
-	if err := os.RemoveAll(staging); err != nil {
-		return Imported{}, fsError(err, "rm", staging, "")
-	}
-	if err := os.MkdirAll(staging, 0o750); err != nil {
-		return Imported{}, fsError(err, "mkdir", staging, "")
-	}
-	for _, file := range fetched {
-		target := filepath.Join(staging, file.name)
-		if err := os.WriteFile(target, file.body, 0o640); err != nil {
-			return Imported{}, fsError(err, "open", target, "")
+		if err := s.assertNoExternalConfig(ctx, target); err != nil {
+			return Imported{}, err
 		}
 	}
 	// The manifest as it was signed and its signature, which installed
@@ -282,7 +280,7 @@ func (s *Service) storeFrom(ctx context.Context, files releaseFiles, tag string,
 		stored = o.Clone()
 	}
 	stored.Set("release_tag", tag)
-	stored.Set("imported_at", now.UTC().Format("2006-01-02T15:04:05.000Z"))
+	stored.Set("imported_at", s.opts.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
 	compact, err := stored.MarshalJSON()
 	if err != nil {
 		return Imported{}, err
@@ -307,26 +305,102 @@ func (s *Service) storeFrom(ctx context.Context, files releaseFiles, tag string,
 	return Imported{Tag: tag, Manifest: manifest, Path: destination}, nil
 }
 
-// staleStaging is how old a staging folder must be before an import
-// removes it: older than an import may run, so it is one a stopped
-// process left, never one another server writes into.
+// fetchPackage downloads a package into the file target and returns its
+// SHA-256 and size, both counted on the way.
+func fetchPackage(ctx context.Context, files releaseFiles, name, target string) (digest string, size int64, err error) {
+	f, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o640)
+	if err != nil {
+		return "", 0, fsError(err, "open", target, "")
+	}
+	out := &packageWriter{file: f, sum: sha256.New()}
+	err = files.copy(ctx, name, out)
+	if closeErr := f.Close(); out.err == nil {
+		out.err = closeErr
+	}
+	switch {
+	case out.err != nil:
+		return "", 0, fsError(out.err, "write", target, "")
+	case err != nil:
+		return "", 0, assetError(err)
+	}
+	return hex.EncodeToString(out.sum.Sum(nil)), out.size, nil
+}
+
+// packageWriter writes a package to its file, counts its size and SHA-256
+// and keeps the file's own error, which the source would report as a
+// failed download.
+type packageWriter struct {
+	file *os.File
+	sum  hash.Hash
+	size int64
+	err  error
+}
+
+func (w *packageWriter) Write(p []byte) (int, error) {
+	n, err := w.file.Write(p)
+	w.sum.Write(p[:n])
+	w.size += int64(n)
+	if err != nil {
+		w.err = err
+	}
+	return n, err
+}
+
+// staleStaging is how long nothing may have been written into a staging
+// folder before an import removes it: a running download writes all the
+// time, so it is one a stopped process left, never one another server
+// writes into.
 const staleStaging = time.Hour
 
 // removeStaleStaging removes the staging folders of imports that ended
 // without cleaning up (the process stopped mid-import).
 func (s *Service) removeStaleStaging() {
-	entries, err := os.ReadDir(s.root)
-	if err != nil {
-		return
+	for _, name := range s.stagingFolders() {
+		dir := filepath.Join(s.root, name)
+		if s.opts.Now().Sub(lastWrite(dir)) > staleStaging {
+			_ = os.RemoveAll(dir)
+		}
 	}
+}
+
+// stagingFolders are the names of the staging folders in the cache.
+func (s *Service) stagingFolders() []string {
+	entries, _ := os.ReadDir(s.root)
+	var names []string
 	for _, e := range entries {
-		if !e.IsDir() || !reStagingName.MatchString(e.Name()) {
-			continue
-		}
-		if info, err := e.Info(); err == nil && s.opts.Now().Sub(info.ModTime()) > staleStaging {
-			_ = os.RemoveAll(filepath.Join(s.root, e.Name()))
+		if e.IsDir() && reStagingName.MatchString(e.Name()) {
+			names = append(names, e.Name())
 		}
 	}
+	return names
+}
+
+// lastWrite is when a folder or a file in it was last written to.
+func lastWrite(dir string) time.Time {
+	var newest time.Time
+	if info, err := os.Stat(dir); err == nil {
+		newest = info.ModTime()
+	}
+	entries, _ := os.ReadDir(dir)
+	for _, e := range entries {
+		if info, err := e.Info(); err == nil && info.ModTime().After(newest) {
+			newest = info.ModTime()
+		}
+	}
+	return newest
+}
+
+// Unfinished is the tag of a release whose import ended in the middle, for
+// the start of the server: its staging folder is still there. "" when there
+// is none.
+func (s *Service) Unfinished() string {
+	for _, name := range s.stagingFolders() {
+		return reStagingName.ReplaceAllString(name, "")
+	}
+	if updates := s.Updates(); updates != s {
+		return updates.Unfinished()
+	}
+	return ""
 }
 
 var (
@@ -482,25 +556,21 @@ func isDigits(s string) bool {
 	return true
 }
 
-type downloaded struct {
-	name string
-	body []byte
-}
-
 // assertNoExternalConfig refuses an archive that carries a custom.txt (or
 // the marker that one belongs there): the generic Companion must take no
 // configuration from its files.
-func (s *Service) assertNoExternalConfig(ctx context.Context, name string, body []byte) error {
+func (s *Service) assertNoExternalConfig(ctx context.Context, file string) error {
 	carries := func(entry string) bool {
-		file := path.Base(strings.ToLower(strings.ReplaceAll(entry, `\`, "/")))
-		return file == "custom.txt" || file == ".custom-txt-here"
+		base := path.Base(strings.ToLower(strings.ReplaceAll(entry, `\`, "/")))
+		return base == "custom.txt" || base == ".custom-txt-here"
 	}
 	switch {
-	case strings.HasSuffix(name, ".zip"):
-		archive, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
+	case strings.HasSuffix(file, ".zip"):
+		archive, err := zip.OpenReader(file)
 		if err != nil {
 			return errors.New("ADM-ZIP: Invalid or unsupported zip format. No END header found")
 		}
+		defer archive.Close()
 		seen := map[string]bool{}
 		for _, f := range archive.File {
 			if seen[f.Name] {
@@ -513,8 +583,8 @@ func (s *Service) assertNoExternalConfig(ctx context.Context, name string, body 
 				return errors.New("generic_agent_release_external_config")
 			}
 		}
-	case strings.HasSuffix(name, ".tar.gz"):
-		listed, err := s.opts.ListTar(ctx, body)
+	case strings.HasSuffix(file, ".tar.gz"):
+		listed, err := s.opts.ListTar(ctx, file)
 		if err != nil {
 			return errors.New("generic_agent_release_archive_invalid")
 		}
@@ -527,19 +597,26 @@ func (s *Service) assertNoExternalConfig(ctx context.Context, name string, body 
 	return nil
 }
 
-// response is what a request to GitHub got: the status and up to 2 GB of
-// the body.
+// response is what a request to GitHub got: the status, and whether the
+// body was larger than asked for.
 type response struct {
 	status   int
-	body     []byte
 	tooLarge bool
 }
 
-// get fetches address over HTTPS and follows up to three redirects
+// getSmall is get for a body of at most limit bytes that is kept in memory.
+func (s *Service) getSmall(ctx context.Context, address, accept string, limit int64) (response, []byte, error) {
+	var body bytes.Buffer
+	res, err := s.get(ctx, address, accept, 0, &body, limit)
+	return res, body.Bytes(), err
+}
+
+// get fetches address over HTTPS, writes the body of a 200 into dst, at
+// most limit bytes of it, and follows up to three redirects
 // (301, 302, 307, 308) to GitHub's hosts. accept replaces the Accept
 // header of the API when it is not empty. A request that has been silent
 // for 30 seconds ends with generic_agent_release_timeout.
-func (s *Service) get(ctx context.Context, address, accept string, redirects int) (response, error) {
+func (s *Service) get(ctx context.Context, address, accept string, redirects int, dst io.Writer, limit int64) (response, error) {
 	target, err := url.Parse(address)
 	if err != nil {
 		return response{}, errors.New("Invalid URL")
@@ -582,25 +659,29 @@ func (s *Service) get(ctx context.Context, address, accept string, redirects int
 			} else {
 				next.Host = allowed
 			}
-			return s.get(ctx, next.String(), accept, redirects+1)
+			return s.get(ctx, next.String(), accept, redirects+1, dst, limit)
 		}
+	}
+	if res.StatusCode != http.StatusOK {
+		return response{status: res.StatusCode}, nil
 	}
 	timer := time.AfterFunc(idleTimeout, func() { cancel(errTimeout) })
 	defer timer.Stop()
-	var body bytes.Buffer
 	size := int64(0)
 	buf := make([]byte, 64*1024)
 	for {
 		n, err := res.Body.Read(buf)
 		if n > 0 {
 			timer.Reset(idleTimeout)
-			size += int64(n)
-			if size <= maxReleaseBytes {
-				body.Write(buf[:n])
+			if size += int64(n); size > limit {
+				return response{status: res.StatusCode, tooLarge: true}, nil
+			}
+			if _, err := dst.Write(buf[:n]); err != nil {
+				return response{}, err
 			}
 		}
 		if errors.Is(err, io.EOF) {
-			break
+			return response{status: res.StatusCode}, nil
 		}
 		if err != nil {
 			if errors.Is(context.Cause(ctx), errTimeout) {
@@ -609,7 +690,6 @@ func (s *Service) get(ctx context.Context, address, accept string, redirects int
 			return response{}, requestError(err, target)
 		}
 	}
-	return response{status: res.StatusCode, body: body.Bytes(), tooLarge: size > maxReleaseBytes}, nil
 }
 
 var errTimeout = errors.New("generic_agent_release_timeout")

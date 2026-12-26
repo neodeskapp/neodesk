@@ -304,7 +304,7 @@ func (s *Service) RunFlush(ctx context.Context) {
 // Run is the automatic import: a look AutoImportFirst after the start,
 // then every AutoImportInterval, by the instance that holds the lease.
 func (s *Service) Run(ctx context.Context) {
-	wait := companionreleases.AutoImportFirst
+	wait := s.firstLook()
 	for {
 		select {
 		case <-ctx.Done():
@@ -317,6 +317,19 @@ func (s *Service) Run(ctx context.Context) {
 		}
 		s.Look(ctx)
 	}
+}
+
+// firstLook is how long the first look waits after the start: longer when
+// the server ended during the last import, which the log says.
+func (s *Service) firstLook() time.Duration {
+	tag := s.opts.Releases.Unfinished()
+	if tag == "" {
+		return companionreleases.AutoImportFirst
+	}
+	if s.opts.Log != nil && !s.opts.Releases.AutoImport().Paused {
+		s.opts.Log.Warn("The last import of NeoDesk Companion release " + tag + " didn't finish: the server ended during it. The automatic import tries again in an hour; importing by hand works before that.")
+	}
+	return companionreleases.AutoImportRetry
 }
 
 // Look runs one look of the automatic import and, after an import, the

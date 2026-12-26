@@ -278,7 +278,7 @@ func (f *releaseFixture) service(t *testing.T, data string, tar string) *Service
 	return New(Options{
 		DataDir: data, PublicKey: f.public, HTTP: f.serve(), PID: 4242,
 		Now:     func() time.Time { return time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC) },
-		ListTar: func(context.Context, []byte) (string, error) { return tar, nil },
+		ListTar: func(context.Context, string) (string, error) { return tar, nil },
 	})
 }
 

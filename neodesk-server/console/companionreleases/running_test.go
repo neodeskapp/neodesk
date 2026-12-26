@@ -86,6 +86,9 @@ func TestOneImportAtATime(t *testing.T) {
 	if !s.Importing() {
 		t.Error("Importing is false while the import runs")
 	}
+	if s.CacheExists() {
+		t.Error("the first import that still runs counts as an imported release")
+	}
 	f.gh.mu.Lock()
 	asked := len(f.gh.requests)
 	f.gh.mu.Unlock()
@@ -128,6 +131,9 @@ func TestABrokenDownloadLeavesNothing(t *testing.T) {
 	if entries, _ := os.ReadDir(s.Root()); len(entries) != 0 {
 		t.Errorf("the broken download left %v", entries)
 	}
+	if s.CacheExists() || s.Unfinished() != "" {
+		t.Errorf("after the broken download: cache %v, unfinished %q", s.CacheExists(), s.Unfinished())
+	}
 	if s.Importing() {
 		t.Error("the broken import still holds the cache")
 	}
@@ -151,8 +157,13 @@ func TestStaleStagingIsRemoved(t *testing.T) {
 		}
 		writeFile(t, filepath.Join(dir, "half.zip"), "x")
 	}
-	_ = os.Chtimes(old, now.Add(-2*time.Hour), now.Add(-2*time.Hour))
-	_ = os.Chtimes(fresh, now.Add(-time.Minute), now.Add(-time.Minute))
+	// A download that takes long writes into a file of a folder made long ago
+	for path, age := range map[string]time.Duration{
+		filepath.Join(old, "half.zip"): 2 * time.Hour, old: 2 * time.Hour,
+		filepath.Join(fresh, "half.zip"): time.Minute, fresh: 2 * time.Hour,
+	} {
+		_ = os.Chtimes(path, now.Add(-age), now.Add(-age))
+	}
 	if _, err := s.ImportLatest(context.Background()); err != nil {
 		t.Fatal(err)
 	}

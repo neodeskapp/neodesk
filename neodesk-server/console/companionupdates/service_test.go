@@ -2,6 +2,7 @@ package companionupdates
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -354,5 +355,27 @@ func TestOwnKeyOffersTheOfficialRelease(t *testing.T) {
 	// Embedded builds still follow the server's own releases
 	if got := s.LatestTag(); got != "companion-v0.0.20" {
 		t.Errorf("LatestTag = %s", got)
+	}
+}
+
+// logLines keeps the log's lines.
+type logLines struct{ lines []string }
+
+func (l *logLines) Info(args ...any) { l.Warn(args...) }
+func (l *logLines) Warn(args ...any) { l.lines = append(l.lines, fmt.Sprint(args...)) }
+
+// After an import that ended with the server the first look waits an hour,
+// so that an import which ends the server doesn't end it a minute after
+// every start (neo-stk/neodesk#1463).
+func TestFirstLookAfterAnUnfinishedImport(t *testing.T) {
+	s, _ := newService(t, nil)
+	log := &logLines{}
+	s.opts.Log = log
+	if wait := s.firstLook(); wait != companionreleases.AutoImportFirst || len(log.lines) != 0 {
+		t.Errorf("a normal start: %v, log %q", wait, log.lines)
+	}
+	write(t, filepath.Join(s.Releases().Root(), "companion-v1.7.2.tmp-7-1798293585900", "half.exe"), "x")
+	if wait := s.firstLook(); wait != time.Hour || len(log.lines) != 1 || !strings.Contains(log.lines[0], "companion-v1.7.2 didn't finish") {
+		t.Errorf("after an unfinished import: %v, log %q", wait, log.lines)
 	}
 }
